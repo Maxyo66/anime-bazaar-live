@@ -967,7 +967,7 @@ body::before{height:calc(18px + env(safe-area-inset-top,0px));background:linear-
 <div id="toast"></div>
 <script src="audio/bank.js"></script>
 <script src="save-code.js"></script>
-<script src="data/art.js?v=b57dd2909128"></script>
+<script src="data/art.js?v=5fb90fecb911"></script>
 <script src="data/rival-ghosts.js"></script>
 <script>
 'use strict';
@@ -4411,7 +4411,7 @@ I('frieren','stark','Stark','🪓',3,['Friend','Weapon'],9,[{t:'dmg',v:38},{t:'s
 I('frieren','flowers','Flower Field Spell','🌷',1,['Spell'],7,[{t:'heal',v:12},{t:'regen',v:2}],{opening:true});
 I('frieren','mimic','Mimic','🧰',2,['Relic'],9,[{t:'dmg',v:28}],{grow:12});
 I('frieren','himmel',"Himmel's Memory",'💐',1,['Relic','Friend'],8,[{t:'heal',v:15},{t:'cleanse'},{t:'shield',v:12,when:{c:'hurt',v:8}}]);
-I('frieren','mana_suppress','Mana Suppression','🌫️',1,['Spell'],7,[{t:'slow',n:2,d:1.5}],{conceal:14});
+I('frieren','mana_suppress','Unleashed Mana','🌫️',1,['Spell'],7,[{t:'slow',n:2,d:1.5}],{conceal:14});
 I('frieren','grand_zoltraak','Ordinary Offensive Magic','🌟',3,['Spell','Weapon'],6,[{t:'dmg',v:16}],{multicast:2,grow:5,special:'fusion'});
 I('frieren','thousand_years','Thousand Years of Magic','🔮',3,['Spell'],9,[{t:'thousandYears',v:40,pct:.015}],{special:'ult'});
 I('frieren','barrier_break','Barrier-Breaking Zoltraak','🔮',3,['Spell','Weapon'],14,[{t:'dmg',v:44},{t:'break',pick:'large',first:true}]);
@@ -4669,7 +4669,7 @@ E('nomu_absorb','Shock Absorption','🛡',3,['Tool'],6,[{t:'shield',v:45}]);E('n
 E('ant_mandible','Mandibles','🦷',1,['Weapon'],2.5,[{t:'dmg',v:4}]);E('ant_swarm','Ant Swarm','🐜',2,['Weapon'],4,[{t:'dmg',v:3}],{multicast:3});E('ant_pheromone','Royal Brood','🧪',1,['Tool'],6,[{t:'haste',to:'all',d:1.5}]);
 E('seastone','Seastone Cuffs','⛓️',1,['Relic'],7,[{t:'freeze',n:2,d:1.5}]);E('marine_rifle','Marine Rifle','🔫',1,['Weapon'],3.5,[{t:'dmg',v:7}]);E('marine_saber','Marine Saber','🗡',2,['Weapon'],6,[{t:'dmg',v:16}]);
 E('hollow_claw','Hollow Claws','🐾',2,['Weapon'],4,[{t:'dmg',v:10}],{crit:.35});E('hollow_regen','High-Speed Regeneration','🔁',1,['Tool'],5,[{t:'heal',v:8},{t:'regen',v:1}]);E('cero','Cero','🔴',3,['Spell','Weapon'],11,[{t:'dmg',v:40}]);
-E('zombie_horde','Zombie Horde','🧟',2,['Weapon'],5,[{t:'dmg',v:4}],{multicast:4});E('zombie_bite','Zombie Bite','🦴',1,['Weapon'],4,[{t:'dmg',v:5},{t:'poison',v:1}]);E('zombie_rise','Rise Again','⚰️',2,['Tool'],9,[{t:'heal',v:25}]);
+E('zombie_horde','Zombie Horde','🧟',2,['Weapon'],5,[{t:'dmg',v:4}],{multicast:4});E('zombie_bite','Zombie Horde','🦴',1,['Weapon'],4,[{t:'dmg',v:5},{t:'poison',v:1}]);E('zombie_rise','Rise Again','⚰️',2,['Tool'],9,[{t:'heal',v:25}]);
 E('aura_scale','Scale of Obedience','⚖️',2,['Relic'],9,[{t:'slow',n:5,d:2}]);E('aura_soldier','Headless Soldier','⚔',1,['Weapon'],4,[{t:'dmg',v:9}]);E('aura_guillotine','Guillotine Strike','🪓',3,['Weapon'],10,[{t:'dmg',v:40}]);
 E('ninja_shuriken','Shuriken Volley','✴️',1,['Weapon'],3,[{t:'dmg',v:3}],{multicast:2});E('paper_bomb','Explosive Tag','📜',1,['Weapon'],6,[{t:'dmg',v:14},{t:'burn',v:3}]);E('smoke_bomb','Smoke Bomb','💨',1,['Tool'],7,[{t:'slow',n:2,d:1.5}]);
 E('beast_roar','Disaster Roar','📢',2,['Tool'],8,[{t:'freeze',n:1,d:1},{t:'shield',v:15}]);E('beast_crush','Demon-Level Crush','🦖',3,['Weapon'],9,[{t:'dmg',v:42}]);
@@ -5014,14 +5014,14 @@ E('autumn_maple','Maple Storm','🍁',2,['Weapon'],6,[{t:'dmg',v:20}],{frenzy:tr
 E('autumn_gale','Autumn Gale','🌬️',2,['Tool'],8,[{t:'slow',n:2,d:2}],{color:'#c0602a',src:'Undead Unluck'});
 E('autumn_harvest','Harvest Moon','🌕',2,['Relic'],9,[{t:'heal',v:30}],{color:'#c0602a',src:'Undead Unluck'});
 E('autumn_leaf','Falling Leaf','🍂',1,['Weapon'],3,[{t:'dmg',v:6}],{multiply:{max:1},color:'#c0602a',src:'Undead Unluck'});
-E('infernal_claw','Infernal Claw','🔥',2,['Weapon'],5,[{t:'dmg',v:16},{t:'burn',v:2}],{frenzy:true,color:'#b8402a',src:'Fire Force'});
+E('infernal_claw','Infernal Blaze','🔥',2,['Weapon'],5,[{t:'dmg',v:16},{t:'burn',v:2}],{frenzy:true,color:'#b8402a',src:'Fire Force'});
 E('infernal_core','Infernal Core','❤️‍🔥',2,['Relic'],9,[{t:'heal',v:28}],{color:'#b8402a',src:'Fire Force'});
 E('infernal_smoke','Smoke Cloud','💨',2,['Tool'],8,[{t:'slow',n:2,d:2}],{color:'#b8402a',src:'Fire Force'});
 E('infernal_flare','Spreading Flames','🕯️',1,['Weapon'],4,[{t:'dmg',v:6},{t:'burn',v:1}],{multiply:{max:1},color:'#b8402a',src:'Fire Force'});
 E('knight_blade','Castle Knight Blade','🗡️',2,['Weapon'],5,[{t:'dmg',v:16}],{rankUp:{v:3},color:'#5a4a8a',src:'Solo Leveling'});
 E('knight_shield','Castle Knight Shield','🛡️',2,['Tool'],7,[{t:'shield',v:26}],{color:'#5a4a8a',src:'Solo Leveling'});
 E('knight_horn','Castle Horn','📯',1,['Relic'],8,[{t:'haste',to:'tag:Weapon',d:2}],{multiply:{id:'knight_blade',max:1},color:'#5a4a8a',src:'Solo Leveling'});
-E('knight_lance','Castle Knight Lance','🔱',2,['Weapon'],6,[{t:'dmg',v:20}],{color:'#5a4a8a',src:'Solo Leveling'});
+E('knight_lance','Castle Knight Onslaught','🔱',2,['Weapon'],6,[{t:'dmg',v:20}],{color:'#5a4a8a',src:'Solo Leveling'});
 E('scripture_spear','Black Scripture Spear','🔱',2,['Weapon'],5,[{t:'dmg',v:18}],{color:'#3a3a5a',src:'Overlord'});
 E('scripture_wall','Black Scripture Wall','🛡️',2,['Tool'],7,[{t:'shield',v:28}],{color:'#3a3a5a',src:'Overlord'});
 E('scripture_world','Downfall of Castle and Country','🐉',2,['Relic'],10,[{t:'freeze',n:1,d:2}],{devour:{heal:40},color:'#3a3a5a',src:'Overlord'});
@@ -8205,7 +8205,7 @@ const RESONANCES=[
  {id:'pochitas_heart',a:'zombie_bite',b:'pochita',loot:true,name:"Pochita’s Heart",desc:"Pochita also gives 1 Regeneration.",why:"The Zombie Devil killed Denji; that is when Pochita gave him his heart.",fx:[{k:'onUse',item:'pochita',fx:[{t:'regen',v:1}]}]},
  {id:'rebuilt_again',a:'beast_crush',b:'genos',loot:true,name:"Rebuilt Again",desc:"Genos deals 20% more damage.",why:"Genos gets crushed by every Demon-level monster, gets rebuilt, and comes back stronger.",fx:[{k:'mult',item:'genos',v:1.2}]},
  {id:'just_tuesday',a:'beast_roar',b:'normal_punch',loot:true,name:"Just a Tuesday",desc:"Normal Punch deals 20% more damage.",why:"A Demon-level roar is just another Tuesday for Saitama.",fx:[{k:'mult',item:'normal_punch',v:1.2}]},
- {id:'scale_tips',a:'aura_scale',b:'mana_suppress',loot:true,name:"The Scale Tips",desc:"Mana Suppression also Slows 1 more enemy item 1.5s.",why:"Frieren hid her mana for a thousand years so Aura’s Scale would tip her way.",fx:[{k:'onUse',item:'mana_suppress',fx:[{t:'slow',n:1,d:1.5}]}]},
+ {id:'scale_tips',a:'aura_scale',b:'mana_suppress',loot:true,name:"The Scale Tips",desc:"Unleashed Mana also Slows 1 more enemy item 1.5s.",why:"Frieren hid her mana for a thousand years so Aura’s Scale would tip her way.",fx:[{k:'onUse',item:'mana_suppress',fx:[{t:'slow',n:1,d:1.5}]}]},
  {id:'namek_clash',a:'ginyu_pose',b:'kamehameha',loot:true,name:"Battle on Namek",desc:"Kamehameha deals 20% more damage.",why:"Goku fought the Ginyu Force on Namek.",fx:[{k:'mult',item:'kamehameha',v:1.2}]},
  {id:'thunderclap_obi',a:'daki_obi',b:'zenitsu',loot:true,name:"Entertainment District",desc:"Zenitsu crits 15% more often.",why:"Zenitsu’s Thunderclap and Flash cut through Daki’s obi.",fx:[{k:'crit',item:'zenitsu',v:.15}]},
  {id:'exploding_blood',a:'daki_sickle',b:'nezuko',loot:true,name:"Exploding Blood",desc:"Nezuko also heals 10.",why:"Nezuko burned Gyutaro's poison out of Tengen and Inosuke.",fx:[{k:'onUse',item:'nezuko',fx:[{t:'heal',v:10}]}]},
