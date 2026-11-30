@@ -967,7 +967,7 @@ body::before{height:calc(18px + env(safe-area-inset-top,0px));background:linear-
 <div id="toast"></div>
 <script src="audio/bank.js"></script>
 <script src="save-code.js"></script>
-<script src="data/art.js?v=1b180bd9a18f"></script>
+<script src="data/art.js?v=83c5bd127112"></script>
 <script src="data/rival-ghosts.js"></script>
 <script>
 'use strict';
@@ -4401,7 +4401,7 @@ I('edward','mustang','Roy Mustang','🔥',2,['Friend','Spell'],7,[{t:'dmg',v:10,
 I('edward','winry',"Winry's Wrench",'🔧',1,['Friend','Tool'],6,[{t:'heal',v:12,repairFirst:true},{t:'charge',to:'tag:Weapon',v:1}]);
 I('edward','alchemy_lance','Transmuted Lance','🔱',2,['Weapon'],4,[{t:'dmg',v:18},{t:'charge',to:'adj',v:1}],{special:'fusion'});
 I('edward','gate_truth','Gate of Truth','🚪',2,['Relic'],10,[{t:'gateToll',v:.1},{t:'heal',v:30},{t:'charge',to:'all',v:2}],{income:3,special:'ult'});
-I('edward','mirror_trans','Mirror Transmutation','🔁',2,['Tool'],12,[{t:'flipExchange'},{t:'copy'}]);
+I('edward','mirror_trans','Transmutation Circle','🔁',2,['Tool'],12,[{t:'flipExchange'},{t:'copy'}]);
 // Frieren
 I('frieren','zoltraak','Zoltraak','✨',2,['Spell','Weapon'],5,[{t:'dmg',v:10}],{grow:4});
 I('frieren','def_magic','Defensive Magic','🔰',2,['Spell'],6,[{t:'shield',v:18},{t:'analyze'}],{grow:5});
@@ -4466,7 +4466,7 @@ I('saitama','serious_punch','Serious Punch','💢',3,['Weapon'],23,[{t:'dmg',v:3
 I('saitama','flyer','Bargain Sale Flyer','📰',1,['Tool'],12,[{t:'heal',v:10},{t:'nextFood',v:2}],{income:3});
 I('saitama','genos','Genos','🤖',2,['Friend','Weapon'],5,[{t:'dmg',v:7},{t:'burn',v:2}],{multicast:2,onFourthCharge:1});
 I('saitama','license','Hero License','📇',1,['Relic'],8,[{t:'shield',v:18}],{escalate:{t:'shield',v:5}});
-I('saitama','noodles','Cup Noodles','🍜',1,['Food'],6,[{t:'heal',v:18,overflow:true}]);
+I('saitama','noodles','Hot Pot','🍜',1,['Food'],6,[{t:'heal',v:18,overflow:true}]);
 I('saitama','king','King Engine','👑',1,['Friend'],12,[{t:'slow',n:3,d:2},{t:'halveNext',n:1}],{opening:true});
 I('saitama','fubuki','Fubuki','🌪️',2,['Friend'],7,[{t:'shield',v:12,per:{tag:'Friend',v:4}},{t:'slow',n:1,d:1},{t:'shieldIfFriends',n:3,v:10}]);
 I('saitama','side_hops','Serious Side Hops','🦘',1,['Tool'],3,[{t:'haste',to:'all',d:1}],{special:'fusion'});
@@ -4598,7 +4598,7 @@ I('juiz','apocalypse','Book of Apocalypse','📕',2,['Relic'],10,[{t:'shield',v:
 I('juiz','shen','Shen (Untruth)','🥋',2,['Friend','Weapon'],5,[{t:'dmg',v:14},{t:'slow',n:1,d:1}]);
 I('juiz','tatiana','Tatiana (Untouchable)','🤖',2,['Friend'],8,[{t:'shield',v:35}]);
 I('juiz','quest_card','Quest Card','🎴',1,['Tool'],9,[{t:'heal',v:15},{t:'charge',to:'tag:Friend',v:1}]);
-I('juiz','final_verdict','Final Verdict','🔨',3,['Spell','Weapon'],9,[{t:'dmg',v:70},{t:'freeze',n:2,d:1.5}],{special:'fusion'});
+I('juiz','final_verdict','Juiz','🔨',3,['Spell','Weapon'],9,[{t:'dmg',v:70},{t:'freeze',n:2,d:1.5}],{special:'fusion'});
 I('juiz','loop100','The 100th Loop','🔄',3,['Spell'],11,[{t:'shield',v:60},{t:'dmg',v:60},{t:'charge',to:'all',v:2}],{special:'ult'});
 // Shinra: bank Heat for protection, or spend it on a flame finisher.
 I('shinra','devils_footprints',"Devil's Footprints",'🔥',1,['Weapon'],3.5,[{t:'dmg',v:16,when:{c:'heat',v:4}},{t:'burn',v:1}]);
@@ -4748,7 +4748,7 @@ E('jogo_rock','Lava Rock','🪨',2,['Weapon'],6,[{t:'dmg',v:22},{t:'burn',v:3}],
 E('jogo_heat','Volcanic Heat','♨️',1,['Tool'],9,[{t:'haste',to:'all',d:2}],{color:'#c0502a',src:'Jujutsu Kaisen'});
 E('aura_weigh','Scale of Obedience (weighing)','⚖️',3,['Relic'],12,[{t:'dmg',v:150},{t:'slow',n:5,d:2}],{color:'#b07cc6',src:'Frieren'});
 E('aura_rally','Undying Army','🛡️',2,['Tool'],8,[{t:'heal',v:30},{t:'haste',to:'tag:Weapon',d:3}],{color:'#b07cc6',src:'Frieren'});
-E('suirei_drug','Resurrection Drug','⚗️',2,['Food'],12,[{t:'heal',v:90},{t:'shield',v:20}],{color:'#5f7f6a',src:'The Apothecary Diaries'});
+E('suirei_drug','Suirei','⚗️',2,['Food'],12,[{t:'heal',v:90},{t:'shield',v:20}],{color:'#5f7f6a',src:'The Apothecary Diaries'});
 E('shi_musket','Shi Clan Musket','🔫',2,['Weapon'],6,[{t:'dmg',v:40}],{color:'#5f7f6a',src:'The Apothecary Diaries'});
 E('suirei_needle','Hidden Needle','📌',1,['Weapon'],4,[{t:'dmg',v:5},{t:'poison',v:2}],{color:'#5f7f6a',src:'The Apothecary Diaries'});
 E('suirei_incense','Burning Powder Trap','🪔',2,['Tool'],8,[{t:'poison',v:4},{t:'haste',to:'tag:Weapon',d:2.5}],{color:'#5f7f6a',src:'The Apothecary Diaries'});
