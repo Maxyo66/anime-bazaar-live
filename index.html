@@ -967,7 +967,7 @@ body::before{height:calc(18px + env(safe-area-inset-top,0px));background:linear-
 <div id="toast"></div>
 <script src="audio/bank.js"></script>
 <script src="save-code.js"></script>
-<script src="data/art.js?v=db533a1cef0d"></script>
+<script src="data/art.js?v=1886e576de25"></script>
 <script src="data/rival-ghosts.js"></script>
 <script>
 'use strict';
@@ -4592,7 +4592,7 @@ I('fuuko','unluck_ragnarok','Unluck: Ragnarok','🌋',3,['Disaster','Unluck','Sp
 I('juiz','justice_strike','Fierbois Sabre','👊',1,['Weapon'],4,[{t:'dmg',v:10}]);
 I('juiz','table_law','Law of the Round Table','📜',1,['Relic'],7,[{t:'shield',v:18}]);
 I('juiz','judgment','Judgment','⚖️',2,['Spell','Weapon'],6,[{t:'dmg',v:22}]);
-I('juiz','unjust_bind','Unjustice Bind','⛓️',1,['Spell'],8,[{t:'freeze',n:1,d:2}]);
+I('juiz','unjust_bind','Unjustice','⛓️',1,['Spell'],8,[{t:'freeze',n:1,d:2}]);
 I('juiz','roundtable','Union Round Table','🪑',2,['Tool'],8,[{t:'charge',to:'all',v:1.5}]);
 I('juiz','apocalypse','Book of Apocalypse','📕',2,['Relic'],10,[{t:'shield',v:20}],{income:2});
 I('juiz','shen','Shen (Untruth)','🥋',2,['Friend','Weapon'],5,[{t:'dmg',v:14},{t:'slow',n:1,d:1}]);
@@ -4692,12 +4692,12 @@ E('shalltear_einherjar','Einherjar','⚔️',3,['Friend','Contract'],12,[{t:'con
 E('shalltear_recovery','Shalltear’s Recovery','🩹',1,['Tool'],8,[{t:'regen',v:1},{t:'heal',v:10}],{src:'Overlord',note:'Game adaptation of her recovery; not a named anime attack.'});
 E('garou_fist','Water Stream Fist','🌊',2,['Weapon'],3,[{t:'dmg',v:8,lowBonus:.35}],{multicast:2});
 E('garou_adapt','Martial Arts Adaptation','🥋',1,['Tool'],8,[{t:'haste',to:'tag:Weapon',d:2}]);E('garou_cells','Monster Cells','🧬',2,['Tool'],6,[{t:'heal',v:15},{t:'haste',to:'all',d:1}]);E('garou_cosmic','Cosmic Fear Mode','🌌',3,['Weapon'],12,[{t:'dmg',v:90,lowBonus:.35}],{crit:.25});E('garou_counter','Counter Stance','🥋',2,['Tool'],7,[{t:'shield',v:30}]);
-E('makima_bang','Bang','👉',1,['Weapon'],6,[{t:'dmg',v:25}]);E('makima_control','Control Devil','⛓️',2,['Relic'],8,[{t:'freeze',n:3,d:2}]);E('makima_chain','Chains of Control','🔗',2,['Tool'],7,[{t:'slow',n:3,d:2},{t:'shield',v:15}]);E('makima_pact','Contract','📜',1,['Relic'],9,[{t:'heal',v:20}]);E('makima_dogs','Devil Hounds','🐕',2,['Weapon'],5,[{t:'dmg',v:14}]);
+E('makima_bang','Bang','👉',1,['Weapon'],6,[{t:'dmg',v:25}]);E('makima_control','Control Devil','⛓️',2,['Relic'],8,[{t:'freeze',n:3,d:2}]);E('makima_chain','Chains of Control','🔗',2,['Tool'],7,[{t:'slow',n:3,d:2},{t:'shield',v:15}]);E('makima_pact','Contract','📜',1,['Relic'],9,[{t:'heal',v:20}]);E('makima_dogs','Makima\'s Dogs','🐕',2,['Weapon'],5,[{t:'dmg',v:14}]);
 E('kyoka','Kyoka Suigetsu','🦋',2,['Relic'],7,[{t:'slow',n:4,d:2.5}]);E('kurohitsugi','Kurohitsugi','⬛',3,['Spell'],12,[{t:'dmg',v:80}]);E('hogyoku','Hogyoku','💠',1,['Relic'],8,[{t:'heal',v:25},{t:'shield',v:20}]);E('aizen_blade','Zanpakuto','🗡️',2,['Weapon'],5,[{t:'dmg',v:16}]);
 E('decay','Decay','✋',2,['Spell'],5,[{t:'poison',v:6}]);
 E('shig_crumble','Crumbling Touch','🫳',1,['Spell'],10,[{t:'stripShield',v:10},{t:'poison',v:2}]);E('all_for_one','All For One','🌑',3,['Tool'],10,[{t:'dmg',v:40},{t:'heal',v:30}]);E('nomu_army','Nomu Army','🧠',2,['Weapon'],6,[{t:'dmg',v:18}]);E('league','League of Villains','🃏',2,['Tool'],8,[{t:'haste',to:'all',d:1.5},{t:'shield',v:15}]);
 E('boulder','Boulder Barrage','⛰️',2,['Weapon'],5,[{t:'dmg',v:8}],{multicast:3});E('zeke_volley','Crushed-Rock Volley','🎯',3,['Weapon'],10,[{t:'dmg',v:19}],{multicast:3,color:'#7a6a4f'});E('zeke_scream','Royal Scream','📢',1,['Tool'],8,[{t:'haste',to:'all',d:2}]);E('beast_titan','Beast Titan','🦍',3,['Tool'],9,[{t:'shield',v:40},{t:'heal',v:20}]);E('pure_titans','Titan Horde','🧟',2,['Weapon'],6,[{t:'dmg',v:6}],{multicast:3});
-E('victor_cut','Victor Unleashed','🩸',2,['Weapon'],4,[{t:'dmg',v:8}],{multicast:3});E('victor_regen','Perfect Undead Regeneration','♻️',3,['Tool'],6,[{t:'heal',v:40},{t:'regen',v:4}]);E('victor_burst','Full-Body Explosion','💥',3,['Weapon'],13,[{t:'dmg',v:110},{t:'selfdmg',v:30}]);E('victor_will','Ancient Will','👁️',1,['Relic'],9,[{t:'slow',n:3,d:2}]);
+E('victor_cut','Victor Unleashed','🩸',2,['Weapon'],4,[{t:'dmg',v:8}],{multicast:3});E('victor_regen','Perfect Undead Regeneration','♻️',3,['Tool'],6,[{t:'heal',v:40},{t:'regen',v:4}]);E('victor_burst','Division Bullet','💥',3,['Weapon'],13,[{t:'dmg',v:110},{t:'selfdmg',v:30}]);E('victor_will','Ancient Will','👁️',1,['Relic'],9,[{t:'slow',n:3,d:2}]);
 E('victor_stitch','Reattach','🧵',1,['Tool'],7,[{t:'heal',v:20}]);
 E('uma_claw','UMA Claws','🐾',1,['Weapon'],3.5,[{t:'dmg',v:7}]);E('uma_hide','UMA Carapace','🐚',2,['Tool'],7,[{t:'shield',v:20}]);E('uma_rule','UMA Autumn\'s Maw','📏',1,['Relic'],9,[{t:'freeze',n:1,d:1.5}]);
 E('billy_guns','Unfair Revolvers','🔫',2,['Weapon'],4,[{t:'dmg',v:7}],{multicast:2});E('billy_reverse','Billy\'s Unfair Gambit','🔄',2,['Tool'],7,[{t:'shield',v:30}]);E('billy_shot','Ricochet Shot','🎯',1,['Weapon'],6,[{t:'dmg',v:18}],{crit:.2});
