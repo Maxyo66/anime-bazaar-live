@@ -169,6 +169,7 @@ export function d1Store(db) {
         foes: await q(`SELECT f.kind, f.foe, COUNT(*) AS fights, SUM(f.won) AS won, ROUND(AVG(f.day), 1) AS avgDay FROM run_fights f JOIN runs r ON r.rid = f.rid WHERE ${w} GROUP BY f.kind, f.foe ORDER BY fights DESC LIMIT 300`),
         pairs: await q(`SELECT p.pair, COUNT(DISTINCT p.rid) AS runs, COUNT(DISTINCT CASE WHEN r.result = 'win' THEN p.rid END) AS wins FROM run_pairs p JOIN runs r ON r.rid = p.rid WHERE ${w} GROUP BY p.pair ORDER BY runs DESC LIMIT 300`),
         endDays: await q(`SELECT r.day, COUNT(*) AS runs FROM runs r WHERE ${w} AND r.result = 'loss' GROUP BY r.day ORDER BY r.day`),
+        latest: ((await db.prepare('SELECT MAX(at) AS t FROM runs').first()) || {}).t || null, // newest run of any filter, so an empty view can say when runs last arrived
       } },
     async newSince(ipHash, t) { await init(); const r = await db.prepare('SELECT COUNT(*) AS n FROM profiles WHERE ip_hash = ? AND created > ?').bind(ipHash, t).first(); return r ? r.n : 0 },
     async players(offset, limit) { await init(); return (await db.prepare('SELECT p.id, p.code, p.created, p.updated, b.n AS boards, b.last AS lastBoard FROM profiles p LEFT JOIN (SELECT owner, COUNT(*) AS n, MAX(at) AS last FROM boards GROUP BY owner) b ON b.owner = p.id ORDER BY p.updated DESC, p.id LIMIT ? OFFSET ?').bind(limit, offset).all()).results || [] },
@@ -188,7 +189,7 @@ export function memoryStore() {
       const items = [...group(rs.flatMap(r => [...new Set(r.items.map(i => i.id))].map(id => ({ id, r }))), x => x.id)].map(([k, v]) => ({ item: k, runs: v.length, wins: v.filter(x => won(x.r)).length }));
       const foes = [...group(rs.flatMap(r => r.fights), f => f.kind + '|' + f.foe)].map(([k, v]) => ({ kind: k.split('|')[0], foe: k.slice(k.indexOf('|') + 1), fights: v.length, won: v.filter(f => f.won).length }));
       const pairs = [...group(rs.flatMap(r => r.pairs.map(p => ({ p, r }))), x => x.p)].map(([k, v]) => ({ pair: k, runs: v.length, wins: v.filter(x => won(x.r)).length }));
-      return { runs: { runs: rs.length, wins: rs.filter(won).length }, heroes, items, foes, pairs, endDays: [...group(rs.filter(r => !won(r)), r => r.day)].map(([day, v]) => ({ day, runs: v.length })) } },
+      return { runs: { runs: rs.length, wins: rs.filter(won).length }, heroes, items, foes, pairs, endDays: [...group(rs.filter(r => !won(r)), r => r.day)].map(([day, v]) => ({ day, runs: v.length })), latest: [...rm.values()].reduce((t, r) => Math.max(t, r.at), 0) || null } },
     async boardLast(owner) { let t = 0; for (const r of bm.values()) if (r.owner === owner) t = Math.max(t, r.at); return t },
     async boardPut(r, cutoff) { bm.set([r.owner, r.day, r.diff, r.hero].join('|'), { ...r }); for (const [k, v] of bm) if (v.at < cutoff) bm.delete(k) },
     async boardList(day, diff, not, cutoff, limit) { return [...bm.values()].filter(r => r.day === day && r.diff === diff && r.owner !== not && r.at >= cutoff).sort((a, b) => b.at - a.at).slice(0, limit).map(r => ({ board: r.board })) },

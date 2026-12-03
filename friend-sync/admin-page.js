@@ -120,14 +120,18 @@ for(const b of document.querySelectorAll('.tab'))b.onclick=()=>showTab(b.dataset
 const MIN=5,GAME='https://maxyo66.github.io/anime-bazaar-live/index.html';let DIFF='',NAMES=null;
 const bpct=(a,b)=>b?Math.round(100*a/b):0;
 const meter=p=>'<span class="meter"><i style="width:'+p+'%;background:'+(p>=55?'var(--good)':p<=35?'#ff8a7a':'var(--gold)')+'"></i></span>';
-const nm=id=>NAMES&&NAMES[id]||(HEROES[id]?HEROES[id][0]:id);
+const nm=id=>NAMES&&NAMES[id]||(HEROES[id]?HEROES[id][0]:/^[a-z0-9_]+$/.test(id)?id.replace(/_/g,' ').replace(/\b[a-z]/g,c=>c.toUpperCase()):id);
 async function loadNames(){if(NAMES)return;NAMES={};try{const h=await (await fetch(GAME,{cache:'no-store'})).text();
-  for(const m of h.matchAll(/\b[IE]\('(?:[a-z0-9_]+',)?'([a-z0-9_]+)',(['"])((?:\\.|(?!\2).)*)\2/g))NAMES[m[1]]=m[3].replace(/\\'/g,"'");
-  for(const m of h.matchAll(/\{id:'([a-z0-9_]+)',a:'[a-z0-9_]+',b:'[a-z0-9_]+',(?:loot:true,)?name:"([^"]+)"/g))NAMES[m[1]]=m[2];}catch(e){}}
+  // Names come from the live game: hero and shared items I(hero or null,'id','Name'), enemy items E('id','Name'), hidden pairs {id,a,b,name}.
+  const un=t=>t.replace(/\\(['"\\])/g,'$1');
+  for(const m of h.matchAll(/\bI\((?:null|'[a-z0-9_]+'),'([a-z0-9_]+)',(['"])((?:\\.|(?!\2).)*)\2/g))NAMES[m[1]]=un(m[3]);
+  for(const m of h.matchAll(/\bE\('([a-z0-9_]+)',(['"])((?:\\.|(?!\2).)*)\2/g))NAMES[m[1]]=un(m[3]);
+  for(const m of h.matchAll(/\{id:'([a-z0-9_]+)',a:'[a-z0-9_]+',b:'[a-z0-9_]+',(?:loot:true,)?name:(['"])((?:\\.|(?!\2).)*)\2/g))NAMES[m[1]]=un(m[3]);}catch(e){}}
 function btable(rows,cols){return '<table><tr>'+cols.map(c=>'<th class="'+(c[2]||'l')+'">'+c[0]+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+cols.map(c=>'<td class="'+(c[2]||'l')+'">'+c[1](r)+'</td>').join('')+'</tr>').join('')+'</table>'}
 function brender(d){
   const R=d.runs||{runs:0,wins:0},since=$('#bsince').value;
-  if(!R.runs){$('#bout').innerHTML='<p class="muted">No finished runs reported'+(since?' since '+esc(since):'')+' yet.</p>';return}
+  const last=d.latest?'The latest run reached the server '+ago(d.latest)+' ('+day(d.latest)+').':'';
+  if(!R.runs){$('#bout').innerHTML='<p class="muted">No finished runs reported'+(since?' since '+esc(since):'')+(DIFF?' on '+esc(DIFF):'')+' yet. '+last+'</p>';return}
   const few=r=>r.runs<MIN?' <span class="muted">(few runs)</span>':'';
   const heroes=(d.heroes||[]).filter(h=>!DIFF||h.diff===DIFF);
   const items=(d.items||[]).map(i=>({...i,wins:+i.wins||0,losses:Math.max(0,(+i.runs||0)-(+i.wins||0)),p:bpct(i.wins,i.runs)}));
@@ -137,6 +141,7 @@ function brender(d){
   const rate=p=>p+'%'+meter(p),il=i=>esc(nm(i.item))+few(i);
   const card=(t,body,hint)=>'<div class="card"><h2>'+t+'</h2><div class="scroll">'+body+'</div>'+(hint?'<div class="note">'+hint+'</div>':'')+'</div>';
   $('#bout').innerHTML='<div class="tiles">'+[[R.runs,'runs reported'],[bpct(R.wins,R.runs)+'%','of runs won'],[new Set(heroes.map(h=>h.hero)).size,'heroes played'],[pairs.length,'hidden pairs found']].map(([v,l])=>'<div class="card tile"><b>'+v+'</b><span>'+l+'</span></div>').join('')+'</div>'
+  +(last?'<p class="muted" id="blast">'+last+'</p>':'')
   +'<div class="bgrid">'
   +card('Heroes',btable(heroes.slice().sort((a,b)=>b.runs-a.runs),[['Hero',h=>esc(nm(h.hero))+few(h)],['Diff',h=>esc(h.diff)],['Runs',h=>h.runs,'n'],['Win rate',h=>rate(bpct(h.wins,h.runs)),'n'],['Avg day',h=>h.avgDay,'n'],['Avg wins',h=>h.avgWins,'n']]))
   +card('Hardest monsters, bosses and trials',btable(foes.sort((a,b)=>a.p-b.p).slice(0,25),[['Foe',f=>esc(f.foe)],['Kind',f=>esc(f.kind)],['Fights',f=>f.fights,'n'],['Players won',f=>rate(f.p),'n']]),'Only foes fought '+MIN+'+ times.')

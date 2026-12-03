@@ -3890,6 +3890,148 @@ const HFX=(()=>{
   // Crossfire Hurricane Special: a ring of small flaming ankhs spirals in on the target
   ankhstorm(a,b,col,o){add({dur:1,at:.7,hit(){hitAt(b,'#ff8a2a',false,'クロスファイヤー','#ffd27a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.7));
     for(let i=0;i<6;i++){const an=i/6*TAU+t*5,r=(1-q)*90+10,p=lerp(a,b,q);const x=p.x+Math.cos(an)*r,y=p.y+Math.sin(an)*r*.7;c.save();c.translate(x,y);c.rotate(an);c.strokeStyle='#ff8a2a';c.lineWidth=4;c.beginPath();c.ellipse(0,-8,5,7,0,0,TAU);c.moveTo(0,-1);c.lineTo(0,14);c.moveTo(-8,3);c.lineTo(8,3);c.stroke();c.restore()}c.restore()}})},
+  // ---- #105 third-playstyle animations (Claude 2026-12-03) ----
+  // Chidori: a crackling ball of lightning in the hand, then a straight lightning thrust
+  chidori105(a,b,col,o){add({dur:.85,at:.55,hit(){hitAt(b,'#8ad0ff',true,'千鳥','#d8f0ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55)),p=lerp(a,b,q*.85),s=step(t);
+    for(let i=0;i<6;i++)zap(c,p.x,p.y,p.x+jit(i,s,40),p.y+jit(i+5,s,40),s+i,i%2?'#ffffff':'#8ad0ff',2);c.beginPath();c.arc(p.x,p.y,12,0,TAU);outline(c,'#d8f0ff',2);
+    if(k>.3)zap(c,a.x,a.y,p.x,p.y,s+9,'#5aa8ff',4);c.restore()}})},
+  // Twin Lion Fists: two lion heads of blue chakra lunge at the target one after the other
+  twinlions105(a,b,col,o){add({dur:.9,at:.6,hit(){hitAt(b,'#b8a8ff',false,'双獅子拳','#e8e0ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    for(let j=0;j<2;j++){const s=Math.min(1,Math.max(0,(k-j*.15)/.55)),p=lerp(a,b,ease(s));p.y+=j?18:-18;c.beginPath();for(let i=0;i<12;i++){const an=i/12*TAU,r=i%2?24:16;c.lineTo(p.x+Math.cos(an)*r,p.y+Math.sin(an)*r)}c.closePath();outline(c,j?'#8a7aff':'#b8a8ff',2.5);
+     c.fillStyle=INK;c.beginPath();c.arc(p.x+6,p.y-4,2.5,0,TAU);c.arc(p.x+6,p.y+4,2.5,0,TAU);c.fill()}c.restore()}})},
+  // Flying Raijin: a three-pronged kunai lands beside an ally weapon and a yellow flash appears there
+  raijin105(a,b,col,o){add({dur:.8,at:.5,hit(){hitAt(a,'#ffe27a',false,'飛雷神','#fff3b0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5)),x=a.x-50+q*50,y=a.y-60+q*20;
+    c.save();c.translate(x,y);c.rotate(.8);c.fillStyle='#3a3a4a';for(const d of [-1,0,1]){c.beginPath();c.moveTo(d*8,0);c.lineTo(d*10,-22);c.lineTo(d*6,0);c.fill()}c.fillRect(-2,0,4,18);c.restore();
+    if(k>.45){c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,226,122,'+(1-k)+')';c.beginPath();c.arc(a.x,a.y,40+k*40,0,TAU);c.fill()}c.restore()}})},
+  // Master Roshi: the old master in his turtle shell flickers into a row of afterimages
+  roshi105(a,b,col,o){add({dur:.85,at:.4,hit(){hitAt(a,'#ff9a3a',false,'残像','#ffd8a0')},draw(c,k,t){c.save();
+    for(let i=0;i<4;i++){c.globalAlpha=fo(k)*(1-i*.22);const x=a.x-i*22*Math.min(1,k/.4);chibi(c,x,a.y,1.2,{body:'#ff8a2a',hair:'#f0f0f0',pose:0,extra:cc=>{cc.beginPath();cc.ellipse(0,2,13,11,0,0,TAU);cc.fillStyle='#4a8a3a';cc.fill();cc.stroke()}})}c.restore()}})},
+  // Solar Flare: hands at the forehead and a blinding white flash washes over the enemy
+  solarflare105(a,b,col,o){add({dur:.9,at:.35,hit(){hitAt(b,'#fff6a0',false,'太陽拳','#ffffff')},draw(c,k,t){c.save();chibi(c,a.x,a.y,1.3,{body:'#ff8a2a',hair:INK,pose:2});
+    if(k>.25){c.globalCompositeOperation='lighter';const r=40+ease(Math.min(1,(k-.25)/.4))*260;c.fillStyle='rgba(255,250,200,'+Math.max(0,.9-k)+')';c.beginPath();c.arc(a.x,a.y-30,r,0,TAU);c.fill();
+     for(let i=0;i<12;i++){const an=i/12*TAU;c.strokeStyle='rgba(255,255,255,'+Math.max(0,.9-k)+')';c.lineWidth=4;c.beginPath();c.moveTo(a.x,a.y-30);c.lineTo(a.x+Math.cos(an)*r,a.y-30+Math.sin(an)*r);c.stroke()}}c.restore()}})},
+  // Nappa: two fingers up and the ground explodes in a wide orange blast under the target
+  nappa105(a,b,col,o){add({dur:.95,at:.55,hit(){impactFrame(b);hitAt(b,'#ffb05a',true,'ドカーン','#ffe0a0');shake(8,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.5,{body:'#3a3a5a',trim:'#c8a04a',skin:'#e8b890',hair:'#e8b890',pose:2});
+    if(k>.4){const q=ease(Math.min(1,(k-.4)/.4));c.beginPath();c.ellipse(b.x,b.y+20,30+q*80,10+q*50,0,Math.PI,TAU);outline(c,'#ffb05a',3);c.beginPath();c.ellipse(b.x,b.y+20,18+q*50,6+q*32,0,Math.PI,TAU);outline(c,'#fff0c0',2)}c.restore()}})},
+  // Cabba: a young Saiyan in Universe 6 armor powers up in gold and fires a single ki blast
+  cabba105(a,b,col,o){add({dur:.8,at:.55,hit(){hitAt(b,'#ffd23f',false,'気弾','#fff3b0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.25,{body:'#2a4a8a',trim:'#f0f0f0',hair:'#ffd23f',pose:1});
+    const q=ease(Math.min(1,k/.55)),p=lerp(a,b,q);c.beginPath();c.arc(p.x,p.y,12,0,TAU);outline(c,'#ffd23f',2);c.strokeStyle='rgba(255,210,63,.6)';c.lineWidth=8;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(p.x,p.y);c.stroke();c.restore()}})},
+  // Armament Haki: black hardening spreads up the arm with a red glint
+  armament105(a,b,col,o){add({dur:.85,at:.5,hit(){hitAt(a,'#3a3a4a',false,'武装色','#c8c8d8')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5));
+    c.save();c.translate(a.x+16,a.y-10);c.rotate(-.5);c.fillStyle='#f0c49b';c.fillRect(0,-7,56,14);c.fillStyle='#16161e';c.fillRect(0,-7,56*q,14);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(0,-7,56,14);c.restore();
+    fist(c,a.x+16+Math.cos(-.5)*60,a.y-10+Math.sin(-.5)*60,14,q>.9?'#16161e':'#f0c49b',-.5);if(k>.5){c.strokeStyle='#ff3a3a';c.lineWidth=2;c.beginPath();c.moveTo(a.x+40,a.y-40);c.lineTo(a.x+60,a.y-34);c.stroke()}c.restore()}})},
+  // Observation Haki: a purple ripple sweeps out and ghost outlines show where the enemy will strike
+  observation105(a,b,col,o){add({dur:.9,at:.4,hit(){hitAt(a,'#c8a8ff',false,'見聞色','#e8d8ff')},draw(c,k,t){c.save();for(let i=0;i<3;i++){const r=(k*1.3-i*.2)*160;if(r<=0)continue;c.globalAlpha=Math.max(0,1-r/160);c.strokeStyle='#c8a8ff';c.lineWidth=3;c.beginPath();c.arc(a.x,a.y,r,0,TAU);c.stroke()}
+    c.globalAlpha=fo(k)*.5;for(let i=0;i<3;i++)fist(c,b.x-40-i*30,b.y-20+i*14,12,'#c8a8ff',Math.PI);c.restore()}})},
+  // Selfless State: a calm green leaf drifts down and the outlines around him go transparent
+  selfless105(a,b,col,o){add({dur:1,at:.45,hit(){hitAt(a,'#bfffd0',false,'無我','#e8fff0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<5;i++)petal(c,a.x-40+i*20+Math.sin(t*3+i)*8,a.y-70+k*90+i*6,9,t*2+i,'#7ad89a');
+    c.strokeStyle='rgba(191,255,208,.8)';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.arc(a.x,a.y,30+k*20,0,TAU);c.stroke();c.setLineDash([]);c.restore()}})},
+  // Domain Amplification: a thin blue shell wraps Gojo's hand and a square frame closes on the enemy
+  domainamp105(a,b,col,o){add({dur:.9,at:.55,hit(){hitAt(b,'#9cc8ff',false,'領域展延','#d8e8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55)),r=90-q*50;
+    c.strokeStyle='#9cc8ff';c.lineWidth=4;c.strokeRect(b.x-r,b.y-r,r*2,r*2);c.strokeStyle='#ffffff';c.lineWidth=1.5;c.strokeRect(b.x-r+6,b.y-r+6,r*2-12,r*2-12);c.beginPath();c.arc(a.x+14,a.y-8,16,0,TAU);c.strokeStyle='rgba(156,200,255,.8)';c.lineWidth=5;c.stroke();c.restore()}})},
+  // Ignition Cloth Gloves: a white glove with the red transmutation circle, a snap and a spark
+  ignition105(a,b,col,o){add({dur:.8,at:.5,hit(){hitAt(b,'#ff7a3a',false,'パチン','#ffd0a0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.beginPath();c.arc(a.x+20,a.y-20,16,0,TAU);outline(c,'#ffffff',2.5);c.strokeStyle='#c8202a';c.lineWidth=2;c.beginPath();c.arc(a.x+20,a.y-20,9,0,TAU);c.stroke();
+    starP(c,a.x+20,a.y-20,5,3,'#c8202a',t);if(k>.35){const q=ease(Math.min(1,(k-.35)/.2)),p=lerp({x:a.x+20,y:a.y-20},b,q);for(let i=0;i<5;i++){c.fillStyle=i%2?'#ffd23f':'#ff7a3a';c.beginPath();c.arc(p.x+jit(i,step(t),10),p.y+jit(i+3,step(t),10),4,0,TAU);c.fill()}}c.restore()}})},
+  // Alkahestry: May throws kunai in a five-point pattern and green light flows up from the ground
+  alkahestry105(a,b,col,o){add({dur:1,at:.5,hit(){hitAt(a,'#9cffd8',false,'錬丹術','#d8fff0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5));
+    for(let i=0;i<5;i++){const an=i/5*TAU-Math.PI/2;c.fillStyle='#3a3a4a';c.beginPath();c.arc(a.x+Math.cos(an)*55*q,a.y+20+Math.sin(an)*20*q,3,0,TAU);c.fill()}c.strokeStyle='#9cffd8';c.lineWidth=2;c.beginPath();for(let i=0;i<=5;i++){const an=(i*2)/5*TAU-Math.PI/2;c.lineTo(a.x+Math.cos(an)*55*q,a.y+20+Math.sin(an)*20*q)}c.stroke();
+    if(k>.4){c.fillStyle='rgba(156,255,216,.35)';c.fillRect(a.x-40,a.y+20-(k-.4)*140,80,(k-.4)*140)}c.restore()}})},
+  // Olivier: the Briggs sabre comes down in one cold, straight diagonal cut
+  olivier105(a,b,col,o){add({dur:.75,at:.5,hit(){hitAt(b,'#9cd8ff',false,'斬','#e8f8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);if(k<.55){const q=ease(k/.55),p=lerp(a,b,q*.7);chibi(c,p.x,p.y,1.35,{body:'#3a4a7a',hair:'#f0e090',long:true,pose:1});c.save();c.translate(p.x+10,p.y-14);c.rotate(-2+q*2.6);blade(c,58,5,'#c8d8e8','#ffffff');c.restore()}
+    else{c.strokeStyle='#e8f8ff';c.lineWidth=5;c.beginPath();c.moveTo(b.x-50,b.y-50);c.lineTo(b.x+50,b.y+50);c.stroke()}c.restore()}})},
+  // Sein: the priest folds his hands and a soft golden cross glows over the party
+  sein105(a,b,col,o){add({dur:.9,at:.45,hit(){hitAt(a,'#fff0b0',false,'祈り','#fffbe0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x-34,a.y+6,1.15,{body:'#2a2a3a',trim:'#c8a04a',hair:'#c8a06a',pose:0});const q=ease(Math.min(1,k/.45));
+    c.fillStyle='rgba(255,240,176,'+(.8*q)+')';c.fillRect(a.x-5,a.y-70,10,50);c.fillRect(a.x-20,a.y-58,40,10);c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,240,176,.25)';c.beginPath();c.arc(a.x,a.y-45,40*q,0,TAU);c.fill();c.restore()}})},
+  // Himmel's Replica Sword: the hero's blue-hilted sword in a wide, bright horizontal sweep
+  replica105(a,b,col,o){add({dur:.8,at:.5,hit(){hitAt(b,'#d8e8ff',false,'勇者','#ffffff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5)),p=lerp(a,b,q*.75);
+    if(k<.6){chibi(c,p.x,p.y,1.35,{body:'#f0f0f8',trim:'#3a6ad8',hair:'#c8d8f0',pose:1});c.save();c.translate(p.x+12,p.y-12);c.rotate(-1.4+q*2.2);blade(c,60,7,'#d8e8ff','#ffffff');c.fillStyle='#3a6ad8';c.fillRect(-4,-8,8,16);c.restore()}
+    else{c.strokeStyle='#d8e8ff';c.lineWidth=7;c.beginPath();c.arc(b.x-30,b.y,70,-.8,.8);c.stroke()}c.restore()}})},
+  // Air Force: a finger flick sends a tight green air bullet with a vapor ring
+  airforce105(a,b,col,o){add({dur:.6,at:.42,hit(){hitAt(b,'#9cff9a',false,'エアフォース','#d8ffd8')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=Math.min(1,k/.42),p=lerp(a,b,q);
+    c.beginPath();c.arc(p.x,p.y,7,0,TAU);outline(c,'#d8ffd8',2);for(let i=0;i<3;i++){const s=lerp(a,b,Math.max(0,q-i*.12));c.strokeStyle='rgba(156,255,154,'+(.8-i*.25)+')';c.lineWidth=2;c.beginPath();c.ellipse(s.x,s.y,4,12+i*4,0,0,TAU);c.stroke()}c.restore()}})},
+  // Manchester Smash: a leaping axe kick drops straight down on the target with green sparks
+  manchester105(a,b,col,o){add({dur:.95,at:.7,hit(){impactFrame(b);hitAt(b,'#7ac26b',true,'マンチェスター','#c8ffc8');shake(9,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);if(k>.75){c.restore();return}const q=ease(Math.min(1,k/.7)),p=arcAt(a,b,q,150);
+    c.save();c.translate(p.x,p.y);c.rotate(q*TAU);chibi(c,0,0,1.3,{body:'#2a7a5a',trim:'#ffd23f',hair:'#1a3a2a',pose:2});c.restore();for(let i=0;i<4;i++)zap(c,p.x,p.y,p.x+jit(i,step(t),30),p.y+jit(i+2,step(t),30),step(t)+i,'#9cff9a',2);c.restore()}})},
+  // Zabimaru: a segmented bone-snake blade whips out and bites from above
+  zabimaru105(a,b,col,o){add({dur:.95,at:.65,hit(){hitAt(b,'#ff5a3a',false,'狒狒王蛇尾丸','#ffc0a0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.65));
+    for(let i=0;i<10;i++){const s=i/10*q,p=arcAt(a,b,s,120);c.beginPath();c.ellipse(p.x,p.y,10,7,s*4,0,TAU);outline(c,i%2?'#f0e8d8':'#d8c8b0',2)}const h=arcAt(a,b,q,120);c.beginPath();c.moveTo(h.x+18,h.y);c.lineTo(h.x-6,h.y-12);c.lineTo(h.x-6,h.y+12);c.closePath();outline(c,'#ff5a3a',2.5);c.restore()}})},
+  // Hozukimaru: the spear splits into its three-section staff and spins into the target
+  hozuki105(a,b,col,o){add({dur:.85,at:.6,hit(){hitAt(b,'#ffd27a',false,'延びろ','#fff0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6)),p=lerp(a,b,q);
+    for(let i=0;i<3;i++){c.save();c.translate(p.x,p.y);c.rotate(t*12+i*2.1);c.fillStyle='#a06a3a';c.fillRect(6,-3,30,6);c.strokeStyle=INK;c.lineWidth=1.5;c.strokeRect(6,-3,30,6);c.restore()}c.beginPath();c.arc(p.x,p.y,6,0,TAU);outline(c,'#ffd27a',2);c.restore()}})},
+  // Armin: the strategist points at a map and red arrows sweep in toward the target
+  armin105(a,b,col,o){add({dur:.9,at:.6,hit(){hitAt(b,'#ffe8a0',false,'作戦','#fff6d0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.2,{body:'#8a6a3a',hair:'#f0d870',pose:1});c.fillStyle='#f0e8c8';c.fillRect(a.x+16,a.y-40,34,24);c.strokeStyle=INK;c.lineWidth=1.5;c.strokeRect(a.x+16,a.y-40,34,24);
+    const q=ease(Math.min(1,k/.6));for(let i=0;i<3;i++){const s={x:a.x+60,y:a.y-60+i*30},p=lerp(s,b,q);c.strokeStyle='#d02a2a';c.lineWidth=3;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(p.x,p.y);c.stroke();c.beginPath();c.arc(p.x,p.y,4,0,TAU);c.fillStyle='#d02a2a';c.fill()}c.restore()}})},
+  // Flare Gun: a red signal flare streaks up in an arc and bursts above the enemy
+  flaregun105(a,b,col,o){add({dur:1,at:.7,hit(){hitAt(b,'#ff4a4a',false,'信煙弾','#ffc0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.7)),p=arcAt(a,b,q,180);
+    for(let i=0;i<14;i++){const s=arcAt(a,b,Math.max(0,q-i*.03),180);c.fillStyle='rgba(255,90,90,'+(.7-i*.045)+')';c.beginPath();c.arc(s.x,s.y,7-i*.3,0,TAU);c.fill()}c.beginPath();c.arc(p.x,p.y,6,0,TAU);outline(c,'#ffe0e0',2);c.restore()}})},
+  // Sasha Braus: she draws her bow and two arrows fly in quick succession
+  sasha105(a,b,col,o){add({dur:.8,at:.55,hit(){hitAt(b,'#c8a06a',false,'ヒュッ','#f0e0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.2,{body:'#8a6a3a',hair:'#7a4a2a',pose:1});c.strokeStyle='#7a4a2a';c.lineWidth=3;c.beginPath();c.arc(a.x+18,a.y-6,22,-1.2,1.2);c.stroke();
+    for(let j=0;j<2;j++){const s=Math.min(1,Math.max(0,(k-j*.12)/.45)),p=lerp(a,b,s);if(s<=0||s>=1)continue;c.save();c.translate(p.x,p.y+j*10);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.strokeStyle='#5a3a1a';c.lineWidth=2;c.beginPath();c.moveTo(-24,0);c.lineTo(6,0);c.stroke();c.fillStyle='#c8ccd8';c.beginPath();c.moveTo(10,0);c.lineTo(2,-4);c.lineTo(2,4);c.fill();c.restore()}c.restore()}})},
+  // Incineration Cannon: Genos's palm opens and a wide column of orange fire rolls out
+  incinerate105(a,b,col,o){add({dur:1,at:.55,hit(){impactFrame(b,'#2a0a00');hitAt(b,'#ff8a2a',true,'焼却砲','#ffd27a');shake(8,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55)),e=lerp(a,b,q);c.globalCompositeOperation='lighter';
+    for(let i=0;i<4;i++){c.strokeStyle=['rgba(255,80,20,.6)','rgba(255,140,40,.6)','rgba(255,210,100,.6)','rgba(255,255,220,.7)'][i];c.lineWidth=46-i*11;c.lineCap='round';c.beginPath();c.moveTo(a.x,a.y);c.lineTo(e.x,e.y+jit(i,step(t),6));c.stroke()}c.restore()}})},
+  // Dr. Kuseno: a wrench and a few bolts spin around while a spark of repair light flashes
+  kuseno105(a,b,col,o){add({dur:.85,at:.45,hit(){hitAt(a,'#c8ccd8',false,'修理','#f0f0f8')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x-36,a.y+4,1.1,{body:'#f0f0f8',hair:'#d8d8d8',pose:0});
+    for(let i=0;i<3;i++){const an=t*6+i*2.1;c.save();c.translate(a.x+Math.cos(an)*36,a.y-20+Math.sin(an)*24);c.rotate(an);c.fillStyle='#9a9aa8';c.fillRect(-12,-3,24,6);c.beginPath();c.arc(12,0,6,0,TAU);c.fill();c.restore()}c.restore()}})},
+  // Atomic Slash: a single draw, then a grid of thin slash lines appears across the target
+  atomic105(a,b,col,o){add({dur:.9,at:.5,hit(){hitAt(b,'#f4f0e0',false,'アトミック斬','#ffffff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);if(k<.4){chibi(c,a.x+20,a.y,1.3,{body:'#4a3a2a',trim:'#c8a04a',hair:INK,pose:1});c.save();c.translate(a.x+34,a.y-10);c.rotate(-.2);blade(c,40,4,'#d8d8e0','#ffffff');c.restore()}
+    else{const n=Math.min(8,Math.floor((k-.4)/.05)+1);c.strokeStyle='#f4f0e0';c.lineWidth=2;for(let i=0;i<n;i++){const an=i*.73;c.beginPath();c.moveTo(b.x-Math.cos(an)*50,b.y-Math.sin(an)*50);c.lineTo(b.x+Math.cos(an)*50,b.y+Math.sin(an)*50);c.stroke()}}c.restore()}})},
+  // Daily Quest: the blue System window pops up with a training checklist ticking off
+  dailyquest105(a,b,col,o){add({dur:1,at:.6,hit(){hitAt(a,'#5ac8ff',false,'クエスト完了','#c8f0ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.25)),x=a.x-60,y=a.y-110;
+    c.fillStyle='rgba(10,30,60,.85)';c.fillRect(x,y,120*q,70);c.strokeStyle='#5ac8ff';c.lineWidth=2;c.strokeRect(x,y,120*q,70);if(q>=1)for(let i=0;i<4;i++){c.strokeStyle='#5ac8ff';c.strokeRect(x+10,y+10+i*14,8,8);if(k>.3+i*.1){c.strokeStyle='#9cff9a';c.beginPath();c.moveTo(x+10,y+14+i*14);c.lineTo(x+14,y+18+i*14);c.lineTo(x+20,y+8+i*14);c.stroke()}c.fillStyle='#c8f0ff';c.fillRect(x+26,y+12+i*14,70,4)}c.restore()}})},
+  // Dragon's Fear: a dark roar shockwave with a dragon's eye rolls over every enemy item
+  dragonsfear105(a,b,col,o){add({dur:1,at:.5,hit(){hitAt(b,'#b07cff',false,'竜の恐怖','#e0c8ff');shake(6,260)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    for(let i=0;i<4;i++){const r=(k*1.5-i*.15)*260;if(r<=0)continue;c.strokeStyle='rgba(176,124,255,'+Math.max(0,.8-r/300)+')';c.lineWidth=6;c.beginPath();c.arc(a.x,a.y,r,-.6,.6);c.stroke()}
+    c.beginPath();c.ellipse(a.x,a.y-60,26,12,0,0,TAU);outline(c,'#ffd23f',2);c.fillStyle=INK;c.beginPath();c.ellipse(a.x,a.y-60,4,11,0,0,TAU);c.fill();c.restore()}})},
+  // Mutilation: two purple dagger slashes cross, then a third one if the System has levelled up
+  mutilation105(a,b,col,o){add({dur:.7,at:.45,hit(){hitAt(b,'#c8a0ff',false,'切り刻み','#e8d8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<3;i++){const s=Math.min(1,Math.max(0,(k-i*.12)/.3));if(s<=0)continue;const an=[.7,-.7,0][i];
+    c.save();c.translate(b.x,b.y);c.rotate(an);c.strokeStyle='#7a4ad8';c.lineWidth=8;c.beginPath();c.moveTo(-60,0);c.lineTo(-60+120*ease(s),0);c.stroke();c.strokeStyle='#ffffff';c.lineWidth=2;c.stroke();c.restore()}c.restore()}})},
+  // Momon: the dark warrior hurls one great sword and swings the other
+  momon105(a,b,col,o){add({dur:.85,at:.6,hit(){hitAt(b,'#8a8aa8',true,'モモン','#d8d8f0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6)),p=lerp(a,b,q);
+    chibi(c,a.x,a.y,1.4,{body:'#1a1a2a',trim:'#c8a04a',hair:'#1a1a2a',pose:1,extra:cc=>{cc.fillStyle='#c83a3a';cc.fillRect(-12,-6,4,20)}});c.save();c.translate(p.x,p.y);c.rotate(t*16);blade(c,56,10,'#5a5a6a','#d8d8e8');c.restore();c.restore()}})},
+  // Narberal Gamma: a crisp lightning chain from her raised hand
+  narberal105(a,b,col,o){add({dur:.75,at:.45,hit(){hitAt(b,'#9ce9ff',false,'チェイン・ドラゴン・ライトニング','#d8f8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.2,{body:'#1a1a2a',trim:'#f0f0f0',hair:INK,long:true,pose:2});
+    if(k>.2){const s=step(t);const m={x:(a.x+b.x)/2,y:a.y-80};zap(c,a.x,a.y-30,m.x,m.y,s,'#9ce9ff',3);zap(c,m.x,m.y,b.x,b.y,s+3,'#ffffff',3)}c.restore()}})},
+  // Pandora's Actor: a yellow-uniformed figure salutes and swirls into a different shape
+  pandora105(a,b,col,o){add({dur:.95,at:.55,hit(){hitAt(a,'#ffd23f',false,'ヴィッシュ！','#fff3b0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const sw=Math.min(1,k/.5);
+    if(sw<1)chibi(c,a.x,a.y,1.3,{body:'#d8b84a',trim:'#2a2a3a',skin:'#f0e8d8',hair:'#2a2a3a',pose:2});else{c.save();c.translate(a.x,a.y);c.rotate((k-.5)*20);for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffd23f':'#2a2a3a';c.beginPath();c.moveTo(0,0);c.arc(0,0,30,i/8*TAU,(i+1)/8*TAU);c.fill()}c.restore()}c.restore()}})},
+  // Blood Hammer: Power forms a huge red hammer out of blood and slams it down
+  bloodhammer105(a,b,col,o){add({dur:1,at:.7,hit(){impactFrame(b,'#200008');hitAt(b,'#d0102a',true,'血の槌','#ff8a9a');shake(10,340)},draw(c,k,t){c.save();c.globalAlpha=fo(k);if(k>.78){c.restore();return}const q=ease(Math.min(1,k/.7)),p=arcAt(a,b,q,130);
+    c.save();c.translate(p.x,p.y);c.rotate(-1.6+q*1.8);c.fillStyle='#8a0a1a';c.fillRect(-4,0,8,60);c.beginPath();c.roundRect(-24,-20,48,26,5);outline(c,'#d0102a',3);c.restore();for(let i=0;i<4;i++){c.fillStyle='#d0102a';c.beginPath();c.arc(p.x+jit(i,step(t),26),p.y+30+jit(i+4,step(t),16),3,0,TAU);c.fill()}c.restore()}})},
+  // Basen: the young guard raises his shield and drives his sword forward behind it
+  basen105(a,b,col,o){add({dur:.8,at:.55,hit(){hitAt(b,'#3a5a8a',false,'護衛','#c8d8f0')},draw(c,k,t){if(k>.75)return;const q=ease(Math.min(1,k/.55)),p=lerp(a,b,q*.75);
+    chibi(c,p.x,p.y,1.35,{body:'#3a5a8a',trim:'#c8a04a',hair:INK,pose:1});c.beginPath();c.ellipse(p.x+18,p.y-4,8,16,0,0,TAU);outline(c,'#8a6a3a',2);c.save();c.translate(p.x+20,p.y-10);c.rotate(.1);blade(c,40,5,'#c8ccd8','#ffffff');c.restore()}})},
+  // Consort Lihua: petals fall around a soft pink silhouette as she offers her support
+  lihua105(a,b,col,o){add({dur:1,at:.5,hit(){hitAt(a,'#ffb0d0',false,'梨花','#ffe0f0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x-30,a.y+4,1.15,{body:'#e88ab0',trim:'#f0d870',hair:INK,long:true,pose:0});
+    for(let i=0;i<9;i++)petal(c,a.x-60+i*16+Math.sin(t*2+i)*6,a.y-80+((k*120+i*13)%110),6,t+i,i%2?'#ffffff':'#ffb0d0');c.restore()}})},
+  // Misaka 10032: a Sister with goggles fires a short electric shot from her fingertips
+  sister105(a,b,col,o){add({dur:.7,at:.4,hit(){hitAt(b,'#9ce9ff',false,'ミサカは','#d8f8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.2,{body:'#c8b89a',trim:'#4a4a6a',hair:'#8a5a2a',pose:1,extra:cc=>{cc.fillStyle='#4a6a4a';cc.fillRect(-9,-26,18,5)}});
+    if(k>.15)zap(c,a.x+14,a.y-8,b.x,b.y,step(t),'#9ce9ff',3);c.restore()}})},
+  // Sisters' Goggles: night-vision goggles flip down and a green scan line sweeps across
+  goggles105(a,b,col,o){add({dur:.85,at:.45,hit(){hitAt(a,'#7ab87a',false,'暗視','#c8ffc8')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.fillStyle='#3a5a3a';c.beginPath();c.roundRect(a.x-30,a.y-60,60,22,6);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
+    for(const d of [-1,1]){c.beginPath();c.arc(a.x+d*14,a.y-49,8,0,TAU);outline(c,'#9cff9a',2)}c.fillStyle='rgba(156,255,154,.25)';c.fillRect(a.x-70,a.y-60+((k*200)%140),140,6);c.restore()}})},
+  // Junketsu: a white Kamui with blue trim snaps into place with a bright starburst
+  junketsu105(a,b,col,o){add({dur:.9,at:.45,hit(){hitAt(a,'#ffffff',false,'純潔','#d8e8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.45));chibi(c,a.x,a.y,1.4,{body:'#ffffff',trim:'#3a6ad8',hair:INK,long:true,pose:2});
+    for(let i=0;i<10;i++){const an=i/10*TAU+t;c.strokeStyle=i%2?'#3a6ad8':'#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(a.x+Math.cos(an)*30,a.y-10+Math.sin(an)*30);c.lineTo(a.x+Math.cos(an)*(30+50*q),a.y-10+Math.sin(an)*(30+50*q));c.stroke()}c.restore()}})},
+  // Tsumugu: the Nudist Beach agent fires a needle shot and a thread cutter snaps
+  tsumugu105(a,b,col,o){add({dur:.75,at:.5,hit(){hitAt(b,'#c83a3a',false,'縫い止め','#ffc0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.25,{body:'#4a4a3a',hair:'#3a2a1a',pose:1});const q=Math.min(1,k/.5);
+    for(let i=0;i<3;i++){const p=lerp(a,b,Math.max(0,q-i*.08));c.strokeStyle='#c83a3a';c.lineWidth=2;c.beginPath();c.moveTo(p.x-14,p.y+i*6);c.lineTo(p.x+4,p.y+i*6);c.stroke()}c.restore()}})},
+  // Harvest: a swarm of tiny yellow Stands buzzes in and nips at the target
+  harvest105(a,b,col,o){add({dur:.9,at:.6,hit(){hitAt(b,'#ffd23f',false,'ハーヴェスト','#fff3b0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6));
+    for(let i=0;i<12;i++){const p=lerp({x:a.x+jit(i,1,40),y:a.y+jit(i,2,40)},{x:b.x+jit(i,3,30),y:b.y+jit(i,4,30)},q);c.beginPath();c.ellipse(p.x,p.y,5,4,0,0,TAU);outline(c,'#ffd23f',1.2);c.fillStyle=INK;c.fillRect(p.x-1,p.y-4,2,8)}c.restore()}})},
+  // Love Deluxe: long black hair streams across and wraps around the target
+  lovedeluxe105(a,b,col,o){add({dur:.95,at:.6,hit(){hitAt(b,'#2a1a10',false,'ラブ・デラックス','#e8c8d8')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6));
+    for(let j=0;j<6;j++){c.strokeStyle=j%2?'#2a1a10':'#4a2a1a';c.lineWidth=3;c.beginPath();for(let i=0;i<=20;i++){const s=i/20*q,p=lerp(a,b,s);p.y+=Math.sin(s*12+j+t*6)*14+(j-3)*4;i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke()}
+    if(k>.55){c.strokeStyle='#2a1a10';c.lineWidth=4;for(let i=0;i<3;i++){c.beginPath();c.ellipse(b.x,b.y-20+i*20,40,10,0,0,TAU);c.stroke()}}c.restore()}})},
+  // Princess Hibana: pink fire flowers bloom one after another around the target
+  hibana105(a,b,col,o){add({dur:1,at:.55,hit(){hitAt(b,'#ff7ad0',false,'火華','#ffd0f0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<5;i++){const s=Math.min(1,Math.max(0,(k-i*.08)/.4));if(s<=0)continue;const x=b.x+jit(i,7,60),y=b.y+jit(i,9,50);
+    for(let p=0;p<6;p++)petal(c,x+Math.cos(p/6*TAU)*12*s,y+Math.sin(p/6*TAU)*12*s,9*s,p/6*TAU,p%2?'#ff7ad0':'#ffb0e0');c.beginPath();c.arc(x,y,4*s,0,TAU);c.fillStyle='#ffd23f';c.fill()}c.restore()}})},
+  // Ogun Montgomery: a flaming jump kick, his fire tattoo lines blazing
+  ogun105(a,b,col,o){add({dur:.85,at:.6,hit(){hitAt(b,'#ff6a1a',false,'炎蹴','#ffd0a0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);if(k>.72){c.restore();return}const q=ease(Math.min(1,k/.6)),p=arcAt(a,b,q,70);
+    chibi(c,p.x,p.y,1.3,{body:'#2a2a2a',trim:'#ff6a1a',skin:'#a86a4a',hair:INK,pose:1,lean:-.5});c.globalCompositeOperation='lighter';for(let i=0;i<6;i++){c.fillStyle='rgba(255,'+(90+i*25)+',30,.5)';c.beginPath();c.arc(p.x-10-i*10,p.y+10+jit(i,step(t),6),10-i,0,TAU);c.fill()}c.restore()}})},
+  // Captain Burns: the eyepatch comes off and a huge pillar of fire erupts under the enemy
+  burns105(a,b,col,o){add({dur:1.1,at:.6,hit(){impactFrame(b,'#2a0800');hitAt(b,'#ff3a1a',true,'バーンズ','#ffb08a');shake(10,360)},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.4,{body:'#1a1a2a',trim:'#c8a04a',hair:'#8a8a8a',pose:2,extra:cc=>{cc.fillStyle='#ff3a1a';cc.beginPath();cc.arc(3.5,-17,3,0,TAU);cc.fill()}});
+    if(k>.35){const q=ease(Math.min(1,(k-.35)/.3));c.globalCompositeOperation='lighter';for(let i=0;i<4;i++){c.fillStyle=['rgba(255,60,20,.5)','rgba(255,130,40,.5)','rgba(255,200,90,.5)','rgba(255,255,210,.6)'][i];c.beginPath();c.ellipse(b.x,b.y+40-q*90,40-i*8,q*120,0,0,TAU);c.fill()}}c.restore()}})},
  };
  // ---- #101 batch 4 animation helpers (Claude 2026-11-19) ----
  // A small chibi figure: legs, body, arms, head and hair, in the character's own colours. pose: 0 stand, 1 lunge, 2 arms up
@@ -5448,6 +5590,174 @@ const fx104=(it,t)=>it.def.fx.find(f=>f.t===t);
   return s};
  const _descLines=descLines;
  descLines=function(inst){const L=_descLines(inst),d=ITEMS[inst.id];if(d&&d.concealStack104)for(let i=0;i<L.length;i++)L[i]=L[i].replace('(does not stack)',`(stacks up to ${d.concealStack104} times)`);for(let i=0;i<L.length;i++)L[i]=L[i].replace(' item: at 50% HP or below: ',' item at 50% HP or below: ');return L};
+}
+// ================= #105 third playstyles (Claude 2026-12-03, Max chose "3 playstyles each") =================
+// Every hero gets a third build and every hero pool goes to 19 items: 44 new items (Andy was already at 19 and gets
+// reworks instead). New fx types end in 105 and are handled by the wrappers below. Plan: https://claude.ai/artifact/7PpLn5fYSVQss1zmNFs7n4
+// Design: docs/design/BZ-THIRD-PLAYSTYLES-105.md. Test: tests/third_playstyles105.cjs.
+// Naruto: Nine-Tails Rage
+I('naruto','sasuke_chidori','Sasuke: Chidori','⚡',2,['Friend','Weapon'],6,[{t:'dmg',v:24,pierce:true,when:{c:'low',v:14}}]);
+I('naruto','hinata_lions','Hinata: Twin Lion Fists','🦁',1,['Friend','Weapon'],5,[{t:'dmg',v:8}],{multicast:2,atLow:{v:.5,fx:[{t:'shield',v:30}]}});
+I('naruto','minato_raijin','Minato: Flying Raijin','🟡',1,['Friend'],6,[{t:'shield',v:8},{t:'chargeBiggest105',v:1.5,low:1}]);
+// Goku: Turtle School Evasion
+I('goku','master_roshi','Master Roshi','🐢',1,['Friend'],6,[{t:'shield',v:10},{t:'dodge',n:1},{t:'dodgeCharge105',v:.6,max:6}]);
+I('goku','solar_flare','Solar Flare','☀️',1,['Tool'],8,[{t:'freeze',n:1,d:1.2,biggest104:true},{t:'dodge',n:1}],{opening:true,tierScale:true});
+// Vegeta: Saiyan Squad
+I('vegeta','nappa','Nappa','💪',2,['Friend','Weapon'],7,[{t:'dmg',v:44},{t:'friendChargeMe105',v:1}]);
+I('vegeta','cabba','Cabba','🌟',1,['Friend','Weapon'],5,[{t:'dmg',v:15},{t:'critChargeFriends105',v:.6}],{crit:.25});
+// Luffy: Haki
+I('luffy','armament_haki','Armament Haki','🖤',1,['Apparel'],7,[{t:'shield',v:16},{t:'pierceFor105',d:2}]);
+I('luffy','observation_haki','Observation Haki','👁️',1,['Tool'],7,[{t:'shield',v:10},{t:'dodge',n:1},{t:'slowedCrit105',v:.06}]);
+// Tanjiro: Demon Slayer Mark crits
+I('tanjiro','selfless_state','Selfless State','🍃',1,['Relic'],6,[{t:'wcrit',v:.05,max:.2},{t:'critHeal105',v:3}]);
+// Gojo: Domain control
+I('gojo','domain_amp','Domain Amplification','🌀',1,['Spell'],7,[{t:'freeze',n:1,d:1},{t:'frozenSpellDmg105',v:6}],{tierScale:true});
+// Edward: Flame Alchemy
+I('edward','ignition_gloves','Ignition Cloth Gloves','🧤',1,['Apparel'],6,[{t:'burn',v:3},{t:'empower',tag:'Spell',stat:'burn',v:1}]);
+I('edward','may_chang','May Chang: Alkahestry','🐼',2,['Friend'],6,[{t:'heal',v:8,perBurn105:{v:1,max:12}}]);
+I('edward','olivier','Olivier Mira Armstrong','⚔️',3,['Friend','Weapon'],9,[{t:'dmg',v:36,when:{c:'foeBurn',v:24}},{t:'stripShield',v:12}]);
+// Frieren: Hero Party
+I('frieren','sein','Sein','🙏',1,['Friend'],6,[{t:'heal',v:14},{t:'cleanse'},{t:'charge',to:'tag:Friend',v:.6}]);
+I('frieren','replica_sword',"Himmel's Replica Sword",'🗡️',2,['Weapon'],6,[{t:'dmg',v:26,sinceFriend105:14}]);
+// Deku: Vestige crits
+I('deku','air_force','Air Force','👉',1,['Weapon'],4,[{t:'dmg',v:9},{t:'critRamp105',v:.05,max:.25}],{multicast:2});
+I('deku','manchester','Manchester Smash','🦵',2,['Weapon'],7,[{t:'dmg',v:46},{t:'critSlow105',d:1.5}],{crit:.2});
+// Ichigo: Soul Reaper allies
+I('ichigo','renji','Renji: Hihiō Zabimaru','🐍',2,['Friend','Weapon'],6,[{t:'dmg',v:7},{t:'friendMulti105',n:3}],{multicast:3});
+I('ichigo','ikkaku','Ikkaku: Ryūmon Hōzukimaru','🔱',2,['Friend','Weapon'],6,[{t:'dmg',v:24,hitRamp105:{v:3,max:8}}]);
+// Levi: Thunder Spear squad
+I('levi','armin','Armin Arlert','📘',1,['Friend'],6,[{t:'shield',v:10},{t:'slow',n:2,d:1},{t:'chargeBurners105',v:1}]);
+I('levi','flare_gun','Flare Gun','🎆',1,['Tool'],6,[{t:'burn',v:3},{t:'slow',n:1,d:1}],{opening:true});
+I('levi','sasha','Sasha Braus','🏹',1,['Friend','Weapon'],5,[{t:'dmg',v:12},{t:'burnMulti105',n:2}]);
+// Saitama: Genos's fire
+I('saitama','incineration_cannon','Incineration Cannon','🔥',2,['Weapon'],7,[{t:'dmg',v:18},{t:'burn',v:4,when:{c:'shielded',v:4}}]);
+I('saitama','kuseno','Dr. Kuseno','👴',1,['Friend'],7,[{t:'heal',v:12,repairFirst:true},{t:'chargeId',id:'genos',v:1},{t:'chargeId',id:'incineration_cannon',v:1}]);
+I('saitama','atomic_samurai','Atomic Samurai: Atomic Slash','⚛️',2,['Friend','Weapon'],7,[{t:'dmg',v:6,burnPierce105:true}],{multicast:4});
+// Jinwoo: The System
+I('jinwoo','daily_quest','Daily Quest','📋',1,['Relic'],6,[{t:'shield',v:8},{t:'haste',to:'tag:Weapon',d:.5}],{grow:2,growMax:8});
+I('jinwoo','dragons_fear',"Dragon's Fear",'🐉',1,['Tool'],9,[{t:'slow',n:10,d:.8},{t:'shield',v:6}],{tierScale:true,opening:true});
+I('jinwoo','mutilation','Mutilation','🔪',1,['Weapon'],4,[{t:'dmg',v:8},{t:'levelMulti105'}],{multicast:2});
+// Ainz: Momon the adventurer
+I('ainz','momon_swords','Momon: Great Swords','⚔️',2,['Weapon'],6,[{t:'dmg',v:18},{t:'noContractMulti105'}],{multicast:2});
+I('ainz','narberal','Narberal Gamma','🌩️',1,['Friend','Spell'],6,[{t:'dmg',v:16,pierce:true},{t:'chargeId',id:'momon_swords',v:1}]);
+I('ainz','pandoras_actor',"Pandora's Actor",'🎭',1,['Friend'],6,[{t:'shield',v:16},{t:'hasteLastFriend105',d:1.5}]);
+// Denji: Blood
+I('denji','blood_hammer','Blood Hammer','🔨',2,['Weapon'],7,[{t:'selfdmg',v:4},{t:'dmg',v:26,perHealed105:{per:4,max:24}}]);
+// Maomao: Rear palace
+I('maomao','basen','Basen','🛡️',2,['Friend','Weapon'],7,[{t:'dmg',v:36},{t:'shield',v:12},{t:'friendMulti105',n:3}]);
+I('maomao','consort_lihua','Consort Lihua','🌷',1,['Friend'],7,[{t:'heal',v:16}],{onAllyUse:{tag:'Friend',fx:[{t:'shield',v:3}]}});
+// Misaka: Sisters
+I('misaka','misaka_10032','Misaka 10032','👧',1,['Friend','Weapon'],5,[{t:'dmg',v:8},{t:'chargeId',id:'sisters',v:.6}]);
+I('misaka','sisters_goggles',"Sisters' Goggles",'🥽',1,['Apparel'],7,[{t:'shield',v:14},{t:'sisterHit105'}]);
+// Ryuko: Kamui crits
+I('ryuko','junketsu','Junketsu','🤍',2,['Apparel'],8,[{t:'shield',v:30},{t:'wcrit',v:.1,max:.3}]);
+I('ryuko','tsumugu','Tsumugu Kinagase','🪡',1,['Friend','Weapon'],5,[{t:'dmg',v:18,pierce:true},{t:'critStrip105',v:10}],{crit:.2});
+// Jotaro: Morioh crew
+I('jotaro','harvest','Shigechi: Harvest','🐝',1,['Friend','Weapon'],4,[{t:'dmg',v:5}],{multicast:5,income:1});
+I('jotaro','yukako','Yukako: Love Deluxe','💇',1,['Friend'],6,[{t:'slow',n:2,d:1.5,biggest:true},{t:'stripShield',v:10},{t:'dmg',v:14,when:{c:'foeSlowed',v:6}}]);
+// Shinra: Fire soldiers
+I('shinra','hibana','Princess Hibana','🎇',1,['Friend'],6,[{t:'burn',v:4,when:{c:'heat',v:3}}]);
+I('shinra','ogun','Ogun Montgomery','🦶',2,['Friend','Weapon'],6,[{t:'dmg',v:14},{t:'burn',v:2},{t:'burnMulti105',n:2}]);
+I('shinra','captain_burns','Captain Burns','🔥',3,['Friend','Weapon'],10,[{t:'dmg',v:44,perFoe:{s:'burn',v:2,max:16}},{t:'shield',v:20}]);
+Object.assign(HERO_SIGS,{sasuke_chidori:['chidori105','#8ad0ff'],hinata_lions:['twinlions105','#b8a8ff'],minato_raijin:['raijin105','#ffe27a'],master_roshi:['roshi105','#ff9a3a',{self:true}],
+ solar_flare:['solarflare105','#fff6a0'],nappa:['nappa105','#ffb05a'],cabba:['cabba105','#ffd23f'],armament_haki:['armament105','#3a3a4a',{self:true}],observation_haki:['observation105','#c8a8ff',{self:true}],
+ selfless_state:['selfless105','#bfffd0',{self:true}],domain_amp:['domainamp105','#9cc8ff'],ignition_gloves:['ignition105','#ff7a3a'],may_chang:['alkahestry105','#9cffd8',{self:true}],olivier:['olivier105','#9cd8ff'],
+ sein:['sein105','#fff0b0',{self:true}],replica_sword:['replica105','#d8e8ff'],air_force:['airforce105','#9cff9a'],manchester:['manchester105','#7ac26b',{big:true}],renji:['zabimaru105','#ff5a3a'],
+ ikkaku:['hozuki105','#ffd27a'],armin:['armin105','#ffe8a0'],flare_gun:['flaregun105','#ff4a4a'],sasha:['sasha105','#c8a06a'],incineration_cannon:['incinerate105','#ff8a2a',{big:true}],
+ kuseno:['kuseno105','#c8ccd8',{self:true}],atomic_samurai:['atomic105','#f4f0e0'],daily_quest:['dailyquest105','#5ac8ff',{self:true}],dragons_fear:['dragonsfear105','#b07cff'],mutilation:['mutilation105','#c8a0ff'],
+ momon_swords:['momon105','#2a2a3a'],narberal:['narberal105','#9ce9ff'],pandoras_actor:['pandora105','#ffd23f'],blood_hammer:['bloodhammer105','#d0102a',{big:true}],basen:['basen105','#3a5a8a'],
+ consort_lihua:['lihua105','#ffb0d0',{self:true}],misaka_10032:['sister105','#9ce9ff'],sisters_goggles:['goggles105','#7ab87a',{self:true}],junketsu:['junketsu105','#ffffff',{self:true}],tsumugu:['tsumugu105','#c83a3a'],
+ harvest:['harvest105','#ffd23f'],yukako:['lovedeluxe105','#2a1a10'],hibana:['hibana105','#ff7ad0'],ogun:['ogun105','#ff6a1a'],captain_burns:['burns105','#ff3a1a',{big:true}]});
+const fx105=(it,t)=>it.def.fx.find(f=>f.t===t);
+const has105=(me,t)=>me&&me.items&&me.items.find(o=>!o.broken&&o.def.fx.some(f=>f.t===t));
+const foeOf105=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
+{ // ---- combat hooks ----
+ const _applyFx=applyFx;
+ applyFx=function(me,foe,it,fx,m){
+  switch(fx.t){
+   case 'dodgeCharge105':case 'friendChargeMe105':case 'critChargeFriends105':case 'slowedCrit105':case 'critHeal105':case 'frozenSpellDmg105':case 'critRamp105':case 'critSlow105':
+   case 'friendMulti105':case 'burnMulti105':case 'levelMulti105':case 'noContractMulti105':case 'sisterHit105':case 'critStrip105':return '';
+   case 'chargeBiggest105':{const w=me.items.filter(o=>o!==it&&!o.broken&&isW(o)).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx)[0];if(!w)return '';const v=fx.v+(me.hp<=me.max*.5?fx.low:0);chargeCombatItem(w,v);return `Charge ${w.def.name} ${v}s`}
+   case 'pierceFor105':{me.pierceUntil105=F.ticks*TICK+fx.d;return `your hits ignore Shield for ${fx.d}s`}
+   case 'chargeBurners105':{const T=me.items.filter(o=>o!==it&&!o.broken&&o.def.fx.some(f=>f.t==='burn'));for(const o of T)chargeCombatItem(o,fx.v);return T.length?`Charge ${T.length} Burn item${T.length>1?'s':''} ${fx.v}s`:''}
+   case 'hasteLastFriend105':{const f=it.def.tierScale&&it.inst?tierFx(fx,it.inst.tier):fx,o=me.lastFriend105;if(!o||o.broken||!me.items.includes(o))return '';o.haste=Math.min(6,o.haste+f.d);return `Haste ${o.def.name} ${f.d}s`}
+  }
+  if(fx.t==='dmg'&&foe){if((fx.burnPierce105&&(foe.burn||0)>0))fx={...fx,pierce:true}}
+  const r=_applyFx(me,foe,it,fx,m);
+  if(fx.t==='dmg'&&m>1&&foe&&F){
+   const cf=fx105(it,'critChargeFriends105');if(cf){let n=0;for(const o of me.items)if(o!==it&&!o.broken&&o.def.tags.includes('Friend')){chargeCombatItem(o,cf.v);n++}if(n)log(me,`${it.def.icon} ${it.def.name}: the crit Charges ${n} Friend${n>1?'s':''} ${cf.v}s`)}
+   const cs=fx105(it,'critSlow105');if(cs){const s=_applyFx(me,foe,it,{t:'slow',n:1,d:cs.d,biggest:true},1);if(s)log(me,`${it.def.icon} ${it.def.name}: ${s}`)}
+   const st=fx105(it,'critStrip105');if(st){const s=_applyFx(me,foe,it,{t:'stripShield',v:st.v},1);if(s)log(me,`${it.def.icon} ${it.def.name}: ${s}`)}
+   if(isW(it))for(const o of me.items){const f=!o.broken&&fx105(o,'critHeal105');if(f){const h=_applyFx(me,foe,o,{t:'heal',v:f.v},1);if(h)log(me,`${o.def.icon} ${o.def.name}: ${h}`)}}
+  }
+  return r};
+ const _damage=damage;
+ damage=function(side,v,kind,crit,bypass){const other=foeOf105(side);
+  if(kind==='hit'&&other&&other.pierceUntil105>F.ticks*TICK)bypass=true;
+  const dg0=side.dodge||0,hp0=side.hp,r=_damage(side,v,kind,crit,bypass);
+  if(F&&side.items&&kind==='hit'){
+   if(dg0>0&&(side.dodge||0)<dg0)for(const o of side.items){const f=!o.broken&&fx105(o,'dodgeCharge105');if(!f||(o.dc105||0)>=f.max)continue;o.dc105=(o.dc105||0)+1;let n=0;for(const w of side.items)if(!w.broken&&isW(w)){chargeCombatItem(w,f.v);n++}if(n)log(side,`${o.def.icon} ${o.def.name}: the dodge Charges ${n} Weapon${n>1?'s':''} ${f.v}s`)}
+   if(hp0-side.hp>0)for(const o of side.items){const f=!o.broken&&o.def.fx.find(x=>x.hitRamp105);if(f)o.hr105=Math.min(f.hitRamp105.max,(o.hr105||0)+1)}}
+  return r};
+ const _useItem=useItem;
+ useItem=function(me,foe,it){const d=it.def,mc0=d.multicast;let mc=mc0||1,ch=false;
+  const fm=fx105(it,'friendMulti105');if(fm&&me.items.filter(o=>!o.broken&&o.def.tags.includes('Friend')).length>=fm.n){mc++;ch=true}
+  const bm=fx105(it,'burnMulti105');if(bm&&(foe.burn||0)>0){mc=Math.max(mc,bm.n);ch=true}
+  if(fx105(it,'levelMulti105')&&(me.sysLevel||0)>0){mc+=me.sysLevel;ch=true}
+  if(fx105(it,'noContractMulti105')&&!(me.contracts&&me.contracts.length)){mc++;ch=true}
+  if(d.id==='sisters'){const n=me.items.filter(o=>!o.broken&&o.def.id==='misaka_10032').length;if(n){mc+=n;ch=true}}
+  if((d.id==='sisters'||d.id==='misaka_10032')&&has105(me,'sisterHit105')){mc++;ch=true}
+  if(ch)d.multicast=mc;
+  try{_useItem(me,foe,it)}finally{if(ch){if(mc0==null)delete d.multicast;else d.multicast=mc0}}
+  if(d.tags.includes('Friend')){me.friendN105=(me.friendN105||0)+1;me.lastFriend105=it;
+   for(const o of me.items){const f=o!==it&&!o.broken&&fx105(o,'friendChargeMe105');if(f)chargeCombatItem(o,f.v)}}
+  it.fMark105=me.friendN105||0};
+ const _crit=critChanceOf;
+ critChanceOf=function(me,it,prepared,peek){let c=_crit(me,it,prepared,peek);const foe=foeOf105(me);
+  if(isW(it)&&foe&&foe.items){const oh=has105(me,'slowedCrit105');if(oh)c+=fx105(oh,'slowedCrit105').v*foe.items.filter(o=>!o.broken&&o.slow>0).length}
+  const cr=fx105(it,'critRamp105');if(cr)c+=Math.min(cr.max,cr.v*Math.max(0,(it.uses||1)-1));
+  return c};
+ const _identBonus=identBonus;
+ identBonus=function(me,foe,it,fx){let b=_identBonus(me,foe,it,fx);const T=VAL_MULT[it.inst.tier];
+  if(fx.perBurn105&&foe)b+=Math.min(fx.perBurn105.max,(foe.burn||0)*fx.perBurn105.v)*T;
+  if(fx.sinceFriend105&&(me.friendN105||0)>(it.fMark105||0))b+=fx.sinceFriend105*T;
+  if(fx.hitRamp105)b+=(it.hr105||0)*fx.hitRamp105.v*T;
+  if(fx.perHealed105)b+=Math.min(fx.perHealed105.max,Math.floor((me.healedTotal||0)/fx.perHealed105.per))*T;
+  if(fx.t==='dmg'&&it.def.tags.includes('Spell')&&foe&&foe.items){const fr=foe.items.filter(o=>!o.broken&&o.freeze>0).length;if(fr)for(const o of me.items){const f=!o.broken&&fx105(o,'frozenSpellDmg105');if(f)b+=f.v*VAL_MULT[o.inst.tier]*fr}}
+  return b};
+ const _identText=identText;
+ identText=function(fx,inst){let t=_identText(fx,inst);const T=VAL_MULT[inst.tier];
+  if(fx.perBurn105)t+=` (+${fx.perBurn105.v*T} per enemy Burn, up to +${fx.perBurn105.max*T})`;
+  if(fx.sinceFriend105)t+=` (+${fx.sinceFriend105*T} if you used a Friend since its last use)`;
+  if(fx.hitRamp105)t+=` (+${fx.hitRamp105.v*T} for each enemy hit that got through to you this fight, up to ${fx.hitRamp105.max} times)`;
+  if(fx.perHealed105)t+=` (+${T} per ${fx.perHealed105.per} HP you have healed this fight, up to +${fx.perHealed105.max*T})`;
+  if(fx.burnPierce105)t+=`; ignores Shield while the enemy is Burning`;
+  return t};
+ const _fxText=fxText;
+ fxText=function(fx,inst){const T=VAL_MULT[inst.tier],it0=ITEMS[inst.id],f=it0&&it0.tierScale?tierFx(fx,inst.tier):fx;
+  switch(fx.t){
+   case 'chargeBiggest105':return `${kw('Charge')} your biggest Weapon ${fx.v}s (+${fx.low}s at 50% HP or below)`;
+   case 'dodgeCharge105':return `Whenever you Dodge an enemy hit: ${kw('Charge')} your Weapon items ${fx.v}s (up to ${fx.max} times a fight)`;
+   case 'friendChargeMe105':return `Whenever you use another Friend: ${kw('Charge')} this item ${fx.v}s`;
+   case 'critChargeFriends105':return `Its crits ${kw('Charge')} your other Friend items ${fx.v}s`;
+   case 'pierceFor105':return `For ${fx.d}s your hits ignore Shield`;
+   case 'slowedCrit105':return `Your Weapons gain +${Math.round(fx.v*100)}% crit chance for each ${kw('Slowed')} enemy item`;
+   case 'critHeal105':return `Whenever a Weapon crits: Heal <b>${fx.v*T}</b>`;
+   case 'frozenSpellDmg105':return `Your damaging Spells deal <b>+${fx.v*T}</b> for each ${kw('Frozen')} enemy item`;
+   case 'critRamp105':return `+${Math.round(fx.v*100)}% crit chance after each use (up to +${Math.round(fx.max*100)}%)`;
+   case 'critSlow105':return `Its crits ${kw('Slow')} the enemy's biggest item for ${fx.d}s`;
+   case 'friendMulti105':return `With ${fx.n}+ Friend items on your board: hits once more`;
+   case 'chargeBurners105':return `${kw('Charge')} your items that apply Burn ${fx.v}s`;
+   case 'burnMulti105':return `If the enemy is Burning: hits ${fx.n} times`;
+   case 'levelMulti105':return `Hits once more for each LEVEL UP this fight`;
+   case 'noContractMulti105':return `While you have no Contract active: hits once more`;
+   case 'hasteLastFriend105':return `${kw('Haste')} the last Friend you used for ${f.d}s`;
+   case 'sisterHit105':return `Your Sisters Network and Misaka 10032 hit once more`;
+   case 'critStrip105':return `Its crits remove up to <b>${fx.v*T}</b> enemy Shield`;
+  }
+  return _fxText(fx,inst)};
+ const _descLines=descLines;
+ descLines=function(inst){const L=_descLines(inst);if(inst.id==='sisters')L.push('Each Misaka 10032 on your board adds 1 hit');if(inst.id==='misaka_10032')L.push('Counts as a Sister: each one adds 1 hit to Sisters Network');return L};
 }
 const ALL_SHOP=Object.values(ITEMS).filter(d=>!d.special&&(d.hero==='fuuko'||!LEGACY_HEROES.some(h=>h.id===d.hero))).map(d=>d.id);
 
