@@ -4267,7 +4267,7 @@ I('vegeta','battle_scars','Battle-Worn Armor','🛡️',2,['Apparel'],8,[{t:'shi
 I('vegeta','final_shine','Final Shine Attack','💚',3,['Weapon'],12,[{t:'dmg',v:50}],{atLow:{v:.3,fx:[{t:'dmg',v:120},{t:'selfdmg',v:10}]}});
 I('vegeta','trunks','Future Trunks','🗡️',2,['Friend','Weapon'],6,[{t:'dmg',v:20,when:{c:'has:armor',v:5}}],{multicast:2});
 I('vegeta','ssb_evo','Super Saiyan Blue Evolution','🔷',2,['Tool'],8,[{t:'haste',to:'tag:Weapon',d:2},{t:'wcrit',v:.05,max:.2}]);
-I('vegeta','ki_barrage','Continuous Energy Bullet','🔆',1,['Weapon'],4,[{t:'dmg',v:6}],{multicast:3,crit:.1});
+I('vegeta','ki_barrage','Continuous Energy Bullet','🔆',1,['Weapon'],4,[{t:'dmg',v:8}],{multicast:3,crit:.1});
 I('vegeta','spirit_fission','Forced Spirit Fission','✋',1,['Tool'],12,[{t:'break',pick:'small',first:true},{t:'wcrit',v:.1,max:.1}]);
 // Luffy: Gear Third / Crew (Gear Fifth is already Luffy's ultimate; Gatling became Storm because Jet Gatling is a fusion)
 I('luffy','gear3','Gear Third: Elephant Gun','🐘',3,['Weapon'],9,[{t:'dmg',v:55}],{atLow:{v:.3,fx:[{t:'haste',to:'all',d:3},{t:'empower',tag:'Weapon',stat:'dmg',v:8}]}});
@@ -4498,7 +4498,7 @@ I('denji','chainsaw_man','Chainsaw Man','⛓️',3,['Weapon'],3,[{t:'dmg',v:14},
 I('denji','hero_of_hell','Hero of Hell','😈',3,['Weapon'],10,[{t:'dmg',v:120},{t:'heal',v:60}],{special:'ult'});
 I('denji','chainsaw_rip','Chainsaw Rip','⚙️',1,['Weapon'],12,[{t:'dmg',v:18},{t:'break',pick:'small',first:true},{t:'selfdmg',v:2}]);
 // Vegeta
-I('vegeta','galick','Galick Gun','💜',2,['Weapon'],5,[{t:'dmg',v:32}],{crit:0.15,critShield:8,critShieldMax:3});
+I('vegeta','galick','Galick Gun','💜',2,['Weapon'],5,[{t:'dmg',v:38}],{crit:0.15,critShield:8,critShieldMax:3});
 I('vegeta','big_bang','Big Bang Attack','🔆',3,['Weapon'],8.5,[{t:'dmg',v:80,critShieldBreak:true}],{crit:0.1});
 I('vegeta','armor','Saiyan Armor','🦺',2,['Apparel'],7,[{t:'shield',v:32,when:{c:'hurt',v:14},armorMark:true}]);
 I('vegeta','pride','Saiyan Pride','😤',1,['Tool'],8,[{t:'shield',v:9},{t:'prideMark',v:.1,outmatched:.15}]);
@@ -4629,10 +4629,10 @@ I('jinwoo','extraction','Shadow Extraction','👤',2,['Tool','Shadow'],14,[{t:'c
 
 // Ainz uses timed contracts and consumable spell Seals, independent of Shadow Command.
 I('ainz','ainz_grasp','Grasp Heart','✊',2,['Weapon','Spell'],5,[{t:'dmg',v:36,when:{c:'foeLow',v:12}},{t:'slow',n:1,d:1}]);
-I('ainz','ainz_knight','Create Undead: Death Knight','🛡️',2,['Friend','Undead','Contract'],10,[{t:'contract',v:18,d:6,interval:2,shield:18}],{lastStand:true});
-I('ainz','ainz_skull','Summon Undead: Elemental Skull','💀',2,['Friend','Undead','Contract'],11,[{t:'contract',v:15,d:6,interval:1.5}]);
+I('ainz','ainz_knight','Create Undead: Death Knight','🛡️',2,['Friend','Undead','Contract'],10,[{t:'contract',v:22,d:6,interval:2,shield:24}],{lastStand:true});
+I('ainz','ainz_skull','Summon Undead: Elemental Skull','💀',2,['Friend','Undead','Contract'],11,[{t:'contract',v:18,d:6,interval:1.5}]);
 I('ainz','ainz_negative','Negative Burst','🌑',2,['Weapon','Spell'],6,[{t:'dmg',v:40},{t:'extendContract',v:1}]);
-I('ainz','ainz_delay','Delay Magic','📜',1,['Tool'],5,[{t:'seal',v:1},{t:'shield',v:6},{t:'nextSpellDouble'}]);
+I('ainz','ainz_delay','Delay Magic','📜',1,['Tool'],5,[{t:'seal',v:1},{t:'shield',v:10},{t:'nextSpellDouble'}]);
 I('ainz','ainz_staff','Staff of Ainz Ooal Gown','🔱',2,['Tool','Relic'],7,[{t:'charge',to:'adjSpell',v:1},{t:'extendContract',v:2}]);
 I('ainz','ainz_beryl','Body of Effulgent Beryl','💎',1,['Spell','Apparel'],8,[{t:'shield',v:30},{t:'beryl'}],{opening:true});
 I('ainz','ainz_lethal','Greater Lethal','🟣',1,['Spell'],7,[{t:'heal',v:30},{t:'extendContract',v:1}],{note:'Negative-energy recovery is adapted as healing for the wielder; not instant damage.'});
