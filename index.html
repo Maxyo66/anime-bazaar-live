@@ -1290,6 +1290,25 @@ const HFX=(()=>{
  const arcAt=(a,b,q,h=0)=>{const p=lerp(a,b,q);p.y-=Math.sin(q*Math.PI)*h;return p};
  function puff(c,x,y,r,col,s=0){c.fillStyle=col;for(let i=0;i<6;i++){const an=i/6*TAU+s*.3;c.beginPath();c.arc(x+Math.cos(an)*r*.55,y+Math.sin(an)*r*.45,r*(.5+.12*Math.sin(i*3+s)),0,TAU);c.fill()}c.beginPath();c.arc(x,y,r*.7,0,TAU);c.fill()}
  function starP(c,x,y,r,n,col,rot=0){c.beginPath();for(let i=0;i<n*2;i++){const an=rot+i/(n*2)*TAU,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}c.closePath();c.fillStyle=col;c.fill()}
+ // Ukiyo-e water ribbon (2026-12-04): an arc that tapers toward its tail, drawn as dark outline, mid blue body, light
+ // inner band and a white foam line, with an optional curling crest at its head (Demon Slayer's Water Breathing look).
+ function waveArc(c,cx,cy,r,a0,a1,w,ry=1,curl=false,ph=0){const N=34,sg=Math.sign(a1-a0)||1,O=[],I=[],C=[];c.save();c.lineJoin='round';c.lineCap='round';
+  for(let i=0;i<=N;i++){const u=i/N,an=a0+(a1-a0)*u,tp=.15+.85*Math.pow(u,.7),hw=w*.62*tp*(1+.22*Math.sin(u*17-ph*9)+.12*Math.sin(u*31+ph*5)),co=Math.cos(an),si=Math.sin(an);
+   O.push([cx+co*(r+hw),cy+si*(r+hw)*ry]);I.push([cx+co*(r-hw*.8),cy+si*(r-hw*.8)*ry]);C.push([cx+co*r,cy+si*r*ry,u,an,hw])}
+  const path=(A,B)=>{c.beginPath();A.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));for(let i=B.length-1;i>=0;i--)c.lineTo(B[i][0],B[i][1]);c.closePath()};
+  path(O,I);c.fillStyle='rgba(30,112,205,.82)';c.fill();
+  path(O,C.map(([,,,an,hw])=>[cx+Math.cos(an)*(r+hw*.3),cy+Math.sin(an)*(r+hw*.3)*ry]));c.fillStyle='rgba(98,190,245,.85)';c.fill();path(O,C.map(([,,,an,hw])=>[cx+Math.cos(an)*(r+hw*.72),cy+Math.sin(an)*(r+hw*.72)*ry]));c.fillStyle='rgba(200,240,255,.8)';c.fill();
+  c.strokeStyle='rgba(12,52,110,.9)';c.lineWidth=1.8;c.beginPath();I.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();c.beginPath();O.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+  c.strokeStyle='rgba(235,250,255,.7)';c.lineWidth=1.3;for(let j=0;j<6;j++){const u0=(j/6+ph*.9)%1,i0=Math.floor(u0*N),i1=Math.min(N,i0+3);c.beginPath();for(let i=i0;i<=i1;i++){const an=C[i][3],off=(j%2?-.35:.15)*C[i][4],x=cx+Math.cos(an)*(r+off),y=cy+Math.sin(an)*(r+off)*ry;i>i0?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  for(let i=2;i<=N;i+=2){const [x,y]=O[i],u=i/N,fr=1+3*u*(.6+.4*Math.sin(i*2.3+ph*7));c.fillStyle='rgba(245,252,255,.88)';c.beginPath();c.arc(x,y,fr,0,TAU);c.fill()}
+  for(let i=0;i<9;i++){const u=.3+.7*((i*.37+ph*1.3)%1),k=Math.floor(u*N),[ox,oy]=O[k],an=C[k][3],d=3+((i*7+ph*40)%16);c.fillStyle='rgba(205,238,255,.8)';c.beginPath();c.arc(ox+Math.cos(an)*d,oy+Math.sin(an)*d*ry,1.3+(i%3)*.5,0,TAU);c.fill()}
+  if(curl){const [hx,hy,,an,hw]=C[N],tx=-Math.sin(an)*sg,ty=Math.cos(an)*sg*ry,nx=Math.cos(an),ny=Math.sin(an)*ry,R0=Math.max(4,w*.42);
+   for(const [d,o,rr] of [[.2,.35,1],[.7,.1,.78],[1.1,-.25,.6],[.1,-.45,.55]]){const x=hx+tx*R0*d+nx*R0*o,y=hy+ty*R0*d+ny*R0*o;c.fillStyle='rgba(12,52,110,.9)';c.beginPath();c.arc(x,y,R0*rr+1.5,0,TAU);c.fill()}
+   for(const [d,o,rr] of [[.2,.35,1],[.7,.1,.78],[1.1,-.25,.6],[.1,-.45,.55]]){const x=hx+tx*R0*d+nx*R0*o,y=hy+ty*R0*d+ny*R0*o;c.fillStyle='#f2fbff';c.beginPath();c.arc(x,y,R0*rr,0,TAU);c.fill()}
+   c.strokeStyle='#3a9ae0';c.lineWidth=1.6;c.beginPath();for(let j=0;j<=14;j++){const aa=an+Math.PI+sg*j*.5+ph*3,rd=R0*.8*(1-j/16),x=hx+tx*R0*.3+Math.cos(aa)*rd,y=hy+ty*R0*.3+Math.sin(aa)*rd;j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  c.restore()}
+ function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
+   c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
  function claws(c,x,y,q,col,n=3,len=90,ang=-.9){c.save();c.translate(x,y);c.rotate(ang);for(let i=0;i<n;i++){const off=(i-(n-1)/2)*16,l=len*q;c.beginPath();c.moveTo(-len/2,off-6);c.quadraticCurveTo(0,off+6,-len/2+l,off-4);c.lineWidth=7-i%2;c.strokeStyle=INK;c.stroke();c.lineWidth=4;c.strokeStyle=col;c.stroke()}c.restore()}
  // Small hand-drawn props for the relic, food and gear cards. Drawn around (0,0) at about 50px.
@@ -1477,6 +1496,22 @@ const HFX=(()=>{
   dash(a,b,col,o){const n=o.bolts||1;add({dur:o.quiet?.35:.55,at:.3,hit(){if(!o.quiet)hitAt(b,col,!!o.big,o.word||'霹靂','#ffe04a')},draw(c,k,t){const fade=k<.3?1:Math.max(0,1-(k-.3)/.7),s=step(t),q=Math.min(1,k/.18);
     for(let z=0;z<n;z++){const start=o.quiet?b:a,end=o.quiet?{x:b.x+jit(z,5,70),y:b.y+jit(z,6,60)}:b,tip=lerp(start,end,q);c.globalCompositeOperation='lighter';c.strokeStyle=col;c.globalAlpha=fade;c.lineWidth=o.quiet?3:6;c.beginPath();
      for(let i=0;i<=10;i++){const p=lerp(start,tip,i/10),d=i%10?jit(i,s+z*3,o.quiet?8:18):0;i?c.lineTo(p.x+d,p.y-d):c.moveTo(p.x,p.y)}c.stroke();c.strokeStyle='#fff';c.lineWidth=o.quiet?1:2;c.stroke()}}})},
+  // Zenitsu, Thunderclap and Flash (2026-12-04): crackles gather at his feet, one gold bolt runs straight along the
+  // ground to the enemy, the single cut opens a beat later and he is crouched past them, sheathing his sword.
+  thunderclap(a,b,col,o){add({dur:1.1,at:.4,hit(){hitAt(b,'#ffe04a',!!o.big);sparks(b.x,b.y,'#ffe04a',10,200,.35,2)},draw(c,k,t){c.save();const s=step(t);c.lineJoin='round';c.lineCap='round';
+    if(k<.32){c.globalAlpha=Math.min(1,k/.12);c.strokeStyle='#ffe04a';c.lineWidth=2;for(let i=0;i<5;i++){const an=jit(i,s,Math.PI),r=26;c.beginPath();for(let j=0;j<4;j++){const aa=an+jit(j,s+i,.5),rr=r*(.35+j*.3);const x=a.x+Math.cos(aa)*rr,y=a.y+18+Math.sin(aa)*rr*.5;j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+    if(k>=.28&&k<.92){const q=Math.min(1,(k-.28)/.12),fade=k<.48?1:Math.max(0,1-(k-.48)/.44),tip=lerp(a,b,q),pts=[];c.globalAlpha=fade;
+     for(let i=0;i<=14;i++){const p=lerp(a,tip,i/14),d=(i&&i<14)?jit(i,s,9):0;pts.push([p.x,p.y+16+d])}
+     for(const [cl,w] of [['rgba(255,170,20,.3)',16],['#ffd23a',6],['#fffbe0',2]]){c.strokeStyle=cl;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+     c.strokeStyle='#ffe04a';c.lineWidth=1.5;for(let i=2;i<13;i+=3){const [x,y]=pts[i];c.beginPath();c.moveTo(x,y);c.lineTo(x+jit(i,s+5,12),y-8-Math.abs(jit(i,s+7,14)));c.lineTo(x+jit(i,s+8,20),y-18-Math.abs(jit(i,s+9,18)));c.stroke()}}
+    if(k>.4){const q=Math.min(1,(k-.4)/.1),fade=k<.6?1:Math.max(0,1-(k-.6)/.4);c.globalAlpha=fade;c.save();c.translate(b.x,b.y);c.rotate(-.16);c.strokeStyle='#ffcf3a';c.lineWidth=7;c.beginPath();c.moveTo(-70*q,0);c.lineTo(70*q,0);c.stroke();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();c.restore();
+     const zx=b.x+78,zy=b.y+8,al=Math.min(1,(k-.4)/.08)*(k>.85?Math.max(0,(1-k)/.15):1);c.globalAlpha=al;c.save();c.translate(zx,zy);c.scale(1.7,1.7);
+     c.fillStyle='#f2b51c';c.beginPath();c.moveTo(-14,-6);c.lineTo(14,-8);c.lineTo(18,16);c.lineTo(-16,16);c.closePath();outline(c,'#f2b51c',2);
+     c.fillStyle='#fff8e6';for(let i=0;i<3;i++){c.beginPath();c.moveTo(-12+i*10,16);c.lineTo(-7+i*10,7);c.lineTo(-2+i*10,16);c.closePath();c.fill()}
+     c.fillStyle='#f6cfa6';c.beginPath();c.arc(2,-14,8,0,TAU);outline(c,'#f6cfa6',2);c.fillStyle='#ffd23a';c.beginPath();c.moveTo(-9,-13);for(const [x,y] of [[-16,-17],[-9,-20],[-14,-27],[-4,-24],[-3,-31],[3,-24],[10,-28],[8,-20],[13,-17],[9,-12]])c.lineTo(x,y);c.lineTo(4,-17);c.lineTo(-3,-15);c.closePath();outline(c,'#ffd23a',1.5);
+     c.save();c.translate(-6,6);c.rotate(-.15);blade(c,k<.78?36:14,4,'#2a2a2a','#fff6c0');c.restore();c.restore();
+     if(k>.78&&k<.9){c.globalAlpha=1-(k-.78)/.12;c.strokeStyle='#fffbe0';c.lineWidth=1.5;for(let i=0;i<4;i++){const an=i/4*TAU+.4;c.beginPath();c.moveTo(zx-4+Math.cos(an)*6,zy+20+Math.sin(an)*6);c.lineTo(zx-4+Math.cos(an)*13,zy+20+Math.sin(an)*13);c.stroke()}}}
+    c.restore()}})},
   // Lapse: a small sphere drags everything inward
   pull(a,b,col,o){add({dur:.8,at:.6,hit(){hitAt(b,col,!!o.big,o.word||'蒼',col)},draw(c,k,t){const fade=k>.7?(1-k)/.3:1;c.globalAlpha=fade;c.strokeStyle=col;c.lineWidth=2;
     for(let i=0;i<18;i++){const ang=i/18*TAU+jit(i,1,.2),q=((t*1.6+i/18)%1),r=110*(1-q);c.beginPath();c.moveTo(b.x+Math.cos(ang)*r,b.y+Math.sin(ang)*r);c.lineTo(b.x+Math.cos(ang)*(r+18),b.y+Math.sin(ang)*(r+18));c.stroke()}
@@ -2067,9 +2102,11 @@ const HFX=(()=>{
     const an=-2.4+2.6*q;c.save();c.rotate(an+Math.PI/2);c.translate(0,-60);c.fillStyle='#14101a';c.fillRect(-3,-46,6,46);c.strokeStyle='#5a6a7a';c.lineWidth=1.2;c.strokeRect(-3,-46,6,46);c.fillStyle='#c8a03a';c.fillRect(-7,0,14,4);c.fillStyle='#2a3a6a';c.fillRect(-2.5,4,5,14);c.restore();
     for(let i=0;i<8;i++){const aa=-2.4+2.6*q*i/8;c.fillStyle='rgba(200,235,255,.8)';c.beginPath();c.arc(Math.cos(aa)*(74+jit(i,1,6)),Math.sin(aa)*(74+jit(i,2,6)),2.5,0,TAU);c.fill()}c.restore()}})},
   // Water Breathing: a stream of water winds around you like a river dragon and flows on toward the card beside you
-  waterflow(a,b,col,o){add({dur:1.2,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;c.lineCap='round';for(let j=0;j<3;j++){c.strokeStyle=['rgba(70,150,240,.75)','rgba(130,200,255,.8)','rgba(230,248,255,.9)'][j];c.lineWidth=14-j*5;c.beginPath();
-      for(let i=0;i<=40;i++){const u=i/40,an=u*TAU*1.4+k*6,r=58-u*14,x=b.x+Math.cos(an)*r,y=b.y+Math.sin(an)*r*.55-u*10;if(u>k*1.2)break;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
-    const hx=b.x+Math.cos(Math.min(k*1.2,1)*TAU*1.4+k*6)*44,hy=b.y+Math.sin(Math.min(k*1.2,1)*TAU*1.4+k*6)*24;c.fillStyle='#eaf6ff';c.beginPath();c.arc(hx,hy,5,0,TAU);c.fill();c.restore()}});sfxText({x:b.x+40,y:b.y-60},'全集中','#9cd2ff',26,-.1,.1)},
+  waterflow(a,b,col,o){add({dur:1.3,draw(c,k,t){c.save();c.globalAlpha=k>.78?Math.max(0,(1-k)/.22):Math.min(1,k/.08);
+    const head=-Math.PI*.5+ease(Math.min(1,k/.7))*TAU*1.15,tail=head-Math.min(4.4,.6+k*7),cy=b.y+18-ease(Math.min(1,k/.7))*22;
+    waveArc(c,b.x,cy,70,tail,head,24,.42,true,t);
+    if(k>.45){const q=(k-.45)/.55;for(let i=0;i<2;i++){const qq=q-i*.18;if(qq<=0)continue;c.globalAlpha=Math.max(0,1-qq)*.8;c.strokeStyle=i?'#effbff':'#2f8fd8';c.lineWidth=i?1.5:3;c.beginPath();c.ellipse(b.x,b.y+34,26+qq*58,(26+qq*58)*.28,0,0,TAU);c.stroke()}}
+    c.restore()}})},
   // Hinokami Kagura: the Dance of the Fire God: a full circle of roaring flame whirls around the blade and crashes down
   hinokami(a,b,col,o){add({dur:1,at:.55,hit(){hitAt(b,'#ff7a1a',true,'ヒノカミ神楽','#ffb43b');ring(b.x,b.y,'#ff9a2a',20,140,.5,8);sparks(b.x,b.y,'#ffcf6b',26,320,.6,3.5,-60)},draw(c,k,t){const fade=k>.75?(1-k)/.25:1,q=ease(Math.min(1,k/.55)),p=lerp(a,b,q),s=step(t);c.save();c.globalAlpha=fade;c.translate(p.x,p.y);c.rotate(k*TAU*1.6);c.globalCompositeOperation='lighter';
     for(let i=0;i<22;i++){const an=i/22*TAU,r=46+jit(i+s,1,6),h=18+16*Math.abs(Math.sin(i*1.9+s));c.save();c.rotate(an);c.beginPath();c.moveTo(r,-7);c.quadraticCurveTo(r+h,jit(i+s,2,6),r,7);c.closePath();c.fillStyle=i%3?'rgba(255,120,30,.8)':'rgba(255,220,120,.85)';c.fill();c.restore()}
@@ -3965,11 +4002,24 @@ const HFX=(()=>{
     for(let i=0;i<14;i++){const an=i/14*TAU,len=r+Math.abs(jit(i,s,18));c.beginPath();c.moveTo(a.x+Math.cos(an)*r*.5,a.y+Math.sin(an)*r*.6);c.quadraticCurveTo(a.x+Math.cos(an+.2)*len*.8,a.y+Math.sin(an+.2)*len*.8-10,a.x+Math.cos(an)*len,a.y+Math.sin(an)*len-18);c.strokeStyle=i%2?'#ffd23f':'#fff3b0';c.lineWidth=5;c.stroke()}
     for(let z=0;z<3;z++)zap(c,a.x+jit(z,s,30),a.y-50,a.x+jit(z+4,s,30),a.y+40,s+z,'#9ce9ff',2);c.restore()}})},
   // Water Wheel: Tanjiro flips forward and the water blade rolls down onto the target
-  waterflip(a,b,col,o){add({dur:.8,at:.62,hit(){hitAt(b,'#72dfff',false,'弐ノ型','#c5f7ff')},draw(c,k,t){if(k>.72)return;const q=ease(Math.min(1,k/.6)),p=arcAt(a,b,q,90);c.save();c.translate(p.x,p.y);c.rotate(q*TAU*1.2);
-    for(let j=0;j<2;j++){c.strokeStyle=j?'#ffffff':'#2f8fd0';c.lineWidth=j?3:12;c.beginPath();c.arc(0,0,34,0,Math.PI*1.4);c.stroke()}c.save();c.rotate(.6);blade(c,46,6,'#2a2a2a','#9ce9ff');c.restore();c.restore()}})},
+  waterflip(a,b,col,o){add({dur:1.05,at:.6,hit(){if(o.big)hitAt(b,'#3a9ae0',true);else shake(4,200)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    if(k<.62){const q=ease(Math.min(1,k/.6)),p=arcAt(a,b,q,90),rot=q*TAU*1.25;
+     waveArc(c,p.x,p.y,42,rot-Math.min(4.6,.8+q*7),rot,26,1,true,t);
+     c.save();c.translate(p.x,p.y);c.rotate(rot);blade(c,40,6,'#2a2a2a','#9ce9ff');c.fillStyle='#2a2a2a';c.beginPath();c.arc(0,0,5,0,TAU);c.fill();c.restore();
+     for(let i=1;i<6;i++){const pp=arcAt(a,b,Math.max(0,q-i*.06),90);c.globalAlpha=fo(k)*(1-i/6);c.fillStyle='#bfeaff';c.beginPath();c.arc(pp.x+jit(i,3,8),pp.y+42,3.2-i*.4,0,TAU);c.fill()}}
+    if(k>=.6){const q=Math.min(1,(k-.6)/.4),h=72*Math.sin(Math.min(1,q*1.8)*Math.PI*.5)*(1-q*.35);c.globalAlpha=fo(k)*(q<.7?1:(1-q)/.3);c.lineCap='round';
+     const by=b.y+28,W=26+q*44,P=[];for(let i=0;i<=16;i++){const u=i/16,pk=i%2,x=b.x+(u-.5)*2*W*(pk?1.08:1),hh=pk?h*(.5+.5*Math.abs(Math.sin(i*1.7+1))):h*.22*(1-Math.abs(u-.5));P.push([x,by-hh*(1-Math.abs(u-.5)*.6)])}
+     const crown=(sc)=>{c.beginPath();c.moveTo(b.x-W*sc,by);P.forEach(([x,y])=>c.lineTo(b.x+(x-b.x)*sc,by+(y-by)*sc));c.lineTo(b.x+W*sc,by);c.quadraticCurveTo(b.x,by+14*sc,b.x-W*sc,by);c.closePath()};
+     crown(1);c.fillStyle='rgba(30,112,205,.85)';c.fill();c.strokeStyle='rgba(12,52,110,.9)';c.lineWidth=2;c.stroke();crown(.7);c.fillStyle='rgba(98,190,245,.85)';c.fill();crown(.4);c.fillStyle='rgba(200,240,255,.75)';c.fill();
+     for(let i=1;i<16;i+=2){const [x,y]=P[i];c.fillStyle='rgba(12,52,110,.9)';c.beginPath();c.arc(x,y,4,0,TAU);c.fill();c.fillStyle='#f2fbff';c.beginPath();c.arc(x,y,2.8,0,TAU);c.fill()}
+     c.strokeStyle='rgba(160,220,255,.7)';c.lineWidth=2.5;c.beginPath();c.ellipse(b.x,b.y+28,24+q*64,(24+q*64)*.28,0,0,TAU);c.stroke();waterDrops(c,b.x,b.y+10,10,q,7)}
+    c.restore()}})},
   // Striking Tide: a chain of quick water slashes from alternating sides
-  strikingtide(a,b,col,o){add({dur:.75,at:.5,hit(){hitAt(b,'#5ac8ff',false,'肆ノ型','#c5f7ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<4;i++){const s=Math.min(1,Math.max(0,(k-i*.12)/.25));if(s<=0)continue;const d=i%2?1:-1;
-    c.save();c.translate(b.x,b.y);c.rotate(d*.6);c.strokeStyle='#2f8fd0';c.lineWidth=9;c.beginPath();c.arc(0,0,48,-1.2,-1.2+2.4*ease(s));c.stroke();c.strokeStyle='#e8fbff';c.lineWidth=3;c.stroke();c.restore()}c.restore()}})},
+  strikingtide(a,b,col,o){add({dur:.95,at:.5,hit(){if(o.big)hitAt(b,'#3a9ae0',true);else shake(4,200)},draw(c,k,t){c.save();
+    for(let i=0;i<4;i++){const life=k-i*.12;if(life<=0)continue;const s=Math.min(1,life/.2),al=life<.22?1:Math.max(0,1-(life-.22)/.3);if(al<=0)continue;const d=i%2?1:-1;
+     c.save();c.globalAlpha=al;c.translate(b.x+jit(i,2,14),b.y+jit(i,5,10));c.rotate(d*.55+jit(i,8,.25));c.scale(d,1);waveArc(c,0,0,56,-2.4,-2.4+2.6*ease(s),22,1,s<1,t+i);
+     if(life>.12)waterDrops(c,Math.cos(.2)*56,Math.sin(.2)*56,4,Math.min(1,(life-.12)/.4),i*3+1,70);c.restore()}
+    c.restore()}})},
   // Divergent Fist: the punch lands, a beat later a second blue shock ripples out
   divergent(a,b,col,o){add({dur:.95,at:.3,hit(){hitAt(b,'#f0c49b',false,'逕庭拳','#9cc8ff')},draw(c,k,t){const q=Math.min(1,k/.3),p=lerp(a,b,ease(q));if(k<.36)fist(c,p.x,p.y,17,'#f0c49b',Math.atan2(b.y-a.y,b.x-a.x));
     if(k>.55){const r=(k-.55)/.45;for(let i=0;i<3;i++){const rr=r*90-i*18;if(rr<=0)continue;c.globalAlpha=Math.max(0,1-rr/90);c.strokeStyle=i?'#9cc8ff':'#3a6ad8';c.lineWidth=6-i*1.5;c.beginPath();c.arc(b.x,b.y,rr,0,TAU);c.stroke()}c.globalAlpha=1}}})},
@@ -4203,7 +4253,7 @@ const HERO_SIGS={orihime:['orihimeshield','#ffb0d0',{self:true}],chad:['brazodia
  shadow_clone:['poof','#ff8a2a'],clone_squad:['clones','#ff8a2a',{count:6}],kunai:['kunai','#cfd6de'],gamabunta:['stomp','#d4553a'],
  power_pole:['pole','#d43a2a'],kaioken20:['aura','#ff2a2a',{big:true,word:'界王拳'}],majin:['majin','#ffd23f'],pride_break:['pride','#4a8aff'],
  zoro:['santoryu','#7dd87d'],sanji:['diablejambe','#ff7a1a'],
- zenitsu:['dash','#ffe04a'],inosuke:['serrated','#9cd2ff'],severing:['waterwheel','#72dfff'],
+ zenitsu:['thunderclap','#ffe04a'],inosuke:['serrated','#9cd2ff'],severing:['waterwheel','#72dfff'],
  blue:['pull','#4a7aff'],red:['push','#ff4040'],yuji:['blackflash','#ff2a3a'],megumi:['dogs','#cfd6de'],
  alphonse:['stonefist','#9aa4ae'],mustang:['snap','#ff5a1a'],
  fern:['fernvolley','#e6dcff'],stark:['axe','#c0c8d0'],mimic:['chest','#8a5a2a'],
