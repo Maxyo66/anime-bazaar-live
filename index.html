@@ -1228,7 +1228,7 @@ const HFX=(()=>{
  const W=()=>innerWidth,H=()=>innerHeight;
  const glow=(c,x,y,r,col)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)};
  function outline(c,fill,w=4){c.lineJoin='round';c.lineCap='round';if(fill){c.fillStyle=fill;c.fill()}c.strokeStyle=INK;c.lineWidth=w;c.stroke()}
- function sfxText(p,txt,color,size=34,rot=-.15,delay=0){if(lite())size*=.8;const sfxWord=/[\u3040-\u30ff]/.test(txt)&&!/[\u4e00-\u9fff]/.test(txt)&&txt.replace(/[!！♥〜ー・ッ\s]/g,'').length<=4;if(sfxWord&&!sfxText.loud)return;{const now=performance.now();if(!sfxText.loud&&sfxText.gap>now)return;sfxText.gap=now+1200}if(VFX.fast&&VFX.fast()){if(sfxText.busy>performance.now())return;sfxText.busy=performance.now()+350;size*=.75}add({dur:.6+delay,draw(c,k,t){const q=(t-delay)/.6;if(q<0)return;const s=size*(q<.15?1+(1-q/.15)*.6:1);
+ function sfxText(p,txt,color,size=34,rot=-.15,delay=0){if(lite())size*=.8;if(!sfxText.loud)return;{const now=performance.now();if(sfxText.gap>now)return;sfxText.gap=now+1400}if(VFX.fast&&VFX.fast()){if(sfxText.busy>performance.now())return;sfxText.busy=performance.now()+350;size*=.75}add({dur:.6+delay,draw(c,k,t){const q=(t-delay)/.6;if(q<0)return;const s=size*(q<.15?1+(1-q/.15)*.6:1);
   c.translate(Math.min(innerWidth-60,Math.max(60,p.x))+jit(step(t),1,2),Math.max(36,p.y)-q*18+jit(step(t),2,2));c.rotate(rot);c.globalAlpha=q>.7?Math.max(0,(1-q)/.3):1;
   c.font=`900 ${s}px "Arial Black",Impact,"Yu Gothic","Meiryo",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
   c.lineWidth=s*.24;c.strokeStyle=INK;c.strokeText(txt,0,0);c.fillStyle=color;c.fillText(txt,0,0);c.lineWidth=Math.max(1,s*.05);c.strokeStyle='#fff';c.strokeText(txt,0,0)}})}
@@ -1268,7 +1268,7 @@ const HFX=(()=>{
   c.beginPath();c.moveTo(-9,-19);c.lineTo(-11,-12);c.lineTo(-7,-17);c.moveTo(9,-19);c.lineTo(11,-12);c.lineTo(7,-17);c.fillStyle='#ffd83a';c.fill();c.stroke();
   c.restore()}
  const lgx=c=>{const g=c.createLinearGradient(-5,-25,5,-19);g.addColorStop(0,'#f4f6fa');g.addColorStop(1,'#9aa4ae');return g};
- function hitAt(b,color,big,txt,txtColor){impact(b,color,big);if(SPR.on()&&!lite()){const rot=Math.random()*TAU;add({dur:big?.5:.35,draw(c,k){const f=1-k,q=ease(Math.min(1,k/.4));SPR.draw(c,'k_light_01',b.x,b.y,(big?190:140)*(.6+q*.6),{tint:color,add:true,alpha:f*.55});SPR.draw(c,big?'k_star_08':'k_star_06',b.x,b.y,(big?200:120)*(.5+q*.7),{tint:'#ffffff',add:true,alpha:f,rot});if(big)SPR.draw(c,'k_spark_03',b.x,b.y,170*(.7+q*.5),{tint:color,add:true,alpha:f*.8,rot:-rot})}})}if(big)impactFrame(b);if(txt)sfxText({x:b.x+30,y:b.y-50},txt,txtColor||color,big?46:30)}
+ function hitAt(b,color,big,txt,txtColor){impact(b,color,big);if(SPR.on()&&!lite()){const rot=Math.random()*TAU;add({dur:big?.5:.35,draw(c,k){const f=1-k,q=ease(Math.min(1,k/.4));SPR.draw(c,'k_light_01',b.x,b.y,(big?190:140)*(.6+q*.6),{tint:color,add:true,alpha:f*.55});SPR.draw(c,big?'k_star_08':'k_star_06',b.x,b.y,(big?200:120)*(.5+q*.7),{tint:'#ffffff',add:true,alpha:f,rot});if(big)SPR.draw(c,'k_spark_03',b.x,b.y,170*(.7+q*.5),{tint:color,add:true,alpha:f*.8,rot:-rot})}})}if(big)impactFrame(b);if(txt&&big){const was=sfxText.loud;sfxText.loud=true;try{sfxText({x:b.x+30,y:b.y-50},txt,txtColor||color,46)}finally{sfxText.loud=was}}}
  // ---- sprite texture layer (Claude 2026-11-14, Max 23:00 "use any and all you think might fit"): one atlas of licensed effect textures
  // (Kenney Particle Pack CC0; ColdVibeGames/Sketchvibe hand-drawn flames; Kalponic Studio Stylized VFX) drawn over the code-drawn attacks.
  // Settings > Effect textures turns it off (SET.spriteFx=false). Missing atlas = attacks still draw as before.
@@ -1518,9 +1518,14 @@ const HFX=(()=>{
      c.beginPath();c.rect(b.x+70,y-8,40,8);outline(c,'#5a3a1a',2);c.beginPath();c.arc(b.x+112,y-10,8,0,TAU);outline(c,'#3a2a1a',2)}
     else{c.strokeStyle=INK;c.lineWidth=3;for(let i=0;i<8;i++){const ang=i/8*TAU;let x=b.x,y=b.y+40;c.beginPath();c.moveTo(x,y);for(let j=1;j<=3;j++){x+=Math.cos(ang+jit(i,j,.4))*28;y+=Math.sin(ang+jit(i,j+3,.4))*9;c.lineTo(x,y)}c.stroke()}}}})},
   // ---- batch 3 (BZ-HERO-FX-03): one animation per attack ----
-  // Rigid red staff extends straight out, gold caps, then snaps back
-  pole(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);add({dur:.55,at:.3,hit(){hitAt(b,col,false,'伸びろ','#ff5a4a')},draw(c,k){const ext=k<.3?ease(k/.3):k<.55?1:1-ease((k-.55)/.45);if(ext<=0)return;
-    c.save();c.translate(a.x,a.y);c.rotate(ang);c.beginPath();c.rect(0,-6,L*ext,12);outline(c,col,3);for(const x of [0,L*ext-14]){c.beginPath();c.rect(x,-8,14,16);outline(c,'#f4c14a',2.5)}c.restore()}})},
+  // Power Pole (redrawn 2026-12-04): "Extend, Nyoibo!" - the red staff with gold caps shoots out with a little overshoot,
+  // speed lines streak along it, it rams the target, then snaps back.
+  pole(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);add({dur:.7,at:.28,hit(){hitAt(b,col,false,'伸びろ如意棒','#ff7a5a')},draw(c,k){
+    const ext=k<.28?ease(k/.28)*1.06:k<.4?1.06-.06*ease((k-.28)/.12):k<.6?1:1-ease((k-.6)/.4);if(ext<=0)return;
+    c.save();c.translate(a.x,a.y);c.rotate(ang);const len=L*ext;
+    if(k<.45){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;for(let i=0;i<4;i++){const y=(i<2?-1:1)*(14+(i%2)*8),x0=len*(.2+.18*i);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+60,y);c.stroke()}}
+    c.beginPath();c.rect(0,-8,len,16);outline(c,'#d8281e',3);c.fillStyle='rgba(255,150,130,.8)';c.fillRect(4,-5,Math.max(0,len-8),3);
+    for(const x of [0,len-18]){c.beginPath();c.rect(x,-10,18,20);outline(c,'#f4c14a',2.5);c.fillStyle='#fff1b0';c.fillRect(x+3,-7,12,3)}c.restore()}})},
   // Black tendrils snake out and coil around the target
   whip(a,b,col,o){const n=3;add({dur:.8,at:.5,hit(){hitAt(b,'#6a4a8a',false,'黒鞭','#c9a8ff')},draw(c,k,t){for(let i=0;i<n;i++){const q=Math.min(1,k/.5),off=(i-1)*14;c.beginPath();for(let j=0;j<=24;j++){const s=j/24*q,p=lerp(a,b,s),w=Math.sin(s*14+t*12+i)*16*(1-s);j?c.lineTo(p.x+w,p.y+off*(1-s)+w*.5):c.moveTo(p.x,p.y+off)}
      c.strokeStyle=INK;c.lineWidth=7;c.stroke();c.strokeStyle='#2a1a3a';c.lineWidth=4;c.stroke()}
@@ -1841,10 +1846,16 @@ const HFX=(()=>{
   // Flying Nimbus: a golden cloud swoops in a loop and leaves a trail of speed lines over the items beside it
   nimbus(a,b,col,o){add({dur:1,draw(c,k,t){const an=k*TAU*.9,x=a.x+Math.cos(an)*70,y=a.y-30+Math.sin(an)*28;c.save();c.globalAlpha=k<.85?1:(1-k)/.15;for(let j=6;j>=0;j--){const aj=an-j*.12;c.globalAlpha=(j?.15:1)*(k<.85?1:(1-k)/.15);c.fillStyle='#ffe07a';const xx=a.x+Math.cos(aj)*70,yy=a.y-30+Math.sin(aj)*28;for(let i=0;i<4;i++){c.beginPath();c.arc(xx-14+i*9,yy+(i%2?-3:2),9,0,TAU);c.fill()}}
     c.globalAlpha=k<.85?1:(1-k)/.15;c.strokeStyle='#c89a2a';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.arc(x-14+i*9,y+(i%2?-3:2),9,Math.PI,0);c.stroke()}c.restore()}});speedLines(a,'#ffe07a',.4,14)},
-  // Weighted Gi: heavy weights thud to the floor ("THUD"), dust puffs, then you flash lighter and faster
-  weightedgi(a,b,col,o){add({dur:1.1,at:.4,hit(){shake(5,200);sparks(b.x,b.y+40,'#c8b8a0',12,140,.4,3,200)},draw(c,k,t){const q=Math.min(1,k/.4),y=b.y-40+80*q*q;if(k<.55){for(const d of [-1,1]){c.save();c.translate(b.x+d*30,y);c.fillStyle='#3a3a44';c.fillRect(-12,-8,24,16);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(-12,-8,24,16);c.fillStyle='#ff8a2a';c.fillRect(-12,-2,24,4);c.restore()}}
-    if(k>.5){const q2=(k-.5)/.5;c.globalAlpha=1-q2;c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<10;i++){const an=i/10*TAU;c.beginPath();c.moveTo(b.x+Math.cos(an)*30,b.y+Math.sin(an)*30);c.lineTo(b.x+Math.cos(an)*(30+50*q2),b.y+Math.sin(an)*(30+50*q2));c.stroke()}}}});sfxText({x:b.x+20,y:b.y+50},'ドスン','#c8b8a0',28,.1,.35)},
-  // Instant Transmission: two fingers to the forehead, a flicker, and you blink out and reappear beside the card
+  // Weighted Gi (redrawn 2026-12-04): Piccolo's weighted turban and cape drop off you and crater the floor with a THUD,
+  // dust rolls out, then a light blue speed aura shows you're free of the weight.
+  weightedgi(a,b,col,o){const fy=b.y+62;add({dur:1.25,at:.4,hit(){shake(5,200);sparks(b.x,fy,'#c8b8a0',14,150,.45,3,260)},draw(c,k,t){c.save();
+    if(k<.62){const q=Math.min(1,k/.4),y=b.y-50+(fy-b.y+50)*q*q,fd=k>.48?1-(k-.48)/.14:1;c.globalAlpha=fd;
+     c.save();c.translate(b.x-30,y-6);c.rotate(q*.5);c.beginPath();c.ellipse(0,0,20,12,0,0,TAU);outline(c,'#f4f4f0',2.5);c.fillStyle='#c8c8c0';c.fillRect(-20,-2,40,4);c.restore();
+     c.save();c.translate(b.x+28,y);c.rotate(-q*.3);c.beginPath();c.moveTo(-22,-14);c.lineTo(22,-14);c.lineTo(28,16);c.lineTo(-28,16);c.closePath();outline(c,'#f4f4f0',2.5);c.fillStyle='#8a5a9a';c.fillRect(-22,-14,44,6);c.restore();
+     if(k>.4){const q2=(k-.4)/.22;c.strokeStyle=INK;c.lineWidth=2;for(const d of [-1,1])for(let i=0;i<3;i++){c.beginPath();c.moveTo(b.x+d*(10+i*14),fy+4);c.lineTo(b.x+d*(22+i*18)*Math.min(1,q2*1.5),fy+8+i*3);c.stroke()}}}
+    if(k>.4){const q=(k-.4)/.6;for(let i=0;i<7;i++){const x=b.x+(i-3)*22*(1+q),r=10+16*q;c.globalAlpha=.55*(1-q);c.fillStyle=i%2?'#d8ccb8':'#bfb19a';c.beginPath();c.arc(x,fy-r*.4,r,0,TAU);c.fill()}}
+    if(k>.6){const q=(k-.6)/.4;c.globalCompositeOperation='lighter';c.globalAlpha=.5*Math.sin(q*Math.PI);glow(c,b.x,b.y,70,'rgba(140,200,255,.5)');c.strokeStyle='#cfe8ff';c.lineWidth=2;for(let i=0;i<5;i++){const y=b.y-40+i*20,x0=b.x-60+((q*300+i*40)%120);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+36,y);c.stroke()}}
+    c.restore()}});sfxText({x:b.x+30,y:b.y+40},'ドスン','#c8b8a0',28,.1,.35)},
   // Instant Transmission (redrawn 2026-12-03): Goku's afterimage stretches sideways and dissolves with a soft "shun",
   // two-finger glint at the brow, then he resolves beside the card in a gentle ki ripple. Smooth fades only, no flicker.
   instant(a,b,col,o){add({dur:.95,draw(c,k,t){c.save();
@@ -1853,6 +1864,59 @@ const HFX=(()=>{
      c.globalAlpha=.6*al;c.strokeStyle='#fff6d8';c.lineWidth=1.5;for(let i=0;i<5;i++){const y=b.y-44+i*22;c.beginPath();c.moveTo(b.x+20+60*e,y);c.lineTo(b.x+60+120*e,y);c.stroke()}}
     if(k>.45){const q=(k-.45)/.55,e=ease(q);c.globalAlpha=.7*(1-q);c.strokeStyle='#ffd27a';c.lineWidth=3*(1-q)+1;c.beginPath();c.ellipse(a.x,a.y,20+50*e,10+22*e,0,0,TAU);c.stroke();
      c.globalAlpha=.35*Math.sin(q*Math.PI);glow(c,a.x,a.y,46,'rgba(255,200,90,.6)')}c.restore()}});sfxText({x:b.x+40,y:b.y-60},'シュン','#ffe9b0',26,-.1,.05)},
+  // Kamehameha (2026-12-04): "Ka-me-ha-me..." a blue orb swells between the cupped hands, light pulled inward;
+  // "...HA!" a thick blue wave with a white core drives into the enemy and swirls into a ball on impact, then thins away.
+  kamehame(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y),W0=o.big===false?14:24;
+   add({dur:1.35,at:.56,hit(){hitAt(b,'#6fd3ff',o.big!==false,'波ーッ!!','#dff6ff')},draw(c,k,t){c.save();c.globalCompositeOperation='lighter';
+    if(k<.5){const q=ease(Math.min(1,k/.42)),r=6+16*q;for(let i=0;i<14;i++){const an=i*2.4+t*3,d=70*(1-((k*2.2+i/14)%1));c.globalAlpha=.7;c.fillStyle=i%3?'#9fdcff':'#ffffff';c.beginPath();c.arc(a.x+Math.cos(an)*d,a.y+Math.sin(an)*d,2,0,TAU);c.fill()}
+     c.globalAlpha=.9;glow(c,a.x,a.y,r*2.6,'rgba(90,180,255,.55)');c.fillStyle='#6fd3ff';c.beginPath();c.arc(a.x,a.y,r,0,TAU);c.fill();c.fillStyle='#f4fbff';c.beginPath();c.arc(a.x,a.y,r*.55,0,TAU);c.fill()}
+    if(k>=.42){const grow=Math.min(1,(k-.42)/.14),thin=k>.82?1-(k-.82)/.18:1,len=L*ease(grow),w=W0*thin*(1+.06*Math.sin(t*40));c.translate(a.x,a.y);c.rotate(ang);c.lineCap='round';
+     c.globalAlpha=.35*thin;c.strokeStyle='#3a9cff';c.lineWidth=w*2;c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke();
+     c.globalAlpha=.85*thin;c.strokeStyle='#6fd3ff';c.lineWidth=w;c.stroke();c.globalAlpha=thin;c.strokeStyle='#f4fbff';c.lineWidth=w*.42;c.stroke();
+     c.globalAlpha=.5*thin;c.strokeStyle='#dff6ff';c.lineWidth=2;for(let i=0;i<6;i++){const x=((t*500+i*L/6)%Math.max(1,len));c.beginPath();c.ellipse(x,0,4,w*.55,0,0,TAU);c.stroke()}
+     if(grow>=1){const r=w*1.5+8*Math.sin(t*30);c.globalAlpha=.8*thin;c.fillStyle='#6fd3ff';c.beginPath();c.arc(len,0,r,0,TAU);c.fill();c.fillStyle='#f4fbff';c.beginPath();c.arc(len,0,r*.5,0,TAU);c.fill()}}
+    c.restore()}})},
+  // Spirit Bomb (2026-12-04): energy streams in from all around into a huge blue-white sphere held overhead,
+  // which is thrown slowly down onto the enemy and swallows it in a soft blue dome.
+  genkidama(a,b,col,o){const big=o.big!==false,R=big?58:36,top={x:a.x,y:a.y-120};add({dur:2,at:.78,hit(){hitAt(b,'#9cf0ff',big,'元気玉','#dff8ff');ring(b.x,b.y,'#9cf0ff',20,big?170:110,.6,8)},draw(c,k,t){c.save();c.globalCompositeOperation='lighter';
+    const fill=Math.min(1,k/.48),r=6+(R-6)*ease(fill);
+    if(k<.55){for(let i=0;i<26;i++){const an=i*2.399,ph=(k*1.8+i/26)%1,d=60+260*(1-ph);c.globalAlpha=.75*ph;c.fillStyle=i%4?'#bfefff':'#ffffff';c.beginPath();c.arc(top.x+Math.cos(an)*d,top.y+Math.sin(an)*d*.7,2.2,0,TAU);c.fill()}}
+    let p=top,rr=r;if(k>=.55){const q=Math.min(1,(k-.55)/.23),e=q*q;p={x:top.x+(b.x-top.x)*e,y:top.y+(b.y-top.y)*e-Math.sin(q*Math.PI)*30};rr=R*(1-.15*q)}
+    if(k<.8){c.globalAlpha=.6;glow(c,p.x,p.y,rr*1.7,'rgba(110,200,255,.45)');const g=c.createRadialGradient(p.x-rr*.3,p.y-rr*.3,rr*.1,p.x,p.y,rr);g.addColorStop(0,'rgba(240,252,255,.95)');g.addColorStop(.6,'rgba(150,225,255,.7)');g.addColorStop(1,'rgba(80,170,255,.35)');c.globalAlpha=.9;c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,rr,0,TAU);c.fill();
+     c.strokeStyle='#e8fbff';c.lineWidth=1.5;for(let i=0;i<3;i++){const s0=step(t)+i,an=jit(s0,1,3);c.globalAlpha=.7;c.beginPath();c.moveTo(p.x+Math.cos(an)*rr,p.y+Math.sin(an)*rr);c.lineTo(p.x+Math.cos(an)*(rr+10)+jit(s0,2,6),p.y+Math.sin(an)*(rr+10)+jit(s0,3,6));c.stroke()}}
+    if(k>=.78){const q=(k-.78)/.22,dr=rr+(big?90:50)*ease(q);c.globalAlpha=.45*(1-q);const g=c.createRadialGradient(b.x,b.y,dr*.2,b.x,b.y,dr);g.addColorStop(0,'rgba(200,245,255,.5)');g.addColorStop(1,'rgba(90,180,255,0)');c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,dr,0,TAU);c.fill()}
+    c.restore()}})},
+  // Galick Gun (2026-12-04): "Galick..." both palms forward, a violet aura crackles with pink lightning around him;
+  // "...FIRE!" a thick purple wave with a pink-white core, lightning wrapping it, crashes into the enemy.
+  galickgun(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y),W0=o.big===false?13:22;
+   add({dur:1.3,at:.5,hit(){hitAt(b,'#c471f5',o.big!==false,'砲ーッ!!','#f0d8ff')},draw(c,k,t){c.save();c.globalCompositeOperation='lighter';
+    if(k<.48){const g=ease(Math.min(1,k/.35));c.globalAlpha=.7;glow(c,a.x,a.y,60*g,'rgba(170,80,255,.5)');c.strokeStyle='#ff9cf0';c.lineWidth=1.6;for(let i=0;i<4;i++){const s0=step(t)*4+i,an=jit(s0,1,3.2),r0=16+Math.abs(jit(s0,2,10));c.globalAlpha=.85;c.beginPath();c.moveTo(a.x+Math.cos(an)*r0,a.y+Math.sin(an)*r0);for(let j=1;j<4;j++)c.lineTo(a.x+Math.cos(an)*(r0+j*12)+jit(s0,j+3,6),a.y+Math.sin(an)*(r0+j*12)+jit(s0,j+6,6));c.stroke()}
+     c.globalAlpha=.9;c.fillStyle='#c471f5';c.beginPath();c.arc(a.x,a.y,6+10*g,0,TAU);c.fill();c.fillStyle='#fbefff';c.beginPath();c.arc(a.x,a.y,3+5*g,0,TAU);c.fill()}
+    if(k>=.36){const grow=Math.min(1,(k-.36)/.14),thin=k>.8?1-(k-.8)/.2:1,len=L*ease(grow),w=W0*thin*(1+.07*Math.sin(t*38));c.translate(a.x,a.y);c.rotate(ang);c.lineCap='round';
+     c.globalAlpha=.35*thin;c.strokeStyle='#8a3ae0';c.lineWidth=w*2;c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke();c.globalAlpha=.85*thin;c.strokeStyle='#c471f5';c.lineWidth=w;c.stroke();c.globalAlpha=thin;c.strokeStyle='#fbe6ff';c.lineWidth=w*.4;c.stroke();
+     c.globalAlpha=.8*thin;c.strokeStyle='#ff9cf0';c.lineWidth=1.8;for(let n=0;n<2;n++){const s0=step(t)+n*7;c.beginPath();for(let x=0;x<=len;x+=18){const y=(n?1:-1)*w*.75+jit(s0,x,w*.35);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+    c.restore()}})},
+  // Final Flash (2026-12-04): arms spread then palms snap together, gold energy and blue-white sparks pour into them;
+  // a huge golden wave with a white core blasts through the enemy and on past it, then narrows away.
+  finalflash(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(W(),H()),W0=o.big===false?18:34;
+   add({dur:1.5,at:.55,hit(){hitAt(b,'#ffe04a',o.big!==false,'フラッシュ!!','#fff6c8');shake(8,320)},draw(c,k,t){c.save();c.globalCompositeOperation='lighter';
+    if(k<.5){const q=Math.min(1,k/.42);for(let i=0;i<18;i++){const an=i*2.399+t,d=90*(1-((k*2.4+i/18)%1));c.globalAlpha=.75;c.fillStyle=i%3?'#ffe98a':'#cfe8ff';c.beginPath();c.arc(a.x+Math.cos(an)*d,a.y+Math.sin(an)*d,2.2,0,TAU);c.fill()}
+     c.strokeStyle='#cfe8ff';c.lineWidth=1.5;for(let i=0;i<2;i++){const s0=step(t)*2+i,an=jit(s0,1,3.2);c.globalAlpha=.8;c.beginPath();c.moveTo(a.x,a.y);for(let j=1;j<4;j++)c.lineTo(a.x+Math.cos(an)*j*14+jit(s0,j,6),a.y+Math.sin(an)*j*14+jit(s0,j+4,6));c.stroke()}
+     c.globalAlpha=.9;glow(c,a.x,a.y,20+30*q,'rgba(255,220,90,.6)');c.fillStyle='#fff6c8';c.beginPath();c.arc(a.x,a.y,5+9*q,0,TAU);c.fill()}
+    if(k>=.42){const grow=Math.min(1,(k-.42)/.16),thin=k>.78?Math.pow(1-(k-.78)/.22,1.3):1,len=L*ease(grow),w=W0*thin*(1+.05*Math.sin(t*36));c.translate(a.x,a.y);c.rotate(ang);c.lineCap='round';
+     c.globalAlpha=.3*thin;c.strokeStyle='#ffb43a';c.lineWidth=w*2.1;c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke();c.globalAlpha=.75*thin;c.strokeStyle='#ffe04a';c.lineWidth=w;c.stroke();c.globalAlpha=.9*thin;c.strokeStyle='#fffbe8';c.lineWidth=w*.38;c.stroke();
+     c.globalAlpha=.5*thin;c.strokeStyle='#fff3b0';c.lineWidth=2;for(let i=0;i<8;i++){const x=(t*700+i*L/8)%Math.max(1,len),y=(i%2?1:-1)*w*(.55+.2*Math.sin(i));c.beginPath();c.moveTo(x,y);c.lineTo(x+60,y);c.stroke()}}
+    c.restore()}})},
+  // Big Bang Attack (2026-12-04): one arm thrust out, a blue-white orb flares in the open palm, flies as a glowing ball
+  // trailing light, and erupts on the enemy into an expanding blue dome with a bright rim.
+  bigbang(a,b,col,o){const big=o.big!==false;
+   add({dur:1.35,at:.6,hit(){hitAt(b,'#9cf0ff',big,'アタック!!','#e8fbff')},draw(c,k,t){c.save();c.globalCompositeOperation='lighter';
+    if(k<.35){const q=ease(k/.35);c.globalAlpha=.85;glow(c,a.x,a.y,30+30*q,'rgba(120,210,255,.55)');c.fillStyle='#e8fbff';c.beginPath();c.arc(a.x,a.y,6+12*q,0,TAU);c.fill();c.strokeStyle='#bfefff';c.lineWidth=2;for(let i=0;i<8;i++){const an=i/8*TAU+t*4;c.beginPath();c.moveTo(a.x+Math.cos(an)*(14+12*q),a.y+Math.sin(an)*(14+12*q));c.lineTo(a.x+Math.cos(an)*(24+20*q),a.y+Math.sin(an)*(24+20*q));c.stroke()}}
+    else if(k<.6){const q=(k-.35)/.25,p=lerp(a,b,q*q*(3-2*q));for(let j=5;j>0;j--){const pj=lerp(a,b,Math.max(0,q-j*.04));c.globalAlpha=.12*(6-j);c.fillStyle='#9cdcff';c.beginPath();c.arc(pj.x,pj.y,16-j,0,TAU);c.fill()}
+     c.globalAlpha=.9;glow(c,p.x,p.y,40,'rgba(120,210,255,.6)');c.fillStyle='#f0fcff';c.beginPath();c.arc(p.x,p.y,16,0,TAU);c.fill()}
+    else{const q=(k-.6)/.4,r=20+(big?140:90)*ease(q);c.globalAlpha=.55*(1-q);const g=c.createRadialGradient(b.x,b.y,r*.15,b.x,b.y,r);g.addColorStop(0,'rgba(220,248,255,.55)');g.addColorStop(.8,'rgba(110,190,255,.35)');g.addColorStop(1,'rgba(80,160,255,0)');c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,r,0,TAU);c.fill();
+     c.globalAlpha=.8*(1-q);c.strokeStyle='#e8fbff';c.lineWidth=4*(1-q)+1;c.beginPath();c.arc(b.x,b.y,r*.95,0,TAU);c.stroke()}
+    c.restore()}})},
   kaioken(a,b,col,o){add({dur:1.1,draw(c,k,t){c.save();c.translate(b.x,b.y);c.globalCompositeOperation='lighter';const g=Math.sin(k*Math.PI);for(let i=0;i<16;i++){const x=(i-8)*8,h=50+30*Math.abs(Math.sin(t*12+i*1.3));c.globalAlpha=.55*g;c.fillStyle=i%2?'#ff2a2a':'#ff6a4a';c.beginPath();c.moveTo(x-7,40);c.quadraticCurveTo(x-2,40-h*.6,x,40-h);c.quadraticCurveTo(x+2,40-h*.6,x+7,40);c.fill()}glow(c,0,0,70*g,'rgba(255,40,40,.4)');c.restore()}});sfxText({x:b.x+30,y:b.y-70},'界王拳','#ff2a2a',34)},
   // Ultra Instinct: a silver aura, calm; afterimages flicker beside you as you sidestep
   ultrainstinct(a,b,col,o){add({dur:1.4,draw(c,k,t){c.save();c.translate(b.x,b.y);const g=Math.sin(k*Math.PI);c.globalCompositeOperation='lighter';glow(c,0,0,80*g,'rgba(200,215,255,.45)');for(let i=0;i<20;i++){const an=i/20*TAU+t*.8,r=46+6*Math.sin(t*5+i);c.globalAlpha=.6*g;c.fillStyle='#e8eeff';c.beginPath();c.arc(Math.cos(an)*r,Math.sin(an)*r,2,0,TAU);c.fill()}
@@ -3929,10 +3993,13 @@ const HFX=(()=>{
   // Master Roshi: the old master in his turtle shell flickers into a row of afterimages
   roshi105(a,b,col,o){add({dur:.85,at:.4,hit(){hitAt(a,'#ff9a3a',false,'残像','#ffd8a0')},draw(c,k,t){c.save();
     for(let i=0;i<4;i++){c.globalAlpha=fo(k)*(1-i*.22);const x=a.x-i*22*Math.min(1,k/.4);chibi(c,x,a.y,1.2,{body:'#ff8a2a',hair:'#f0f0f0',pose:0,extra:cc=>{cc.beginPath();cc.ellipse(0,2,13,11,0,0,TAU);cc.fillStyle='#4a8a3a';cc.fill();cc.stroke()}})}c.restore()}})},
-  // Solar Flare: hands at the forehead and a blinding white flash washes over the enemy
-  solarflare105(a,b,col,o){add({dur:.9,at:.35,hit(){hitAt(b,'#fff6a0',false,'太陽拳','#ffffff')},draw(c,k,t){c.save();chibi(c,a.x,a.y,1.3,{body:'#ff8a2a',hair:INK,pose:2});
-    if(k>.25){c.globalCompositeOperation='lighter';const r=40+ease(Math.min(1,(k-.25)/.4))*260;c.fillStyle='rgba(255,250,200,'+Math.max(0,.9-k)+')';c.beginPath();c.arc(a.x,a.y-30,r,0,TAU);c.fill();
-     for(let i=0;i<12;i++){const an=i/12*TAU;c.strokeStyle='rgba(255,255,255,'+Math.max(0,.9-k)+')';c.lineWidth=4;c.beginPath();c.moveTo(a.x,a.y-30);c.lineTo(a.x+Math.cos(an)*r,a.y-30+Math.sin(an)*r);c.stroke()}}c.restore()}})},
+  // Solar Flare (redrawn 2026-12-04, photosensitivity-safe): hands at the brow, "Taiyoken!" - golden sun rays burst out
+  // from his face as lines, not a white screen; the enemy reels with spiral dazed eyes.
+  solarflare105(a,b,col,o){add({dur:1.1,at:.35,hit(){hitAt(b,'#fff2a0',false,'太陽拳','#fff6c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.3,{body:'#ff8a2a',hair:INK,pose:2});
+    if(k>.22&&k<.75){const q=(k-.22)/.53,e=ease(Math.min(1,q*2)),al=Math.sin(q*Math.PI),cx=a.x,cy=a.y-30;c.globalCompositeOperation='lighter';c.globalAlpha=.45*al;glow(c,cx,cy,60,'rgba(255,230,140,.7)');
+     for(let i=0;i<16;i++){const an=i/16*TAU+.1,r0=18,r1=60+200*e*(i%2?.7:1);c.globalAlpha=.65*al;c.strokeStyle=i%2?'#ffe9a0':'#fff6d8';c.lineWidth=i%2?2:3.5;c.beginPath();c.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(cx+Math.cos(an)*r1,cy+Math.sin(an)*r1);c.stroke()}}
+    if(k>.35){c.globalCompositeOperation='source-over';const q=(k-.35)/.65;c.globalAlpha=Math.min(1,q*4)*fo(k);c.strokeStyle=INK;c.lineWidth=2.5;for(const d of [-1,1]){c.beginPath();for(let j=0;j<=20;j++){const an=j/20*TAU*2+t*8,r=j/20*9;j?c.lineTo(b.x+d*16+Math.cos(an)*r,b.y-12+Math.sin(an)*r):c.moveTo(b.x+d*16,b.y-12)}c.stroke()}}
+    c.restore()}})},
   // Nappa: two fingers up and the ground explodes in a wide orange blast under the target
   nappa105(a,b,col,o){add({dur:.95,at:.55,hit(){impactFrame(b);hitAt(b,'#ffb05a',true,'ドカーン','#ffe0a0');shake(8,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.5,{body:'#3a3a5a',trim:'#c8a04a',skin:'#e8b890',hair:'#e8b890',pose:2});
     if(k>.4){const q=ease(Math.min(1,(k-.4)/.4));c.beginPath();c.ellipse(b.x,b.y+20,30+q*80,10+q*50,0,Math.PI,TAU);outline(c,'#ffb05a',3);c.beginPath();c.ellipse(b.x,b.y+20,18+q*50,6+q*32,0,Math.PI,TAU);outline(c,'#fff0c0',2)}c.restore()}})},
@@ -5683,7 +5750,7 @@ I('shinra','hibana','Princess Hibana','🎇',1,['Friend'],6,[{t:'burn',v:4,when:
 I('shinra','ogun','Ogun Montgomery','🦶',2,['Friend','Weapon'],6,[{t:'dmg',v:14},{t:'burn',v:2},{t:'burnMulti105',n:2}]);
 I('shinra','captain_burns','Captain Burns','🔥',3,['Friend','Weapon'],10,[{t:'dmg',v:44,perFoe:{s:'burn',v:2,max:16}},{t:'shield',v:20}]);
 Object.assign(HERO_SIGS,{sasuke_chidori:['chidori105','#8ad0ff'],hinata_lions:['twinlions105','#b8a8ff'],minato_raijin:['raijin105','#ffe27a'],master_roshi:['roshi105','#ff9a3a',{self:true}],
- solar_flare:['solarflare105','#fff6a0'],nappa:['nappa105','#ffb05a'],cabba:['cabba105','#ffd23f'],armament_haki:['armament105','#3a3a4a',{self:true}],observation_haki:['observation105','#c8a8ff',{self:true}],
+ solar_flare:['solarflare105','#fff6a0'],galick:['galickgun','#c471f5',{big:true}],final_flash:['finalflash','#ffe04a',{big:true}],big_bang:['bigbang','#9cf0ff',{big:true}],kamehameha:['kamehame','#6fd3ff',{big:true}],spirit_bomb:['genkidama','#9cf0ff',{big:true}],nappa:['nappa105','#ffb05a'],cabba:['cabba105','#ffd23f'],armament_haki:['armament105','#3a3a4a',{self:true}],observation_haki:['observation105','#c8a8ff',{self:true}],
  selfless_state:['selfless105','#bfffd0',{self:true}],domain_amp:['domainamp105','#9cc8ff'],ignition_gloves:['ignition105','#ff7a3a'],may_chang:['alkahestry105','#9cffd8',{self:true}],olivier:['olivier105','#9cd8ff'],
  sein:['sein105','#fff0b0',{self:true}],replica_sword:['replica105','#d8e8ff'],air_force:['airforce105','#9cff9a'],manchester:['manchester105','#7ac26b',{big:true}],renji:['zabimaru105','#ff5a3a'],
  ikkaku:['hozuki105','#ffd27a'],armin:['armin105','#ffe8a0'],flare_gun:['flaregun105','#ff4a4a'],sasha:['sasha105','#c8a06a'],incineration_cannon:['incinerate105','#ff8a2a',{big:true}],
