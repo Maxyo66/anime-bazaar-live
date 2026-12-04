@@ -1309,6 +1309,26 @@ const HFX=(()=>{
   c.restore()}
  function rubble(c,x,y,r,rot,seed){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();for(let i=0;i<6;i++){const an=i/6*TAU,rr=r*(.7+.3*Math.abs(jit(i,seed,1)));c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.closePath();
    c.fillStyle='#5a5560';c.fill();c.strokeStyle='#1a0f1f';c.lineWidth=1.5;c.stroke();c.strokeStyle='rgba(220,215,230,.7)';c.lineWidth=1;c.beginPath();c.moveTo(-r*.6,-r*.5);c.lineTo(r*.4,-r*.65);c.stroke();c.restore()}
+ // Fire (2026-12-04): a flame tongue as solid layers (dark red edge, orange body, yellow core) that sways on twos
+ function flame(c,x,y,h,w,sw){for(const [col,sh,ww] of [['#a3200c',1,1],['#ff6a1a',.74,.7],['#ffd25a',.44,.4]]){const H=h*sh,Wd=w*ww,tx=x+sw*sh;c.fillStyle=col;c.beginPath();c.moveTo(x-Wd,y);
+   c.quadraticCurveTo(x-Wd*1.15,y-H*.55,tx,y-H);c.quadraticCurveTo(x+Wd*1.15,y-H*.55,x+Wd,y);c.quadraticCurveTo(x,y+Wd*.7,x-Wd,y);c.fill()}}
+ function fireBurst(c,x,y,R,q,t,seed=0){const s=step(t),n=11;c.save();
+   for(let i=0;i<5;i++){const sq=Math.max(0,q-.25-i*.06);if(sq<=0)continue;const sx=x+jit(i,seed+1,R*.5),sy=y-R*.3-sq*R*1.4,sr=R*(.25+.35*sq);c.globalAlpha=Math.max(0,.55*(1-sq));c.fillStyle=i%2?'#3a3238':'#4a4048';c.beginPath();c.arc(sx,sy,sr,0,TAU);c.fill()}
+   c.globalAlpha=q<.6?1:Math.max(0,1-(q-.6)/.4);const g=ease(Math.min(1,q/.22)),sh=q<.5?1:Math.max(.15,1-(q-.5)/.5);
+   if(q<.3){const bq=q/.3;c.fillStyle='#ff6a1a';c.beginPath();c.arc(x,y,R*.9*ease(bq),0,TAU);c.fill();c.fillStyle='#ffd25a';c.beginPath();c.arc(x,y,R*.5*ease(bq),0,TAU);c.fill()}
+   for(let i=0;i<n;i++){const u=i/(n-1)-.5,bx=x+u*R*1.5,by=y+R*.45-Math.abs(u)*R*.2,hh=R*(1.55-Math.abs(u)*1.4+.3*Math.abs(jit(i,s+seed,1)))*g*sh;c.save();c.translate(bx,by);c.rotate(u*.7);flame(c,0,0,hh,R*.3*g,jit(i,s+seed+7,R*.18));c.restore()}
+   c.fillStyle='#ff6a1a';c.beginPath();c.ellipse(x,y+R*.35,R*.8*g*sh,R*.32*g*sh,0,0,TAU);c.fill();c.fillStyle='#ffd25a';c.beginPath();c.ellipse(x,y+R*.32,R*.45*g*sh,R*.16*g*sh,0,0,TAU);c.fill();c.restore()}
+ // Stone spear: two shaded faces and an ink outline
+ function spear(c,x,y,h,w,lean){const tx=x+lean*h,ty=y-h;c.fillStyle='#b8a487';c.beginPath();c.moveTo(x-w,y);c.lineTo(tx,ty);c.lineTo(x+w*.15,y);c.closePath();c.fill();
+   c.fillStyle='#6e5a44';c.beginPath();c.moveTo(x+w*.15,y);c.lineTo(tx,ty);c.lineTo(x+w,y);c.closePath();c.fill();c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(x-w,y);c.lineTo(tx,ty);c.lineTo(x+w,y);c.stroke()}
+ // Roy's ignition glove (2026-12-04): five frames rendered from a rigged 3D hand (real bone proportions, one continuous
+ // glove surface, toon shaded with contour lines, tools/hand3d), right hand, palm toward the viewer, index finger up.
+ // 0: middle fingertip pressed against the inner side of the thumb tip; 1-3: it slips off and whips DOWN on the palm side
+ // of the thumb (between thumb and palm) until it strikes the palm; as the friction lets go the thumb springs OUTWARD
+ // (away from the palm and away from the fingers) and stays out. Viewed straight on, palm toward the viewer;
+ // 4: middle finger against the heel of the palm, thumb sprung out. Each frame is 220x300 in the strip.
+ const SNAP_GLOVE=new Image();SNAP_GLOVE.src='data:image/webp;base64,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';
+ function snapHand(c,fr,x,y,s){if(!SNAP_GLOVE.complete||!SNAP_GLOVE.naturalWidth)return;c.drawImage(SNAP_GLOVE,fr*220,0,220,300,x-110*s,y-150*s,220*s,300*s)}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1469,11 +1489,17 @@ const HFX=(()=>{
   meteor(a,b,col,o){const big=o.big,R=big?30:18,from={x:b.x+W()*.35,y:-60};add({dur:.75,at:.6,hit(){hitAt(b,'#ff8a2a',big,'ゴォン','#ffb43b')},draw(c,k,t){const q=Math.min(1,k/.6);if(k>.62)return;const p=lerp(from,b,q*q);
     c.globalCompositeOperation='lighter';for(let j=1;j<6;j++){const s=lerp(from,b,Math.max(0,q*q-j*.035));c.globalAlpha=.5-j*.08;c.fillStyle=j%2?'#ffb43b':'#ff5a1a';c.beginPath();c.arc(s.x,s.y,R*(1-j*.12),0,TAU);c.fill()}
     c.globalCompositeOperation='source-over';c.globalAlpha=1;c.beginPath();for(let i=0;i<9;i++){const ang=i/9*TAU,r=R*(1+jit(i,step(t),.15));i?c.lineTo(p.x+Math.cos(ang)*r,p.y+Math.sin(ang)*r):c.moveTo(p.x+r,p.y)}c.closePath();outline(c,'#5a3a2a',3)}})},
-  // A rune circle turns at the caster, then the bolt fires
-  zoltraak(a,b,col,o){const big=o.big,w=o.width||(big?26:11);add({dur:big?1:.75,at:.5,hit(){hitAt(b,'#e6dcff',big,big?'魔法':null)},draw(c,k,t){const rc=ease(Math.min(1,k/.3)),fade=k>.7?(1-k)/.3:1;
-    c.globalAlpha=fade;c.save();c.translate(a.x,a.y);c.rotate(t*3);c.strokeStyle='#e6dcff';c.lineWidth=2;for(const f of [1,.72]){c.beginPath();c.arc(0,0,34*rc*f,0,TAU);c.stroke()}
-    for(let i=0;i<3;i++){c.rotate(TAU/3);c.beginPath();c.moveTo(34*rc,0);c.lineTo(-17*rc,29*rc);c.stroke()}c.restore();
-    if(k>.3){const n=o.count||1;for(let j=0;j<n;j++){const q=Math.min(1,Math.max(0,(k-.3-j*.06)/.15)),end={x:b.x+jit(j,4,n>1?24:0),y:b.y+jit(j,5,n>1?24:0)},tip=lerp(a,end,q);if(q>0)glowLine(c,a,tip,col,w*fade,fade)}}}})},
+  // Zoltraak (redrawn 2026-12-04): a white magic circle with rings, runes and an inner star opens in front of Frieren
+  // (seen edge-on, facing the enemy), then a thick lavender-white beam with a bright core fires through the enemy.
+  zoltraak(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),m={x:a.x+Math.cos(ang)*34,y:a.y+Math.sin(ang)*34};add({dur:1.05,at:.46,hit(){if(o.big)hitAt(b,col,true);else{shake(5,220);sparks(b.x,b.y,'#e6dcff',12,220,.35,2.2)}},draw(c,k,t){c.save();
+    const op=ease(Math.min(1,k/.25)),fade=k>.78?Math.max(0,(1-k)/.22):1;c.globalAlpha=fade;c.save();c.translate(m.x,m.y);c.rotate(ang);c.scale(.36,1);c.rotate(t*1.5);
+    for(const [r,lw] of [[40,3],[33,1.6],[20,1.6]]){c.strokeStyle='#f2eeff';c.lineWidth=lw/.36*.5;c.beginPath();c.arc(0,0,r*op,0,TAU*op);c.stroke()}
+    c.strokeStyle='#cfc2ff';c.lineWidth=2.4;c.beginPath();for(let i=0;i<=5;i++){const an=i*2/5*TAU-Math.PI/2;c.lineTo(Math.cos(an)*20*op,Math.sin(an)*20*op)}c.stroke();
+    for(let i=0;i<16;i++){const an=i/16*TAU;c.fillStyle='#e6dcff';c.fillRect(Math.cos(an)*36.5*op-1.5,Math.sin(an)*36.5*op-3,3,6)}c.restore();
+    if(k>.3&&k<.85){const q=Math.min(1,(k-.3)/.08),w=(k<.6?1:Math.max(0,1-(k-.6)/.25)),tip=lerp(m,b,q),ext={x:b.x+Math.cos(ang)*60*q,y:b.y+Math.sin(ang)*60*q};c.lineCap='round';
+     for(const [cl,lw] of [['rgba(170,150,255,.4)',30],['rgba(214,204,255,.85)',17],['#ffffff',6]]){c.strokeStyle=cl;c.lineWidth=lw*w;c.beginPath();c.moveTo(m.x,m.y);c.lineTo(q<1?tip.x:ext.x,q<1?tip.y:ext.y);c.stroke()}
+     c.strokeStyle='rgba(240,236,255,.7)';c.lineWidth=1.4;for(let i=0;i<5;i++){const u=((t*3+i/5)%1),p=lerp(m,q<1?tip:ext,u),d=(i%2?1:-1)*15*w;c.beginPath();c.moveTo(p.x-Math.cos(ang)*14-Math.sin(ang)*d,p.y-Math.sin(ang)*14+Math.cos(ang)*d);c.lineTo(p.x-Math.sin(ang)*d,p.y+Math.cos(ang)*d);c.stroke()}}
+    c.restore()}})},
   // Tall blades slash straight down; with blood:true they are blood blades that spatter as they land
   chop(a,b,col,o){const n=o.count||(o.big?3:1),big=o.big,L=big?190:155,dur=.5+n*.1;
    add({dur,at:Math.min(.95,(.22+(n-1)*.1)/dur),hit(){hitAt(b,col,big,o.word||'ザシュッ',o.blood?'#ff4a5a':col);if(o.blood)for(let i=0;i<n;i++)sparks(b.x+(i-(n-1)/2)*34,b.y,'#c8102e',12,220,.7,3.5,520)},draw(c,k,t){
@@ -1549,11 +1575,23 @@ const HFX=(()=>{
     c.beginPath();c.arc(p.x,p.y,12+6*Math.sin(t*28),0,TAU);outline(c,col,3);c.beginPath();c.arc(p.x,p.y,5,0,TAU);c.fillStyle='#fff';c.fill();
     c.strokeStyle=col;c.lineWidth=2;for(let i=0;i<10;i++){const ang=i/10*TAU+t*6;c.beginPath();c.moveTo(p.x+Math.cos(ang)*18,p.y+Math.sin(ang)*18);c.lineTo(p.x+Math.cos(ang)*30,p.y+Math.sin(ang)*30);c.stroke()}}})},
   // A snap or spark at the caster, then flame bursts on the target
-  snap(a,b,col,o){const n=o.count||1;add({dur:.8,at:.35,hit(){hitAt(b,col,!!o.big,o.word||'ボン',col)},draw(c,k,t){const s=step(t);
-    if(k<.3){c.fillStyle='#fff6c2';c.beginPath();for(let i=0;i<8;i++){const ang=i/8*TAU,r=i%2?4:14;c.lineTo(a.x+Math.cos(ang)*r,a.y+Math.sin(ang)*r)}c.closePath();c.fill();return}
-    for(let j=0;j<n;j++){const q=(k-.3-j*.08)/.4;if(q<0||q>1)continue;const cx=b.x+jit(j,2,n>1?50:0),cy=b.y+jit(j,3,n>1?40:0),R=(o.big?70:46)*ease(Math.min(1,q*1.6));c.globalAlpha=1-q*q;
-     c.beginPath();for(let i=0;i<=14;i++){const ang=i/14*TAU,r=R*(i%2?.62:1+Math.abs(jit(i,s+j,.3)));const x=cx+Math.cos(ang)*r,y=cy+Math.sin(ang)*r;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();outline(c,col,3);
-     c.beginPath();c.arc(cx,cy,R*.42,0,TAU);c.fillStyle='#fff3c0';c.fill()}}})},
+  snap(a,b,col,o){const n=o.count||1;add({dur:1.5,at:.44,hit(){if(o.big)hitAt(b,col,true);else{shake(6,260);sparks(b.x,b.y,'#ffb04a',14,240,.5,3,-60)}},draw(c,k,t){c.save();
+    // Roy Mustang (redrawn 2026-12-04): the ignition glove snaps with a spark, a line of sparks races over, and the air
+    // erupts into a real fireball that rolls up into smoke.
+    // Roy's white ignition glove (3D-rendered frames, see snapHand): press, slip, whip down, then the click and spark
+    // where the fingertips parted, with a tap mark where the middle finger hits the palm
+    if(k<.4){const fr=k<.17?0:k<.185?1:k<.2?2:k<.215?3:4,S=.55,hx=a.x,hy=a.y-72,pin={x:hx+14,y:hy+3},imp={x:hx+3,y:hy+16},th0={x:hx+34,y:hy-9},th1={x:hx+45,y:hy-4};
+     c.globalAlpha=k<.34?Math.min(1,k/.04):(.4-k)/.06;snapHand(c,fr,hx+(fr===0&&k>.1?jit(1,step(t),.6):0),hy,S);
+     if(fr>=1&&fr<=3){c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.6;c.lineCap='round';
+      for(const dx of [-4,3]){c.beginPath();c.moveTo(pin.x+dx-14,pin.y-12);c.lineTo(pin.x+dx-14,pin.y);c.stroke()}
+      const tp=lerp(th0,th1,fr/3);for(const dy of [-3,3]){c.beginPath();c.moveTo(tp.x-8,tp.y+dy);c.lineTo(tp.x-20,tp.y+dy+3);c.stroke()}}
+     if(k>=.185&&k<.32){const f=(k-.185)/.135;c.globalAlpha=1-f;c.fillStyle='#ffd25a';c.strokeStyle=INK;c.lineWidth=1;c.beginPath();
+      for(let n=0;n<12;n++){const an=n/12*TAU+.2,r=n%2?2.4:(6+n%3*2.2)*(1+f*.7);c.lineTo(pin.x+Math.cos(an)*r,pin.y+Math.sin(an)*r)}c.closePath();c.fill();c.stroke()}
+     if(k>=.2&&k<.3){c.globalAlpha=1-(k-.2)/.1;c.strokeStyle=INK;c.lineWidth=1.6;for(let n=0;n<4;n++){const an=.3+n*.5;
+      c.beginPath();c.moveTo(imp.x+Math.cos(an)*9,imp.y+Math.sin(an)*9);c.lineTo(imp.x+Math.cos(an)*15,imp.y+Math.sin(an)*15);c.stroke()}}}
+    if(k>=.24&&k<.46){const q=Math.min(1,(k-.24)/.18),st={x:a.x+14,y:a.y-69},p=lerp(st,b,q);c.globalAlpha=1;for(let i=0;i<10;i++){const u=Math.max(0,q-i*.05),pp=lerp(st,b,u);c.fillStyle=i%2?'#ffd25a':'#ff8a2a';c.beginPath();c.arc(pp.x+jit(i,step(t),4),pp.y+jit(i+3,step(t),4),2.6-i*.2,0,TAU);c.fill()}}
+    for(let j=0;j<n;j++){const q=(k-.42-j*.07)/.58;if(q<0||q>1)continue;c.globalAlpha=1;fireBurst(c,b.x+jit(j,2,n>1?50:0),b.y+jit(j,3,n>1?36:0),o.big?80:62,q,t,j*5)}
+    c.restore()}})},
   // Two jaws snap shut on the target
   chomp(a,b,col,o){add({dur:.6,at:.45,hit(){hitAt(b,col,!!o.big,o.word||'ガブッ',col)},draw(c,k){const q=ease(Math.min(1,k/.45)),gap=60*(1-q)+4,W2=o.big?80:60,fade=k>.7?(1-k)/.3:1;c.globalAlpha=fade;
     if(o.fox)for(const d of [-1,1]){c.beginPath();c.moveTo(b.x+d*W2*.5,b.y-gap-20);c.lineTo(b.x+d*W2*.8,b.y-gap-70);c.lineTo(b.x+d*W2*.95,b.y-gap-14);c.closePath();outline(c,col,3)}
@@ -2220,20 +2258,29 @@ const HFX=(()=>{
     c.beginPath();c.rect(-46,-9,34,18);outline(c,'#b9c1ca',3);c.beginPath();c.moveTo(-14,-8);c.lineTo(42,-2);c.lineTo(52,0);c.lineTo(42,4);c.lineTo(-14,8);c.closePath();outline(c,'#e8eef5',3);
     c.strokeStyle='#8a939c';c.lineWidth=1.5;c.beginPath();c.moveTo(-40,-9);c.lineTo(-40,9);c.moveTo(-28,-9);c.lineTo(-28,9);c.stroke();c.restore();
     if(k>.45&&k<.8){const s=(k-.45)/.35;c.save();c.translate(b.x,b.y);c.rotate(ang-1.2+2.4*s);c.globalAlpha=1-s;c.strokeStyle='#ffffff';c.lineWidth=6;c.beginPath();c.arc(0,0,48,-.7,.7);c.stroke();c.restore()}}})},
-  // Transmutation Circle: a chalk circle with a triangle and runes lights up under the card, blue sparks rise
-  transcircle(a,b,col,o){add({dur:1.1,draw(c,k,t){const g=ease(Math.min(1,k/.35)),fade=k>.75?(1-k)/.25:1;c.save();c.globalAlpha=fade;c.translate(a.x,a.y+28);c.scale(1,.42);c.rotate(t*.6);
-    c.strokeStyle='#e9f6ff';c.lineWidth=3;c.beginPath();c.arc(0,0,64*g,0,TAU);c.stroke();c.beginPath();c.arc(0,0,52*g,0,TAU);c.stroke();
-    c.beginPath();for(let i=0;i<=3;i++){const an=i/3*TAU-Math.PI/2;c.lineTo(Math.cos(an)*52*g,Math.sin(an)*52*g)}c.stroke();
-    c.beginPath();for(let i=0;i<=3;i++){const an=i/3*TAU+Math.PI/2;c.lineTo(Math.cos(an)*30*g,Math.sin(an)*30*g)}c.stroke();
-    for(let i=0;i<12;i++){const an=i/12*TAU;c.fillStyle='#bfe9ff';c.fillRect(Math.cos(an)*58*g-2,Math.sin(an)*58*g-2,4,4)}c.restore();
-    c.save();c.globalAlpha=fade;c.globalCompositeOperation='lighter';glow(c,a.x,a.y+20,70*g,'rgba(120,200,255,.35)');c.strokeStyle='rgba(140,233,255,.9)';c.lineWidth=2;
-    for(let i=0;i<4;i++){const x=a.x+jit(i,step(t),50),y=a.y+28;c.beginPath();c.moveTo(x,y);c.lineTo(x+jit(i,2,10),y-20-30*k);c.lineTo(x+jit(i,3,12),y-40-40*k);c.stroke()}c.restore()}})},
+  // Transmutation Circle (redrawn 2026-12-04): the chalk circle draws itself on the ground under Edward (b is his own
+  // portrait for self items), the runes light up in turn and blue alchemic lightning crackles up out of it.
+  transcircle(a,b,col,o){add({dur:1.4,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,d=ease(Math.min(1,k/.4));c.save();c.globalAlpha=fade;c.save();c.translate(b.x,b.y+54);c.scale(1,.4);
+    c.lineCap='round';for(const [cl,lw] of [['rgba(60,150,220,.5)',8],['#e9f6ff',3]]){c.strokeStyle=cl;c.lineWidth=lw;c.beginPath();c.arc(0,0,96,-Math.PI/2,-Math.PI/2+TAU*d);c.stroke();c.beginPath();c.arc(0,0,80,Math.PI/2,Math.PI/2+TAU*d);c.stroke();
+     if(d>.3){const q=Math.min(1,(d-.3)/.7);c.beginPath();for(let i=0;i<=3;i++){const an=i/3*TAU-Math.PI/2;if(i/3>q+.001)break;c.lineTo(Math.cos(an)*80,Math.sin(an)*80)}c.stroke();c.beginPath();for(let i=0;i<=3;i++){const an=i/3*TAU+Math.PI/2;if(i/3>q+.001)break;c.lineTo(Math.cos(an)*80,Math.sin(an)*80)}c.stroke()}
+     if(d>.6){c.beginPath();c.arc(0,0,26,0,TAU*Math.min(1,(d-.6)/.4));c.stroke()}}
+    for(let i=0;i<16;i++){const lit=k>.3+i*.02;if(!lit)continue;const an=i/16*TAU;c.fillStyle='#bfe9ff';c.save();c.translate(Math.cos(an)*88,Math.sin(an)*88);c.rotate(an);c.fillRect(-4,-3,8,6);c.restore()}c.restore();
+    if(k>.35){const s=step(t);c.strokeStyle='rgba(150,235,255,.9)';c.lineWidth=2;for(let i=0;i<6;i++){const an=i/6*TAU+s,x0=b.x+Math.cos(an)*84,y0=b.y+54+Math.sin(an)*34;let x=x0,y=y0;c.beginPath();c.moveTo(x,y);for(let j=0;j<4;j++){x+=jit(i*4+j,s,14);y-=14+Math.abs(jit(j,s+i,10));c.lineTo(x,y)}c.stroke()}}
+    c.restore()}})},
   // Stone Spikes: Edward claps and slams the ground; a crack races to the enemy and stone spikes burst up under them
-  stonespikes(a,b,col,o){const n=Math.min(4,o.count||2);add({dur:1.05,at:.55,hit(){hitAt(b,'#a08060',n>2,'錬成','#8ce9ff');sparks(b.x,b.y+30,'#8a7458',18,320,.5,3)},draw(c,k,t){
-    if(k<.2){const q=k/.2;c.save();c.translate(a.x,a.y-10);for(const sd of [-1,1]){c.beginPath();c.ellipse(sd*(22-18*q),0,10,16,sd*.3,0,TAU);outline(c,sd<0?'#f0c49b':'#c0c7cf',3)}c.restore()}
-    const cr=Math.min(1,Math.max(0,(k-.15)/.35)),p=lerp(a,b,cr);c.save();c.strokeStyle='#5a4632';c.lineWidth=3;c.beginPath();c.moveTo(a.x,a.y+36);for(let i=1;i<=10;i++){const q=lerp(a,p,i/10);c.lineTo(q.x+jit(i,1,8),q.y+36+jit(i,2,4))}c.stroke();
-    c.strokeStyle='rgba(140,233,255,.85)';c.lineWidth=1.5;c.beginPath();c.moveTo(p.x,p.y+36);c.lineTo(p.x+jit(step(t),1,14),p.y+20);c.stroke();c.restore();
-    if(k>.5){for(let i=0;i<n+2;i++){const s=ease(Math.min(1,(k-.5-i*.04)/.16));if(s<=0)continue;const x=b.x+(i-(n+1)/2)*20,h=(46+jit(i,4,14))*s,w=12;c.beginPath();c.moveTo(x-w,b.y+42);c.lineTo(x+jit(i,5,4),b.y+42-h);c.lineTo(x+w,b.y+42);c.closePath();outline(c,i%2?'#9a8466':'#b39c7a',3)}}}})},
+  stonespikes(a,b,col,o){const n=Math.min(4,o.count||2);add({dur:1.25,at:.52,hit(){if(n>2||o.big)hitAt(b,'#a08060',true);else shake(6,260);sparks(b.x,b.y+30,'#8a7458',18,320,.5,3)},draw(c,k,t){c.save();
+    // Statue of Leto / stone spikes (redrawn 2026-12-04): clap, hands to the ground, blue alchemy sparks race along a
+    // crack, and big shaded stone spears burst up under the enemy with rubble and dust.
+    const gy=b.y+52;
+    if(k<.22){const q=Math.min(1,k/.12);c.globalAlpha=k<.18?1:(.22-k)/.04;c.save();c.translate(a.x,a.y-12);c.scale(1.5,1.5);for(const sd of [-1,1]){c.beginPath();c.ellipse(sd*(20-17*q),0,9,15,sd*.3,0,TAU);outline(c,sd<0?'#f0c49b':'#c0c7cf',2.5)}
+     if(q>=1){c.strokeStyle='rgba(140,233,255,.9)';c.lineWidth=1.5;for(let i=0;i<5;i++){const an=i/5*TAU+step(t);c.beginPath();c.moveTo(Math.cos(an)*6,Math.sin(an)*6);c.lineTo(Math.cos(an)*16+jit(i,step(t),4),Math.sin(an)*16);c.stroke()}}c.restore()}
+    const cr=Math.min(1,Math.max(0,(k-.14)/.34)),st={x:a.x,y:a.y+34},en={x:b.x,y:gy},p=lerp(st,en,cr);c.globalAlpha=k>.85?(1-k)/.15:1;
+    c.strokeStyle='#3a2e24';c.lineWidth=4;c.beginPath();c.moveTo(st.x,st.y);for(let i=1;i<=12;i++){const q=lerp(st,p,i/12);c.lineTo(q.x+jit(i,1,6),q.y+jit(i,2,5))}c.stroke();
+    if(cr<1){c.strokeStyle='rgba(140,233,255,.9)';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+jit(i,step(t),16),p.y-12-Math.abs(jit(i+4,step(t),16)));c.lineTo(p.x+jit(i+8,step(t),24),p.y-26-Math.abs(jit(i+9,step(t),14)));c.stroke()}}
+    if(k>.48){const m=n+3;for(let i=0;i<m;i++){const s=ease(Math.min(1,Math.max(0,(k-.48-i*.03)/.14))),sink=k>.82?Math.min(1,(k-.82)/.18):0;if(s<=0)continue;const u=i/(m-1)-.5,x=b.x+u*150,h=(120+jit(i,4,28))*(1-Math.abs(u)*.6)*s*(1-sink);if(h<2)continue;spear(c,x,gy,h,21,u*.5+jit(i,6,.08))}
+     for(let i=0;i<10;i++){const q=Math.min(1,(k-.5)/.45);rubble(c,b.x+jit(i,11,70)*(.4+q),gy-Math.abs(jit(i,12,90))*Math.sin(q*Math.PI)-10,3+(i%3)*2,q*8+i,i+60)}
+     const dq=Math.min(1,(k-.5)/.5);for(let i=0;i<6;i++){c.globalAlpha=.28*(1-dq);c.fillStyle='#a89880';c.beginPath();c.arc(b.x+(i-2.5)*30*(1+dq),gy-6-dq*14,18+dq*20,0,TAU);c.fill()}}
+    c.restore()}})},
   // Philosopher's Stone: a blood-red stone pulses in Edward's hand, red alchemic lightning crackles out (it costs HP)
   philstone(a,b,col,o){add({dur:1.2,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,pulse=1+.15*Math.sin(t*18);c.save();c.globalAlpha=fade;c.globalCompositeOperation='lighter';glow(c,a.x,a.y-10,70*pulse,'rgba(255,30,50,.45)');c.restore();
     c.save();c.globalAlpha=fade;c.translate(a.x,a.y-10);c.rotate(.3);c.beginPath();c.moveTo(0,-16*pulse);c.lineTo(12*pulse,-4);c.lineTo(8*pulse,14*pulse);c.lineTo(-8*pulse,14*pulse);c.lineTo(-12*pulse,-4);c.closePath();outline(c,'#d0102a',3);
@@ -2278,12 +2325,15 @@ const HFX=(()=>{
       c.beginPath();for(let i=0;i<=4;i++){const an=i/4*TAU;c.lineTo(Math.cos(an)*20*g,Math.sin(an)*20*g)}c.stroke();c.restore()}
     if(k>.3){const q=Math.min(1,(k-.3)/.3),p=lerp(a,b,q);c.save();c.globalAlpha=fade;c.strokeStyle='rgba(220,240,255,.85)';c.lineWidth=3;for(let i=0;i<3;i++){c.beginPath();c.ellipse(p.x,p.y,14+i*10,28+i*14,Math.atan2(b.y-a.y,b.x-a.x),0,TAU);c.stroke()}c.restore()}}})},
   // ---- Frieren (Claude 2026-11-07, PLAN-09) ----
-  // Defensive Magic: a pale hexagon-lattice barrier dome rises over the card and flashes where it is struck
-  defmagic(a,b,col,o){add({dur:1,draw(c,k,t){const g=ease(Math.min(1,k/.3)),fade=k>.75?(1-k)/.25:1;c.save();c.globalAlpha=fade;c.translate(a.x,a.y+10);
-    c.beginPath();c.arc(0,0,62*g,Math.PI,TAU);c.closePath();c.fillStyle='rgba(200,230,255,.18)';c.fill();c.strokeStyle='#e6f2ff';c.lineWidth=2.5;c.stroke();
-    c.save();c.beginPath();c.arc(0,0,62*g,Math.PI,TAU);c.closePath();c.clip();c.strokeStyle='rgba(200,230,255,.6)';c.lineWidth=1.2;
-    for(let y=-70;y<=0;y+=14)for(let x=-70;x<=70;x+=16){const cx=x+((y/14)%2?8:0),cy=y;c.beginPath();for(let i=0;i<=6;i++){const an=i/6*TAU;c.lineTo(cx+Math.cos(an)*7,cy+Math.sin(an)*7)}c.stroke()}c.restore();
-    if(k>.35&&k<.6){c.globalCompositeOperation='lighter';glow(c,-20,-38,26,'rgba(220,240,255,.9)')}c.restore()}})},
+  // Defensive Magic (redrawn 2026-12-04): a curved wall of translucent hexagon plates assembles in front of Frieren from
+  // the centre out (b is her own portrait for self items), shimmers, and ripples where a hit lands on it.
+  defmagic(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();const fade=k>.8?(1-k)/.2:1,cx=b.x+78,cy=b.y,R=11,cells=[];
+    for(let r=-4;r<=4;r++)for(let q=-2;q<=2;q++){const x=q*R*1.5,y=(r+(q&1?.5:0))*R*1.732;if(Math.hypot(x*1.6,y)>R*8.6)continue;cells.push([x,y,Math.hypot(x*1.6,y)/(R*8.6)])}
+    const hitk=.55,hp={x:0,y:-12};for(const [x,y,d] of cells){const app=Math.min(1,Math.max(0,(k-d*.3)/.12));if(app<=0)continue;const sx=cx+x*.55-Math.abs(y)*.08,sy=cy+y,rip=k>hitk?Math.max(0,1-Math.abs(Math.hypot(x-hp.x,y-hp.y)-(k-hitk)*260)/16):0;
+     c.globalAlpha=fade*app;c.save();c.translate(sx,sy);c.scale(.55*app*(1+rip*.25),app*(1+rip*.25));c.beginPath();for(let i=0;i<6;i++){const an=i/6*TAU;c.lineTo(Math.cos(an)*R*.92,Math.sin(an)*R*.92)}c.closePath();
+     c.fillStyle=`rgba(${200+rip*55|0},${225+rip*30|0},255,${.16+.08*Math.sin(t*4+x+y)+rip*.35})`;c.fill();c.strokeStyle='rgba(235,245,255,.85)';c.lineWidth=1.6;c.stroke();c.restore()}
+    c.globalAlpha=fade*.5;c.strokeStyle='#e6f2ff';c.lineWidth=2;c.beginPath();c.ellipse(cx,cy,R*8.6*.55/1.6+6,R*8.6+6,0,0,TAU);c.stroke();
+    c.restore()}})},
   // Grimoire: her spellbook flips open, pages riffle and a folk spell's rune floats up into the Spells beside it
   grimoire(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,op=ease(Math.min(1,k/.3));c.save();c.globalAlpha=fade;c.translate(a.x,a.y-18);
     for(const sd of [-1,1]){c.save();c.scale(sd,1);c.beginPath();c.moveTo(0,-20);c.lineTo(30*op+4,-24);c.lineTo(30*op+4,18);c.lineTo(0,22);c.closePath();outline(c,'#f5ecd6',2.5);c.strokeStyle='#b8a888';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(6,-12+i*9);c.lineTo(24*op,-14+i*9);c.stroke()}c.restore()}
@@ -2291,12 +2341,16 @@ const HFX=(()=>{
     const flip=(t*6)%1;c.save();c.scale(Math.cos(flip*Math.PI),1);c.beginPath();c.moveTo(0,-20);c.lineTo(28,-23);c.lineTo(28,18);c.lineTo(0,22);c.closePath();outline(c,'#fff8e6',2);c.restore();c.restore();
     if(k>.3){const q=(k-.3)/.7;c.save();c.globalAlpha=fade*(1-q*.5);c.globalCompositeOperation='lighter';const y=a.y-40-60*q;glow(c,a.x,y,22,'rgba(200,180,255,.8)');c.strokeStyle='#e6dcff';c.lineWidth=2;c.beginPath();
       for(let i=0;i<=5;i++){const an=i/5*TAU*2-Math.PI/2;c.lineTo(a.x+Math.cos(an)*12,y+Math.sin(an)*12)}c.stroke();c.restore()}}})},
-  // Flower Field Spell: a ring of little flowers blooms outward around the card (her favourite "useless" spell)
-  flowerfield(a,b,col,o){const petals=['#ff9ad2','#ffd27a','#bfe9ff','#ffffff','#c8b6ff'];add({dur:1.3,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;
-    for(let i=0;i<22;i++){const an=i/22*TAU+jit(i,1,.2),r=(20+60*ease(Math.min(1,k/.6)))*(.6+.4*((i*37)%7)/7),x=a.x+Math.cos(an)*r,y=a.y+28+Math.sin(an)*r*.4,bl=Math.min(1,Math.max(0,(k-i*.02)/.3));if(bl<=0)continue;
-      c.strokeStyle='#4a9a4a';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-8*bl);c.stroke();
-      for(let pIdx=0;pIdx<5;pIdx++){const pa=pIdx/5*TAU+t;c.beginPath();c.ellipse(x+Math.cos(pa)*3*bl,y-8*bl+Math.sin(pa)*3*bl,2.6*bl,1.8*bl,pa,0,TAU);c.fillStyle=petals[i%petals.length];c.fill()}
-      c.beginPath();c.arc(x,y-8*bl,1.3*bl,0,TAU);c.fillStyle='#ffe04a';c.fill()}c.restore()}})},
+  // Flower Field Spell (redrawn 2026-12-04): flowers sprout and open in a widening ring on the ground around Frieren
+  // (pink, white, pale blue, with yellow centres) and a few petals drift up. b is her own portrait for self items.
+  flowerfield(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();const fade=k>.82?(1-k)/.18:1,gy=b.y+56;c.globalAlpha=fade;
+    const cols=['#ff9ad2','#ffffff','#a8d8ff','#ffc0e0','#d8c8ff'];
+    for(let i=0;i<34;i++){const an=jit(i,1,Math.PI),rr=30+Math.abs(jit(i,2,1))*130,st=rr/160*.45,g=Math.min(1,Math.max(0,(k-st)/.25));if(g<=0)continue;const x=b.x+Math.cos(an)*rr,y=gy+Math.sin(an)*rr*.25,h=(10+(i%4)*4)*ease(Math.min(1,g*1.6)),op=Math.max(0,(g-.45)/.55);
+     c.strokeStyle='#4f9a4a';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+3,y-h*.5,x,y-h);c.stroke();c.fillStyle='#5fae58';c.beginPath();c.ellipse(x+4,y-h*.4,4,2,-.5,0,TAU);c.fill();
+     if(op>0){const pc=cols[i%cols.length],pr=(5+(i%3))*ease(op);for(let j=0;j<5;j++){const pa=j/5*TAU+i;c.fillStyle=pc;c.beginPath();c.ellipse(x+Math.cos(pa)*pr*.7,y-h+Math.sin(pa)*pr*.7,pr*.62,pr*.42,pa,0,TAU);c.fill()}
+      c.strokeStyle='rgba(26,15,31,.35)';c.lineWidth=1;c.beginPath();c.arc(x,y-h,pr*1.05,0,TAU);c.stroke();c.fillStyle='#ffd84a';c.beginPath();c.arc(x,y-h,pr*.3,0,TAU);c.fill()}}
+    for(let i=0;i<10;i++){const q=((k*1.3+i/10)%1),x=b.x+jit(i,7,120)+Math.sin(t*2+i)*10,y=gy-q*140;if(k<.35)continue;c.globalAlpha=fade*Math.min(1,(1-q)*1.5)*.85;c.fillStyle=cols[i%cols.length];c.beginPath();c.ellipse(x,y,4,2.4,t*2+i,0,TAU);c.fill()}
+    c.restore()}})},
   // Himmel's Memory: blue moonweed petals drift down and a faint hero silhouette smiles behind the card
   himmel(a,b,col,o){add({dur:1.5,draw(c,k,t){const fade=k<.2?k/.2:k>.75?(1-k)/.25:1;c.save();c.globalAlpha=fade*.35;c.translate(a.x,a.y-30);c.fillStyle='#bfe2ff';
     c.beginPath();c.arc(0,-34,13,0,TAU);c.fill();c.beginPath();c.moveTo(-18,-18);c.quadraticCurveTo(0,-26,18,-18);c.lineTo(26,30);c.lineTo(-26,30);c.closePath();c.fill();
@@ -3608,9 +3662,17 @@ const HFX=(()=>{
   sorganeil(a,b,col,o){add({dur:1.4,at:.8,hit(){sfxText({x:b.x+20,y:b.y-90},'ソルガニール','#c8b8ff',26)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.5,1.5);c.translate(-b.x,-b.y);const q=ease(Math.min(1,k/.4)),x=b.x,y=b.y-70;
     c.strokeStyle='rgba(200,180,255,.95)';c.lineWidth=2.5;c.beginPath();c.moveTo(x-40*q,y);c.quadraticCurveTo(x,y-26*q,x+40*q,y);c.quadraticCurveTo(x,y+26*q,x-40*q,y);c.stroke();c.fillStyle='rgba(160,120,255,.9)';c.beginPath();c.arc(x,y,9*q,0,TAU);c.fill();
     if(k>.4){const r=ease(Math.min(1,(k-.4)/.4));for(let i=0;i<3;i++){c.strokeStyle='rgba(200,180,255,.85)';c.lineWidth=2;c.beginPath();c.ellipse(b.x,b.y-20+i*24,(60-24*r),9,0,0,TAU);c.stroke()}c.strokeStyle='rgba(200,180,255,.4)';c.beginPath();c.moveTo(x,y);c.lineTo(b.x,b.y);c.stroke()}c.restore()}})},
-  // Judradjim (Frieren): the lightning-summoning spell - a magic circle in the sky and a jagged bolt slamming straight down
-  judradjim(a,b,col,o){add({dur:1.1,at:.6,hit(){hitAt(b,'#c8e0ff',true,'ジュドラジルム','#e8f4ff');shake(12,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.4)),cy=b.y-180;c.strokeStyle='rgba(180,210,255,.9)';c.lineWidth=2;c.beginPath();c.ellipse(b.x,cy,90*q,20*q,0,0,TAU);c.stroke();c.beginPath();c.ellipse(b.x,cy,60*q,13*q,0,0,TAU);c.stroke();
-    if(k>.45&&k<.85){c.globalCompositeOperation='lighter';if(!SPR.draw(c,['k_spark_05','k_spark_06'][step(t)%2],b.x,(cy+b.y)/2,b.y-cy+40,{tint:'#dff0ff',add:true,sx:.5})){c.strokeStyle='#e8f4ff';c.lineWidth=5;c.beginPath();let y=cy,x=b.x;c.moveTo(x,y);while(y<b.y){y+=20;x=b.x+jit(1,y+step(t),16);c.lineTo(x,y)}c.stroke()}glow(c,b.x,b.y,50,'rgba(200,230,255,.8)')}c.restore()}})},
+  // Judradjim (redrawn 2026-12-04): a dark storm cloud gathers over the enemy with a magic circle under it, then a
+  // thick jagged bolt with branches slams down twice (drawn as a bolt, never a screen flash) and scorches the ground.
+  judradjim(a,b,col,o){add({dur:1.35,at:.5,hit(){if(o.big)hitAt(b,'#c8e0ff',true);else{shake(7,280);sparks(b.x,b.y+40,'#fff3b0',16,280,.4,2.5,-40)}},draw(c,k,t){c.save();const cy=b.y-112,fade=k>.82?(1-k)/.18:1,g=ease(Math.min(1,k/.3));c.globalAlpha=fade;
+    for(let i=0;i<9;i++){const x=b.x+(i-4)*22+jit(i,2,6),y=cy-6+Math.abs(i-4)*3+jit(i,3,5),r=(22+jit(i,4,6))*g;c.fillStyle=i%2?'#3a3550':'#2c283e';c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+    c.save();c.translate(b.x,cy+22);c.scale(1,.28);c.rotate(t*.8);c.strokeStyle='rgba(200,224,255,.85)';c.lineWidth=5;c.beginPath();c.arc(0,0,70*g,0,TAU*g);c.stroke();c.lineWidth=3;c.beginPath();c.arc(0,0,52*g,0,TAU);c.stroke();
+     for(let i=0;i<12;i++){const an=i/12*TAU;c.fillStyle='#c8e0ff';c.fillRect(Math.cos(an)*61*g-3,Math.sin(an)*61*g-5,6,10)}c.restore();
+    for(const st of [.42,.6]){const l=k-st;if(l<0||l>.14)continue;const al=l<.03?1:Math.max(0,1-(l-.03)/.11),s=Math.floor(st*100),pts=[];for(let i=0;i<=10;i++){const u=i/10;pts.push([b.x+(i&&i<10?jit(i,s,22):0),cy+22+(b.y+40-cy-22)*u])}
+     c.globalAlpha=fade*al;c.lineJoin='round';c.lineCap='round';for(const [cl,lw] of [['rgba(120,170,255,.4)',26],['#fff3b0',10],['#ffffff',4]]){c.strokeStyle=cl;c.lineWidth=lw;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
+     c.strokeStyle='#fff3b0';c.lineWidth=2.5;for(const i of [3,5,7]){const [x,y]=pts[i],dx=(i%4?1:-1)*(26+jit(i,s+1,10));c.beginPath();c.moveTo(x,y);c.lineTo(x+dx*.5,y+14+jit(i,s+2,6));c.lineTo(x+dx,y+30);c.stroke()}}
+    if(k>.44){const q=Math.min(1,(k-.44)/.5);c.globalAlpha=fade*(1-q)*.7;c.fillStyle='#2a1f22';c.beginPath();c.ellipse(b.x,b.y+46,30+30*q,9+6*q,0,0,TAU);c.fill();c.strokeStyle='#ffd27a';c.lineWidth=2;c.globalAlpha=fade*(1-q);c.beginPath();c.ellipse(b.x,b.y+46,20+60*q,6+12*q,0,0,TAU);c.stroke()}
+    c.restore()}})},
   // Vollzanbel (Frieren): hellfire summoning - the ground splits and columns of infernal flame erupt in a ring around the target
   hellfire(a,b,col,o){add({dur:1.3,at:.7,hit(){hitAt(b,'#ff4a1a',true,'ヴォルザンベル','#ffc08a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.4));c.strokeStyle='#ff4a1a';c.lineWidth=3;c.beginPath();c.ellipse(b.x,b.y+40,100*q,22*q,0,0,TAU);c.stroke();
     if(k>.3){const r=ease(Math.min(1,(k-.3)/.4));for(let i=0;i<8;i++){const an=i/8*TAU,x=b.x+Math.cos(an)*90,y=b.y+40+Math.sin(an)*20;for(let s=0;s<4;s++)flameSpr(c,x,y-s*40*r,(130-s*20)*r,t,i%2?'purple':'',i+s,{})}}c.restore()}})},
