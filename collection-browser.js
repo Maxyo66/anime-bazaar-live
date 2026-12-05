@@ -96,6 +96,7 @@
     const empty = host.querySelector('[data-cb-empty]'); if (empty) empty.hidden = !!visible;
   }
   collectionHTML = function collectionBrowserHTML() {
+    if (!COS[COL_TAB]) return original();
     const host = document.createElement('div'); host.innerHTML = original();
     host.querySelector('.wrap')?.classList.add('collection-browser-screen');
     const list = entries(COL_TAB), tiles = host.querySelectorAll('.cgrid .ctile');

@@ -296,9 +296,86 @@ button.inspect{padding:6px 10px;font-size:12px}
 @keyframes fxrise{to{transform:translateY(-115vh) scale(1.5);opacity:0}}
 @keyframes fxflash{50%{background:#fffde099}}
 /* card frames: animated border ring around each card */
-[class*="fr-"] .card::after{content:"";position:absolute;inset:-3px;border-radius:12px;padding:3px;background:var(--fg) 0 0/300% 300%;animation:frmove 3s linear infinite;
+[class*="fr-"] .card::after{content:"";position:absolute;inset:-4px;border-radius:13px;padding:2px;background:var(--fg) 0 0/300% 300%;animation:frmove 3s linear infinite;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:8}
 @keyframes frmove{to{background-position:300% 0}}
+/* ===== Collection overhaul (Claude 2026-12-05): rarity tags, outer frames, signature frames, finishers, arena boards, nameplates, banners, poses, Bazaar Pass ===== */
+.card .rtag{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);z-index:9;padding:1px 5px;border-radius:6px;background:#100c14;border:1px solid var(--gem);color:var(--tc);font:900 8px/1.25 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px #000c}
+body:not(.no-rtag) .card .gem{display:none}
+body.no-rtag .card .rtag{display:none}
+@media (max-width:640px){.card.s1 .rtag{font-size:0;padding:1px 4px}.card.s1 .rtag::before{content:attr(data-t);font-size:8px}}
+.card .frc{display:none}
+[class*="fr-"] .card .frc{display:block;position:absolute;inset:-4px;pointer-events:none;z-index:8;--k:var(--fc,#e5bd6b);filter:drop-shadow(0 0 1px #000);
+  background:linear-gradient(var(--k),var(--k)) 0 0/11px 3px no-repeat,linear-gradient(var(--k),var(--k)) 0 0/3px 11px no-repeat,linear-gradient(var(--k),var(--k)) 100% 0/11px 3px no-repeat,linear-gradient(var(--k),var(--k)) 100% 0/3px 11px no-repeat,linear-gradient(var(--k),var(--k)) 0 100%/11px 3px no-repeat,linear-gradient(var(--k),var(--k)) 0 100%/3px 11px no-repeat,linear-gradient(var(--k),var(--k)) 100% 100%/11px 3px no-repeat,linear-gradient(var(--k),var(--k)) 100% 100%/3px 11px no-repeat}
+.fr-rasengan_swirl .card::after{animation-duration:1.4s}
+.fr-haki_crackle .card::after{animation:frmove 3s linear infinite,frflick 1.8s steps(1) infinite}
+@keyframes frflick{0%,100%{opacity:.95}40%{opacity:.55}43%{opacity:1}70%{opacity:.7}}
+.fr-getsuga_flame .card::after{background-size:100% 300%;animation:frrise 1.6s linear infinite}
+@keyframes frrise{to{background-position:0 -300%}}
+.fr-infinity_shimmer .card::after{animation:frmove 5s linear infinite,frglow 2.4s ease-in-out infinite alternate}
+@keyframes frglow{from{filter:drop-shadow(0 0 1px #9cf0ff)}to{filter:drop-shadow(0 0 4px #c471f5)}}
+body.anim-off [class*="fr-"] .card::after{animation:none}
+@media (prefers-reduced-motion:reduce){[class*="fr-"] .card::after{animation:none}}
+.fxbox i.fxp{position:absolute;top:-30px;animation:fxfall 2.4s ease-in forwards}
+.fxbox i.fxp.rise{top:auto;bottom:-30px;animation-name:fxrise}
+.fxbox.drift i.fxp{animation-name:fxdrift;animation-duration:2.8s}
+@keyframes fxdrift{to{transform:translate(-40vw,115vh) rotate(540deg);opacity:.8}}
+i.fxp{display:block;background:var(--c);opacity:.9}
+i.fxp.confetti{width:8px;height:12px;border-radius:2px}
+i.fxp.petal{width:13px;height:9px;border-radius:80% 0 80% 0}
+i.fxp.coin{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c2,var(--c) 55%,#8a5a00);border:1px solid #6a4400}
+i.fxp.spark{width:3px;height:16px;border-radius:2px;box-shadow:0 0 5px var(--c)}
+i.fxp.ember{width:8px;height:8px;border-radius:50%;box-shadow:0 0 6px var(--c)}
+i.fxp.bolt{width:10px;height:28px;clip-path:polygon(55% 0,15% 55%,45% 55%,30% 100%,85% 40%,55% 40%,75% 0)}
+.fxprev{display:flex;gap:9px;align-items:center;justify-content:center;min-height:44px}
+.th-namek_sky{background:radial-gradient(ellipse at 30% 15%,#e8fff444,transparent 40%),repeating-linear-gradient(90deg,#ffffff10 0 60px,transparent 60px 140px),linear-gradient(#6fdca4,#2f8a6a 58%,#2a5a7a);background-size:auto,280px 100%,auto;border-color:#9cf0c8;animation:thdrift 14s linear infinite}
+@keyframes thdrift{to{background-position:0 0,280px 0,0 0}}
+.th-onigashima_storm{background:repeating-linear-gradient(105deg,#cfe6ff1c 0 1px,transparent 1px 14px),radial-gradient(ellipse at 50% 0,#6a3a9a55,transparent 60%),linear-gradient(#1a1230,#0c0a18);background-size:180px 180px,auto,auto;border-color:#9c7cff;animation:thrain .9s linear infinite}
+@keyframes thrain{to{background-position:-50px 180px,0 0,0 0}}
+.th-infinity_castle{background:repeating-linear-gradient(90deg,#00000055 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,#00000055 0 2px,transparent 2px 44px),radial-gradient(circle at 20% 30%,#ffb04a33,transparent 18%),radial-gradient(circle at 80% 60%,#ffb04a2a,transparent 16%),linear-gradient(#5a3418,#2a160a);border-color:#e0a04a;animation:thshift 8s ease-in-out infinite alternate}
+@keyframes thshift{to{background-position:0 22px,32px 0,0 0,0 0,0 0}}
+.th-malevolent_shrine{background:repeating-linear-gradient(135deg,#ff3a3a14 0 2px,transparent 2px 30px),radial-gradient(ellipse at 50% 110%,#ff2a2a55,transparent 55%),linear-gradient(#2a0608,#120204);background-size:120px 120px,auto,auto;border-color:#ff4a4a;animation:thembers 3s linear infinite}
+@keyframes thembers{to{background-position:120px -120px,0 0,0 0}}
+body.anim-off :is(.th-namek_sky,.th-onigashima_storm,.th-infinity_castle,.th-malevolent_shrine){animation:none}
+@media (prefers-reduced-motion:reduce){:is(.th-namek_sky,.th-onigashima_storm,.th-infinity_castle,.th-malevolent_shrine){animation:none}}
+.ttl.pl-gold_leaf_plate{background:linear-gradient(135deg,#fff6bf,#d9a44a 45%,#fff3b0 60%,#b8860b);color:#3a2200;border:1px solid #fff3b0;box-shadow:0 0 6px #ffd23f66}
+.ttl.pl-sakura_plate{background:linear-gradient(#ffe0ee,#ff9ac6);color:#5a0a2a;border:1px solid #fff}
+.ttl.pl-manga_ink{background:#fff;color:#111;border:2px solid #111;box-shadow:2px 2px 0 #111;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:1px}
+.ttl.pl-neon_plate{background:#0b0a16;color:#7ff6ff;border:1px solid #2affff;box-shadow:0 0 8px #2affff88;text-shadow:0 0 4px #2affff}
+.ttl.pl-shadow_plate{background:linear-gradient(#2a1a4a,#120a24);color:#d4b8ff;border:1px solid #8a5aff;box-shadow:0 0 8px #8a5aff77}
+.has-banner{position:relative;isolation:isolate}
+.has-banner>:not(.pbanner){position:relative;z-index:1}
+.pbanner{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:0;pointer-events:none}
+.pbanner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.pbanner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120a10e6 0,#120a1099 40%,#120a1020)}
+.bnprev{position:relative;width:100%;height:64px;border-radius:8px;overflow:hidden;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-weight:900;font-size:12px}
+.vpose{margin:-4px auto 12px;width:fit-content;max-width:90%;padding:8px 14px;border-radius:14px;background:#fff8e6;color:#2a1608;font-weight:900;font-size:15px;position:relative;display:flex;gap:8px;align-items:center;animation:vpose .35s ease-out both}
+.vpose::after{content:"";position:absolute;left:24px;bottom:-8px;border:8px solid transparent;border-top-color:#fff8e6;border-bottom:0}
+@keyframes vpose{from{transform:scale(.6);opacity:0}}
+.frrow{display:flex;gap:8px;justify-content:center;padding:8px 6px 10px;--u:44px}.frrow .card .rtag{font-size:7px;padding:1px 3px;letter-spacing:.02em}
+.cgrid.frames{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.bp{border:1px solid #6a5634;border-radius:16px;background:linear-gradient(160deg,#2a2016,#17121a);padding:18px;margin:0 0 18px;display:grid;gap:14px}
+.bp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.bp-kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#d4c39c}
+.bp h2{margin:2px 0 0;font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:34px;color:#f3d48a}
+.bp-prog{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bp-prog b{font-family:Bangers,Impact,sans-serif;font-size:26px;color:#f3d48a;font-weight:400}
+.bp-bar{flex:1;min-width:180px;height:12px;border-radius:6px;background:#0d0b10;overflow:hidden}.bp-bar i{display:block;height:100%;background:linear-gradient(90deg,#c08a2e,#f3d48a)}
+.bp-track{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.bp-tier{flex:none;width:108px;scroll-snap-align:start;border:2px solid #3a3240;border-radius:12px;background:#18151c;padding:8px 6px;display:grid;justify-items:center;gap:5px;text-align:center;font-size:11px;color:inherit;font-weight:600;line-height:1.25;min-height:44px}
+.bp-tier.got{border-color:#4f9a5c;background:#16261a}.bp-tier.now{border-color:#f3d48a;background:#2e2414}.bp-tier.big:not(.got){border-color:#ff9ff3}
+.bp-tier .n{font-family:Bangers,Impact,sans-serif;font-size:20px;color:#f3d48a}
+.bp-tier .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#0d0b10;font-size:24px;overflow:hidden;border:2px solid #3a3240}
+.bp-tier .ic img{width:100%;height:100%;object-fit:cover}
+.bp-tier .st{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#b5abc0}
+.bp-tier.got .st{color:#8fe3a6}.bp-tier.now .st{color:#f3d48a}.bp-tier.big:not(.got) .st{color:#ff9ff3}
+.bp-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.bp-box{border:1px solid #3a3240;border-radius:12px;background:#1e1a22;padding:14px;display:grid;gap:10px;align-content:start}
+.bp-box h3{margin:0;font-size:16px}
+.bp-ch{display:grid;gap:5px}.bp-ch .row{display:flex;justify-content:space-between;gap:8px;font-size:13px}.bp-ch .bar{height:6px;border-radius:3px;background:#0d0b10;overflow:hidden}.bp-ch .bar i{display:block;height:100%;background:#8fc9ff}.bp-ch.done .bar i{background:#8fe3a6}
+.bp-free{border-color:#4f7a49;background:#1c2a1a;color:#d8f0d2;font-size:13px;line-height:1.55}
+.bp-next{display:flex;gap:10px;flex-wrap:wrap}.bp-next>div{flex:1 1 200px;border:1px solid #5a4a2e;border-radius:10px;padding:10px;background:#211b14;font-size:13px;line-height:1.45}
+.bp-next b{display:block;color:#f3d48a;margin-bottom:2px}
+
 /* board themes */
 .board.th-leaf{background:radial-gradient(circle at 20% 50%,#7fd16a22 0 12%,transparent 13%),radial-gradient(circle at 70% 40%,#7fd16a22 0 10%,transparent 11%),linear-gradient(#0005,#0007),repeating-linear-gradient(90deg,#3e5a2a 0 6px,#4a6a30 6px 11px,#36501f 11px 19px);border-color:#8fd16a}
 .board.th-sunny{background:linear-gradient(#0004,#0006),repeating-linear-gradient(90deg,#c89a5a 0 22px,#9a6a32 22px 24px),#c89a5a;border-color:#f0e0b0;box-shadow:inset 0 0 0 3px #6a4a1a,0 6px 14px #000a}
@@ -4656,11 +4733,11 @@ Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],
  jericho:['jericho','#4a5a8a'],wind_scar:['windscar','#f0e0a0',{big:true}]});
 // ---- end #102 sigs ----
 // ================= settings =================
-const SET=Object.assign({detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,shareStats:true,spriteFx:true},store.get('abSettings',{}));
+const SET=Object.assign({detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,shareStats:true,spriteFx:true,rarityTags:true},store.get('abSettings',{}));
 SET.animeVoices=SET.animeVoices!==false;
 function applySettings(){
   VFX.setCfg({level:SET.anim,shake:SET.shake,cinematics:SET.cinematics});
-  document.body.classList.toggle('anim-off',SET.anim==='off');
+  document.body.classList.toggle('anim-off',SET.anim==='off');document.body.classList.toggle('no-rtag',!SET.rarityTags);
   if(AUDIO.sfxGain)AUDIO.sfxGain.gain.value=SET.sfxVol/100;
   if(AUDIO.music)AUDIO.music.gain.value=SET.musicVol/100;
   store.set('abSettings',SET);
@@ -6707,24 +6784,42 @@ const FRAMES={
  cursed:{name:'Cursed Energy',g:'#7a2aff,#c471f5,#2a0a5a,#7a2aff',price:200},jade:{name:'Jade Palace',g:'#3fbf7f,#c8ffd9,#1a6a4a,#3fbf7f',price:200},
  gold_leaf:{name:'Gold Leaf',g:'#fff3b0,#d9a44a,#fff3b0,#b8860b',excl:true},starlight:{name:'Starlight',g:'#ffffff,#9cf0ff,#c471f5,#ffffff',excl:true},
  blood_moon:{name:'Blood Moon',g:'#ff2a2a,#5a0a0a,#ff7a5a,#ff2a2a',excl:true},
+ rasengan_swirl:{name:'Rasengan Swirl',g:'#2a8cff,#e8f8ff,#7fd0ff,#2a8cff',c:'#9cdcff',pass:1},haki_crackle:{name:'Haki Crackle',g:'#1a0a14,#ff2a4a,#3a0a1a,#1a0a14',c:'#ff3a5a',pass:1},
+ getsuga_flame:{name:'Getsuga Flame',g:'#120408,#ff3a2a,#fff0e8,#120408',c:'#ff5a3a',dir:'0deg',pass:1},infinity_shimmer:{name:'Infinity Shimmer',g:'#9cf0ff,#ffffff,#c471f5,#9cf0ff',c:'#b8e8ff',pass:1},
 };
-(()=>{const st=document.createElement('style');st.textContent=Object.entries(FRAMES).map(([id,f])=>`.fr-${id}{--fg:linear-gradient(90deg,${f.g},${f.g})}`).join('\n');document.head.appendChild(st)})();
+(()=>{const st=document.createElement('style');st.textContent=Object.entries(FRAMES).map(([id,f])=>`.fr-${id}{--fg:linear-gradient(${f.dir||'90deg'},${f.g},${f.g});--fc:${f.c||f.g.split(',')[0]}}`).join('\n');document.head.appendChild(st)})();
 const THEMES={
  leaf:{name:'Hidden Leaf',price:250},sunny:{name:'Thousand Sunny Deck',price:250},soul:{name:'Soul Society',price:250},wall:{name:'Wall Maria',price:250},
  tokyo:{name:'Shibuya Night',price:250},ua:{name:'U.A. High',price:250},palace:{name:'Inner Court',excl:true},space:{name:'Planet Namek',excl:true},
+ namek_sky:{name:'Namek Skies (arena)',pass:1},onigashima_storm:{name:'Onigashima Storm (arena)',pass:1},infinity_castle:{name:'Infinity Castle (arena)',pass:1},malevolent_shrine:{name:'Malevolent Shrine (arena)',price:400},
 };
 const TITLES={genin:'Genin',chunin:'Chunin',hashira:'Hashira',alchemist:'State Alchemist',prohero:'Pro Hero',devil_hunter:'Devil Hunter',special_grade:'Special Grade',
  s_class:'S-Class Hero',captain:'Gotei 13 Captain',survey:'Survey Corps',great_mage:'Great Mage',apothecary:'Court Apothecary',twilight:'Agent Twilight',prince:'Prince of Saiyans',
  hokage:'Hokage',pirate_king:'Pirate King',champion:'Champion',multiverse:'Multiverse Master',pacifist:'Pacifist',one_punch:'One Punch',merchant:'Merchant Prince',
- veteran:'Veteran',grandmaster:'Grandmaster',elite:'Elite',monster_hunter:'Monster Hunter'};
+ veteran:'Veteran',grandmaster:'Grandmaster',elite:'Elite',monster_hunter:'Monster Hunter',bazaar_legend:'Bazaar Legend'};
 const TITLE_DEFS={};for(const [k,v] of Object.entries(TITLES))TITLE_DEFS[k]={name:v,price:120,excl:['pirate_king','champion','multiverse','pacifist','one_punch','merchant','veteran','grandmaster','elite','hokage','monster_hunter'].includes(k)};
 for(const h of [...HEROES,...LEGACY_HEROES])TITLE_DEFS[h.id+'_master']={name:h.short+' Master',excl:true};
-const FXS={confetti:{name:'Confetti',parts:['🟥','🟨','🟩','🟦','🟪'],price:150},sakura_fx:{name:'Cherry Blossoms',parts:['🌸','🌸','💮'],price:150},
- gold_rain:{name:'Gold Rain',parts:['💴','💰','💴'],price:150},lightning:{name:'Lightning Strike',parts:['⚡'],flash:true,excl:true},
- fireworks:{name:'Fireworks',parts:['🎆','🎇','✨'],rise:true,excl:true},cursed_fx:{name:'Cursed Flames',parts:['🟣','💜','🔮'],rise:true,excl:true}};
+const FXS={confetti:{name:'Confetti',shape:'confetti',colors:['#ff5a5a','#ffd23f','#5ad47a','#4aa8ff','#b07cff'],price:150},
+ sakura_fx:{name:'Cherry Blossoms',shape:'petal',colors:['#ffb7d5','#ffd6e8','#ff8ab8'],price:150},
+ gold_rain:{name:'Gold Rain',shape:'coin',colors:['#e8b23a','#d9a028'],price:150},
+ lightning:{name:'Lightning Strike',shape:'bolt',colors:['#fff36b','#ffe08a','#cfe8ff'],count:24,excl:true},
+ fireworks:{name:'Fireworks',shape:'spark',colors:['#ff7a5a','#ffd23f','#7fd0ff','#c471f5'],rise:true,excl:true},
+ cursed_fx:{name:'Cursed Flames',shape:'ember',colors:['#8a4aff','#c471f5','#5a2aa8'],rise:true,excl:true},
+ petal_storm:{name:'Petal Storm',shape:'petal',colors:['#ffb7d5','#fff0f6','#ff8ab8','#f4c2ff'],count:60,drift:true,pass:1},
+ lightning_arc:{name:'Lightning Arc',shape:'bolt',colors:['#9cf0ff','#7fb8ff','#e8f4ff'],count:34,rise:true,pass:1}};
 const STYLES={ramen:{name:'Ichiraku Ramen',price:400},manga:{name:'Shonen Manga',price:400},neon:{name:'Neon Cyber',price:400}};
-const COS={skins:SKINS,frames:FRAMES,themes:THEMES,titles:TITLE_DEFS,fx:FXS,styles:STYLES};
-const COS_LABEL={skins:'Avatar style',frames:'Card frame',themes:'Board theme',titles:'Title',fx:'Victory effect',styles:'UI style'};
+const BANNERS={leaf:{name:'Hidden Leaf',hero:'naruto',pass:1},straw_hat:{name:'Straw Hat Crew',hero:'luffy',pass:1},soul_reaper:{name:'Substitute Soul Reaper',hero:'ichigo',pass:1},
+ sorcerer:{name:'Strongest Sorcerer',hero:'gojo',pass:1},monarch:{name:'Shadow Monarch',hero:'jinwoo',pass:1},
+ saiyan:{name:'Saiyan Pride',hero:'goku',price:300},slayer:{name:'Demon Slayer Corps',hero:'tanjiro',price:300},survey:{name:'Survey Corps',hero:'levi',price:300}};
+const PLATES={gold_leaf_plate:{name:'Gold Leaf',price:200},sakura_plate:{name:'Sakura',pass:1},manga_ink:{name:'Manga Ink',pass:1},neon_plate:{name:'Neon',pass:1},shadow_plate:{name:'Shadow',pass:1}};
+const POSES={believe:{name:'Never Give Up',line:'I never give up!',price:150},next:{name:"Who's Next?",line:"Who's next?",pass:1},too_easy:{name:'Too Easy',line:'Too easy.',pass:1},
+ smirk:{name:'Smirk',line:'Hmph. Predictable.',pass:1},bow:{name:'Respectful Bow',line:'Thank you for the match.',pass:1}};
+const COS={skins:SKINS,frames:FRAMES,banners:BANNERS,themes:THEMES,titles:TITLE_DEFS,plates:PLATES,fx:FXS,poses:POSES,styles:STYLES};
+const COS_LABEL={skins:'Avatar style',frames:'Card frame',banners:'Profile banner',themes:'Board theme',titles:'Title',plates:'Nameplate',fx:'Victory effect',poses:'Victory pose',styles:'UI style'};
+const TITLE_PASS={bazaar_legend:1};for(const [id,s] of Object.entries(TITLE_PASS))TITLE_DEFS[id].pass=s;
+const bannerArt=id=>{const b=BANNERS[id],a=b&&artInfo(ART.heroes[b.hero]);if(!a)return null;const c=a.crop;return {src:a.src,pos:c?`${((c.x+c.w/2)/c.imageWidth*100).toFixed(0)}% ${((c.y+c.h/2)/c.imageHeight*100).toFixed(0)}%`:(a.focus||'50% 35%')}};
+const bannerHTML=eq=>{const a=eq&&eq.banners&&bannerArt(eq.banners);return a?`<div class="pbanner" aria-hidden="true"><img src="${esc(a.src)}" alt="" style="object-position:${a.pos}" loading="lazy" decoding="async" onerror="this.remove()"></div>`:''};
+const plateCls=eq=>eq&&eq.plates&&PLATES[eq.plates]?' pl-'+eq.plates:'';
 const STYLE_LEVELS={ramen:8,manga:14,neon:20};
 function applyStyle(){const st=META&&META.equip.styles;for(const k of Object.keys(STYLES))document.body.classList.toggle('ui-'+k,st===k)}
 const cosName=(k,id)=>COS[k]&&COS[k][id]?COS[k][id].name:'?';
@@ -6775,7 +6870,7 @@ const ACH=[
 ];
 function normMeta(m){
   m=m&&typeof m==='object'?m:{};const own=m.owned&&typeof m.owned==='object'?m.owned:{};
-  const owned={};for(const k of Object.keys(COS))owned[k]=Array.isArray(own[k])?[...new Set(own[k].filter(id=>typeof id==='string'&&COS[k][id]))]:[];
+  const owned={};for(const k of Object.keys(COS))owned[k]=Array.isArray(own[k])?[...new Set(own[k].filter(id=>typeof id==='string'&&Object.hasOwn(COS[k],id)))]:[];
   const eq=m.equip&&typeof m.equip==='object'?m.equip:{},skins={};
   if(eq.skins&&typeof eq.skins==='object')for(const [h,id] of Object.entries(eq.skins))if(SKINS[id]&&SKINS[id].hero===h&&owned.skins.includes(id))skins[h]=id;
   const pe=(k,v)=>typeof v==='string'&&owned[k].includes(v)?v:null;
@@ -6784,7 +6879,7 @@ function normMeta(m){
   const seen={};if(m.seen&&typeof m.seen==='object')for(const [k,v] of Object.entries(m.seen))if((monDef(k)||BOSS_DEFS[k])&&v&&typeof v==='object')seen[k]={w:Math.max(0,+v.w||0),l:Math.max(0,+v.l||0)};
   const counters={};for(const k of ['fusions','friends'])counters[k]=Math.max(0,+(m.counters&&m.counters[k])||0);
   const bosses=Array.isArray(m.bosses)?[...new Set(m.bosses.filter(b=>BOSSES.some(x=>x[0]===b)))]:[];
-  return {seen,xp:Math.max(0,Math.min(1e8,+m.xp||0)),ryo:Math.max(0,Math.min(1e7,Math.round(+m.ryo||0))),owned,equip:{skins,frames:pe('frames',eq.frames),themes:pe('themes',eq.themes),titles:pe('titles',eq.titles),fx:pe('fx',eq.fx),styles:pe('styles',eq.styles)},ach,mastery,counters,bosses,firstWinDay:typeof m.firstWinDay==='string'?m.firstWinDay.slice(0,10):''};
+  return {seen,xp:Math.max(0,Math.min(1e8,+m.xp||0)),ryo:Math.max(0,Math.min(1e7,Math.round(+m.ryo||0))),owned,equip:{skins,frames:pe('frames',eq.frames),themes:pe('themes',eq.themes),titles:pe('titles',eq.titles),fx:pe('fx',eq.fx),styles:pe('styles',eq.styles),banners:pe('banners',eq.banners),plates:pe('plates',eq.plates),poses:pe('poses',eq.poses)},ach,mastery,counters,bosses,firstWinDay:typeof m.firstWinDay==='string'?m.firstWinDay.slice(0,10):'',pass:normPass(m.pass)};
 }
 let META=null;
 const lookFor=(heroId,meta)=>{const h=heroById(heroId)||HEROES[0],id=meta&&meta.equip&&meta.equip.skins[heroId],s=id&&SKINS[id];return s?{color:s.color,emblem:s.emblem,aura:s.aura,name:s.name,art:skinArt(s)}:{color:h.color,emblem:h.emblem,aura:null,name:'Default'}};
@@ -6807,6 +6902,75 @@ function checkAch(run,out){
   for(const a of ACH){if(META.ach[a.id])continue;let ok=false;try{ok=a.test(c)}catch(e){}
     if(ok){META.ach[a.id]=1;if(out)out.achs.push(a);else toast(`🏅 Achievement: ${a.name}`);grant(a.rw,out,`Achievement: ${a.name}`)}}
 }
+// ================= Bazaar Pass (Claude 2026-12-05): free season reward track, no payments of any kind =================
+// Seasons are 6 weeks from PASS_EPOCH. 30 tiers of PASS_TIER_XP each; after tier 30 every PASS_TIER_XP gives 100 Ryo.
+// Pass XP: 20 per day survived, 40 per PvP win or boss, 120 for a Daily run; weekly challenges give 250 each.
+// Season items (def.pass = season) are pass-only during their season and join the Ryo shop afterwards.
+const PASS_EPOCH=Date.UTC(2026,11,1),PASS_DAY=864e5,PASS_SEASON_DAYS=42,PASS_TIERS=30,PASS_TIER_XP=500,PASS_CH_XP=250;
+const PASS_PRICE={frames:300,banners:300,themes:350,fx:300,plates:200,poses:150,titles:200};
+const PASS_SEASONS={
+ 1:{name:'Grand Opening',tiers:[{ryo:150},{k:'banners',id:'leaf'},{k:'poses',id:'next'},{ryo:200},{k:'frames',id:'rasengan_swirl'},{k:'plates',id:'sakura_plate'},{k:'themes',id:'namek_sky'},{ryo:250},{k:'poses',id:'too_easy'},{k:'fx',id:'petal_storm'},
+  {k:'banners',id:'straw_hat'},{ryo:250},{k:'plates',id:'manga_ink'},{k:'frames',id:'haki_crackle'},{k:'themes',id:'onigashima_storm'},{ryo:300},{k:'banners',id:'soul_reaper'},{k:'poses',id:'smirk'},{ryo:300},{k:'fx',id:'lightning_arc'},
+  {k:'frames',id:'getsuga_flame'},{k:'plates',id:'neon_plate'},{k:'banners',id:'sorcerer'},{ryo:350},{k:'themes',id:'infinity_castle'},{k:'poses',id:'bow'},{ryo:400},{k:'banners',id:'monarch'},{k:'plates',id:'shadow_plate'},[{k:'frames',id:'infinity_shimmer'},{k:'titles',id:'bazaar_legend'}]]},
+};
+const PASS_CH=[
+ {id:'wins',name:'Win 10 PvP fights',goal:10,add:r=>r.wins},
+ {id:'boss',name:'Defeat 3 bosses',goal:3,add:r=>r.bosses},
+ {id:'day15',name:'Reach day 15 in a run',goal:1,add:r=>r.day>=15?1:0},
+ {id:'daily',name:'Finish a Daily run',goal:1,add:r=>r.daily&&!r.abandoned?1:0},
+ {id:'champ',name:'Win a whole run',goal:1,add:r=>r.champ?1:0},
+ {id:'hard',name:'Finish a run on Hard or Heat',goal:1,add:r=>r.hard&&!r.abandoned?1:0},
+ {id:'legend',name:'End a run with a Legendary card',goal:1,add:r=>r.maxTier>=4?1:0},
+ {id:'runs',name:'Finish 4 runs',goal:4,add:r=>r.abandoned?0:1},
+ {id:'heroes',name:'Play runs with 3 different heroes',goal:3},
+ {id:'fuse',name:'Fuse 5 cards',goal:5},
+];
+const passSeason=(now=Date.now())=>Math.max(1,Math.floor((now-PASS_EPOCH)/(PASS_SEASON_DAYS*PASS_DAY))+1);
+const passWeek=(now=Date.now())=>Math.floor((now-PASS_EPOCH)/(7*PASS_DAY));
+const passSeasonDef=se=>PASS_SEASONS[se]||{name:'Bonus Season',tiers:Array.from({length:PASS_TIERS},(_,i)=>(i+1)%10===0?{ryo:1000}:{ryo:150+10*i})};
+const passDaysLeft=(now=Date.now())=>Math.max(1,Math.ceil((PASS_EPOCH+passSeason(now)*PASS_SEASON_DAYS*PASS_DAY-now)/PASS_DAY));
+function passWeekly(w){let x=(w*2654435761+97)>>>0;const pool=PASS_CH.map(c=>c.id),pick=[];
+  while(pick.length<3){x=(x*1103515245+12345)>>>0;const id=pool.splice(x%pool.length,1)[0];pick.push(id)}return pick}
+function normPass(p){
+  p=p&&typeof p==='object'?p:{};const wk=p.wk&&typeof p.wk==='object'?p.wk:{},prog={};
+  if(wk.p&&typeof wk.p==='object')for(const c of PASS_CH)if(wk.p[c.id]!=null)prog[c.id]=Math.max(0,Math.min(1e4,+wk.p[c.id]||0));
+  const int=(v,max)=>Math.max(0,Math.min(max,Math.floor(+v||0)));
+  return {s:int(p.s,1e4),xp:int(p.xp,1e7),got:int(p.got,PASS_TIERS),bonus:int(p.bonus,1e6),
+    wk:{w:Number.isFinite(+wk.w)&&wk.w!==null&&wk.w!==''?Math.floor(+wk.w):-1e6,p:prog,done:Array.isArray(wk.done)?[...new Set(wk.done.filter(id=>PASS_CH.some(c=>c.id===id)))]:[],
+      hs:Array.isArray(wk.hs)?[...new Set(wk.hs.filter(h=>typeof h==='string'&&heroById(h)))].slice(0,40):[],f0:int(wk.f0,1e7)}};
+}
+function refreshPassShop(se=passSeason()){
+  for(const [k,defs] of Object.entries(COS))for(const d of Object.values(defs))if(d.pass){
+    if(se>d.pass){d.excl=false;d.price=PASS_PRICE[k]||300}else{d.excl=true;delete d.price}}
+}
+function passSync(){
+  if(!META)return;if(!META.pass)META.pass=normPass(null);
+  const P=META.pass,se=passSeason(),w=passWeek();
+  if(P.s!==se){P.s=se;P.xp=0;P.got=0;P.bonus=0}
+  if(P.wk.w!==w)P.wk={w,p:{},done:[],hs:[],f0:META.counters.fusions||0};
+  refreshPassShop(se);
+}
+const passTier=()=>Math.min(PASS_TIERS,Math.floor(META.pass.xp/PASS_TIER_XP));
+function passChProgress(c){const W=META.pass.wk;if(c.id==='heroes')return W.hs.length;if(c.id==='fuse')return Math.max(0,(META.counters.fusions||0)-W.f0);return W.p[c.id]||0}
+function passGrantTiers(out){
+  const P=META.pass,tiers=passSeasonDef(P.s).tiers,reach=passTier();
+  while(P.got<reach){const t=++P.got;[].concat(tiers[t-1]||[]).forEach(r=>grant(r,out,`Bazaar Pass tier ${t}`))}
+  const extra=Math.max(0,Math.floor((P.xp-PASS_TIERS*PASS_TIER_XP)/PASS_TIER_XP));
+  while(P.bonus<extra){P.bonus++;grant({ryo:100},out,'Bazaar Pass bonus')}
+}
+function passAward(out){
+  passSync();const P=META.pass,from=passTier();
+  const r={wins:S.wins||0,bosses:S.bossesBeaten||0,day:S.day||0,daily:!!S.daily,champ:(S.wins||0)>=WINS_NEEDED&&!S.abandoned,hard:S.diff==='hard'||S.diff==='heat',abandoned:!!S.abandoned,
+    maxTier:Math.max(0,...[...S.board,...S.stash].map(i=>i.tier))};
+  let xp=r.day*20+(r.wins+r.bosses)*40+(r.daily?120:0);if(r.abandoned)xp=Math.round(xp/2);
+  const W=P.wk,done=[];
+  if(!r.abandoned&&S.hero&&!W.hs.includes(S.hero.id))W.hs.push(S.hero.id);
+  for(const id of passWeekly(W.w)){const c=PASS_CH.find(x=>x.id===id);if(!c)continue;
+    if(c.add)W.p[id]=Math.min(c.goal,(W.p[id]||0)+c.add(r));
+    if(!W.done.includes(id)&&passChProgress(c)>=c.goal){W.done.push(id);done.push(c.name);xp+=PASS_CH_XP}}
+  P.xp+=xp;passGrantTiers(out);
+  out.pass={xp,from,to:passTier(),done};
+}
 function grantRunRewards(){
   const out={xp:0,lines:[],levelUps:[],unlocks:[],achs:[],ryo0:META.ryo},champ=S.wins>=WINS_NEEDED;
   const add=(t,v)=>{if(v){out.lines.push([t,v]);out.xp+=v}};
@@ -6821,7 +6985,7 @@ function grantRunRewards(){
   const h=S.hero.id,mb=masteryLv(META.mastery[h]);META.mastery[h]+=out.xp;const ma=masteryLv(META.mastery[h]);
   out.mastery={hero:h,from:mb,to:ma,xp:META.mastery[h]};
   for(let lv=mb+1;lv<=ma;lv++)grant(masteryReward(h,lv),out,`${S.hero.short} Mastery ${lv}`);
-  grantStyleLevels(out);
+  grantStyleLevels(out);passAward(out);
   const all=[...S.board,...S.stash];
   checkAch({champ,losses:S.losses,day:S.day,noWeapons:!S.board.some(i=>ITEMS[i.id].tags.includes('Weapon')),maxTier:Math.max(0,...all.map(i=>i.tier)),ult:S.ultGiven,maxHit:S.maxHit||0,maxGold:Math.max(S.maxGold||0,S.gold),fullWin:!!S.fullWin},out);
   out.ryoGained=META.ryo-out.ryo0;
@@ -6829,10 +6993,11 @@ function grantRunRewards(){
 }
 function playFx(id){
   const f=FXS[id];if(!f||reduceMotion()||SET.anim==='off')return;
-  const box=document.createElement('div');box.className='fxbox'+(f.flash?' flash':'');box.setAttribute('aria-hidden','true');document.body.appendChild(box);
-  for(let i=0;i<38;i++){const e=document.createElement('span');e.textContent=f.parts[i%f.parts.length];e.className=f.rise?'rise':'fall';
-    e.style.left=Math.random()*100+'%';e.style.animationDelay=Math.random()*.7+'s';e.style.fontSize=(14+Math.random()*24)+'px';box.appendChild(e)}
-  setTimeout(()=>box.remove(),3000);
+  const box=document.createElement('div');box.className='fxbox'+(f.drift?' drift':'');box.setAttribute('aria-hidden','true');document.body.appendChild(box);
+  const n=SET.anim==='lite'?Math.ceil((f.count||38)/2):(f.count||38);
+  for(let i=0;i<n;i++){const e=document.createElement('i');e.className='fxp '+f.shape+(f.rise?' rise':'');e.style.setProperty('--c',f.colors[i%f.colors.length]);
+    e.style.left=(f.drift?15+Math.random()*100:Math.random()*100)+'%';e.style.animationDelay=Math.random()*.8+'s';e.style.scale=(.7+Math.random()*.8).toFixed(2);box.appendChild(e)}
+  setTimeout(()=>box.remove(),3600);
 }
 
 // ================= player profiles =================
@@ -6858,7 +7023,7 @@ function sanitizeProfile(d){
 const activeLocal=()=>LP.list[LP.active];
 const activeProf=()=>CLOUD.doc||activeLocal();
 function grantStyleLevels(out){const lv=levelOf(META.xp).level;for(const [id,l] of Object.entries(STYLE_LEVELS))if(lv>=l&&!META.owned.styles.includes(id)){META.owned.styles.push(id);out&&out.unlocks.push({src:`Level ${l}`,icon:'🎁',text:`UI style: ${STYLES[id].name}`})}}
-function loadActive(){const a=activeProf();a.stats=normStats(a.stats);a.meta=normMeta(a.meta);PROFILE=a.stats;META=a.meta;grantStyleLevels()}
+function loadActive(){const a=activeProf();a.stats=normStats(a.stats);a.meta=normMeta(a.meta);PROFILE=a.stats;META=a.meta;grantStyleLevels();passSync()}
 loadActive();
 const myName=()=>activeProf().tag||(CLOUD.me&&CLOUD.me.name)||'Player';
 const profileKey=()=>CLOUD.doc?'cloud':LP.active;
@@ -7806,7 +7971,7 @@ function fuse(inst,r){
   const base=Math.max(inst.tier,other.tier),tier=Math.min(MAX_TIER,base+(r.plus&&S.day>=TIER_DAY[Math.min(MAX_TIER,base+1)]?r.plus:0)),onBoard=S.board.indexOf(inst);
   S.board=S.board.filter(i=>i!==inst&&i!==other);S.stash=S.stash.filter(i=>i!==inst&&i!==other);
   const out=mkInst(r.out,tier,inst.ench||other.ench);
-  placeInst(out,null,onBoard>=0?inst.slot:undefined);META.counters.fusions++;S.sel={k:'inv',uid:out.uid};sfx('merge');toast(`Fused into ${TIERS[tier]} ${ITEMS[r.out].name}!`);
+  placeInst(out,null,onBoard>=0?inst.slot:undefined);passSync();META.counters.fusions++;S.sel={k:'inv',uid:out.uid};sfx('merge');toast(`Fused into ${TIERS[tier]} ${ITEMS[r.out].name}!`);
 }
 // Rival boards (Claude 2026-11-12): items that boost a neighbour are placed next to something they boost.
 function adjNeed(it){const d=ITEMS[it.id];for(const f of allFx(it))switch(f.to){case 'adj':return {dir:'both',tag:'Weapon'};case 'adjWeapon':return {dir:'both',tag:'Weapon'};case 'adjSpell':return {dir:'both',tag:'Spell'};case 'right':return {dir:'right',tag:'Weapon'};case 'rightWeapon':return {dir:'right',tag:'Weapon'};case 'left':return {dir:'left',tag:'Weapon'}}return null}
@@ -8315,9 +8480,9 @@ function cardHTML(inst,o={}){
   const cdSk=o.sk||(SCREEN==='run'&&S&&S.skills)||{},cdBase=cdOf(inst),cdNow=cdOf(inst,cdSk),cdBoost=cdNow<cdBase-1e-6;
   return `<div class="card t${inst.tier} s${d.size} ${o.id?'':'idle'} ${o.sel?'sel':''} ${o.sold?'sold':''} ${pairs.length?'res-on':''}" style="--s:${d.size};--hc:${hc};grid-column:${o.slot!=null?(o.slot+1)+' / ':''}span ${d.size}" ${o.act?`data-act="${o.act}" data-arg="${o.arg}" tabindex="0" role="button"`:''} ${o.drag?`data-drag="${o.drag}"`:''} data-tt="${ttKey(inst)}" aria-label="${esc(d.name+' ('+TIERS[inst.tier]+'): '+plainDesc(inst).split('\n').slice(1).join('. '))}" ${o.id?`id="${o.id}"`:''}>
     <div class="in"><div class="ic">${d.icon}</div>${artImage(art,'art',d.name)}<div class="cdf"></div>${scalingHint}<div class="nm">${d.name}</div></div>
-    <div class="cdl${cdBoost?' boost':''}"${cdBoost?` title="Skills: ${cdBase.toFixed(1)}s → ${cdNow.toFixed(1)}s"`:''}>${cdNow.toFixed(1)}</div>${inst.ench?`<div class="en">${ENCH[inst.ench].icon}</div>`:''}${fusable?'<div class="fusehint" title="Can fuse">🧬</div>':''}${pairs.length?`<div class="resbadge" title="${esc('Hidden pair active: '+pairs.map(r=>r.name).join(', '))}">✨</div>`:''}<div class="gem"></div>${inst.tier===2||inst.tier===4?'<i class="shine"></i>':''}${o.price!=null?`<div class="price">💰${o.price}</div>`:''}</div>`;
+    <div class="cdl${cdBoost?' boost':''}"${cdBoost?` title="Skills: ${cdBase.toFixed(1)}s → ${cdNow.toFixed(1)}s"`:''}>${cdNow.toFixed(1)}</div>${inst.ench?`<div class="en">${ENCH[inst.ench].icon}</div>`:''}${fusable?'<div class="fusehint" title="Can fuse">🧬</div>':''}${pairs.length?`<div class="resbadge" title="${esc('Hidden pair active: '+pairs.map(r=>r.name).join(', '))}">✨</div>`:''}<div class="gem"></div><span class="rtag" data-t="${TIERS[inst.tier][0]}">${TIERS[inst.tier]}</span><i class="frc"></i>${inst.tier===2||inst.tier===4?'<i class="shine"></i>':''}${o.price!=null?`<div class="price">💰${o.price}</div>`:''}</div>`;
 }
-function homeIcon(action,icon,label,primary=false){const short={collection:'Collection',achievements:'Awards',editProfile:'Profile',players:'Players',share:'Share'}[action]||label;return `<button class="home-icon${primary?' primary':''}" data-act="${action}" title="${esc(label)}" aria-label="${esc(label)}" data-label="${esc(label)}"><span class="home-icon-glyph" aria-hidden="true">${icon}</span><span class="home-icon-label">${esc(short)}</span></button>`}
+function homeIcon(action,icon,label,primary=false){const short={collection:'Collection',pass:'Pass',achievements:'Awards',editProfile:'Profile',players:'Players',share:'Share'}[action]||label;return `<button class="home-icon${primary?' primary':''}" data-act="${action}" title="${esc(label)}" aria-label="${esc(label)}" data-label="${esc(label)}"><span class="home-icon-glyph" aria-hidden="true">${icon}</span><span class="home-icon-label">${esc(short)}</span></button>`}
 function titleHTML(){
   const saved=store.get(runKey(),null);
   const sh=saved&&saved.S&&heroById(saved.S.heroId);
@@ -8340,8 +8505,8 @@ function profileBarHTML(){
   const mode=CLOUD.doc?(CLOUD.ro?'Online profile (view only)':'Online profile, synced'):'Saved in this browser';
   const sw=!CLOUD.doc?`<label class="home-profile-switch"><span>Profile</span><select id="pswitch" aria-label="Switch profile" style="font:inherit;padding:6px;border-radius:8px;background:#1a0c06;color:var(--text);border:2px solid var(--brass2)">${Object.entries(LP.list).map(([k,v])=>`<option value="${esc(k)}" ${k===LP.active?'selected':''}>${esc(v.tag)}</option>`).join('')}<option value="__new">+ New profile</option></select></label>`:'';
   const lv=levelOf(META.xp),lk=myLook(h.id),ttl=META.equip.titles?TITLE_DEFS[META.equip.titles].name:'';
-  return `<section class="home-profile wood" aria-label="Player profile and shortcuts"><div class="home-profile-core">${av?`<img src="${esc(av)}" alt="">`:avatarHTML({heroId:h.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div class="home-profile-info"><div class="home-name-row"><span class="nm">${esc(myName())}</span>${ttl?`<span class="ttl">${esc(ttl)}</span>`:''}</div><div class="small">${mode} · ${t.champs} titles (${t.hard} Hard) · ${t.wins} wins</div><div class="lvl"><b>Lv ${lv.level}</b><span class="xpbar2"><i style="width:${lv.need?lv.into/lv.need*100:100}%"></i></span><span class="small">${lv.need?`${lv.into}/${lv.need} XP`:'Max level'}</span><b class="ryo">💴 ${META.ryo}</b></div></div>${sw}</div>
-    <nav class="home-profile-actions" aria-label="Profile and settings">${homeIcon('collection','🎁','Collection',true)}${homeIcon('achievements','🏅','Achievements: '+Object.keys(META.ach).length+' of '+ACH.length)}${homeIcon('editProfile','✎','Edit profile')}${homeIcon('players','👥','Players')}${homeIcon('share','📤','Share codes and automatic friend updates')}<details class="home-menu"><summary aria-label="Open game menus">☰ <span>Menu</span></summary><nav aria-label="Game menus"><button data-act="daily">📅 Daily run</button><button data-act="hof">🏆 Hall of Fame</button><button data-act="history">📜 Run History</button><button data-act="bestiary">📖 Bestiary</button></nav></details><span class="home-audio-tools">${soundBtns()}</span></nav></section>
+  return `<section class="home-profile wood" aria-label="Player profile and shortcuts"><div class="home-profile-core${META.equip.banners?' has-banner':''}">${bannerHTML(META.equip)}${av?`<img src="${esc(av)}" alt="">`:avatarHTML({heroId:h.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div class="home-profile-info"><div class="home-name-row"><span class="nm">${esc(myName())}</span>${ttl?`<span class="ttl${plateCls(META.equip)}">${esc(ttl)}</span>`:''}</div><div class="small">${mode} · ${t.champs} titles (${t.hard} Hard) · ${t.wins} wins</div><div class="lvl"><b>Lv ${lv.level}</b><span class="xpbar2"><i style="width:${lv.need?lv.into/lv.need*100:100}%"></i></span><span class="small">${lv.need?`${lv.into}/${lv.need} XP`:'Max level'}</span><b class="ryo">💴 ${META.ryo}</b></div></div>${sw}</div>
+    <nav class="home-profile-actions" aria-label="Profile and settings">${homeIcon('collection','🎁','Collection',true)}${homeIcon('pass','🎟️','Bazaar Pass: free season rewards')}${homeIcon('achievements','🏅','Achievements: '+Object.keys(META.ach).length+' of '+ACH.length)}${homeIcon('editProfile','✎','Edit profile')}${homeIcon('players','👥','Players')}${homeIcon('share','📤','Share codes and automatic friend updates')}<details class="home-menu"><summary aria-label="Open game menus">☰ <span>Menu</span></summary><nav aria-label="Game menus"><button data-act="daily">📅 Daily run</button><button data-act="hof">🏆 Hall of Fame</button><button data-act="history">📜 Run History</button><button data-act="bestiary">📖 Bestiary</button></nav></details><span class="home-audio-tools">${soundBtns()}</span></nav></section>
   ${CLOUD.ro?'<p class="note">You can play, but your profile and boards can\'t be saved online yet. Ask the game\'s owner to give you Contributor access in the Share menu.</p>':''}`;
 }
 function profileFormHTML(){
@@ -8358,7 +8523,7 @@ function playerCard(p,isMe,avatar,name,viaCode){
   const top=Object.entries(p.stats.heroes).sort((x,y)=>y[1].wins-x[1].wins)[0];const topH=top&&top[1].wins?heroById(top[0]):null;
   const today=p.stats.daily[todayStr()];
   const pm=normMeta(p.meta),lk=lookFor(fav.id,pm),ttl=pm.equip.titles&&TITLE_DEFS[pm.equip.titles]?TITLE_DEFS[pm.equip.titles].name:'';
-  return `<div class="pcard wood"><div class="hd">${avatar?`<img src="${esc(avatar)}" alt="">`:avatarHTML({heroId:fav.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div><span class="nm">${esc(name)}</span>${isMe?'<span class="me">YOU</span>':''}<div class="small"><b style="color:#ffd77a">Lv ${levelOf(pm.xp).level}</b>${ttl?' · '+esc(ttl):''} · 🏅 ${Object.keys(pm.ach).length}</div><div class="small">Favorite: ${esc(fav.name)}${viaCode?(p.sync&&FriendSync.on?' · 🔄 updates automatically':' · added by share code'):''}</div></div></div>
+  return `<div class="pcard wood"><div class="hd${pm.equip.banners?' has-banner':''}">${bannerHTML(pm.equip)}${avatar?`<img src="${esc(avatar)}" alt="">`:avatarHTML({heroId:fav.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div><span class="nm">${esc(name)}</span>${isMe?'<span class="me">YOU</span>':''}<div class="small"><b style="color:#ffd77a">Lv ${levelOf(pm.xp).level}</b>${ttl?' · '+esc(ttl):''} · 🏅 ${Object.keys(pm.ach).length}</div><div class="small">Favorite: ${esc(fav.name)}${viaCode?(p.sync&&FriendSync.on?' · 🔄 updates automatically':' · added by share code'):''}</div></div></div>
    <div class="row2"><span class="stat">🏆 ${t.champs} titles</span><span class="stat">🔥 ${t.hard} Hard</span><span class="stat">⚔️ ${t.wins} wins</span><span class="stat">🎮 ${t.runs} runs</span></div>
    <div class="small">Best run: ${t.best}/${WINS_NEEDED} wins${topH?` · Most wins with ${esc(topH.short)}`:''}${today!=null?` · Today's daily: ${today} wins`:''}</div></div>`;
 }
@@ -8661,6 +8826,7 @@ function rewardsHTML(rw){
    ${rw.levelUps.length?`<div class="rw-level">LEVEL UP! → Lv ${a.level}</div>`:''}
    <div class="lvl" style="justify-content:center"><b>Lv ${a.level}</b><span class="xpbar2 big"><i data-to="${endPct}" style="width:${startPct}%"></i></span><span class="small">${a.need?`${a.into}/${a.need} XP`:'Max level'}</span></div>
    <div class="lvl" style="justify-content:center"><b>${esc(h.short)} Mastery ${ms.to}${ms.to>ms.from?' ⬆':''}</b><span class="xpbar2"><i style="width:${mPct}%"></i></span></div>
+   ${rw.pass?`<div class="lvl" style="justify-content:center"><b>Bazaar Pass tier ${rw.pass.to}${rw.pass.to>rw.pass.from?' ⬆':''}</b><span class="small">+${rw.pass.xp} Pass XP${rw.pass.done.length?' · Challenge done: '+rw.pass.done.map(esc).join(', '):''}</span></div>`:''}
    ${rw.achs.length?`<div class="rw-ach">${rw.achs.map(x=>`<div>🏅 <b>${esc(x.name)}</b>: ${esc(x.desc)}</div>`).join('')}</div>`:''}
    ${rw.unlocks.length?`<div class="rw-unlocks">${rw.unlocks.map(u=>`<div class="unlock">${u.icon} ${esc(u.text)}<span class="small">${esc(u.src)}</span></div>`).join('')}</div>`:''}
    <div class="small">💴 +${rw.ryoGained} Ryo (you have ${META.ryo}). Spend it in the Collection.</div>
@@ -8668,6 +8834,8 @@ function rewardsHTML(rw){
 }
 let COL_TAB='skins';
 function unlockHint(k,id){
+  const pd=COS[k]&&COS[k][id];if(pd&&pd.pass){const t=passSeasonDef(pd.pass).tiers.findIndex(x=>[].concat(x).some(r=>r.k===k&&r.id===id))+1;
+    return passSeason()>pd.pass?`Season ${pd.pass} pass reward, now in the shop`:`Bazaar Pass tier ${t||'?'}`}
   for(const [l,r] of Object.entries(LEVEL_REWARDS))if(r.k===k&&r.id===id)return `Reach account level ${l}`;
   if(k==='styles'&&STYLE_LEVELS[id])return `Reach account level ${STYLE_LEVELS[id]}`;
   const a=ACH.find(x=>x.rw.k===k&&x.rw.id===id);if(a)return `Achievement: ${a.name}`;
@@ -8677,10 +8845,13 @@ function unlockHint(k,id){
 }
 function cosPreview(k,id){
   if(k==='skins'){const s=SKINS[id],h=heroById(s?s.hero:id);return avatarHTML({heroId:h.id,art:skinArt(s),color:s?s.color:h.color,emblem:s?s.emblem:h.emblem,aura:s?s.aura:null})}
-  if(k==='frames')return `<div class="fr-${id}" style="display:flex;justify-content:center;--u:56px">${cardHTML(mkInst('rasengan',2),{skin:null})}</div>`;
+  if(k==='frames')return `<div class="fr-${id} frrow">${[0,1,2,3,4].map(t=>cardHTML(mkInst('kunai',t),{skin:null})).join('')}</div>`;
   if(k==='themes')return `<div class="board th-${id}" style="--u:30px;width:100%;min-height:56px"></div>`;
-  if(k==='titles')return `<span class="ttl big">${esc(TITLE_DEFS[id].name)}</span>`;
-  if(k==='fx')return `<div style="font-size:40px">${FXS[id].parts.slice(0,3).join('')}</div>`;
+  if(k==='titles')return `<span class="ttl big${plateCls(META.equip)}">${esc(TITLE_DEFS[id].name)}</span>`;
+  if(k==='plates')return `<span class="ttl big pl-${id}">${esc(META.equip.titles?TITLE_DEFS[META.equip.titles].name:'Your Title')}</span>`;
+  if(k==='banners'){const a=bannerArt(id);return `<div class="bnprev has-banner">${a?`<div class="pbanner" aria-hidden="true"><img src="${esc(a.src)}" alt="" style="object-position:${a.pos}" loading="lazy" decoding="async"></div>`:''}<span>${esc(myName())}</span></div>`}
+  if(k==='poses')return `<div class="vpose" style="margin:0;font-size:13px;animation:none">${esc(POSES[id].line)}</div>`;
+  if(k==='fx'){const f=FXS[id];return `<div class="fxprev">${Array.from({length:5},(_,i)=>`<i class="fxp ${f.shape}" style="--c:${f.colors[i%f.colors.length]}"></i>`).join('')}</div>`}
   if(k==='styles')return `<div class="stylechip ui-${id}">${cardHTML(mkInst('rasengan',2),{skin:null})}${cardHTML(mkInst('kunai',4),{skin:null})}</div>`;
   return '';
 }
@@ -8695,17 +8866,49 @@ function cosTile(k,id,def){
   else act=`<button data-act="buyCos" data-arg="${k}|${id}" ${META.ryo<def.price?'disabled':''}>💴 ${def.price}</button><span class="small">${esc(unlockHint(k,id))?'or '+esc(unlockHint(k,id)):''}</span>`;
   return `<div class="ctile ${eqd?'on':''} ${owned?'':'locked'}"><div class="cprev">${cosPreview(k,id.startsWith('default:')?id.slice(8):id)}</div><div class="cname">${esc(name)}</div>${act}${k==='fx'?`<button data-act="previewFx" data-arg="${id}">${owned?'Preview':'Try effect'}</button>`:''}</div>`;
 }
+const COS_INTRO={skins:'Avatar styles change your hero portrait and the colors, emblem and aura around it. They do not replace card artwork.',
+ frames:'Frames sit around the outside of your cards. The rarity border and rarity tag always stay visible, as the five sample cards show.',
+ banners:'Banners show behind your name on the title screen and on your Players card.',
+ themes:'Board themes change the board behind your cards. Arena boards move gently and stay still when animations are off.',
+ titles:'Titles show next to your name. Pick a Nameplate to change the plate they sit on.',plates:'Nameplates restyle the plate your title sits on.',
+ fx:'Victory effects play when you win a PvP fight or level up. They never flash the screen.',poses:'Your victory pose line shows on the result screen when you win a fight.'};
+function passTierHTML(r,t){
+  const rs=[].concat(r),P=META.pass,got=P.got>=t,cur=!got&&t===P.got+1,big=t%10===0;
+  const first=rs[0],label=rs.map(x=>x.ryo?`${x.ryo} Ryo`:`${COS_LABEL[x.k]}: ${cosName(x.k,x.id)}`).join(' + ');
+  const ba=first.k==='banners'&&bannerArt(first.id);
+  const ic=ba?`<img src="${esc(ba.src)}" alt="" style="object-position:${ba.pos}" loading="lazy" decoding="async">`:first.ryo?'💴':({frames:'🖼️',themes:'🗺️',fx:'🎆',plates:'🏷️',poses:'💬',titles:'📛'}[first.k]||'🎁');
+  const go=first.k?` data-act="colTab" data-arg="${first.k}"`:'';
+  return `<button type="button" class="bp-tier ${got?'got':''} ${cur?'now':''} ${big?'big':''}"${go} aria-label="Tier ${t}: ${esc(label)}${got?', claimed':''}"><span class="n">${t}</span><span class="ic" aria-hidden="true">${ic}</span><span>${esc(label)}</span><span class="st">${got?'Claimed':cur?'Next':big?'Big reward':'Locked'}</span></button>`;
+}
+function passHTML(){
+  passSync();const P=META.pass,def=passSeasonDef(P.s),t=passTier(),into=t>=PASS_TIERS?PASS_TIER_XP:P.xp-t*PASS_TIER_XP;
+  const ch=passWeekly(P.wk.w).map(id=>PASS_CH.find(c=>c.id===id)).filter(Boolean);
+  const lv=levelOf(META.xp),nextLv=Object.keys(LEVEL_REWARDS).map(Number).find(l=>l>lv.level&&!LEVEL_REWARDS[l].ryo);
+  const fav=heroById(activeProf().fav)||HEROES[0],ml=masteryLv(META.mastery[fav.id]),nextSkin=ml<3?3:ml<6?6:null;
+  const nextTier=def.tiers[Math.min(PASS_TIERS,t+1)-1];
+  const nx=[];
+  if(t<PASS_TIERS)nx.push(`<div><b>Pass tier ${t+1}</b>${esc([].concat(nextTier).map(x=>x.ryo?`${x.ryo} Ryo`:cosName(x.k,x.id)).join(' + '))} · ${PASS_TIER_XP-into} Pass XP to go</div>`);
+  if(nextLv)nx.push(`<div><b>Account level ${nextLv}</b>${esc(cosName(LEVEL_REWARDS[nextLv].k,LEVEL_REWARDS[nextLv].id))}${nextLv===lv.level+1&&lv.need?` · ${lv.need-lv.into} XP to go`:''}</div>`);
+  if(nextSkin){const sid=skinIdsFor(fav.id)[nextSkin===3?0:1];if(sid)nx.push(`<div><b>${esc(fav.short)} Mastery ${nextSkin}</b>Avatar style: ${esc(SKINS[sid].name)}</div>`)}
+  return `<section class="bp" aria-labelledby="bp-title"><div class="bp-head"><div><div class="bp-kicker">Bazaar Pass · Season ${P.s} · free for everyone</div><h2 id="bp-title">${esc(def.name)}</h2></div><div class="small">Season ends in ${passDaysLeft()} days</div></div>
+   <div class="bp-prog"><b>Tier ${t} of ${PASS_TIERS}</b><span class="bp-bar" role="progressbar" aria-label="Progress to the next tier" aria-valuemin="0" aria-valuemax="${PASS_TIER_XP}" aria-valuenow="${into}"><i style="width:${into/PASS_TIER_XP*100}%"></i></span><span class="small">${t>=PASS_TIERS?`All ${PASS_TIERS} tiers done · every ${PASS_TIER_XP} Pass XP now gives 100 Ryo`:`${into} / ${PASS_TIER_XP} Pass XP`}</span></div>
+   <div class="bp-track" role="list" aria-label="Season rewards">${def.tiers.map((r,i)=>`<div role="listitem">${passTierHTML(r,i+1)}</div>`).join('')}</div>
+   ${nx.length?`<div><div class="lbl" style="margin:0 0 6px"><span>UP NEXT</span></div><div class="bp-next">${nx.join('')}</div></div>`:''}
+   <div class="bp-cols"><div class="bp-box"><h3>This week's challenges</h3>${ch.map(c=>{const p=Math.min(c.goal,passChProgress(c)),d=P.wk.done.includes(c.id);return `<div class="bp-ch ${d?'done':''}"><div class="row"><span>${esc(c.name)}</span><span>${d?'Done ✓':`${p} / ${c.goal}`} · +${PASS_CH_XP}</span></div><div class="bar"><i style="width:${p/c.goal*100}%"></i></div></div>`}).join('')}<p class="small" style="margin:0">New challenges every week.</p></div>
+    <div class="bp-box"><h3>Where Pass XP comes from</h3><ul style="margin:0;padding-left:18px;line-height:1.7;font-size:13px"><li>Each day survived in a run: 20</li><li>Each PvP win or boss beaten: 40</li><li>Finishing the Daily run: 120</li><li>Weekly challenges: ${PASS_CH_XP} each</li></ul><p class="small" style="margin:0">Abandoned runs give half.</p></div>
+    <div class="bp-box bp-free"><b>Free, always.</b> There is no paid tier and nothing to buy: every reward comes from playing. If you miss part of a season, its rewards join the Ryo shop in the season after.</div></div></section>`;
+}
 function collectionHTML(){
-  const tabs=Object.keys(COS).map(k=>`<button data-act="colTab" data-arg="${k}" class="${COL_TAB===k?'on':''}">${COS_LABEL[k]}s</button>`).join('');
+  const tabs=[['pass','🎟️ Bazaar Pass'],...Object.keys(COS).map(k=>[k,COS_LABEL[k]+'s'])].map(([k,l])=>`<button data-act="colTab" data-arg="${k}" class="${COL_TAB===k?'on':''}">${l}</button>`).join('');
   let body;
-  if(COL_TAB==='skins')body=HEROES.map(h=>`<div class="lbl"><span>${h.emblem} ${esc(h.name)}</span><span class="small">Mastery ${masteryLv(META.mastery[h.id])}</span></div><div class="cgrid">${cosTile('skins','default:'+h.id,{})}${skinIdsFor(h.id).map(id=>cosTile('skins',id,SKINS[id])).join('')}</div>`).join('');
-  else body=`<div class="cgrid">${Object.entries(COS[COL_TAB]).map(([id,d])=>cosTile(COL_TAB,id,d)).join('')}</div>`;
   const lv=levelOf(META.xp);
+  if(COL_TAB==='pass')body=passHTML()+`<div class="lbl"><span>LEVEL ROAD</span><span class="small">+20 Ryo every level</span></div>
+   <div class="road">${Array.from({length:MAX_LEVEL-1},(_,i)=>i+2).map(l=>{const r=LEVEL_REWARDS[l];const got=lv.level>=l;return `<div class="rstep ${got?'got':''}"><b>${l}</b><span>${r.ryo?'💴 '+r.ryo:esc(cosName(r.k,r.id))}</span></div>`}).join('')}</div>`;
+  else if(COL_TAB==='skins')body=HEROES.map(h=>`<div class="lbl"><span>${h.emblem} ${esc(h.name)}</span><span class="small">Mastery ${masteryLv(META.mastery[h.id])}</span></div><div class="cgrid">${cosTile('skins','default:'+h.id,{})}${skinIdsFor(h.id).map(id=>cosTile('skins',id,SKINS[id])).join('')}</div>`).join('');
+  else body=`<div class="cgrid ${COL_TAB==='frames'?'frames':''}">${Object.entries(COS[COL_TAB]).map(([id,d])=>cosTile(COL_TAB,id,d)).join('')}</div>`;
   return `<div class="wrap"><h1 class="title" style="font-size:clamp(40px,8vw,72px)">Collection</h1>
    <div class="pbar wood"><div class="lvl"><b>Lv ${lv.level}</b><span class="xpbar2"><i style="width:${lv.need?lv.into/lv.need*100:100}%"></i></span><span class="small">${lv.need?`${lv.into}/${lv.need} XP`:'Max level'}</span><b class="ryo">💴 ${META.ryo} Ryo</b></div></div>
-   <div class="seg" style="display:flex;flex-wrap:wrap;margin:0 auto 14px;width:fit-content;max-width:100%">${tabs}</div><p class="cos-intro">${COL_TAB==='skins'?'Avatar styles change your hero portrait and the colors, emblem and aura around it. They do not replace card artwork.':'Cosmetics are visual only. Preview them before equipping or unlocking.'}</p>${body}
-   <div class="lbl"><span>LEVEL ROAD</span><span class="small">+20 Ryo every level</span></div>
-   <div class="road">${Array.from({length:MAX_LEVEL-1},(_,i)=>i+2).map(l=>{const r=LEVEL_REWARDS[l];const got=lv.level>=l;return `<div class="rstep ${got?'got':''}"><b>${l}</b><span>${r.ryo?'💴 '+r.ryo:esc(cosName(r.k,r.id))}</span></div>`}).join('')}</div>
+   <div class="seg" style="display:flex;flex-wrap:wrap;margin:0 auto 14px;width:fit-content;max-width:100%">${tabs}</div>${COL_TAB==='pass'?'':`<p class="cos-intro">${COS_INTRO[COL_TAB]||'Cosmetics are visual only. Preview them before equipping or unlocking.'}</p>`}${body}
    <div class="btns" style="justify-content:center"><button data-act="achievements">🏅 Achievements</button><button class="primary" data-act="toTitle">Back</button></div></div>`;
 }
 function achievementsHTML(){
@@ -10320,7 +10523,7 @@ function showResult(){
   log(null,`${label} at ${(F.ticks*TICK).toFixed(1)}s`);
   const box=$('#clog');if(box){box.innerHTML='';[...F.log].reverse().slice(0,120).forEach(e=>box.appendChild(logRow(e)))}
   sfx(w==='a'?'win':'lose');if(w==='a'&&F.kind!=='pve'&&META.equip.fx)playFx(META.equip.fx);
-  $('#result').innerHTML=`<div class="result velvet"><h2 class="${w==='a'?'win':'lose'}">${label}</h2>
+  $('#result').innerHTML=`<div class="result velvet"><h2 class="${w==='a'?'win':'lose'}">${label}</h2>${w==='a'&&META.equip.poses&&POSES[META.equip.poses]?`<div class="vpose" role="status">${esc(POSES[META.equip.poses].line)}</div>`:''}
     <div class="report"><div><div class="lbl" style="margin:0 0 4px">Your top items</div>${reportHTML(F.a,5)}</div><div><div class="lbl" style="margin:0 0 4px">Enemy top items</div>${reportHTML(F.b,3)}</div></div>
     <button class="primary" data-act="combatDone">Continue →</button></div>`;
   $('#result').scrollIntoView({behavior:'smooth',block:'center'});
@@ -10376,7 +10579,8 @@ const ACT={
   share:()=>{SCREEN='share'},
   collection:()=>{SCREEN='collection'},
   achievements:()=>{SCREEN='achievements'},
-  colTab:k=>{if(COS[k])COL_TAB=k},
+  colTab:k=>{if(COS[k]||k==='pass')COL_TAB=k},
+  pass:()=>{SCREEN='collection';COL_TAB='pass'},
   equip:a=>{const [k,id]=a.split('|');
     if(k==='skins'){if(id.startsWith('default:'))delete META.equip.skins[id.slice(8)];else if(META.owned.skins.includes(id))META.equip.skins[SKINS[id].hero]=id}
     else if(META.owned[k]&&META.owned[k].includes(id))META.equip[k]=id;
@@ -10504,6 +10708,7 @@ function settingsHTML(){
    ${chk('spriteFx','Effect textures','Hand-drawn flames, smoke, lightning and impact flashes layered on attacks.')}
    ${chk('animeVoices','Japanese move callouts','Short voiced callouts on a few signature moves, once per fight, when the cooldown leaves room.')}${chk('dmgNumbers','Damage numbers','Floating numbers over health bars.')}
    <div class="sethd">Items</div>
+   ${chk('rarityTags','Rarity tags on cards','Show Bronze, Silver, Gold, Diamond or Legendary under every card. Off: a small colored gem instead.')}
    ${chk('detailPanel','Item details panel','Click an item to open a panel with its info and buttons (Buy, Sell, Fuse, move). Off: just hover for info and drag to act. Always on for touch screens.')}
    <div class="sethd">Fights</div>
    <div class="setrow"><label>Default fight speed<span class="small">Fights start at this speed.</span></label>${seg('fightSpeed',[[1,'1×'],[2,'2×'],[4,'4×']])}</div>
