@@ -6562,7 +6562,8 @@ const SKIN_LIST=[
  ['jinwoo','hunter','Hunter','#415382','🗡️','#9dc7ff'],['jinwoo','monarch','Shadow Monarch','#542a91','👤','#b285ff'],
  ['vegeta','blue','Super Saiyan Blue','#2a8cff','💙','#7fd0ff'],['vegeta','ego','Ultra Ego','#7a2aa8','🟪','#c471f5'],
 ];
-const SKINS={};SKIN_LIST.forEach(([hero,k,name,color,emblem,aura],i)=>{SKINS[hero+'_'+k]={hero,name,color,emblem,aura,price:300,slot:i%2}});
+const SKINS={};SKIN_LIST.forEach(([hero,k,name,color,emblem,aura],i)=>{SKINS[hero+'_'+k]={id:hero+'_'+k,hero,name,color,emblem,aura,price:300,slot:i%2}});
+const skinArt=s=>s&&typeof ART!=='undefined'&&ART.skins&&ART.skins[s.id]||undefined;
 const FRAMES={
  sakura:{name:'Sakura Petals',g:'#ffb7d5,#fff0f6,#ff8ab8,#ffb7d5',price:200},thunder:{name:'Thunder Breathing',g:'#fff36b,#ffffff,#ffd23f,#fff36b',price:200},
  ocean:{name:'Grand Line',g:'#2a8cff,#9cf0ff,#1a4a9a,#2a8cff',price:200},flame:{name:'Flame Hashira',g:'#ff5a1a,#ffd23f,#a8200a,#ff5a1a',price:200},
@@ -6649,7 +6650,7 @@ function normMeta(m){
   return {seen,xp:Math.max(0,Math.min(1e8,+m.xp||0)),ryo:Math.max(0,Math.min(1e7,Math.round(+m.ryo||0))),owned,equip:{skins,frames:pe('frames',eq.frames),themes:pe('themes',eq.themes),titles:pe('titles',eq.titles),fx:pe('fx',eq.fx),styles:pe('styles',eq.styles)},ach,mastery,counters,bosses,firstWinDay:typeof m.firstWinDay==='string'?m.firstWinDay.slice(0,10):''};
 }
 let META=null;
-const lookFor=(heroId,meta)=>{const h=heroById(heroId)||HEROES[0],id=meta&&meta.equip&&meta.equip.skins[heroId],s=id&&SKINS[id];return s?{color:s.color,emblem:s.emblem,aura:s.aura,name:s.name}:{color:h.color,emblem:h.emblem,aura:null,name:'Default'}};
+const lookFor=(heroId,meta)=>{const h=heroById(heroId)||HEROES[0],id=meta&&meta.equip&&meta.equip.skins[heroId],s=id&&SKINS[id];return s?{color:s.color,emblem:s.emblem,aura:s.aura,name:s.name,art:skinArt(s)}:{color:h.color,emblem:h.emblem,aura:null,name:'Default'}};
 const myLook=heroId=>lookFor(heroId,META);
 const cosClass=eq=>`${eq&&eq.frames?'fr-'+eq.frames:''} ${eq&&eq.themes?'th-'+eq.themes:''}`;
 function grant(r,out,src){
@@ -8189,7 +8190,7 @@ function titleHTML(){
   <section class="home-startbar" aria-label="Choose a hero and difficulty"><div class="home-pick-heading"><h2>Who are you?</h2><span>Hover to discover · Click to begin</span></div><div class="diffbox"><div class="seg" role="group" aria-label="Difficulty">${DIFF_KEYS.map(k=>`<button data-act="setDiff" data-arg="${k}" class="${(activeProf().diff||'normal')===k?'on':''}">${DIFFS[k].name}</button>`).join('')}</div><div class="small">${DIFFS[activeProf().diff||'normal'].desc} · Mastery stars come from Normal and Hard titles (Heat counts as Hard).</div></div></section>
   <div class="heroes home-heroes">${HEROES.map(h=>{const r=heroRec(h.id),m=mastery(h.id),lk=myLook(h.id),ml=masteryLv(META.mastery[h.id]);return `<button class="hero" style="--hc:${lk.color}" data-act="hero" data-arg="${h.id}">
     ${h.isNew&&!r.runs?'<span class="new">NEW</span>':''}${r.runs?`<span class="rec">${'★'.repeat(m)}${'☆'.repeat(3-m)} best ${r.best}</span>`:''}
-    ${avatarHTML({heroId:h.id,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<h3>${h.name}</h3><div class="small">${h.series}${lk.aura?' · '+esc(lk.name):''}</div>
+    ${avatarHTML({heroId:h.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<h3>${h.name}</h3><div class="small">${h.series}${lk.aura?' · '+esc(lk.name):''}</div>
     <div class="mastery-chip">Mastery ${ml}${ml<10?`<i style="width:${Math.min(100,(META.mastery[h.id]-MASTERY_REQ[ml-1])/((MASTERY_REQ[ml]||1)-MASTERY_REQ[ml-1])*100)}%"></i>`:'<i style="width:100%"></i>'}</div>
     <div class="hero-build" style="color:${h.color}">${h.arch}</div>
     ${PASSIVES[h.id]?`<div class="hero-ability"><span class="hero-label">${PASSIVES[h.id].icon} Passive</span><b>${esc(PASSIVES[h.id].name)}</b></div>`:''}
@@ -8202,7 +8203,7 @@ function profileBarHTML(){
   const mode=CLOUD.doc?(CLOUD.ro?'Online profile (view only)':'Online profile, synced'):'Saved in this browser';
   const sw=!CLOUD.doc?`<label class="home-profile-switch"><span>Profile</span><select id="pswitch" aria-label="Switch profile" style="font:inherit;padding:6px;border-radius:8px;background:#1a0c06;color:var(--text);border:2px solid var(--brass2)">${Object.entries(LP.list).map(([k,v])=>`<option value="${esc(k)}" ${k===LP.active?'selected':''}>${esc(v.tag)}</option>`).join('')}<option value="__new">+ New profile</option></select></label>`:'';
   const lv=levelOf(META.xp),lk=myLook(h.id),ttl=META.equip.titles?TITLE_DEFS[META.equip.titles].name:'';
-  return `<section class="home-profile wood" aria-label="Player profile and shortcuts"><div class="home-profile-core">${av?`<img src="${esc(av)}" alt="">`:avatarHTML({heroId:h.id,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div class="home-profile-info"><div class="home-name-row"><span class="nm">${esc(myName())}</span>${ttl?`<span class="ttl">${esc(ttl)}</span>`:''}</div><div class="small">${mode} · ${t.champs} titles (${t.hard} Hard) · ${t.wins} wins</div><div class="lvl"><b>Lv ${lv.level}</b><span class="xpbar2"><i style="width:${lv.need?lv.into/lv.need*100:100}%"></i></span><span class="small">${lv.need?`${lv.into}/${lv.need} XP`:'Max level'}</span><b class="ryo">💴 ${META.ryo}</b></div></div>${sw}</div>
+  return `<section class="home-profile wood" aria-label="Player profile and shortcuts"><div class="home-profile-core">${av?`<img src="${esc(av)}" alt="">`:avatarHTML({heroId:h.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div class="home-profile-info"><div class="home-name-row"><span class="nm">${esc(myName())}</span>${ttl?`<span class="ttl">${esc(ttl)}</span>`:''}</div><div class="small">${mode} · ${t.champs} titles (${t.hard} Hard) · ${t.wins} wins</div><div class="lvl"><b>Lv ${lv.level}</b><span class="xpbar2"><i style="width:${lv.need?lv.into/lv.need*100:100}%"></i></span><span class="small">${lv.need?`${lv.into}/${lv.need} XP`:'Max level'}</span><b class="ryo">💴 ${META.ryo}</b></div></div>${sw}</div>
     <nav class="home-profile-actions" aria-label="Profile and settings">${homeIcon('collection','🎁','Collection',true)}${homeIcon('achievements','🏅','Achievements: '+Object.keys(META.ach).length+' of '+ACH.length)}${homeIcon('editProfile','✎','Edit profile')}${homeIcon('players','👥','Players')}${homeIcon('share','📤','Share codes and automatic friend updates')}<details class="home-menu"><summary aria-label="Open game menus">☰ <span>Menu</span></summary><nav aria-label="Game menus"><button data-act="daily">📅 Daily run</button><button data-act="hof">🏆 Hall of Fame</button><button data-act="history">📜 Run History</button><button data-act="bestiary">📖 Bestiary</button></nav></details><span class="home-audio-tools">${soundBtns()}</span></nav></section>
   ${CLOUD.ro?'<p class="note">You can play, but your profile and boards can\'t be saved online yet. Ask the game\'s owner to give you Contributor access in the Share menu.</p>':''}`;
 }
@@ -8220,7 +8221,7 @@ function playerCard(p,isMe,avatar,name,viaCode){
   const top=Object.entries(p.stats.heroes).sort((x,y)=>y[1].wins-x[1].wins)[0];const topH=top&&top[1].wins?heroById(top[0]):null;
   const today=p.stats.daily[todayStr()];
   const pm=normMeta(p.meta),lk=lookFor(fav.id,pm),ttl=pm.equip.titles&&TITLE_DEFS[pm.equip.titles]?TITLE_DEFS[pm.equip.titles].name:'';
-  return `<div class="pcard wood"><div class="hd">${avatar?`<img src="${esc(avatar)}" alt="">`:avatarHTML({heroId:fav.id,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div><span class="nm">${esc(name)}</span>${isMe?'<span class="me">YOU</span>':''}<div class="small"><b style="color:#ffd77a">Lv ${levelOf(pm.xp).level}</b>${ttl?' · '+esc(ttl):''} · 🏅 ${Object.keys(pm.ach).length}</div><div class="small">Favorite: ${esc(fav.name)}${viaCode?(p.sync&&FriendSync.on?' · 🔄 updates automatically':' · added by share code'):''}</div></div></div>
+  return `<div class="pcard wood"><div class="hd">${avatar?`<img src="${esc(avatar)}" alt="">`:avatarHTML({heroId:fav.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<div><span class="nm">${esc(name)}</span>${isMe?'<span class="me">YOU</span>':''}<div class="small"><b style="color:#ffd77a">Lv ${levelOf(pm.xp).level}</b>${ttl?' · '+esc(ttl):''} · 🏅 ${Object.keys(pm.ach).length}</div><div class="small">Favorite: ${esc(fav.name)}${viaCode?(p.sync&&FriendSync.on?' · 🔄 updates automatically':' · added by share code'):''}</div></div></div>
    <div class="row2"><span class="stat">🏆 ${t.champs} titles</span><span class="stat">🔥 ${t.hard} Hard</span><span class="stat">⚔️ ${t.wins} wins</span><span class="stat">🎮 ${t.runs} runs</span></div>
    <div class="small">Best run: ${t.best}/${WINS_NEEDED} wins${topH?` · Most wins with ${esc(topH.short)}`:''}${today!=null?` · Today's daily: ${today} wins`:''}</div></div>`;
 }
@@ -8277,7 +8278,7 @@ function hofHTML(){
 }
 function portraitHelpHTML(h,lk){
  const p=passiveOf(h.id);
- const portrait=avatarHTML({heroId:h.id,color:lk.color,emblem:lk.emblem,init:h.init,aura:lk.aura});
+ const portrait=avatarHTML({heroId:h.id,art:lk.art,color:lk.color,emblem:lk.emblem,init:h.init,aura:lk.aura});
  return `<div class="portrait-help" onpointerleave="this.classList.remove('help-dismissed')"><button type="button" class="portrait-help-button" aria-label="${esc(h.name)}: passive ability and crit chance" aria-expanded="false" aria-controls="portrait-passive-tip" onclick="const host=this.parentElement;const open=host.classList.toggle('help-open');host.classList.toggle('help-dismissed',!open);this.setAttribute('aria-expanded',String(open));if(!open)this.blur()" onkeydown="if(event.key==='Escape'){this.parentElement.classList.remove('help-open');this.parentElement.classList.add('help-dismissed');this.setAttribute('aria-expanded','false');this.blur()}">${portrait}<span class="portrait-info" aria-hidden="true">i</span></button><div class="portrait-pop" id="portrait-passive-tip" role="tooltip">${p?`<b>${p.icon} ${esc(p.name)}</b><p>${esc(p.desc)}</p>`:''}${critSummaryHTML(critPreviewSide(),false)}</div></div>`;
 }
 // Run XP meter (Claude 2026-11-19): level, one pip per XP, "have/need" numbers, and a hover/tap note on what a level-up gives.
@@ -8385,7 +8386,7 @@ function stageHTML(){
   }
   if(S.phase==='pvp'){
     const o=S.opp;
-    return `<h2>⚔️ End of Day ${S.day}: PvP</h2><div class="chead">${avatarHTML({heroId:o.heroId,color:o.color,emblem:o.icon})}<div><div style="font-weight:900">${o.name}</div><div class="small">❤️ ${o.hp}</div></div></div>
+    return `<h2>⚔️ End of Day ${S.day}: PvP</h2><div class="chead">${avatarHTML({heroId:o.heroId,art:skinArt(o.skin),color:o.color,emblem:o.icon})}<div><div style="font-weight:900">${o.name}</div><div class="small">❤️ ${o.hp}</div></div></div>
     <div class="board" style="margin:8px 0">${o.items.map(it=>cardHTML(it)).join('')}</div>
     <p class="small">Win: +${3+S.day} gold, +1 XP, +1 trophy. Lose: −${prestigeLoss()} prestige. Rearrange your board before fighting!</p>
     <div class="btns"><button class="primary" data-act="fightPvp">Fight!</button></div>`;
@@ -8490,7 +8491,7 @@ function addHistory(){
 function historyHTML(){
   const H=loadHistory();
   const rows=H.map(r=>{const h=heroById(r.hero),sk=SKINS[r.skin],d=new Date(r.at);
-    return `<div class="hist wood"><div class="hist-hd">${avatarHTML({heroId:h.id,color:sk?sk.color:h.color,emblem:sk?sk.emblem:h.emblem,init:h.init,aura:sk?sk.aura:null})}
+    return `<div class="hist wood"><div class="hist-hd">${avatarHTML({heroId:h.id,art:skinArt(sk),color:sk?sk.color:h.color,emblem:sk?sk.emblem:h.emblem,init:h.init,aura:sk?sk.aura:null})}
       <div><b class="${r.champ?'win':r.abandoned?'':'lose'}">${r.champ?'🏆 Champion':r.abandoned?'🏳 Abandoned':'Run over'}</b> · ${h.name}<div class="small">${d.toLocaleDateString()} · ${DIFFS[r.diff]?DIFFS[r.diff].name:''}${r.daily?' · Daily':''} · Day ${r.day} · ${r.wins} wins, ${r.losses} losses · ${r.bosses} bosses · Lv ${r.level}</div></div></div>
       <div class="board">${r.board.map(i=>cardHTML(i,{slot:Number.isInteger(i.slot)?i.slot:null,skin:sk&&ITEMS[i.id].hero===r.hero?sk:null})).join('')}</div></div>`}).join('');
   return `<div class="wrap"><h1 class="title" style="font-size:clamp(40px,8vw,72px)">Run History</h1><div class="sub">${esc(myName())} · your last ${H.length||''} runs and the boards you finished with</div>
@@ -8538,7 +8539,7 @@ function unlockHint(k,id){
   return '';
 }
 function cosPreview(k,id){
-  if(k==='skins'){const s=SKINS[id],h=heroById(s?s.hero:id);return avatarHTML({heroId:h.id,color:s?s.color:h.color,emblem:s?s.emblem:h.emblem,aura:s?s.aura:null})}
+  if(k==='skins'){const s=SKINS[id],h=heroById(s?s.hero:id);return avatarHTML({heroId:h.id,art:skinArt(s),color:s?s.color:h.color,emblem:s?s.emblem:h.emblem,aura:s?s.aura:null})}
   if(k==='frames')return `<div class="fr-${id}" style="display:flex;justify-content:center;--u:56px">${cardHTML(mkInst('rasengan',2),{skin:null})}</div>`;
   if(k==='themes')return `<div class="board th-${id}" style="--u:30px;width:100%;min-height:56px"></div>`;
   if(k==='titles')return `<span class="ttl big">${esc(TITLE_DEFS[id].name)}</span>`;
@@ -8565,7 +8566,7 @@ function collectionHTML(){
   const lv=levelOf(META.xp);
   return `<div class="wrap"><h1 class="title" style="font-size:clamp(40px,8vw,72px)">Collection</h1>
    <div class="pbar wood"><div class="lvl"><b>Lv ${lv.level}</b><span class="xpbar2"><i style="width:${lv.need?lv.into/lv.need*100:100}%"></i></span><span class="small">${lv.need?`${lv.into}/${lv.need} XP`:'Max level'}</span><b class="ryo">💴 ${META.ryo} Ryo</b></div></div>
-   <div class="seg" style="display:flex;flex-wrap:wrap;margin:0 auto 14px;width:fit-content;max-width:100%">${tabs}</div><p class="cos-intro">${COL_TAB==='skins'?'Avatar styles change the colors, emblem and aura around your hero portrait. They do not replace card artwork.':'Cosmetics are visual only. Preview them before equipping or unlocking.'}</p>${body}
+   <div class="seg" style="display:flex;flex-wrap:wrap;margin:0 auto 14px;width:fit-content;max-width:100%">${tabs}</div><p class="cos-intro">${COL_TAB==='skins'?'Avatar styles change your hero portrait and the colors, emblem and aura around it. They do not replace card artwork.':'Cosmetics are visual only. Preview them before equipping or unlocking.'}</p>${body}
    <div class="lbl"><span>LEVEL ROAD</span><span class="small">+20 Ryo every level</span></div>
    <div class="road">${Array.from({length:MAX_LEVEL-1},(_,i)=>i+2).map(l=>{const r=LEVEL_REWARDS[l];const got=lv.level>=l;return `<div class="rstep ${got?'got':''}"><b>${l}</b><span>${r.ryo?'💴 '+r.ryo:esc(cosName(r.k,r.id))}</span></div>`}).join('')}</div>
    <div class="btns" style="justify-content:center"><button data-act="achievements">🏅 Achievements</button><button class="primary" data-act="toTitle">Back</button></div></div>`;
@@ -10104,7 +10105,7 @@ function sideHTML(s){
    ${s.heroId==='andy'&&s.sk.bloodPropulsion===1?`<div class="small" style="padding:0 10px 8px" title="${esc(BLOOD_PROPULSION_SKILL.desc)}">🩸 Blood Propulsion · every self-damaging item activation: 1 Regen + adjacent Weapons charged 1s</div>`:''}
    ${s.key==='b'&&F.bossTrait?`<div class="small" style="padding:0 10px 8px;color:#ffcf6b">👑 <b>${esc(F.bossTrait.name)}</b> · ${bossTraitText(F.bossTrait,s.items.find(i=>i.def.id===F.bossTrait.item)?.inst.tier||0)}</div>`:''}${s.key==='a'||F.kind==='pvp'?skillStripHTML(s.sk):''}${placementSkillsHTML(s.sk)}<div class="board ${s.key==='b'&&F.arena?'ar-board ar-'+F.arena.id+'-b':cosClass(s.cos)}">${s.items.map((it,i)=>cardHTML(it.inst,{id:`c-${s.key}-${i}`,skin:s.skin,slot:it.slot,sk:s.sk})).join('')}</div></div>`;
 }
-function fighterHTML(s){return `<div class="cfighter ${s.key==='b'?'foe':'me'}"><div class="pops" id="pops-${s.key}"></div><div class="fighter-crit" tabindex="0" aria-label="${esc(s.name)}: crit chance" aria-describedby="critpop-${s.key}"><div id="av-${s.key}">${avatarHTML({name:s.name,heroId:s.heroId,color:s.color,emblem:s.icon,aura:s.aura})}</div><div class="crit-pop" id="critpop-${s.key}" role="tooltip"></div></div><div class="fname">${esc(s.name)}</div></div>`}
+function fighterHTML(s){return `<div class="cfighter ${s.key==='b'?'foe':'me'}"><div class="pops" id="pops-${s.key}"></div><div class="fighter-crit" tabindex="0" aria-label="${esc(s.name)}: crit chance" aria-describedby="critpop-${s.key}"><div id="av-${s.key}">${avatarHTML({name:s.name,heroId:s.heroId,art:skinArt(s.skin),color:s.color,emblem:s.icon,aura:s.aura})}</div><div class="crit-pop" id="critpop-${s.key}" role="tooltip"></div></div><div class="fname">${esc(s.name)}</div></div>`}
 function buildCombat(){
   applyStyle();syncShine();
   $('#app').innerHTML=`${arenaHTML(F.arena)}<div class="wrap fightwrap ${SET.combatLog?'':'hide-log'} ${F.arena?'in-arena':''}">${sideHTML(F.b)}
