@@ -1337,6 +1337,12 @@ const HFX=(()=>{
  // A ring of compressed air seen edge-on: translucent pale band with a darker leading rim, perpendicular to travel
  function airRing(c,x,y,ang,rx,ry,al){c.save();c.translate(x,y);c.rotate(ang);c.globalAlpha=al;c.lineWidth=Math.max(2,rx*.5);c.strokeStyle='rgba(226,240,248,.55)';
   c.beginPath();c.ellipse(0,0,rx,ry,0,0,TAU);c.stroke();c.lineWidth=1.6;c.strokeStyle='rgba(120,150,170,.8)';c.beginPath();c.ellipse(rx*.35,0,rx,ry,0,-1.2,1.2);c.stroke();c.restore()}
+ // Levi helpers (2026-12-05): a long thin steel blade cut (dark rim, steel-blue body, white edge) and grey ODM gas.
+ function steelCut(c,x,y,ang,L,q,al=1,w=10){if(q<=0)return;c.save();c.translate(x,y);c.rotate(ang);c.globalAlpha=al;const e=-L+2*L*Math.min(1,q),s0=Math.max(-L,e-L*1.4);
+  c.beginPath();c.moveTo(s0,0);c.quadraticCurveTo((s0+e)/2,-w*1.4,e,0);c.quadraticCurveTo((s0+e)/2,-w*.3,s0,0);c.fillStyle='#16202a';c.fill();
+  c.beginPath();c.moveTo(s0+4,-1);c.quadraticCurveTo((s0+e)/2,-w*1.15,e-3,-1);c.quadraticCurveTo((s0+e)/2,-w*.5,s0+4,-1);c.fillStyle='#b8cad8';c.fill();
+  c.strokeStyle='#ffffff';c.lineWidth=2;c.beginPath();c.moveTo(s0+8,-2);c.quadraticCurveTo((s0+e)/2,-w*1.05,e-6,-2);c.stroke();c.restore()}
+ function gasPuff(c,x,y,r,al){c.save();c.globalAlpha=al;c.fillStyle='rgba(215,222,230,.75)';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle='rgba(160,170,182,.5)';c.beginPath();c.arc(x+r*.25,y+r*.25,r*.7,0,TAU);c.fill();c.restore()}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1422,12 +1428,17 @@ const HFX=(()=>{
    add({dur,at:.95,hit(){hitAt(b,o.txt?'#ffd23f':'#b48cff',!!o.big,null)},draw(c,k){for(const f of fs){const q=(k-f.t0)/.18;if(q<0||q>1)continue;const p={x:b.x+f.ox-Math.cos(f.ang)*60*(1-ease(q)),y:b.y+f.oy-Math.sin(f.ang)*60*(1-ease(q))};
     c.globalAlpha=q<.5?1:2*(1-q);fist(c,p.x,p.y,16,fc,f.ang);if(q>.6){c.globalCompositeOperation='lighter';c.fillStyle='#fff';c.beginPath();c.arc(b.x+f.ox,b.y+f.oy,10*(1-q)*3,0,TAU);c.fill();c.globalCompositeOperation='source-over'}}}});
    const word=o.txt||'オラ';for(let i=0;i<(o.big?4:3);i++)sfxText({x:b.x+jit(i,8,70),y:b.y-40+jit(i,9,50)},word,o.txt?'#ffd23f':'#c9a8ff',o.big?40:30,jit(i,10,.3),i*dur/4)},
-  // Grapple cables fire in, then the blades spin through on twos
-  odm(a,b,col,o){const cuts=o.big?7:o.count||3;const anchors=o.noCable?[]:[{x:b.x-150,y:b.y-140},{x:b.x+160,y:b.y-130}];
-   add({dur:.75,at:.35,hit(){hitAt(b,o.tint?col:'#e8f4ff',!!o.big,o.word||'ザン',o.tint?col:'#e8f4ff')},draw(c,k,t){const q=Math.min(1,k/.2);c.strokeStyle='#cfd6de';c.lineWidth=2;c.globalAlpha=k<.8?1:(1-k)/.2;
-    for(const an of anchors){const e=lerp(a,an,ease(q));c.beginPath();c.moveTo(a.x,a.y);c.lineTo(e.x,e.y);c.stroke();if(q>=1){c.beginPath();c.moveTo(b.x,b.y);c.lineTo(an.x,an.y);c.setLineDash([4,6]);c.stroke();c.setLineDash([])}}
-    if(k>.2){const s=step(t);for(let i=0;i<cuts;i++){const ci=(k-.2)/.55*cuts;if(i>ci)break;const ang=jit(i,11,1.6),r=55+jit(i,12,15),age=ci-i;if(age>1.5)continue;
-     c.save();c.translate(b.x+jit(i,s,3),b.y+jit(i+1,s,3));c.rotate(ang);c.globalAlpha=Math.max(0,1-age/1.5);c.beginPath();c.moveTo(-r,6);c.quadraticCurveTo(0,-14,r,6);c.quadraticCurveTo(0,-4,-r,6);outline(c,o.tint?col:'#ffffff',2.5);c.restore()}}}})},
+  // Grapple cables fire past the enemy and bite in, gas streams along them, then long steel cuts cross the enemy
+  // one after another (redrawn 2026-12-05).
+  odm(a,b,col,o){const cuts=o.big?7:o.count||3,anchors=o.noCable?[]:[{x:b.x-150,y:b.y-140},{x:b.x+160,y:b.y-130}],seed=Math.floor(Math.random()*99);
+   add({dur:1.05,at:.45,hit(){hitAt(b,o.tint?col:'#e8f4ff',!!o.big,o.big?(o.word||'ザン'):'',o.tint?col:'#e8f4ff');shake(4,180)},draw(c,k,t){const q=Math.min(1,k/.18),fade=k<.85?1:(1-k)/.15;c.save();c.globalAlpha=fade;c.lineCap='round';
+    for(const an of anchors){const e=lerp({x:a.x,y:a.y-20},an,ease(q));c.strokeStyle='#2a3440';c.lineWidth=3.5;c.beginPath();c.moveTo(a.x,a.y-20);c.lineTo(e.x,e.y);c.stroke();c.strokeStyle='#dfe6ee';c.lineWidth=1.6;c.stroke();
+     c.save();c.translate(e.x,e.y);c.rotate(Math.atan2(an.y-a.y,an.x-a.x));c.beginPath();c.moveTo(8,0);c.lineTo(-4,-6);c.lineTo(-1,0);c.lineTo(-4,6);c.closePath();outline(c,'#9aa6b2',1.5);c.restore();
+     if(q>=1&&k<.5)for(let i=0;i<4;i++){const u=((k-.18)*3+i*.25)%1,p=lerp({x:a.x,y:a.y-20},an,u*.6);gasPuff(c,p.x,p.y,6+u*8,(1-u)*.7)}}
+    if(k>.3){const ci=(k-.3)/.5*cuts;for(let i=0;i<cuts;i++){if(i>ci)break;const age=ci-i,ang=jit(i,seed+11,1.4),L=135+jit(i,seed+12,15),ox=jit(i,seed+3,14),oy=jit(i,seed+4,14);
+      if(age<.6)steelCut(c,b.x+ox,b.y+oy,ang,L,age/.25,1,15);
+      else{const r=Math.min(1,(age-.6)/1.2);c.save();c.translate(b.x+ox,b.y+oy);c.rotate(ang);c.globalAlpha=fade*(1-r*.6);c.strokeStyle=r>.3?'#b01020':'#ffffff';c.lineWidth=4;c.beginPath();c.moveTo(-L*.8,0);c.quadraticCurveTo(0,-8,L*.8,0);c.stroke();c.restore()}}}
+    c.restore()}})},
   // A coin flicks up, then the line fires: orange core with electric zigzags
   railgun(a,b,col,o){const big=o.big,w=big?28:13,rc=o.noCoin?col:'#ff9a1f';
    add({dur:big?.95:.75,at:.42,hit(){hitAt(b,o.noCoin?col:'#ffb02e',big,o.word||'ドォン',o.noCoin?col:'#ffcf6b');for(let j=1;j<=3;j++){const p=lerp(a,b,j/4);ring(p.x,p.y,'#ffcf6b',4,30+j*8,.35,3)}},draw(c,k,t){
@@ -1631,10 +1642,19 @@ const HFX=(()=>{
     // shatter
     if(k>=.72){const q=(k-.72)/.28;for(let i=0;i<22;i++){const x=b.x+jit(i,1,R*.8)+jit(i,2,40)*q,y=gy-jit(i,3,1)*130-130+q*q*220+jit(i,4,20),r=8+i%4*4;c.save();c.translate(x,y);c.rotate(i+q*4);c.globalAlpha=1-q;c.beginPath();c.moveTo(0,-r);c.lineTo(r*.6,0);c.lineTo(0,r*.8);c.lineTo(-r*.5,0);c.closePath();c.fillStyle='rgba(220,244,255,.85)';c.fill();c.strokeStyle='#2a5a7a';c.lineWidth=1.5;c.stroke();c.restore()}}
     c.restore()}})},
-  // A thrown spear sticks, blinks, then explodes
-  spear(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:.9,at:.64,hit(){hitAt(b,col,!!o.big,o.word||'ドカン',col);sparks(b.x,b.y,'#ffcf6b',22,340)},draw(c,k,t){if(k>.64)return;const p=lerp(a,b,ease(Math.min(1,k/.35)));
-    c.save();c.translate(p.x,p.y);c.rotate(ang);c.beginPath();c.moveTo(-40,-3);c.lineTo(8,-3);c.lineTo(22,0);c.lineTo(8,3);c.lineTo(-40,3);c.closePath();outline(c,'#cfd6de',2.5);
-    if(k>.35){c.beginPath();c.arc(-30,0,5,0,TAU);c.fillStyle=step(t)%2?'#ff3a3a':col;c.fill()}c.restore()}})},
+  // Thunder Spear (2026-12-05): the spear rockets in on a smoke trail, punches into the enemy, a fuse sputters,
+  // then it blows in an orange fireball with a thick dark smoke cloud and flying debris.
+  thunderspear(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:1.6,at:.5,hit(){hitAt(b,'#ff9a2a',!!o.big,o.big?'雷槍':'','#ffd08a');shake(8,320);sparks(b.x,b.y,'#ffb84a',20,320,.7,3,300)},draw(c,k,t){c.save();
+    const fly=ease(Math.min(1,k/.25)),tip=lerp({x:a.x+20,y:a.y-30},{x:b.x-14*Math.cos(ang),y:b.y-14*Math.sin(ang)},fly);
+    // smoke trail
+    for(let i=0;i<12;i++){const u=Math.max(0,fly-i*.06),p=lerp({x:a.x+20,y:a.y-30},tip,u/Math.max(.01,fly));gasPuff(c,p.x+jit(i,4,4),p.y+jit(i,5,4),5+i*1.2,(1-i/12)*.5*(k<.6?1:Math.max(0,(.8-k)/.2)))}
+    if(k<.5){c.save();c.translate(tip.x,tip.y);c.rotate(ang);c.beginPath();c.moveTo(-46,-4);c.lineTo(6,-5);c.lineTo(22,0);c.lineTo(6,5);c.lineTo(-46,4);c.closePath();outline(c,'#8a96a2',2.5);
+     c.fillStyle='#e8e2d0';c.fillRect(-38,-4,10,8);if(k>.25){c.fillStyle=step(t)%2?'#ff5a2a':'#ffd060';c.beginPath();c.arc(-46,0,3+Math.random()*2,0,TAU);c.fill()}c.restore()}
+    if(k>=.5){const q=(k-.5)/.5,R=60+q*120;c.globalAlpha=1-q*.9;
+     c.fillStyle='rgba(60,50,48,.7)';for(let i=0;i<9;i++){const an=i/9*TAU,rr=R*.7;c.beginPath();c.arc(b.x+Math.cos(an)*rr,b.y-q*40+Math.sin(an)*rr*.7,R*.45,0,TAU);c.fill()}
+     if(q<.5){const f=q/.5,g=c.createRadialGradient(b.x,b.y,4,b.x,b.y,R*.9);g.addColorStop(0,'rgba(255,214,120,.9)');g.addColorStop(.45,'rgba(255,130,40,.85)');g.addColorStop(1,'rgba(200,50,20,0)');c.globalAlpha=1-f;c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,R*.9,0,TAU);c.fill()}
+     c.globalAlpha=1-q;for(let i=0;i<10;i++){const an=jit(i,9,Math.PI),d=20+q*150;rubble(c,b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.6+q*q*80,4+i%3*2,q*8+i,i)}}
+    c.restore()}})},
   // A giant shadow grows, something huge lands, the floor cracks
   stomp(a,b,col,o){add({dur:.95,at:.6,hit(){hitAt(b,col,true,o.word||'ズシン','#ffb43b');shake(16,500)},draw(c,k){const g=ease(Math.min(1,k/.55)),fade=k>.75?(1-k)/.25:1;
     c.globalAlpha=.5*fade;c.beginPath();c.ellipse(b.x,b.y+40,110*g,24*g,0,0,TAU);c.fillStyle='#000';c.fill();c.globalAlpha=fade;
@@ -1832,15 +1852,32 @@ const HFX=(()=>{
   // Stand Shatter: the target cracks like glass and shards fall away
   shatter(a,b,col,o){add({dur:1,at:.45,hit(){hitAt(b,'#c9a8ff',true,'パリン','#e8e0ff')},draw(c,k){const cr=Math.min(1,k/.4);c.strokeStyle='#fff';c.lineWidth=2.5;for(let i=0;i<9;i++){const an=i/9*TAU+jit(i,1,.2);let x=b.x,y=b.y;c.beginPath();c.moveTo(x,y);for(let j=1;j<=3;j++){x=b.x+Math.cos(an+jit(i,j,.3))*28*j*cr;y=b.y+Math.sin(an+jit(i,j+4,.3))*28*j*cr;c.lineTo(x,y)}c.stroke()}
     if(k>.45)for(let i=0;i<12;i++){const q=(k-.45)/.55,an=i/12*TAU,x=b.x+Math.cos(an)*(30+q*60),y=b.y+Math.sin(an)*30+q*q*160;c.globalAlpha=1-q;c.save();c.translate(x,y);c.rotate(q*6+i);c.beginPath();c.moveTo(0,-10);c.lineTo(8,6);c.lineTo(-7,5);c.closePath();outline(c,'#d8ccff',1.5);c.restore()}}})},
-  // Spin slash: Levi spirals in as a whirling vortex of blades
-  spin(a,b,col,o){add({dur:.8,at:.6,hit(){hitAt(b,'#e8f4ff',false,'回転斬り','#e8f4ff')},draw(c,k,t){if(k>.7)return;const q=ease(Math.min(1,k/.6)),p=lerp(a,b,q),R=40-q*10;c.save();c.translate(p.x,p.y);c.rotate(t*20);for(let i=0;i<4;i++){c.rotate(TAU/4);c.beginPath();c.moveTo(R*.3,0);c.quadraticCurveTo(R,-R*.4,R*1.2,0);c.quadraticCurveTo(R,-R*.1,R*.3,0);outline(c,'#ffffff',2)}c.restore();
-    c.strokeStyle='rgba(207,214,222,.5)';c.lineWidth=2;c.beginPath();for(let i=0;i<30;i++){const s=lerp(a,p,i/30),an=i*.9+t*10;c.lineTo(s.x+Math.cos(an)*14,s.y+Math.sin(an)*14)}c.stroke()}})},
-  // Humanity's Strongest: a blur crosses the target again and again, cuts pile up, then all bleed at once
-  strongest(a,b,col,o){const n=9;add({dur:1.1,at:.82,hit(){hitAt(b,'#ff3a3a',true,'人類最強','#e8f4ff');sparks(b.x,b.y,'#c8102e',24,300,.8,4,500)},draw(c,k,t){for(let i=0;i<n;i++){const t0=i/n*.7;if(k<t0)continue;const an=jit(i,3,1.6),L=70;c.save();c.translate(b.x+jit(i,4,14),b.y+jit(i,5,14));c.rotate(an);
-    const fresh=k-t0<.06;c.strokeStyle=k>.8?'#c8102e':'#ffffff';c.lineWidth=fresh?5:2;c.beginPath();c.moveTo(-L,0);c.lineTo(L,0);c.stroke();c.restore();if(fresh){c.globalAlpha=.5;c.fillStyle='#cfd6de';c.beginPath();c.ellipse(b.x+Math.cos(an)*80,b.y+Math.sin(an)*80,8,16,an,0,TAU);c.fill();c.globalAlpha=1}}}})},
-  // Nape cut: one precise curved cut at the back of the neck, a held beat, then it opens
-  nape(a,b,col,o){add({dur:.9,at:.7,hit(){hitAt(b,'#ff3a3a',false,'うなじ','#ffb0a0')},draw(c,k){const x=b.x+10,y=b.y-24;if(k<.15){c.globalAlpha=k/.15;c.strokeStyle='#ff3a3a';c.lineWidth=2;c.beginPath();c.arc(x,y,22,0,TAU);c.stroke();return}
-    const q=Math.min(1,(k-.15)/.08);c.strokeStyle='#ffffff';c.lineWidth=k<.65?2:5;c.beginPath();c.moveTo(x-30,y-6);c.quadraticCurveTo(x,y+8,x-30+60*q,y-6);c.stroke();if(k>.65){c.strokeStyle='#c8102e';c.lineWidth=(k-.65)*24;c.stroke()}}})},
+  // Spin slash (redrawn 2026-12-05): a tight vortex of steel spins in on a spiral of gas, grinds through the enemy
+  // throwing sparks, and leaves a ring of red cuts.
+  spin(a,b,col,o){add({dur:1.15,at:.55,hit(){hitAt(b,'#e8f4ff',!!o.big,o.big?'回転斬り':'','#e8f4ff');shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=k>.82?(1-k)/.18:1;const q=ease(Math.min(1,k/.5)),p=lerp(a,{x:b.x+40,y:b.y},q),R=58;
+    // gas spiral trail
+    for(let i=0;i<14;i++){const u=Math.max(0,q-i*.035),s=lerp(a,{x:b.x+40,y:b.y},u),an=u*30-t*4;gasPuff(c,s.x+Math.cos(an)*24,s.y+Math.sin(an)*14,7+i*.8,(1-i/14)*.55)}
+    if(k<.7){c.translate(p.x,p.y);for(let j=0;j<4;j++){const an=t*26+j*Math.PI/2;steelCut(c,Math.cos(an)*R*.3,Math.sin(an)*R*.3,an+Math.PI/2,R,1,.85,9)}
+     c.strokeStyle='rgba(220,232,242,.55)';c.lineWidth=3;for(let r=0;r<2;r++){c.beginPath();c.ellipse(0,0,R+r*10,R*.7+r*8,t*3,0,TAU);c.stroke()}c.translate(-p.x,-p.y)}
+    if(k>.5){const r=Math.min(1,(k-.5)/.3);for(let i=0;i<6;i++){const an=i/6*TAU+.3;c.save();c.translate(b.x+Math.cos(an)*30,b.y+Math.sin(an)*24);c.rotate(an+Math.PI/2);c.strokeStyle=r<.3?'#ffffff':'#b01020';c.lineWidth=3;c.beginPath();c.moveTo(-34*Math.min(1,r*4),0);c.lineTo(34*Math.min(1,r*4),0);c.stroke();c.restore()}}
+    c.restore()}})},
+  // Humanity's Strongest (redrawn 2026-12-05): a grey blur zips back and forth across the enemy, long steel cuts
+  // pile up into a web, a beat of stillness, then every cut turns red at once.
+  strongest(a,b,col,o){const n=9;add({dur:1.4,at:.78,hit(){hitAt(b,'#ff3a3a',true,'人類最強','#e8f4ff');sparks(b.x,b.y,'#c8102e',24,300,.8,4,500)},draw(c,k,t){c.save();c.globalAlpha=k>.88?(1-k)/.12:1;c.lineCap='round';
+    for(let i=0;i<n;i++){const t0=i/n*.6;if(k<t0)continue;const ang=i*1.93+.4,L=120,age=(k-t0)/.08;
+     if(k<.62){const d=Math.min(1,age);const x0=b.x-Math.cos(ang)*L*1.4,y0=b.y-Math.sin(ang)*L*1.4,x1=b.x+Math.cos(ang)*L*1.4,y1=b.y+Math.sin(ang)*L*1.4;
+      if(age<1.2){const hx=lerp({x:x0,y:y0},{x:x1,y:y1},d);c.globalAlpha=1-Math.max(0,age-1)*5;c.strokeStyle='rgba(150,160,172,.5)';c.lineWidth=16;c.beginPath();c.moveTo(lerp({x:x0,y:y0},{x:x1,y:y1},Math.max(0,d-.35)).x,lerp({x:x0,y:y0},{x:x1,y:y1},Math.max(0,d-.35)).y);c.lineTo(hx.x,hx.y);c.stroke();c.globalAlpha=1}
+      if(age<.6)steelCut(c,b.x,b.y,ang,L,age/.3,1,9)}
+     const red=k>.68;c.strokeStyle=red?'#b01020':'rgba(255,255,255,.9)';c.lineWidth=red?4:2;c.save();c.translate(b.x,b.y);c.rotate(ang);c.beginPath();c.moveTo(-L*.85,0);c.lineTo(L*.85,0);c.stroke();c.restore()}
+    c.restore()}})},
+  // Nape cut (redrawn 2026-12-05): one long curved steel cut sweeps across, a held beat, it opens red and a column
+  // of hot steam vents up out of it.
+  nape(a,b,col,o){add({dur:1.4,at:.45,hit(){hitAt(b,'#ff3a3a',!!o.big,o.big?'うなじ':'','#ffb0a0');shake(4,200)},draw(c,k,t){c.save();const x=b.x,y=b.y-20;c.globalAlpha=k>.85?(1-k)/.15:1;
+    if(k<.3)steelCut(c,x,y,-.12,110,k/.2,1,13);
+    else{const op=Math.min(1,(k-.3)/.1);c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(x-100,y+8);c.quadraticCurveTo(x,y-10,x+100,y-16);c.stroke();
+     if(k>.42){c.strokeStyle='#b01020';c.lineWidth=3+op*5;c.beginPath();c.moveTo(x-80,y+6);c.quadraticCurveTo(x,y-8,x+80,y-12);c.stroke()}}
+    if(k>.42){const r=(k-.42)/.58;for(let i=0;i<14;i++){const u=(r*1.6+i/14)%1,px=x+jit(i,3,60)+Math.sin(u*6+i)*10,py=Math.max(-(c.getTransform().f/c.getTransform().d)+40,y-u*130);gasPuff(c,px,py,10+u*22,(1-u)*.6*(1-r*.5))}}
+    c.restore()}})},
   // Mikasa: a red scarf streams behind a double cut
   scarf(a,b,col,o){add({dur:.75,at:.5,hit(){hitAt(b,'#e8f4ff',false,'ミカサ','#ff9a9a')},draw(c,k,t){const q=ease(Math.min(1,k/.5)),p=lerp(a,b,q);c.lineCap='round';c.strokeStyle='#c8102e';c.lineWidth=10;c.beginPath();for(let i=0;i<=20;i++){const s=lerp(a,p,i/20);c.lineTo(s.x,s.y+Math.sin(i*.6+t*14)*10)}c.stroke();
     if(k>.45)for(let j=0;j<2;j++){c.save();c.translate(b.x,b.y);c.rotate(j?.5:-.3);c.beginPath();c.moveTo(-60,0);c.quadraticCurveTo(0,-10,60*Math.min(1,(k-.45)/.12),0);c.quadraticCurveTo(0,4,-60,0);outline(c,'#ffffff',2);c.restore()}}})},
@@ -4487,7 +4524,7 @@ const HERO_SIGS={orihime:['orihimeshield','#ffb0d0',{self:true}],chad:['brazodia
  fern:['fernvolley','#e6dcff'],stark:['axe','#c0c8d0'],mimic:['chest','#8a5a2a'],
  uraraka:['float','#ff9ad2'],blackwhip:['blackwhip','#14101c'],bakugo:['blast','#ff8a2a'],
  zangetsu:['cleaver','#c9d6ff'],kon:['plush','#ffd27a'],rukia:['tsukishiro','#bfe9ff'],
- thunder_spear:['spear','#ffe04a'],mikasa:['scarf','#c8102e'],genos:['incinerate','#ff8a2a'],
+ thunder_spear:['thunderspear','#ffe04a'],mikasa:['scarf','#c8102e'],genos:['incinerate','#ff8a2a'],
  kasaka_fang:['fang','#7fd14a'],knight_killer:['backstab','#8a5cff'],
  power:['hammer','#c8102e'],aki:['chomp','#ff9a3c',{word:'コン',fox:true}],kobeni:['flurry','#ffd1ea'],reze:['bomb','#ff6a2b'],chainsaw_rip:['saw','#ff5a3a'],
  gaoshun:['palm','#e0c8a8'],
