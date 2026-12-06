@@ -1486,6 +1486,11 @@ const HFX=(()=>{
  function bloodBullet(c,x,y,ang,r){c.save();c.translate(x,y);c.rotate(ang);c.beginPath();c.moveTo(r*1.3,0);c.quadraticCurveTo(r*.6,-r,-r*.6,-r*.8);c.quadraticCurveTo(-r*2.4,0,-r*.6,r*.8);c.quadraticCurveTo(r*.6,r,r*1.3,0);c.closePath();outline(c,'#b0101e',Math.max(2,r*.16));
   c.beginPath();c.moveTo(r*1.35,0);c.lineTo(r*.55,-r*.42);c.lineTo(r*.7,0);c.lineTo(r*.55,r*.42);c.closePath();outline(c,'#f2ead8',Math.max(1.2,r*.08));c.fillStyle='rgba(255,140,150,.6)';c.beginPath();c.ellipse(-r*.1,-r*.4,r*.45,r*.14,0,0,TAU);c.fill();c.restore()}
  function bloodTrail(c,pts){for(let i=1;i<pts.length;i++){const [x,y]=pts[i],r=Math.max(.5,5-i*.6);c.fillStyle='#5a0610';c.beginPath();c.arc(x,y,r+1,0,TAU);c.fill();c.fillStyle='#c8102e';c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}}
+ // Shinra helpers (2026-12-06): a black flame tongue (Adolla-style: black body, dark ember edge, orange core) and a
+ // rotated flame drawn along an angle (tip pointing at ang).
+ function blackFlame(c,x,y,h,w,sw){for(const [col,sh,ww] of [['#ff6a1a',1.08,1.12],['#0a0608',1,1],['#3a1410',.66,.62],['#ff8a2a',.34,.3]]){const H=h*sh,Wd=w*ww,tx=x+sw*sh;c.fillStyle=col;c.beginPath();c.moveTo(x-Wd,y);
+   c.quadraticCurveTo(x-Wd*1.15,y-H*.55,tx,y-H);c.quadraticCurveTo(x+Wd*1.15,y-H*.55,x+Wd,y);c.quadraticCurveTo(x,y+Wd*.7,x-Wd,y);c.fill()}}
+ function flameAt(c,x,y,ang,h,w,sw,black=false){c.save();c.translate(x,y);c.rotate(ang+Math.PI/2);(black?blackFlame:flame)(c,0,0,h,w,sw);c.restore()}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1692,11 +1697,16 @@ const HFX=(()=>{
     if(k>.3){const q=Math.min(1,(k-.3)/.28),fade=k>.7?(1-k)/.3:1,len=Math.hypot(b.x-a.x,b.y-a.y)*q,spread=(big?.32:.2);c.save();c.translate(a.x,a.y);c.rotate(ang);c.globalAlpha=.3*fade;
      c.beginPath();c.moveTo(0,0);c.lineTo(len,-len*spread);c.quadraticCurveTo(len+24,0,len,len*spread);c.closePath();c.fillStyle='#effff3';c.fill();c.globalAlpha=fade;c.strokeStyle=INK;c.lineWidth=2;
      for(let i=0;i<6;i++){const y0=jit(i,s,len*spread*.8),x0=len*(.3+Math.abs(jit(i+2,s,.35)));c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+40,y0*1.1);c.stroke()}c.restore()}}})},
-  // Flaming footprints dash across, then a burning kick lands
-  footprint(a,b,col,o){const big=o.big,n=6;add({dur:.7,at:.62,hit(){hitAt(b,'#ff7a1a',big,'ドカッ','#ffb43b');sparks(b.x,b.y,'#ffcf6b',20,300)},draw(c,k,t){
-    for(let i=0;i<n;i++){const q=i/(n-1),show=k>q*.55;if(!show)continue;const p=lerp(a,b,q),side=i%2?8:-8,age=k-q*.55,fade=Math.max(0,1-age/.5);if(!fade)continue;
-     c.globalAlpha=fade;c.save();c.translate(p.x,p.y+side);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.beginPath();c.ellipse(0,0,9,5,0,0,TAU);outline(c,'#ff9a3c',2);
-     c.globalCompositeOperation='lighter';c.fillStyle='#ffcf6b';c.beginPath();c.moveTo(-6,-3);c.quadraticCurveTo(-14+jit(i,step(t),3),-18,-4,-26);c.quadraticCurveTo(0,-14,6,-3);c.fill();c.restore()}}})},
+  // Devil's Footprints (redrawn 2026-12-06): burning shoe prints stamp across the ground toward the enemy with flames
+  // licking up from each, then a flaming kick arc slams into the enemy and bursts. No text.
+  footprint(a,b,col,o){const big=o.big,n=6,ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:1.3,at:.6,hit(){impact(b,'#ff7a1a',!!big);shake(big?8:6,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
+    for(let i=0;i<n;i++){const q=i/(n-1),ts=q*.5;if(k<ts)continue;const p=lerp({x:a.x,y:a.y+10},{x:b.x-40,y:b.y+30},q),side=i%2?12:-12,age=(k-ts)/.6;if(age>1)continue;const px=p.x-Math.sin(ang)*side,py=p.y+Math.cos(ang)*side;
+     c.save();c.globalAlpha*=1-age;c.translate(px,py);c.rotate(ang);c.beginPath();c.ellipse(4,0,13,7,0,0,TAU);c.ellipse(-12,0,7,6,0,0,TAU);c.fillStyle='#2a1a14';c.fill();c.strokeStyle='#ff6a1a';c.lineWidth=2.5;c.stroke();c.restore();
+     c.save();c.globalAlpha*=1-age;flame(c,px,py,(30+jit(i,s,6))*(1-age*.5),9,jit(i+2,s,4));c.restore()}
+    if(k>.42&&k<.8){const q=ease(Math.min(1,(k-.42)/.18)),al=k>.68?(.8-k)/.12:1;c.save();c.globalAlpha*=al;c.translate(b.x-30,b.y+20);c.rotate(-.4);c.beginPath();c.arc(0,0,90,-Math.PI*.95,-Math.PI*.95+Math.PI*.8*q);c.arc(0,0,64,-Math.PI*.95+Math.PI*.8*q,-Math.PI*.95,true);c.closePath();c.fillStyle='#ff6a1a';c.fill();c.strokeStyle='#a3200c';c.lineWidth=3;c.stroke();
+     c.beginPath();c.arc(0,0,80,-Math.PI*.9,-Math.PI*.95+Math.PI*.8*q);c.strokeStyle='#ffd25a';c.lineWidth=6;c.stroke();for(let i=0;i<5;i++){const an=-Math.PI*.9+Math.PI*.75*q*i/4;flameAt(c,Math.cos(an)*90,Math.sin(an)*90,an,26,8,jit(i,s,4))}c.restore()}
+    if(k>.6)fireBurst(c,b.x,b.y,big?90:75,(k-.6)/.4,t,2);
+    c.restore()}})},
   // Bone and blood bullets fire across in a burst
   blood(a,b,col,o){const n=o.count||(o.big?6:3);add({dur:.7,at:.55,hit(){hitAt(b,o.tint?col:'#ff3a3a',!!o.big,o.word||'ブシャ',o.tint?col:'#ff5a5a')},draw(c,k){
     for(let i=0;i<n;i++){const q=Math.min(1,Math.max(0,(k-i*.05)/.45));if(!q||q>=1)continue;const off=jit(i,6,26),p=lerp({x:a.x,y:a.y+off},{x:b.x+jit(i,7,16),y:b.y+off*.3},ease(q)),ang=Math.atan2(b.y-a.y,b.x-a.x)+jit(i,8,.1);
@@ -2011,10 +2021,15 @@ const HFX=(()=>{
      if(q<1){sawBar(c,p.x-Math.cos(an)*90,p.y-Math.sin(an)*90,an,100,t,16);const s=step(t);for(let i=0;i<6;i++){const sa=an+Math.PI+jit(i,s+d,1);c.strokeStyle='#ffc060';c.lineWidth=2;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+Math.cos(sa)*30,p.y+Math.sin(sa)*30);c.stroke()}}}
     if(k>.42)bloodSpray(c,b.x,b.y,Math.min(1,(k-.42)/.5),7,20,170);
     c.restore()}})},
-  // Excalibur: a towering plasma sword ignites above the enemy and drives down
-  excalibur(a,b,col,o){add({dur:1,at:.62,hit(){hitAt(b,'#ffe96b',true,'エクスカリバー','#fff6c2')},draw(c,k,t){const grow=ease(Math.min(1,k/.4)),y=b.y-40+Math.max(0,(k-.45)/.15)*60,s=step(t);if(k>.85)return;c.save();c.translate(b.x,y);
-    c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,180,60,.35)';c.beginPath();c.moveTo(-34,0);c.lineTo(0,-280*grow);c.lineTo(34,0);c.fill();c.fillStyle='rgba(255,233,107,.7)';c.beginPath();c.moveTo(-20,0);c.lineTo(0,-265*grow);c.lineTo(20,0);c.fill();c.fillStyle='#fffbe0';c.beginPath();c.moveTo(-8,0);c.lineTo(0,-250*grow);c.lineTo(8,0);c.fill();
-    c.strokeStyle='#fff6c2';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(0,-jit(i,s,1)*0-60*i*grow);c.lineTo(jit(i,s,26),-60*i*grow-20);c.stroke()}c.globalCompositeOperation='source-over';c.beginPath();c.rect(-26,0,52,10);outline(c,'#8a6a2a',2.5);c.restore()}})},
+  // Arthur's Excalibur (redrawn 2026-12-06): a towering sword of plasma, blade, crossguard and hilt outlined and
+  // crackling with arcs, forms above the enemy and plunges down into them with a shock ring. No text, no glow flash.
+  excalibur(a,b,col,o){add({dur:1.5,at:.55,hit(){impact(b,'#ffe96b',true);shake(9,360)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,s=step(t),grow=ease(Math.min(1,k/.35)),drop=k<.42?0:ease(Math.min(1,(k-.42)/.13)),cl=k>.8?Math.max(0,1-(k-.8)/.15):1;
+    const L=200*grow,tipY=Math.max(top+L+70,b.y-60)+(b.y+30-Math.max(top+L+70,b.y-60))*drop,x=b.x;
+    if(cl>0&&grow>0){c.save();c.globalAlpha*=cl;c.beginPath();c.moveTo(x,tipY);c.lineTo(x-22,tipY-40);c.lineTo(x-20,tipY-L);c.lineTo(x+20,tipY-L);c.lineTo(x+22,tipY-40);c.closePath();outline(c,'#ffd25a',3);c.fillStyle='#fff6c2';c.beginPath();c.moveTo(x,tipY-14);c.lineTo(x-7,tipY-42);c.lineTo(x-6,tipY-L+6);c.lineTo(x+6,tipY-L+6);c.lineTo(x+7,tipY-42);c.closePath();c.fill();
+     c.beginPath();c.rect(x-48,tipY-L-12,96,14);outline(c,'#e0b440',2.5);c.beginPath();c.rect(x-8,tipY-L-52,16,40);outline(c,'#8a5a2a',2.5);c.beginPath();c.arc(x,tipY-L-58,9,0,TAU);outline(c,'#e0b440',2);
+     for(let i=0;i<3;i++){const y0=tipY-L*(.2+i*.28);bolt(c,x+(i%2?20:-20),y0,x+(i%2?50:-50)+jit(i,s,10),y0-20+jit(i+3,s,14),s+i*7,2.5,'#ffe96b',0)}c.restore()}
+    if(drop>=1){const q=(k-.55)/.45;airRing(c,b.x,b.y+20,0,10+q*20,50+q*80,1-q);for(let i=0;i<10;i++)rubble(c,b.x+jit(i,2,30)+Math.cos(i)*q*90,b.y+20-Math.abs(Math.sin(i))*q*60+q*q*120,5+i%3*2,q*6+i,i)}
+    c.restore()}})},
   // Sisters network: bolts from every edge of the screen converge on the target
   network(a,b,col,o){const src=[[0,.2],[1,.15],[.1,1],[.9,1],[.5,0]];add({dur:.6,at:.3,hit(){hitAt(b,col,true,'ミサカ','#ffe04a')},draw(c,k,t){const fade=k<.3?1:Math.max(0,1-(k-.3)/.6),s=step(t),q=Math.min(1,k/.25);c.globalCompositeOperation='lighter';c.globalAlpha=fade;c.strokeStyle=col;c.lineWidth=3;
     for(const [fx,fy] of src){const st={x:fx*innerWidth,y:fy*innerHeight},tip=lerp(st,b,q);c.beginPath();c.moveTo(st.x,st.y);for(let i=1;i<=8;i++){const p=lerp(st,tip,i/8);c.lineTo(p.x+jit(i,s+fx*10,10),p.y+jit(i+1,s+fy*10,10))}c.stroke()}}})},
@@ -2315,15 +2330,29 @@ const HFX=(()=>{
   // Delaware Detroit Smash (was Shattered-Arm Smash): the arm breaks purple, then a ragged blast
   brokenarm(a,b,col,o){add({dur:.9,at:.6,hit(){hitAt(b,'#7dff9a',true,'スマッシュ','#b8ffc8')},draw(c,k,t){c.strokeStyle='#8a3aa8';c.lineWidth=3;const n=Math.min(8,Math.floor(k*20));for(let i=0;i<n;i++){c.beginPath();c.moveTo(a.x+jit(i,1,16),a.y+jit(i,2,16));c.lineTo(a.x+jit(i,3,26),a.y+jit(i,4,26));c.stroke()}
     if(k>.45){const q=Math.min(1,(k-.45)/.15),p=lerp(a,b,q);c.beginPath();for(let i=0;i<=12;i++){const an=i/12*TAU,r=(i%2?26:44)+jit(i,step(t),8);c.lineTo(p.x+Math.cos(an)*r,p.y+Math.sin(an)*r)}c.closePath();c.globalAlpha=k>.75?(1-k)/.25:1;outline(c,'#7dff9a',3)}}})},
-  // Rapid: fire jets ignite at the feet and Shinra rockets across as a streak
-  rocket(a,b,col,o){add({dur:.6,at:.42,hit(){hitAt(b,'#ff7a1a',false,'ラピッド','#ffb43b')},draw(c,k,t){const q=ease(Math.min(1,k/.42)),p=lerp(a,b,q),tail=lerp(a,b,Math.max(0,q-.35));if(k>.5)return;c.lineCap='round';glowLine(c,tail,p,'#ff7a1a',18,1);
-    c.beginPath();c.arc(p.x,p.y,14,0,TAU);outline(c,'#2a2a3a',2.5);for(let i=0;i<4;i++){c.fillStyle=i%2?'#ffcf6b':'#ff5a1a';c.beginPath();c.arc(tail.x+jit(i,step(t),10),tail.y+jit(i+2,step(t),10),6,0,TAU);c.fill()}}})},
-  // Full Throttle: Shinra becomes a burning comet
-  comet(a,b,col,o){add({dur:.8,at:.55,hit(){hitAt(b,'#ff7a1a',true,'フルスロットル','#ffb43b')},draw(c,k,t){if(k>.6)return;const q=Math.min(1,k/.55),p=lerp(a,b,q*q);c.globalCompositeOperation='lighter';for(let j=0;j<10;j++){const s=lerp(a,b,Math.max(0,q*q-j*.03));c.globalAlpha=.6-j*.05;c.fillStyle=j%2?'#ffcf6b':'#ff5a1a';c.beginPath();c.arc(s.x,s.y,24-j*2,0,TAU);c.fill()}c.globalCompositeOperation='source-over';c.globalAlpha=1;
-    c.beginPath();c.arc(p.x,p.y,16,0,TAU);outline(c,'#fff3c0',3)}})},
-  // Adolla Burst: a black-flame halo opens behind the enemy and bursts
-  adolla(a,b,col,o){add({dur:1,at:.6,hit(){hitAt(b,'#ff7a1a',true,'アドラバースト','#ffb43b')},draw(c,k,t){const r=ease(Math.min(1,k/.5))*80,s=step(t),fade=k>.75?(1-k)/.25:1;c.globalAlpha=fade;c.beginPath();for(let i=0;i<=24;i++){const an=i/24*TAU,rr=r+(i%2?0:14+jit(i,s,6));c.lineTo(b.x+Math.cos(an)*rr,b.y+Math.sin(an)*rr)}c.closePath();c.strokeStyle='#120808';c.lineWidth=6;c.stroke();c.strokeStyle='#ff7a1a';c.lineWidth=2;c.stroke();
-    if(k>.55){c.beginPath();c.arc(b.x,b.y,r*.5,0,TAU);c.fillStyle='#fff3c0';c.fill()}}})},
+  // Rapid (redrawn 2026-12-06): fire jets roar down from under his card, then he rockets across as a fiery streak with a
+  // trail of solid flame tongues and slams into the enemy. No text.
+  rocket(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),m={x:a.x,y:a.y-20};add({dur:1.1,at:.5,hit(){impact(b,'#ff7a1a',false);shake(6,260)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
+    if(k<.3){const g=ease(Math.min(1,k/.15));for(const d of [-14,14])flameAt(c,m.x+d,m.y+40,Math.PI/2,(40+jit(d,s,8))*g,10*g,jit(d+1,s,4))}
+    if(k>=.25&&k<.55){const q=ease(Math.min(1,(k-.25)/.25)),p=lerp(m,b,q);for(let i=0;i<9;i++){const u=Math.max(0,q-i*.04),pp=lerp(m,b,u);flameAt(c,pp.x+jit(i,s,4),pp.y+jit(i+3,s,4),ang+Math.PI,46-i*4,14-i,jit(i,s+1,5))}
+     c.beginPath();c.arc(p.x,p.y,16,0,TAU);outline(c,'#ffd25a',3);c.fillStyle='#ff6a1a';c.beginPath();c.arc(p.x-4,p.y,9,0,TAU);c.fill()}
+    if(k>.5)fireBurst(c,b.x,b.y,70,(k-.5)/.5,t,4);
+    c.restore()}})},
+  // Rapid: Full Throttle (redrawn 2026-12-06): he becomes a blazing comet, a fire-wrapped core with a long tail of solid
+  // flame, that arcs in and rams the enemy in a big fireball with a shock ring. No text.
+  comet(a,b,col,o){const m={x:a.x,y:a.y-20};add({dur:1.4,at:.55,hit(){impact(b,'#ff7a1a',true);shake(9,360)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
+    if(k<.58){const q=Math.pow(Math.min(1,k/.55),1.6),p=arcAt(m,b,q,120),pp=arcAt(m,b,Math.max(0,q-.05),120),ang=Math.atan2(p.y-pp.y,p.x-pp.x)||0;
+     for(let i=0;i<12;i++){const u=Math.max(0,q-i*.03),tp=arcAt(m,b,u,120);flameAt(c,tp.x+jit(i,s,6),tp.y+jit(i+3,s,6),ang+Math.PI,70-i*5,22-i*1.5,jit(i,s+1,6))}
+     c.beginPath();c.arc(p.x,p.y,24,0,TAU);outline(c,'#ff6a1a',3);c.fillStyle='#ffd25a';c.beginPath();c.arc(p.x,p.y,14,0,TAU);c.fill();for(let i=0;i<5;i++){const an=ang+(i-2)*.5;flameAt(c,p.x+Math.cos(an)*18,p.y+Math.sin(an)*18,an,22,8,jit(i,s,3))}}
+    if(k>.55){const q=(k-.55)/.45;fireBurst(c,b.x,b.y,110,q,t,7);airRing(c,b.x,b.y,0,14+q*30,50+q*80,1-q)}
+    c.restore()}})},
+  // Adolla Burst (redrawn 2026-12-06): a halo of black Adolla flame tongues opens behind the enemy and roars, then it
+  // bursts inward into a fireball wrapped in black flame. No white flash, no text.
+  adolla(a,b,col,o){add({dur:1.5,at:.6,hit(){impact(b,'#ff7a1a',true);shake(9,360)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t),g=ease(Math.min(1,k/.4)),cl=k>.58?Math.max(0,1-(k-.58)/.15):1;
+    if(cl>0){const R=(50+40*g);for(let i=0;i<18;i++){const an=i/18*TAU+t*.6;flameAt(c,b.x+Math.cos(an)*R*cl,b.y+Math.sin(an)*R*cl,an,(36+jit(i,s,10))*g,11*g,jit(i+5,s,5),true)}
+     c.beginPath();c.arc(b.x,b.y,R*cl*.85,0,TAU);c.strokeStyle='#0a0608';c.lineWidth=6;c.stroke();c.strokeStyle='#ff6a1a';c.lineWidth=2;c.stroke()}
+    if(k>.58){const q=(k-.58)/.42;fireBurst(c,b.x,b.y,100,q,t,9);if(q<.7)for(let i=0;i<10;i++){const an=i/10*TAU;flameAt(c,b.x+Math.cos(an)*(60+q*60),b.y+Math.sin(an)*(45+q*40),an,32*(1-q/.7),10*(1-q/.7),jit(i,s,4),true)}}
+    c.restore()}})},
   // Grand Zoltraak: three stacked rune circles, three bolts at once
   grandzol(a,b,col,o){[-34,0,34].forEach((dy,i)=>setTimeout(()=>K.zoltraak({x:a.x,y:a.y+dy},b,col,{width:10}),i*90));},
   // Thousand Years of Magic: the sky fills with rune circles and bolts rain down
@@ -3268,23 +3297,13 @@ const HFX=(()=>{
       c.globalAlpha=1;c.globalCompositeOperation='lighter';const pulse=k<.85?.6+.4*Math.sin(k*30):(1-k)/.15;
       glow(c,a.x+7,a.y-8,14*pulse+6,'rgba(255,40,30,.9)');if(vis)glow(c,tx+7,ty-8,11*pulse+4,'rgba(255,40,30,.75)');
       c.restore()}});sfxText({x:a.x+40,y:a.y-80},'アドラリンク','#ff3a2a',18,-.06,.15)},
-  // Corna: Obi's devil-horns hand sign makes his flames explosive: the sign flashes, black flames pour from his feet as a demon's head that bites down on the enemy and detonates
-  corna(a,b,col,o){const tx=b?b.x:a.x+120,ty=b?b.y:a.y;add({dur:1.7,at:.8,hit(){if(b){hitAt(b,'#ff7a1a',true,'コルナ','#ffb43b');shake(14,450)}},draw(c,k,t){const fade=k>.9?(1-k)/.1:1;c.save();c.globalAlpha=fade;
-      if(k<.32){const q=ease(Math.min(1,k/.12)),hx=a.x+26,hy=a.y-50;c.save();c.translate(hx,hy);c.scale(q*1.5,q*1.5);c.fillStyle='#f3d2b5';c.strokeStyle='#3a2418';c.lineWidth=2;
-        c.beginPath();c.roundRect(-11,-2,22,18,5);c.fill();c.stroke();c.beginPath();c.roundRect(-16,3,8,7,3);c.fill();c.stroke();for(const fx of [-8,6]){c.beginPath();c.roundRect(fx,-26,5,26,2.5);c.fill();c.stroke()}
-        c.beginPath();c.moveTo(-3,2);c.lineTo(5,2);c.moveTo(-3,7);c.lineTo(5,7);c.stroke();c.beginPath();c.moveTo(-11,6);c.quadraticCurveTo(-3,0,4,4);c.stroke();
-        c.globalCompositeOperation='lighter';for(const fx of [-5.5,8.5])glow(c,fx,-30+jit(fx,step(t),2),9,'rgba(255,140,40,.8)');c.restore()}
-      if(k>.22&&k<.86){const q=ease(Math.min(1,(k-.22)/.4)),hx=a.x+(tx-a.x)*q,hy=a.y+10+(ty-a.y-10)*q,s=.6+.6*q,bite=k>.66?Math.min(1,(k-.66)/.12):0;
-        for(let i=0;i<18;i++){const p=i/18,x=a.x+(hx-a.x)*p,y=a.y+18+(hy-a.y-18)*p,fh=14+p*20+jit(i,step(t),6),fw=7+p*7;c.fillStyle='#0a0606';c.beginPath();c.moveTo(x-fw,y+6);c.quadraticCurveTo(x-fw*.6,y-fh*.5,x+jit(i,step(t)+2,4),y-fh);c.quadraticCurveTo(x+fw*.6,y-fh*.5,x+fw,y+6);c.closePath();c.fill();c.strokeStyle='rgba(255,110,30,.7)';c.lineWidth=1.5;c.stroke()}
-        c.save();c.translate(hx,hy);c.scale(s,s);const jaw=26*(1-bite);
-        c.fillStyle='#0a0606';c.beginPath();c.moveTo(-34,-10);c.quadraticCurveTo(-46,-46,-26,-58);c.quadraticCurveTo(-30,-40,-16,-30);c.lineTo(16,-30);c.quadraticCurveTo(30,-40,26,-58);c.quadraticCurveTo(46,-46,34,-10);c.quadraticCurveTo(30,-jaw*.2,0,-jaw*.1-4);c.quadraticCurveTo(-30,-jaw*.2,-34,-10);c.fill();
-        c.beginPath();c.moveTo(-30,4+jaw*.4);c.quadraticCurveTo(0,34+jaw*.4,30,4+jaw*.4);c.quadraticCurveTo(0,10+jaw*.4,-30,4+jaw*.4);c.fill();
-        c.fillStyle='#f2efe2';for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*8-3,-jaw*.1-4);c.lineTo(i*8,-jaw*.1+5);c.lineTo(i*8+3,-jaw*.1-4);c.fill();c.beginPath();c.moveTo(i*8-3,6+jaw*.4);c.lineTo(i*8,-3+jaw*.4);c.lineTo(i*8+3,6+jaw*.4);c.fill()}
-        c.globalCompositeOperation='lighter';for(const ex of [-14,14])glow(c,ex,-20,9,'rgba(255,150,40,.95)');
-        for(let i=0;i<8;i++){const x=-40+i*11,h=12+jit(i,step(t),7);c.fillStyle='rgba(255,90,20,.35)';c.beginPath();c.moveTo(x-5,-30);c.lineTo(x,-30-h);c.lineTo(x+5,-30);c.fill()}c.restore()}
-      if(k>.8){const q=(k-.8)/.2;c.globalCompositeOperation='lighter';glow(c,tx,ty,30+90*q,'rgba(255,120,30,'+(.7*(1-q))+')');glow(c,tx,ty,20+50*q,'rgba(255,230,160,'+(.6*(1-q))+')');
-        c.strokeStyle='rgba(20,10,10,'+(1-q)+')';c.lineWidth=6;c.beginPath();c.arc(tx,ty,70*q,0,TAU);c.stroke()}
-      c.restore()}})},
+  // Corna (redrawn 2026-12-06): two horn-shaped plumes of black flame rise over his card like the devil-horns sign, then
+  // a stream of black fire pours across and detonates on the enemy. No drawn hand, no text.
+  corna(a,b,col,o){const tx=b?b.x:a.x+120,ty=b?b.y:a.y,m={x:a.x,y:a.y-30},ang=Math.atan2(ty-m.y,tx-m.x);add({dur:1.7,at:.72,hit(){if(b){impact(b,'#ff7a1a',true);shake(10,420)}},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
+    if(k<.5){const g=ease(Math.min(1,k/.25)),al=k>.4?(.5-k)/.1:1;c.save();c.globalAlpha*=al;for(const d of [-1,1]){for(let j=0;j<6;j++){const u=j/5,x=m.x+d*(18+u*22+Math.sin(u*2.6)*12*g),y=m.y-u*90*g;flameAt(c,x,y,-Math.PI/2+d*(.3+u*.5),(30-j*3)*g,(12-j*1.3)*g,jit(j+d,s,4),true)}}c.restore()}
+    if(k>.38&&k<.8){const q=ease(Math.min(1,(k-.38)/.3)),th=k>.68?Math.max(0,1-(k-.68)/.12):1,L=Math.hypot(tx-m.x,ty-m.y)*q;for(let i=0;i<14;i++){const u=i/14,x=m.x+Math.cos(ang)*L*u,y=m.y+Math.sin(ang)*L*u+Math.sin(u*12-t*20)*10;flameAt(c,x,y,ang,(40+jit(i,s,8))*th,14*th,jit(i,s+2,5),i%2===0)}}
+    if(k>.72){const q=(k-.72)/.28;fireBurst(c,tx,ty,110,q,t,11);if(q<.6)for(let i=0;i<8;i++){const an=i/8*TAU;flameAt(c,tx+Math.cos(an)*70*q+Math.cos(an)*30,ty+Math.sin(an)*50*q+Math.sin(an)*20,an,34,10,jit(i,s,4),true)}}
+    c.restore()}})},
   // ---- #88 card animations: neutral items (Claude 2026-11-14). Researched looks noted per kind. ----
   // Prop cards (pill, licence, donburi, Kamina's shades, Ryuk's apple, guild mark, cards, crystals, scrolls...)
   emblem(a,b,col,o){emblemFx(a,b,o.style||'crystal',col,o)},
@@ -4528,10 +4547,16 @@ const HFX=(()=>{
   // Sho Kusakabe: the Knight of the Ashen Flame stops the flow of heat in his space; a blue starfield freezes the target as his sword falls
   shouniverse(a,b,col,o){add({dur:1.4,at:.8,hit(){hitAt(b,'#c0d0ff',false,'宇宙','#eef2ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5));c.fillStyle='rgba(10,12,40,'+(.55*q)+')';c.beginPath();c.arc(b.x,b.y,110*q,0,TAU);c.fill();for(let i=0;i<18;i++)starP(c,b.x+jit(i,1,100)*q,b.y+jit(i,2,90)*q,2+i%3,4,'#e0e8ff');
     if(k>.5){const s=Math.min(1,(k-.5)/.3);chibi(c,b.x-50+40*s,b.y-20,1.3,{body:'#f0f0f0',hair:'#f0f0f8',pose:1});c.save();c.translate(b.x-30+40*s,b.y-30);c.rotate(-1+1.6*s);blade(c,60,5,'#d8e0ff');c.restore()}c.restore()}})},
-  // Benimaru: the Asakusa captain hurls his matoi and wreathes it in blazing crimson flame; Japanese-style fireworks over the target
-  benimaru(a,b,col,o){add({dur:1.5,at:.85,hit(){hitAt(b,'#ff5020',true,'紅丸','#fff0d8');boom(b.x,b.y,80);shake(12,420)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=Math.min(1,k/.8),p=arcAt({x:a.x,y:a.y-20},b,q,100);
-    c.save();c.translate(p.x,p.y);c.rotate(t*10);c.strokeStyle='#5a3a1a';c.lineWidth=4;c.beginPath();c.moveTo(-26,0);c.lineTo(26,0);c.stroke();c.fillStyle='#f0f0f0';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(26,0,10,0,TAU);c.fill();c.stroke();c.restore();
-    c.globalCompositeOperation='lighter';glow(c,p.x,p.y,40,'rgba(255,90,40,.8)');if(!flameSpr(c,p.x,p.y-10,70,t,'red'))glow(c,p.x,p.y-10,30,'rgba(255,160,60,.7)');c.restore()}})},
+  // Benimaru (redrawn 2026-12-06): the captain's matoi, a fire-brigade standard with a white crest and hanging paper
+  // strips, spins through the air wreathed in crimson flame, crashes into the enemy, and Japanese-style fireworks burst
+  // overhead. No text.
+  benimaru(a,b,col,o){add({dur:1.8,at:.62,hit(){impact(b,'#ff5020',true);shake(10,380)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
+    if(k<.64){const q=ease(Math.min(1,k/.6)),p=arcAt({x:a.x,y:a.y-30},b,q,130),rot=t*12;for(let i=0;i<6;i++){const an=rot+i/6*TAU;flameAt(c,p.x+Math.cos(an)*30,p.y+Math.sin(an)*30,an,30,10,jit(i,s,4))}
+     c.save();c.translate(p.x,p.y);c.rotate(rot);c.lineCap='round';c.strokeStyle=INK;c.lineWidth=7;c.beginPath();c.moveTo(-40,0);c.lineTo(30,0);c.stroke();c.strokeStyle='#8a5a2a';c.lineWidth=4;c.stroke();
+      for(let i=0;i<7;i++){c.fillStyle='#f4f0e8';c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.rect(14+i*3,4,3,14+(i%2)*5);c.fill();c.stroke()}c.beginPath();c.arc(36,0,12,0,TAU);outline(c,'#f4f0e8',2);c.fillStyle='#d8283a';c.beginPath();c.arc(36,0,5,0,TAU);c.fill();c.restore()}
+    if(k>.6){const q=(k-.6)/.4;fireBurst(c,b.x,b.y,85,q,t,13);const M=c.getTransform(),top=-M.f/M.d;for(const [fx,fy,fc,t0] of [[b.x-60,b.y-120,'#ff5a3a',0],[b.x+50,b.y-140,'#ffb43b',.12],[b.x,b.y-170,'#ff7ac0',.24]]){const fq=(q-t0)/.6;if(fq<=0||fq>1)continue;const cy=Math.max(top+70,fy),R=20+fq*60;
+      for(let i=0;i<16;i++){const an=i/16*TAU;c.strokeStyle=fc;c.lineWidth=3*(1-fq)+1;c.lineCap='round';c.beginPath();c.moveTo(fx+Math.cos(an)*R*.55,cy+Math.sin(an)*R*.55+fq*fq*20);c.lineTo(fx+Math.cos(an)*R,cy+Math.sin(an)*R+fq*fq*30);c.stroke();c.fillStyle='#ffe8b0';c.beginPath();c.arc(fx+Math.cos(an)*R,cy+Math.sin(an)*R+fq*fq*30,2.5*(1-fq)+.5,0,TAU);c.fill()}}}
+    c.restore()}})},
   // Jotaro
   // Josuke: Crazy Diamond punches, and the cracks it leaves knit back together - what's broken is fixed
   crazydiamond(a,b,col,o){add({dur:1.3,at:.5,hit(){hitAt(b,'#ff90c0',false,'ドラァ!','#ffe0f0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.fillStyle='rgba(255,140,200,.45)';c.strokeStyle='rgba(255,180,220,.9)';c.lineWidth=2;c.beginPath();c.ellipse(a.x+30,a.y-40,22,30,0,0,TAU);c.fill();c.stroke();
