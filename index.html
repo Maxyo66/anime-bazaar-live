@@ -1470,6 +1470,17 @@ const HFX=(()=>{
   c.beginPath();c.moveTo(s0,0);c.quadraticCurveTo((s0+e)/2,-w,e,0);c.quadraticCurveTo((s0+e)/2,w*.35,s0,0);c.fillStyle=col;c.fill();c.strokeStyle=INK;c.lineWidth=1.6;c.stroke();
   c.beginPath();c.moveTo(s0+4,-1);c.quadraticCurveTo((s0+e)/2,-w*.55,e-4,-1);c.quadraticCurveTo((s0+e)/2,0,s0+4,-1);c.fillStyle='#fff';c.fill();c.restore()}
  function redSparks(c,x,y,q,seed,n=12,spd=90){for(let i=0;i<n;i++){const an=jit(i,seed,Math.PI),d=q*(spd*.4+Math.abs(jit(i,seed+1,spd*.6)));c.strokeStyle=i%2?'#ff5a6a':'#ffd0d8';c.lineWidth=2;c.beginPath();c.moveTo(x+Math.cos(an)*d,y+Math.sin(an)*d);c.lineTo(x+Math.cos(an)*(d+10*(1-q)),y+Math.sin(an)*(d+10*(1-q)));c.stroke()}}
+ // Jotaro helpers (2026-12-06): a clenched fist seen from the side with a forearm (knuckle row, curled finger creases,
+ // thumb wrapped across the front), speed lines behind it, and a small inked impact star.
+ function bigFist(c,x,y,r,ang,col='#9b7bff',arm=1){c.save();c.translate(x,y);c.rotate(ang);c.lineJoin='round';
+  if(arm>0){c.beginPath();c.moveTo(-r*.6,-r*.55);c.lineTo(-r*(.6+1.8*arm),-r*.62);c.lineTo(-r*(.6+1.8*arm),r*.62);c.lineTo(-r*.6,r*.55);c.closePath();outline(c,col,Math.max(2,r*.12));c.fillStyle='rgba(0,0,0,.18)';c.fillRect(-r*(.6+1.8*arm),r*.2,r*1.8*arm,r*.4)}
+  c.beginPath();c.moveTo(-r*.7,-r*.75);c.quadraticCurveTo(r*.1,-r*.95,r*.55,-r*.7);c.quadraticCurveTo(r*.85,-r*.4,r*.8,0);c.quadraticCurveTo(r*.85,r*.45,r*.5,r*.72);c.quadraticCurveTo(0,r*.9,-r*.7,r*.75);c.closePath();outline(c,col,Math.max(2,r*.12));
+  c.strokeStyle=INK;c.lineWidth=Math.max(1.2,r*.07);for(const yy of [-.36,0,.36]){c.beginPath();c.moveTo(r*.3,r*yy);c.quadraticCurveTo(r*.65,r*yy-r*.06,r*.8,r*yy+r*.02);c.stroke()}
+  c.beginPath();c.moveTo(r*.3,-r*.7);c.lineTo(r*.3,r*.55);c.stroke();
+  c.beginPath();c.moveTo(-r*.35,r*.75);c.quadraticCurveTo(-r*.1,r*.2,r*.3,r*.25);c.quadraticCurveTo(r*.45,r*.4,r*.28,r*.55);c.quadraticCurveTo(0,r*.62,-r*.2,r*.78);c.closePath();outline(c,col,Math.max(1.2,r*.07));
+  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(r*.05,-r*.55,r*.35,r*.1,-.1,0,TAU);c.fill();c.restore()}
+ function speedLinesTo(c,x,y,ang,len,n,seed,col='rgba(232,224,255,.75)'){c.save();c.strokeStyle=col;c.lineWidth=2;for(let i=0;i<n;i++){const off=jit(i,seed,24),l=len*(.5+Math.abs(jit(i,seed+1,.5)));c.beginPath();c.moveTo(x-Math.cos(ang)*20-Math.sin(ang)*off,y-Math.sin(ang)*20+Math.cos(ang)*off);c.lineTo(x-Math.cos(ang)*(20+l)-Math.sin(ang)*off,y-Math.sin(ang)*(20+l)+Math.cos(ang)*off);c.stroke()}c.restore()}
+ function hitStar(c,x,y,r,rot=0,col='#fff6c2'){c.beginPath();for(let i=0;i<16;i++){const an=rot+i/16*TAU,rr=i%2?r*.4:r*(.8+.2*Math.sin(i*3.7));c.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}c.closePath();outline(c,col,2)}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1564,11 +1575,13 @@ const HFX=(()=>{
    add({dur:big?.75:.4,at:big?.45:.3,hit(){if(o.black){hitAt(b,'#ff2a3a',false,'黒閃','#ff3a4a');impactFrame(b,'#2a0008');K.dash(b,b,'#ff2a3a',{bolts:4,quiet:true});return}hitAt(b,o.fist?col:'#ffd23f',big,big?'マジ殴り':'ドン',big?'#fff':o.fist?col:'#ffd23f');if(big){ring(b.x,b.y,'#fff',20,Math.max(W(),H())*.7,.7,14);shake(18,650)}},draw(c,k){
     const q=big?Math.max(0,(k-.3)/.25):k/.3;if(q<=0||k>(big?.62:.5))return;const p=lerp(a,b,ease(Math.min(1,q)));c.globalAlpha=1;
     for(let j=3;j>=0;j--){c.globalAlpha=j?.18:1;const s=lerp(a,b,Math.max(0,ease(Math.min(1,q))-j*.07));fist(c,s.x,s.y,big?44:18,o.black?'#241018':o.fist||'#ffe2b0',Math.atan2(b.y-a.y,b.x-a.x))}}})},
-  // Stand rush: purple fists pile in from every angle with ORA lettering
-  ora(a,b,col,o){const n=o.big?18:10,fc=o.txt?'#ffe2b0':'#9b7bff',dur=o.big?.85:.6;const fs=Array.from({length:n},(_,i)=>({t0:i/n*.8,ang:jit(i,7,1.2)+Math.atan2(b.y-a.y,b.x-a.x),ox:jit(i,3,40),oy:jit(i,4,46)}));
-   add({dur,at:.95,hit(){hitAt(b,o.txt?'#ffd23f':'#b48cff',!!o.big,null)},draw(c,k){for(const f of fs){const q=(k-f.t0)/.18;if(q<0||q>1)continue;const p={x:b.x+f.ox-Math.cos(f.ang)*60*(1-ease(q)),y:b.y+f.oy-Math.sin(f.ang)*60*(1-ease(q))};
-    c.globalAlpha=q<.5?1:2*(1-q);fist(c,p.x,p.y,16,fc,f.ang);if(q>.6){c.globalCompositeOperation='lighter';c.fillStyle='#fff';c.beginPath();c.arc(b.x+f.ox,b.y+f.oy,10*(1-q)*3,0,TAU);c.fill();c.globalCompositeOperation='source-over'}}}});
-   const word=o.txt||'オラ';for(let i=0;i<(o.big?4:3);i++)sfxText({x:b.x+jit(i,8,70),y:b.y-40+jit(i,9,50)},word,o.txt?'#ffd23f':'#c9a8ff',o.big?40:30,jit(i,10,.3),i*dur/4)},
+  // ORA ORA Rush (redrawn 2026-12-06): a storm of purple fists, each with its forearm and speed lines, pummels the enemy
+  // from Jotaro's side; every landed punch pops an inked impact star. No text.
+  ora(a,b,col,o){const n=o.big?24:14,fc=o.txt?'#ffe2b0':'#9b7bff',dur=o.big?1.1:.85,base=Math.atan2(b.y-a.y,b.x-a.x);const fs=Array.from({length:n},(_,i)=>({t0:i/n*.72,ang:base+jit(i,7,.5),ox:jit(i,3,44),oy:jit(i,4,40)}));
+   add({dur,at:.2,hit(){impact(b,o.txt?'#ffd23f':'#b48cff',!!o.big);shake(o.big?7:5,dur*800)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    for(const f of fs){const q=(k-f.t0)/.16;if(q<0||q>1.3)continue;const e=ease(Math.min(1,q)),hx=b.x+f.ox,hy=b.y+f.oy,px=hx-Math.cos(f.ang)*90*(1-e),py=hy-Math.sin(f.ang)*90*(1-e);
+     c.save();c.globalAlpha*=q<1?1:Math.max(0,(1.3-q)/.3);if(q<1)speedLinesTo(c,px,py,f.ang,60,4,f.t0*50);bigFist(c,px,py,o.big?24:20,f.ang,fc,.9);if(q>.85)hitStar(c,hx+Math.cos(f.ang)*16,hy+Math.sin(f.ang)*16,(o.big?24:18)*(1.3-q),f.t0*9);c.restore()}
+    c.restore()}})},
   // Grapple cables fire past the enemy and bite in, gas streams along them, then long steel cuts cross the enemy
   // one after another (redrawn 2026-12-05).
   odm(a,b,col,o){const cuts=o.big?7:o.count||3,anchors=o.noCable?[]:[{x:b.x-150,y:b.y-140},{x:b.x+160,y:b.y-130}],seed=Math.floor(Math.random()*99);
@@ -1866,10 +1879,15 @@ const HFX=(()=>{
     if(q>0&&q<1){c.strokeStyle='rgba(60,64,76,.5)';c.lineWidth=18;c.lineCap='round';c.beginPath();c.arc(hx,hy,len*.9,base-1.3,base+sw);c.stroke()}
     if(k>.56){const hq=(k-.56)/.44;for(let i=0;i<30;i++){const an=jit(i,2,Math.PI),d=hq*(40+Math.abs(jit(i,3,70)));c.fillStyle=i%3?'#2a2a34':'#8a92a0';c.fillRect(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d+60*hq*hq,3,3)}}
     c.restore()}})},
-  // Star Platinum's finger shoots across, a star glints on the tip
-  finger(a,b,col,o){add({dur:.55,at:.32,hit(){hitAt(b,col,false,'ズキュン',col)},draw(c,k,t){const ext=k<.32?ease(k/.32):k<.6?1:1-(k-.6)/.4;if(ext<=0)return;const tip=lerp(a,b,ext);
-    c.lineCap='round';c.strokeStyle=INK;c.lineWidth=11;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(tip.x,tip.y);c.stroke();c.strokeStyle='#8a6ad8';c.lineWidth=7;c.stroke();
-    c.save();c.translate(tip.x,tip.y);c.rotate(t*6);c.fillStyle='#fff6c2';c.beginPath();for(let i=0;i<10;i++){const r=i%2?4:11,an=i/10*TAU;c.lineTo(Math.cos(an)*r,Math.sin(an)*r)}c.closePath();c.fill();c.restore()}})},
+  // Star Finger (redrawn 2026-12-06): from a purple fist the index finger shoots out like a spear, jointed and with a
+  // nail, stabs the enemy with an impact star, then snaps back. No text.
+  finger(a,b,col,o){const m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x),D=Math.hypot(b.x-m.x,b.y-m.y);add({dur:1,at:.34,hit(){impact(b,col,false);shake(5,220)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const ext=k<.32?ease(k/.32):k<.6?1:1-ease((k-.6)/.3),L=Math.max(0,(D-38)*ext);
+    c.save();c.translate(m.x,m.y);c.rotate(ang);if(L>4){c.beginPath();c.moveTo(14,-8);c.lineTo(14+L,-6.5);c.quadraticCurveTo(24+L,-5,26+L,0);c.quadraticCurveTo(24+L,6,14+L,7);c.lineTo(14,9);c.closePath();outline(c,'#9b7bff',3);
+     c.fillStyle='#e8dcff';c.beginPath();c.ellipse(19+L,-2.5,5,3.2,0,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=1.2;c.stroke();for(const u of [.35,.7]){c.lineWidth=1.6;c.beginPath();c.moveTo(14+L*u,-5);c.quadraticCurveTo(16+L*u,0,14+L*u,6);c.stroke()}
+     speedLinesTo(c,14+L*.5,0,0,L*.4,4,2,'rgba(232,224,255,.5)')}
+    c.restore();bigFist(c,m.x,m.y,22,ang,'#9b7bff',.6);
+    if(k>.32&&k<.7){const q=(k-.32)/.38;hitStar(c,b.x,b.y,30*(1-q),t*4)}
+    c.restore()}})},
   // Unluck: the 不運 kanji flashes, then a steel girder falls out of nowhere
   mishap(a,b,col,o){add({dur:1,at:.65,hit(){hitAt(b,'#ffd27a',!!o.big,'不運','#ffd27a')},draw(c,k,t){if(k<.3){c.globalAlpha=Math.sin(k/.3*Math.PI);c.font='900 54px "Yu Gothic","Meiryo",sans-serif';c.textAlign='center';c.lineWidth=8;c.strokeStyle=INK;c.strokeText('不運',b.x,b.y-70);c.fillStyle='#ffd27a';c.fillText('不運',b.x,b.y-70);return}
     if(k>.68)return;const q=(k-.3)/.38,y=-60+(b.y+10)*q*q;c.save();c.translate(b.x,y);c.rotate(.25);c.beginPath();c.rect(-70,-9,140,18);outline(c,'#c0442a',3);for(let i=-3;i<=3;i++){c.beginPath();c.arc(i*20,0,3,0,TAU);c.fillStyle=INK;c.fill()}c.restore()}})},
@@ -1963,9 +1981,15 @@ const HFX=(()=>{
   // Machine-gun fire: muzzle flashes and tracer lines
   gunfire(a,b,col,o){add({dur:.7,at:.6,hit(){hitAt(b,'#ffcf6b',false,'バン','#ffcf6b')},draw(c,k,t){const s=step(t);if(k>.65)return;c.globalCompositeOperation='lighter';if(s%2){c.fillStyle='#ffe08a';c.beginPath();for(let i=0;i<8;i++){const an=i/8*TAU,r=i%2?5:16;c.lineTo(a.x+20+Math.cos(an)*r,a.y+Math.sin(an)*r)}c.fill()}
     c.strokeStyle='#ffcf6b';c.lineWidth=2;for(let i=0;i<3;i++){const q=((k*4+i/3)%1),p=lerp(a,b,q),p2=lerp(a,b,Math.min(1,q+.08));c.beginPath();c.moveTo(p.x,p.y+jit(i,s,8));c.lineTo(p2.x,p2.y+jit(i,s,8));c.stroke()}}})},
-  // Emerald Splash: a spray of cut emerald gems
-  emerald(a,b,col,o){const n=lite()?7:12;add({dur:.75,at:.55,hit(){hitAt(b,'#2fd47a',false,'エメラルド','#5affa0')},draw(c,k,t){for(let i=0;i<n;i++){const q=Math.min(1,Math.max(0,(k-i*.02)/.5));if(!q||q>=1)continue;const p=lerp({x:a.x,y:a.y},{x:b.x+jit(i,1,40),y:b.y+jit(i,2,40)},ease(q));
-    c.save();c.translate(p.x,p.y);c.rotate(t*8+i);c.beginPath();c.moveTo(0,-9);c.lineTo(7,-2);c.lineTo(4,8);c.lineTo(-4,8);c.lineTo(-7,-2);c.closePath();outline(c,i%3?'#1fbf6a':'#7affb8',2);c.beginPath();c.moveTo(-7,-2);c.lineTo(7,-2);c.strokeStyle='#d8ffe8';c.lineWidth=1;c.stroke();c.restore()}}})},
+  // Emerald Splash (redrawn 2026-12-06): a fan of big faceted emeralds bursts out and streaks at the enemy with green
+  // trails, peppering it with green sparks. No text.
+  emerald(a,b,col,o){const n=lite()?10:18,m={x:a.x,y:a.y-30};add({dur:1.1,at:.42,hit(){impact(b,'#2fd47a',false);shake(5,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    for(let i=0;i<n;i++){const q=(k-i*.018)/.4;if(q<=0||q>1)continue;const tg={x:b.x+jit(i,1,46),y:b.y+jit(i,2,40)},p=arcAt(m,tg,ease(q),jit(i,3,70)),pp=arcAt(m,tg,Math.max(0,ease(q)-.12),jit(i,3,70));
+     c.strokeStyle='rgba(60,220,130,.55)';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(pp.x,pp.y);c.lineTo(p.x,p.y);c.stroke();
+     c.save();c.translate(p.x,p.y);c.rotate(t*8+i);const r=13;c.beginPath();c.moveTo(0,-r);c.lineTo(r*.8,-r*.25);c.lineTo(r*.5,r);c.lineTo(-r*.5,r);c.lineTo(-r*.8,-r*.25);c.closePath();outline(c,i%3?'#1fbf6a':'#4fe08a',2.2);
+     c.fillStyle='#9affc8';c.beginPath();c.moveTo(0,-r);c.lineTo(r*.8,-r*.25);c.lineTo(0,-r*.1);c.lineTo(-r*.8,-r*.25);c.closePath();c.fill();c.strokeStyle='rgba(10,60,30,.7)';c.lineWidth=1;c.beginPath();c.moveTo(-r*.8,-r*.25);c.lineTo(0,-r*.1);c.lineTo(r*.8,-r*.25);c.moveTo(0,-r*.1);c.lineTo(0,r);c.stroke();c.restore()}
+    if(k>.42){const q=(k-.42)/.58;for(let i=0;i<16;i++){const an=jit(i,5,Math.PI),d=q*(30+Math.abs(jit(i,6,60)));c.save();c.translate(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d);c.rotate(an);c.fillStyle=i%2?'#4fe08a':'#d8ffe8';c.beginPath();c.moveTo(0,-4*(1-q)-1);c.lineTo(3*(1-q)+1,0);c.lineTo(0,4*(1-q)+1);c.lineTo(-3*(1-q)-1,0);c.closePath();c.fill();c.restore()}}
+    c.restore()}})},
   // A two-handed axe comes overhead, the floor cracks
   axe(a,b,col,o){add({dur:.7,at:.38,hit(){hitAt(b,'#c0c8d0',true,'ドゴォ','#e8f4ff');for(let i=0;i<5;i++){}},draw(c,k){const sw=-2.4+Math.min(1,k/.38)*2.2,fade=k>.7?(1-k)/.3:1;c.globalAlpha=fade;c.save();c.translate(b.x,b.y+70);c.rotate(sw);c.beginPath();c.rect(-5,-150,10,150);outline(c,'#7a5a3a',2.5);
     c.beginPath();c.moveTo(5,-150);c.quadraticCurveTo(50,-170,48,-115);c.quadraticCurveTo(26,-128,5,-120);c.closePath();outline(c,'#c0c8d0',3);c.restore();
@@ -2007,9 +2031,14 @@ const HFX=(()=>{
      if(q<.55){const f=q/.55,g=c.createRadialGradient(b.x,b.y,6,b.x,b.y,R);g.addColorStop(0,'rgba(255,210,110,.9)');g.addColorStop(.5,'rgba(255,120,30,.85)');g.addColorStop(1,'rgba(190,40,10,0)');c.globalAlpha=1-f;c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,R,0,TAU);c.fill()}
      c.globalAlpha=1-q;for(let i=0;i<10;i++){const an=jit(i,9,Math.PI),d=20+q*170;rubble(c,b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.6+q*q*90,4+i%3*2,q*8+i,i)}}
     c.restore()}})},
-  // Crossfire Hurricane: a flaming ankh flies across
-  crossfire(a,b,col,o){add({dur:.75,at:.55,hit(){hitAt(b,'#ff5a1a',false,'クロスファイヤー','#ffb43b')},draw(c,k,t){if(k>.58)return;const p=lerp(a,b,ease(k/.55));c.save();c.translate(p.x,p.y);c.rotate(Math.sin(t*10)*.15);c.lineCap='round';
-    for(const [w,colr] of [[16,INK],[11,'#ff5a1a'],[4,'#ffe08a']]){c.strokeStyle=colr;c.lineWidth=w;c.beginPath();c.moveTo(0,-8);c.lineTo(0,34);c.moveTo(-20,6);c.lineTo(20,6);c.stroke();c.beginPath();c.ellipse(0,-20,11,14,0,0,TAU);c.stroke()}c.restore()}})},
+  // Crossfire Hurricane (redrawn 2026-12-06): three ankh-shaped crosses of real fire spin out and fly at the enemy, then
+  // burst there in a fireball. No text.
+  crossfire(a,b,col,o){const m={x:a.x,y:a.y-30};add({dur:1.4,at:.5,hit(){impact(b,'#ff5a1a',true);shake(7,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
+    const ankh=(x,y,sc,rot,sd)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);c.lineCap='round';c.lineJoin='round';for(const [w,cl] of [[20,'#a3200c'],[14,'#ff6a1a'],[6,'#ffd25a']]){c.strokeStyle=cl;c.lineWidth=w;c.beginPath();c.moveTo(0,-4);c.lineTo(0,44);c.moveTo(-24,6);c.lineTo(24,6);c.stroke();c.beginPath();c.ellipse(0,-20,12,15,0,0,TAU);c.stroke()}
+      for(const [fx,fy] of [[0,-36],[-24,4],[24,4],[0,44],[-10,-28],[10,-28]]){c.save();c.translate(fx,fy);flame(c,0,0,16+jit(fx+fy,s+sd,5),6,jit(fy,s+sd,4));c.restore()}c.restore()};
+    for(let i=0;i<3;i++){const q=(k-i*.06)/.42;if(q<=0||q>1)continue;const p=arcAt(m,{x:b.x+(i-1)*20,y:b.y+(i-1)*14},ease(q),(i-1)*80);ankh(p.x,p.y,.9+(i===1?.25:0),t*5+i*2,i)}
+    if(k>.48){const q=(k-.48)/.52;fireBurst(c,b.x,b.y,90,q,t,5)}
+    c.restore()}})},
   // Dead Road: arms severed, blood regenerates at speed into a spiralling stream that blasts the target
   deadroad(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);add({dur:.95,at:.55,hit(){hitAt(b,'#c8102e',true,'デッドロード','#ff4a5a');sparks(b.x,b.y,'#c8102e',26,320,.8,4,500)},draw(c,k,t){if(k<.15){sparks(a.x,a.y,'#c8102e',2,120,.4,3,300);return}
     const q=Math.min(1,(k-.15)/.4),fade=k>.75?(1-k)/.25:1;c.save();c.translate(a.x,a.y);c.rotate(ang);c.globalAlpha=fade;
@@ -2042,20 +2071,41 @@ const HFX=(()=>{
      if(q<1){const p={x:hx-Math.cos(ang)*90*(1-q),y:hy-Math.sin(ang)*90*(1-q)};c.globalAlpha=fade*.3;c.strokeStyle='rgba(255,236,200,.8)';c.lineWidth=14;c.lineCap='round';c.beginPath();c.moveTo(p.x-Math.cos(ang)*40,p.y-Math.sin(ang)*40);c.lineTo(p.x,p.y);c.stroke();c.globalAlpha=fade;fist(c,p.x,p.y,18,'#ffe2b0',ang)}
      else{const r=(q-1)/.6;c.globalAlpha=fade*(1-r);c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.arc(hx,hy,8+r*22,0,TAU);c.stroke();c.fillStyle='rgba(255,240,200,.7)';for(let j=0;j<4;j++){const an=j*Math.PI/2+i;c.beginPath();c.arc(hx+Math.cos(an)*(10+r*20),hy+Math.sin(an)*(10+r*20),2.5,0,TAU);c.fill()}}}
     c.globalAlpha=1;punchWave(c,b,ang,((k*2.6)%1)*.8,.8*fade);c.restore()}})},
-  // Star Platinum's barrage: the Stand looms behind and fists stream out in a straight line
-  barrage(a,b,col,o){add({dur:.9,at:.85,hit(){hitAt(b,'#b48cff',true,'オラオラオラ','#c9a8ff')},draw(c,k,t){const s=step(t),sx=b.x-150,sy=b.y;c.globalAlpha=.55;c.beginPath();c.ellipse(sx,sy-20,34,56,0,0,TAU);c.fillStyle='#6a4ab8';c.fill();c.beginPath();c.arc(sx,sy-86,20,0,TAU);c.fill();c.globalAlpha=1;
-    for(let i=0;i<8;i++){const q=((k*6+i/8)%1),x=sx+30+q*110,y=sy-30+((s*3+i*5)%6)*12;c.globalAlpha=.4+.6*(1-q);fist(c,x,y,13,'#9b7bff',0)}}})},
-  // Star Platinum: the Stand rises with menacing ゴゴゴ, then one huge punch
-  standpunch(a,b,col,o){add({dur:1,at:.78,hit(){hitAt(b,'#9b7bff',true,'オラァ!!','#c9a8ff')},draw(c,k,t){const rise=ease(Math.min(1,k/.5)),sx=a.x+40,sy=a.y-30*rise;c.globalAlpha=.7*rise;c.beginPath();c.ellipse(sx,sy,30,46,0,0,TAU);outline(c,'#6a4ab8',3);c.beginPath();c.arc(sx,sy-60,18,0,TAU);outline(c,'#6a4ab8',3);c.globalAlpha=1;
-    for(let i=0;i<3;i++){c.font='900 26px "Yu Gothic","Meiryo",sans-serif';c.fillStyle='#c9a8ff';c.strokeStyle=INK;c.lineWidth=5;const x=sx+50+i*22+jit(i,step(t),3),y=sy-60+i*22;c.strokeText('ゴ',x,y);c.fillText('ゴ',x,y)}
-    if(k>.55){const q=ease(Math.min(1,(k-.55)/.22)),p=lerp({x:sx,y:sy},b,q);fist(c,p.x,p.y,34,'#9b7bff',Math.atan2(b.y-sy,b.x-sx))}}})},
-  // The World: time stops; colours invert in a growing sphere, then fists land
-  zawarudo(a,b,col,o){add({dur:1.4,at:.85,hit(){hitAt(b,'#9b7bff',true,'時は動き出す','#fff6c2')},draw(c,k,t){const W=innerWidth,H=innerHeight;if(k<.7){const r=Math.max(W,H)*ease(Math.min(1,k/.35));c.beginPath();c.arc(a.x,a.y,r,0,TAU);c.fillStyle='rgba(40,20,90,.45)';c.fill();c.strokeStyle='rgba(232,224,255,.9)';c.lineWidth=6;c.stroke();
-     c.save();c.translate(W/2,H/2);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=3;c.beginPath();c.arc(0,0,60,0,TAU);c.stroke();c.rotate(k*2);c.beginPath();c.moveTo(0,0);c.lineTo(0,-48);c.stroke();c.restore()}
-    if(k>.6)for(let i=0;i<10;i++){const q=Math.min(1,(k-.6-i*.012)/.15);if(q<=0)continue;fist(c,b.x+jit(i,1,40),b.y+jit(i,2,40),14,'#9b7bff',jit(i,3,1))}}})},
-  // Stand Shatter: the target cracks like glass and shards fall away
-  shatter(a,b,col,o){add({dur:1,at:.45,hit(){hitAt(b,'#c9a8ff',true,'パリン','#e8e0ff')},draw(c,k){const cr=Math.min(1,k/.4);c.strokeStyle='#fff';c.lineWidth=2.5;for(let i=0;i<9;i++){const an=i/9*TAU+jit(i,1,.2);let x=b.x,y=b.y;c.beginPath();c.moveTo(x,y);for(let j=1;j<=3;j++){x=b.x+Math.cos(an+jit(i,j,.3))*28*j*cr;y=b.y+Math.sin(an+jit(i,j+4,.3))*28*j*cr;c.lineTo(x,y)}c.stroke()}
-    if(k>.45)for(let i=0;i<12;i++){const q=(k-.45)/.55,an=i/12*TAU,x=b.x+Math.cos(an)*(30+q*60),y=b.y+Math.sin(an)*30+q*q*160;c.globalAlpha=1-q;c.save();c.translate(x,y);c.rotate(q*6+i);c.beginPath();c.moveTo(0,-10);c.lineTo(8,6);c.lineTo(-7,5);c.closePath();outline(c,'#d8ccff',1.5);c.restore()}}})},
+  // Full-Power ORA Barrage (redrawn 2026-12-06): a wall of blurred purple fists hammers the enemy nonstop from the left,
+  // impact stars popping everywhere, then one last huge fist sends them flying. No figure, no text.
+  barrage(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:1.6,at:.15,hit(){impact(b,'#b48cff',true);shake(8,1300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
+    if(k<.72){for(let i=0;i<14;i++){const ph=(k*7+i/14)%1,an=ang+jit(i,1,.5),hx=b.x+jit(i+s,2,48),hy=b.y+jit(i+s,3,44),d=100*(1-ph);c.save();c.globalAlpha*=.35+.65*ph;bigFist(c,hx-Math.cos(an)*d,hy-Math.sin(an)*d,19,an,'#9b7bff',.8);c.restore();if(ph>.8)hitStar(c,hx,hy,16,i)}
+     speedLinesTo(c,b.x-60,b.y,ang,140,12,s)}
+    if(k>.68){const q=ease(Math.min(1,(k-.68)/.12)),p=lerp({x:b.x-Math.cos(ang)*150,y:b.y-Math.sin(ang)*150},b,q);if(k<.92){c.save();c.globalAlpha*=k>.85?(.92-k)/.07:1;bigFist(c,p.x,p.y,48,ang,'#9b7bff',1.4);c.restore()}
+     if(k>.8){const h=(k-.8)/.2;hitStar(c,b.x+20,b.y,60*(1-h),.4);airRing(c,b.x,b.y,ang,12+h*20,46+h*60,1-h)}}
+    c.restore()}})},
+  // Star Platinum (redrawn 2026-12-06): a menacing purple aura rises off Jotaro's card in wavering flames, then one huge
+  // fist drives across into the enemy with speed lines, a shock ring and cracks. Effects only, no figure, no text.
+  standpunch(a,b,col,o){const sx=a.x,sy=a.y-30,ang=Math.atan2(b.y-sy,b.x-sx);add({dur:1.3,at:.66,hit(){impact(b,'#9b7bff',true);shake(9,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const rise=ease(Math.min(1,k/.4)),s=step(t);
+    if(k<.75){c.save();c.globalAlpha*=k>.6?(.75-k)/.15:rise;for(let i=0;i<9;i++){const u=i/8-.5,h=(70+50*Math.abs(jit(i,s,1)))*rise,x=sx+u*90;c.beginPath();c.moveTo(x-12,sy+30);c.quadraticCurveTo(x-16+jit(i,s+1,8),sy+30-h*.6,x+jit(i,s+2,10),sy+30-h);c.quadraticCurveTo(x+16+jit(i,s+3,8),sy+30-h*.6,x+12,sy+30);c.closePath();c.fillStyle=i%2?'rgba(155,123,255,.55)':'rgba(106,74,184,.55)';c.fill();c.strokeStyle='rgba(30,16,60,.6)';c.lineWidth=2;c.stroke()}c.restore()}
+    if(k>.45&&k<.95){const q=ease(Math.min(1,(k-.45)/.21)),p=lerp({x:sx,y:sy},b,q*.92);c.save();c.globalAlpha*=k>.85?(.95-k)/.1:1;speedLinesTo(c,p.x,p.y,ang,140,9,3);bigFist(c,p.x,p.y,44,ang,'#9b7bff',1.4);c.restore()}
+    if(k>.66){const q=(k-.66)/.34;airRing(c,b.x,b.y,ang,10+q*20,40+q*60,1-q);for(let i=0;i<7;i++){const an=i/7*TAU+.3;c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(b.x,b.y);let x=b.x,y=b.y;for(let j=1;j<=3;j++){x+=Math.cos(an+jit(i,j,.4))*18*Math.min(1,q*3);y+=Math.sin(an+jit(i,j+3,.4))*18*Math.min(1,q*3);c.lineTo(x,y)}c.stroke()}hitStar(c,b.x,b.y,46*(1-q),.2)}
+    c.restore()}})},
+  // Star Platinum: The World (redrawn 2026-12-06): a dark violet sphere of stopped time spreads from Jotaro and a big
+  // clock face ticks to a halt over him; frozen fists hang around the enemy, then time resumes and they all land at
+  // once. Darkens the screen, never brightens it. No text.
+  zawarudo(a,b,col,o){add({dur:2,at:.78,hit(){impact(b,'#9b7bff',true);shake(10,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,W2=innerWidth,H2=innerHeight,inv=k<.72?ease(Math.min(1,k/.3)):Math.max(0,1-(k-.72)/.1);
+    if(inv>0){const r=Math.hypot(W2,H2)*inv;c.beginPath();c.arc(a.x,a.y,r,0,TAU);c.fillStyle='rgba(30,14,70,.45)';c.fill();c.strokeStyle='rgba(200,184,255,.8)';c.lineWidth=5;c.stroke();
+     const cx=a.x,cy=Math.max(top+70,a.y-120),R=56;c.save();c.globalAlpha*=Math.min(1,inv*1.4);c.beginPath();c.arc(cx,cy,R,0,TAU);c.fillStyle='rgba(20,10,40,.7)';c.fill();c.strokeStyle='#e8e0ff';c.lineWidth=4;c.stroke();
+      for(let i=0;i<12;i++){const an=i/12*TAU;c.lineWidth=i%3?2:4;c.beginPath();c.moveTo(cx+Math.cos(an)*R*.8,cy+Math.sin(an)*R*.8);c.lineTo(cx+Math.cos(an)*R*.94,cy+Math.sin(an)*R*.94);c.stroke()}
+      const sp=Math.min(1,k/.4),hand=-Math.PI/2+(1-Math.pow(1-sp,3))*TAU*1.5;c.lineCap='round';c.lineWidth=4;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(hand)*R*.75,cy+Math.sin(hand)*R*.75);c.stroke();c.lineWidth=6;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(hand/12-1)*R*.45,cy+Math.sin(hand/12-1)*R*.45);c.stroke();c.fillStyle='#e8e0ff';c.beginPath();c.arc(cx,cy,5,0,TAU);c.fill();c.restore()}
+    if(k>.38){const land=k>.72?ease(Math.min(1,(k-.72)/.06)):0;for(let i=0;i<10;i++){const an=i/10*TAU,app=Math.min(1,(k-.38-i*.02)/.08);if(app<=0)continue;const d=95*(1-land),x=b.x-Math.cos(an)*d,y=b.y-Math.sin(an)*d*.8;c.save();c.globalAlpha*=app*(k>.86?Math.max(0,(.96-k)/.1):1);bigFist(c,x,y,20,an,inv>0?'#8a80b0':'#9b7bff',.8);c.restore()}
+     if(land>=1){const h=(k-.78)/.22;hitStar(c,b.x,b.y,56*(1-h),.3);airRing(c,b.x,b.y,0,12+h*20,50+h*60,1-h)}}
+    c.restore()}})},
+  // Stand Shatter (redrawn 2026-12-06): a pane of pale violet glass forms over the enemy, cracks spread from a punch point,
+  // and it bursts into big glinting shards that tumble away. No text.
+  shatter(a,b,col,o){const P=70;add({dur:1.5,at:.45,hit(){impact(b,'#c9a8ff',true);shake(6,260)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const app=ease(Math.min(1,k/.15)),cr=Math.min(1,Math.max(0,(k-.15)/.28)),br=k>.45?(k-.45)/.55:0;
+    if(br===0){c.save();c.globalAlpha*=app*.9;c.beginPath();c.rect(b.x-P,b.y-P,P*2,P*2);c.fillStyle='rgba(200,184,255,.28)';c.fill();c.strokeStyle='#e8e0ff';c.lineWidth=3;c.stroke();c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=6;c.beginPath();c.moveTo(b.x-P+12,b.y-P+30);c.lineTo(b.x-P+30,b.y-P+12);c.stroke();c.restore();
+     c.strokeStyle='#fff';c.lineWidth=2.5;for(let i=0;i<10;i++){const an=i/10*TAU+jit(i,1,.2);let x=b.x,y=b.y;c.beginPath();c.moveTo(x,y);for(let j=1;j<=3;j++){x=b.x+Math.cos(an+jit(i,j,.3))*P*.36*j*cr;y=b.y+Math.sin(an+jit(i,j+4,.3))*P*.36*j*cr;c.lineTo(x,y)}c.stroke()}
+     if(cr>0)hitStar(c,b.x,b.y,22*(1-cr*.5),.2,'#e8e0ff')}
+    else for(let i=0;i<14;i++){const an=i/14*TAU+jit(i,2,.2),d=26+Math.abs(jit(i,3,30)),x=b.x+Math.cos(an)*(d+br*90),y=b.y+Math.sin(an)*d*.9+br*br*220-br*40,sz=14+i%4*6;c.save();c.globalAlpha*=Math.max(0,1-br);c.translate(x,y);c.rotate(br*(5+i%3)+i);
+     c.beginPath();c.moveTo(0,-sz);c.lineTo(sz*.7,sz*.5);c.lineTo(-sz*.6,sz*.6);c.closePath();c.fillStyle='rgba(210,196,255,.55)';c.fill();c.strokeStyle='#f0ebff';c.lineWidth=2;c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.moveTo(-sz*.2,-sz*.3);c.lineTo(sz*.15,sz*.1);c.stroke();c.restore()}
+    c.restore()}})},
   // Spin slash (redrawn 2026-12-05): a tight vortex of steel spins in on a spiral of gas, grinds through the enemy
   // throwing sparks, and leaves a ring of red cuts.
   spin(a,b,col,o){add({dur:1.15,at:.55,hit(){hitAt(b,'#e8f4ff',!!o.big,o.big?'回転斬り':'','#e8f4ff');shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=k>.82?(1-k)/.18:1;const q=ease(Math.min(1,k/.5)),p=lerp(a,{x:b.x+40,y:b.y},q),R=58;
