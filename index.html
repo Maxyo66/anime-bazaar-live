@@ -1491,6 +1491,13 @@ const HFX=(()=>{
  function blackFlame(c,x,y,h,w,sw){for(const [col,sh,ww] of [['#ff6a1a',1.08,1.12],['#0a0608',1,1],['#3a1410',.66,.62],['#ff8a2a',.34,.3]]){const H=h*sh,Wd=w*ww,tx=x+sw*sh;c.fillStyle=col;c.beginPath();c.moveTo(x-Wd,y);
    c.quadraticCurveTo(x-Wd*1.15,y-H*.55,tx,y-H);c.quadraticCurveTo(x+Wd*1.15,y-H*.55,x+Wd,y);c.quadraticCurveTo(x,y+Wd*.7,x-Wd,y);c.fill()}}
  function flameAt(c,x,y,ang,h,w,sw,black=false){c.save();c.translate(x,y);c.rotate(ang+Math.PI/2);(black?blackFlame:flame)(c,0,0,h,w,sw);c.restore()}
+ // Fuuko helpers (2026-12-06): a flaming meteor rock with a fire tail (an = travel angle), and a dark storm cloud.
+ function meteorRock(c,x,y,an,R,s){for(let i=0;i<7;i++){const d=R*.6+i*R*.5;c.save();c.translate(x-Math.cos(an)*d,y-Math.sin(an)*d);c.rotate(an-Math.PI/2);flame(c,0,0,R*1.4-i*R*.13,R*.95-i*R*.1,jit(i,s,R*.2));c.restore()}
+  c.beginPath();for(let i=0;i<10;i++){const a2=i/10*TAU,r=R*(.85+.15*Math.abs(jit(i,7,1)));c.lineTo(x+Math.cos(a2)*r,y+Math.sin(a2)*r)}c.closePath();outline(c,'#4a3a30',Math.max(2,R*.1));
+  c.fillStyle='#6a5444';c.beginPath();c.arc(x-R*.25,y-R*.3,R*.35,0,TAU);c.fill();c.strokeStyle='#ff8a2a';c.lineWidth=Math.max(2,R*.1);c.lineCap='round';c.beginPath();c.moveTo(x-R*.6,y-R*.1);c.lineTo(x-R*.1,y+R*.1);c.lineTo(x+R*.25,y-R*.35);c.moveTo(x-R*.1,y+R*.1);c.lineTo(x+R*.05,y+R*.6);c.moveTo(x+R*.25,y-R*.35);c.lineTo(x+R*.65,y-R*.1);c.stroke()}
+ function stormCloud(c,x,y,w,al,s){c.save();c.globalAlpha*=al;for(let i=0;i<9;i++){const px=x-w/2+w*i/8,py=y+jit(i,1,10),r=w*.13+Math.abs(jit(i,2,w*.05));c.fillStyle=INK;c.beginPath();c.arc(px,py,r+3,0,TAU);c.fill()}
+  for(let i=0;i<9;i++){const px=x-w/2+w*i/8,py=y+jit(i,1,10),r=w*.13+Math.abs(jit(i,2,w*.05));c.fillStyle=i%2?'#2e2a3c':'#3a3550';c.beginPath();c.arc(px+Math.sin(s*.5+i)*2,py,r,0,TAU);c.fill()}
+  c.fillStyle='#4a4462';for(let i=0;i<5;i++){c.beginPath();c.arc(x-w*.35+w*.175*i,y-w*.06,w*.08,0,TAU);c.fill()}c.restore()}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1712,10 +1719,12 @@ const HFX=(()=>{
     for(let i=0;i<n;i++){const q=Math.min(1,Math.max(0,(k-i*.05)/.45));if(!q||q>=1)continue;const off=jit(i,6,26),p=lerp({x:a.x,y:a.y+off},{x:b.x+jit(i,7,16),y:b.y+off*.3},ease(q)),ang=Math.atan2(b.y-a.y,b.x-a.x)+jit(i,8,.1);
      c.save();c.translate(p.x,p.y);c.rotate(ang);c.beginPath();c.moveTo(16,0);c.lineTo(-10,-6);c.lineTo(-6,0);c.lineTo(-10,6);c.closePath();outline(c,o.tint?(i%2?'#ffffff':col):(i%2?'#f4ecd8':'#d4203a'),2.5);
      c.globalAlpha=.5;c.fillStyle=o.tint?col:'#d4203a';c.fillRect(-34,-1.5,22,3);c.restore()}}})},
-  // A burning rock falls from the sky
-  meteor(a,b,col,o){const big=o.big,R=big?30:18,from={x:b.x+W()*.35,y:-60};add({dur:.75,at:.6,hit(){hitAt(b,'#ff8a2a',big,'ゴォン','#ffb43b')},draw(c,k,t){const q=Math.min(1,k/.6);if(k>.62)return;const p=lerp(from,b,q*q);
-    c.globalCompositeOperation='lighter';for(let j=1;j<6;j++){const s=lerp(from,b,Math.max(0,q*q-j*.035));c.globalAlpha=.5-j*.08;c.fillStyle=j%2?'#ffb43b':'#ff5a1a';c.beginPath();c.arc(s.x,s.y,R*(1-j*.12),0,TAU);c.fill()}
-    c.globalCompositeOperation='source-over';c.globalAlpha=1;c.beginPath();for(let i=0;i<9;i++){const ang=i/9*TAU,r=R*(1+jit(i,step(t),.15));i?c.lineTo(p.x+Math.cos(ang)*r,p.y+Math.sin(ang)*r):c.moveTo(p.x+r,p.y)}c.closePath();outline(c,'#5a3a2a',3)}})},
+  // Falling Meteorite (redrawn 2026-12-06): a big burning rock plunges from the sky with a long fire tail, its shadow
+  // spreading under the enemy, and smashes down in a towering fireball and flying rubble. No text.
+  meteor(a,b,col,o){const big=o.big,R=big?34:24;add({dur:1.6,at:.62,hit(){impact(b,'#ff8a2a',big);shake(big?10:6,380)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,s=step(t),fx=b.x+260,fy=top-60,an=Math.atan2(b.y-fy,b.x-fx);
+    if(k<.62){const q=Math.pow(k/.62,1.6);c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(b.x,b.y+36,20+q*60,6+q*10,0,0,TAU);c.fill();meteorRock(c,fx+(b.x-fx)*q,fy+(b.y-fy)*q,an,R*(.7+.3*q),s)}
+    else{const q=(k-.62)/.38;fireBurst(c,b.x,b.y,big?140:100,q,t,4);c.strokeStyle='rgba(255,180,90,'+(1-q)+')';c.lineWidth=6*(1-q)+1;c.beginPath();c.ellipse(b.x,b.y+30,40+q*140,12+q*30,0,0,TAU);c.stroke();for(let i=0;i<12;i++)rubble(c,b.x+Math.cos(i*.52)*q*130,b.y-20+Math.sin(i*.52)*q*40-q*80+q*q*200,5+i%3*2,q*7+i,i)}
+    c.restore()}})},
   // Zoltraak (redrawn 2026-12-04): a white magic circle with rings, runes and an inner star opens in front of Frieren
   // (seen edge-on, facing the enemy), then a thick lavender-white beam with a bright core fires through the enemy.
   zoltraak(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),m={x:a.x+Math.cos(ang)*34,y:a.y+Math.sin(ang)*34};add({dur:1.05,at:.46,hit(){if(o.big)hitAt(b,col,true);else{shake(5,220);sparks(b.x,b.y,'#e6dcff',12,220,.35,2.2)}},draw(c,k,t){c.save();
@@ -1903,9 +1912,16 @@ const HFX=(()=>{
     c.restore();bigFist(c,m.x,m.y,22,ang,'#9b7bff',.6);
     if(k>.32&&k<.7){const q=(k-.32)/.38;hitStar(c,b.x,b.y,30*(1-q),t*4)}
     c.restore()}})},
-  // Unluck: the 不運 kanji flashes, then a steel girder falls out of nowhere
-  mishap(a,b,col,o){add({dur:1,at:.65,hit(){hitAt(b,'#ffd27a',!!o.big,'不運','#ffd27a')},draw(c,k,t){if(k<.3){c.globalAlpha=Math.sin(k/.3*Math.PI);c.font='900 54px "Yu Gothic","Meiryo",sans-serif';c.textAlign='center';c.lineWidth=8;c.strokeStyle=INK;c.strokeText('不運',b.x,b.y-70);c.fillStyle='#ffd27a';c.fillText('不運',b.x,b.y-70);return}
-    if(k>.68)return;const q=(k-.3)/.38,y=-60+(b.y+10)*q*q;c.save();c.translate(b.x,y);c.rotate(.25);c.beginPath();c.rect(-70,-9,140,18);outline(c,'#c0442a',3);for(let i=-3;i<=3;i++){c.beginPath();c.arc(i*20,0,3,0,TAU);c.fillStyle=INK;c.fill()}c.restore()}})},
+  // Skin Contact (redrawn 2026-12-06): her touch triggers Unluck, and a steel girder drops out of the sky, smashes onto the
+  // enemy, bounces off and kicks up dust. No text.
+  mishap(a,b,col,o){add({dur:1.25,at:.5,hit(){impact(b,'#ffd27a',!!o.big);shake(7,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,y0=top+10;
+    let gx=b.x,gy,rot;if(k<.5){const q=Math.pow(k/.5,2);gy=y0+(b.y-40-y0)*q;rot=-.35+q*.3}else{const q=(k-.5)/.5;gx=b.x+q*70;gy=b.y-40-Math.sin(Math.min(1,q*1.4)*Math.PI)*50+Math.max(0,q-.7)*200;rot=-.05+q*1.4}
+    if(k<.5){c.fillStyle='rgba(0,0,0,.35)';const sw=30+60*(k/.5);c.beginPath();c.ellipse(b.x,b.y+40,sw,8,0,0,TAU);c.fill()}
+    c.save();c.translate(gx,gy);c.rotate(rot);const L=200,H=44;c.beginPath();c.rect(-L/2,-H/2,L,9);c.rect(-L/2,H/2-9,L,9);c.rect(-L/2,-H/2+9,L,4);outline(c,'#c4452f',3);c.beginPath();c.rect(-L/2,-5,L,10);outline(c,'#a8381f',3);
+    c.fillStyle='#e8dcc8';for(let i=0;i<7;i++){c.beginPath();c.arc(-L/2+12+i*21,-H/2+4.5,2,0,TAU);c.fill();c.beginPath();c.arc(-L/2+12+i*21,H/2-4.5,2,0,TAU);c.fill()}c.restore();
+    if(k<.5)speedLinesTo(c,gx,gy-40,-Math.PI/2,70,5,3);
+    if(k>.48){const q=(k-.48)/.52;for(let i=0;i<7;i++)gasPuff(c,b.x+(i-3)*28*(1+q),b.y+30-q*25*Math.abs(jit(i,5,1)),14+q*22,(1-q)*.8);hitStar(c,b.x,b.y-10,44*(1-q)+4,.4,'#fff1b8');for(let i=0;i<8;i++)rubble(c,b.x+Math.cos(i*.8)*q*90,b.y+Math.sin(i*.8)*q*30-q*60+q*q*120,4+i%3*2,q*6+i,i)}
+    c.restore()}})},
   // Black Flash: the fist lands, a beat of silence, then black lightning and a red second impact
   blackflash(a,b,col,o){add({dur:.9,at:.62,hit(){impactFrame(b,'#2a0008');hitAt(b,'#ff2a3a',true,'黒閃','#ff3a4a')},draw(c,k,t){const q=Math.min(1,k/.3),p=lerp(a,b,ease(q));if(k<.4)fist(c,p.x,p.y,18,'#f0c49b',Math.atan2(b.y-a.y,b.x-a.x));
     if(k>.55){const s=step(t);c.lineWidth=4;for(let z=0;z<6;z++){c.strokeStyle=z%2?'#ff2a3a':'#0a0005';c.beginPath();let x=b.x,y=b.y;c.moveTo(x,y);const an=z/6*TAU+jit(z,s,.4);for(let i=0;i<5;i++){x+=Math.cos(an+jit(i,s+z,.6))*18;y+=Math.sin(an+jit(i+2,s+z,.6))*18;c.lineTo(x,y)}c.stroke()}}}})},
@@ -2082,9 +2098,12 @@ const HFX=(()=>{
      c.beginPath();c.arc(0,0,R,0,TAU);c.arc(0,0,R*.6,0,TAU,true);outline(c,'#b0101e',2.5);c.strokeStyle='#ff6a7a';c.lineWidth=2;c.beginPath();c.arc(0,0,R*.8,0,4);c.stroke();c.restore()}
     if(k>.5)bloodSpray(c,b.x,b.y,((k-.5)*2.2)%1,step(t),12,140);
     c.restore()}})},
-  // Crimson Cross: two blood blades carve an X with a regenerating burst
-  crimsoncross(a,b,col,o){add({dur:.75,at:.45,hit(){hitAt(b,'#c8102e',true,'紅十字','#ff4a5a')},draw(c,k){for(let j=0;j<2;j++){const q=Math.min(1,Math.max(0,(k-j*.15)/.18));if(!q)continue;c.save();c.translate(b.x,b.y);c.rotate(j?-.78:.78);c.globalAlpha=k>.7?(1-k)/.3:1;
-    c.fillStyle='#c8102e';c.fillRect(-95,-7,190*q,14);c.strokeStyle=INK;c.lineWidth=3;c.strokeRect(-95,-7,190*q,14);c.fillStyle='#ff9aa8';c.fillRect(-95,-2,190*q,3);c.restore()}}})},
+  // Andy's Crimson Cross (redrawn 2026-12-06): two huge blood-red cuts carve an X across the enemy, opening wide and
+  // spraying blood. Effects only, no drawn Andy, no text.
+  crimsoncross(a,b,col,o){add({dur:1.1,at:.42,hit(){impact(b,'#c8102e',true);shake(7,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    for(let j=0;j<2;j++){const q=Math.min(1,Math.max(0,(k-.08-j*.16)/.16));if(!q)continue;const ang=j?-.8:.8,al=k>.75?(1-k)/.25:1;slashStreak(c,b.x,b.y,ang,230,q,al,22,'#c8102e');if(q<1){const e=-115+230*q;c.fillStyle='#fff2f2';c.beginPath();c.arc(b.x+Math.cos(ang)*e,b.y+Math.sin(ang)*e,7,0,TAU);c.fill()}}
+    if(k>.4){const q=(k-.4)/.6;bloodSpray(c,b.x,b.y,q,8,24,190);hitStar(c,b.x,b.y,36*(1-q),.5,'#ff9aa8')}
+    c.restore()}})},
   // ---- batch 4 (BZ-HERO-FX-04): a different animation for every move ----
   // A wooden table flips up off the floor and slams down on the enemy
   table(a,b,col,o){add({dur:1,at:.62,hit(){hitAt(b,'#c8945a',true,'ちゃぶ台返し','#ffd23f')},draw(c,k){if(k>.66)return;const q=Math.min(1,k/.6),x=a.x+(b.x-a.x)*ease(q),y=a.y+(b.y-a.y)*q-Math.sin(q*Math.PI)*70,rot=q*Math.PI;c.save();c.translate(x,y);c.rotate(rot);c.scale(1.4,1.4);
@@ -2201,9 +2220,30 @@ const HFX=(()=>{
      bloodTrail(c,Array.from({length:8},(_,i)=>{const u=Math.max(0,q*.9-i*.04),pp=lerp(m,b,u);return [pp.x+jit(i,7,10),pp.y+jit(i,8,10)]}));bigFist(c,p.x,p.y,24,ang,'#f0c49b',1.3)}
     if(k>.46){const q=(k-.46)/.54;hitStar(c,b.x,b.y,52*(1-q),.3,'#fff0d8');bloodSpray(c,b.x,b.y,q,9,22,180)}
     c.restore()}})},
-  // Ragnarok: the sky darkens red and meteors rain all over
-  ragnarok(a,b,col,o){add({dur:1.3,at:.8,hit(){hitAt(b,'#ff5a1a',true,'ラグナロク','#ffb43b')},draw(c,k,t){c.fillStyle=`rgba(120,10,0,${.35*Math.sin(k*Math.PI)})`;c.fillRect(0,0,innerWidth,innerHeight);for(let i=0;i<9;i++){const q=Math.min(1,Math.max(0,(k-i*.07)/.4));if(!q||q>=1)continue;const tx=b.x+jit(i,1,180),ty=b.y+jit(i,2,60),fx=tx+260,fy=-80,p=lerp({x:fx,y:fy},{x:tx,y:ty},q*q);
-    c.globalCompositeOperation='lighter';for(let j=1;j<4;j++){const s=lerp({x:fx,y:fy},{x:tx,y:ty},Math.max(0,q*q-j*.04));c.globalAlpha=.4;c.fillStyle='#ff8a2a';c.beginPath();c.arc(s.x,s.y,12-j*2,0,TAU);c.fill()}c.globalCompositeOperation='source-over';c.globalAlpha=1;c.beginPath();c.arc(p.x,p.y,11,0,TAU);outline(c,'#5a3a2a',2);if(q>.95)sparks(tx,ty,'#ffb43b',6,160,.5,3,300)}}})},
+  // Lightning Unluck (new 2026-12-06): a dark storm cloud gathers over the enemy, then two thick jagged gold bolts crash
+  // down onto it, leaving a scorch mark and sparks. Drawn bolts, never a screen flash; no text.
+  unluckbolt(a,b,col,o){add({dur:1.35,at:.45,hit(){impact(b,'#ffe04a',false);shake(6,280)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,s=step(t),cy=Math.max(top+75,b.y-190);
+    stormCloud(c,b.x,cy,240,Math.min(1,k/.2),s);
+    for(let j=0;j<2;j++){const k0=.38+j*.16;if(k>k0&&k<k0+.22){const al=1-(k-k0)/.22;c.save();c.globalAlpha*=al;bolt(c,b.x+(j?40:-30),cy+20,b.x+(j?10:-6),b.y,s*3+j,17,'#ffe04a',3);c.restore()}}
+    if(k>.45){const q=(k-.45)/.55;c.fillStyle='rgba(20,10,8,'+(.5*(1-q))+')';c.beginPath();c.ellipse(b.x,b.y+34,50,12,0,0,TAU);c.fill();c.strokeStyle='#ffe04a';c.lineWidth=2.5;c.lineCap='round';for(let i=0;i<12;i++){const an=-Math.PI+i/11*Math.PI,d=20+q*80;c.beginPath();c.moveTo(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.7);c.lineTo(b.x+Math.cos(an)*(d+12*(1-q)),b.y+Math.sin(an)*(d+12*(1-q))*.7);c.stroke()}}
+    c.restore()}})},
+  // Meteor Shower Unluck (new 2026-12-06): the sky rains flaming meteors that pound the enemy and the ground around it, each
+  // one landing in its own fire burst. No text.
+  meteorshower(a,b,col,o){const N=7;add({dur:2,at:.5,hit(){impact(b,'#ffb43b',true);shake(9,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,s=step(t);
+    for(let i=0;i<N;i++){const k0=i*.08,tx=b.x+(i===3?0:jit(i,1,130)),ty=b.y+(i===3?0:jit(i,2,40)),fx=tx+220,fy=top-50,an=Math.atan2(ty-fy,tx-fx),q=(k-k0)/.3;
+     if(q>0&&q<1){const e=Math.pow(q,1.5);meteorRock(c,fx+(tx-fx)*e,fy+(ty-fy)*e,an,18+(i%3)*5,s+i)}
+     else if(q>=1&&q<2.4)fireBurst(c,tx,ty,60+(i%3)*14,(q-1)/1.4,t,i)}
+    c.restore()}})},
+  // Unluck: Ragnarok (redrawn 2026-12-06): a huge storm cloud rolls over the enemy and lightning strikes, meteors rain down,
+  // and the ground erupts in a ring of fire pillars around a giant fireball. No full-screen red tint, no text.
+  ragnarok(a,b,col,o){add({dur:2.3,at:.85,hit(){impact(b,'#ff5a1a',true);shake(12,600)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,s=step(t),cy=Math.max(top+80,b.y-200);
+    stormCloud(c,b.x,cy,340,Math.min(1,k/.15)*(k>.85?(1-k)/.15:1),s);
+    for(let j=0;j<3;j++){const k0=.12+j*.12;if(k>k0&&k<k0+.14){c.save();c.globalAlpha*=1-(k-k0)/.14;bolt(c,b.x+(j-1)*90,cy+24,b.x+(j-1)*50+jit(j,s,10),b.y+20,s*3+j,15,'#ffe04a',2);c.restore()}}
+    for(let i=0;i<5;i++){const k0=.3+i*.07,tx=b.x+(i===2?0:jit(i,4,120)),ty=b.y+(i===2?0:jit(i,5,30)),fx=tx+200,fy=top-50,an=Math.atan2(ty-fy,tx-fx),q=(k-k0)/.22;
+     if(q>0&&q<1){const e=Math.pow(q,1.5);meteorRock(c,fx+(tx-fx)*e,fy+(ty-fy)*e,an,26+(i%2)*9,s+i)}}
+    if(k>.82){const q=(k-.82)/.18;for(let i=0;i<8;i++){const an=i/8*TAU,px=b.x+Math.cos(an)*120,py=b.y+30+Math.sin(an)*34;flame(c,px,py,(90+jit(i,s,15))*Math.sin(Math.min(1,q*1.5)*Math.PI*.5)*(1-q*.5),26,jit(i+3,s,8))}}
+    if(k>.84){const q=(k-.84)/.16;fireBurst(c,b.x,b.y,150,Math.min(1,q*1.2),t,9);for(let i=0;i<10;i++)rubble(c,b.x+Math.cos(i*.63)*q*140,b.y-20+Math.sin(i*.63)*q*40-q*70+q*q*170,5+i%3*2,q*7+i,i)}
+    c.restore()}})},
   // Gear 4: a huge haki-black inflated fist launched with steam
   gear4(a,b,col,o){add({dur:.75,at:.5,hit(){hitAt(b,'#ff6a4a',true,'猿王銃','#ff8a6a')},draw(c,k,t){const q=k<.5?ease(k/.5):k<.65?1:1-(k-.65)/.35;if(q<=0)return;const p=lerp(a,b,q);c.lineCap='round';c.strokeStyle=INK;c.lineWidth=30;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(p.x,p.y);c.stroke();c.strokeStyle='#2a1a1a';c.lineWidth=24;c.stroke();
     fist(c,p.x,p.y,40,'#3a2222',Math.atan2(b.y-a.y,b.x-a.x));for(let i=0;i<4;i++){c.globalAlpha=.5;c.fillStyle='#f0f0f0';c.beginPath();c.arc(a.x+jit(i,step(t),26),a.y-30-((t*60+i*12)%50),8,0,TAU);c.fill()}}})},
@@ -2389,9 +2429,20 @@ const HFX=(()=>{
     c.strokeStyle='#7dff9a';c.lineWidth=2;for(let i=0;i<3;i++){const x0=x+jit(step(t)+i,1,26),y0=y-20;c.beginPath();c.moveTo(x0,y0);for(let j=1;j<5;j++)c.lineTo(x0+jit(step(t)+i,j+2,10),y0-j*14);c.stroke()}
     fist(c,x,y,30,'#f0c49b',Math.PI/2);c.strokeStyle='#c8341f';c.lineWidth=1.6;for(const d of [-1,1]){c.beginPath();c.moveTo(x+d*8,y-10);c.lineTo(x+d*12,y-60);c.stroke()}
     c.strokeStyle='rgba(220,255,230,.7)';c.lineWidth=2.5;for(let i=0;i<5;i++){c.beginPath();c.moveTo(x-40+i*20,y-90);c.lineTo(x-40+i*20,y-40);c.stroke()}c.restore()}})},
-  // Freak Accident: a runaway truck skids in from the side
-  truck(a,b,col,o){add({dur:.8,at:.6,hit(){hitAt(b,'#ffd27a',true,'不運','#ffd27a')},draw(c,k){if(k>.64)return;const x=innerWidth+120-(innerWidth+120-b.x+40)*ease(Math.min(1,k/.6)),y=b.y+10;c.save();c.translate(x,y);c.rotate(-.05);c.beginPath();c.rect(-60,-40,90,56);outline(c,'#d8d8e0',3);c.beginPath();c.rect(30,-26,40,42);outline(c,'#c0442a',3);c.fillStyle='#9fd0ff';c.fillRect(40,-20,22,14);
-    for(const wx of [-38,48]){c.beginPath();c.arc(wx,18,12,0,TAU);outline(c,'#2a2a30',2)}c.restore();c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(x+80,y-30+i*14);c.lineTo(x+140,y-30+i*14);c.stroke()}}})},
+  // Freak Accident (redrawn 2026-12-06): a runaway truck with its headlights on barrels in from off screen and slams into
+  // the enemy with an impact star, flying glass and tire smoke. No text.
+  truck(a,b,col,o){add({dur:1.2,at:.55,hit(){impact(b,'#ffd27a',true);shake(8,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const W2=innerWidth,y=b.y+18;
+    const q=Math.min(1,k/.55),x=k<.55?W2+180-(W2+180-(b.x+70))*ease(q):b.x+70+Math.sin((k-.55)*40)*4*(1-k);
+    for(let i=0;i<4;i++)gasPuff(c,x+120+i*30+k*40,y+30-i*4,10+i*5,.5*(1-k));
+    if(k<.55)speedLinesTo(c,x+60,y-10,0,140,6,5);
+    c.save();c.translate(x,y);c.scale(1.5,1.5);c.rotate(k<.55?-.03:.04);
+    c.beginPath();c.rect(0,-48,96,62);outline(c,'#e4e4ec',3);c.fillStyle='#b8bcc8';c.fillRect(6,-40,84,4);c.fillRect(6,-14,84,4);
+    c.beginPath();c.moveTo(-6,14);c.lineTo(-6,-14);c.lineTo(6,-34);c.lineTo(0,-34);c.lineTo(0,14);c.closePath();c.beginPath();c.moveTo(-38,14);c.lineTo(-38,-10);c.lineTo(-26,-32);c.lineTo(-2,-32);c.lineTo(-2,14);c.closePath();outline(c,'#d03a24',3);
+    c.beginPath();c.moveTo(-34,-10);c.lineTo(-24,-28);c.lineTo(-8,-28);c.lineTo(-8,-10);c.closePath();outline(c,'#9fd0ff',2);
+    c.fillStyle='#ffe9a0';c.beginPath();c.arc(-36,4,4,0,TAU);c.fill();c.fillStyle='rgba(255,240,170,.28)';c.beginPath();c.moveTo(-38,4);c.lineTo(-110,-14);c.lineTo(-110,24);c.closePath();c.fill();
+    for(const wx of [-22,22,72]){c.beginPath();c.arc(wx,16,10,0,TAU);outline(c,'#22202a',2.5);c.fillStyle='#9a9aa8';c.beginPath();c.arc(wx,16,4,0,TAU);c.fill()}c.restore();
+    if(k>.53){const p=(k-.53)/.47;hitStar(c,b.x,b.y,70*(1-p)+8,.2,'#fff1b8');for(let i=0;i<10;i++){const an=-Math.PI*.9+i*.2,d=p*130;c.save();c.translate(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d+p*p*90);c.rotate(p*9+i);c.beginPath();c.moveTo(0,-6);c.lineTo(5,4);c.lineTo(-4,3);c.closePath();outline(c,'#bfe4ff',1.5);c.restore()}}
+    c.restore()}})},
   // Shadow Clone: smoke rings pop around the enemy and clones jump out of them
   poof(a,b,col,o){const spots=[[-70,-20],[70,-10],[0,-80]];add({dur:.85,at:.65,hit(){hitAt(b,'#ff9a3c',false,'影分身','#ffb43b')},draw(c,k){for(const [i,[dx,dy]] of spots.entries()){const x=b.x+dx,y=b.y+dy,sm=Math.min(1,k/.25);c.globalAlpha=Math.max(0,1-k*1.6);c.fillStyle='#e8e8e8';for(let j=0;j<6;j++){c.beginPath();c.arc(x+Math.cos(j)*22*sm,y+Math.sin(j)*16*sm,12,0,TAU);c.fill()}
     c.globalAlpha=1;if(k>.2&&k<.7){const q=(k-.2)/.45,p={x:x+(b.x-x)*q,y:y+(b.y-y)*q};naruto(c,p.x,p.y,1.3,(b.x-x)*.004,q>.5)}}}})},
@@ -4996,7 +5047,7 @@ const HERO_SIGS={orihime:['orihimeshield','#ffb0d0',{self:true}],chad:['brazodia
  ofa5:['smash','#7dff9a'],delaware:['flick','#7dff9a'],detroit:['detroit','#7dff9a'],shoot_style:['shootkick','#7dff9a'],ofa100:['ofa100','#7dff9a'],shattered_arm:['brokenarm','#7dff9a'],
  devils_footprints:['footprint','#ff7a1a'],rapid:['rocket','#ff7a1a'],full_throttle:['comet','#ff7a1a'],adolla_burst:['adolla','#ff7a1a'],
  bone_spear:['headshot','#c8102e'],flesh_barrage:['fingers','#c8102e'],limb_shot:['deadroad','#c8102e'],arm_launch:['armlaunch','#c8102e'],
- unluck_meteor:['meteor','#ff8a2a',{big:true}],unluck_ragnarok:['ragnarok','#ff5a1a'],
+ unluck_meteor:['meteor','#ff8a2a',{big:true}],unluck_ragnarok:['ragnarok','#ff5a1a'],unluck_lightning:['unluckbolt','#ffe04a'],meteor_shower:['meteorshower','#ffb43b',{big:true}],
  // batch 2 (BZ-HERO-FX-02)
  death_blow:['iaido','#c8102e'],undead_rush:['bloodring','#c8102e'],blood_mist:['chop','#c8102e',{blood:true,count:2}],fuuko_andy:['crimsoncross','#c8102e'],skin_contact:['mishap','#ffd27a'],unluck_crash:['truck','#ffd27a'],
  shadow_clone:['poof','#ff8a2a'],clone_squad:['clones','#ff8a2a',{count:6}],kunai:['kunai','#cfd6de'],gamabunta:['stomp','#d4553a'],
