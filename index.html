@@ -1442,6 +1442,12 @@ const HFX=(()=>{
   c.fillStyle='#ff7a2a';c.fillRect(-14,-w/2-2,16,w+4);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(-14,-w/2-2,16,w+4);c.restore()}
  function bloodSpray(c,x,y,q,seed,n=14,spd=120){for(let i=0;i<n;i++){const an=jit(i,seed,Math.PI),v=spd*(.5+Math.abs(jit(i,seed+1,1))*.6),px=x+Math.cos(an)*v*q,py=y+Math.sin(an)*v*q+140*q*q,r=(3.5-q*2)*(1+(i%3)*.4);if(r<=0)continue;
   c.fillStyle='#5a0610';c.beginPath();c.arc(px,py,r+1,0,TAU);c.fill();c.fillStyle='#c8102e';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
+ // Maomao helpers (2026-12-06): toxic mist puff, a leaf with a midrib, rising bubbles, an oleander blossom, a plus sign.
+ function poisonMist(c,x,y,r,al,green=0){if(al<=0||r<=0)return;c.save();c.globalAlpha*=al;c.fillStyle=green?'rgba(70,130,50,.55)':'rgba(96,40,140,.55)';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle=green?'rgba(150,215,100,.45)':'rgba(176,112,226,.45)';c.beginPath();c.arc(x-r*.25,y-r*.25,r*.62,0,TAU);c.fill();c.restore()}
+ function leaf(c,x,y,ang,s,col='#4f9a3a'){c.save();c.translate(x,y);c.rotate(ang);c.beginPath();c.moveTo(-s,0);c.quadraticCurveTo(-s*.1,-s*.6,s,0);c.quadraticCurveTo(-s*.1,s*.6,-s,0);c.closePath();outline(c,col,1.6);c.strokeStyle='#cfe9a8';c.lineWidth=1.2;c.beginPath();c.moveTo(-s*.85,0);c.lineTo(s*.75,0);c.stroke();c.restore()}
+ function bubbles(c,x,y,q,seed,n,col,spread=50,rise=70){const A=c.globalAlpha;c.save();for(let i=0;i<n;i++){const u=(q*1.3+i/n)%1,px=x+jit(i,seed,spread)+Math.sin(u*9+i)*4,py=y-u*rise,r=(3.5+i%3*2.2)*(1-u*.3);c.globalAlpha=A*(1-u);c.strokeStyle=INK;c.lineWidth=3.5;c.beginPath();c.arc(px,py,r,0,TAU);c.stroke();c.strokeStyle=col;c.lineWidth=2;c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(px-r*.35,py-r*.35,r*.25,0,TAU);c.fill()}c.restore()}
+ function oleanderBloom(c,x,y,r,rot=0){for(let i=0;i<5;i++){const an=rot+i/5*TAU;c.save();c.translate(x+Math.cos(an)*r*.5,y+Math.sin(an)*r*.5);c.rotate(an+.4);c.beginPath();c.ellipse(0,0,r*.6,r*.38,0,0,TAU);outline(c,'#f48ab4',1.3);c.restore()}c.fillStyle='#ffe0ec';c.beginPath();c.arc(x,y,r*.28,0,TAU);c.fill();c.fillStyle='#d8406a';c.beginPath();c.arc(x,y,r*.12,0,TAU);c.fill()}
+ function plusSign(c,x,y,s,col){const h=s/3;c.beginPath();c.moveTo(x-h,y-s);c.lineTo(x+h,y-s);c.lineTo(x+h,y-h);c.lineTo(x+s,y-h);c.lineTo(x+s,y+h);c.lineTo(x+h,y+h);c.lineTo(x+h,y+s);c.lineTo(x-h,y+s);c.lineTo(x-h,y+h);c.lineTo(x-s,y+h);c.lineTo(x-s,y-h);c.lineTo(x-h,y-h);c.closePath();outline(c,col,1.8)}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1627,11 +1633,14 @@ const HFX=(()=>{
      c.fillStyle=g;c.fillRect(b.x-w,gy-h,w*2,h);for(let i=0;i<8;i++){const y=gy-((t*300+i*60)%Math.max(1,h));c.fillStyle='rgba(255,240,200,.7)';c.fillRect(b.x+jit(i,3,w*.7),y,2,10)}}
     if(k>.45){const q=(k-.45)/.55;c.globalAlpha=fade*(1-q);c.fillStyle='rgba(60,30,10,.5)';c.beginPath();c.ellipse(b.x,gy,70+q*30,14+q*5,0,0,TAU);c.fill()}
     c.restore()}})},
-  // Thin needles fly in a fan, then toxic bubbles rise
-  needle(a,b,col,o){const n=3;add({dur:.75,at:.45,hit(){impact(b,'#8be36b',false);for(let i=0;i<8;i++)sparks(b.x+jit(i,3,30),b.y+jit(i,4,20),'#8be36b',2,60,.8,4,-160)},draw(c,k){
-    for(let i=0;i<n;i++){const q=Math.min(1,Math.max(0,(k-i*.06)/.4));if(!q||k>.7)continue;const off=(i-1)*14,p=lerp({x:a.x,y:a.y+off},{x:b.x,y:b.y+off*.4},ease(q)),ang=Math.atan2(b.y-a.y,b.x-a.x);
-     c.save();c.translate(p.x,p.y);c.rotate(ang);c.beginPath();c.moveTo(-22,0);c.lineTo(10,0);c.strokeStyle=INK;c.lineWidth=4;c.stroke();c.strokeStyle='#e6edf2';c.lineWidth=2;c.stroke();c.restore()}
-    if(k>.45){c.strokeStyle='#8be36b';c.lineWidth=2;for(let i=0;i<7;i++){const q=(k-.45)/.55;c.globalAlpha=1-q;c.beginPath();c.arc(b.x+jit(i,9,34),b.y+20-q*60-i*4,3+i%3*2,0,TAU);c.stroke()}}}})},
+  // Oleander Skewers (redrawn 2026-12-06): five wooden skewers threaded with pink oleander blossoms fan out and
+  // stick into the enemy; green toxic mist and bubbles boil up around them.
+  needle(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),nx=-Math.sin(ang),ny=Math.cos(ang);add({dur:1.4,at:.42,hit(){impact(b,'#8be36b',false);shake(4,200)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    if(k>.42){const q=(k-.42)/.58;for(let i=0;i<6;i++)poisonMist(c,b.x+jit(i,7,50),b.y+12-q*36-i*2,20+q*14,(1-q)*.65,1)}
+    for(let i=0;i<5;i++){const q=Math.min(1,Math.max(0,(k-i*.035)/.38));if(q<=0)continue;const d=(i-2)*18,tg={x:b.x+nx*d,y:b.y+ny*d},p=arcAt({x:a.x,y:a.y-24},tg,ease(q),40),an=ang+(i-2)*(q<1?.25*(1-q)+.1:.1)+(q<1?-.5*Math.sin(q*Math.PI):0);
+     c.save();c.translate(p.x,p.y);c.rotate(an);c.beginPath();c.moveTo(-84,-2.6);c.lineTo(-6,-2.6);c.lineTo(10,0);c.lineTo(-6,2.6);c.lineTo(-84,2.6);c.closePath();outline(c,'#c89a5a',1.8);oleanderBloom(c,-66,-8,11,i);oleanderBloom(c,-48,7,8.5,i+2);c.restore()}
+    if(k>.42)bubbles(c,b.x,b.y+24,(k-.42)/.58,9,11,'#8be36b',54,100);
+    c.restore()}})},
   // Green sparks crackle on the arm, then an air-pressure blast rolls across
   smash(a,b,col,o){const big=o.big,ang=Math.atan2(b.y-a.y,b.x-a.x);
    add({dur:big?.85:.6,at:.55,hit(){hitAt(b,'#7dff9a',big,big?'SMASH!!':'スマッシュ','#7dff9a')},draw(c,k,t){const s=step(t);
@@ -2168,9 +2177,17 @@ const HFX=(()=>{
   // Barrier-Breaking Zoltraak: a hexagon barrier appears, cracks, then the bolt goes through
   barrierbreak(a,b,col,o){add({dur:1,at:.65,hit(){hitAt(b,'#e6dcff',true,'障壁破壊','#e6dcff')},draw(c,k){const bx=b.x-60;c.globalAlpha=k<.6?1:Math.max(0,1-(k-.6)/.2);c.strokeStyle='#9fd0ff';c.lineWidth=3;c.beginPath();for(let i=0;i<=6;i++){const an=i/6*TAU+Math.PI/6;c.lineTo(bx+Math.cos(an)*14,b.y+Math.sin(an)*70)}c.stroke();
     if(k>.4){c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();c.moveTo(bx,b.y);c.lineTo(bx+jit(i,1,12),b.y+jit(i,2,60));c.stroke()}}c.globalAlpha=1;if(k>.5){const tip=lerp(a,b,Math.min(1,(k-.5)/.12));glowLine(c,a,tip,'#e6dcff',12,k>.8?(1-k)/.2:1)}}})},
-  // Imperial poison: a teacup tips and a purple poison splash lands
-  poisoncup(a,b,col,o){add({dur:.85,at:.6,hit(){hitAt(b,'#9b59b6',false,'毒','#d8a8ff');for(let i=0;i<6;i++)sparks(b.x+jit(i,1,30),b.y,'#9b59b6',3,90,.8,4,-140)},draw(c,k){const tip=Math.min(1,k/.3);c.save();c.translate(b.x,b.y-90);c.rotate(tip*1.6);c.beginPath();c.moveTo(-18,-12);c.lineTo(18,-12);c.lineTo(12,12);c.lineTo(-12,12);c.closePath();outline(c,'#e8f0f0',2.5);c.restore();
-    if(k>.25&&k<.65){const q=(k-.25)/.4;for(let i=0;i<6;i++){c.fillStyle='#9b59b6';c.beginPath();c.ellipse(b.x+jit(i,1,10)+14,b.y-80+q*80+i*6,4,7,0,0,TAU);c.fill()}}}})},
+  // Imperial Court Poison (redrawn 2026-12-06): an ornate gold goblet tips over the enemy and pours a thick purple
+  // stream; it splashes and swells into a clinging cloud of toxic miasma with bubbles boiling off.
+  poisoncup(a,b,col,o){add({dur:1.6,at:.48,hit(){impact(b,'#9b59b6',true);shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,cx=b.x+34,cy=Math.max(top+46,b.y-110),tip=Math.min(1,k/.22)*1.9,rx=cx-24*Math.sin(tip),ry=cy-24*Math.cos(tip);
+    if(k>.18&&k<.64){const q=Math.min(1,(k-.18)/.14),e=k>.5?(k-.5)/.14:0,y0=ry+(b.y-ry)*e,y1=ry+(b.y-ry)*q;c.lineCap='round';c.strokeStyle='#3a1050';c.lineWidth=16*(1-e)+3;c.beginPath();c.moveTo(rx,y0);c.quadraticCurveTo(rx-6,(y0+y1)/2,b.x+4,y1);c.stroke();c.strokeStyle='#a660d8';c.lineWidth=9*(1-e)+1;c.stroke();c.strokeStyle='rgba(230,200,255,.7)';c.lineWidth=2;c.stroke()}
+    if(k>.44){const q=(k-.44)/.56;for(let i=0;i<9;i++)poisonMist(c,b.x+jit(i,5,62)*(.5+q*.6),b.y+jit(i,6,40)-q*22,24+q*18+i%3*6,(1-q*q)*.8);
+     for(let i=0;i<12;i++){const an=-Math.PI/2+jit(i,8,1.3),v=60+Math.abs(jit(i,9,50)),qq=Math.min(1,q*2.2),px=b.x+Math.cos(an)*v*qq,py=b.y-10+Math.sin(an)*v*qq+120*qq*qq,r=4.5-qq*3;if(r>0){c.fillStyle='#3a1050';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#b07ae8';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
+     bubbles(c,b.x,b.y+20,q,4,11,'#c890ff',56,100)}
+    c.save();c.translate(cx,cy);c.rotate(-tip);c.beginPath();c.moveTo(-26,-24);c.lineTo(26,-24);c.quadraticCurveTo(24,4,5,10);c.lineTo(5,22);c.lineTo(17,30);c.lineTo(-17,30);c.lineTo(-5,22);c.lineTo(-5,10);c.quadraticCurveTo(-24,4,-26,-24);c.closePath();outline(c,'#e0b440',2.8);
+    c.fillStyle='#fff0b0';c.fillRect(-20,-20,4,18);c.strokeStyle='#a87a20';c.lineWidth=1.5;c.beginPath();c.moveTo(-24,-17);c.lineTo(24,-17);c.stroke();c.fillStyle='#c0303a';c.beginPath();c.arc(0,-6,5,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=1.2;c.stroke();
+    if(k<.24){c.fillStyle='#6a2a90';c.beginPath();c.ellipse(0,-24,24,5,0,0,TAU);c.fill()}c.restore();
+    c.restore()}})},
   // Prince's pride: a blue-white blast ring bursts out, crowned
   pride(a,b,col,o){add({dur:.9,at:.55,hit(){hitAt(b,'#4a8aff',true,'王子','#9cc4ff');ring(b.x,b.y,'#4a8aff',10,180,.6,10)},draw(c,k,t){if(k<.4){c.save();c.translate(a.x,a.y-60);c.beginPath();c.moveTo(-22,10);c.lineTo(-22,-6);c.lineTo(-11,4);c.lineTo(0,-12);c.lineTo(11,4);c.lineTo(22,-6);c.lineTo(22,10);c.closePath();outline(c,'#ffd23f',2.5);c.restore();glow(c,a.x,a.y,60*k/.4,'rgba(74,138,255,.6)');return}
     const p=lerp(a,b,Math.min(1,(k-.4)/.15));c.beginPath();c.arc(p.x,p.y,22,0,TAU);outline(c,'#9cc4ff',3)}})},
@@ -2888,14 +2905,26 @@ const HFX=(()=>{
     c.restore();if(k>.3){c.globalCompositeOperation='lighter';for(let i=0;i<10;i++){const an=jit(i,step(t),Math.PI),r=30+jit(i+5,step(t),20);c.fillStyle='rgba(255,200,80,.8)';c.fillRect(a.x+Math.cos(an)*r,a.y-60+Math.sin(an)*r,2,2)}}
     c.restore()}});sfxText({x:a.x+50,y:a.y-120},'地獄のヒーロー','#ff3a3a',16,-.08,.35)},
   // ---- Maomao (Claude 2026-11-11, PLAN-17) ----
-  // Poison Tasting: a small cup tips, she sips, a little purple skull puff rises and her cheeks flush happily
-  poisontasting(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,tip=Math.min(1,k/.3)*.6;c.save();c.globalAlpha=fade;c.translate(a.x+10,a.y-24);c.rotate(-tip);
-    c.beginPath();c.moveTo(-10,-6);c.lineTo(10,-6);c.lineTo(7,8);c.lineTo(-7,8);c.closePath();outline(c,'#f4f1ea',2);c.restore();
-    if(k>.3){const q=(k-.3)/.7;c.save();c.globalAlpha=fade*(1-q);c.fillStyle='#9a5ad8';c.font='16px sans-serif';c.textAlign='center';c.fillText('☠',a.x-6,a.y-40-q*24);c.restore()}
-    if(k>.45){c.save();c.globalAlpha=fade*.6;c.fillStyle='#ff8aa0';for(const sd of [-1,1]){c.beginPath();c.ellipse(a.x+sd*12,a.y-6,5,3,0,0,TAU);c.fill()}c.restore()}}})},
-  // Herbal Salve: green leaves swirl in and a soothing balm glow spreads
-  herbalsalve(a,b,col,o){add({dur:1.2,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;for(let i=0;i<8;i++){const an=i/8*TAU+k*4,r=50*(1-k)+12;c.save();c.translate(a.x+Math.cos(an)*r,a.y-10+Math.sin(an)*r*.7);c.rotate(an);c.beginPath();c.ellipse(0,0,7,3,0,0,TAU);c.fillStyle='#5ab84a';c.fill();c.restore()}
-    c.globalCompositeOperation='lighter';glow(c,a.x,a.y-10,30*k+6,'rgba(120,230,120,.35)');c.restore()}})},
+  // Poison Tasting (redrawn 2026-12-06): a big porcelain teacup tips over Maomao and pours a purple dose in;
+  // toxic mist and bubbles rise off her as her body shrugs it off.
+  poisontasting(a,b,col,o){add({dur:1.5,at:.55,hit(){impact(b,'#9a5ad8',false)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,cx=b.x+50,cy=Math.max(top+50,b.y-70),tip=Math.min(1,k/.3)*1.1;
+    const rx=cx-22*Math.sin(tip),ry=cy-22*Math.cos(tip);
+    if(k>.22&&k<.6){const q=(k-.22)/.38;for(let i=0;i<9;i++){const u=(q*2.2+i/9)%1,p=lerp({x:rx,y:ry},{x:b.x+6,y:b.y-4},u);c.fillStyle='#4a1a6a';c.beginPath();c.ellipse(p.x,p.y,6,8,0,0,TAU);c.fill();c.fillStyle='#b07ae8';c.beginPath();c.ellipse(p.x-1,p.y-1,3.5,5,0,0,TAU);c.fill()}}
+    c.save();c.translate(cx,cy);c.rotate(-tip);c.beginPath();c.moveTo(-30,-20);c.lineTo(30,-20);c.quadraticCurveTo(28,16,10,22);c.lineTo(-10,22);c.quadraticCurveTo(-28,16,-30,-20);c.closePath();outline(c,'#f6f3ec',3);
+    c.fillStyle='#3a6ab8';c.fillRect(-27,-15,54,4);c.strokeStyle='#3a6ab8';c.lineWidth=2;c.beginPath();c.moveTo(-18,4);for(let j=1;j<=6;j++)c.quadraticCurveTo(-18+j*6-3,j%2?-1:9,-18+j*6,4);c.stroke();
+    if(k<.32){c.fillStyle='#7a3ab0';c.beginPath();c.ellipse(0,-20,27,5,0,0,TAU);c.fill()}c.beginPath();c.ellipse(0,24,12,3.5,0,0,TAU);outline(c,'#e4e0d8',2);c.restore();
+    if(k>.5){const q=(k-.5)/.5;for(let i=0;i<7;i++)poisonMist(c,b.x+jit(i,3,44),b.y-8-q*56-i*3,18+q*16+i%3*5,(1-q)*.85);bubbles(c,b.x,b.y+14,q,5,9,'#b07ae8',48,90)}
+    c.restore()}})},
+  // Herbal Salve (redrawn 2026-12-06): a stone mortar grinds fresh leaves into green paste, then a whirl of leaves
+  // flies to Maomao and wraps her in a soft green healing glow with rising plus signs.
+  herbalsalve(a,b,col,o){add({dur:1.6,at:.62,hit(){impact(b,'#5ab84a',false)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const mx=a.x,my=a.y-54;
+    if(k<.58){c.save();c.globalAlpha*=k>.48?(.58-k)/.1:1;const ga=t*9;c.save();c.translate(mx+Math.cos(ga)*9,my-26+Math.sin(ga)*3);c.rotate(.5+Math.cos(ga)*.15);c.beginPath();c.roundRect(-7,-46,14,50,7);outline(c,'#b4aea4',2.2);c.restore();
+     c.beginPath();c.moveTo(mx-38,my-14);c.lineTo(mx+38,my-14);c.quadraticCurveTo(mx+36,my+20,mx,my+22);c.quadraticCurveTo(mx-36,my+20,mx-38,my-14);c.closePath();outline(c,'#8a8680',3);
+     c.fillStyle='#4f8a32';c.beginPath();c.ellipse(mx,my-14,34,7,0,0,TAU);c.fill();c.fillStyle='#8acc5a';for(let i=0;i<7;i++){c.beginPath();c.arc(mx+jit(i,step(t),24),my-14+jit(i+2,step(t),3),2.8,0,TAU);c.fill()}
+     for(let i=0;i<3;i++){const q=(k*2.2+i/3)%1;leaf(c,mx+jit(i,1,26),my-92+q*70,q*4+i,11)}c.restore()}
+    if(k>.42&&k<.8){const q=Math.min(1,(k-.42)/.3);for(let i=0;i<10;i++){const an=i/10*TAU+k*6,r=(1-ease(q))*80+30,p0=lerp({x:mx,y:my-20},b,ease(q));leaf(c,p0.x+Math.cos(an)*r,p0.y+Math.sin(an)*r*.75,an+1.6,14)}}
+    if(k>.6){const q=(k-.6)/.4;glow(c,b.x,b.y,80,'rgba(120,220,110,'+(.32*(1-q))+')');for(let i=0;i<6;i++){const u=(q*1.2+i/6)%1;c.save();c.globalAlpha*=(1-u);plusSign(c,b.x+jit(i,4,50),b.y+20-u*90,9,'#8ae06a');c.restore()}}
+    c.restore()}})},
   // Apothecary Kit: the wooden box opens, tiny vials glint and a mortar grinds
   apothecarykit(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,op=Math.min(1,k/.3);c.save();c.globalAlpha=fade;c.translate(a.x,a.y-12);c.fillStyle='#8a5a30';c.fillRect(-26,0,52,20);c.save();c.translate(-26,0);c.rotate(-op*1.1);c.fillRect(0,-4,52,5);c.restore();
     const cols=['#7ee05a','#9a5ad8','#ff5a5a','#5ac8ff'];for(let i=0;i<4;i++){c.fillStyle=cols[i];c.fillRect(-20+i*11,-8*op,6,12)}c.restore()}})},
@@ -2912,10 +2941,18 @@ const HFX=(()=>{
   // Uncle Luomen: a gentle old man's lantern glow and a stream of medicine notes
   luomen(a,b,col,o){add({dur:1.3,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;c.globalCompositeOperation='lighter';glow(c,a.x,a.y-20,40,'rgba(255,200,120,.35)');c.globalCompositeOperation='source-over';
     for(let i=0;i<5;i++){const q=Math.max(0,Math.min(1,(k-i*.08)/.6));c.fillStyle='#f4ecd6';c.fillRect(a.x-30+i*14,a.y-20-q*40,9,12);c.fillStyle='#5a4030';c.fillRect(a.x-28+i*14,a.y-17-q*40,5,1);c.fillRect(a.x-28+i*14,a.y-14-q*40,5,1)}c.restore()}})},
-  // Maomao's Medicine Chest: a lacquered chest bursts open, many drawers slide out with glowing remedies
-  medicinechest(a,b,col,o){add({dur:1.5,draw(c,k,t){const fade=k>.85?(1-k)/.15:1;c.save();c.globalAlpha=fade;c.translate(a.x,a.y-20);c.fillStyle='#7a1e1e';c.fillRect(-30,-30,60,56);c.strokeStyle='#d8b04a';c.lineWidth=2;c.strokeRect(-30,-30,60,56);
-    for(let r=0;r<3;r++)for(let q=0;q<2;q++){const open=Math.max(0,Math.min(1,(k-(r*2+q)*.07)/.3))*14;c.fillStyle='#5a1414';c.fillRect(-26+q*28,-26+r*17,24,13);c.fillStyle='#8a2a2a';c.fillRect(-26+q*28+(q?open:-open),-26+r*17,24,13);c.fillStyle='#d8b04a';c.fillRect(-15+q*28+(q?open:-open),-21+r*17,2,3)}
-    c.globalCompositeOperation='lighter';glow(c,0,-4,40*Math.min(1,k*2),'rgba(160,255,140,.25)');c.restore()}})},
+  // Maomao's Medicine Chest (redrawn 2026-12-06): a tall red-lacquer medicine cabinet rises behind her card and its
+  // drawers slide open one by one; herbs, leaves and glass vials fly out to her and burst into a healing glow.
+  medicinechest(a,b,col,o){add({dur:2,at:.72,hit(){impact(b,'#d8b04a',false)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=a.x,y=a.y-96,rise=ease(Math.min(1,k/.14));c.save();c.translate(0,(1-rise)*34);c.globalAlpha*=rise;
+    c.beginPath();c.rect(x-58,y-62,116,124);outline(c,'#8a1e1e',3.5);c.strokeStyle='#d8b04a';c.lineWidth=3;c.strokeRect(x-52,y-56,104,112);c.fillStyle='#d8b04a';c.fillRect(x-64,y-70,128,10);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(x-64,y-70,128,10);
+    for(let r=0;r<3;r++)for(let q=0;q<3;q++){const i=r*3+q,op=Math.max(0,Math.min(1,(k-.12-i*.03)/.1))*(k>.82?Math.max(0,1-(k-.82)/.1):1)*12,dx=x-49+q*33,dy=y-52+r*35;c.fillStyle='#2a0606';c.fillRect(dx,dy,31,33);
+     c.beginPath();c.rect(dx-op*.35,dy+op*.45,31+op*.7,33);outline(c,'#b8362e',1.6);c.strokeStyle='#e8c050';c.lineWidth=2;c.beginPath();c.arc(dx+15.5,dy+19+op*.45,4,0,TAU);c.stroke()}c.restore();
+    if(k>.34&&k<.8){const q=Math.min(1,(k-.34)/.38);for(let i=0;i<12;i++){const qi=Math.max(0,Math.min(1,q*1.4-i*.03));if(qi<=0||qi>=1)continue;const s={x:x-33+(i%3)*33,y:y-36+(i%3)*30},p=arcAt(s,{x:b.x+jit(i,2,26),y:b.y+jit(i,3,18)},ease(qi),60+i*6);
+      if(i%3==2){c.save();c.translate(p.x,p.y);c.rotate(qi*6+i);c.beginPath();c.moveTo(-3,-14);c.lineTo(3,-14);c.lineTo(3,-8);c.quadraticCurveTo(9,-4,9,4);c.lineTo(9,12);c.lineTo(-9,12);c.lineTo(-9,4);c.quadraticCurveTo(-9,-4,-3,-8);c.closePath();outline(c,'rgba(220,240,250,.85)',2);c.fillStyle='#5ac86a';c.fillRect(-7,0,14,10);c.fillStyle='#c89a5a';c.fillRect(-3.5,-18,7,5);c.restore()}
+      else leaf(c,p.x,p.y,qi*8+i,13,i%2?'#4f9a3a':'#6aa84a')}}
+    if(k>.7){const q=(k-.7)/.3;glow(c,b.x,b.y,96,'rgba(140,230,120,'+(.34*(1-q))+')');for(let i=0;i<6;i++)poisonMist(c,b.x+jit(i,1,50),b.y-q*40,16+q*12,(1-q)*.5,1);for(let i=0;i<7;i++){const u=(q*1.1+i/7)%1;c.save();c.globalAlpha*=(1-u);plusSign(c,b.x+jit(i,6,58),b.y+24-u*100,10,'#8ae06a');c.restore()}
+     c.strokeStyle='#e8c050';c.lineWidth=3;c.globalAlpha*=(1-q);c.beginPath();c.ellipse(b.x,b.y,60+q*40,(60+q*40)*.6,0,0,TAU);c.stroke()}
+    c.restore()}})},
   // Apothecary's Notes: a notebook flips to a page and a circled diagnosis appears in red ink
   apothecarynotes(a,b,col,o){add({dur:1.2,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;c.translate(a.x,a.y-24);c.beginPath();c.rect(-26,-18,52,36);outline(c,'#f4ecd6',2);c.strokeStyle='#b8a888';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-20,-10+i*7);c.lineTo(20,-10+i*7);c.stroke()}
     if(k>.35){const q=Math.min(1,(k-.35)/.4);c.strokeStyle='#c8102e';c.lineWidth=2;c.beginPath();c.ellipse(4,2,16,8,0,0,TAU*q);c.stroke()}c.restore()}})},
@@ -4219,16 +4256,36 @@ const HFX=(()=>{
   lakango(a,b,col,o){add({dur:1.3,at:.6,hit(){sfxText({x:b.x,y:b.y-120},'パチッ','#f0e0c0',28)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5));c.strokeStyle='rgba(240,220,170,.75)';c.lineWidth=1.5;
     for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(b.x-90,b.y+i*22);c.lineTo(b.x-90+180*q,b.y+i*22);c.stroke();c.beginPath();c.moveTo(b.x+i*22,b.y-90);c.lineTo(b.x+i*22,b.y-90+180*q);c.stroke()}
     if(k>.45){const s=Math.min(1,(k-.45)/.15);for(const [x,y,w] of [[0,0,0],[22,-22,1],[-22,22,0]]){c.fillStyle=w?'#f4f4f0':'#141414';c.beginPath();c.arc(b.x+x,b.y+y,10*s,0,TAU);c.fill();c.strokeStyle=INK;c.stroke()}}c.restore()}})},
-  // Flour Dust Explosion: a sack of flour bursts into a hanging cloud, one spark, and the whole room goes up
-  dustexplosion(a,b,col,o){add({dur:1.4,at:.8,hit(){hitAt(b,'#ffd890',true,'粉塵爆発','#fff4d8');boom(b.x,b.y,90);impactFrame(b);shake(12,420)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=Math.min(1,k/.7);
-    c.fillStyle='rgba(250,245,230,'+(.6*q)+')';for(let i=0;i<14;i++){c.beginPath();c.arc(b.x+jit(i,1,70)*q,b.y+jit(i,2,50)*q,14+i%4*5,0,TAU);c.fill()}if(k>.65&&k<.8){c.globalCompositeOperation='lighter';glow(c,b.x,b.y,30,'rgba(255,220,120,1)')}if(k>.78){c.globalCompositeOperation='lighter';glow(c,b.x,b.y,140*(k-.78)/.22+40,'rgba(255,150,60,.7)')}c.restore()}})},
-  // White Face Powder: a powder puff dabs pale makeup; the lead in it seeps through as a grey haze
-  facepowder(a,b,col,o){add({dur:1.2,at:.55,hit(){sfxText({x:b.x,y:b.y-110},'おしろい','#f0f0f0',24)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const dab=Math.abs(Math.sin(t*10))*10;c.fillStyle='#f6f2ee';c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.ellipse(b.x-30,b.y-40+dab,16,10,0,0,TAU);c.fill();c.stroke();
-    c.fillStyle='#e8b0c0';c.fillRect(b.x-34,b.y-54+dab,8,6);for(let i=0;i<10;i++){const q=(k*1.5+i/10)%1;c.fillStyle='rgba(140,140,150,'+(.5*(1-q))+')';c.beginPath();c.arc(b.x+jit(i,1,30),b.y-20+q*50,4+q*6,0,TAU);c.fill()}c.restore()}})},
-  // Poisoned Soup (was Pufferfish Soup): a steaming bowl, a spiky puffer on top; Maomao tastes it and blushes with delight
-  pufferfish(a,b,col,o){add({dur:1.3,at:.6,hit(){hitAt(b,'#f0c060',false,'フグ','#fff0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.fillStyle='#e8e0d0';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(a.x+40,a.y,22,0,Math.PI);c.closePath();c.fill();c.stroke();
-    const r=10+6*Math.min(1,k/.4);c.fillStyle='#f0c060';c.beginPath();c.arc(a.x+40,a.y-8,r,0,TAU);c.fill();c.stroke();for(let i=0;i<10;i++){const an=i/10*TAU;c.beginPath();c.moveTo(a.x+40+Math.cos(an)*r,a.y-8+Math.sin(an)*r);c.lineTo(a.x+40+Math.cos(an)*(r+5),a.y-8+Math.sin(an)*(r+5));c.stroke()}
-    for(let i=0;i<3;i++){c.strokeStyle='rgba(255,255,255,.5)';c.beginPath();c.moveTo(a.x+30+i*10,a.y-20);c.quadraticCurveTo(a.x+25+i*10,a.y-40-k*20,a.x+32+i*10,a.y-55-k*20);c.stroke()}if(k>.4){const p=lerp({x:a.x+40,y:a.y},b,(k-.4)/.25);c.fillStyle='#9a4ad8';c.beginPath();c.arc(p.x,p.y,6,0,TAU);c.fill()}c.restore()}})},
+  // Flour Dust Explosion (redrawn 2026-12-06): a stream of flour pours over the enemy into a drifting white dust
+  // cloud, one ember arcs in, and the whole cloud ignites in a fireball with flames licking through the dust.
+  dustexplosion(a,b,col,o){add({dur:1.9,at:.62,hit(){impact(b,'#ff8a2a',true);boom(b.x,b.y,100);shake(10,420)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const dq=ease(Math.min(1,k/.45));
+    if(k<.38){const q=k/.38;for(let i=0;i<26;i++){const u=(q*1.6+i/26)%1,p=arcAt({x:a.x,y:a.y-30},b,u,70);c.fillStyle='rgba(246,240,226,.85)';c.beginPath();c.arc(p.x+jit(i,1,6),p.y+jit(i,2,6),2.5+u*3,0,TAU);c.fill()}}
+    if(k<.66){const al=k<.6?1:(.66-k)/.06;c.save();c.globalAlpha*=al;for(let i=0;i<10;i++){c.fillStyle='rgba(244,238,222,.5)';c.beginPath();c.arc(b.x+jit(i,1,100)*dq,b.y+jit(i,2,64)*dq,(20+i%4*7)*(.4+dq*.6),0,TAU);c.fill()}
+     c.fillStyle='#f6f0e0';for(let i=0;i<70;i++){c.fillRect(b.x+jit(i,11,125)*dq+Math.sin(t*2+i)*5,b.y+jit(i,12,82)*dq+Math.cos(t*2+i)*4,2.5,2.5)}c.restore()}
+    if(k>.42&&k<.62){const q=(k-.42)/.2,p=arcAt({x:a.x,y:a.y-30},b,q,90),p2=arcAt({x:a.x,y:a.y-30},b,Math.max(0,q-.12),90);c.strokeStyle='#ff8a2a';c.lineWidth=3;c.lineCap='round';c.beginPath();c.moveTo(p2.x,p2.y);c.lineTo(p.x,p.y);c.stroke();c.fillStyle='#ffd25a';c.beginPath();c.arc(p.x,p.y,6,0,TAU);c.fill();c.strokeStyle='#a3200c';c.lineWidth=2;c.stroke()}
+    if(k>.6){const q=(k-.6)/.4;fireBurst(c,b.x,b.y,100,q,t,3);if(q<.6){const f=1-q/.6;for(let i=0;i<9;i++){const an=i/9*TAU,d=70+q*60;c.save();c.translate(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.65+24);flame(c,0,0,40*f,12*f,jit(i,step(t),6));c.restore()}}}
+    c.restore()}})},
+  // White Face Powder (redrawn 2026-12-06): a big powder puff dabs the enemy and throws off clouds of white powder;
+  // the lead in it settles as a heavy grey haze that clings and sinks.
+  facepowder(a,b,col,o){add({dur:1.6,at:.3,hit(){impact(b,'#d8d8e0',false)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    const dab=k<.55?Math.pow(Math.abs(Math.sin(k*Math.PI*5.5)),.6):0;
+    if(k>.12){const q=Math.min(1,(k-.12)/.6);for(let i=0;i<10;i++){const an=i/10*TAU+.3,d=24+q*64;c.fillStyle='rgba(250,247,242,'+(.7*(1-q*.7))+')';c.beginPath();c.arc(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.7,18+q*14+i%3*4,0,TAU);c.fill()}
+     c.fillStyle='#fbf8f2';for(let i=0;i<40;i++){c.fillRect(b.x+jit(i,3,110)*q,b.y+jit(i,4,70)*q-10,2.5,2.5)}}
+    if(k>.42){const q=(k-.42)/.58;for(let i=0;i<9;i++){c.save();c.globalAlpha*=(1-q)*.85;c.fillStyle='rgba(110,110,128,.55)';c.beginPath();c.arc(b.x+jit(i,8,60),b.y+10+q*34+i%3*4,20+q*12,0,TAU);c.fill();c.restore()}bubbles(c,b.x,b.y+30,q,6,6,'#a8a8b8',50,50)}
+    if(k<.62){c.save();c.globalAlpha*=k>.52?(.62-k)/.1:1;const M=c.getTransform(),px=b.x+34-dab*14,py=Math.max(-M.f/M.d+34,b.y-52)+dab*30;c.translate(px,py);c.rotate(-.35);c.beginPath();c.ellipse(0,0,36,23,0,0,TAU);outline(c,'#fbf4ee',2.5);
+     c.strokeStyle='rgba(200,190,185,.8)';c.lineWidth=1.5;c.beginPath();c.ellipse(0,4,28,14,0,.2,Math.PI-.2);c.stroke();c.beginPath();c.ellipse(4,-22,12,8,0,0,TAU);outline(c,'#f0a8c0',2);c.restore()}
+    c.restore()}})},
+  // Poisoned Soup (redrawn 2026-12-06): a steaming soup bowl with a pufferfish that swells up, spikes out, and
+  // spits a glob of purple poison that splashes over the enemy.
+  pufferfish(a,b,col,o){add({dur:1.6,at:.62,hit(){impact(b,'#9a4ad8',false);shake(3,180)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const bx=a.x+56,by=a.y-34,sw=ease(Math.min(1,k/.4)),r=14+18*sw,fx=bx,fy=by-12-r*.6;
+    if(k<.7){c.save();c.globalAlpha*=k>.6?(.7-k)/.1:1;for(let i=0;i<3;i++){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.beginPath();c.moveTo(bx-20+i*20,by-14);c.bezierCurveTo(bx-28+i*20,by-40-k*20,bx-12+i*20,by-60-k*20,bx-20+i*20,by-80-k*24);c.stroke()}
+     c.save();c.translate(fx,fy);c.scale(-1,1);c.rotate(Math.sin(t*6)*.08);c.fillStyle=INK;for(let i=0;i<16;i++){const an=i/16*TAU;c.beginPath();c.moveTo(Math.cos(an-.12)*r,Math.sin(an-.12)*r);c.lineTo(Math.cos(an)*(r+3+7*sw),Math.sin(an)*(r+3+7*sw));c.lineTo(Math.cos(an+.12)*r,Math.sin(an+.12)*r);c.fill()}
+     c.beginPath();c.moveTo(r*.85,0);c.lineTo(r+16,-10);c.lineTo(r+16,10);c.closePath();outline(c,'#d8a848',2);c.beginPath();c.arc(0,0,r,0,TAU);outline(c,'#e8c060',2.5);c.save();c.beginPath();c.arc(0,0,r,0,TAU);c.clip();c.fillStyle='#fbf3dc';c.beginPath();c.ellipse(0,r*.7,r,r*.55,0,0,TAU);c.fill();c.restore();
+     c.fillStyle='#8a6a2a';for(let i=0;i<6;i++){c.beginPath();c.arc(jit(i,2,r*.6),-r*.3+jit(i,3,r*.3),2.2+sw,0,TAU);c.fill()}c.fillStyle='#fff';c.beginPath();c.arc(-r*.5,-r*.25,r*.22,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=1.5;c.stroke();c.fillStyle=INK;c.beginPath();c.arc(-r*.55,-r*.25,r*.1,0,TAU);c.fill();c.restore();
+     c.beginPath();c.moveTo(bx-46,by-14);c.lineTo(bx+46,by-14);c.quadraticCurveTo(bx+42,by+22,bx,by+24);c.quadraticCurveTo(bx-42,by+22,bx-46,by-14);c.closePath();outline(c,'#e8e0d0',3);c.fillStyle='#b8402a';c.fillRect(bx-42,by-8,84,4);c.fillStyle='#e8b060';c.beginPath();c.ellipse(bx,by-14,42,7,0,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();c.restore()}
+    if(k>.4&&k<.64){const q=(k-.4)/.24,p=arcAt({x:fx+r,y:fy},b,ease(q),70),rr=12*(1-q*.3);c.fillStyle='#3a1050';c.beginPath();c.arc(p.x,p.y,rr+2,0,TAU);c.fill();c.fillStyle='#9a4ad8';c.beginPath();c.arc(p.x,p.y,rr,0,TAU);c.fill();c.fillStyle='rgba(230,200,255,.8)';c.beginPath();c.arc(p.x-rr*.35,p.y-rr*.35,rr*.3,0,TAU);c.fill()}
+    if(k>.62){const q=(k-.62)/.38;for(let i=0;i<7;i++)poisonMist(c,b.x+jit(i,2,52),b.y-q*30,20+q*14,(1-q)*.75);for(let i=0;i<12;i++){const an=jit(i,5,Math.PI),v=50+Math.abs(jit(i,6,50)),qq=Math.min(1,q*2),px=b.x+Math.cos(an)*v*qq,py=b.y+Math.sin(an)*v*qq+90*qq*qq,rr=4.5-qq*3;if(rr>0){c.fillStyle='#3a1050';c.beginPath();c.arc(px,py,rr+1.2,0,TAU);c.fill();c.fillStyle='#b07ae8';c.beginPath();c.arc(px,py,rr,0,TAU);c.fill()}}bubbles(c,b.x,b.y+20,q,3,9,'#c890ff',50,80)}
+    c.restore()}})},
   // Misaka
   // Ruiko Saten: Level 0 with a metal bat and a big grin - she swings for luck and a lucky charm spins out to the item beside her
   satenbat(a,b,col,o){add({dur:1.2,at:.5,hit(){sfxText({x:a.x,y:a.y-120},'ラッキー!','#9cd2ff',26)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.4));chibi(c,a.x,a.y,1.3,{body:'#d8d0b8',trim:'#3a5aa8',hair:'#2a2a3a',long:true,pose:1});
