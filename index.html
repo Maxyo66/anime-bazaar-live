@@ -1481,6 +1481,11 @@ const HFX=(()=>{
   c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(r*.05,-r*.55,r*.35,r*.1,-.1,0,TAU);c.fill();c.restore()}
  function speedLinesTo(c,x,y,ang,len,n,seed,col='rgba(232,224,255,.75)'){c.save();c.strokeStyle=col;c.lineWidth=2;for(let i=0;i<n;i++){const off=jit(i,seed,24),l=len*(.5+Math.abs(jit(i,seed+1,.5)));c.beginPath();c.moveTo(x-Math.cos(ang)*20-Math.sin(ang)*off,y-Math.sin(ang)*20+Math.cos(ang)*off);c.lineTo(x-Math.cos(ang)*(20+l)-Math.sin(ang)*off,y-Math.sin(ang)*(20+l)+Math.cos(ang)*off);c.stroke()}c.restore()}
  function hitStar(c,x,y,r,rot=0,col='#fff6c2'){c.beginPath();for(let i=0;i<16;i++){const an=rot+i/16*TAU,rr=i%2?r*.4:r*(.8+.2*Math.sin(i*3.7));c.lineTo(x+Math.cos(an)*rr,y+Math.sin(an)*rr)}c.closePath();outline(c,col,2)}
+ // Andy helpers (2026-12-06): a crimson blood bullet (teardrop of blood with a bone-white tip and a highlight) and a
+ // blood droplet trail behind a moving point.
+ function bloodBullet(c,x,y,ang,r){c.save();c.translate(x,y);c.rotate(ang);c.beginPath();c.moveTo(r*1.3,0);c.quadraticCurveTo(r*.6,-r,-r*.6,-r*.8);c.quadraticCurveTo(-r*2.4,0,-r*.6,r*.8);c.quadraticCurveTo(r*.6,r,r*1.3,0);c.closePath();outline(c,'#b0101e',Math.max(2,r*.16));
+  c.beginPath();c.moveTo(r*1.35,0);c.lineTo(r*.55,-r*.42);c.lineTo(r*.7,0);c.lineTo(r*.55,r*.42);c.closePath();outline(c,'#f2ead8',Math.max(1.2,r*.08));c.fillStyle='rgba(255,140,150,.6)';c.beginPath();c.ellipse(-r*.1,-r*.4,r*.45,r*.14,0,0,TAU);c.fill();c.restore()}
+ function bloodTrail(c,pts){for(let i=1;i<pts.length;i++){const [x,y]=pts[i],r=Math.max(.5,5-i*.6);c.fillStyle='#5a0610';c.beginPath();c.arc(x,y,r+1,0,TAU);c.fill();c.fillStyle='#c8102e';c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -2039,17 +2044,29 @@ const HFX=(()=>{
     for(let i=0;i<3;i++){const q=(k-i*.06)/.42;if(q<=0||q>1)continue;const p=arcAt(m,{x:b.x+(i-1)*20,y:b.y+(i-1)*14},ease(q),(i-1)*80);ankh(p.x,p.y,.9+(i===1?.25:0),t*5+i*2,i)}
     if(k>.48){const q=(k-.48)/.52;fireBurst(c,b.x,b.y,90,q,t,5)}
     c.restore()}})},
-  // Dead Road: arms severed, blood regenerates at speed into a spiralling stream that blasts the target
-  deadroad(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);add({dur:.95,at:.55,hit(){hitAt(b,'#c8102e',true,'デッドロード','#ff4a5a');sparks(b.x,b.y,'#c8102e',26,320,.8,4,500)},draw(c,k,t){if(k<.15){sparks(a.x,a.y,'#c8102e',2,120,.4,3,300);return}
-    const q=Math.min(1,(k-.15)/.4),fade=k>.75?(1-k)/.25:1;c.save();c.translate(a.x,a.y);c.rotate(ang);c.globalAlpha=fade;
-    for(const ph of [0,Math.PI]){c.beginPath();for(let i=0;i<=60;i++){const x=L*q*i/60,r=(10+x*.06)*Math.sin(x*.09-t*30+ph);i?c.lineTo(x,r):c.moveTo(x,r)}c.strokeStyle=INK;c.lineWidth=9;c.stroke();c.strokeStyle='#c8102e';c.lineWidth=6;c.stroke();c.strokeStyle='#ff6a7a';c.lineWidth=1.5;c.stroke()}
-    c.beginPath();c.ellipse(L*q,0,16,22,0,0,TAU);c.fillStyle='#8a0a1e';c.fill();c.restore()}})},
-  // Crimson Crescent Moon: a quick-draw from the forearm sheath; a red crescent line appears, then splits open
-  iaido(a,b,col,o){add({dur:.9,at:.62,hit(){hitAt(b,'#c8102e',true,'紅三日月','#ff4a5a');sparks(b.x,b.y,'#c8102e',20,300,.8,4,500)},draw(c,k,t){if(k<.2){c.strokeStyle='#fff';c.lineWidth=2;c.globalAlpha=1-k/.2;c.beginPath();c.moveTo(a.x-20,a.y);c.lineTo(a.x+20,a.y);c.stroke();return}
-    const q=Math.min(1,(k-.2)/.08),fade=k>.8?(1-k)/.2:1;c.globalAlpha=fade;c.save();c.translate(b.x,b.y);c.beginPath();c.arc(0,40,110,-Math.PI*.82,-Math.PI*.82+Math.PI*.64*q);c.strokeStyle='#ffffff';c.lineWidth=k<.6?2:2+(k-.6)*30;c.stroke();if(k>.6){c.strokeStyle='#c8102e';c.lineWidth=(k-.6)*20;c.stroke()}c.restore()}})},
-  // Crimson Waxing Moon: a ring of blood spins through the enemy, blade out
-  bloodring(a,b,col,o){add({dur:.9,at:.7,hit(){hitAt(b,'#c8102e',false,'紅輪','#ff4a5a')},draw(c,k,t){if(k>.82)return;const x=a.x+(b.x-a.x+60)*ease(Math.min(1,k/.75))-30,y=b.y+(a.y-b.y)*(1-ease(Math.min(1,k/.75)));c.save();c.translate(x,y);c.rotate(t*22);
-    c.strokeStyle='#c8102e';c.lineWidth=8;c.beginPath();c.arc(0,0,30,0,TAU*.8);c.stroke();c.beginPath();c.moveTo(30,0);c.lineTo(66,-6);c.lineTo(30,8);c.closePath();outline(c,'#e8f4ff',2);for(let d=0;d<6;d++){c.fillStyle='#c8102e';c.beginPath();c.arc(Math.cos(d)*44,Math.sin(d)*44,3,0,TAU);c.fill()}c.restore()}})},
+  // Dead Road (redrawn 2026-12-06): two thick twisting streams of blood spiral out of his card in a double helix and
+  // drill into the enemy, bursting into a big blood splash. No text.
+  deadroad(a,b,col,o){const m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x),L=Math.hypot(b.x-m.x,b.y-m.y);add({dur:1.3,at:.5,hit(){impact(b,'#c8102e',true);shake(8,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    const q=ease(Math.min(1,k/.45)),th=k>.6?Math.max(0,1-(k-.6)/.3):1;if(th>0){c.save();c.translate(m.x,m.y);c.rotate(ang);
+     for(const ph of [0,Math.PI]){c.beginPath();for(let i=0;i<=70;i++){const x=L*q*i/70,r=(12+x*.08)*Math.sin(x*.07-t*26+ph);i?c.lineTo(x,r):c.moveTo(x,r)}c.lineCap='round';c.strokeStyle=INK;c.lineWidth=15*th;c.stroke();c.strokeStyle='#b0101e';c.lineWidth=11*th;c.stroke();c.strokeStyle='#ff6a7a';c.lineWidth=3*th;c.stroke()}
+     bloodBullet(c,L*q,0,0,20*th+.1);c.restore()}
+    if(k>.5){const q=(k-.5)/.5;bloodSpray(c,b.x,b.y,q,4,26,190);hitStar(c,b.x,b.y,50*(1-q),.2,'#ff9aa8')}
+    c.restore()}})},
+  // Crimson Crescent Moon (redrawn 2026-12-06): a blood blade flicks out of his forearm, then a huge red crescent cut
+  // appears across the enemy as a thin white line and splits open wide and red. No text.
+  iaido(a,b,col,o){add({dur:1.3,at:.5,hit(){impact(b,'#c8102e',true);shake(8,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    if(k<.35){const q=ease(Math.min(1,k/.2));c.save();c.translate(a.x+10,a.y-30);c.rotate(-.5);c.beginPath();c.moveTo(0,-5);c.lineTo(70*q,-3);c.lineTo(84*q,0);c.lineTo(70*q,4);c.lineTo(0,6);c.closePath();outline(c,'#c8102e',2.5);c.strokeStyle='#ffd0d8';c.lineWidth=2;c.beginPath();c.moveTo(4,-3);c.lineTo(70*q,-1.5);c.stroke();c.restore()}
+    if(k>.3){const draw=ease(Math.min(1,(k-.3)/.1)),op=k>.5?ease(Math.min(1,(k-.5)/.15)):0,cl=k>.78?Math.max(0,1-(k-.78)/.22):1,R=150;c.save();c.translate(b.x-30,b.y+70);c.globalAlpha*=cl;const a0=-Math.PI*.85,a1=a0+Math.PI*.7*draw,w=2+op*22;
+     c.beginPath();c.arc(0,0,R+w/2,a0,a1);c.arc(0,0,R-w/2,a1,a0,true);c.closePath();c.fillStyle=op>0?'#c8102e':'#ffffff';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();if(op>0){c.beginPath();c.arc(0,0,R,a0+.05,a1-.05);c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}c.restore()}
+    if(k>.5)bloodSpray(c,b.x,b.y,(k-.5)/.5,6,20,170);
+    c.restore()}})},
+  // Crimson Waxing Moon (redrawn 2026-12-06): blood spins into a whirling buzzsaw ring with blade teeth that rolls across
+  // and grinds through the enemy, flinging blood. No text.
+  bloodring(a,b,col,o){const m={x:a.x,y:a.y-30};add({dur:1.3,at:.5,hit(){impact(b,'#c8102e',false);shake(6,500)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const g=ease(Math.min(1,k/.18)),mv=k<.18?0:ease(Math.min(1,(k-.18)/.32)),p=k<.5?arcAt(m,b,mv,60):{x:b.x+jit(1,step(t),3),y:b.y+jit(2,step(t),3)},R=42*g;
+    if(k<.82&&R>1){c.save();c.translate(p.x,p.y);c.rotate(t*24);for(let i=0;i<10;i++){const an=i/10*TAU;c.beginPath();c.moveTo(Math.cos(an)*R,Math.sin(an)*R);c.lineTo(Math.cos(an+.18)*(R+16),Math.sin(an+.18)*(R+16));c.lineTo(Math.cos(an+.32)*R,Math.sin(an+.32)*R);c.closePath();outline(c,'#e8edf2',1.6)}
+     c.beginPath();c.arc(0,0,R,0,TAU);c.arc(0,0,R*.6,0,TAU,true);outline(c,'#b0101e',2.5);c.strokeStyle='#ff6a7a';c.lineWidth=2;c.beginPath();c.arc(0,0,R*.8,0,4);c.stroke();c.restore()}
+    if(k>.5)bloodSpray(c,b.x,b.y,((k-.5)*2.2)%1,step(t),12,140);
+    c.restore()}})},
   // Crimson Cross: two blood blades carve an X with a regenerating burst
   crimsoncross(a,b,col,o){add({dur:.75,at:.45,hit(){hitAt(b,'#c8102e',true,'紅十字','#ff4a5a')},draw(c,k){for(let j=0;j<2;j++){const q=Math.min(1,Math.max(0,(k-j*.15)/.18));if(!q)continue;c.save();c.translate(b.x,b.y);c.rotate(j?-.78:.78);c.globalAlpha=k>.7?(1-k)/.3:1;
     c.fillStyle='#c8102e';c.fillRect(-95,-7,190*q,14);c.strokeStyle=INK;c.lineWidth=3;c.strokeRect(-95,-7,190*q,14);c.fillStyle='#ff9aa8';c.fillRect(-95,-2,190*q,3);c.restore()}}})},
@@ -2149,16 +2166,26 @@ const HFX=(()=>{
   // Iron: a heavy armoured shadow knight charges shield-first
   iron(a,b,col,o){add({dur:.8,at:.6,hit(){hitAt(b,'#8a5cff',true,'アイアン','#c9a8ff')},draw(c,k){if(k>.66)return;const x=a.x+(b.x-40-a.x)*ease(Math.min(1,k/.6)),y=b.y+10;c.beginPath();c.rect(x-24,y-50,48,80);outline(c,'#22163a',3);c.beginPath();c.arc(x,y-62,16,0,TAU);outline(c,'#2a1e48',3);
     c.beginPath();c.moveTo(x+30,y-50);c.lineTo(x+56,y-40);c.lineTo(x+56,y+20);c.lineTo(x+30,y+34);c.closePath();outline(c,'#5a4a7a',3);c.fillStyle='#a07cff';c.fillRect(x-6,y-66,12,3)}})},
-  // Parts Bullet: Head — Andy fires his own head across the board
-  headshot(a,b,col,o){add({dur:.65,at:.46,hit(){hitAt(b,'#c8102e',true,'パーツバレット','#ff4a5a');sparks(b.x,b.y,'#c8102e',18,280,.7,4,500)},draw(c,k,t){if(k<.12){sparks(a.x,a.y-20,'#c8102e',3,160,.4,3,400);return}if(k>.5)return;const p=lerp(a,b,ease((k-.12)/.36));c.save();c.translate(p.x,p.y);c.rotate(t*16);
-    c.beginPath();c.arc(0,0,22,0,TAU);outline(c,'#f0c49b',3);c.beginPath();c.arc(0,-6,24,Math.PI*1.05,Math.PI*1.95);c.lineTo(18,-4);c.lineTo(-18,-4);c.closePath();outline(c,'#f4f4f4',2.5);c.fillStyle='#c8102e';c.fillRect(-10,0,5,4);c.fillRect(5,0,5,4);c.restore();
-    c.fillStyle='#c8102e';for(let i=1;i<6;i++){const s=lerp(a,p,1-i*.06);c.beginPath();c.arc(s.x,s.y+jit(i,1,6),4-i*.5,0,TAU);c.fill()}}})},
-  // Parts Bullet: Finger — severed fingers fly like bullets
-  fingers(a,b,col,o){const n=o.count||6;add({dur:.7,at:.55,hit(){hitAt(b,'#c8102e',false,'フィンガー','#ff4a5a')},draw(c,k,t){for(let i=0;i<n;i++){const q=Math.min(1,Math.max(0,(k-i*.04)/.4));if(!q||q>=1)continue;const p=lerp({x:a.x,y:a.y+jit(i,1,20)},{x:b.x+jit(i,2,22),y:b.y+jit(i,3,22)},q);c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
-    c.beginPath();c.ellipse(0,0,13,5,0,0,TAU);outline(c,'#f0c49b',2);c.beginPath();c.ellipse(9,0,3,3.5,0,0,TAU);c.fillStyle='#f8e8e0';c.fill();c.fillStyle='#c8102e';c.fillRect(-15,-3,4,6);c.restore()}}})},
-  // Arm Launcher: the whole arm rockets off on a jet of blood, fist first
-  armlaunch(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:.7,at:.5,hit(){hitAt(b,'#c8102e',true,'アームランチャー','#ff4a5a');sparks(b.x,b.y,'#c8102e',22,320,.8,4,500)},draw(c,k){if(k>.54)return;const p=lerp(a,b,ease(k/.5));c.save();c.translate(p.x,p.y);c.rotate(ang);
-    c.beginPath();c.rect(-70,-10,70,20);outline(c,'#f0c49b',3);fist(c,10,0,18,'#f0c49b',0);c.fillStyle='#c8102e';c.beginPath();c.moveTo(-70,-10);c.lineTo(-110,-18);c.lineTo(-96,0);c.lineTo(-110,18);c.lineTo(-70,10);c.fill();c.restore()}})},
+  // Parts Bullet: Head (redrawn 2026-12-06): blood bursts from his card and a big crimson blood bullet with a bone tip
+  // spirals across, drilling into the enemy in a heavy blood splash. No drawn head, no text.
+  headshot(a,b,col,o){const m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x);add({dur:1.1,at:.42,hit(){impact(b,'#c8102e',true);shake(7,280)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    if(k<.16)bloodSpray(c,m.x,m.y,k/.16,3,10,80);
+    if(k>.1&&k<.44){const q=ease((k-.1)/.32),p=lerp(m,b,q),tr=[];for(let i=0;i<8;i++){const u=Math.max(0,q-i*.025),pp=lerp(m,b,u);tr.push([pp.x+Math.sin(u*30+i)*6,pp.y+Math.cos(u*30+i)*6])}bloodTrail(c,tr);c.save();c.translate(p.x,p.y);c.rotate(t*10);airRing(c,0,0,0,8,22,.6);c.restore();bloodBullet(c,p.x,p.y,ang,22)}
+    if(k>.42){const q=(k-.42)/.58;bloodSpray(c,b.x,b.y,q,5,22,170);hitStar(c,b.x,b.y,40*(1-q),.3,'#ff9aa8')}
+    c.restore()}})},
+  // Parts Bullet: Finger (redrawn 2026-12-06): a rapid burst of small crimson blood bullets with bone tips sprays from his
+  // card and peppers the enemy with blood. No drawn fingers, no text.
+  fingers(a,b,col,o){const n=o.count||8,m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x);add({dur:1,at:.4,hit(){impact(b,'#c8102e',false);shake(4,360)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    for(let i=0;i<n;i++){const q=(k-i*.04)/.3;if(q<=0||q>=1)continue;const tg={x:b.x+jit(i,2,30),y:b.y+jit(i,3,28)},p=lerp(m,tg,ease(q)),pp=lerp(m,tg,Math.max(0,ease(q)-.1));c.strokeStyle='rgba(200,16,46,.5)';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(pp.x,pp.y);c.lineTo(p.x,p.y);c.stroke();bloodBullet(c,p.x,p.y,Math.atan2(tg.y-m.y,tg.x-m.x),11)}
+    if(k>.3){const q=(k-.3)/.7;bloodSpray(c,b.x,b.y,q,7,16,120);for(let i=0;i<4;i++)hitStar(c,b.x+jit(i,8,30),b.y+jit(i,9,26),14*Math.max(0,1-q*2-i*.1),i)}
+    c.restore()}})},
+  // Arm Launcher (redrawn 2026-12-06): his arm rockets off fist first on a roaring jet of blood, slams into the enemy with
+  // an impact star and a blood burst. No text.
+  armlaunch(a,b,col,o){const m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x);add({dur:1.1,at:.46,hit(){impact(b,'#c8102e',true);shake(8,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    if(k<.5){const q=ease(Math.min(1,k/.46)),p=lerp(m,b,q*.9),s=step(t);for(let i=0;i<7;i++){const d=40+i*16,bx=p.x-Math.cos(ang)*d+jit(i,s,6),by=p.y-Math.sin(ang)*d+jit(i+3,s,6);c.fillStyle=i%2?'#c8102e':'#7a0816';c.beginPath();c.arc(bx,by,12-i*1.3,0,TAU);c.fill()}
+     bloodTrail(c,Array.from({length:8},(_,i)=>{const u=Math.max(0,q*.9-i*.04),pp=lerp(m,b,u);return [pp.x+jit(i,7,10),pp.y+jit(i,8,10)]}));bigFist(c,p.x,p.y,24,ang,'#f0c49b',1.3)}
+    if(k>.46){const q=(k-.46)/.54;hitStar(c,b.x,b.y,52*(1-q),.3,'#fff0d8');bloodSpray(c,b.x,b.y,q,9,22,180)}
+    c.restore()}})},
   // Ragnarok: the sky darkens red and meteors rain all over
   ragnarok(a,b,col,o){add({dur:1.3,at:.8,hit(){hitAt(b,'#ff5a1a',true,'ラグナロク','#ffb43b')},draw(c,k,t){c.fillStyle=`rgba(120,10,0,${.35*Math.sin(k*Math.PI)})`;c.fillRect(0,0,innerWidth,innerHeight);for(let i=0;i<9;i++){const q=Math.min(1,Math.max(0,(k-i*.07)/.4));if(!q||q>=1)continue;const tx=b.x+jit(i,1,180),ty=b.y+jit(i,2,60),fx=tx+260,fy=-80,p=lerp({x:fx,y:fy},{x:tx,y:ty},q*q);
     c.globalCompositeOperation='lighter';for(let j=1;j<4;j++){const s=lerp({x:fx,y:fy},{x:tx,y:ty},Math.max(0,q*q-j*.04));c.globalAlpha=.4;c.fillStyle='#ff8a2a';c.beginPath();c.arc(s.x,s.y,12-j*2,0,TAU);c.fill()}c.globalCompositeOperation='source-over';c.globalAlpha=1;c.beginPath();c.arc(p.x,p.y,11,0,TAU);outline(c,'#5a3a2a',2);if(q>.95)sparks(tx,ty,'#ffb43b',6,160,.5,3,300)}}})},
@@ -3154,12 +3181,13 @@ const HFX=(()=>{
   iggy(a,b,col,o){add({dur:1.2,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,g=ease(Math.min(1,k/.4));c.save();c.globalAlpha=fade;for(let i=0;i<40;i++){const x=a.x-30+((i*37)%60),y=a.y+20-((i*53)%60)*g;c.fillStyle=i%3?'#c8a86a':'#e8d08a';c.fillRect(x,y,3,3)}
     c.strokeStyle='#5a4a2a';c.lineWidth=3;c.beginPath();c.arc(a.x,a.y-22*g,14*g,Math.PI,TAU);c.stroke();c.restore()}})},
   // ---- Andy (Claude 2026-11-11, PLAN-21) ----
-  // Undead Regeneration: his torn body knits itself back: red flesh strands lash in from all around, bone-white then flesh-red, with a heavy pulse of life
-  undregen(a,b,col,o){add({dur:1.3,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,q=ease(Math.min(1,k/.6));c.save();c.globalAlpha=fade;
-    for(let i=0;i<14;i++){const an=i/14*TAU+jit(i,0,.2),r0=70+jit(i,1,12),r=r0*(1-q)+10;c.strokeStyle=i%3?'#b0101e':'#e8d8c8';c.lineWidth=3.5*(1-q*.5);c.lineCap='round';
-      c.beginPath();c.moveTo(a.x+Math.cos(an)*r,a.y-6+Math.sin(an)*r);c.bezierCurveTo(a.x+Math.cos(an+.6)*r*.6,a.y-6+Math.sin(an+.6)*r*.6,a.x+Math.cos(an-.4)*r*.3,a.y-6+Math.sin(an-.4)*r*.3,a.x,a.y-6);c.stroke()}
-    c.fillStyle='rgba(176,16,30,.6)';for(let i=0;i<10;i++){const p=(k*2+i/10)%1;c.beginPath();c.arc(a.x+jit(i,0,50)*(1-p),a.y-6+jit(i+4,0,40)*(1-p),2.5,0,TAU);c.fill()}
-    c.globalCompositeOperation='lighter';const pl=k>.55?Math.sin((k-.55)/.45*Math.PI):0;glow(c,a.x,a.y-6,30+40*pl,'rgba(255,40,60,'+(.6*pl)+')');c.restore()}})},
+  // Undead Regeneration (redrawn 2026-12-06): crimson blood and pale sinew threads whip back in from all around and knit
+  // together over his card, then a red pulse ring shows him whole again.
+  undregen(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6)),cx=a.x,cy=a.y-30;
+    for(let i=0;i<16;i++){const an=i/16*TAU+jit(i,0,.2),r0=110+jit(i,1,20),r=r0*(1-q)+8;c.lineCap='round';for(const [w,cl] of [[7,INK],[4.5,i%3?'#b0101e':'#e8d8c8']]){c.strokeStyle=cl;c.lineWidth=w*(1-q*.4);c.beginPath();c.moveTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r*.8);c.bezierCurveTo(cx+Math.cos(an+.7)*r*.6,cy+Math.sin(an+.7)*r*.5,cx+Math.cos(an-.5)*r*.3,cy+Math.sin(an-.5)*r*.3,cx,cy);c.stroke()}}
+    for(let i=0;i<12;i++){const p=(k*2+i/12)%1;c.fillStyle='#c8102e';c.beginPath();c.arc(cx+jit(i,0,70)*(1-p),cy+jit(i+4,0,55)*(1-p),3.5,0,TAU);c.fill()}
+    if(k>.55){const p=(k-.55)/.45;c.strokeStyle='#c8102e';c.lineWidth=5*(1-p)+1;c.beginPath();c.ellipse(cx,cy,30+p*70,(30+p*70)*.7,0,0,TAU);c.stroke();c.strokeStyle=INK;c.lineWidth=1.5;c.stroke()}
+    c.restore()}})},
   // Remember: the blank card-shaped Artifact jammed in Andy's forehead glows; fragments of memories from past loops flicker out of it like frames of film
   remembercard(a,b,col,o){add({dur:1.4,draw(c,k,t){const fade=k>.85?(1-k)/.15:1,q=ease(Math.min(1,k/.25));c.save();c.globalAlpha=fade;
     c.globalCompositeOperation='lighter';glow(c,a.x,a.y-30,30+14*Math.sin(k*20),'rgba(200,230,255,.45)');c.globalCompositeOperation='source-over';
@@ -3171,20 +3199,24 @@ const HFX=(()=>{
   fuukotouch(a,b,col,o){add({dur:1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;c.strokeStyle='#ffe04a';c.lineWidth=2;
     for(let i=0;i<5;i++){c.beginPath();let x=a.x,y=a.y-16;c.moveTo(x,y);for(let j=0;j<4;j++){x+=jit(i*7+j,step(t),16);y+=jit(i*5+j,step(t)+1,16);c.lineTo(x,y)}c.stroke()}
     c.globalCompositeOperation='lighter';glow(c,a.x,a.y-16,22,'rgba(255,224,74,.5)');c.restore()}});sfxText({x:a.x+30,y:a.y-56},'UNLUCK','#ffe04a',16,-.08,.25)},
-  // Crimson Bullet: a pressurised blood bullet streaks out leaving a red trail and a splash
-  crimsonbullet(a,b,col,o){const tx=b?b.x:a.x+120,ty=b?b.y:a.y;add({dur:.8,draw(c,k,t){const fade=k>.7?(1-k)/.3:1,q=Math.min(1,k/.4);c.save();c.globalAlpha=fade;const x=a.x+(tx-a.x)*q,y=a.y+(ty-a.y)*q;
-    c.strokeStyle='#c8102e';c.lineWidth=6*(1-q)+2;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(x,y);c.stroke();c.beginPath();c.arc(x,y,7,0,TAU);c.fillStyle='#ff3a4a';c.fill();
-    if(k>.4){for(let i=0;i<10;i++){const an=i/10*TAU,r=24*((k-.4)/.6);c.beginPath();c.arc(tx+Math.cos(an)*r,ty+Math.sin(an)*r,3,0,TAU);c.fillStyle='#b0101e';c.fill()}}c.restore()}})},
-  // Unluck x Undead: Fuuko touches him, her Unluck crackles gold, the sky splits and a flaming meteor smashes down on the enemy
-  unluckundead(a,b,col,o){const tx=b?b.x:a.x+160,ty=b?b.y:a.y;add({dur:2,at:.72,hit(){if(b){hitAt(b,'#ff7a1a',true,'UNLUCK × UNDEAD','#ffe04a');shake(18,650)}},draw(c,k,t){const fade=k>.9?(1-k)/.1:1;c.save();c.globalAlpha=fade;c.globalCompositeOperation='lighter';
-    if(k<.3){for(let i=0;i<6;i++){c.strokeStyle='rgba(255,224,74,.9)';c.lineWidth=2;c.beginPath();let x=a.x,y=a.y-10;c.moveTo(x,y);for(let j=0;j<5;j++){x+=jit(i*9+j,step(t),20);y+=jit(i*7+j,step(t)+2,20);c.lineTo(x,y)}c.stroke()}glow(c,a.x,a.y-10,34,'rgba(255,224,74,.45)')}
-    if(k>.2&&k<.75){const q=Math.min(1,(k-.2)/.5),sx=tx+110,sy=ty-150,mx=sx+(tx-sx)*Math.pow(q,1.4),my=sy+(ty-sy)*Math.pow(q,1.4);
-      for(let i=0;i<14;i++){const p=i/14;glow(c,mx+(sx-tx)*p*.35,my+(sy-ty)*p*.35,26*(1-p)+6,'rgba(255,'+(120+i*8)+',40,'+(.5*(1-p))+')')}
-      c.globalCompositeOperation='source-over';c.fillStyle='#3a2a22';c.beginPath();for(let i=0;i<9;i++){const an=i/9*TAU,r=16+jit(i,0,4);i?c.lineTo(mx+Math.cos(an)*r,my+Math.sin(an)*r):c.moveTo(mx+Math.cos(an)*r,my+Math.sin(an)*r)}c.closePath();c.fill();
-      c.strokeStyle='#ff9a3b';c.lineWidth=2;c.stroke();c.globalCompositeOperation='lighter'}
-    if(k>.72){const q=(k-.72)/.28;glow(c,tx,ty,40+120*q,'rgba(255,140,40,'+(.8*(1-q))+')');glow(c,tx,ty,20+60*q,'rgba(255,240,180,'+(.7*(1-q))+')');
-      for(let i=0;i<12;i++){const an=i/12*TAU;c.fillStyle='rgba(120,90,70,'+(1-q)+')';c.fillRect(tx+Math.cos(an)*90*q,ty+Math.sin(an)*60*q-30*q,5,5)}}
-    c.restore()}});sfxText({x:a.x+20,y:a.y-70},'UNLUCK','#ffe04a',16,-.08,.05)},
+  // Crimson Bullet (redrawn 2026-12-06): blood swirls together into a big crimson sphere at his card, then fires as a
+  // thick spiralling blood shot that bursts across the enemy. No text.
+  crimsonbullet(a,b,col,o){const tx=b?b.x:a.x+160,ty=b?b.y:a.y,m={x:a.x,y:a.y-40},ang=Math.atan2(ty-m.y,tx-m.x);add({dur:1.4,at:.6,hit(){if(b){impact(b,'#c8102e',true);shake(8,300)}},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    if(k<.45){const g=ease(Math.min(1,k/.38));for(let i=0;i<10;i++){const an=i/10*TAU+t*6,r=80*(1-g)+10;c.fillStyle='#c8102e';c.beginPath();c.arc(m.x+Math.cos(an)*r,m.y+Math.sin(an)*r,4,0,TAU);c.fill()}c.beginPath();c.arc(m.x,m.y,30*g,0,TAU);outline(c,'#b0101e',3);c.fillStyle='rgba(255,140,150,.6)';c.beginPath();c.ellipse(m.x-8*g,m.y-12*g,10*g,4*g,-.4,0,TAU);c.fill()}
+    if(k>=.43&&k<.75){const q=ease(Math.min(1,(k-.43)/.17)),p=lerp(m,{x:tx,y:ty},q),th=k>.62?Math.max(0,1-(k-.62)/.13):1;c.save();c.translate(m.x,m.y);c.rotate(ang);const L=Math.hypot(p.x-m.x,p.y-m.y);
+     c.beginPath();c.moveTo(0,-10*th);c.lineTo(L,-26*th);c.lineTo(L,26*th);c.lineTo(0,10*th);c.closePath();outline(c,'#b0101e',3);c.strokeStyle='#ff6a7a';c.lineWidth=3;c.beginPath();for(let i=0;i<=30;i++){const x=L*i/30;c.lineTo(x,Math.sin(x*.08-t*30)*(6+x*.06)*th)}c.stroke();c.restore();if(th>.2)bloodBullet(c,p.x,p.y,ang,28*th)}
+    if(k>.6){const q=(k-.6)/.4;bloodSpray(c,tx,ty,q,8,28,200);hitStar(c,tx,ty,56*(1-q),.2,'#ff9aa8')}
+    c.restore()}})},
+  // Unluck x Undead (redrawn 2026-12-06): gold Unluck lightning crackles around his card, the sky above the enemy cracks
+  // open, and a huge flaming meteor plunges through and smashes into the enemy in a fireball. No text, no glow flash.
+  unluckundead(a,b,col,o){const tx=b?b.x:a.x+160,ty=b?b.y:a.y;add({dur:2,at:.7,hit(){if(b){impact(b,'#ff7a1a',true);shake(12,600)}},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,s=step(t),sy=Math.max(top+30,ty-200),sx=tx+120;
+    if(k<.4){for(let i=0;i<4;i++){const an=i/4*TAU+s*.8,R=60;bolt(c,a.x+Math.cos(an)*R,a.y-30+Math.sin(an)*R*.7,a.x+Math.cos(an+1.2)*R*.5,a.y-30+Math.sin(an+1.2)*R*.4,s*5+i,3.5,'#ffe04a',1)}}
+    if(k>.2&&k<.8){const op=ease(Math.min(1,(k-.2)/.15))*(k>.7?Math.max(0,1-(k-.7)/.1):1);c.save();c.globalAlpha*=op;c.beginPath();c.moveTo(sx-60,sy);for(let i=1;i<=6;i++)c.lineTo(sx-60+i*20,sy+(i%2?-10:10)*op);c.lineTo(sx+60,sy);for(let i=5;i>=1;i--)c.lineTo(sx-60+i*20,sy+(i%2?14:-6)*op+6);c.closePath();c.fillStyle='#120818';c.fill();c.strokeStyle='#ffb43b';c.lineWidth=2.5;c.stroke();c.restore()}
+    if(k>.3&&k<.72){const q=Math.pow(Math.min(1,(k-.3)/.4),1.4),mx=sx+(tx-sx)*q,my=sy+(ty-sy)*q,an=Math.atan2(ty-sy,tx-sx);
+     for(let i=0;i<6;i++){c.save();c.translate(mx-Math.cos(an)*(18+i*12),my-Math.sin(an)*(18+i*12));c.rotate(an-Math.PI/2);flame(c,0,0,30-i*3,16-i*2,jit(i,s,5));c.restore()}
+     c.beginPath();for(let i=0;i<9;i++){const a2=i/9*TAU,r=24+jit(i,0,5);c.lineTo(mx+Math.cos(a2)*r,my+Math.sin(a2)*r)}c.closePath();outline(c,'#4a3a30',2.5);c.strokeStyle='#ff8a2a';c.lineWidth=2.5;c.beginPath();c.moveTo(mx-14,my-4);c.lineTo(mx-2,my+2);c.lineTo(mx+6,my-8);c.moveTo(mx-2,my+2);c.lineTo(mx+2,my+14);c.moveTo(mx+6,my-8);c.lineTo(mx+16,my-2);c.stroke()}
+    if(k>.7){const q=(k-.7)/.3;fireBurst(c,tx,ty,110,q,t,6);for(let i=0;i<10;i++)rubble(c,tx+jit(i,3,40)+Math.cos(i)*q*100,ty-20+Math.sin(i)*q*50+q*q*140,5+i%3*2,q*6+i,i)}
+    c.restore()}})},
   // ---- Shinra (Claude 2026-11-11, PLAN-22) ----
   // Fire Soldier Bunker Gear: the coat's reflective stripes flash and a heat-proof shell closes around him
   bunkercoat(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,q=ease(Math.min(1,k/.4));c.save();c.globalAlpha=fade;c.translate(a.x,a.y-18);
