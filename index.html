@@ -1435,6 +1435,13 @@ const HFX=(()=>{
  function shadowDagger(c,x,y,ang,L=46){c.save();c.translate(x,y);c.rotate(ang);c.beginPath();c.moveTo(-L*.45,-3);c.lineTo(L*.35,-4.5);c.lineTo(L*.55,0);c.lineTo(L*.35,4.5);c.lineTo(-L*.45,3);c.closePath();outline(c,'#1c1426',2);
   c.strokeStyle='#c4a3ff';c.lineWidth=1.4;c.beginPath();c.moveTo(-L*.3,-3);c.lineTo(L*.5,-.5);c.stroke();c.fillStyle='#3a2a4a';c.fillRect(-L*.55,-4,L*.12,8);c.restore()}
  function shadowSmoke(c,x,y,r,al){c.save();c.globalAlpha=al;c.fillStyle='rgba(20,12,30,.75)';c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.strokeStyle='rgba(150,100,255,.45)';c.lineWidth=2;c.beginPath();c.arc(x,y,r,-2.4,-.6);c.stroke();c.restore()}
+ // Denji helpers (2026-12-05): a chainsaw bar with a running chain (teeth slide along the edge), and a blood spray.
+ function sawBar(c,x,y,ang,L,t,w=16){c.save();c.translate(x,y);c.rotate(ang);c.beginPath();c.moveTo(0,-w/2);c.lineTo(L-w/2,-w/2);c.arc(L-w/2,0,w/2,-Math.PI/2,Math.PI/2);c.lineTo(0,w/2);c.closePath();outline(c,'#9aa2ac',2.5);
+  c.fillStyle='#c8d0d8';c.fillRect(4,-w/2+3,L-w,3);const off=(t*400)%14,th=Math.max(8,w*.6),tooth=(x0,dir)=>{c.beginPath();c.moveTo(x0,dir*w/2);c.lineTo(x0+3,dir*(w/2+th));c.lineTo(x0+11,dir*(w/2+th*.35));c.lineTo(x0+12,dir*w/2);c.closePath();c.fillStyle='#e8edf2';c.fill();c.strokeStyle=INK;c.lineWidth=1.6;c.stroke()};
+  for(let u=off;u<L-w;u+=14){tooth(u,-1);tooth(L-w-u,1)}
+  c.fillStyle='#ff7a2a';c.fillRect(-14,-w/2-2,16,w+4);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(-14,-w/2-2,16,w+4);c.restore()}
+ function bloodSpray(c,x,y,q,seed,n=14,spd=120){for(let i=0;i<n;i++){const an=jit(i,seed,Math.PI),v=spd*(.5+Math.abs(jit(i,seed+1,1))*.6),px=x+Math.cos(an)*v*q,py=y+Math.sin(an)*v*q+140*q*q,r=(3.5-q*2)*(1+(i%3)*.4);if(r<=0)continue;
+  c.fillStyle='#5a0610';c.beginPath();c.arc(px,py,r+1,0,TAU);c.fill();c.fillStyle='#c8102e';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1917,9 +1924,14 @@ const HFX=(()=>{
   hammer(a,b,col,o){add({dur:.85,at:.5,hit(){hitAt(b,'#c8102e',true,'ブラッドハンマー','#ff4a5a');sparks(b.x,b.y,'#c8102e',24,300,.8,4,520)},draw(c,k){const sw=-2.2+Math.min(1,k/.5)*2.2,fade=k>.75?(1-k)/.25:1;c.globalAlpha=fade;c.save();c.translate(b.x-40,b.y+60);c.rotate(sw);
     c.beginPath();c.rect(-6,-170,12,170);outline(c,'#8a0a1e',2.5);c.beginPath();c.rect(-52,-215,104,56);outline(c,'#c8102e',3.5);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(-46,-209,30,8);
     for(let d=0;d<4;d++){c.beginPath();c.ellipse(-40+d*26,-156+d%2*4,4,7,0,0,TAU);c.fillStyle='#c8102e';c.fill()}c.restore()}})},
-  // Chainsaw Rip: a spinning saw chain grinds through in a shower of sparks
-  saw(a,b,col,o){add({dur:.75,at:.3,hit(){hitAt(b,'#ff5a3a',false,'ブォン','#ff8a5a')},draw(c,k,t){if(k>.7)return;c.save();c.translate(b.x,b.y);c.rotate(-.5);c.beginPath();c.rect(-70,-12,140,24);outline(c,'#9aa4ae',3);c.fillStyle=INK;const off=(t*120)%14;
-    for(let x=-70+off;x<70;x+=14){c.beginPath();c.moveTo(x,-12);c.lineTo(x+5,-20);c.lineTo(x+10,-12);c.fill();c.beginPath();c.moveTo(x,12);c.lineTo(x+5,20);c.lineTo(x+10,12);c.fill()}c.restore();if(step(t)%2)sparks(b.x+jit(step(t),1,40),b.y,'#ffcf6b',3,220,.3,2,300)}})},
+  // Chainsaw Rip (redrawn 2026-12-05): two chainsaw bars carve down through the enemy in a big X, sparks fly off the
+  // teeth, and the cuts open red with a heavy blood spray.
+  saw(a,b,col,o){add({dur:1.3,at:.42,hit(){shake(7,320)},draw(c,k,t){c.save();c.globalAlpha=k>.85?(1-k)/.15:1;
+    for(const [d,t0] of [[1,0],[-1,.12]]){const q=Math.min(1,Math.max(0,(k-t0)/.3));if(q<=0)continue;const an=Math.PI/2+d*.6,L=150,sx=b.x-Math.cos(an)*L*.7,sy=b.y-Math.sin(an)*L*.7,p=lerp({x:sx,y:sy},{x:b.x+Math.cos(an)*L*.5,y:b.y+Math.sin(an)*L*.5},ease(q));
+     c.strokeStyle='#b01020';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(sx+Math.cos(an)*40,sy+Math.sin(an)*40);c.lineTo(p.x,p.y);c.stroke();
+     if(q<1){sawBar(c,p.x-Math.cos(an)*90,p.y-Math.sin(an)*90,an,100,t,16);const s=step(t);for(let i=0;i<6;i++){const sa=an+Math.PI+jit(i,s+d,1);c.strokeStyle='#ffc060';c.lineWidth=2;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x+Math.cos(sa)*30,p.y+Math.sin(sa)*30);c.stroke()}}}
+    if(k>.42)bloodSpray(c,b.x,b.y,Math.min(1,(k-.42)/.5),7,20,170);
+    c.restore()}})},
   // Excalibur: a towering plasma sword ignites above the enemy and drives down
   excalibur(a,b,col,o){add({dur:1,at:.62,hit(){hitAt(b,'#ffe96b',true,'エクスカリバー','#fff6c2')},draw(c,k,t){const grow=ease(Math.min(1,k/.4)),y=b.y-40+Math.max(0,(k-.45)/.15)*60,s=step(t);if(k>.85)return;c.save();c.translate(b.x,y);
     c.globalCompositeOperation='lighter';c.fillStyle='rgba(255,180,60,.35)';c.beginPath();c.moveTo(-34,0);c.lineTo(0,-280*grow);c.lineTo(34,0);c.fill();c.fillStyle='rgba(255,233,107,.7)';c.beginPath();c.moveTo(-20,0);c.lineTo(0,-265*grow);c.lineTo(20,0);c.fill();c.fillStyle='#fffbe0';c.beginPath();c.moveTo(-8,0);c.lineTo(0,-250*grow);c.lineTo(8,0);c.fill();
@@ -1939,9 +1951,15 @@ const HFX=(()=>{
   // Bakugo: he rockets in on hand explosions, leaving a blast trail
   blast(a,b,col,o){add({dur:.75,at:.55,hit(){hitAt(b,'#ff8a2a',true,'BOOM!','#ffb43b')},draw(c,k,t){const q=Math.min(1,k/.55),s=step(t);for(let i=0;i<6;i++){const qi=q-i*.1;if(qi<0)continue;const p=lerp(a,b,qi),r=(14+i*3)*(1-(q-qi));c.globalAlpha=Math.max(0,1-(q-qi)*2);c.beginPath();
     for(let j=0;j<=10;j++){const an=j/10*TAU,rr=r*(j%2?.6:1+jit(j,s+i,.25));c.lineTo(p.x+Math.cos(an)*rr,p.y+Math.sin(an)*rr)}c.closePath();outline(c,i%2?'#ffcf6b':'#ff6a1a',2)}}})},
-  // Bomb Devil: she pulls the pin at her neck and a mushroom blast goes up
-  bomb(a,b,col,o){add({dur:1,at:.45,hit(){hitAt(b,'#ff6a2b',true,'ドカーン','#ffb43b')},draw(c,k,t){if(k<.4){c.strokeStyle='#cfd6de';c.lineWidth=3;c.beginPath();c.arc(a.x+10,a.y-30-k*40,6,0,TAU);c.stroke();c.beginPath();c.moveTo(a.x+16,a.y-30-k*40);c.lineTo(a.x+26,a.y-26-k*40);c.stroke();return}
-    const q=ease(Math.min(1,(k-.4)/.4)),fade=k>.8?(1-k)/.2:1;c.globalAlpha=fade;c.beginPath();c.rect(b.x-14,b.y-80*q,28,80*q);outline(c,'#8a5a3a',2.5);c.beginPath();c.ellipse(b.x,b.y-90*q,70*q,40*q,0,0,TAU);outline(c,'#ff8a3a',3);c.beginPath();c.ellipse(b.x,b.y-96*q,40*q,20*q,0,0,TAU);c.fillStyle='#ffe08a';c.fill()}})},
+  // Bomb (redrawn 2026-12-05): a tiny pin flicks across to the enemy, a beat, then a big orange fireball blooms with a
+  // thick black smoke cloud rolling up off it and debris flying. Orange, never a white flash.
+  bomb(a,b,col,o){add({dur:1.6,at:.35,hit(){shake(8,360);sparks(b.x,b.y,'#ffb84a',18,300,.7,3,300)},draw(c,k,t){c.save();
+    if(k<.3){const q=ease(k/.25),p=arcAt(a,b,Math.min(1,q),80);c.strokeStyle='#d8dce2';c.lineWidth=2.5;c.beginPath();c.arc(p.x,p.y,6,0,TAU);c.stroke();c.beginPath();c.moveTo(p.x+6,p.y);c.lineTo(p.x+14,p.y);c.stroke()}
+    else{const q=(k-.3)/.7,R=50+ease(Math.min(1,q*1.5))*110;c.globalAlpha=1-q*.85;
+     c.fillStyle='rgba(40,32,32,.75)';for(let i=0;i<10;i++){const an=i/10*TAU,rr=R*.65;c.beginPath();c.arc(b.x+Math.cos(an)*rr,b.y-q*70+Math.sin(an)*rr*.6-q*30,R*.42,0,TAU);c.fill()}
+     if(q<.55){const f=q/.55,g=c.createRadialGradient(b.x,b.y,6,b.x,b.y,R);g.addColorStop(0,'rgba(255,210,110,.9)');g.addColorStop(.5,'rgba(255,120,30,.85)');g.addColorStop(1,'rgba(190,40,10,0)');c.globalAlpha=1-f;c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,R,0,TAU);c.fill()}
+     c.globalAlpha=1-q;for(let i=0;i<10;i++){const an=jit(i,9,Math.PI),d=20+q*170;rubble(c,b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.6+q*q*90,4+i%3*2,q*8+i,i)}}
+    c.restore()}})},
   // Crossfire Hurricane: a flaming ankh flies across
   crossfire(a,b,col,o){add({dur:.75,at:.55,hit(){hitAt(b,'#ff5a1a',false,'クロスファイヤー','#ffb43b')},draw(c,k,t){if(k>.58)return;const p=lerp(a,b,ease(k/.55));c.save();c.translate(p.x,p.y);c.rotate(Math.sin(t*10)*.15);c.lineCap='round';
     for(const [w,colr] of [[16,INK],[11,'#ff5a1a'],[4,'#ffe08a']]){c.strokeStyle=colr;c.lineWidth=w;c.beginPath();c.moveTo(0,-8);c.lineTo(0,34);c.moveTo(-20,6);c.lineTo(20,6);c.stroke();c.beginPath();c.ellipse(0,-20,11,14,0,0,TAU);c.stroke()}c.restore()}})},
@@ -2825,12 +2843,13 @@ const HFX=(()=>{
     const an=-Math.PI/2+k*TAU*.9;c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(an)*40,Math.sin(an)*40);c.stroke();
     c.globalCompositeOperation='lighter';glow(c,0,0,60,'rgba(140,0,40,.25)');c.restore()}})},
   // ---- Denji (Claude 2026-11-11, PLAN-16) ----
-  // Chainsaw Arm: a chainsaw rips out of his forearm toward the enemy, the chain racing, then sparks and a spray of blood where it bites
-  chainsawarm(a,b,col,o){const tx=b?b.x:a.x+160,ty=b?b.y:a.y;add({dur:1.2,at:.5,hit(){if(b){hitAt(b,'#c8102e',false,'BRRRR','#ffb070');shake(6,260)}},draw(c,k,t){const fade=k>.85?(1-k)/.15:1;c.save();c.globalAlpha=fade;
-    const ext=ease(Math.min(1,k/.4)),dx=tx-a.x,dy=ty-a.y,L=Math.hypot(dx,dy),an=Math.atan2(dy,dx),len=40+60*Math.min(1,k/.15),dash=Math.max(0,(L-len-60))*ext;c.translate(a.x,a.y);c.rotate(an);c.translate(dash,0);if(dash>4){c.fillStyle='rgba(255,255,255,.15)';for(let i=0;i<4;i++)c.fillRect(-dash+i*dash/4,-12+i*7,dash*.6,2)}
-    c.fillStyle='#5a4a3a';c.fillRect(14,-9,22,18);c.fillStyle='#9aa1a8';c.beginPath();c.moveTo(30,-7);c.lineTo(30+len,-6);c.arc(30+len,0,6,-Math.PI/2,Math.PI/2);c.lineTo(30,7);c.closePath();c.fill();
-    c.fillStyle='#e0e4e8';const off=((t*160)|0)%8;for(let i=0;i<len;i+=8){c.beginPath();c.moveTo(30+i+off,-6);c.lineTo(34+i+off,-11);c.lineTo(38+i+off,-6);c.fill();c.beginPath();c.moveTo(30+i+off,6);c.lineTo(34+i+off,11);c.lineTo(38+i+off,6);c.fill()}
-    c.restore();if(k>.4){c.save();c.globalAlpha=fade;for(let i=0;i<14;i++){const p=((k-.4)*3+i/14)%1,a2=Math.PI+jit(i,0,1.2)+an;c.fillStyle=i%2?'rgba(255,200,90,'+(1-p)+')':'rgba(180,10,20,'+(1-p)+')';c.beginPath();c.arc(tx-Math.cos(an)*20+Math.cos(a2)*50*p,ty-Math.sin(an)*20+Math.sin(a2)*50*p+30*p*p,i%2?1.8:3,0,TAU);c.fill()}c.restore()}}})},
+  // Chainsaw (redrawn 2026-12-05): a chainsaw bar revs out from his card with its chain running, bites into the enemy
+  // in a shower of orange sparks and a spray of blood, grinds, then pulls back.
+  chainsawarm(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y)-10;add({dur:1.2,at:.32,hit(){shake(5,320)},draw(c,k,t){c.save();c.globalAlpha=k>.85?(1-k)/.15:1;
+    const ext=k<.3?ease(k/.3):k<.7?1:1-ease((k-.7)/.3)*.6,jx=k>.3&&k<.7?jit(1,step(t),3):0;sawBar(c,a.x+20+jx,a.y-10+jx,ang,Math.max(30,L*ext),t,18);
+    if(k>.3&&k<.72){const s=step(t);for(let i=0;i<10;i++){const an=ang+Math.PI+jit(i,s,1.1),d=10+Math.abs(jit(i+3,s,40));c.strokeStyle=i%2?'#ffd060':'#ff8a2a';c.lineWidth=2;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d-10);c.stroke()}
+     bloodSpray(c,b.x,b.y,((k-.3)*3)%1,step(t),8,110)}
+    c.restore()}})},
   // Pull Cord: a hand yanks the starter cord out of his chest; the engine roars "VROOM"
   pullcord(a,b,col,o){add({dur:1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,pull=Math.sin(Math.min(1,k/.4)*Math.PI)*40;c.save();c.globalAlpha=fade;c.strokeStyle='#e8eaee';c.lineWidth=2;c.beginPath();c.moveTo(a.x,a.y-10);c.lineTo(a.x+pull,a.y-10-pull*.3);c.stroke();
     c.beginPath();c.arc(a.x+pull,a.y-10-pull*.3,5,0,TAU);c.fillStyle='#ff7a2a';c.fill();if(k>.35){c.globalCompositeOperation='lighter';glow(c,a.x,a.y-10,30*(1-k)+10,'rgba(255,120,40,.5)')}c.restore()}});
@@ -2848,10 +2867,14 @@ const HFX=(()=>{
   breadjam(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,up=Math.sin(Math.min(1,k/.5)*Math.PI/2)*30;c.save();c.globalAlpha=fade;c.translate(a.x,a.y-10);
     c.fillStyle='#bfc4cc';c.fillRect(-22,0,44,22);c.save();c.translate(0,-up);c.beginPath();c.moveTo(-14,8);c.lineTo(-14,-14);c.quadraticCurveTo(-14,-22,0,-22);c.quadraticCurveTo(14,-22,14,-14);c.lineTo(14,8);c.closePath();outline(c,'#e8b86a',2);
     c.fillStyle='#c8102e';c.beginPath();c.ellipse(0,-8,9,6,.2,0,TAU);c.fill();c.restore();c.fillStyle='#bfc4cc';c.fillRect(-22,2,44,20);c.restore()}})},
-  // Chainsaw Man: full devil form, chainsaws from head and arms rev in a red-orange whirl
-  chainsawman(a,b,col,o){const tx=b?b.x:a.x+120,ty=b?b.y:a.y;add({dur:1,draw(c,k,t){const fade=k>.75?(1-k)/.25:1;c.save();c.globalAlpha=fade;c.translate(tx,ty);c.rotate(t*12);
-    for(let i=0;i<3;i++){c.save();c.rotate(i*TAU/3);c.fillStyle='#8a8f96';c.fillRect(10,-5,46,10);c.strokeStyle='#ff7a2a';c.lineWidth=2;c.strokeRect(10,-5,46,10);c.restore()}
-    c.globalCompositeOperation='lighter';glow(c,0,0,30,'rgba(255,90,40,.5)');c.restore()}});sfxText({x:tx,y:ty-60},'BRRRRR','#ff7a2a',22,-.06,.1)},
+  // Chainsaw Man (redrawn 2026-12-05): three chainsaw blades spin out like a buzzsaw wheel, carve through the enemy
+  // in a whirling storm of sparks and blood, and leave a ring of cuts.
+  chainsawman(a,b,col,o){add({dur:1.4,at:.4,hit(){shake(7,360)},draw(c,k,t){c.save();c.globalAlpha=k>.85?(1-k)/.15:1;const g=ease(Math.min(1,k/.25)),sp=t*14;
+    if(k<.75){for(let i=0;i<3;i++)sawBar(c,b.x,b.y,sp+i*TAU/3,95*g,t,16);c.strokeStyle='rgba(255,180,90,.4)';c.lineWidth=6;c.beginPath();c.arc(b.x,b.y,100*g,0,TAU);c.stroke();
+     const s=step(t);for(let i=0;i<10;i++){const an=jit(i,s,Math.PI),r=100*g;c.strokeStyle=i%2?'#ffd060':'#ff8a2a';c.lineWidth=2;c.beginPath();c.moveTo(b.x+Math.cos(an)*r,b.y+Math.sin(an)*r);c.lineTo(b.x+Math.cos(an)*(r+24),b.y+Math.sin(an)*(r+24));c.stroke()}}
+    if(k>.4)bloodSpray(c,b.x,b.y,Math.min(1,(k-.4)/.55),11,22,180);
+    if(k>.6){const q=(k-.6)/.4;c.globalAlpha=1-q;c.strokeStyle='#b01020';c.lineWidth=4;for(let i=0;i<6;i++){c.save();c.translate(b.x,b.y);c.rotate(i*1.05);c.beginPath();c.moveTo(-60,0);c.lineTo(60,0);c.stroke();c.restore()}}
+    c.restore()}})},
   // Hero of Hell: Pochita's true form rises: a towering black armored devil with horns, a chainsaw from its head, forearms split into twin chainsaws and its intestine wrapped round its neck like a scarf, in Hell's red light
   heroofhell(a,b,col,o){shake(10,500);add({dur:1.9,draw(c,k,t){const fade=k>.85?(1-k)/.15:1,q=ease(Math.min(1,k/.35)),s=1.25,x=a.x,y=a.y+30-70*q;c.save();c.globalAlpha=fade;
     c.globalCompositeOperation='lighter';glow(c,a.x,a.y-30,140*q,'rgba(200,20,20,.35)');c.globalCompositeOperation='source-over';
@@ -4178,9 +4201,13 @@ const HFX=(()=>{
   ropewhip(a,b,col,o){add({dur:1.1,at:.6,hit(){hitAt(b,'#c4452f',false,'ブルン','#ffe0d8')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6));c.strokeStyle='#3a3a3a';c.lineWidth=3;c.beginPath();c.moveTo(a.x+10,a.y-10);
     for(let i=1;i<=16;i++){const s=i/16*q,p=lerp({x:a.x+10,y:a.y-10},b,s);c.lineTo(p.x,p.y+Math.sin(i*1.2+k*14)*16*(1-q))}c.stroke();const e=lerp({x:a.x+10,y:a.y-10},b,q);c.save();c.translate(e.x,e.y);c.rotate(t*20);c.fillStyle='#c8c8c8';starP(c,0,0,12,8,'#c8c8c8');c.restore();
     c.fillStyle='#c4452f';c.beginPath();c.arc(a.x+10,a.y-10,4,0,TAU);c.fill();c.restore()}})},
-  // Head Chainsaw: the chainsaw bursts from his forehead and he headbutts twice, spraying blood
-  headchainsaw(a,b,col,o){add({dur:1.0,at:.5,hit(){hitAt(b,'#c4452f',false,'ギャリ','#ffd8d0');sparks(b.x,b.y,'#c4452f',10,180)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.45)),x=a.x+(b.x-a.x-40)*q+(k>.6?Math.sin(t*30)*6:0);
-    chibi(c,x,b.y,1.5,{body:'#2a2a2a',hair:'#e0a040',pose:1,lean:.3,extra(c){c.save();c.translate(2,-30);c.rotate(-.3);c.fillStyle='#b8b8b8';c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.roundRect(-3,-22,7,24,2);c.fill();c.stroke();for(let i=0;i<6;i++){c.beginPath();c.moveTo(4,-20+i*4);c.lineTo(7,-18+i*4);c.stroke()}c.restore()}});c.restore()}})},
+  // Head Chainsaw (redrawn 2026-12-05): a chainsaw blade bursts straight up out of the ground under the enemy, revving,
+  // throws sparks and blood, then sinks back.
+  headchainsaw(a,b,col,o){add({dur:1.2,at:.3,hit(){shake(6,280)},draw(c,k,t){c.save();c.globalAlpha=k>.85?(1-k)/.15:1;const gy=b.y+56,up=k<.3?ease(k/.3):k<.7?1:1-ease((k-.7)/.3),L=170*up;
+    c.save();c.beginPath();c.rect(b.x-60,gy-400,120,400);c.clip();sawBar(c,b.x+(k>.3&&k<.7?jit(1,step(t),2):0),gy+20,-Math.PI/2,L+20,t,22);c.restore();
+    for(let i=0;i<8;i++){rubble(c,b.x+jit(i,3,50)*up,gy-Math.abs(jit(i,4,40))*up,5+i%3*2,i+t*3,i)}
+    if(k>.3&&k<.75)bloodSpray(c,b.x,b.y,((k-.3)*2.6)%1,step(t),10,130);
+    c.restore()}})},
   // Maomao
   // Consort Gyokuyou: the red-haired consort of the Jade Pavilion offers a cup of tea; jade light washes the poison away
   gyokuyou(a,b,col,o){add({dur:1.3,at:.6,hit(){sfxText({x:b.x,y:b.y-120},'翡翠宮','#a0f0c0',28);sparks(b.x,b.y,'#a0ffc8',12,120)},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,b.x-60,b.y,1.4,{body:'#c83a5a',trim:'#f0d060',hair:'#c83a2a',long:true});
@@ -4626,9 +4653,16 @@ const HFX=(()=>{
   // Pandora's Actor: a yellow-uniformed figure salutes and swirls into a different shape
   pandora105(a,b,col,o){add({dur:.95,at:.55,hit(){hitAt(a,'#ffd23f',false,'ヴィッシュ！','#fff3b0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const sw=Math.min(1,k/.5);
     if(sw<1)chibi(c,a.x,a.y,1.3,{body:'#d8b84a',trim:'#2a2a3a',skin:'#f0e8d8',hair:'#2a2a3a',pose:2});else{c.save();c.translate(a.x,a.y);c.rotate((k-.5)*20);for(let i=0;i<8;i++){c.fillStyle=i%2?'#ffd23f':'#2a2a3a';c.beginPath();c.moveTo(0,0);c.arc(0,0,30,i/8*TAU,(i+1)/8*TAU);c.fill()}c.restore()}c.restore()}})},
-  // Blood Hammer: Power forms a huge red hammer out of blood and slams it down
-  bloodhammer105(a,b,col,o){add({dur:1,at:.7,hit(){impactFrame(b,'#200008');hitAt(b,'#d0102a',true,'血の槌','#ff8a9a');shake(10,340)},draw(c,k,t){c.save();c.globalAlpha=fo(k);if(k>.78){c.restore();return}const q=ease(Math.min(1,k/.7)),p=arcAt(a,b,q,130);
-    c.save();c.translate(p.x,p.y);c.rotate(-1.6+q*1.8);c.fillStyle='#8a0a1a';c.fillRect(-4,0,8,60);c.beginPath();c.roundRect(-24,-20,48,26,5);outline(c,'#d0102a',3);c.restore();for(let i=0;i<4;i++){c.fillStyle='#d0102a';c.beginPath();c.arc(p.x+jit(i,step(t),26),p.y+30+jit(i+4,step(t),16),3,0,TAU);c.fill()}c.restore()}})},
+  // Blood Hammer (redrawn 2026-12-05): blood pulls together into a huge crimson hammer over the enemy, it swings down
+  // and smashes, cracking the ground and splashing blood out in a ring.
+  bloodhammer105(a,b,col,o){add({dur:1.4,at:.5,hit(){shake(9,360)},draw(c,k,t){c.save();c.globalAlpha=k>.86?(1-k)/.14:1;const pv={x:b.x-90,y:b.y+40};
+    if(k<.55){const form=ease(Math.min(1,k/.25)),sw=k<.3?-1.9:-1.9+ease((k-.3)/.2)*1.9;
+     for(let i=0;i<12;i++){const u=1-form,an=i/12*TAU;c.fillStyle='#c8102e';c.beginPath();c.arc(pv.x+Math.cos(-1.9)*120+Math.cos(an)*60*u,pv.y+Math.sin(-1.9)*120+Math.sin(an)*60*u,4,0,TAU);c.fill()}
+     c.save();c.translate(pv.x,pv.y);c.rotate(sw);c.scale(form,form);c.beginPath();c.rect(0,-6,120,12);outline(c,'#8a0a1a',2.5);c.beginPath();c.roundRect(100,-34,56,68,8);outline(c,'#c8102e',3);
+     c.fillStyle='rgba(255,140,150,.5)';c.fillRect(106,-28,10,56);c.restore()}
+    if(k>=.5){const q=(k-.5)/.5,gy=b.y+50;c.strokeStyle='#2a1018';c.lineWidth=3;for(let i=0;i<8;i++){const an=Math.PI+i/7*Math.PI;let x=b.x+30,y=gy;c.beginPath();c.moveTo(x,y);for(let j=0;j<4;j++){x+=Math.cos(an)*(16+q*10)+jit(i*4+j,3,5);y+=4+jit(i*4+j,5,3);c.lineTo(x,y)}c.stroke()}
+     bloodSpray(c,b.x+30,b.y,q,13,22,200)}
+    c.restore()}})},
   // Basen: the young guard raises his shield and drives his sword forward behind it
   basen105(a,b,col,o){add({dur:.8,at:.55,hit(){hitAt(b,'#3a5a8a',false,'護衛','#c8d8f0')},draw(c,k,t){if(k>.75)return;const q=ease(Math.min(1,k/.55)),p=lerp(a,b,q*.75);
     chibi(c,p.x,p.y,1.35,{body:'#3a5a8a',trim:'#c8a04a',hair:INK,pose:1});c.beginPath();c.ellipse(p.x+18,p.y-4,8,16,0,0,TAU);outline(c,'#8a6a3a',2);c.save();c.translate(p.x+20,p.y-10);c.rotate(.1);blade(c,40,5,'#c8ccd8','#ffffff');c.restore()}})},
