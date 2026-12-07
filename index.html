@@ -1511,6 +1511,12 @@ const HFX=(()=>{
  function starShape(c,x,y,R,n,rot,fill,lw=3){c.beginPath();for(let i=0;i<n*2;i++){const an=rot-Math.PI/2+i/(n*2)*TAU,r=i%2?R*.45:R;c.lineTo(x+Math.cos(an)*r,y+Math.sin(an)*r)}c.closePath();outline(c,fill,lw)}
  function domeShield(c,x,y,R,p,col){c.save();c.fillStyle=col.replace(')',',.16)').replace('rgb','rgba');c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.arc(x,y,R*p,0,TAU);c.globalAlpha*=.9;c.fill();c.stroke();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke();c.restore()}
  function tracer(c,x1,y1,x2,y2,q){const x=x1+(x2-x1)*q,y=y1+(y2-y1)*q,bx=x1+(x2-x1)*Math.max(0,q-.35),by=y1+(y2-y1)*Math.max(0,q-.35);c.lineCap='round';c.strokeStyle='rgba(255,210,120,.55)';c.lineWidth=11;c.beginPath();c.moveTo(bx,by);c.lineTo(x,y);c.stroke();c.strokeStyle='#fff2c8';c.lineWidth=4.5;c.stroke();c.fillStyle='#e0b84a';c.beginPath();c.arc(x,y,7,0,TAU);c.fill()}
+ // Goku helpers (2026-12-07): a ki aura (one translucent energy silhouette around a point with a flickering spiky top,
+ // bright rim and rising streaks; Max: not stacked flames), and a glowing energy orb.
+ function kiAura(c,x,y,R,cols,s,h=1){if(h<=0)return;const path=(sc,ph)=>{c.beginPath();const N=48;for(let i=0;i<=N;i++){const an=i/N*TAU,up=Math.max(0,-Math.sin(an)),sp=up*up*(.35+.35*Math.abs(Math.sin(i*1.7+ph+s*1.3)))*(i%2?1:.55),rr=R*sc*(1+sp*1.6*h);c.lineTo(x+Math.cos(an)*R*sc*.82,y+Math.sin(an)*rr*(an<Math.PI?.95:1.25)-R*.1)}c.closePath()};
+  c.save();path(1,0);c.globalAlpha*=.3*h;c.fillStyle=cols[0];c.fill();c.globalAlpha/=.3;c.lineWidth=7;c.strokeStyle=cols[1];c.stroke();c.lineWidth=2;c.strokeStyle=cols[2];c.stroke();c.globalAlpha*=.3;path(.78,2);c.fillStyle=cols[1];c.fill();c.globalAlpha/=.3;
+  path(1,0);c.clip();c.strokeStyle=cols[2];c.lineCap='round';for(let i=0;i<10;i++){const px=x-R*.7+R*1.4*((i*.37)%1),u=((s*.25+i*.29)%1),py=y+R*.9-u*R*2.6;c.globalAlpha=.75*Math.sin(u*Math.PI);c.lineWidth=3;c.beginPath();c.moveTo(px,py);c.lineTo(px,py-R*.35);c.stroke()}c.restore()}
+ function kiOrb(c,x,y,r,body,core){c.fillStyle=body;c.globalAlpha*=.35;c.beginPath();c.arc(x,y,r*1.45,0,TAU);c.fill();c.globalAlpha/=.35;c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=body;c.fill();c.lineWidth=3;c.strokeStyle=INK;c.stroke();c.fillStyle=core;c.beginPath();c.arc(x-r*.1,y-r*.1,r*.62,0,TAU);c.fill()}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1925,12 +1931,13 @@ const HFX=(()=>{
    add({dur:.8,at:.62,hit(){hitAt(b,'#ff9a3c',n>4,o.word||'ドドド','#ffb43b');for(let i=0;i<n;i++)sparks(b.x+jit(i,8,40),b.y+jit(i,9,30),'#eeeeee',6,120,.5,7,-30)},draw(c,k){
     for(let i=0;i<n;i++){const q=Math.min(1,Math.max(0,(k-.1-i*.05)/.5));if(q<=0||k>.68)continue;const st={x:a.x+jit(i,1,40),y:a.y+jit(i,2,30)},en={x:b.x+jit(i,8,40),y:b.y+jit(i,9,30)},p=lerp(st,en,ease(q));p.y-=Math.sin(q*Math.PI)*(50+i*8);
      naruto(c,p.x,p.y,1.35,(en.x>st.x?1:-1)*q*.5,q>.6);}}})},
-  // A flaring power-up aura, then a dash into the target
-  aura(a,b,col,o){const big=o.big;add({dur:.85,at:.62,hit(){hitAt(b,col,big,o.word||'ハァッ',col)},draw(c,k,t){const s=step(t);
-    if(k<.55){const f=Math.min(1,k/.15),R=(big?46:36)*f;c.beginPath();for(let i=0;i<=16;i++){const ang=i/16*TAU,sp=i%2?R*.75:R*(1.25+Math.abs(jit(i,s,.35)));const x=a.x+Math.cos(ang)*sp*.8,y=a.y+Math.sin(ang)*sp-(i%2?0:10);i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.globalAlpha=.75;outline(c,col,3);c.globalAlpha=1;
-     if(o.sparks){c.strokeStyle='#0a0005';c.lineWidth=3;for(let z=0;z<3;z++){c.beginPath();let x=a.x+jit(z,s,R),y=a.y+jit(z+2,s,R);c.moveTo(x,y);for(let i=0;i<3;i++){x+=jit(i,s+z,14);y+=jit(i+1,s+z,14);c.lineTo(x,y)}c.stroke()}}
-     c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<3;i++){const x=a.x+jit(i,s,R*.7);c.beginPath();c.moveTo(x,a.y+R*.5);c.lineTo(x+jit(i+1,s,4),a.y-R*1.1);c.stroke()}}
-    if(k>.45&&k<.72){const q=(k-.45)/.17,tip=lerp(a,b,Math.min(1,q)),tail=lerp(a,b,Math.max(0,Math.min(1,q)-.45));glowLine(c,tail,tip,col,big?20:12,1)}}})},
+  // Kaio-ken x20 (redrawn 2026-12-07): red lightning crackles and steam pours off the card as a red orb compresses, then it rockets into the enemy as a red
+  // streak and smashes in with a red shock ring. No text.
+  aura(a,b,col,o){add({dur:1.3,at:.55,hit(){impact(b,col,false);shake(8,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t),m={x:a.x,y:a.y-30},cols=['#a01010',col,'#ffb0a0'];
+    if(k<.4){for(let i=0;i<5;i++){const an=i/5*TAU+s,R=55;bolt(c,m.x+Math.cos(an)*R,m.y+Math.sin(an)*R*.8,m.x+Math.cos(an+1.6)*R*.6,m.y+Math.sin(an+1.6)*R*.5,s*4+i,4,col,1)}for(let i=0;i<4;i++)gasPuff(c,m.x-30+i*20,m.y-40-k*80-i%2*10,10+k*30,.5*(1-k/.4));kiOrb(c,m.x,m.y,10+16*k/.4,col,'#ffd0c8')}
+    else if(k<.56){const q=(k-.4)/.16,p=lerp(m,b,ease(q)),ang=Math.atan2(b.y-m.y,b.x-m.x);slashStreak(c,(m.x+p.x)/2,(m.y+p.y)/2,ang,Math.hypot(p.x-m.x,p.y-m.y)+40,1,1,26,col);kiOrb(c,p.x,p.y,26,col,'#ffd0c8')}
+    else{const p=(k-.56)/.44;hitStar(c,b.x,b.y,60*(1-p)+6,.3,'#ffd0c8');c.strokeStyle=col;c.lineWidth=8*(1-p)+1;c.beginPath();c.arc(b.x,b.y,40+p*130,0,TAU);c.stroke()}
+    c.restore()}})},
   // A thunderclap dash: a zigzag bolt across the board in an instant
   dash(a,b,col,o){const n=o.bolts||1;add({dur:o.quiet?.35:.55,at:.3,hit(){if(!o.quiet)hitAt(b,col,!!o.big,o.word||'霹靂','#ffe04a')},draw(c,k,t){const fade=k<.3?1:Math.max(0,1-(k-.3)/.7),s=step(t),q=Math.min(1,k/.18);
     for(let z=0;z<n;z++){const start=o.quiet?b:a,end=o.quiet?{x:b.x+jit(z,5,70),y:b.y+jit(z,6,60)}:b,tip=lerp(start,end,q);c.globalCompositeOperation='lighter';c.strokeStyle=col;c.globalAlpha=fade;c.lineWidth=o.quiet?3:6;c.beginPath();
@@ -2650,13 +2657,26 @@ const HFX=(()=>{
   frogkumite(a,b,col,o){add({dur:1,draw(c,k,t){const q=ease(Math.min(1,k/.6)),x=a.x+(b.x-a.x)*q,y=a.y+(b.y-a.y)*q-Math.sin(q*Math.PI)*70;c.save();c.translate(x,y);c.globalAlpha=k<.7?.9:(1-k)/.3*.9;
     c.beginPath();c.ellipse(0,0,22,14,0,0,TAU);outline(c,'#7ac85a',2.5);for(const d of [-1,1]){c.beginPath();c.arc(d*10,-12,6,0,TAU);outline(c,'#9fe07a',2);c.fillStyle=INK;c.beginPath();c.arc(d*10,-12,2.5,0,TAU);c.fill()}c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(0,2,10,.2,Math.PI-.2);c.stroke();c.restore();
     if(k>.6){const q2=(k-.6)/.4;for(let i=0;i<3;i++){c.globalAlpha=(1-q2)*.8;c.strokeStyle='#9fe07a';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,20+q2*60+i*12,0,TAU);c.stroke()}}}});sfxText({x:b.x+30,y:b.y-60},'蛙組手','#9fe07a',28,-.15,.5)},
-  // Ki Charge: blue-white ki particles stream into the card, which glows and pulses
-  kicharge(a,b,col,o){add({dur:.9,draw(c,k,t){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<22;i++){const an=i*2.399,r=80*(1-((k*1.6+i/22)%1));c.globalAlpha=.8;c.fillStyle=i%3?'#bfe9ff':'#ffffff';c.beginPath();c.arc(a.x+Math.cos(an)*r,a.y+Math.sin(an)*r,2.2,0,TAU);c.fill()}glow(c,a.x,a.y,30+18*Math.sin(t*14),'rgba(150,210,255,.6)');c.restore()}});ring(a.x,a.y,'#bfe9ff',40,8,.6,3)},
-  // Senzu Bean: a small green bean flips into the air, is crunched, and a burst of green renewal washes over you
-  senzu(a,b,col,o){add({dur:1,at:.55,hit(){VFX.heal(b);ring(b.x,b.y,'#7dff9a',10,90,.5,6);sparks(b.x,b.y,'#9fffb0',14,180,.5,3,-60)},draw(c,k,t){if(k>.55)return;const q=k/.55,x=a.x+(b.x-a.x)*q,y=a.y+(b.y-a.y)*q-Math.sin(q*Math.PI)*90;c.save();c.translate(x,y);c.rotate(t*12);c.beginPath();c.ellipse(0,0,9,6,0,0,TAU);outline(c,'#5ac85a',2);c.fillStyle='#9fe07a';c.beginPath();c.ellipse(-2,-2,3,2,0,0,TAU);c.fill();c.restore()}});sfxText({x:b.x+30,y:b.y-60},'ポリッ','#9fe07a',26,-.15,.5)},
-  // Flying Nimbus: a golden cloud swoops in a loop and leaves a trail of speed lines over the items beside it
-  nimbus(a,b,col,o){add({dur:1,draw(c,k,t){const an=k*TAU*.9,x=a.x+Math.cos(an)*70,y=a.y-30+Math.sin(an)*28;c.save();c.globalAlpha=k<.85?1:(1-k)/.15;for(let j=6;j>=0;j--){const aj=an-j*.12;c.globalAlpha=(j?.15:1)*(k<.85?1:(1-k)/.15);c.fillStyle='#ffe07a';const xx=a.x+Math.cos(aj)*70,yy=a.y-30+Math.sin(aj)*28;for(let i=0;i<4;i++){c.beginPath();c.arc(xx-14+i*9,yy+(i%2?-3:2),9,0,TAU);c.fill()}}
-    c.globalAlpha=k<.85?1:(1-k)/.15;c.strokeStyle='#c89a2a';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.arc(x-14+i*9,y+(i%2?-3:2),9,Math.PI,0);c.stroke()}c.restore()}});speedLines(a,'#ffe07a',.4,14)},
+  // Ki Charge (redrawn 2026-12-07, unique per Max): the ground cracks under you, rocks lift and float upward, and a
+  // column of pale blue light with ripple rings rises as ki gathers. No aura silhouette.
+  kicharge(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t),g=b.y+44,q=ease(Math.min(1,k/.3));
+    c.strokeStyle=INK;c.lineWidth=3;for(let i=0;i<6;i++){const an=Math.PI*(.05+i*.18),r=30+q*60;c.beginPath();c.moveTo(b.x,g);c.lineTo(b.x+Math.cos(an)*r*.5+jit(i,1,6),g+Math.sin(an)*r*.08);c.lineTo(b.x+Math.cos(an)*r,g+Math.sin(an)*r*.16);c.stroke()}
+    for(let i=0;i<3;i++){const u=((k*1.6)+i/3)%1;c.strokeStyle='rgba(159,220,255,'+(1-u)*.8+')';c.lineWidth=4;c.beginPath();c.ellipse(b.x,g,30+u*90,8+u*20,0,0,TAU);c.stroke()}
+    c.save();c.globalAlpha*=.35*q;c.fillStyle='#9fdcff';c.fillRect(b.x-34,g-200*q,68,200*q);c.globalAlpha/=.35;c.restore();c.strokeStyle='#eafaff';c.lineWidth=3;for(let i=0;i<6;i++){const x=b.x-28+i*11,u=((k*2.4)+i*.37)%1,y=g-u*210*q;c.globalAlpha=fo(k)*Math.sin(u*Math.PI);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-30);c.stroke()}c.globalAlpha=fo(k);
+    for(let i=0;i<7;i++){const u=Math.min(1,Math.max(0,(k-.1-i*.05)/.6)),x=b.x+jit(i,2,90),y=g-u*130-Math.sin(t*3+i)*4;rubble(c,x,y,5+i%3*3,u*2+i+Math.sin(t*2+i)*.2,i)}
+    c.restore()}})},
+  // Senzu Bean (redrawn 2026-12-07): a big green bean flips up beside you, cracks in two, and green rings and plus signs
+  // wash over you as you heal.
+  senzu(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+110,q=Math.min(1,k/.35),y=b.y+20-Math.sin(q*Math.PI)*110;
+    if(k<.45){c.save();c.translate(cx,k<.35?y:b.y-10);c.rotate(k*14);c.beginPath();c.ellipse(0,0,32,21,0,0,TAU);outline(c,'#5ac85a',3);c.strokeStyle='#2a8a3a';c.lineWidth=2.5;c.beginPath();c.moveTo(-14,0);c.quadraticCurveTo(0,-6,14,0);c.stroke();c.restore()}
+    else{const p=Math.min(1,(k-.45)/.2);for(const sx of [-1,1]){c.save();c.translate(cx+sx*p*24,b.y-10+p*p*40);c.rotate(sx*p*2);c.beginPath();c.ellipse(0,0,16,21,0,sx<0?Math.PI*.5:-Math.PI*.5,sx<0?Math.PI*1.5:Math.PI*.5);c.closePath();outline(c,'#5ac85a',2.5);c.restore()}}
+    if(k>.45){const p=(k-.45)/.55;for(let i=0;i<2;i++){const u=Math.min(1,p*1.5-i*.3);if(u>0){c.strokeStyle='rgba(108,255,138,'+(1-u)+')';c.lineWidth=6;c.beginPath();c.arc(b.x,b.y,30+u*90,0,TAU);c.stroke()}}for(let i=0;i<6;i++){const u=(p+i/6)%1;c.globalAlpha=fo(k)*(1-u);plusSign(c,b.x+jit(i,2,55),b.y+30-u*120,10,'#6cff8a')}}
+    c.restore()}})},
+  // Flying Nimbus (redrawn 2026-12-07): a big golden cloud swoops in a loop around you, trailing speed lines.
+  nimbus(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();c.globalAlpha=fo(k);const an=-Math.PI*.8+k*TAU*1.1,x=b.x+Math.cos(an)*120,y=b.y+Math.sin(an)*60;
+    for(let i=1;i<10;i++){const a2=an-i*.12;c.globalAlpha=fo(k)*(1-i/10)*.6;c.fillStyle='#ffe07a';c.beginPath();c.arc(b.x+Math.cos(a2)*120,b.y+Math.sin(a2)*60,18-i,0,TAU);c.fill()}c.globalAlpha=fo(k);
+    for(const [dx,dy,r] of [[-26,4,16],[-8,-6,20],[14,-4,18],[30,6,14],[0,10,18]]){c.fillStyle=INK;c.beginPath();c.arc(x+dx,y+dy,r+3,0,TAU);c.fill()}for(const [dx,dy,r] of [[-26,4,16],[-8,-6,20],[14,-4,18],[30,6,14],[0,10,18]]){c.fillStyle='#ffd23f';c.beginPath();c.arc(x+dx,y+dy,r,0,TAU);c.fill()}c.fillStyle='#fff3b0';c.beginPath();c.arc(x-10,y-10,9,0,TAU);c.fill();
+    c.restore()}})},
   // Weighted Gi (redrawn 2026-12-04): Piccolo's weighted turban and cape drop off you and crater the floor with a THUD,
   // dust rolls out, then a light blue speed aura shows you're free of the weight.
   weightedgi(a,b,col,o){const fy=b.y+62;add({dur:1.25,at:.4,hit(){shake(5,200);sparks(b.x,fy,'#c8b8a0',14,150,.45,3,260)},draw(c,k,t){c.save();
@@ -2675,27 +2695,19 @@ const HFX=(()=>{
      c.globalAlpha=.6*al;c.strokeStyle='#fff6d8';c.lineWidth=1.5;for(let i=0;i<5;i++){const y=b.y-44+i*22;c.beginPath();c.moveTo(b.x+20+60*e,y);c.lineTo(b.x+60+120*e,y);c.stroke()}}
     if(k>.45){const q=(k-.45)/.55,e=ease(q);c.globalAlpha=.7*(1-q);c.strokeStyle='#ffd27a';c.lineWidth=3*(1-q)+1;c.beginPath();c.ellipse(a.x,a.y,20+50*e,10+22*e,0,0,TAU);c.stroke();
      c.globalAlpha=.35*Math.sin(q*Math.PI);glow(c,a.x,a.y,46,'rgba(255,200,90,.6)')}c.restore()}});sfxText({x:b.x+40,y:b.y-60},'シュン','#ffe9b0',26,-.1,.05)},
-  // Kamehameha (2026-12-04): "Ka-me-ha-me..." a blue orb swells between the cupped hands, light pulled inward;
-  // "...HA!" a thick blue wave with a white core drives into the enemy and swirls into a ball on impact, then thins away.
-  kamehame(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y),W0=o.big===false?14:24;
-   add({dur:1.35,at:.56,hit(){hitAt(b,'#6fd3ff',o.big!==false,'波ーッ!!','#dff6ff')},draw(c,k,t){c.save();c.globalCompositeOperation='lighter';
-    if(k<.5){const q=ease(Math.min(1,k/.42)),r=6+16*q;for(let i=0;i<14;i++){const an=i*2.4+t*3,d=70*(1-((k*2.2+i/14)%1));c.globalAlpha=.7;c.fillStyle=i%3?'#9fdcff':'#ffffff';c.beginPath();c.arc(a.x+Math.cos(an)*d,a.y+Math.sin(an)*d,2,0,TAU);c.fill()}
-     c.globalAlpha=.9;glow(c,a.x,a.y,r*2.6,'rgba(90,180,255,.55)');c.fillStyle='#6fd3ff';c.beginPath();c.arc(a.x,a.y,r,0,TAU);c.fill();c.fillStyle='#f4fbff';c.beginPath();c.arc(a.x,a.y,r*.55,0,TAU);c.fill()}
-    if(k>=.42){const grow=Math.min(1,(k-.42)/.14),thin=k>.82?1-(k-.82)/.18:1,len=L*ease(grow),w=W0*thin*(1+.06*Math.sin(t*40));c.translate(a.x,a.y);c.rotate(ang);c.lineCap='round';
-     c.globalAlpha=.35*thin;c.strokeStyle='#3a9cff';c.lineWidth=w*2;c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke();
-     c.globalAlpha=.85*thin;c.strokeStyle='#6fd3ff';c.lineWidth=w;c.stroke();c.globalAlpha=thin;c.strokeStyle='#f4fbff';c.lineWidth=w*.42;c.stroke();
-     c.globalAlpha=.5*thin;c.strokeStyle='#dff6ff';c.lineWidth=2;for(let i=0;i<6;i++){const x=((t*500+i*L/6)%Math.max(1,len));c.beginPath();c.ellipse(x,0,4,w*.55,0,0,TAU);c.stroke()}
-     if(grow>=1){const r=w*1.5+8*Math.sin(t*30);c.globalAlpha=.8*thin;c.fillStyle='#6fd3ff';c.beginPath();c.arc(len,0,r,0,TAU);c.fill();c.fillStyle='#f4fbff';c.beginPath();c.arc(len,0,r*.5,0,TAU);c.fill()}}
+  // Kamehameha (redrawn 2026-12-07): blue ki gathers into an orb at the card, then a thick blue beam with a white core
+  // blasts across into the enemy and bursts. No text. The Super Kamehameha (o.huge) is wider and longer.
+  kamehame(a,b,col,o){const W0=o.big===false?18:o.huge?40:30;add({dur:o.huge?1.6:1.35,at:.56,hit(){impact(b,'#6fd3ff',o.big!==false);shake(o.huge?10:7,340)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-30};
+    if(k<.45){const q=ease(Math.min(1,k/.4)),r=8+W0*.75*q;for(let i=0;i<14;i++){const an=i*2.4+t*3,d=80*(1-((k*2.2+i/14)%1));c.fillStyle=i%3?'#9fdcff':'#eafaff';c.beginPath();c.arc(m.x+Math.cos(an)*d,m.y+Math.sin(an)*d,3,0,TAU);c.fill()}kiOrb(c,m.x,m.y,r,'#4ab0f0','#eafaff')}
+    else{const q=Math.min(1,(k-.45)/.12),tip=lerp(m,b,q),al=k>.8?(1-k)/.2:1,w=W0*1.9*(1+.08*Math.sin(t*40));railBeam(c,m,tip,w,al,'#2a8ae0','#6fd3ff','#f4fbff');kiOrb(c,m.x,m.y,W0*.8*al+2,'#4ab0f0','#eafaff');
+     if(k>.56){const p=(k-.56)/.44;c.globalAlpha=fo(k)*(1-p);kiOrb(c,b.x,b.y,W0*1.3+p*50,'#4ab0f0','#eafaff');c.strokeStyle='#9fdcff';c.lineWidth=6*(1-p)+1;c.beginPath();c.arc(b.x,b.y,50+p*120,0,TAU);c.stroke()}}
     c.restore()}})},
-  // Spirit Bomb (2026-12-04): energy streams in from all around into a huge blue-white sphere held overhead,
-  // which is thrown slowly down onto the enemy and swallows it in a soft blue dome.
-  genkidama(a,b,col,o){const big=o.big!==false,R=big?58:36,top={x:a.x,y:a.y-120};add({dur:2,at:.78,hit(){hitAt(b,'#9cf0ff',big,'元気玉','#dff8ff');ring(b.x,b.y,'#9cf0ff',20,big?170:110,.6,8)},draw(c,k,t){c.save();c.globalCompositeOperation='lighter';
-    const fill=Math.min(1,k/.48),r=6+(R-6)*ease(fill);
-    if(k<.55){for(let i=0;i<26;i++){const an=i*2.399,ph=(k*1.8+i/26)%1,d=60+260*(1-ph);c.globalAlpha=.75*ph;c.fillStyle=i%4?'#bfefff':'#ffffff';c.beginPath();c.arc(top.x+Math.cos(an)*d,top.y+Math.sin(an)*d*.7,2.2,0,TAU);c.fill()}}
-    let p=top,rr=r;if(k>=.55){const q=Math.min(1,(k-.55)/.23),e=q*q;p={x:top.x+(b.x-top.x)*e,y:top.y+(b.y-top.y)*e-Math.sin(q*Math.PI)*30};rr=R*(1-.15*q)}
-    if(k<.8){c.globalAlpha=.6;glow(c,p.x,p.y,rr*1.7,'rgba(110,200,255,.45)');const g=c.createRadialGradient(p.x-rr*.3,p.y-rr*.3,rr*.1,p.x,p.y,rr);g.addColorStop(0,'rgba(240,252,255,.95)');g.addColorStop(.6,'rgba(150,225,255,.7)');g.addColorStop(1,'rgba(80,170,255,.35)');c.globalAlpha=.9;c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,rr,0,TAU);c.fill();
-     c.strokeStyle='#e8fbff';c.lineWidth=1.5;for(let i=0;i<3;i++){const s0=step(t)+i,an=jit(s0,1,3);c.globalAlpha=.7;c.beginPath();c.moveTo(p.x+Math.cos(an)*rr,p.y+Math.sin(an)*rr);c.lineTo(p.x+Math.cos(an)*(rr+10)+jit(s0,2,6),p.y+Math.sin(an)*(rr+10)+jit(s0,3,6));c.stroke()}}
-    if(k>=.78){const q=(k-.78)/.22,dr=rr+(big?90:50)*ease(q);c.globalAlpha=.45*(1-q);const g=c.createRadialGradient(b.x,b.y,dr*.2,b.x,b.y,dr);g.addColorStop(0,'rgba(200,245,255,.5)');g.addColorStop(1,'rgba(90,180,255,0)');c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,dr,0,TAU);c.fill()}
+  // Spirit Bomb (redrawn 2026-12-07): sparks of energy stream in from all around into a huge blue-white sphere above the
+  // card, which then drops onto the enemy in a massive blast with flying rubble. No text.
+  genkidama(a,b,col,o){add({dur:2.2,at:.72,hit(){impact(b,'#9cf0ff',true);shake(12,600)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,h={x:a.x+40,y:Math.max(top+90,a.y-210)};
+    if(k<.55){const q=ease(Math.min(1,k/.5)),R=20+70*q;for(let i=0;i<24;i++){const an=i/24*TAU+jit(i,1,.2),u=(k*1.8+i/24)%1,d=320*(1-u);c.fillStyle=i%2?'#bff4ff':'#ffffff';c.beginPath();c.arc(h.x+Math.cos(an)*d,h.y+Math.sin(an)*d*.7,3.5,0,TAU);c.fill()}kiOrb(c,h.x,h.y,R,'#7fd8ff','#f0fdff')}
+    else if(k<.72){const q=Math.pow((k-.55)/.17,1.5),p=lerp(h,b,q);kiOrb(c,p.x,p.y,90,'#7fd8ff','#f0fdff')}
+    else{const p=(k-.72)/.28;c.globalAlpha=fo(k)*(1-p*.8);kiOrb(c,b.x,b.y,90+p*110,'#7fd8ff','#f0fdff');c.globalAlpha=fo(k);c.strokeStyle='#bff4ff';c.lineWidth=8*(1-p)+1;c.beginPath();c.ellipse(b.x,b.y+30,80+p*200,20+p*50,0,0,TAU);c.stroke();for(let i=0;i<12;i++)rubble(c,b.x+Math.cos(i*.52)*p*170,b.y-20+Math.sin(i*.52)*p*40-p*90+p*p*200,6+i%3*2,p*7+i,i)}
     c.restore()}})},
   // Galick Gun (2026-12-04): "Galick..." both palms forward, a violet aura crackles with pink lightning around him;
   // "...FIRE!" a thick purple wave with a pink-white core, lightning wrapping it, crashes into the enemy.
@@ -2739,10 +2751,16 @@ const HFX=(()=>{
      c.strokeStyle='#bfe9ff';c.lineWidth=1.2;for(let i=0;i<3;i++){const s0=-t*10+i*2.1;c.globalAlpha=.6*fade;c.beginPath();c.ellipse(p.x,p.y,r*1.5,r*.55,s0,0,Math.PI*1.3);c.stroke()}}
     if(k>.78){const q=(k-.78)/.22,R=30+(big?120:80)*ease(q);c.globalAlpha=.7*(1-q);c.strokeStyle='#9cdcff';c.lineWidth=3;for(let i=0;i<4;i++){const s0=i*Math.PI/2+q*4;c.beginPath();c.arc(b.x,b.y,R*(.7+.1*i),s0,s0+1.6);c.stroke()}}
     c.restore()}})},
-  kaioken(a,b,col,o){add({dur:1.1,draw(c,k,t){c.save();c.translate(b.x,b.y);c.globalCompositeOperation='lighter';const g=Math.sin(k*Math.PI);for(let i=0;i<16;i++){const x=(i-8)*8,h=50+30*Math.abs(Math.sin(t*12+i*1.3));c.globalAlpha=.55*g;c.fillStyle=i%2?'#ff2a2a':'#ff6a4a';c.beginPath();c.moveTo(x-7,40);c.quadraticCurveTo(x-2,40-h*.6,x,40-h);c.quadraticCurveTo(x+2,40-h*.6,x+7,40);c.fill()}glow(c,0,0,70*g,'rgba(255,40,40,.4)');c.restore()}});sfxText({x:b.x+30,y:b.y-70},'界王拳','#ff2a2a',34)},
-  // Ultra Instinct: a silver aura, calm; afterimages flicker beside you as you sidestep
-  ultrainstinct(a,b,col,o){add({dur:1.4,draw(c,k,t){c.save();c.translate(b.x,b.y);const g=Math.sin(k*Math.PI);c.globalCompositeOperation='lighter';glow(c,0,0,80*g,'rgba(200,215,255,.45)');for(let i=0;i<20;i++){const an=i/20*TAU+t*.8,r=46+6*Math.sin(t*5+i);c.globalAlpha=.6*g;c.fillStyle='#e8eeff';c.beginPath();c.arc(Math.cos(an)*r,Math.sin(an)*r,2,0,TAU);c.fill()}
-    c.globalCompositeOperation='source-over';for(const d of [-1,1]){const off=d*(20+30*Math.abs(Math.sin(t*3)));c.globalAlpha=.25*g;c.fillStyle='#c8d4ff';c.beginPath();c.ellipse(off,0,20,32,0,0,TAU);c.fill()}c.restore()}});sfxText({x:b.x+30,y:b.y-70},'身勝手の極意','#e8eeff',24)},
+  // Kaio-ken (redrawn 2026-12-07): a big blazing red aura bursts up around you and pulses.
+  kaioken(a,b,col,o){add({dur:1.4,draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t),h=Math.sin(Math.min(1,k/.25)*Math.PI/2)*(1+.08*Math.sin(t*30));kiAura(c,b.x,b.y,74,['#a01010','#ff2a2a','#ffb0a0'],s,h);
+    if(k<.4){const p=k/.4;c.strokeStyle='rgba(255,60,60,'+(1-p)+')';c.lineWidth=6;c.beginPath();c.arc(b.x,b.y,40+p*90,0,TAU);c.stroke()}c.restore()}})},
+  // Ultra Instinct (redrawn 2026-12-07, unique per Max): calm silver wisps drift slowly around you in a loose orbit,
+  // trailing thin smoke-like ribbons, and silver afterimage outlines slip to either side as you dodge. No spiky aura.
+  ultrainstinct(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.3));c.lineCap='round';
+    for(let i=0;i<5;i++){const ph=i/5*TAU+t*1.2;c.beginPath();for(let j=0;j<24;j++){const an=ph-j*.06,rx=(70+i*6)*q,ry=(40+i*4)*q;c.lineTo(b.x+Math.cos(an)*rx,b.y-10+Math.sin(an)*ry-j*1.2)}c.lineWidth=7;c.strokeStyle='rgba(30,36,60,.35)';c.stroke();c.lineWidth=4;c.strokeStyle=i%2?'#e8eeff':'#b8c4e0';c.stroke();
+     const hx=b.x+Math.cos(ph)*(70+i*6)*q,hy=b.y-10+Math.sin(ph)*(40+i*4)*q;c.fillStyle='#ffffff';c.beginPath();c.arc(hx,hy,4,0,TAU);c.fill()}
+    if(k>.35){const p=Math.min(1,(k-.35)/.3);for(const sx of [-1,1])for(let i=1;i<=2;i++){c.strokeStyle='rgba(220,230,255,'+(.8-i*.3)*(1-Math.max(0,k-.75)*4)+')';c.lineWidth=4;c.strokeRect(b.x-30+sx*p*45*i,b.y-30,60,60)}}
+    c.restore()}})},
   // ---- Vegeta support items (Claude 2026-11-05) ----
   // Saiyan Armor: white chest plate and gold shoulder guards snap into place over you, then a blue shield shimmer
   saiyanarmor(a,b,col,o){add({dur:1,at:.45,hit(){ring(b.x,b.y,'#9cc8ff',20,90,.45,5);sparks(b.x,b.y,'#e8f2ff',10,140,.4,2.5)},draw(c,k,t){const q=Math.min(1,k/.4),e=1-Math.pow(1-q,3),fade=k>.75?(1-k)/.25:1;c.save();c.globalAlpha=fade;
@@ -3919,16 +3937,20 @@ const HFX=(()=>{
      if(o.texture!==false)flameSpr(c,sx,y-h*.45,h*.8,t,o.blue?'blue':'',i,{alpha:.55,add:true})}
     if(o.blue||o.bolts){for(let i=0;i<3;i++){c.strokeStyle='rgba(200,240,255,.9)';c.lineWidth=2;c.beginPath();let px=x+jit(i,step(t),50),py=y-90;c.moveTo(px,py);for(let s=0;s<5;s++){px+=jit(i,s+step(t),14);py+=16;c.lineTo(px,py)}c.stroke()}}
     c.restore()}})},
-  // Destructo Disc (Krillin): a razor-thin spinning disc of ki raised overhead and thrown; it slices clean through
-  destructodisc(a,b,col,o){add({dur:1,at:.62,hit(){hitAt(b,'#ffe04a',false,'気円斬','#fff6c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const top={x:a.x,y:a.y-80},q=k<.35?0:ease(Math.min(1,(k-.35)/.27)),p=k<.35?top:lerp(top,{x:b.x+60,y:b.y},q),r=k<.35?10+24*(k/.35):34;
-    c.save();c.translate(p.x,p.y);c.scale(1,.28);c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,240,140,.9)';c.lineWidth=5;c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();glow(c,0,0,r,'rgba(255,230,120,.35)');for(let i=0;i<8;i++){const an=i/8*TAU+t*30;c.fillStyle='#fff';c.fillRect(Math.cos(an)*r-1,Math.sin(an)*r-1,3,3)}c.restore();
-    if(q>.85){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(b.x-50,b.y);c.lineTo(b.x+50,b.y);c.stroke()}c.restore()}})},
-  // Special Beam Cannon (Piccolo): two fingers to the forehead charge with crackling energy, then a thin beam with a spiral wrapped round it
-  beamcannon(a,b,col,o){add({dur:1.4,at:1,hit(){hitAt(b,'#ffe04a',true,'魔貫光殺砲','#fff6c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const src={x:a.x+10,y:a.y-50};
-    if(k<.62){const q=k/.62;c.globalCompositeOperation='lighter';glow(c,src.x,src.y,8+20*q,'rgba(255,240,140,.9)');for(let i=0;i<6;i++){c.strokeStyle='rgba(255,250,200,.8)';c.lineWidth=1.5;c.beginPath();let x=src.x,y=src.y;c.moveTo(x,y);for(let s=0;s<3;s++){x+=jit(i,s+step(t),14);y+=jit(i+4,s+step(t),14);c.lineTo(x,y)}c.stroke()}
-     c.globalCompositeOperation='source-over';c.fillStyle='#5aa85a';c.beginPath();c.roundRect(src.x-4,src.y-2,16,6,3);c.fill()}
-    else{const q=ease(Math.min(1,(k-.62)/.18)),ang=Math.atan2(b.y-src.y,b.x-src.x),d=Math.hypot(b.x-src.x,b.y-src.y)*q;c.translate(src.x,src.y);c.rotate(ang);c.globalCompositeOperation='lighter';
-     c.strokeStyle='rgba(255,240,150,.9)';c.lineWidth=5;c.beginPath();c.moveTo(0,0);c.lineTo(d,0);c.stroke();c.strokeStyle='rgba(255,250,220,.95)';c.lineWidth=2.5;c.beginPath();for(let x=0;x<=d;x+=3){const y=Math.sin(x*.12-t*30)*12;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  // Destructo Disc (redrawn 2026-12-07): a big spinning disc of yellow ki, razor thin, whirs across and slices clean
+  // through the enemy, leaving a bright cut.
+  destructodisc(a,b,col,o){add({dur:1.2,at:.5,hit(){impact(b,'#ffe04a',false);shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-90},q=Math.min(1,k/.5),p=lerp(m,{x:b.x+40,y:b.y},ease(q));
+    if(k<.62){const x=k<.5?p.x:b.x+40+(k-.5)*600,y=k<.5?p.y:b.y;c.save();c.translate(x,y);for(let i=0;i<2;i++){c.beginPath();c.ellipse(0,0,66-i*20,15-i*4,0,0,TAU);c.fillStyle=i?'#fff6c8':'#ffd23f';c.fill();c.lineWidth=i?1:3;c.strokeStyle=INK;c.stroke()}
+     c.strokeStyle='rgba(255,250,220,.9)';c.lineWidth=2;for(let j=0;j<4;j++){const an=t*30+j*Math.PI/2;c.beginPath();c.ellipse(0,0,58,13,0,an,an+.6);c.stroke()}c.restore()}
+    if(k>.48)slashStreak(c,b.x,b.y,0,220,Math.min(1,(k-.48)/.1),k>.75?(1-k)/.25:1,14,'#ffd23f');
+    c.restore()}})},
+  // Special Beam Cannon (redrawn 2026-12-07): crackling yellow energy charges at the card, then a straight yellow beam
+  // fires with a purple spiral twisting around it and drills into the enemy. No drawn figure, no text.
+  beamcannon(a,b,col,o){add({dur:1.4,at:.6,hit(){impact(b,'#ffe04a',false);shake(8,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-30},s=step(t);
+    if(k<.45){for(let i=0;i<4;i++)bolt(c,m.x+jit(i,s,30),m.y+jit(i+2,s,30),m.x,m.y,s+i,3,'#ffe04a',0);kiOrb(c,m.x,m.y,8+14*k/.45,'#ffd23f','#fffbe8')}
+    else{const q=Math.min(1,(k-.45)/.15),tip=lerp(m,b,q),al=k>.8?(1-k)/.2:1,dx=tip.x-m.x,dy=tip.y-m.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;railBeam(c,m,tip,22,al,'#e0b020','#ffe04a','#fffbe8');
+     c.globalAlpha=fo(k)*al;for(const [w,cl] of [[9,INK],[6,'#b070e0']]){c.lineWidth=w;c.strokeStyle=cl;c.beginPath();for(let j=0;j<=60;j++){const u=j/60,r=24*Math.sin(u*TAU*5-t*30);c.lineTo(m.x+dx*u+nx*r,m.y+dy*u+ny*r)}c.stroke()}
+     if(k>.6){const p=(k-.6)/.4;hitStar(c,b.x,b.y,50*(1-p)+6,.2,'#fffbe8')}}
     c.restore()}})},
   // Ki blast barrage (Vegeta): a storm of yellow ki blasts thrown hand over hand
   kiblasts(a,b,col,o){const C=col||'#ffe04a';add({dur:1,at:.55,hit(){hitAt(b,C,false,o.word||'ダダダダ',C)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.globalCompositeOperation='lighter';for(let i=0;i<12;i++){const d=i*.035,q=Math.min(1,Math.max(0,(k-d)/.4));if(!q||q>=1)continue;const p=lerp({x:a.x+16,y:a.y-24+jit(i,1,16)},{x:b.x+jit(i,2,30),y:b.y+jit(i,3,30)},q);glow(c,p.x,p.y,16,C+'cc');glow(c,p.x,p.y,6,'rgba(255,255,255,.95)')}
@@ -4125,10 +4147,13 @@ const HFX=(()=>{
     if(k<.45){const q=k/.45;c.fillStyle='#050508';c.beginPath();c.arc(src.x,src.y,6+16*q,0,TAU);c.fill();c.strokeStyle='#1aff8a';c.lineWidth=3;c.stroke();for(let i=0;i<6;i++){const an=i/6*TAU+t*8;c.strokeStyle='rgba(30,255,140,.8)';c.lineWidth=2;c.beginPath();c.arc(src.x,src.y,(6+16*q)+6+i,an,an+.6);c.stroke()}}
     else{const q=ease(Math.min(1,(k-.45)/.15)),ang=Math.atan2(b.y-src.y,b.x-src.x),d=Math.hypot(b.x-src.x,b.y-src.y)*q;c.save();c.translate(src.x,src.y);c.rotate(ang);c.fillStyle='#050508';c.fillRect(0,-14,d,28);c.strokeStyle='#1aff8a';c.lineWidth=3;c.strokeRect(0,-14,d,28);
      for(let i=0;i<10;i++){const x=(i/10*d+t*400)%Math.max(1,d);flameSpr(c,x,-18,22,t,'',i,{tint:undefined,alpha:.0});c.strokeStyle='rgba(30,255,140,.7)';c.lineWidth=2;c.beginPath();c.moveTo(x,-14);c.quadraticCurveTo(x+6,-24-jit(i,step(t),6),x+12,-14);c.moveTo(x,14);c.quadraticCurveTo(x+6,24+jit(i+3,step(t),6),x+12,14);c.stroke()}c.restore()}c.restore()}})},
-  // Masenko (Gohan): both palms raised above his head, the yellow energy gathers there and fires down at the target
-  masenko(a,b,col,o){add({dur:1.15,at:.72,hit(){hitAt(b,'#ffe04a',true,'魔閃光','#fff6c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const hp={x:a.x,y:a.y-80};
-    c.strokeStyle='#f0c49b';c.lineWidth=7;c.lineCap='round';for(const d of [-1,1]){c.beginPath();c.moveTo(a.x+d*12,a.y-30);c.lineTo(hp.x+d*6,hp.y+6);c.stroke()}
-    if(k<.5){c.globalCompositeOperation='lighter';glow(c,hp.x,hp.y,10+26*k/.5,'rgba(255,230,90,.95)')}else{const q=ease(Math.min(1,(k-.5)/.2)),p=lerp(hp,b,q);c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,220,80,.7)';c.lineWidth=30;c.beginPath();c.moveTo(hp.x,hp.y);c.lineTo(p.x,p.y);c.stroke();c.strokeStyle='rgba(255,255,220,.95)';c.lineWidth=10;c.stroke()}c.restore()}})},
+  // Masenko (redrawn 2026-12-07): yellow energy gathers into a bright orb above the card, then fires down as a thick
+  // yellow beam that bursts on the enemy. No drawn figure, no text.
+  masenko(a,b,col,o){add({dur:1.4,at:.58,hit(){impact(b,'#ffe04a',false);shake(7,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-80};
+    if(k<.45){const q=ease(Math.min(1,k/.4));for(let i=0;i<12;i++){const an=i*2.4+t*3,d=70*(1-((k*2.2+i/12)%1));c.fillStyle='#fff3b0';c.beginPath();c.arc(m.x+Math.cos(an)*d,m.y+Math.sin(an)*d,3,0,TAU);c.fill()}kiOrb(c,m.x,m.y,10+20*q,'#ffc21a','#fffbe8')}
+    else{const q=Math.min(1,(k-.45)/.12),tip=lerp(m,b,q),al=k>.8?(1-k)/.2:1;railBeam(c,m,tip,44,al,'#e0a010','#ffd23f','#fffbe8');kiOrb(c,m.x,m.y,24*al+2,'#ffc21a','#fffbe8');
+     if(k>.58){const p=(k-.58)/.42;c.globalAlpha=fo(k)*(1-p);kiOrb(c,b.x,b.y,36+p*50,'#ffc21a','#fffbe8')}}
+    c.restore()}})},
   // Final Shine Attack (Vegeta, GT): a green orb charges in one outstretched palm, then a huge green beam with a spiral wrapped around it
   finalshine(a,b,col,o){add({dur:1.25,at:.78,hit(){hitAt(b,'#3aff6a',true,'ファイナルシャインアタック','#c8ffd0');shake(13,450)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const src={x:a.x+26,y:a.y-24};
     if(k<.5){const q=k/.5;c.globalCompositeOperation='lighter';glow(c,src.x,src.y,14+30*q,'rgba(60,255,110,.9)');for(let i=0;i<8;i++){const an=i/8*TAU+t*6,r=50*(1-q);glow(c,src.x+Math.cos(an)*r,src.y+Math.sin(an)*r,6,'rgba(160,255,180,.8)')}}
@@ -4152,10 +4177,11 @@ const HFX=(()=>{
     c.fillStyle='#c8a050';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.roundRect(-8,-90,22,90,10);c.fill();c.stroke();c.strokeStyle='#8a6a30';c.lineWidth=1.5;for(let i=0;i<6;i++){c.beginPath();c.moveTo(-6,-80+i*13);c.lineTo(10,-76+i*13);c.stroke()}
     c.fillStyle='#c8a050';c.beginPath();c.ellipse(3,-98,18,14,0,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2.5;c.stroke();c.fillStyle='#1a1a1a';for(let i=0;i<4;i++){c.beginPath();c.moveTo(-12+i*8,-108);c.quadraticCurveTo(-14+i*8,-124,-6+i*8,-128);c.lineTo(-8+i*8,-108);c.fill()}c.restore();
     if(k>.4)claws(c,b.x,b.y,ease(Math.min(1,(k-.4)/.2)),'#ffe0a0',4,100,-2.2);c.restore()}})},
-  // Afterimages: each technique its own
-  // Afterimage Technique (Goku): Goku stands still as an afterimage while the real one flickers away; the afterimage dissolves
-  zanzoken(a,b,col,o){add({dur:1.1,at:.6,hit(){sfxText({x:b.x+20,y:b.y-70},'残像拳','#ffd23f',30)},draw(c,k,t){c.save();const fig=(x,y,al)=>{c.globalAlpha=al;c.fillStyle='#ff8a2a';c.beginPath();c.moveTo(x-12,y-22);c.lineTo(x+12,y-22);c.lineTo(x+10,y+20);c.lineTo(x-10,y+20);c.closePath();c.fill();c.fillStyle='#1a1a2a';for(let i=0;i<5;i++){c.beginPath();c.moveTo(x-12+i*6,y-42);c.lineTo(x-8+i*6,y-58+Math.abs(i-2)*5);c.lineTo(x-4+i*6,y-42);c.fill()}c.fillStyle='#f0c49b';c.beginPath();c.arc(x,y-34,10,0,TAU);c.fill()};
-    fig(b.x,b.y,fo(k)*(k<.4?1:Math.max(0,1-(k-.4)/.5))*.9);if(k>.4&&k<.5){c.globalAlpha=1;c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();c.moveTo(b.x-40+i*20,b.y-50);c.lineTo(b.x-30+i*20,b.y+30);c.stroke()}}if(k>.5)fig(b.x+70,b.y-10,fo(k));c.restore()}})},
+  // Afterimage Technique (redrawn 2026-12-07): a row of fading gold afterimage outlines of your portrait flickers out to
+  // the side with speed lines, then snaps back. Effects only, no drawn figure.
+  zanzoken(a,b,col,o){add({dur:1.3,draw(c,k,t){c.save();c.globalAlpha=fo(k);const p=k<.6?ease(k/.6):1-ease((k-.6)/.4);
+    for(let i=1;i<=4;i++){const x=b.x+p*i*40;c.globalAlpha=fo(k)*(1-i*.2)*(Math.floor(t*20+i)%2?1:.6);c.strokeStyle='#ffd23f';c.lineWidth=5;c.strokeRect(x-32,b.y-32,64,64);c.strokeStyle=INK;c.lineWidth=1.5;c.strokeRect(x-35,b.y-35,70,70)}
+    c.globalAlpha=fo(k);speedLinesTo(c,b.x+p*100,b.y,Math.PI,120,6,4,'rgba(255,224,120,.8)');c.restore()}})},
   // Divine reflexes (Beerus): he barely moves - a lazy lean, a purple flicker and a finger-flick deflects the attack
   godreflex(a,b,col,o){add({dur:1,at:.5,hit(){sfxText({x:b.x+20,y:b.y-70},'破壊神','#c8a8ff',30);ring(b.x,b.y,'#c8a8ff',6,50,.3,2)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.5,1.5);c.translate(-b.x,-b.y);c.translate(b.x,b.y);c.scale(1.4,1.4);c.translate(-b.x,-b.y);const lean=Math.sin(Math.min(1,k/.5)*Math.PI)*12;
     c.globalCompositeOperation='lighter';glow(c,b.x+lean,b.y-10,50,'rgba(160,110,255,.3)');c.globalCompositeOperation='source-over';c.strokeStyle='rgba(200,170,255,.8)';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.moveTo(b.x-20+lean,b.y-30+i*20);c.lineTo(b.x-34+lean,b.y-30+i*20);c.stroke()}
@@ -4916,13 +4942,16 @@ const HFX=(()=>{
   windscar(a,b,col,o){add({dur:1.4,at:.75,hit(){hitAt(b,'#fff0a0',true,'風の傷','#fffbe0');impactFrame(b);shake(10,380)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.45));
     c.save();c.translate(a.x+10,a.y-20);c.rotate(-2+2.4*q);c.fillStyle='#f4f0e0';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(0,-8);c.quadraticCurveTo(70,-24,110,-6);c.lineTo(110,8);c.quadraticCurveTo(60,12,0,8);c.closePath();c.fill();c.stroke();c.fillStyle='#e8e0c0';c.beginPath();c.arc(0,0,10,0,TAU);c.fill();c.stroke();c.restore();
     if(k>.45){const p=Math.min(1,(k-.45)/.3);c.globalCompositeOperation='lighter';for(let i=0;i<5;i++){c.strokeStyle='rgba(255,236,140,'+(.9-i*.1)+')';c.lineWidth=7-i;c.beginPath();const s={x:a.x+60,y:a.y-40+i*18},e=lerp(s,{x:b.x+40,y:b.y-50+i*24},p);c.moveTo(s.x,s.y);for(let j=1;j<=8;j++){const pp=lerp(s,e,j/8);c.lineTo(pp.x+jit(j,i+step(t),6),pp.y+jit(j+3,i,10))}c.stroke()}}c.restore()}})},
-  // ---- end #102 animations ----
-  // ---- #104 second-playstyle animations (Claude 2026-11-28) ----
-  // Dragon Fist: a golden dragon coils out of the punch and bites through the target
-  dragonfist(a,b,col,o){add({dur:.95,at:.6,hit(){impactFrame(b,'#3a2200');hitAt(b,'#ffd23f',true,'龍拳','#ffe27a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6));
-    c.lineCap='round';for(let j=0;j<2;j++){c.strokeStyle=j?'#ffe27a':'#c88a0a';c.lineWidth=j?7:15;c.beginPath();for(let i=0;i<=24;i++){const s=i/24*q,p=lerp(a,b,s);p.y+=Math.sin(s*TAU*1.5+t*8)*30*(1-s*.5);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke()}
-    const h=lerp(a,b,q);h.y+=Math.sin(q*TAU*1.5+t*8)*30*(1-q*.5);c.beginPath();c.moveTo(h.x+22,h.y);c.lineTo(h.x-8,h.y-16);c.lineTo(h.x-14,h.y);c.lineTo(h.x-8,h.y+16);c.closePath();outline(c,'#ffd23f',3);
-    c.fillStyle=INK;c.beginPath();c.arc(h.x+2,h.y-6,2.5,0,TAU);c.fill();if(k<.5)fist(c,a.x+20,a.y,16,'#f0c49b',Math.atan2(b.y-a.y,b.x-a.x));c.restore()}})},
+  // Dragon Fist (redrawn 2026-12-07): a huge golden energy dragon coils out from the card and corkscrews into the enemy,
+  // bursting in a golden blast. No text.
+  dragonfist(a,b,col,o){add({dur:1.5,at:.6,hit(){impact(b,'#ffd23f',false);shake(9,340)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-30},q=Math.min(1,k/.6),dx=b.x-m.x,dy=b.y-m.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+    const P=u=>{const r=60*Math.sin(u*Math.PI)*Math.sin(u*TAU*1.5+1);return {x:m.x+dx*u+nx*r,y:m.y+dy*u+ny*r}};
+    if(k<.75){const al=k>.6?(1-(k-.6)/.15):1;c.globalAlpha=fo(k)*al;c.lineCap='round';for(const [w,cl] of [[34,INK],[28,'#e0a010'],[14,'#ffe07a']]){c.lineWidth=w;c.strokeStyle=cl;c.beginPath();for(let j=0;j<=40;j++){const u=Math.max(0,q-.6)+j/40*Math.min(q,.6),p=P(u);c.lineTo(p.x,p.y)}c.stroke()}
+     for(let j=1;j<8;j++){const u=Math.max(0,q-.6)+j/8*Math.min(q,.6),p=P(u),p2=P(u+.01),an=Math.atan2(p2.y-p.y,p2.x-p.x)-Math.PI/2;c.fillStyle='#ffd23f';c.beginPath();c.moveTo(p.x+Math.cos(an)*12,p.y+Math.sin(an)*12);c.lineTo(p.x+Math.cos(an)*26-Math.cos(an+Math.PI/2)*6,p.y+Math.sin(an)*26-Math.sin(an+Math.PI/2)*6);c.lineTo(p.x+Math.cos(an)*12-Math.cos(an+Math.PI/2)*12,p.y+Math.sin(an)*12-Math.sin(an+Math.PI/2)*12);c.closePath();c.fill();c.strokeStyle=INK;c.lineWidth=1.5;c.stroke()}
+     const h=P(q),h2=P(Math.max(0,q-.02)),an=Math.atan2(h.y-h2.y,h.x-h2.x);c.save();c.translate(h.x,h.y);c.rotate(an);c.beginPath();c.moveTo(34,0);c.lineTo(10,-20);c.lineTo(-14,-18);c.lineTo(-20,0);c.lineTo(-14,18);c.lineTo(10,20);c.closePath();outline(c,'#ffd23f',3);
+     c.beginPath();c.moveTo(-6,-16);c.lineTo(-30,-34);c.lineTo(-12,-12);c.moveTo(-6,16);c.lineTo(-30,34);c.lineTo(-12,12);c.strokeStyle='#e0a010';c.lineWidth=5;c.stroke();c.fillStyle=INK;c.beginPath();c.arc(8,-8,4,0,TAU);c.arc(8,8,4,0,TAU);c.fill();c.strokeStyle='#fff6c8';c.lineWidth=3;c.beginPath();c.moveTo(30,-4);c.lineTo(46,-14);c.moveTo(30,4);c.lineTo(46,14);c.stroke();c.restore()}
+    if(k>.6){const p=(k-.6)/.4;c.globalAlpha=fo(k)*(1-p);kiOrb(c,b.x,b.y,40+p*70,'#ffc21a','#fffbe8');c.globalAlpha=fo(k);hitStar(c,b.x,b.y,60*(1-p)+6,.4,'#fff6c8')}
+    c.restore()}})},
   // Super Vegeta: a crackling golden aura flares up around him
   supervegeta(a,b,col,o){add({dur:.9,at:.4,hit(){hitAt(a,'#ffe27a',false,'超','#ffe27a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const r=30+ease(Math.min(1,k/.4))*34,s=step(t);
     for(let i=0;i<14;i++){const an=i/14*TAU,len=r+Math.abs(jit(i,s,18));c.beginPath();c.moveTo(a.x+Math.cos(an)*r*.5,a.y+Math.sin(an)*r*.6);c.quadraticCurveTo(a.x+Math.cos(an+.2)*len*.8,a.y+Math.sin(an+.2)*len*.8-10,a.x+Math.cos(an)*len,a.y+Math.sin(an)*len-18);c.strokeStyle=i%2?'#ffd23f':'#fff3b0';c.lineWidth=5;c.stroke()}
@@ -5001,15 +5030,38 @@ const HFX=(()=>{
      c.globalCompositeOperation='source-over';c.globalAlpha=al;const mx=kx-34,my=ky-14;c.save();c.translate(mx,my);c.scale(1.6,1.6);c.translate(-mx,-my);c.beginPath();c.moveTo(mx-14,my-6);c.lineTo(mx+14,my-6);c.lineTo(mx+18,my+30);c.lineTo(mx-18,my+30);c.closePath();outline(c,'#f6f4ee',2);c.fillStyle='#d8341f';for(let i=0;i<4;i++){c.beginPath();c.moveTo(mx-18+i*9,my+30);c.lineTo(mx-14+i*9,my+20);c.lineTo(mx-9+i*9,my+30);c.fill()}
      c.beginPath();c.arc(mx,my-16,9,0,TAU);outline(c,'#f6cfa6',1.8);c.beginPath();const sp=[[-11,-18],[-14,-28],[-6,-24],[-2,-32],[3,-25],[9,-31],[10,-22],[14,-20]];c.moveTo(mx-10,my-16);for(const [hx,hy] of sp)c.lineTo(mx+hx,my+hy);c.closePath();outline(c,'#ffd83a',1.6);c.restore()}
     c.restore()}})},
-  // Master Roshi: the old master in his turtle shell flickers into a row of afterimages
-  roshi105(a,b,col,o){add({dur:.85,at:.4,hit(){hitAt(a,'#ff9a3a',false,'残像','#ffd8a0')},draw(c,k,t){c.save();
-    for(let i=0;i<4;i++){c.globalAlpha=fo(k)*(1-i*.22);const x=a.x-i*22*Math.min(1,k/.4);chibi(c,x,a.y,1.2,{body:'#ff8a2a',hair:'#f0f0f0',pose:0,extra:cc=>{cc.beginPath();cc.ellipse(0,2,13,11,0,0,TAU);cc.fillStyle='#4a8a3a';cc.fill();cc.stroke()}})}c.restore()}})},
-  // Solar Flare (redrawn 2026-12-04, photosensitivity-safe): hands at the brow, "Taiyoken!" - golden sun rays burst out
-  // from his face as lines, not a white screen; the enemy reels with spiral dazed eyes.
-  solarflare105(a,b,col,o){add({dur:1.1,at:.35,hit(){hitAt(b,'#fff2a0',false,'太陽拳','#fff6c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.3,{body:'#ff8a2a',hair:INK,pose:2});
-    if(k>.22&&k<.75){const q=(k-.22)/.53,e=ease(Math.min(1,q*2)),al=Math.sin(q*Math.PI),cx=a.x,cy=a.y-30;c.globalCompositeOperation='lighter';c.globalAlpha=.45*al;glow(c,cx,cy,60,'rgba(255,230,140,.7)');
-     for(let i=0;i<16;i++){const an=i/16*TAU+.1,r0=18,r1=60+200*e*(i%2?.7:1);c.globalAlpha=.65*al;c.strokeStyle=i%2?'#ffe9a0':'#fff6d8';c.lineWidth=i%2?2:3.5;c.beginPath();c.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(cx+Math.cos(an)*r1,cy+Math.sin(an)*r1);c.stroke()}}
-    if(k>.35){c.globalCompositeOperation='source-over';const q=(k-.35)/.65;c.globalAlpha=Math.min(1,q*4)*fo(k);c.strokeStyle=INK;c.lineWidth=2.5;for(const d of [-1,1]){c.beginPath();for(let j=0;j<=20;j++){const an=j/20*TAU*2+t*8,r=j/20*9;j?c.lineTo(b.x+d*16+Math.cos(an)*r,b.y-12+Math.sin(an)*r):c.moveTo(b.x+d*16,b.y-12)}c.stroke()}}
+  // Master Roshi (redrawn 2026-12-07): a big green turtle shell shield with gold-edged plates forms around you, then
+  // orange afterimage outlines slide aside for the dodge. Effects only, no drawn figure.
+  roshi105(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const p=ease(Math.min(1,k/.3)),R=80*p;
+    c.beginPath();c.arc(b.x,b.y,R,0,TAU);c.fillStyle='rgba(60,150,70,.35)';c.fill();c.lineWidth=6;c.strokeStyle='#3a8a3a';c.stroke();c.lineWidth=2;c.strokeStyle=INK;c.stroke();
+    for(let i=0;i<7;i++){const an=i/6*TAU,r=i?R*.62:0,x=b.x+Math.cos(an)*r,y=b.y+Math.sin(an)*r;c.beginPath();for(let j=0;j<6;j++){const a2=j/6*TAU+Math.PI/6;c.lineTo(x+Math.cos(a2)*R*.3,y+Math.sin(a2)*R*.3)}c.closePath();c.fillStyle='rgba(90,190,90,.45)';c.fill();c.strokeStyle='#e0b84a';c.lineWidth=2.5;c.stroke()}
+    if(k>.5){const q=Math.min(1,(k-.5)/.3);for(const sx of [-1,1]){c.strokeStyle='rgba(255,154,58,'+(.8*(1-Math.max(0,k-.8)*5))+')';c.lineWidth=4;c.strokeRect(b.x-30+sx*q*110,b.y-30,60,60)}}
+    c.restore()}})},
+  // Super Kamehameha (new 2026-12-07, unique per Max): two streams of ki spiral in from both sides into a huge orb, then
+  // a widening cone-shaped blast with a spiral ribbon wrapped around it tears through the enemy and off screen, leaving
+  // a crater shockwave.
+  superkame(a,b,col,o){add({dur:1.8,at:.6,hit(){impact(b,'#6fd3ff',false);shake(10,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x),far={x:m.x+Math.cos(ang)*1400,y:m.y+Math.sin(ang)*1400};
+    if(k<.45){const q=ease(Math.min(1,k/.4));for(const sd of [-1,1]){c.lineWidth=6;c.strokeStyle='#9fdcff';c.lineCap='round';c.beginPath();for(let j=0;j<30;j++){const u=j/30,r=140*(1-u)*(1-q*.6),an=sd*(u*6+t*6);c.lineTo(m.x+Math.cos(an)*r*sd,m.y+Math.sin(an)*r*.6)}c.stroke()}kiOrb(c,m.x,m.y,12+30*q,'#4ab0f0','#eafaff')}
+    else{const q=Math.min(1,(k-.45)/.15),al=k>.82?(1-k)/.18:1,L=1400*q;c.save();c.globalAlpha*=al;c.translate(m.x,m.y);c.rotate(ang);
+     for(const [w,cl] of [[1.0,INK],[.92,'#2a8ae0'],[.62,'#6fd3ff'],[.3,'#f4fbff']]){c.beginPath();c.moveTo(0,-26*w);c.lineTo(L,-120*w);c.lineTo(L,120*w);c.lineTo(0,26*w);c.closePath();c.fillStyle=cl;c.fill()}
+     c.strokeStyle='#eafaff';c.lineWidth=5;c.beginPath();for(let j=0;j<=80;j++){const x=L*j/80,hw=26+(94*x/1400);c.lineTo(x,Math.sin(x*.03-t*30)*hw*.85)}c.stroke();c.restore();kiOrb(c,m.x,m.y,36*al+2,'#4ab0f0','#eafaff');
+     if(k>.6){const p=(k-.6)/.4;c.strokeStyle='rgba(159,220,255,'+(1-p)+')';c.lineWidth=10*(1-p)+1;c.beginPath();c.ellipse(b.x,b.y+40,60+p*220,16+p*50,0,0,TAU);c.stroke();for(let i=0;i<10;i++)rubble(c,b.x+Math.cos(i*.63)*p*160,b.y+30-p*90+p*p*200+Math.sin(i)*10,5+i%3*2,p*7+i,i)}}
+    c.restore()}})},
+  // Juiz (new 2026-12-07, unique per Max): huge golden scales of justice appear over the enemy and tip down hard, heavy
+  // chains drop from the low pan and wrap the enemy, and a gold padlock locks for the freeze.
+  scalesverdict(a,b,col,o){add({dur:1.9,at:.5,hit(){impact(b,'#e0b84a',false);shake(10,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,cx=b.x,cy=Math.max(top+60,b.y-170),q=ease(Math.min(1,k/.2)),tilt=k<.3?0:Math.min(1,(k-.3)/.15)*.5;
+    c.save();c.translate(cx,cy);c.scale(q,q);c.beginPath();c.rect(-6,0,12,130);outline(c,'#e0b84a',3);c.beginPath();c.moveTo(-40,140);c.lineTo(40,140);c.lineTo(20,126);c.lineTo(-20,126);c.closePath();outline(c,'#c89a30',3);
+     c.rotate(tilt);c.beginPath();c.rect(-130,-6,260,12);outline(c,'#e0b84a',3);c.beginPath();c.arc(0,0,12,0,TAU);outline(c,'#ffd84a',3);
+     for(const sx of [-1,1]){c.save();c.translate(sx*124,0);c.rotate(-tilt);c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(-30,60);c.moveTo(0,0);c.lineTo(30,60);c.stroke();c.beginPath();c.ellipse(0,62,36,10,0,0,Math.PI);c.closePath();outline(c,'#ffd84a',3);c.restore()}c.restore();
+    if(k>.42){const p=Math.min(1,(k-.42)/.18),px=cx+124*Math.cos(.5)*q,py=cy+124*Math.sin(.5)*q+62;chainLine(c,px,py,b.x,b.y,9,p);if(p>=1){const w=Math.min(1,(k-.6)/.12);for(let j=0;j<2;j++){c.save();c.translate(b.x,b.y+(j-.5)*20);c.rotate((j-.5)*.4);c.scale(1,.42);chainLine(c,-64*w,0,64*w,0,9);c.restore()}if(w>=1)padlock(c,b.x,b.y+32,17)}}
+    c.restore()}})},
+
+  // Solar Flare (redrawn 2026-12-07): a burst of bright rays flares out from the card (drawn as rays, never a white
+  // screen), and the enemy reels with dazed spirals. Effects only, no drawn figure, no text.
+  solarflare105(a,b,col,o){add({dur:1.3,at:.35,hit(){shake(3,160)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=a.x,cy=a.y-30;
+    if(k<.75){const q=k/.75,e=ease(Math.min(1,q*2)),al=Math.sin(q*Math.PI);c.globalAlpha=fo(k)*al;for(let i=0;i<18;i++){const an=i/18*TAU+.1,r0=24,r1=70+230*e*(i%2?.7:1);c.strokeStyle=i%2?'#ffe9a0':'#fff6d8';c.lineWidth=i%2?3:6;c.beginPath();c.moveTo(cx+Math.cos(an)*r0,cy+Math.sin(an)*r0);c.lineTo(cx+Math.cos(an)*r1,cy+Math.sin(an)*r1);c.stroke()}
+     c.globalAlpha=fo(k)*al;starShape(c,cx,cy,30,12,t,'#fff2a0',2.5)}
+    if(k>.35){c.globalAlpha=fo(k);for(let i=0;i<3;i++){const an=t*5+i/3*TAU;c.save();c.translate(b.x+Math.cos(an)*55,b.y-50+Math.sin(an)*14);c.strokeStyle='#fff2a0';c.lineWidth=4;c.beginPath();for(let j=0;j<20;j++){const r=j*.75,aa=j*.6;c.lineTo(Math.cos(aa)*r,Math.sin(aa)*r)}c.stroke();c.restore()}}
     c.restore()}})},
   // Nappa: two fingers up and the ground explodes in a wide orange blast under the target
   nappa105(a,b,col,o){add({dur:.95,at:.55,hit(){impactFrame(b);hitAt(b,'#ffb05a',true,'ドカーン','#ffe0a0');shake(8,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.5,{body:'#3a3a5a',trim:'#c8a04a',skin:'#e8b890',hair:'#e8b890',pose:2});
@@ -5222,11 +5274,11 @@ const HERO_SIGS={orihime:['orihimeshield','#ffb0d0',{self:true}],chad:['brazodia
  ofa5:['smash','#7dff9a'],delaware:['flick','#7dff9a'],detroit:['detroit','#7dff9a'],shoot_style:['shootkick','#7dff9a'],ofa100:['ofa100','#7dff9a'],shattered_arm:['brokenarm','#7dff9a'],
  devils_footprints:['footprint','#ff7a1a'],rapid:['rocket','#ff7a1a'],full_throttle:['comet','#ff7a1a'],adolla_burst:['adolla','#ff7a1a'],
  bone_spear:['headshot','#c8102e'],flesh_barrage:['fingers','#c8102e'],limb_shot:['deadroad','#c8102e'],arm_launch:['armlaunch','#c8102e'],
- unluck_meteor:['meteor','#ff8a2a',{big:true}],unluck_ragnarok:['ragnarok','#ff5a1a'],telepathy:['telepathy','#ff8cc8'],peanuts:['peanuts','#6cff8a',{self:true}],bond:['pawshield','#96c8ff',{self:true}],stella:['stellamedal','#ffd84a',{self:true}],loid:['pistolshots','#ffd27a'],yor:['stiletto','#c8102e'],waku:['wakusparkle','#ffe07a',{self:true}],chimera:['patchshield','#f4a8c8',{self:true}],franky:['newspaper','#e0b84a',{self:true}],forger:['forgerstrike','#ff7ab0',{big:true}],strix:['strixradar','#5affb4',{self:true}],justice_strike:['sabre','#ff7a1a'],judgment:['verdict','#e0b84a'],final_verdict:['verdict','#e0b84a',{big:true,style:'chains'}],unjust_bind:['unjustchains','#9cb0ff'],table_law:['lawscroll','#9cc4ff',{self:true}],roundtable:['roundring','#e0b84a',{self:true}],apocalypse:['apocbook','#ff9a6a',{self:true}],shen:['untruth','#ffd23f'],tatiana:['chromeshell','#c8d0dc',{self:true}],quest_card:['questcard','#6cff8a',{self:true}],loop100:['loopclock','#9cb0ff',{big:true}],unluck_lightning:['unluckbolt','#ffe04a'],meteor_shower:['meteorshower','#ffb43b',{big:true}],
+ unluck_meteor:['meteor','#ff8a2a',{big:true}],unluck_ragnarok:['ragnarok','#ff5a1a'],telepathy:['telepathy','#ff8cc8'],peanuts:['peanuts','#6cff8a',{self:true}],bond:['pawshield','#96c8ff',{self:true}],stella:['stellamedal','#ffd84a',{self:true}],loid:['pistolshots','#ffd27a'],yor:['stiletto','#c8102e'],waku:['wakusparkle','#ffe07a',{self:true}],chimera:['patchshield','#f4a8c8',{self:true}],franky:['newspaper','#e0b84a',{self:true}],forger:['forgerstrike','#ff7ab0',{big:true}],strix:['strixradar','#5affb4',{self:true}],justice_strike:['sabre','#ff7a1a'],judgment:['verdict','#e0b84a'],final_verdict:['scalesverdict','#e0b84a',{big:true}],unjust_bind:['unjustchains','#9cb0ff'],table_law:['lawscroll','#9cc4ff',{self:true}],roundtable:['roundring','#e0b84a',{self:true}],apocalypse:['apocbook','#ff9a6a',{self:true}],shen:['untruth','#ffd23f'],tatiana:['chromeshell','#c8d0dc',{self:true}],quest_card:['questcard','#6cff8a',{self:true}],loop100:['loopclock','#9cb0ff',{big:true}],unluck_lightning:['unluckbolt','#ffe04a'],meteor_shower:['meteorshower','#ffb43b',{big:true}],
  // batch 2 (BZ-HERO-FX-02)
  death_blow:['iaido','#c8102e'],undead_rush:['bloodring','#c8102e'],blood_mist:['chop','#c8102e',{blood:true,count:2}],fuuko_andy:['crimsoncross','#c8102e'],skin_contact:['mishap','#ffd27a'],unluck_crash:['truck','#ffd27a'],
  shadow_clone:['poof','#ff8a2a'],clone_squad:['clones','#ff8a2a',{count:6}],kunai:['kunai','#cfd6de'],gamabunta:['stomp','#d4553a'],
- power_pole:['pole','#d43a2a'],kaioken20:['aura','#ff2a2a',{big:true,word:'界王拳'}],majin:['majin','#ffd23f'],pride_break:['pride','#4a8aff'],
+ power_pole:['pole','#d43a2a'],kaioken20:['aura','#ff2a2a',{big:true}],majin:['majin','#ffd23f'],pride_break:['pride','#4a8aff'],
  zoro:['santoryu','#7dd87d'],sanji:['diablejambe','#ff7a1a'],
  zenitsu:['thunderclap','#ffe04a'],inosuke:['serrated','#9cd2ff'],severing:['waterwheel','#72dfff'],
  blue:['lapseblue','#4a7aff'],red:['reversalred','#ff3040'],yuji:['blackflash','#ff2a3a'],megumi:['dogs','#cfd6de'],
@@ -6815,7 +6867,7 @@ I('shinra','hibana','Princess Hibana','🎇',1,['Friend'],6,[{t:'burn',v:4,when:
 I('shinra','ogun','Ogun Montgomery','🦶',2,['Friend','Weapon'],6,[{t:'dmg',v:14},{t:'burn',v:2},{t:'burnMulti105',n:2}]);
 I('shinra','captain_burns','Captain Burns','🔥',3,['Friend','Weapon'],10,[{t:'dmg',v:44,perFoe:{s:'burn',v:2,max:16}},{t:'shield',v:20}]);
 Object.assign(HERO_SIGS,{sasuke_chidori:['chidori105','#8ad0ff'],hinata_lions:['twinlions105','#b8a8ff'],minato_raijin:['raijin105','#ffe27a'],master_roshi:['roshi105','#ff9a3a',{self:true}],
- solar_flare:['solarflare105','#fff6a0'],rasengan:['rasenganpalm','#7fd0ff'],galick:['galickgun','#c471f5',{big:true}],final_flash:['finalflash','#ffe04a',{big:true}],big_bang:['bigbang','#9cf0ff',{big:true}],kamehameha:['kamehame','#6fd3ff',{big:true}],spirit_bomb:['genkidama','#9cf0ff',{big:true}],nappa:['nappa105','#ffb05a'],cabba:['cabba105','#ffd23f'],armament_haki:['armament105','#3a3a4a',{self:true}],observation_haki:['observation105','#c8a8ff',{self:true}],
+ solar_flare:['solarflare105','#fff6a0'],rasengan:['rasenganpalm','#7fd0ff'],galick:['galickgun','#c471f5',{big:true}],final_flash:['finalflash','#ffe04a',{big:true}],big_bang:['bigbang','#9cf0ff',{big:true}],kamehameha:['kamehame','#6fd3ff',{big:true}],spirit_bomb:['genkidama','#9cf0ff',{big:true}],super_kame:['superkame','#6fd3ff',{big:true}],nappa:['nappa105','#ffb05a'],cabba:['cabba105','#ffd23f'],armament_haki:['armament105','#3a3a4a',{self:true}],observation_haki:['observation105','#c8a8ff',{self:true}],
  selfless_state:['selfless105','#bfffd0',{self:true}],domain_amp:['domainamp105','#9cc8ff'],ignition_gloves:['ignition105','#ff7a3a'],may_chang:['alkahestry105','#9cffd8',{self:true}],olivier:['olivier105','#9cd8ff'],
  sein:['sein105','#fff0b0',{self:true}],replica_sword:['replica105','#d8e8ff'],air_force:['airforce105','#9cff9a'],manchester:['manchester105','#7ac26b',{big:true}],renji:['zabimaru105','#ff5a3a'],
  ikkaku:['hozuki105','#ffd27a'],armin:['armin105','#ffe8a0'],flare_gun:['flaregun105','#ff4a4a'],sasha:['sasha105','#c8a06a'],incineration_cannon:['incinerate105','#ff8a2a',{big:true}],
