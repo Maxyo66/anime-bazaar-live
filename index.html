@@ -10985,7 +10985,8 @@ const ARENA_SCENES=(()=>{
    for(let i=0;i<(L?30:14);i++){const k=(t*.05+rn(i,50))%1,a=rn(i,51)*TAU,d=(150+k*260)*u,x=G.ix+Math.cos(a)*d,y=G.iy+Math.sin(a)*d;c.fillStyle=`rgba(244,232,212,${.6*(1-k)})`;c.beginPath();c.arc(x,y,u*(2+rn(i,52)*4),0,TAU);c.fill()}
    // twin gamma-ray beams sweep past: soft and short
    const ph=(t%9)/9;if(ph<.25){const a=Math.sin(ph/.25*Math.PI)*.45,y=H*(.2+rn(Math.floor(t/9),2)*.3);for(const o of [-14,14]){c.fillStyle=lg(c,0,0,W,0,[[0,'rgba(255,255,255,0)'],[.5,`rgba(210,230,255,${a})`],[1,'rgba(255,255,255,0)']]);c.fillRect(0,y+o*u-3*u,W,6*u)}}}},
- // ---- Control Devil's Domain (Claude 2026-11-20 visual pass): Makima's ringed eye watches from a blood-dark sky over a
+ // ---- Control Devil's Domain (Claude 2026-11-20 visual pass; 2026-12-07: anime-true eye with a pale white, gold ringed iris and dark
+ // pupil, a heavier lash line, and a Tokyo skyline at dusk with rooftop tanks, antennas and lit windows): Makima's ringed eye watches from a blood-dark sky over a
  // silent city, and leash chains fan out from her iris to both edges of the screen, leaving the middle clear for the fight.
  // The chains are Verlet ropes (points with previous positions, fixed link lengths, gravity, many constraint passes) whose
  // links grow toward the viewer, drawn as real interlocking links: edge-on bars threaded through face-on rings, lit warm
@@ -11002,21 +11003,27 @@ const ARENA_SCENES=(()=>{
    const hy=H*.8;
    for(const [row,seed,col,hMax] of [[0,5,'#1c0709',.17],[1,9,'#0b0305',.11]]){let x=-10,k=0;c.fillStyle=col;
     while(x<W+10){const bw=(row?26:18)+rn(k,seed)*(row?54:40),bh=H*(.025+hMax*rn(k,seed+1)**1.6)*(1-.55*Math.exp(-(((x-cx)/(W*.22))**2))),top=hy+row*H*.03-bh;c.fillRect(x,top,bw+1,H);
-     if(row&&bh>H*.05)for(let wy=top+6;wy<hy;wy+=9)for(let wx=x+4;wx<x+bw-4;wx+=7)if(rn(wx*.37+wy*1.3,seed)>.86){c.fillStyle=`rgba(255,190,110,${.18+.25*sm(t*.4+wx,seed)})`;c.fillRect(wx,wy,2,3);c.fillStyle=col}
+     {const r=rn(k,seed+5);if(r<.3){c.fillRect(x+bw*.6,top-6,bw*.22,6);c.fillRect(x+bw*.62,top-9,bw*.18,3)}else if(r<.5){c.fillRect(x+bw*.3,top-H*.04,1.5,H*.04)}else if(r<.6){c.fillRect(x+bw*.1,top-4,bw*.8,4)}}
+     if(bh>H*.04)for(let wy=top+6;wy<hy;wy+=9)for(let wx=x+4;wx<x+bw-4;wx+=7)if(rn(wx*.37+wy*1.3,seed)>.86){c.fillStyle=`rgba(255,190,110,${.18+.25*sm(t*.4+wx,seed)})`;c.fillRect(wx,wy,2,3);c.fillStyle=col}
      x+=bw+(row?2:6)*rn(k,seed+2);k++}}
+   // a lattice broadcast tower off to the right, dark against the red haze
+   {const tx=W*.8,th=H*.3,tb=hy+H*.02;c.strokeStyle='#160507';c.fillStyle='#160507';c.lineWidth=2;c.beginPath();c.moveTo(tx-W*.03,tb);c.lineTo(tx-2,tb-th);c.lineTo(tx+2,tb-th);c.lineTo(tx+W*.03,tb);c.stroke();c.lineWidth=1;for(let k=1;k<9;k++){const y=tb-th*k/9,hw=W*.03*(1-k/9)+2;c.beginPath();c.moveTo(tx-hw,y);c.lineTo(tx+hw,y);c.stroke();c.beginPath();c.moveTo(tx-hw,y);c.lineTo(tx+hw*.85,y+th/9);c.moveTo(tx+hw,y);c.lineTo(tx-hw*.85,y+th/9);c.stroke()}c.fillRect(tx-W*.012,tb-th*.62,W*.024,H*.012);c.fillRect(tx-W*.008,tb-th*.82,W*.016,H*.01);c.fillRect(tx-1,tb-th-H*.05,2,H*.05)}
    haze(c,W,hy-H*.02,H*.07,'rgba(150,40,30,.35)');
    c.fillStyle=lg(c,0,hy,0,H,[[0,'rgba(10,3,5,0)'],[.35,'rgba(16,4,6,.85)'],[1,'#120406']]);c.fillRect(0,hy,W,H-hy);
    // the eye: almond lids, golden iris of concentric rings, a red pupil; it drifts, breathes and blinks every ~9 s
    const ph=t%9,bl=ph<.32?Math.abs(Math.cos(ph/.32*Math.PI)):1,ry=R*.5*Math.max(.04,bl),ix=cx+Math.sin(t*.21)*R*.07,iy=cy+Math.sin(t*.17)*R*.025;
    const lid=()=>{c.beginPath();c.moveTo(cx-R,cy);c.quadraticCurveTo(cx,cy-ry*2,cx+R,cy);c.quadraticCurveTo(cx,cy+ry*1.7,cx-R,cy);c.closePath()};
-   c.save();lid();c.fillStyle=rg(c,cx,cy,0,R,[[0,'#3a0e10'],[1,'#120405']]);c.fill();c.clip();
-   c.beginPath();c.arc(ix,iy,ri,0,TAU);c.fillStyle=rg(c,ix,iy-ri*.2,0,ri,[[0,'#fff0b0'],[.45,'#f5c24e'],[.85,'#d17a1e'],[1,'#7a2a0c']]);c.fill();
-   for(let k=1;k<=5;k++){c.beginPath();c.arc(ix,iy,ri*(.24+k*.15),0,TAU);c.strokeStyle=`rgba(${120-k*8},${36+k*4},10,${.5+k*.06})`;c.lineWidth=ri*(.035+k*.006);c.stroke()}
-   c.beginPath();c.arc(ix,iy,ri*.17,0,TAU);c.fillStyle='#b01818';c.fill();c.beginPath();c.arc(ix,iy,ri*.08,0,TAU);c.fillStyle='#2a0204';c.fill();
+   c.save();lid();c.fillStyle=rg(c,cx,cy,0,R,[[0,'#e6d6c8'],[.7,'#b8988a'],[1,'#5a3a36']]);c.fill();c.clip();
+   c.beginPath();c.arc(ix,iy,ri,0,TAU);c.fillStyle=rg(c,ix,iy-ri*.2,0,ri,[[0,'#fff2a0'],[.5,'#f2c440'],[.85,'#d8901e'],[1,'#8a4a10']]);c.fill();
+   for(let k=1;k<=5;k++){c.beginPath();c.arc(ix,iy,ri*(.24+k*.15),0,TAU);c.strokeStyle=`rgba(${170-k*10},${96-k*6},14,${.55+k*.06})`;c.lineWidth=ri*(.035+k*.006);c.stroke()}
+   c.beginPath();c.arc(ix,iy,ri*.13,0,TAU);c.fillStyle='#2a1406';c.fill();
    c.beginPath();c.ellipse(ix-ri*.32,iy-ri*.36,ri*.13,ri*.08,-.5,0,TAU);c.fillStyle='rgba(255,250,230,.55)';c.fill();
-   c.fillStyle=lg(c,0,cy-ry,0,cy+ry*.2,[[0,'rgba(10,2,4,.85)'],[1,'rgba(10,2,4,0)']]);c.fillRect(cx-R,cy-ry*1.2,R*2,ry*1.4);c.restore();
+   c.fillStyle=lg(c,0,cy-ry,0,cy+ry*.2,[[0,'rgba(40,14,10,.7)'],[1,'rgba(40,14,10,0)']]);c.fillRect(cx-R,cy-ry*1.2,R*2,ry*1.4);c.restore();
    lid();c.strokeStyle='#070102';c.lineWidth=Math.max(2,R*.022);c.stroke();
    c.beginPath();c.moveTo(cx-R*1.02,cy+R*.01);c.quadraticCurveTo(cx,cy-ry*2.08,cx+R*1.02,cy+R*.01);c.strokeStyle='#070102';c.lineWidth=Math.max(3,R*.05);c.lineCap='round';c.stroke();
+   // a heavier upper lash line that flicks out at the outer corners
+   for(const sd of [-1,1]){c.beginPath();c.moveTo(cx+sd*R*.98,cy-R*.005);c.quadraticCurveTo(cx+sd*R*1.06,cy-R*.03,cx+sd*R*1.12,cy-R*.1);c.lineWidth=Math.max(2,R*.03);c.stroke()}
+   c.lineCap='butt';
    embers(c,W,H,t,26,41,'rgba(255,170,90,.55)',22,1.6);
    vignette(c,W,H,.62)},
   fx(c,W,H,t,L){const {cx,cy,R,ri}=this.eye(W,H),narrow=W<640,n=narrow?(L?4:2):(L?8:6);
@@ -11177,15 +11184,60 @@ const ARENA_SCENES=(()=>{
    c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
    const n=L?60:24;for(let i=0;i<n;i++){const sg=tr.segs[Math.floor(rn(i,20)*tr.segs.length)],q=((t*.7+rn(i,21))%1),y=sg[1]+(sg[3]-sg[1])*q;c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(sg[0]+(sg[2]-sg[0])*q+(base-y)*sway,y,1.5,0,TAU);c.fill()}
    c.restore()}},
- // ---- The 100th Loop: a burning sky at the end of the world; the loop's clock turns; meteors fall
- loop:{base(c,W,H,t){sky(c,W,H,[[0,'#1a0606'],[.5,'#8a3014'],[.8,'#c86a2a'],[1,'#1a0806']]);glow(c,W/2,H*.8,W*.5,'rgba(255,160,80,.4)');const cx=W/2,cy=H*.42,R=Math.min(W,H)*.32;
-   c.strokeStyle='rgba(255,226,170,.35)';c.lineWidth=5;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();for(let i=0;i<100;i++){const a=i/100*TAU,r1=R*(i%10?.95:.86);c.lineWidth=i%10?1:3;c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.stroke()}
-   c.font=`900 ${R*.32}px "Arial Black",Impact,sans-serif`;c.textAlign='center';c.fillStyle='rgba(255,230,180,.22)';c.fillText('100',cx,cy+R*.1);ridge(c,W,H*.86,60,.006,6,'#140604');ridge(c,W,H*.92,30,.01,7,'#0a0302')},
-  fx(c,W,H,t,L){const cx=W/2,cy=H*.42,R=Math.min(W,H)*.32,hand=t*.5;c.strokeStyle='rgba(255,236,190,.75)';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(hand)*R*.8,cy+Math.sin(hand)*R*.8);c.stroke();c.lineCap='butt';
-   const n=L?6:3;for(let i=0;i<n;i++){const q=((t*.22+rn(i,2))%1),x=W*(rn(i,3)*1.2)-q*W*.3,y=-40+q*H*.9;c.save();c.globalCompositeOperation='lighter';for(let j=0;j<7;j++){c.fillStyle=`rgba(255,${170-j*18},70,${.6-j*.08})`;c.beginPath();c.arc(x+j*13,y-j*20,10-j,0,TAU);c.fill()}c.restore();c.beginPath();c.arc(x,y,9,0,TAU);c.fillStyle='#4a2a1a';c.fill()}embers(c,W,H,t,L?20:8,8,'#ffb43b',30,1.8)}},
+ // ---- The 100th Loop (anime, Spoil arc): Victor's battlefield under a blood-red sky. Dark crimson clouds lie in flat bands
+ // across the sky, a huge low sun sinks into a red sea that glitters along the sun's path, and black cliffs frame the shore.
+ // The loop's great clock (kept from the old scene) hangs faintly behind the clouds with its hand turning back, and now and
+ // then Fuuko's Unluck meteor streaks down into the sea (Claude 2026-12-07, after the anime frames).
+ loop:{cache:null,
+  base(c,W,H,t,L){const u=Math.min(W/960,H/540),hz=H*.64,sx=W*.6,sy=hz-H*.04,sr=H*.17;
+   if(!this.cache||this.cache.W!==W||this.cache.H!==H){
+    const sk=document.createElement('canvas');sk.width=W;sk.height=H;const g=sk.getContext('2d');
+    g.fillStyle=lg(g,0,0,0,hz,[[0,'#2a0406'],[.45,'#7a0c10'],[.8,'#c8241a'],[1,'#e8502a']]);g.fillRect(0,0,W,hz+2);
+    g.fillStyle=rg(g,sx,sy,sr*.5,W*.6,[[0,'rgba(255,150,80,.55)'],[.4,'rgba(230,70,30,.25)'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,0,W,hz+2);
+    // the sun: a big pale disc, clipped by the horizon
+    g.save();g.beginPath();g.rect(0,0,W,hz);g.clip();g.fillStyle=rg(g,sx,sy,0,sr,[[0,'#fff0c0'],[.7,'#ffc070'],[1,'#ff8a40']]);g.beginPath();g.arc(sx,sy,sr,0,TAU);g.fill();g.restore();
+    // the sea: dark red water, lighter toward the horizon
+    g.fillStyle=lg(g,0,hz,0,H,[[0,'#8a1a14'],[.3,'#4a0a0c'],[1,'#1a0306']]);g.fillRect(0,hz,W,H-hz);
+    g.fillStyle='rgba(255,180,120,.6)';g.fillRect(0,hz-1,W,1.5*u);
+    // black cliffs on both sides of the shore
+    const cliff=(pts,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(pts[0][0]*W,H);for(const [x,y] of pts)g.lineTo(x*W,y*H);g.lineTo(pts[pts.length-1][0]*W,H);g.closePath();g.fill()};
+    cliff([[0,.5],[.06,.47],[.12,.52],[.17,.56],[.2,.66],[.26,.78],[.3,.9],[.33,1]],'#180406');cliff([[0,.62],[.08,.6],[.14,.7],[.2,1]],'#0a0204');
+    cliff([[.82,1],[.86,.8],[.9,.72],[.95,.66],[1,.62]],'#140305');
+    g.strokeStyle='rgba(255,110,70,.35)';g.lineWidth=1.5*u;g.beginPath();g.moveTo(0,.5*H);g.lineTo(.06*W,.47*H);g.lineTo(.12*W,.52*H);g.lineTo(.17*W,.56*H);g.stroke();
+    // flat bands of crimson cloud, cached in one tall strip so they can slide sideways
+    const cl=document.createElement('canvas');cl.width=W*2;cl.height=H;const q=cl.getContext('2d');
+    for(let i=0;i<7;i++){const y=H*(.1+i*.075)+rn(i,5)*H*.03,dark=i<4,col=dark?`rgba(${80+i*14},10,18,.95)`:`rgba(${160+i*8},36,34,.85)`;
+     for(let k=0;k<4;k++){const x=rn(i*9+k,6)*W*2,w=(220+rn(i*9+k,7)*380)*u,h=(18+rn(i*9+k,8)*26)*u;q.fillStyle=col;q.beginPath();q.moveTo(x,y);
+      // a long flat-bottomed cloud with a row of rounded puffs along its top
+      const n=5+Math.floor(rn(i*9+k,9)*4);for(let m=0;m<=n;m++){const px=x+w*m/n,ph=h*(.35+.65*Math.sin(Math.PI*m/n))*(.7+rn(m,i*9+k)*.5);q.quadraticCurveTo(px-w/n*.5,y-ph*1.25,px,y-ph*.55)}q.lineTo(x+w,y);q.closePath();q.fill();
+      q.fillStyle='rgba(255,160,110,.28)';q.fillRect(x+w*.04,y-2*u,w*.92,2*u)}}
+    this.cache={W,H,sk,cl}}
+   const C=this.cache;c.drawImage(C.sk,0,0);
+   // the loop's clock, faint behind the clouds: 100 ticks, the hand turning backward
+   const cx=W*.36,cy=H*.3,R=Math.min(W,H)*.26;c.save();c.globalAlpha=.28;c.strokeStyle='#ffd8a8';c.lineWidth=3*u;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+   for(let i=0;i<100;i++){const a=i/100*TAU,r1=R*(i%10?.95:.86);c.lineWidth=(i%10?1:2.5)*u;c.beginPath();c.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.stroke()}
+   const hd=-t*.35;c.lineWidth=4*u;c.lineCap='round';c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(hd)*R*.8,cy+Math.sin(hd)*R*.8);c.stroke();c.lineCap='butt';c.restore();
+   // clouds drifting slowly left, in two layers at different speeds
+   const off=(t*6*u)%(W);c.drawImage(C.cl,-off,0);c.drawImage(C.cl,W*2-off,0);
+   // the sun's path glittering on the sea
+   c.save();c.globalCompositeOperation='lighter';for(let i=0;i<70;i++){const y=hz+Math.pow(rn(i,30),1.6)*(H-hz),d=(y-hz)/(H-hz),w=(6+rn(i,31)*24)*u*(1+d*2),x=W*.6+(rn(i,32)-.5)*(30+d*260)*u,a=.25+.35*Math.sin(t*1.4+i*2.3);if(a<=0)continue;c.fillStyle=`rgba(255,${190+d*30|0},140,${a*(1-d*.6)})`;c.fillRect(x-w/2,y,w,1.6*u*(1+d))}c.restore();
+   // slow swells on the water
+   c.strokeStyle='rgba(20,0,4,.35)';c.lineWidth=2*u;for(let k=0;k<7;k++){const y=hz+(k+1)*(H-hz)/8;c.beginPath();for(let x=0;x<=W;x+=12){const yy=y+Math.sin(x*.012+t*.7+k*1.7)*2*u*(1+k*.3);x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke()}
+   vignette(c,W,H,.45)},
+  fx(c,W,H,t,L){const u=Math.min(W/960,H/540),hz=H*.64;
+   // Fuuko's Unluck meteor: every 13 s one streaks from the upper right down into the sea, its trail fading smoothly
+   const P=13,ph=(t%P)/P;if(ph<.32){const q=ph/.32,x0=W*1.05,y0=-H*.1,x1=W*.22,y1=hz-6*u,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q,ang=Math.atan2(y1-y0,x1-x0),fade=q>.85?(1-q)/.15:1;
+    c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.85*fade;{const tl=230*u,bx=x-Math.cos(ang)*tl,by=y-Math.sin(ang)*tl,nx=-Math.sin(ang),ny=Math.cos(ang);for(const [wd,col] of [[16,'rgba(255,120,60,.35)'],[9,'rgba(255,190,110,.55)'],[4,'rgba(255,240,200,.8)']]){const w=wd*u;c.fillStyle=lg(c,x,y,bx,by,[[0,col],[1,'rgba(255,90,40,0)']]);c.beginPath();c.moveTo(x+nx*w,y+ny*w);c.lineTo(bx,by);c.lineTo(x-nx*w,y-ny*w);c.arc(x,y,w,ang+Math.PI/2,ang-Math.PI/2,true);c.closePath();c.fill()}}
+    glow(c,x,y,46*u,'rgba(255,170,90,.45)');c.restore();c.fillStyle=`rgba(60,20,10,${fade})`;c.beginPath();c.arc(x,y,7*u,0,TAU);c.fill()}
+   // a soft ring of spray where it hit, spreading on the water
+   if(ph>=.32&&ph<.6){const q=(ph-.32)/.28;c.strokeStyle=`rgba(255,180,130,${.5*(1-q)})`;c.lineWidth=2*u;c.beginPath();c.ellipse(W*.22,hz+4*u,(20+q*140)*u,(4+q*22)*u,0,0,TAU);c.stroke()}
+   embers(c,W,H,t,L?20:8,8,'#ff9a5b',30,1.6)}},
  // ---- Weisse: the fortress city of the north turned to gold by Diagolze. The city climbs a hill in ordered terraces: each terrace is
  // a street of half-timbered houses standing side by side on its own retaining wall, smaller and higher the farther back it is; the
  // keep and the church crown the summit, and the city wall with its gate towers runs along the front, all under the barrier.
+ // (The Golden Land arc isn't animated yet, so this follows the colored manga.) In front lies the golden land itself: fields of
+ // gold grass. A slow sheen of light sweeps across the gold every few seconds and rooftops glint softly
+ // (Claude 2026-12-07).
  weisse:{cache:null,base(c0,W,H,t){if(this.cache&&this.cache.W===W&&this.cache.H===H){c0.drawImage(this.cache.cv,0,0);return}const cv0=document.createElement('canvas');cv0.width=W;cv0.height=H;let c=cv0.getContext('2d');sky(c,W,H,[[0,'#2a1e0a'],[.55,'#7a5a22'],[1,'#2a1e0a']]);glow(c,W/2,H*.3,W*.5,'rgba(255,220,120,.25)');ridge(c,W,H*.58,36,.004,2,'rgba(90,70,30,.7)');
    const G=(x0,y0,x1,y1,dk=0)=>lg(c,x0,y0,x1,y1,[[0,dk?'#d8b85a':'#fff2a8'],[.45,dk?'#a87e26':'#e0b448'],[1,'#6a4c14']]),line='rgba(80,56,12,.8)',ground=H*.9,rows=5;
    const rowY=r=>H*.5+r*H*.068,rowS=r=>.5+r*.14,rowHalf=r=>W*(.2+r*.075);
@@ -11233,8 +11285,16 @@ const ARENA_SCENES=(()=>{
    c.beginPath();c.moveTo(gx-gw,ground);c.lineTo(gx-gw,ground-gh*.6);c.arc(gx,ground-gh*.6,gw,Math.PI,0);c.lineTo(gx+gw,ground);c.closePath();c.fillStyle=lg(c,gx-gw,0,gx+gw,0,[[0,'#b8862a'],[.5,'#f0cc68'],[1,'#a87a22']]);c.fill();c.strokeStyle='rgba(90,60,10,.9)';c.lineWidth=2;c.stroke();
    c.lineWidth=1;c.beginPath();c.moveTo(gx,ground);c.lineTo(gx,ground-gh*.6-gw);for(let k=1;k<4;k++){c.moveTo(gx-gw,ground-gh*.16*k);c.lineTo(gx+gw,ground-gh*.16*k)}c.stroke();c.fillStyle='rgba(90,60,10,.8)';for(const d of [-1,1]){c.beginPath();c.arc(gx+d*gw*.18,ground-gh*.35,2.2,0,TAU);c.fill()}
    for(let k=0;k<5;k++){const x=gx-gw*1.3+k*(gw*2.6-gw*.32)/4;c.fillStyle=G(x,top-H*.016,x+gw*.32,top);c.fillRect(x,top-H*.016,gw*.32,H*.016);c.strokeStyle=line;c.lineWidth=1;c.strokeRect(x,top-H*.016,gw*.32,H*.016)}}
-   c.fillStyle='#3a2a12';c.fillRect(0,ground,W,H);c.strokeStyle='rgba(255,226,140,.35)';c.lineWidth=3;c.beginPath();c.ellipse(W/2,ground,W*.62,H*.78,0,Math.PI,0);c.stroke();vignette(c,W,H,.45);this.cache={W,H,cv:cv0};c0.drawImage(cv0,0,0)},
-  fx(c,W,H,t,L){c.save();c.translate(W*.5,H*.2);c.rotate(t*.1);c.strokeStyle='rgba(255,230,140,.45)';c.lineWidth=2;for(const r of [64,50]){c.beginPath();c.arc(0,0,r,0,TAU);c.stroke()}for(let i=0;i<12;i++){c.rotate(TAU/12);c.beginPath();c.moveTo(50,0);c.lineTo(64,7);c.stroke()}c.restore();embers(c,W,H,t,L?40:18,7,'#ffe08a',-20,1.8)}}
+   c.fillStyle='#3a2a12';c.fillRect(0,ground,W,H);
+   // the golden land in front of the wall: gilded grass, all turned to metal
+   c.fillStyle=lg(c,0,ground,0,H,[[0,'#8a6a22'],[1,'#3a2a10']]);c.fillRect(0,ground,W,H-ground);
+   for(let i=0;i<420;i++){const x=rn(i,90)*W,y=ground+Math.pow(rn(i,91),.8)*(H-ground),h=(4+rn(i,92)*10)*(1+(y-ground)/(H-ground)),lean=(rn(i,93)-.5)*5;c.strokeStyle=rn(i,94)>.5?'rgba(255,226,140,.8)':'rgba(200,150,50,.8)';c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+lean*.3,y-h*.6,x+lean,y-h);c.stroke()}
+c.strokeStyle='rgba(255,226,140,.35)';c.lineWidth=3;c.beginPath();c.ellipse(W/2,ground,W*.62,H*.78,0,Math.PI,0);c.stroke();vignette(c,W,H,.45);this.cache={W,H,cv:cv0};c0.drawImage(cv0,0,0)},
+  fx(c,W,H,t,L){
+   // a slow band of light sweeps across the gold every 9 s, and rooftop glints swell and fade
+   {const P=9,q=(t%P)/P;if(q<.5){const x=-W*.3+q/.5*W*1.6;c.save();c.globalCompositeOperation='soft-light';c.fillStyle=lg(c,x-W*.15,0,x+W*.15,0,[[0,'rgba(255,250,220,0)'],[.5,'rgba(255,250,220,.55)'],[1,'rgba(255,250,220,0)']]);c.beginPath();c.moveTo(x-W*.12,H*.2);c.lineTo(x+W*.18,H*.2);c.lineTo(x+W*.02,H);c.lineTo(x-W*.28,H);c.closePath();c.fill();c.restore()}}
+   c.save();c.globalCompositeOperation='lighter';for(let i=0;i<(L?16:8);i++){const a=Math.max(0,Math.sin(t*.8+rn(i,80)*TAU));if(a<.05)continue;const x=W*(.12+rn(i,81)*.76),y=H*(.3+rn(i,82)*.45),r=(3+5*a)*Math.min(W/960,H/540);c.fillStyle=`rgba(255,245,200,${.55*a})`;c.beginPath();c.moveTo(x-r,y);c.lineTo(x,y-r*.25);c.lineTo(x+r,y);c.lineTo(x,y+r*.25);c.closePath();c.moveTo(x,y-r);c.lineTo(x+r*.25,y);c.lineTo(x,y+r);c.lineTo(x-r*.25,y);c.closePath();c.fill()}c.restore();
+   c.save();c.translate(W*.5,H*.2);c.rotate(t*.1);c.strokeStyle='rgba(255,230,140,.45)';c.lineWidth=2;for(const r of [64,50]){c.beginPath();c.arc(0,0,r,0,TAU);c.stroke()}for(let i=0;i<12;i++){c.rotate(TAU/12);c.beginPath();c.moveTo(50,0);c.lineTo(64,7);c.stroke()}c.restore();embers(c,W,H,t,L?40:18,7,'#ffe08a',-20,1.8)}}
 ,
   // ---- calamity arenas (Claude 2026-11-12) ----
   // Beerus (anime, Super): his small planet floating in a pink sky with soft clouds and two distant planets. The planet is an
