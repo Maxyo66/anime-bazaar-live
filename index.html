@@ -1643,15 +1643,72 @@ const HFX=(()=>{
  // a single flickering silhouette whose tongues lick and sway, filled as three nested layers of the SAME outline
  // (deep red rim, orange body, yellow core) so it reads as one fire, not stacked flame sprites.
  // fireBall: one billowing fireball silhouette that swells, tongues streaming up, then rolls into one dark smoke cloud.
- function fireSheet(c,P,ux,uy,H,t,seed=0){const n=P.length;if(n<2)return;const nx=-uy,ny=ux;
-  for(const [sc,c0,c1] of [[1,'rgba(214,52,20,.95)','rgba(140,20,10,0)'],[.72,'rgba(255,132,30,1)','rgba(230,70,20,.2)'],[.42,'rgba(255,238,160,1)','rgba(255,170,50,.6)']]){
+ function fireSheet(c,P,ux,uy,H,t,seed=0,pal=null){const n=P.length;if(n<2)return;const nx=-uy,ny=ux;
+  for(const [sc,c0,c1] of (pal||[[1,'rgba(214,52,20,.95)','rgba(140,20,10,0)'],[.72,'rgba(255,132,30,1)','rgba(230,70,20,.2)'],[.42,'rgba(255,238,160,1)','rgba(255,170,50,.6)']])){
    const top=[];for(let i=0;i<n;i++){const [x,y]=P[i],env=Math.sin(Math.PI*(i+.6)/(n+.2)),f=.6+.4*Math.sin(i*2.3+seed+t*11)*Math.cos(i*1.3-t*7+seed),tg=i%2?1:.62,h=H*sc*Math.max(.18,f)*tg*(.35+.65*env),sw=Math.sin(t*8+i*.9+seed)*H*.1*sc;top.push([x+ux*h+nx*sw,y+uy*h+ny*sw])}
    const bx=(i)=>P[i][0]-ux*H*.06*sc,by=(i)=>P[i][1]-uy*H*.06*sc;c.beginPath();c.moveTo(bx(0),by(0));for(let i=1;i<n;i++)c.lineTo(bx(i),by(i));
    for(let i=n-1;i>=0;i--){const [tx,ty]=top[i],pv=i<n-1?top[i+1]:[P[n-1][0],P[n-1][1]],mx=(tx+pv[0])/2-ux*H*.12*sc,my=(ty+pv[1])/2-uy*H*.12*sc;c.quadraticCurveTo(mx,my,tx,ty)}c.quadraticCurveTo((top[0][0]+P[0][0])/2-ux*H*.1*sc,(top[0][1]+P[0][1])/2-uy*H*.1*sc,bx(0),by(0));c.closePath();
    let cx=0,cy=0;for(const[x,y]of P){cx+=x/n;cy+=y/n}const g=c.createLinearGradient(cx,cy,cx+ux*H*sc,cy+uy*H*sc);g.addColorStop(0,c0);g.addColorStop(.55,c0);g.addColorStop(1,c1);c.fillStyle=g;c.fill()}}
  function fireBall(c,x,y,R,p,t,seed=0){if(p<=0||p>=1)return;const g=ease(Math.min(1,p/.3)),fade=p<.55?1:Math.max(0,1-(p-.55)/.45);
   if(p>.35){const q=(p-.35)/.65,sr=R*(.7+.6*q);c.save();c.globalAlpha*=.6*(1-q);c.fillStyle='#3a3036';c.beginPath();for(let i=0;i<=36;i++){const an=i/36*TAU,r=sr*(1+.12*Math.sin(an*7+seed+t*2));c.lineTo(x+Math.cos(an)*r,y-R*.4-q*R*.9+Math.sin(an)*r*.75)}c.closePath();c.fill();c.restore()}
-  c.save();c.globalAlpha*=fade;for(const [sc,col] of [[1,'#c8321a'],[.78,'#ff8a24'],[.5,'#ffe48a']]){const r0=R*g*sc*(p<.55?1:1-(p-.55)*.6);c.fillStyle=col;c.beginPath();for(let i=0;i<=48;i++){const an=i/48*TAU,up=Math.max(0,-Math.sin(an)),lob=1+.13*Math.sin(an*9+seed+t*12)+.08*Math.sin(an*5-t*8),tongue=up*up*(.35+.25*Math.sin(an*11+t*14+seed));c.lineTo(x+Math.cos(an)*r0*lob,y+Math.sin(an)*r0*lob*.85-tongue*r0)}c.closePath();c.fill()}c.restore()}
+  c.save();for(const [sc,col] of [[1,'#c8321a'],[.78,'#ff8a24'],[.5,'#ffe48a']]){const r0=R*g*sc*(p<.55?1:Math.max(0,1-ease((p-.55)/.45)));c.fillStyle=col;c.beginPath();for(let i=0;i<=48;i++){const an=i/48*TAU,up=Math.max(0,-Math.sin(an)),lob=1+.13*Math.sin(an*9+seed+t*12)+.08*Math.sin(an*5-t*8),tongue=up*up*(.35+.25*Math.sin(an*11+t*14+seed));c.lineTo(x+Math.cos(an)*r0*lob,y+Math.sin(an)*r0*lob*.85-tongue*r0)}c.closePath();c.fill()}c.restore()}
+ // Tanjiro helpers (2026-12-07). katana: a sword drawn along +x from the guard (hilt behind the origin): curved blade,
+ // pale cutting edge, oval guard, wrapped grip; zig adds a lightning pattern (Zenitsu). fireRing: ONE continuous band of
+ // fire along an ellipse arc (three nested layers of the same outline), tongues licking outward or upward.
+ // dragonHead: an eastern dragon head facing +x (snout, open jaw, horns, mane, whiskers). dragonBody: one tapered body
+ // along a list of points, three nested fills, optional flame tongues on its back (one silhouette).
+ // fireTiger: a leaping tiger made of fire. peony: a ruffled peony blossom. crowDraw: a crow in flight facing +x.
+ // boarMask: Inosuke's boar head mask facing +x. leafDraw: a green leaf with midrib and veins.
+ const FIRE3=[[1,'#c8321a'],[.7,'#ff8a24'],[.4,'#ffe48a']],PINK3=[[1,'rgba(200,30,90,.95)','rgba(120,10,50,0)'],[.72,'rgba(255,90,160,1)','rgba(230,40,120,.2)'],[.42,'rgba(255,215,235,1)','rgba(255,130,190,.6)']];
+ function katana(c,L,bl='#16141c',edge='#d8e0ec',tsuba='#141218',hilt='#1d2438',zig=null){c.save();c.lineJoin='round';const hL=L*.3,yo=x=>-L*.045*(x/L)*(x/L);
+  c.beginPath();c.moveTo(-hL,-5);c.lineTo(-7,-5.5);c.lineTo(-7,5.5);c.lineTo(-hL,5);c.closePath();outline(c,hilt,2);c.fillStyle='rgba(225,225,235,.7)';for(let x=-hL+6;x<-12;x+=9){c.beginPath();c.moveTo(x,0);c.lineTo(x+3.5,-3);c.lineTo(x+7,0);c.lineTo(x+3.5,3);c.closePath();c.fill()}
+  c.beginPath();c.moveTo(1,-4.5);c.quadraticCurveTo(L*.55,-4.5+yo(L*.55)*2,L,yo(L)-1);c.quadraticCurveTo(L*.97,yo(L)+4,L*.9,yo(L*.9)+4.5);c.quadraticCurveTo(L*.5,4.5+yo(L*.5)*2,1,4.5);c.closePath();outline(c,bl,2);
+  c.strokeStyle=edge;c.lineWidth=2.2;c.beginPath();c.moveTo(4,3);c.quadraticCurveTo(L*.5,3+yo(L*.5)*2,L*.9,yo(L*.9)+3);c.stroke();
+  if(zig){c.strokeStyle=zig;c.lineWidth=1.8;c.beginPath();for(let i=0;i<=14;i++){const x=6+i*L*.8/14;c.lineTo(x,yo(x)+(i%2?-2.6:1.2))}c.stroke()}
+  c.beginPath();c.ellipse(-3,0,4.5,13,0,0,TAU);outline(c,tsuba,2);c.restore()}
+ function fireRing(c,cx,cy,R,ry,a0,a1,W,H,t,seed=0,up=false,pal=FIRE3){const span=Math.abs(a1-a0);if(span<.02)return;const N=Math.max(6,2*Math.round(span*5)),full=span>TAU-.05;
+  for(const [sc,col] of pal){const O=[],I=[];for(let i=0;i<=N;i++){const u=i/N,an=a0+(a1-a0)*u,env=full?1:Math.min(1,u*4,(1-u)*4),co=Math.cos(an),si=Math.sin(an),x=cx+co*R,y=cy+si*R*ry,
+    w=W*.5*sc*(.35+.65*env),f=.55+.45*Math.sin(i*2.3+seed+t*11)*Math.cos(i*1.3-t*7+seed),h=H*sc*env*Math.max(.15,f)*(i%2?1:.35),nx=up?Math.sin(t*8+i)*.25:co,ny=up?-1:si;
+    O.push([x+nx*(w+h),y+ny*(w+h)]);I.push([x-co*w*.8,y-(up?-1:si)*w*.8])}
+   c.beginPath();c.moveTo(O[0][0],O[0][1]);for(let i=1;i<=N;i++){const [x,y]=O[i],[px,py]=O[i-1],mx=(x+px)/2,my=(y+py)/2,bx=(I[i][0]+I[i-1][0])/2,by=(I[i][1]+I[i-1][1])/2;c.quadraticCurveTo(mx+(bx-mx)*.45,my+(by-my)*.45,x,y)}
+   for(let i=N;i>=0;i--)c.lineTo(I[i][0],I[i][1]);c.closePath();c.fillStyle=col;c.fill()}}
+ function dragonHead(c,x,y,ang,s,P){c.save();c.translate(x,y);c.rotate(ang);c.scale(s,Math.cos(ang)<0?-s:s);c.lineJoin='round';
+  c.fillStyle=P.mane;c.beginPath();c.moveTo(-6,-14);for(let i=0;i<7;i++){const a2=-2.2+i*.55;c.lineTo(-10+Math.cos(a2)*34,Math.sin(a2)*22-2);c.lineTo(-10+Math.cos(a2+.27)*20,Math.sin(a2+.27)*14-2)}c.lineTo(-4,12);c.closePath();c.fill();
+  for(const d of [0,1]){c.beginPath();c.moveTo(2+d*4,-14);c.quadraticCurveTo(-14+d*4,-30,-38+d*6,-30-d*6);c.quadraticCurveTo(-18+d*4,-24,-2+d*4,-10);c.closePath();outline(c,P.horn,1.8)}
+  c.beginPath();c.moveTo(-8,-12);c.quadraticCurveTo(8,-20,26,-14);c.quadraticCurveTo(40,-12,46,-6);c.lineTo(44,0);c.lineTo(18,2);c.lineTo(38,12);c.quadraticCurveTo(30,18,8,14);c.quadraticCurveTo(-8,12,-10,0);c.closePath();outline(c,P.body,2.2);
+  c.fillStyle=P.belly;c.beginPath();c.moveTo(18,3);c.lineTo(36,12);c.quadraticCurveTo(26,15,8,12);c.closePath();c.fill();c.fillStyle='#fff';for(let i=0;i<4;i++){c.beginPath();c.moveTo(22+i*5,1);c.lineTo(24+i*5,5);c.lineTo(26+i*5,1);c.fill();c.beginPath();c.moveTo(20+i*4,11);c.lineTo(22+i*4,7);c.lineTo(24+i*4,11.5);c.fill()}
+  c.fillStyle=P.eye;c.beginPath();c.ellipse(14,-9,4.5,3,-.2,0,TAU);c.fill();c.fillStyle=INK;c.beginPath();c.ellipse(15,-9,1.4,2.6,0,0,TAU);c.fill();
+  c.strokeStyle=P.whisk;c.lineWidth=2;c.lineCap='round';for(const d of [-1,1]){c.beginPath();c.moveTo(42,-4);c.bezierCurveTo(30,-4+d*20,10,-6+d*8,-16,-4+d*24+Math.sin(performance.now()/120)*4);c.stroke()}c.restore()}
+ function dragonBody(c,S,W,P,t,tongue=0){const n=S.length;if(n<3)return;const nm=[];for(let i=0;i<n;i++){const a2=S[Math.max(0,i-1)],b2=S[Math.min(n-1,i+1)],dx=b2[0]-a2[0],dy=b2[1]-a2[1],l=Math.hypot(dx,dy)||1;nm.push([-dy/l,dx/l])}
+  const up=nm.map(([nx,ny])=>ny>0?[-nx,-ny]:[nx,ny]);
+  for(const [sc,col] of P.layers){c.beginPath();for(let i=0;i<n;i++){const u=i/(n-1),w=W*sc*(1-u*.8)*.5,tg=tongue?tongue*sc*(i%2?1:.3)*(1-u*.5)*(.6+.4*Math.sin(i*2.1+t*12)):0;c.lineTo(S[i][0]+up[i][0]*(w+tg),S[i][1]+up[i][1]*(w+tg))}
+   for(let i=n-1;i>=0;i--){const u=i/(n-1),w=W*sc*(1-u*.8)*.5;c.lineTo(S[i][0]-up[i][0]*w,S[i][1]-up[i][1]*w)}c.closePath();c.fillStyle=col;c.fill()}
+  if(P.scale){c.strokeStyle=P.scale;c.lineWidth=1.6;for(let i=2;i<n-2;i+=2){const u=i/(n-1),w=W*(1-u*.8)*.3;c.beginPath();c.arc(S[i][0],S[i][1],w,Math.atan2(up[i][1],up[i][0])-1,Math.atan2(up[i][1],up[i][0])+1);c.stroke()}}}
+ const TIGER=[[104,-22],[92,-32],[74,-44],[70,-64],[60,-48],[54,-62],[46,-44],[32,-38],[0,-32],[-36,-30],[-64,-24],[-80,-22],[-108,-46],[-128,-44],[-112,-34],[-90,-10],[-98,-2],[-136,12],[-146,22],[-130,26],[-92,16],[-56,12],[-16,14],[18,12],[40,20],[76,34],[102,40],[106,46],[90,48],[60,36],[44,18],[52,6],[70,4],[96,0],[100,-6],[82,-10],[108,-14]];
+ function fireTiger(c,x,y,ang,s,t,seed=0){c.save();c.translate(x,y);c.rotate(ang);c.scale(s,s);const path=(sc)=>{c.beginPath();TIGER.forEach(([px,py],i)=>{const X=(px-10)*sc+10,Y=(py+6)*sc-6+(i>10&&i<16?Math.sin(t*14+i)*2:0);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()};
+  const B=[];for(let i=0;i<=10;i++){const u=i/10;B.push([40-u*120,-28+u*2])}fireSheet(c,B,-.6,-.8,40,t,seed);
+  path(1);c.fillStyle='#c8321a';c.fill();path(.8);c.fillStyle='#ff8a24';c.fill();path(.52);c.fillStyle='#ffe48a';c.fill();
+  c.fillStyle='rgba(110,18,6,.9)';for(const sx of [30,8,-14,-36,-58]){c.beginPath();c.moveTo(sx-7,-32);c.lineTo(sx+5,-31);c.lineTo(sx-6,-12);c.closePath();c.fill();c.beginPath();c.moveTo(sx-2,14);c.lineTo(sx+8,14);c.lineTo(sx,2);c.closePath();c.fill()}
+  for(const [fx,fy] of [[66,-36],[74,-30]]){c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+10,fy+2);c.lineTo(fx+2,fy+6);c.closePath();c.fill()}
+  c.fillStyle='#fffbe0';c.beginPath();c.moveTo(80,-30);c.lineTo(92,-32);c.lineTo(84,-25);c.closePath();c.fill();c.fillStyle='#fff';for(let i=0;i<3;i++){c.beginPath();c.moveTo(86+i*6,-8);c.lineTo(88+i*6,-2);c.lineTo(90+i*6,-8);c.fill();c.beginPath();c.moveTo(78+i*6,4);c.lineTo(80+i*6,-1);c.lineTo(82+i*6,4);c.fill()}c.restore()}
+ function peony(c,x,y,r,rot,g){if(g<=0)return;c.save();c.translate(x,y);c.rotate(rot);c.scale(g,g);for(const [n,rr,col,o] of [[9,1,'#e7559a',0],[8,.75,'#f57fb6',.35],[7,.5,'#ffb3d4',.1],[5,.28,'#ffd6e8',.5]]){c.fillStyle=col;for(let i=0;i<n;i++){const an=i/n*TAU+o;c.save();c.rotate(an);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(r*rr*.5,-r*rr*.55,r*rr*1.1,-r*rr*.35,r*rr,0);c.bezierCurveTo(r*rr*1.1,r*rr*.35,r*rr*.5,r*rr*.55,0,0);c.fill();c.strokeStyle='rgba(150,30,80,.35)';c.lineWidth=1;c.stroke();c.restore()}}
+  c.fillStyle='#ffd24a';for(let i=0;i<6;i++){c.beginPath();c.arc(Math.cos(i)*r*.08,Math.sin(i)*r*.08,r*.07,0,TAU);c.fill()}c.restore()}
+ function crowDraw(c,x,y,s,flap,caw,ang=0){c.save();c.translate(x,y);c.rotate(ang);c.scale(s,s);c.lineJoin='round';
+  const wing=(f,col)=>{const wx=-10,wy=-24*f-2,tx=-48,ty=-30*f-4;c.beginPath();c.moveTo(6,-4);c.quadraticCurveTo(0,wy*.6,wx,wy);c.lineTo(tx,ty);for(let i=1;i<=5;i++){const u=i/5,bx=tx+(-16-tx)*u,by=ty+(4-ty)*u;c.lineTo(bx+4,by+(i<5?5:0));c.lineTo(bx,by)}c.closePath();c.fillStyle=col;c.fill();c.strokeStyle='rgba(120,130,170,.55)';c.lineWidth=1;for(let i=1;i<5;i++){const u=i/5;c.beginPath();c.moveTo(wx*.6,wy*.6);c.lineTo(tx+(-16-tx)*u,ty+(4-ty)*u);c.stroke()}};
+  wing(flap*.8,'#0d0c12');c.fillStyle='#121118';c.beginPath();c.moveTo(-20,-2);c.lineTo(-46,-9);c.lineTo(-44,-3);c.lineTo(-48,1);c.lineTo(-44,5);c.lineTo(-46,9);c.lineTo(-20,4);c.closePath();c.fill();
+  c.beginPath();c.ellipse(-2,0,24,11,-.06,0,TAU);c.fill();c.beginPath();c.arc(21,-6,9.5,0,TAU);c.fill();c.strokeStyle='rgba(110,120,190,.6)';c.lineWidth=2;c.beginPath();c.ellipse(-2,-3,18,6,-.06,Math.PI*1.1,Math.PI*1.9);c.stroke();
+  const op=caw?.32:0;c.fillStyle='#2a2a32';c.save();c.translate(28,-8);c.rotate(-op*.5);c.beginPath();c.moveTo(0,-3);c.quadraticCurveTo(12,-4,17,1);c.lineTo(0,2);c.closePath();c.fill();c.restore();c.save();c.translate(28,-5);c.rotate(op);c.beginPath();c.moveTo(0,0);c.lineTo(14,2);c.lineTo(0,4);c.closePath();c.fill();c.restore();
+  c.fillStyle='#e8e8f0';c.beginPath();c.arc(23,-9,1.6,0,TAU);c.fill();wing(flap,'#18161f');c.restore()}
+ function boarMask(c,x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';
+  c.fillStyle='#4e5a6a';c.beginPath();c.moveTo(-8,-30);for(let i=0;i<=9;i++){const an=-1.9-i*.27,r=i%2?32:46;c.lineTo(-14+Math.cos(an)*r,-2+Math.sin(an)*r)}c.lineTo(-18,24);c.closePath();c.fill();
+  for(const d of [0,1]){c.beginPath();c.moveTo(-18+d*16,-26);c.lineTo(-28+d*14,-56+d*4);c.lineTo(-4+d*14,-30);c.closePath();outline(c,d?'#8592a4':'#6e7a8c',2);c.fillStyle='#c8a6a6';c.beginPath();c.moveTo(-16+d*16,-30);c.lineTo(-24+d*14,-49+d*4);c.lineTo(-8+d*14,-32);c.closePath();c.fill()}
+  c.beginPath();c.moveTo(-34,-4);c.lineTo(-30,-22);c.lineTo(-14,-32);c.lineTo(6,-28);c.quadraticCurveTo(28,-18,46,-12);c.lineTo(54,-10);c.lineTo(54,10);c.lineTo(44,12);c.lineTo(30,14);c.quadraticCurveTo(16,24,-6,24);c.quadraticCurveTo(-28,20,-34,-4);c.closePath();outline(c,'#8592a4',2.5);
+  c.strokeStyle='rgba(50,60,75,.55)';c.lineWidth=1.5;for(let i=0;i<7;i++){c.beginPath();c.moveTo(-28+i*7,-22+i*1.3);c.lineTo(-22+i*7,-13+i*1.3);c.stroke()}
+  c.beginPath();c.ellipse(54,0,6.5,11,0,0,TAU);outline(c,'#d4b0b0',2);c.fillStyle=INK;for(const dy of [-4,4]){c.beginPath();c.ellipse(55,dy,1.8,2.8,0,0,TAU);c.fill()}
+  c.beginPath();c.moveTo(30,13);c.quadraticCurveTo(44,11,47,-6);c.quadraticCurveTo(40,6,29,8);c.closePath();outline(c,'#f6f0e2',1.6);
+  c.fillStyle='#dfefff';c.beginPath();c.ellipse(12,-14,5,4,0,0,TAU);c.fill();c.fillStyle=INK;c.beginPath();c.arc(13,-14,2.2,0,TAU);c.fill();c.restore()}
+ function leafDraw(c,x,y,s,rot){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);c.beginPath();c.moveTo(-20,0);c.quadraticCurveTo(0,-14,22,0);c.quadraticCurveTo(0,14,-20,0);c.closePath();const g=c.createLinearGradient(0,-12,0,12);g.addColorStop(0,'#7fd86a');g.addColorStop(1,'#2f8a3a');c.fillStyle=g;c.fill();c.strokeStyle='#1f5a26';c.lineWidth=1.2;c.stroke();
+  c.strokeStyle='rgba(230,255,210,.8)';c.lineWidth=1.2;c.beginPath();c.moveTo(-24,0);c.lineTo(20,0);c.stroke();for(let i=0;i<4;i++){const vx=-12+i*8;c.beginPath();c.moveTo(vx,0);c.lineTo(vx+6,-7+i*.8);c.moveTo(vx,0);c.lineTo(vx+6,7-i*.8);c.stroke()}c.restore()}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -2086,21 +2143,18 @@ const HFX=(()=>{
   dash(a,b,col,o){const n=o.bolts||1;add({dur:o.quiet?.35:.55,at:.3,hit(){if(!o.quiet)hitAt(b,col,!!o.big,o.word||'霹靂','#ffe04a')},draw(c,k,t){const fade=k<.3?1:Math.max(0,1-(k-.3)/.7),s=step(t),q=Math.min(1,k/.18);
     for(let z=0;z<n;z++){const start=o.quiet?b:a,end=o.quiet?{x:b.x+jit(z,5,70),y:b.y+jit(z,6,60)}:b,tip=lerp(start,end,q);c.globalCompositeOperation='lighter';c.strokeStyle=col;c.globalAlpha=fade;c.lineWidth=o.quiet?3:6;c.beginPath();
      for(let i=0;i<=10;i++){const p=lerp(start,tip,i/10),d=i%10?jit(i,s+z*3,o.quiet?8:18):0;i?c.lineTo(p.x+d,p.y-d):c.moveTo(p.x,p.y)}c.stroke();c.strokeStyle='#fff';c.lineWidth=o.quiet?1:2;c.stroke()}}})},
-  // Zenitsu, Thunderclap and Flash (2026-12-04): crackles gather at his feet, one gold bolt runs straight along the
-  // ground to the enemy, the single cut opens a beat later and he is crouched past them, sheathing his sword.
-  thunderclap(a,b,col,o){add({dur:1.1,at:.4,hit(){hitAt(b,'#ffe04a',!!o.big);sparks(b.x,b.y,'#ffe04a',10,200,.35,2)},draw(c,k,t){c.save();const s=step(t);c.lineJoin='round';c.lineCap='round';
-    if(k<.32){c.globalAlpha=Math.min(1,k/.12);c.strokeStyle='#ffe04a';c.lineWidth=2;for(let i=0;i<5;i++){const an=jit(i,s,Math.PI),r=26;c.beginPath();for(let j=0;j<4;j++){const aa=an+jit(j,s+i,.5),rr=r*(.35+j*.3);const x=a.x+Math.cos(aa)*rr,y=a.y+18+Math.sin(aa)*rr*.5;j?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
-    if(k>=.28&&k<.92){const q=Math.min(1,(k-.28)/.12),fade=k<.48?1:Math.max(0,1-(k-.48)/.44),tip=lerp(a,b,q),pts=[];c.globalAlpha=fade;
-     for(let i=0;i<=14;i++){const p=lerp(a,tip,i/14),d=(i&&i<14)?jit(i,s,9):0;pts.push([p.x,p.y+16+d])}
-     for(const [cl,w] of [['rgba(255,170,20,.3)',16],['#ffd23a',6],['#fffbe0',2]]){c.strokeStyle=cl;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}
-     c.strokeStyle='#ffe04a';c.lineWidth=1.5;for(let i=2;i<13;i+=3){const [x,y]=pts[i];c.beginPath();c.moveTo(x,y);c.lineTo(x+jit(i,s+5,12),y-8-Math.abs(jit(i,s+7,14)));c.lineTo(x+jit(i,s+8,20),y-18-Math.abs(jit(i,s+9,18)));c.stroke()}}
-    if(k>.4){const q=Math.min(1,(k-.4)/.1),fade=k<.6?1:Math.max(0,1-(k-.6)/.4);c.globalAlpha=fade;c.save();c.translate(b.x,b.y);c.rotate(-.16);c.strokeStyle='#ffcf3a';c.lineWidth=7;c.beginPath();c.moveTo(-70*q,0);c.lineTo(70*q,0);c.stroke();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();c.restore();
-     const zx=b.x+78,zy=b.y+8,al=Math.min(1,(k-.4)/.08)*(k>.85?Math.max(0,(1-k)/.15):1);c.globalAlpha=al;c.save();c.translate(zx,zy);c.scale(1.7,1.7);
-     c.fillStyle='#f2b51c';c.beginPath();c.moveTo(-14,-6);c.lineTo(14,-8);c.lineTo(18,16);c.lineTo(-16,16);c.closePath();outline(c,'#f2b51c',2);
-     c.fillStyle='#fff8e6';for(let i=0;i<3;i++){c.beginPath();c.moveTo(-12+i*10,16);c.lineTo(-7+i*10,7);c.lineTo(-2+i*10,16);c.closePath();c.fill()}
-     c.fillStyle='#f6cfa6';c.beginPath();c.arc(2,-14,8,0,TAU);outline(c,'#f6cfa6',2);c.fillStyle='#ffd23a';c.beginPath();c.moveTo(-9,-13);for(const [x,y] of [[-16,-17],[-9,-20],[-14,-27],[-4,-24],[-3,-31],[3,-24],[10,-28],[8,-20],[13,-17],[9,-12]])c.lineTo(x,y);c.lineTo(4,-17);c.lineTo(-3,-15);c.closePath();outline(c,'#ffd23a',1.5);
-     c.save();c.translate(-6,6);c.rotate(-.15);blade(c,k<.78?36:14,4,'#2a2a2a','#fff6c0');c.restore();c.restore();
-     if(k>.78&&k<.9){c.globalAlpha=1-(k-.78)/.12;c.strokeStyle='#fffbe0';c.lineWidth=1.5;for(let i=0;i<4;i++){const an=i/4*TAU+.4;c.beginPath();c.moveTo(zx-4+Math.cos(an)*6,zy+20+Math.sin(an)*6);c.lineTo(zx-4+Math.cos(an)*13,zy+20+Math.sin(an)*13);c.stroke()}}}
+  // Zenitsu: Thunderclap and Flash (Tanjiro, second pass 2026-12-07; no figure): a sheathed sword in a black
+  // scabbard crackles with lightning, then one golden bolt rips straight through the enemy, the cut opens a beat later,
+  // and on the far side his lightning-patterned blade slides back into its scabbard with a click.
+  thunderclap(a,b,col,o){add({dur:1.3,at:.42,hit(){impact(b,'#ffe04a',false);shake(7,260)},draw(c,k,t){c.save();const s=step(t),S={x:b.x-230,y:b.y+34},E={x:b.x+70,y:b.y+84};
+    const sheath=(x,y,dr,out)=>{c.save();c.translate(x,y);c.scale(dr,1);c.beginPath();c.moveTo(0,-5);c.lineTo(120,-6);c.quadraticCurveTo(128,0,120,6);c.lineTo(0,5);c.closePath();outline(c,'#141218',2);c.fillStyle='#e8c23a';c.fillRect(2,-5,5,10);
+     c.save();c.translate(-out*118,0);c.rotate(Math.PI);c.beginPath();c.moveTo(4,-4);c.lineTo(36,-4);c.lineTo(36,4);c.lineTo(4,4);c.closePath();outline(c,'#f2efe6',2);c.strokeStyle='#e8c23a';c.lineWidth=1.4;for(let xx=8;xx<34;xx+=7){c.beginPath();c.moveTo(xx,-4);c.lineTo(xx+4,4);c.stroke()}c.beginPath();c.ellipse(1,0,4,10,0,0,TAU);outline(c,'#c8a02a',1.8);c.restore();
+     if(out>0){c.save();c.beginPath();c.moveTo(2,-4);c.lineTo(2-out*118,-3);c.lineTo(2-out*118,3);c.lineTo(2,4);c.closePath();outline(c,'#cfd6e2',1.5);c.strokeStyle='#ffd23a';c.lineWidth=1.6;c.beginPath();for(let i=0;i<=8;i++)c.lineTo(2-out*118*i/8,(i%2?-2:1.5));c.stroke();c.restore()}
+     c.restore()};
+    if(k<.34){sheath(S.x,S.y,1,0);if(k>.06){c.globalAlpha=1;for(let i=0;i<3;i++){const an=jit(i,s,Math.PI);bolt(c,S.x+20,S.y,S.x+20+Math.cos(an)*44,S.y+Math.sin(an)*30,s+i,2.5,'#ffd23a',0)}}}
+    if(k>=.32&&k<.62){const w=k<.44?12:12*(1-(k-.44)/.18);bolt(c,S.x,S.y,b.x,b.y+6,s,Math.max(.5,w),'#ffd23a',3);bolt(c,b.x,b.y+6,E.x,E.y,s+3,Math.max(.5,w*.8),'#ffd23a',1)}
+    if(k>.42&&k<.9){const q=(k-.42)/.48,g=Math.min(1,q*5),sh=q>.55?(q-.55)/.45:0;c.save();c.translate(b.x,b.y);c.rotate(-.14);c.strokeStyle='#fff6c0';c.lineWidth=4*(1-sh);c.lineCap='round';c.beginPath();c.moveTo(-74+148*sh,0);c.lineTo(-74+148*g,0);c.stroke();c.restore()}
+    if(k>=.36&&k<.96){const q=(k-.36)/.6,out=q<.35?1:Math.max(0,1-ease((q-.35)/.3)),dy=q>.75?ease((q-.75)/.25)*160:0;sheath(E.x,E.y+dy,-1,out*.5)}
     c.restore()}})},
   // Lapse: Blue (redrawn 2026-12-04, Max: "a gravity blue orb that gojo can throw at enemies"): a blue orb swirls into
   // being at Gojo's fingertip, he throws it, it flies in dragging rubble and warped space behind it, then sits on the
@@ -2278,9 +2332,16 @@ const HFX=(()=>{
     else{const p=(k-.36)/.64;if(p<.3){c.fillStyle='rgba(120,230,120,'+(.5*(1-p/.3))+')';c.fillRect(sx,y-8,ex-sx,16)}set(ex,1.2,p>.6?1-(p-.6)/.4:1,-1);
      if(k>.52){const q=(k-.52)/.12;slashStreak(c,b.x,b.y,-.62,230,q,k>.8?(1-k)/.2:1,14,'#9cff9a');slashStreak(c,b.x,b.y,.62,230,q-.15,k>.8?(1-k)/.2:1,14,'#9cff9a');slashStreak(c,b.x,b.y,0,250,q-.3,k>.8?(1-k)/.2:1,12,'#c8ffc0')}}
     c.restore()}})},
-  // Water Wheel: a ring of water rolls forward and cuts
-  waterwheel(a,b,col,o){add({dur:.75,at:.6,hit(){hitAt(b,'#72dfff',false,'水車','#c5f7ff')},draw(c,k,t){if(k>.7)return;const p=lerp(a,b,ease(Math.min(1,k/.6)));c.save();c.translate(p.x,p.y);c.rotate(t*14);for(let j=0;j<2;j++){c.strokeStyle=j?'#ffffff':'#3a9fd8';c.lineWidth=j?3:10;c.beginPath();c.arc(0,0,34,0,TAU*.85);c.stroke()}
-    c.fillStyle='#c5f7ff';for(let i=0;i<8;i++){c.beginPath();c.arc(Math.cos(i*.8)*40,Math.sin(i*.8)*40,3,0,TAU);c.fill()}c.restore()}})},
+  // Severing Strike (Tanjiro, second pass 2026-12-07): the black blade rises high and comes down in one heavy vertical
+  // cleave through the enemy; one of their small items is split clean in two and the halves tumble away, and the sword
+  // follows through down out of view.
+  waterwheel(a,b,col,o){add({dur:1.25,at:.46,hit(){impact(b,'#72dfff',false);shake(7,280)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,L=175,px=b.x-60,py=Math.max(top+60,b.y-100)+(k>.62?ease((k-.62)/.38)*300:0);
+    const an=k<.2?-.1-ease(k/.2)*.25:k<.46?-.35+ease((k-.2)/.26)*2.25:k<.62?1.9+ease((k-.46)/.16)*.3:2.2;
+    if(k>.24&&k<.8){const a1=Math.min(an,2.2),a0=k<.5?-.3:-.3+ease(Math.min(1,(k-.5)/.3))*(a1+.3);if(a1-a0>.03){c.lineCap='round';c.strokeStyle='rgba(160,215,255,.85)';c.lineWidth=16;c.beginPath();c.arc(px,py,L*.86,a0,a1);c.stroke();c.strokeStyle='#ffffff';c.lineWidth=4;c.beginPath();c.arc(px,py,L*.9,a0,a1);c.stroke()}}
+    c.save();c.translate(px,py);c.rotate(an);katana(c,L);c.restore();
+    if(k>.46){const q=(k-.46)/.54,dx=ease(q)*46,dy=q*q*160,r=q*1.4;for(const d of [-1,1]){c.save();c.translate(b.x+44+d*(4+dx),b.y-34+dy);c.rotate(d*r);c.beginPath();if(d<0){c.moveTo(0,-18);c.lineTo(-16,-18);c.lineTo(-16,18);c.lineTo(0,18);c.closePath()}else{c.moveTo(0,-18);c.lineTo(16,-18);c.lineTo(16,18);c.lineTo(0,18);c.closePath()}outline(c,'#8a6a4a',2);c.fillStyle='#c9a46a';c.fillRect(d<0?-12:2,-12,10,24);c.restore()}}
+    else{c.beginPath();c.roundRect(b.x+28,b.y-52,32,36,4);outline(c,'#8a6a4a',2);c.fillStyle='#c9a46a';c.fillRect(b.x+32,b.y-46,24,24)}
+    c.restore()}})},
   // Zangetsu: a huge black cleaver blade swings through
   cleaver(a,b,col,o){add({dur:.75,at:.4,hit(){hitAt(b,'#c9d6ff',false,'斬月','#c9d6ff')},draw(c,k,t){const q=ease(Math.min(1,k/.4)),sw=-1.25+q*1.75,fade=k>.65?(1-k)/.35:1,px=b.x-150,py=b.y+10;c.globalAlpha=fade;
     if(k>.12&&k<.6){c.save();c.translate(px,py);c.globalAlpha=.3*fade;c.fillStyle='#dfe8ff';c.beginPath();c.moveTo(0,0);c.arc(0,0,236,-1.25,sw);c.closePath();c.fill();c.restore();c.globalAlpha=fade}
@@ -2315,8 +2376,16 @@ const HFX=(()=>{
     else{const q=(k-.34)/.66;for(let i=0;i<6;i++){const an=i/6*TAU+jit(i,3,.3),L=50+q*70;if(q<.75)bolt(c,b.x,b.y,b.x+Math.cos(an)*L,b.y+Math.sin(an)*L*.8,s+i*7,6*(1-q)+2,'#ffe96b',1)}
      for(let i=0;i<4;i++)gasPuff(c,b.x+jit(i,8,26),b.y-q*36,12+q*16,(1-q)*.6)}
     c.restore()}})},
-  // Beast Breathing: two jagged, chipped blades tear across
-  serrated(a,b,col,o){add({dur:.6,at:.36,hit(){hitAt(b,col,false,'猪突猛進',col)},draw(c,k,t){const q=ease(Math.min(1,k/.3)),fade=k>.6?(1-k)/.4:1;c.globalAlpha=fade;for(let j=0;j<2;j++){c.save();c.translate(b.x,b.y);c.rotate(j?-.6:.6);c.beginPath();c.moveTo(-80,-5);for(let i=0;i<=10;i++){const x=-80+160*q*i/10;c.lineTo(x,(i%2?-11:-4))}c.lineTo(-80+160*q,5);c.lineTo(-80,5);c.closePath();outline(c,'#9cd2ff',2.5);c.restore()}}})},
+  // Inosuke (Tanjiro, second pass 2026-12-07; his boar mask, no figure): the grey boar head charges in with his two
+  // chipped, saw-toothed swords thrust forward, they rip outward in an X of jagged tears across the enemy, and the
+  // boar head bounds back out of view.
+  serrated(a,b,col,o){add({dur:1.3,at:.5,hit(){impact(b,'#9cd2ff',false);shake(6,240)},draw(c,k,t){c.save();
+    const mx=k<.4?b.x-300+ease(k/.4)*180:k<.62?b.x-120:b.x-120-ease((k-.62)/.38)*320,my=b.y-6+(k>.62?-Math.sin(Math.min(1,(k-.62)/.38)*Math.PI)*70:Math.sin(k*40)*3);
+    const sw=k<.4?0:k<.52?ease((k-.4)/.12):1,sword=(dr)=>{const a0=dr*.22,a1=dr*-1.05,an=a0+(a1-a0)*sw;c.save();c.translate(mx-4,my+dr*20);c.rotate(an);c.beginPath();c.roundRect(-38,-5,32,10,3);outline(c,'#2a3a4a',2);c.beginPath();c.moveTo(-4,-6);c.lineTo(150,-4);c.lineTo(168,0);
+     for(let i=0;i<=14;i++){const x=160-i*11;c.lineTo(x,5+(i%2?3.5:-1)+(i%4==1?2:0))}c.lineTo(-4,6);c.closePath();outline(c,'#a8b2be',2);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.4;c.beginPath();c.moveTo(4,-2);c.lineTo(150,-1);c.stroke();c.restore()};
+    if(k<.75){sword(-1);sword(1)}
+    if(k>.5&&k<.95){const q=(k-.5)/.45,g=Math.min(1,q*5),sh=q>.6?(q-.6)/.4:0;for(const d of [-1,1]){c.save();c.translate(b.x,b.y);c.rotate(d*.7);c.beginPath();const n=12;for(let i=0;i<=n;i++){const u=i/n*g;c.lineTo(-80+160*u,(i%2?-6:3)*(1-sh))}for(let i=n;i>=0;i--){const u=i/n*g;c.lineTo(-80+160*u,(i%2?2:7)*(1-sh))}c.closePath();c.fillStyle='#5a0a1a';c.fill();c.strokeStyle='#eaf6ff';c.lineWidth=2;c.stroke();c.restore()}}
+    boarMask(c,mx,my,1.45,t);c.restore()}})},
   // Knight Killer: he vanishes, reappears behind the enemy and stabs
   backstab(a,b,col,o){add({dur:.7,at:.55,hit(){hitAt(b,col,false,'背後',col)},draw(c,k){const ga=k<.25?1-k/.25:0;c.globalAlpha=ga;c.fillStyle='#120a22';c.beginPath();c.ellipse(a.x,a.y,14,24,0,0,TAU);c.fill();
     if(k>.3){c.globalAlpha=Math.min(1,(k-.3)/.1)*(k>.8?(1-k)/.2:1);const x=b.x+60,y=b.y;c.beginPath();c.ellipse(x,y,14,24,0,0,TAU);outline(c,'#1d1033',2.5);c.fillStyle='#a07cff';c.fillRect(x-6,y-14,3,2);c.fillRect(x+2,y-14,3,2);
@@ -3115,47 +3184,98 @@ const HFX=(()=>{
      for(const d of [-1,1]){c.save();c.globalAlpha*=1-p;c.translate(b.x+d*(70+p*90),b.y+40);c.scale(d,1);c.fillStyle='#ff9a3a';for(let j=0;j<2;j++){c.beginPath();c.moveTo(j*14,-12);c.lineTo(j*14+12,0);c.lineTo(j*14,12);c.lineTo(j*14+5,0);c.closePath();c.fill()}c.restore()}}
     c.restore()}})},
   // ---- Tanjiro items (Claude 2026-11-05) ----
-  // Nichirin Blade: Tanjiro's black blade sweeps across in a Water Surface Slash, a blue water arc trailing the steel
-  nichirin(a,b,col,o){add({dur:.75,at:.38,hit(){hitAt(b,'#7fc4ff',false,'水面斬り','#cfe8ff');sparks(b.x,b.y,'#9cd2ff',14,220,.45,3)},draw(c,k,t){const q=ease(Math.min(1,k/.4)),fade=k>.6?(1-k)/.4:1;c.save();c.globalAlpha=fade;c.translate(b.x,b.y);
-    c.strokeStyle='rgba(120,190,255,.85)';c.lineCap='round';for(let j=0;j<3;j++){c.lineWidth=12-j*4;c.beginPath();c.arc(0,0,64+j*9,-2.4,-2.4+2.6*q);c.stroke()}c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=2;c.beginPath();c.arc(0,0,60,-2.4,-2.4+2.6*q);c.stroke();
-    const an=-2.4+2.6*q;c.save();c.rotate(an+Math.PI/2);c.translate(0,-60);c.fillStyle='#14101a';c.fillRect(-3,-46,6,46);c.strokeStyle='#5a6a7a';c.lineWidth=1.2;c.strokeRect(-3,-46,6,46);c.fillStyle='#c8a03a';c.fillRect(-7,0,14,4);c.fillStyle='#2a3a6a';c.fillRect(-2.5,4,5,14);c.restore();
-    for(let i=0;i<8;i++){const aa=-2.4+2.6*q*i/8;c.fillStyle='rgba(200,235,255,.8)';c.beginPath();c.arc(Math.cos(aa)*(74+jit(i,1,6)),Math.sin(aa)*(74+jit(i,2,6)),2.5,0,TAU);c.fill()}c.restore()}})},
-  // Water Breathing: a stream of water winds around you like a river dragon and flows on toward the card beside you
-  waterflow(a,b,col,o){add({dur:1.3,draw(c,k,t){c.save();c.globalAlpha=k>.78?Math.max(0,(1-k)/.22):Math.min(1,k/.08);
-    const head=-Math.PI*.5+ease(Math.min(1,k/.7))*TAU*1.15,tail=head-Math.min(4.4,.6+k*7),cy=b.y+18-ease(Math.min(1,k/.7))*22;
-    waveArc(c,b.x,cy,70,tail,head,24,.42,true,t);
-    if(k>.45){const q=(k-.45)/.55;for(let i=0;i<2;i++){const qq=q-i*.18;if(qq<=0)continue;c.globalAlpha=Math.max(0,1-qq)*.8;c.strokeStyle=i?'#effbff':'#2f8fd8';c.lineWidth=i?1.5:3;c.beginPath();c.ellipse(b.x,b.y+34,26+qq*58,(26+qq*58)*.28,0,0,TAU);c.stroke()}}
+  // Nichirin Blade (Tanjiro, second pass 2026-12-07): his black Nichirin sword winds up and sweeps a wide horizontal
+  // Water Surface Slash through the enemy, a body of solid water trailing the blade; a clean cut line and spray
+  // follow, then the sword slides back out of view.
+  nichirin(a,b,col,o){add({dur:1.05,at:.42,hit(){impact(b,'#7fc4ff',false);shake(5,220)},draw(c,k,t){c.save();const L=230,px=b.x-200-(k>.66?ease((k-.66)/.34)*260:0),py=b.y+12;
+    const an=k<.16?-.6-ease(k/.16)*.5:k<.42?-1.1+ease((k-.16)/.26)*1.85:k<.66?.75+ease((k-.42)/.24)*.2:.95;
+    if(k>.16){const head=Math.min(an,.95),tail=k<.46?-1.05:-1.05+ease(Math.min(1,(k-.46)/.3))*(head+1.05);if(head-tail>.04)waveArc(c,px,py,L*.82,tail,head,32,1,k<.5,t)}
+    c.save();c.translate(px,py);c.rotate(an);katana(c,L);c.restore();
+    if(k>.42&&k<.9){const q=(k-.42)/.48,g=Math.min(1,q*4),sh=q>.5?(q-.5)/.5:0;c.strokeStyle='#eaf6ff';c.lineWidth=3*(1-sh);c.lineCap='round';c.beginPath();c.moveTo(b.x-60+120*sh,b.y+4-14*sh);c.lineTo(b.x-60+120*g,b.y+4-14*g);c.stroke();waterDrops(c,b.x+20,b.y,14,Math.min(1,q*1.3),3)}
     c.restore()}})},
-  // Hinokami Kagura: the Dance of the Fire God: a full circle of roaring flame whirls around the blade and crashes down
-  hinokami(a,b,col,o){add({dur:1,at:.55,hit(){hitAt(b,'#ff7a1a',true,'ヒノカミ神楽','#ffb43b');ring(b.x,b.y,'#ff9a2a',20,140,.5,8);sparks(b.x,b.y,'#ffcf6b',26,320,.6,3.5,-60)},draw(c,k,t){const fade=k>.75?(1-k)/.25:1,q=ease(Math.min(1,k/.55)),p=lerp(a,b,q),s=step(t);c.save();c.globalAlpha=fade;c.translate(p.x,p.y);c.rotate(k*TAU*1.6);c.globalCompositeOperation='lighter';
-    for(let i=0;i<22;i++){const an=i/22*TAU,r=46+jit(i+s,1,6),h=18+16*Math.abs(Math.sin(i*1.9+s));c.save();c.rotate(an);c.beginPath();c.moveTo(r,-7);c.quadraticCurveTo(r+h,jit(i+s,2,6),r,7);c.closePath();c.fillStyle=i%3?'rgba(255,120,30,.8)':'rgba(255,220,120,.85)';c.fill();c.restore()}
-    glow(c,0,0,46,'rgba(255,140,40,.45)');c.globalCompositeOperation='source-over';c.strokeStyle='#14101a';c.lineWidth=5;c.beginPath();c.moveTo(-36,0);c.lineTo(36,0);c.stroke();c.restore()}})},
-  // Nezuko: her box opens and pink-red Exploding Blood flames bloom on the enemy, leaving her shield of pink light on you
-  nezukoblood(a,b,col,o){add({dur:1.1,at:.5,hit(){hitAt(b,'#ff4a8a',false,'爆血','#ff8ab0');sparks(b.x,b.y,'#ff9ac8',22,260,.55,3.5,-80)},draw(c,k,t){const fade=k>.8?(1-k)/.2:1,s=step(t);c.save();c.globalAlpha=fade;
-    if(k<.35){const q=k/.35;c.translate(a.x,a.y-10);c.fillStyle='#8a5a2a';c.fillRect(-14,-16,28,32);c.strokeStyle='#1a0f1f';c.lineWidth=2;c.strokeRect(-14,-16,28,32);c.save();c.translate(-14,-16);c.rotate(-q*1.6);c.fillStyle='#a8743a';c.fillRect(0,-4,28,5);c.strokeRect(0,-4,28,5);c.restore();c.globalCompositeOperation='lighter';glow(c,0,-14,30*q,'rgba(255,120,180,.6)');c.restore();return}
-    const q=(k-.35)/.65;c.translate(b.x,b.y);c.globalCompositeOperation='lighter';for(let i=0;i<16;i++){const an=i/16*TAU+s*.3,r=20+50*ease(Math.min(1,q*1.5)),h=24+14*Math.abs(Math.sin(i*2.3+s));c.save();c.rotate(an);c.beginPath();c.moveTo(r,-8);c.quadraticCurveTo(r+h,jit(i+s,3,7),r,8);c.closePath();c.fillStyle=i%2?'rgba(255,70,140,.8)':'rgba(255,170,210,.85)';c.fill();c.restore()}c.restore()}})},
-  // Wisteria Charm: purple wisteria blossoms drift down over the enemy; demons wilt in their scent
-  wisteria(a,b,col,o){add({dur:1.4,at:.6,hit(){ring(b.x,b.y,'#b48cff',10,90,.5,5)},draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;for(let i=0;i<26;i++){const u=((k*1.3+jit(i,1,.5)+.5)%1),x=b.x+jit(i,2,90)+Math.sin(t*3+i)*10,y=b.y-110+u*190;c.fillStyle=i%3?'#b48cff':'#e2ccff';c.beginPath();c.ellipse(x,y,5,3.5,t*2+i,0,TAU);c.fill()}
-    c.strokeStyle='#5a7a3a';c.lineWidth=2;for(let j=0;j<3;j++){const x=b.x-60+j*60;c.beginPath();c.moveTo(x,b.y-110);c.quadraticCurveTo(x+10,b.y-80,x,b.y-60);c.stroke();for(let i=0;i<7;i++){c.fillStyle=i%2?'#a070ff':'#cfa8ff';c.beginPath();c.arc(x+jit(i+j,4,6),b.y-104+i*7,4.5-i*.4,0,TAU);c.fill()}}c.restore()}});sfxText({x:b.x+40,y:b.y-70},'藤','#cfa8ff',30,-.1,.4)},
-  // Urokodaki's Fox Mask: the white fox mask with its red markings settles over you and glows, turning the next blow aside
-  foxmask(a,b,col,o){add({dur:1.2,at:.5,hit(){ring(b.x,b.y,'#ffffff',16,90,.45,4)},draw(c,k,t){const fade=k>.8?(1-k)/.2:1,q=ease(Math.min(1,k/.5));c.save();c.globalAlpha=fade;c.translate(b.x,b.y-60+60*q);c.scale(1.3,1.3);
-    c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(26,-30,28,-6);c.quadraticCurveTo(26,20,0,30);c.quadraticCurveTo(-26,20,-28,-6);c.quadraticCurveTo(-26,-30,0,-30);c.closePath();outline(c,'#f6f4ee',2.5);
-    for(const d of [-1,1]){c.beginPath();c.moveTo(d*14,-28);c.lineTo(d*24,-44);c.lineTo(d*26,-22);c.closePath();outline(c,'#f6f4ee',2);c.strokeStyle='#d02a2a';c.lineWidth=2.5;c.beginPath();c.moveTo(d*6,-6);c.quadraticCurveTo(d*14,-12,d*20,-6);c.stroke();c.fillStyle='#d02a2a';c.beginPath();c.arc(d*18,10,3,0,TAU);c.fill()}
-    c.fillStyle='#1a0f1f';c.beginPath();c.arc(0,16,2.5,0,TAU);c.fill();c.strokeStyle='#d02a2a';c.lineWidth=2;c.beginPath();c.moveTo(0,-26);c.lineTo(0,-14);c.stroke();
-    if(k>.5){c.globalCompositeOperation='lighter';c.globalAlpha=fade*.6;glow(c,0,0,60,'rgba(255,255,255,.5)')}c.restore()}});sfxText({x:b.x+44,y:b.y-60},'厄除','#f6f4ee',26,-.1,.5)},
-  // Kasugai Crow: the messenger crow swoops across, wings beating, shouting orders; the blades along your board are spurred on
-  crow(a,b,col,o){add({dur:1.3,draw(c,k,t){const fade=k>.85?(1-k)/.15:1,x=b.x-150+300*ease(k),y=b.y-20-Math.sin(k*Math.PI)*34,fl=Math.sin(t*26);c.save();c.globalAlpha=fade;c.translate(x,y);c.scale(1.7,1.7);c.shadowColor='rgba(255,255,255,.75)';c.shadowBlur=6;
-    c.fillStyle='#14101a';c.beginPath();c.ellipse(0,0,16,9,0,0,TAU);c.fill();c.beginPath();c.arc(14,-4,7,0,TAU);c.fill();c.fillStyle='#f2c43a';c.beginPath();c.moveTo(20,-5);c.lineTo(30,-2);c.lineTo(20,0);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(16,-6,1.6,0,TAU);c.fill();
-    c.fillStyle='#22182a';for(const d of [-1,1]){c.beginPath();c.moveTo(-4,0);c.quadraticCurveTo(-10,d*fl*26-8,-28,d*fl*30-6);c.quadraticCurveTo(-14,d*fl*10,-4,0);c.fill()}c.beginPath();c.moveTo(-14,0);c.lineTo(-30,-6);c.lineTo(-30,6);c.closePath();c.fill();c.shadowBlur=0;c.strokeStyle='rgba(200,210,230,.8)';c.lineWidth=1;c.beginPath();c.ellipse(0,0,16,9,0,0,TAU);c.stroke();c.restore()}});sfxText({x:b.x+60,y:b.y-80},'カァー!','#f2f2f2',30,-.12,.35)},
-  // Sun Halo Dragon: a dragon of sunlight coils through the air in a blazing halo and strikes the enemy head-first
-  sunhalo(a,b,col,o){add({dur:1.2,at:.7,hit(){hitAt(b,'#ffb02e',true,'陽華突','#ffe08a');ring(b.x,b.y,'#ffcf6b',20,160,.55,9)},draw(c,k,t){const fade=k>.85?(1-k)/.15:1,q=ease(Math.min(1,k/.7));c.save();c.globalAlpha=fade;c.globalCompositeOperation='lighter';const N=34,pts=[];
-    for(let i=0;i<N;i++){const u=Math.max(0,q-i*.018),c0=lerp(a,b,u),off=Math.sin(u*TAU*1.5)*60*(1-u);pts.push({x:c0.x,y:c0.y-off})}
-    for(let i=N-1;i>=0;i--){const p=pts[i],r=(i===0?22:16-i*.35);if(r<=1)continue;glow(c,p.x,p.y,r*2.2,i<4?'rgba(255,240,180,.9)':'rgba(255,140,30,.6)')}
-    const h=pts[0];c.globalCompositeOperation='source-over';c.fillStyle='#fff2b0';c.beginPath();c.arc(h.x,h.y,9,0,TAU);c.fill();c.strokeStyle='#ff8a1a';c.lineWidth=3;for(const d of [-1,1]){c.beginPath();c.moveTo(h.x-4,h.y+d*6);c.quadraticCurveTo(h.x-18,h.y+d*16,h.x-26,h.y+d*10);c.stroke()}c.restore()}})},
-  // Clear Blue Sky (the Thirteenth Form): all twelve forms chained without a break: thirteen flaming slashes ring the enemy, then the sun breaks
-  thirteenth(a,b,col,o){add({dur:1.8,at:.85,hit(){hitAt(b,'#ffe08a',true,'日の呼吸 拾参ノ型','#fff6c2');impactFrame(b,'#3a1a00');shake(16,700);ring(b.x,b.y,'#ffffff',20,220,.6,10)},draw(c,k,t){const fade=k>.9?(1-k)/.1:1;c.save();c.globalAlpha=fade;c.translate(b.x,b.y);c.lineCap='round';
-    for(let i=0;i<13;i++){const st=i/13*.8,q=(k-st)/.12;if(q<0)continue;const an=i/13*TAU,al=q>1?Math.max(0,1-(q-1)*.6):q;c.save();c.rotate(an);c.globalAlpha=fade*al;c.strokeStyle='rgba(255,140,30,.85)';c.lineWidth=10;c.beginPath();c.moveTo(-70,-20);c.quadraticCurveTo(0,10,70,-20);c.stroke();c.strokeStyle='#fff2b0';c.lineWidth=3;c.stroke();c.restore()}
-    if(k>.8){const q2=(k-.8)/.2;c.globalCompositeOperation='lighter';c.globalAlpha=fade;glow(c,0,0,60+140*q2,'rgba(255,230,140,.7)');for(let i=0;i<16;i++){c.save();c.rotate(i/16*TAU);c.fillStyle='rgba(255,220,120,.6)';c.fillRect(30,-3,80*q2+20,6);c.restore()}}c.restore()}})},
+  // Water Breathing (Tanjiro, second pass 2026-12-07): a body of solid water spirals up around you in three rising
+  // coils, then peels off as one curling wave that rolls away to the right and breaks into spray.
+  waterflow(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();
+    for(let i=0;i<3;i++){const s0=i*.1,q=Math.max(0,Math.min(1,(k-s0)/.5));if(q<=0)continue;const head=-Math.PI*.5+ease(q)*TAU*.95,tail=k<.55?head-Math.min(3.8,.4+q*6):head-Math.max(0,3.8*(1-ease(Math.min(1,(k-.55)/.25)))),cy=b.y+46-i*38-ease(q)*10;
+     if(head-tail>.05)waveArc(c,b.x,cy,82-i*10,tail,head,26-i*3,.34,true,t+i)}
+    if(k>.5){const q=(k-.5)/.5,cx=b.x+130,head=Math.PI+ease(Math.min(1,q/.7))*Math.PI*1.05,tail=q<.6?Math.PI:Math.PI+ease((q-.6)/.4)*Math.PI*1.05;if(head-tail>.05)waveArc(c,cx,b.y+40,120,tail,head,36,.7,true,t);if(q>.6)waterDrops(c,cx+118,b.y+44,12,(q-.6)/.4,9)}
+    c.restore()}})},
+  // Hinokami Kagura (Tanjiro, second pass 2026-12-07): the Dance of the Fire God. His black blade, edge glowing red,
+  // whirls around the enemy in a wide flat circle, leaving one continuous band of fire licking upward; the circle closes
+  // and erupts in a fireball as the blade cuts through.
+  hinokami(a,b,col,o){add({dur:1.4,at:.58,hit(){impact(b,'#ff7a1a',false);shake(7,300)},draw(c,k,t){c.save();const R=112,ry=.36,cy=b.y+26,an=-Math.PI*.9+ease(Math.min(1,k/.58))*TAU*1.1,tail=k<.58?Math.max(-Math.PI*.9,an-TAU*.85):an-TAU*.85*(1-ease(Math.min(1,(k-.58)/.3)));
+    fireRing(c,b.x,cy,R,ry,tail,an,18,62,t,2,true);
+    if(k>.58)fireBall(c,b.x,b.y,96,(k-.58)/.42,t,6);
+    if(k<.7){const x=b.x+Math.cos(an)*R,y=cy+Math.sin(an)*R*ry-(k>.58?(k-.58)/.12*90:0);c.save();c.translate(x,y);c.rotate(Math.atan2(Math.cos(an)*ry,-Math.sin(an))+Math.PI);katana(c,120,'#1a1416','#ff6a2a');c.restore()}
+    c.restore()}})},
+  // Nezuko (Tanjiro, second pass 2026-12-07): her wooden carrying box rises from your card and its door slides open
+  // on a pink glow; a spray of her blood arcs to the enemy and ignites into one body of pink Exploding Blood fire that
+  // roars up around them and dies back down. The box drops back out of view.
+  nezukoblood(a,b,col,o){add({dur:1.6,at:.62,hit(){impact(b,'#ff4a8a',false);shake(6,260)},draw(c,k,t){c.save();
+    const bx=a.x,by=a.y-70+(k<.14?(1-ease(k/.14))*80:0)+(k>.55?ease(Math.min(1,(k-.55)/.2))*140:0),op=k<.18?0:k<.3?(k-.18)/.12:k<.46?1:Math.max(0,1-(k-.46)/.1);
+    if(k<.75){c.save();c.translate(bx,by);c.beginPath();c.rect(-30,-38,60,72);outline(c,'#b88a52',2.5);c.strokeStyle='rgba(90,55,25,.6)';c.lineWidth=1.2;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*11,-36);c.lineTo(i*11+2,32);c.stroke()}
+     c.fillStyle='#2a0a1a';c.fillRect(-24,-30,48,56);c.fillStyle='rgba(255,90,160,'+(.7*op)+')';c.fillRect(-24,-30,48*op,56);
+     c.save();c.translate(op*44,0);c.beginPath();c.rect(-24,-30,48,56);outline(c,'#cfa46a',2);c.strokeStyle='#8a5a2a';c.lineWidth=2;for(let i=1;i<4;i++){c.beginPath();c.moveTo(-24+i*12,-30);c.lineTo(-24+i*12,26);c.stroke();c.beginPath();c.moveTo(-24,-30+i*14);c.lineTo(24,-30+i*14);c.stroke()}c.restore();
+     c.fillStyle='#5a3a1e';c.fillRect(-32,-42,64,6);c.fillRect(-32,32,64,6);c.restore()}
+    if(k>.3&&k<.7){const q=(k-.3)/.32;for(let i=0;i<9;i++){const u=q-i*.04;if(u<=0||u>1)continue;const p=arcAt({x:bx,y:a.y-70},b,u,120);c.fillStyle=i%2?'#ff3a7a':'#c8104a';c.beginPath();c.ellipse(p.x,p.y,5-i*.3,3.5-i*.2,0,0,TAU);c.fill()}}
+    if(k>.6){const q=(k-.6)/.4,Hh=170*(q<.35?ease(q/.35):1-ease(Math.max(0,(q-.45)/.55))),P=[];for(let i=0;i<=11;i++)P.push([b.x-86+i*172/11,b.y+52]);if(Hh>2)fireSheet(c,P,0,-1,Hh,t,4,PINK3)}
+    c.restore()}})},
+  // Wisteria Charm (Tanjiro, second pass 2026-12-07): a gnarled wisteria vine slides in above the enemy and its long
+  // drooping flower clusters unfurl, deep violet at the top to pale lilac at the tips, swaying; petals rain down on the
+  // enemy, who is stained with purple poison mist; then the vine draws back up out of view.
+  wisteria(a,b,col,o){add({dur:1.8,at:.6,hit(){shake(3,160)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,y0=Math.max(top+34,b.y-165)-(k<.12?(1-ease(k/.12))*120:0)-(k>.82?ease((k-.82)/.18)*240:0),grow=ease(Math.max(0,Math.min(1,(k-.08)/.4)));
+    if(k>.4){for(let i=0;i<34;i++){const st=.4+jit(i,2,.5)*.25+.25,u=(k-st)/.45;if(u<=0||u>=1)continue;const x=b.x+jit(i,3,110)+Math.sin(t*3+i)*14,y=y0+60+u*(b.y+40-y0-60);c.save();c.globalAlpha=u>.8?(1-u)/.2:1;c.fillStyle=i%3?'#a77ee8':'#dcc8ff';c.beginPath();c.ellipse(x,y,5,3,t*3+i,0,TAU);c.fill();c.restore()}}
+    if(k>.55&&k<.95){const q=(k-.55)/.4;for(let i=0;i<5;i++){const r=20+q*50+i*8;c.fillStyle='rgba(150,90,220,'+(.18*(1-q))+')';c.beginPath();c.ellipse(b.x+jit(i,7,30),b.y+10+jit(i,8,16),r,r*.6,0,0,TAU);c.fill()}}
+    c.strokeStyle='#5a3e26';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(b.x-150,y0+4);c.bezierCurveTo(b.x-60,y0-14,b.x+40,y0+18,b.x+150,y0-2);c.stroke();c.strokeStyle='#7a5a3a';c.lineWidth=2.5;c.stroke();
+    for(let j=0;j<6;j++){const x0=b.x-115+j*46,Lr=(104+jit(j,5,18))*grow,sw=Math.sin(t*2.4+j)*7,n=Math.max(1,Math.round(15*grow));
+     c.strokeStyle='#4a6a2a';c.lineWidth=2;c.beginPath();c.moveTo(x0,y0+2);c.quadraticCurveTo(x0+sw*.5,y0+Lr*.5,x0+sw,y0+Lr);c.stroke();
+     c.fillStyle='#4f7a32';for(const d of [-1,1]){c.beginPath();c.ellipse(x0+d*12,y0+8,9,4,d*.5,0,TAU);c.fill()}
+     for(let i=0;i<n;i++){const u=i/14,fx=x0+sw*u*u+Math.sin(i*2.1)*(8*(1-u)+2),fy=y0+8+u*Lr,r=8.5*(1-u*.55),cl=['#6a3fc4','#7d52d4','#946ae0','#ab86ea','#c3a6f2','#d8c4f8','#e8dcfb'][Math.min(6,Math.floor(u*7))];
+      c.fillStyle=cl;c.beginPath();c.ellipse(fx-r*.45,fy,r*.75,r*.6,-.4,0,TAU);c.fill();c.beginPath();c.ellipse(fx+r*.45,fy,r*.75,r*.6,.4,0,TAU);c.fill();c.fillStyle='#f4ecff';c.beginPath();c.arc(fx,fy-r*.15,r*.28,0,TAU);c.fill()}}
+    c.restore()}})},
+  // Urokodaki's Fox Mask (Tanjiro, second pass 2026-12-07; no text): the white fox mask with its red markings swings in
+  // beside you; a demon's three claw slashes rake at it and glance off in sparks, the mask rocks with the blow and then
+  // drops away out of view.
+  foxmask(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();const tx=b.x+124,ty=b.y-8,q=ease(Math.min(1,k/.28)),hitp=k>.48?Math.min(1,(k-.48)/.3):0,rock=hitp>0?Math.sin(hitp*Math.PI*3)*(1-hitp)*.35:0,drop=k>.8?ease((k-.8)/.2)*240:0;
+    const x=tx-120*(1-q),y=ty+60*(1-q)+drop;c.save();c.translate(x,y);c.rotate(-(1-q)*1.2+rock);c.scale(1.7,1.7);
+    c.beginPath();c.moveTo(0,-30);c.quadraticCurveTo(26,-30,28,-6);c.quadraticCurveTo(24,18,4,32);c.lineTo(0,34);c.lineTo(-4,32);c.quadraticCurveTo(-24,18,-28,-6);c.quadraticCurveTo(-26,-30,0,-30);c.closePath();outline(c,'#f6f4ee',2.5);
+    for(const d of [-1,1]){c.beginPath();c.moveTo(d*12,-27);c.lineTo(d*24,-46);c.lineTo(d*27,-20);c.closePath();outline(c,'#f6f4ee',2);c.fillStyle='#d8343a';c.beginPath();c.moveTo(d*15,-26);c.lineTo(d*23,-40);c.lineTo(d*24,-24);c.closePath();c.fill();
+     c.fillStyle=INK;c.beginPath();c.moveTo(d*5,-4);c.quadraticCurveTo(d*13,-10,d*19,-4);c.quadraticCurveTo(d*12,-1,d*5,-4);c.fill();c.strokeStyle='#d02a2a';c.lineWidth=2.2;c.beginPath();c.moveTo(d*8,6);c.quadraticCurveTo(d*16,4,d*20,10);c.stroke();c.beginPath();c.moveTo(d*8,12);c.quadraticCurveTo(d*14,11,d*17,16);c.stroke()}
+    c.fillStyle='#d02a2a';c.beginPath();c.arc(0,-17,4.5,0,TAU);c.fill();for(let i=0;i<6;i++){const an=i/6*TAU;c.beginPath();c.ellipse(Math.cos(an)*8,-17+Math.sin(an)*8,2.2,1.2,an,0,TAU);c.fill()}c.fillStyle=INK;c.beginPath();c.arc(0,26,2.5,0,TAU);c.fill();c.restore();
+    if(k>.36&&k<.75){const p=(k-.36)/.12;for(let i=0;i<3;i++){const ox=x+150-Math.min(1,p)*150,oy=y-36+i*22;if(p<1)slashStreak(c,ox+80,oy-30,Math.PI*.82,150,Math.min(1,p*1.2),1,8,'#ff3a4a');else{const r=(p-1)/2.2;if(r<1)slashStreak(c,x+40,y-60+i*16-r*60,-Math.PI*.3,120,1-r*.2,1-r,7,'#ff7a8a')}}
+     if(p>=1&&p<1.8){for(let i=0;i<8;i++){const an=jit(i,3,Math.PI),d=(p-1)*70;c.strokeStyle=i%2?'#fff6c2':'#ffd06a';c.lineWidth=2;c.beginPath();c.moveTo(x+30+Math.cos(an)*d,y-20+Math.sin(an)*d);c.lineTo(x+30+Math.cos(an)*(d+9),y-20+Math.sin(an)*(d+9));c.stroke()}}}
+    c.restore()}})},
+  // Kasugai Crow (Tanjiro, second pass 2026-12-07): a glossy black messenger crow flies in over you with real flapping
+  // wings, circles once and caws its orders (beak open, sound ripples, no text), then dives away along your board.
+  crow(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d;let x,y,ang=0;
+    if(k<.35){const q=ease(k/.35);x=b.x-170+q*230;y=Math.max(top+40,b.y-120)+Math.sin(q*Math.PI)*-10}
+    else if(k<.68){const q=(k-.35)/.33,an=-Math.PI/2+q*TAU*.9;x=b.x+90+Math.cos(an)*60;y=Math.max(top+40,b.y-120)+60+Math.sin(an)*36;ang=Math.cos(an)*.3}
+    else{const q=Math.pow((k-.68)/.32,1.6);x=b.x+90+60*Math.cos(-Math.PI/2+TAU*.9)+q*320;y=Math.max(top+40,b.y-120)+60+36*Math.sin(-Math.PI/2+TAU*.9)+q*260;ang=.6}
+    const caw=k>.42&&k<.62&&Math.sin(t*30)>-.2,flap=k>.68?.25+Math.sin(t*30)*.2:Math.sin(t*22);crowDraw(c,x,y,1.8,flap,caw,ang);
+    if(caw){c.strokeStyle='rgba(240,240,255,.75)';c.lineWidth=2.5;c.lineCap='round';for(let i=0;i<3;i++){const r=14+i*12+((t*60)%12);c.beginPath();c.arc(x+60,y-14,r,-.6,.6);c.stroke()}}
+    c.restore()}})},
+  // Sun Halo Dragon (Tanjiro, second pass 2026-12-07): a dragon made of sunfire rises from his swing, its long body
+  // one continuous flame with tongues streaming off its back, arcs high and dives head-first into the enemy, bursting
+  // into a fireball as the rest of its body pours in after it.
+  sunhalo(a,b,col,o){add({dur:1.6,at:.68,hit(){impact(b,'#ffb02e',false);shake(8,320)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,peak=Math.max(top+60,b.y-150),st={x:b.x-300,y:b.y+70};
+    const path=u=>{u=Math.max(0,Math.min(1,u));const x=st.x+(b.x-st.x)*u,y=st.y+(b.y-st.y)*u-Math.sin(u*Math.PI)*(st.y-35-peak)+Math.sin(u*TAU*1.5)*18*(1-u);return [x,y]};
+    const hu=ease(Math.min(1,k/.68))*1,S=[];for(let i=0;i<=26;i++){const u=hu-i*.032;S.push(path(Math.max(0,u)))}const drain=k>.68?(k-.68)/.32:0;
+    const S2=drain>0?S.map((p,i)=>path(Math.min(1,hu-i*.032*(1-drain)))):S,first=S2.findIndex(([x,y])=>Math.hypot(x-b.x,y-b.y)>4);
+    if(drain<1){const body=first>0?S2.slice(first):S2;dragonBody(c,body.length>2?body:S2,40,{layers:[[1,'#d8461a'],[.72,'#ff9a2a'],[.42,'#ffe48a']],scale:'rgba(200,70,20,.6)'},t,22)}
+    if(drain<.15){const [hx,hy]=S[0],[nx,ny]=S[2];dragonHead(c,hx,hy,Math.atan2(hy-ny,hx-nx),1.5,{mane:'#ff7a1a',horn:'#ffe48a',body:'#ffb02e',belly:'#ffe8a8',eye:'#fff6c0',whisk:'#ffcf6b'})}
+    if(k>.66)fireBall(c,b.x,b.y,118,(k-.66)/.34,t,8);
+    c.restore()}})},
+  // Clear Blue Sky, the Thirteenth Form (Tanjiro, second pass 2026-12-07): all twelve forms chained without a break:
+  // his red-hot blade carves one unbroken trail of fire in thirteen loops around the enemy, the ring closes, and the
+  // sky behind them clears to blue as the sun rises.
+  thirteenth(a,b,col,o){add({dur:2.1,at:.84,hit(){impact(b,'#ffe08a',false);shake(9,400)},draw(c,k,t){c.save();const R=84,pt=th=>{const r=R+34*Math.sin(13*th);return [b.x+Math.cos(th)*r,b.y+Math.sin(th)*r*.85]};
+    if(k>.8){const q=ease(Math.min(1,(k-.8)/.12)),sh=k>.9?ease((k-.9)/.1):0,rr=(170*q)*(1-sh*.9);if(rr>2){const g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,rr);g.addColorStop(0,'rgba(140,200,255,.85)');g.addColorStop(.7,'rgba(90,160,240,.6)');g.addColorStop(1,'rgba(90,160,240,0)');c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,rr,0,TAU);c.fill();
+     const sy=b.y-rr*.35;c.fillStyle='#ffd25a';c.beginPath();c.arc(b.x,sy,rr*.22,0,TAU);c.fill();c.fillStyle='#fff0b0';c.beginPath();c.arc(b.x,sy,rr*.14,0,TAU);c.fill()}}
+    const head=ease(Math.min(1,k/.8))*TAU,tail=k<.84?Math.max(0,head-TAU*.55):Math.min(head,TAU*.45+ease(Math.min(1,(k-.84)/.14))*TAU*.55);
+    if(head-tail>.01&&k<.98){const P=[];for(let th=tail;th<=head;th+=.012)P.push(pt(th));P.push(pt(head));
+     for(const [w,cl] of [[16,'#c8321a'],[10,'#ff8a24'],[4,'#ffe48a']]){c.strokeStyle=cl;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}}
+    if(k<.84){const [x,y]=pt(head),[x2,y2]=pt(head-.02);c.save();c.translate(x,y);c.rotate(Math.atan2(y-y2,x-x2)+Math.PI*.8);katana(c,110,'#1a1416','#ff7a2a');c.restore()}
+    c.restore()}})},
   // ---- Gojo items (Claude 2026-11-06) ----
   // Infinity (redrawn 2026-12-04): rubble flies at Gojo, slows to a crawl and stops just short of him on a faint
   // rippling barrier, hangs there, then drops. Drawn around his portrait (b is his own avatar for self items).
@@ -4581,19 +4701,31 @@ const HFX=(()=>{
     else if(k<.75)fireBurst(c,b.x,b.y,70,(k-.46)/.29,t,4);
     if(k>.58)slashStreak(c,b.x,b.y,-.55,280,Math.min(1,(k-.58)/.08),k>.8?(1-k)/.2:1,12,'#dfeaff');
     c.restore()}})},
-  // Rengoku, Flame Breathing Fifth Form: Flame Tiger - a roaring tiger made of fire bounds out of the swing
-  flametiger(a,b,col,o){add({dur:1.1,at:.66,hit(){hitAt(b,'#ff7a1a',true,'炎虎','#ffd27a');boom(b.x,b.y,90,'#ff7a1a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.3,1.3);c.translate(-b.x,-b.y);const q=ease(Math.min(1,k/.66)),p=lerp({x:a.x+20,y:a.y-30},b,q),s=.6+.8*q;
-    c.save();c.translate(p.x,p.y);c.scale(s,s);c.fillStyle='#ff8a1a';c.strokeStyle='#7a2a0a';c.lineWidth=2.5;c.beginPath();c.moveTo(-40,-6);c.quadraticCurveTo(-30,-40,0,-36);c.quadraticCurveTo(26,-34,34,-12);c.lineTo(48,-4);c.lineTo(34,6);c.quadraticCurveTo(30,26,4,26);c.quadraticCurveTo(-30,24,-40,-6);c.fill();c.stroke();
-    for(const d of [-1,1]){c.beginPath();c.moveTo(-16+d*10,-34);c.lineTo(-10+d*12,-48);c.lineTo(-2+d*8,-34);c.fill();c.stroke()}c.fillStyle='#fff6c0';c.beginPath();c.ellipse(14,-18,5,3,-.3,0,TAU);c.fill();c.fillStyle='#fff';for(let i=0;i<4;i++){c.beginPath();c.moveTo(28-i*6,2);c.lineTo(25-i*6,10);c.lineTo(22-i*6,2);c.fill()}
-    c.strokeStyle='#5a1a0a';c.lineWidth=3;for(let i=0;i<4;i++){c.beginPath();c.moveTo(-20+i*10,-28);c.lineTo(-14+i*10,-16);c.stroke()}c.restore();
-    for(let i=0;i<8;i++)flameSpr(c,p.x-30*s+jit(i,1,30)*s,p.y+jit(i,2,26)*s,40*s,t,'',i,{alpha:.8});c.restore()}})},
-  // Kanao, Flower Breathing Fifth Form: Peonies of Futility - nine lightning-fast cuts that leave falling peony petals
-  peonies(a,b,col,o){add({dur:1.1,at:.5,hit(){hitAt(b,'#ff9ad8',false,'徒の芍薬','#ffd8f0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.4,1.4);c.translate(-b.x,-b.y);for(let i=0;i<9;i++){const d=Math.min(1,Math.max(0,(k-i*.04)/.08));if(!d)continue;const an=i*.7,L=70;c.strokeStyle='rgba(255,'+(160+i*8)+',220,'+(1-k*.6)+')';c.lineWidth=2.5;c.beginPath();c.moveTo(b.x-Math.cos(an)*L,b.y-Math.sin(an)*L);c.lineTo(b.x-Math.cos(an)*L+Math.cos(an)*2*L*d,b.y-Math.sin(an)*L+Math.sin(an)*2*L*d);c.stroke()}
-    for(let i=0;i<14;i++){const px=b.x+jit(i,1,70),py=b.y-40+((t*50+i*20)%120);c.save();c.translate(px,py);c.rotate(t*3+i);c.fillStyle='#ff8ac8';c.beginPath();c.ellipse(0,0,5,3,0,0,TAU);c.fill();c.restore()}c.restore()}})},
-  // Hinokami Kagura: Fire Wheel - Tanjiro flips forward and his blade traces a full vertical circle of sun-flame
-  firewheel(a,b,col,o){add({dur:1,at:.6,hit(){hitAt(b,'#ff6a1a',true,'円舞','#ffd27a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6)),cx=b.x-10,cy=b.y-30,R=70;
-    for(let i=0;i<24*q;i++){const an=-Math.PI/2+i/24*TAU;flameSpr(c,cx+Math.cos(an)*R,cy+Math.sin(an)*R,36,t,'',i,{rot:an+Math.PI})}
-    const an=-Math.PI/2+TAU*q;c.save();c.translate(cx+Math.cos(an)*R,cy+Math.sin(an)*R);c.rotate(an+Math.PI/2);c.fillStyle='#2a2a2a';c.fillRect(-14,-3,14,6);blade(c,40,7,'#3a3a3a','#ff6a1a');c.restore();c.restore()}})},
+  // Rengoku: Flame Tiger (Tanjiro, second pass 2026-12-07; Flame Breathing, Fifth Form): a huge tiger made of one
+  // body of fire, jaws open and forelegs reaching, leaps from his swing in a high arc onto the enemy and erupts into a
+  // fireball, its body plunging in after it.
+  flametiger(a,b,col,o){add({dur:1.6,at:.62,hit(){impact(b,'#ff7a1a',false);shake(8,340)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,st={x:b.x-280,y:b.y+60},q=ease(Math.min(1,k/.62)),h=Math.min(120,b.y-top-110);
+    const pos=u=>({x:st.x+(b.x-40-st.x)*u,y:st.y+(b.y-st.y)*u-Math.sin(u*Math.PI)*h}),p=pos(q),p2=pos(Math.min(1,q+.02));
+    if(k>.6)fireBall(c,b.x,b.y,124,(k-.6)/.4,t,9);
+    const sc=k<.1?.5+ease(k/.1)*.5:k<.62?1:Math.max(0,1-ease((k-.62)/.14)),mv=k>.62?ease(Math.min(1,(k-.62)/.14))*60:0;
+    if(sc>0)fireTiger(c,p.x+mv,p.y,Math.atan2(p2.y-p.y,p2.x-p.x)*.6,.95*sc,t,3);
+    c.restore()}})},
+  // Kanao: Peonies of Futility (Tanjiro, second pass 2026-12-07; Flower Breathing, Fifth Form): nine pink sword cuts
+  // land almost at once, and a full peony blossom opens at each cut; then the flowers fall away scattering petals.
+  peonies(a,b,col,o){add({dur:1.6,at:.42,hit(){impact(b,'#ff9ad8',false);shake(5,220)},draw(c,k,t){c.save();
+    for(let i=0;i<9;i++){const s0=.06+i*.04,q=(k-s0)/.08;if(q>0&&q<2.4){const an=i*.71+.3;slashStreak(c,b.x+jit(i,1,24),b.y+jit(i,2,20),an,170,q,q<1.4?1:Math.max(0,(2.4-q)),9,'#ff9ad8')}}
+    for(let i=0;i<9;i++){const s0=.14+i*.04,g=ease(Math.max(0,Math.min(1,(k-s0)/.14)));if(g<=0)continue;const fall=k>.7?(k-.7)/.3:0,x=b.x+Math.cos(i*2.4)*(28+i*6)+jit(i,4,10)+fall*jit(i,6,60),y=b.y+Math.sin(i*2.4)*(24+i*5)+fall*fall*260,r=(19+jit(i,5,5))*(1-fall*.5);
+     peony(c,x,y,r,i+fall*4*(i%2?1:-1),g);if(fall>0)for(let j=0;j<3;j++){const px=x+jit(i*3+j,7,40)*fall,py=y-20+fall*120*(j+1)/3;petal(c,px,py,5,t*4+j,'#f57fb6')}}
+    c.restore()}})},
+  // Hinokami Kagura: Fire Wheel (Tanjiro, second pass 2026-12-07): above the enemy his black blade traces a full
+  // vertical circle, leaving one continuous ring of fire licking outward; the burning wheel then rolls down onto the
+  // enemy and erupts in a fireball as it collapses.
+  firewheel(a,b,col,o){add({dur:1.6,at:.66,hit(){impact(b,'#ff6a1a',false);shake(8,340)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,R=74,H=44,cy0=Math.max(top+R+H+8,b.y-120);
+    const q=ease(Math.min(1,(k-.04)/.46)),an=-Math.PI/2+TAU*Math.max(0,q),drop=k<.5?0:ease(Math.min(1,(k-.5)/.16)),cx=b.x-10,cy=cy0+(b.y-cy0)*drop,rot=drop*TAU*.6,Rr=k<.66?R:R*(1-ease(Math.min(1,(k-.66)/.2)));
+    if(k>.64)fireBall(c,b.x,b.y,112,(k-.64)/.36,t,12);
+    if(Rr>4&&k>.04){const a0=-Math.PI/2+rot,a1=an+rot;fireRing(c,cx,cy,Rr,1,a0,a1,16,H*(Rr/R),t,5,false)}
+    if(k<.66&&k>.04){const ba=an+rot,x=cx+Math.cos(ba)*R,y=cy+Math.sin(ba)*R;c.save();c.translate(x,y);c.rotate(ba+Math.PI/2+Math.PI);katana(c,96,'#1a1416','#ff6a2a');c.restore()}
+    c.restore()}})},
   // Beams: each one its own shape
   // Recoome Eraser Gun: Recoome opens his mouth wide and a broad pink-white blast pours out
   eraser(a,b,col,o){add({dur:1.2,at:.75,hit(){hitAt(b,'#ff8ad8',true,'イレイザーガン','#ffd8f0');shake(10,350)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x+10,y:a.y-30};
@@ -4658,10 +4790,16 @@ const HFX=(()=>{
   // Nen: Ten - a calm, even layer of aura settles over the whole body like a second skin (no flare)
   ten(a,b,col,o){add({dur:1.2,at:.6,hit(){sfxText({x:b.x+20,y:b.y-70},'纏','#e8f4ff',30)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.3,1.3);c.translate(-b.x,-b.y);const q=ease(Math.min(1,k/.5));c.strokeStyle='rgba(220,240,255,.8)';c.lineWidth=3;c.beginPath();for(let i=0;i<=40;i++){const an=i/40*TAU,rx=34+3*Math.sin(an*6+t*3),ry=52+3*Math.cos(an*5+t*3);const x=b.x+Math.cos(an)*rx*q,y=b.y-6+Math.sin(an)*ry*q;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.stroke();c.fillStyle='rgba(200,230,255,.15)';c.fill();
     c.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<10;i++){const an=i/10*TAU+t;c.beginPath();c.arc(b.x+Math.cos(an)*34*q,b.y-6+Math.sin(an)*52*q-((t*20+i*5)%20),1.5,0,TAU);c.fill()}c.restore()}})},
-  // Demon Slayer Mark: the flame-shaped mark spreads across the forehead, the body heats up and the eyes burn
-  slayermark(a,b,col,o){add({dur:1.2,at:.7,hit(){sfxText({x:b.x+20,y:b.y-70},'痣','#ff6a4a',32);ring(b.x,b.y,'#ff4a3a',10,70,.4,3)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.5,1.5);c.translate(-b.x,-b.y);const q=ease(Math.min(1,k/.6)),x=b.x,y=b.y-40;
-    c.fillStyle='#f0c49b';c.beginPath();c.arc(x,y,22,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();c.save();c.beginPath();c.rect(x-24,y-24,48*q,48);c.clip();c.fillStyle='#c8202e';c.beginPath();c.moveTo(x-12,y-6);c.quadraticCurveTo(x-6,y-24,x+2,y-14);c.quadraticCurveTo(x+8,y-26,x+14,y-8);c.quadraticCurveTo(x+4,y-12,x,y-4);c.quadraticCurveTo(x-6,y-12,x-12,y-6);c.fill();c.restore();
-    c.fillStyle=INK;c.fillRect(x-10,y+2,6,3);c.fillRect(x+4,y+2,6,3);if(q>.8){c.globalCompositeOperation='lighter';glow(c,x-7,y+3,6,'rgba(255,80,40,.9)');glow(c,x+7,y+3,6,'rgba(255,80,40,.9)');glow(c,b.x,b.y,60,'rgba(255,80,40,.25)')}c.restore()}})},
+  // Demon Slayer Mark (Tanjiro, second pass 2026-12-07; no head drawn): the flame-shaped mark itself appears beside
+  // you, spreading upward from a small scar into the full dark-red flame mark and glowing hot, while heat haze shimmers
+  // up around you in one translucent red silhouette; then the mark shrinks away.
+  slayermark(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();const mx=b.x+128,my=b.y-6,g=ease(Math.min(1,k/.5)),sc=k>.82?1-ease((k-.82)/.18):1,hot=Math.max(0,Math.min(1,(k-.45)/.15));
+    const au=Math.min(1,k/.3)*(k>.8?Math.max(0,(1-k)/.2):1);c.fillStyle='rgba(255,70,40,'+(.22*au)+')';c.beginPath();for(let i=0;i<=40;i++){const an=i/40*TAU,top=Math.max(0,-Math.sin(an)),r=62*(1+top*.35+top*.12*Math.sin(an*9+t*14));c.lineTo(b.x+Math.cos(an)*r*.9,b.y+10+Math.sin(an)*r)}c.closePath();c.fill();
+    c.strokeStyle='rgba(255,140,90,'+(.45*au)+')';c.lineWidth=2;for(let i=0;i<5;i++){const x0=b.x-50+i*25,ph=(t*1.6+i*.3)%1;c.beginPath();for(let j=0;j<=10;j++){const yy=b.y+40-j*10-ph*40;c.lineTo(x0+Math.sin(j*.9+t*9+i)*5,yy)}c.stroke()}
+    if(sc>0){c.save();c.translate(mx,my);c.scale(1.9*sc,1.9*sc);c.beginPath();c.rect(-40,30-70*g,80,80);c.clip();
+     const mark=()=>{c.beginPath();c.moveTo(-18,22);c.quadraticCurveTo(-26,4,-14,-10);c.quadraticCurveTo(-12,-24,-20,-34);c.quadraticCurveTo(-2,-26,-4,-10);c.quadraticCurveTo(0,-26,8,-34);c.quadraticCurveTo(14,-18,6,-6);c.quadraticCurveTo(18,-14,22,-26);c.quadraticCurveTo(30,-4,16,10);c.quadraticCurveTo(8,22,-18,22);c.closePath()};
+     mark();c.fillStyle='#8a0f1e';c.fill();c.strokeStyle='#3a0610';c.lineWidth=2;c.stroke();c.save();c.scale(.7,.72);c.translate(0,4);mark();c.fillStyle='rgb('+Math.round(176+79*hot)+','+Math.round(24+70*hot)+',40)';c.fill();c.restore();c.restore()}
+    c.restore()}})},
   // Guns: each its own
   // Marine rifleman: a long flintlock musket, a big white smoke puff and one heavy ball
   musket(a,b,col,o){add({dur:1,at:.5,hit(){hitAt(b,'#ffcf6b',false,'ドン','#fff0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const ang=Math.atan2(b.y-a.y,b.x-a.x);c.save();c.translate(a.x+10,a.y-20);c.rotate(ang);c.fillStyle='#6a4a2a';c.fillRect(-30,-4,24,8);c.fillStyle='#5a5a62';c.fillRect(-6,-2.5,60,5);c.restore();
@@ -4683,11 +4821,17 @@ const HFX=(()=>{
   shockabsorb(a,b,col,o){add({dur:1.2,at:.5,hit(){sfxText({x:b.x+20,y:b.y-70},'ショック吸収','#c8d8ff',26)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.5,1.5);c.translate(-b.x,-b.y);const q=k<.35?ease(k/.35):1,dent=k>.35?Math.sin(Math.min(1,(k-.35)/.5)*Math.PI):0;
     c.fillStyle='#24242c';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();for(let i=0;i<=30;i++){const an=i/30*TAU,r=42-dent*16*Math.max(0,Math.cos(an-Math.PI));c.lineTo(b.x+Math.cos(an)*r,b.y+Math.sin(an)*r*1.2)}c.closePath();c.fill();c.stroke();
     for(let i=1;i<=3;i++){c.strokeStyle='rgba(150,160,220,'+(dent*.8/i)+')';c.lineWidth=2;c.beginPath();c.arc(b.x-26,b.y,10+i*12*dent,-1.2,1.2);c.stroke()}fist(c,b.x-90+50*q,b.y,16,'#f0c49b',0);c.restore()}})},
-  // Giyu, Water Breathing Eleventh Form: Dead Calm - the water around him goes perfectly flat and every strike that enters it is deflected
-  deadcalm(a,b,col,o){add({dur:1.4,at:.6,hit(){sfxText({x:b.x+20,y:b.y-80},'凪','#9cd2ff',36)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.3,1.3);c.translate(-b.x,-b.y);const q=ease(Math.min(1,k/.4));
-    c.fillStyle='rgba(90,170,255,.18)';c.beginPath();c.ellipse(b.x,b.y+40,110*q,18*q,0,0,TAU);c.fill();c.strokeStyle='rgba(180,220,255,.7)';c.lineWidth=1.5;c.beginPath();c.ellipse(b.x,b.y+40,110*q,18*q,0,0,TAU);c.stroke();
-    for(let i=0;i<3;i++){const d=(k*1.6+i/3)%1;const an=-Math.PI*.9+i*.9,px=b.x+Math.cos(an)*90*(1-d),py=b.y-20+Math.sin(an)*60*(1-d);c.fillStyle='#ff6a4a';c.beginPath();c.arc(px,py,4,0,TAU);c.fill();if(d>.85){c.strokeStyle='#cfeaff';c.lineWidth=2;c.beginPath();c.arc(px,py,10,0,TAU);c.stroke()}}
-    c.strokeStyle='rgba(200,235,255,.8)';c.lineWidth=2;c.beginPath();c.arc(b.x,b.y,60,0,TAU);c.stroke();c.restore()}})},
+  // Giyu Tomioka: Dead Calm (Tanjiro, second pass 2026-12-07; Water Breathing, Eleventh Form): a pool of solid water
+  // spreads around you and its ripples settle perfectly flat; blood darts flung at you are cut in half the instant they
+  // cross into the calm and drop into the water, and the pool then draws back in.
+  deadcalm(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();const g=ease(Math.min(1,k/.25))*(k>.84?1-ease((k-.84)/.16):1),rx=150*g,ry=30*g,cy=b.y+48,calm=Math.max(0,1-k/.38);
+    if(rx>2){c.beginPath();for(let i=0;i<=48;i++){const an=i/48*TAU,w=1+calm*.06*Math.sin(an*7+t*9);c.lineTo(b.x+Math.cos(an)*rx*w,cy+Math.sin(an)*ry*w)}c.closePath();c.fillStyle='rgba(28,96,180,.88)';c.fill();c.strokeStyle='rgba(12,52,110,.9)';c.lineWidth=2;c.stroke();
+     c.fillStyle='rgba(120,200,250,.55)';c.beginPath();c.ellipse(b.x,cy-ry*.25,rx*.82,ry*.5,0,0,TAU);c.fill();c.strokeStyle='rgba(230,248,255,.9)';c.lineWidth=2;c.beginPath();c.ellipse(b.x,cy-ry*.3,rx*.6,ry*.32,0,Math.PI*1.1,Math.PI*1.55);c.stroke();
+     if(calm>0){c.strokeStyle='rgba(200,235,255,'+(.7*calm)+')';c.lineWidth=1.5;for(let i=1;i<4;i++){const f=((t*.8+i/3)%1);c.beginPath();c.ellipse(b.x,cy,rx*f,ry*f,0,0,TAU);c.stroke()}}}
+    for(let i=0;i<3;i++){const s0=.32+i*.14,q=(k-s0)/.14;if(q<0||k>.92)continue;const an=-.5-i*.35,sx=b.x+240*Math.cos(an),sy=b.y+150*Math.sin(an),ex=b.x+105*Math.cos(an),ey=b.y+58*Math.sin(an);
+     if(q<1){const x=sx+(ex-sx)*q,y=sy+(ey-sy)*q,ag=Math.atan2(ey-sy,ex-sx);c.save();c.translate(x,y);c.rotate(ag);c.beginPath();c.moveTo(26,0);c.quadraticCurveTo(0,-10,-40,0);c.quadraticCurveTo(0,10,26,0);c.fillStyle='#b0102a';c.fill();c.restore()}
+     else{const p=Math.min(1,(q-1)/1.6);if(p<.3)slashStreak(c,ex,ey,an+Math.PI/2,120,p/.15,1,12,'#bfe6ff');for(const d of [-1,1]){const x=ex+d*p*22,y=ey+p*p*(cy-ey);if(y<cy){c.fillStyle='#b0102a';c.beginPath();c.ellipse(x,y,13,6,d*p*3,0,TAU);c.fill()}}}}
+    c.restore()}})},
   // Chimera Ant carapace: armoured insect plates slide over the body, segment by segment, with antennae
   carapace(a,b,col,o){add({dur:1.1,at:.6,hit(){ring(b.x,b.y,'#8a7a5a',10,70,.4,3)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.6,1.6);c.translate(-b.x,-b.y);for(let i=0;i<5;i++){const q=ease(Math.min(1,Math.max(0,(k-i*.08)/.3))),y=b.y-40+i*18;c.save();c.translate(b.x,y);c.scale(q,1);c.beginPath();c.ellipse(0,0,34-Math.abs(i-2)*4,10,0,Math.PI,TAU);c.lineTo(34-Math.abs(i-2)*4,4);c.lineTo(-34+Math.abs(i-2)*4,4);c.closePath();outline(c,i%2?'#6a5a3a':'#8a7a5a',2);c.restore()}
     c.strokeStyle='#3a2a1a';c.lineWidth=2;for(const d of [-1,1]){c.beginPath();c.moveTo(b.x+d*6,b.y-50);c.quadraticCurveTo(b.x+d*20,b.y-80,b.x+d*30,b.y-76);c.stroke()}c.restore()}})},
@@ -4738,10 +4882,16 @@ const HFX=(()=>{
      if(q<1){const e=q<.6?ease(q/.6):1-ease((q-.6)/.4),fx=sx+(tx-sx)*e,fy=sy+(ty-sy)*e;rubberArm(c,sx,sy,fx,fy,9,0,'#f0c49b');bigFist(c,fx,fy,18,ang,'#f0c49b',0);if(q>.55&&q<.75)hitStar(c,tx,ty+16,22,i,'#fff0c8')}
      if(q>.6){const al=Math.max(0,1-(k-.7)/.3);c.fillStyle='rgba(20,14,18,'+(.5*al)+')';c.beginPath();c.ellipse(tx,b.y+58+jit(i,4,6),12,4,0,0,TAU);c.fill()}}
     c.restore()}})},
-  // Constant Flux (Tanjiro, Water Tenth Form): a water dragon that grows longer and stronger with every coil, snaking forward
-  constantflux(a,b,col,o){add({dur:1.2,at:.75,hit(){hitAt(b,'#5ab8ff',false,'生生流転','#cfeaff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.75)),N=Math.round(6+18*q);
-    for(let i=N;i>=0;i--){const u=i/24,p=lerp({x:a.x,y:a.y},b,Math.max(0,q-u*.6)),y=p.y+Math.sin(u*10+t*8)*20*(1-u*.5),r=(14-u*8)*(.6+.6*q);c.fillStyle=i%2?'rgba(90,180,255,.85)':'rgba(150,215,255,.85)';c.beginPath();c.arc(p.x,y,r,0,TAU);c.fill();c.strokeStyle='#e8f6ff';c.lineWidth=1.5;c.stroke()}
-    const hp=lerp(a,b,q);c.fillStyle='#5ab8ff';c.beginPath();c.moveTo(hp.x+22,hp.y);c.lineTo(hp.x-4,hp.y-14);c.lineTo(hp.x-8,hp.y+12);c.closePath();c.fill();c.fillStyle='#fff';c.beginPath();c.arc(hp.x+4,hp.y-5,2.5,0,TAU);c.fill();c.restore()}})},
+  // Constant Flux (Tanjiro, second pass 2026-12-07; Water Breathing, Tenth Form): a dragon of solid water bursts out of
+  // the swing, coiling round and round as it surges forward, growing longer and thicker with every turn, and crashes
+  // jaws-first into the enemy in a burst of spray as its body pours in behind it.
+  constantflux(a,b,col,o){add({dur:1.6,at:.74,hit(){impact(b,'#5ab8ff',false);shake(7,300)},draw(c,k,t){c.save();const st={x:b.x-320,y:b.y+30};
+    const path=u=>{u=Math.max(0,Math.min(1,u));const r=(18+60*u)*(1-Math.pow(u,6)),th=u*TAU*2.6;return [st.x+(b.x-st.x)*u+Math.cos(th)*r*.6,st.y+(b.y-st.y)*u+Math.sin(th)*r-r*.2]};
+    const hu=ease(Math.min(1,k/.74)),len=.16+.3*hu,drain=k>.74?(k-.74)/.26:0,S=[];for(let i=0;i<=30;i++){const u=hu-len*i/30*(1-drain);S.push(path(u))}
+    if(k>.72)waterDrops(c,b.x,b.y,18,Math.min(1,(k-.72)/.3),11,130);
+    if(drain<1)dragonBody(c,S,30+26*hu,{layers:[[1,'#1e64b8'],[.75,'#3f9ae6'],[.42,'#bfe8ff']],scale:'rgba(235,250,255,.8)'},t,0);
+    if(drain<.12){const [hx,hy]=S[0],[nx,ny]=S[2];dragonHead(c,hx,hy,Math.atan2(hy-ny,hx-nx),1.1+.5*hu,{mane:'#e8f8ff',horn:'#bfe8ff',body:'#3f9ae6',belly:'#bfe8ff',eye:'#f2fbff',whisk:'#e8f8ff'})}
+    c.restore()}})},
   // Maximum Output: Blue (Gojo): a huge Blue that rips up the ground and drags debris and the target into it
   maxblue(a,b,col,o){add({dur:1.3,at:.7,hit(){hitAt(b,'#4a7aff',true,'蒼 最大出力','#cfe0ff');shake(10,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5)),cx=b.x,cy=b.y-10;
     c.fillStyle='rgba(30,60,200,.85)';c.beginPath();c.arc(cx,cy,10+36*q,0,TAU);c.fill();c.globalCompositeOperation='lighter';glow(c,cx,cy,90*q,'rgba(80,120,255,.4)');c.globalCompositeOperation='source-over';
@@ -5597,9 +5747,15 @@ const HFX=(()=>{
     const dodge=k<.45?0:k<.55?ease((k-.45)/.1):k<.75?1:1-ease((k-.75)/.15);if(dodge>0){c.save();c.globalAlpha*=.6;c.strokeStyle='#c8a8ff';c.lineWidth=4;c.beginPath();c.roundRect?c.roundRect(x-34-dodge*56,y-34,68,68,10):c.rect(x-34-dodge*56,y-34,68,68);c.stroke();c.fillStyle='rgba(180,150,255,.18)';c.fill();c.restore()}
     if(k>.5&&k<.68){const q=(k-.5)/.08;slashStreak(c,(sx+x-60)/2,(sy+y+40)/2,Math.atan2(y+40-sy,x-60-sx),Math.hypot(x-60-sx,y+40-sy),q,k>.6?(.68-k)/.08:1,10,'#b88aff')}
     c.restore()}})},
-  // Selfless State: a calm green leaf drifts down and the outlines around him go transparent
-  selfless105(a,b,col,o){add({dur:1,at:.45,hit(){hitAt(a,'#bfffd0',false,'無我','#e8fff0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<5;i++)petal(c,a.x-40+i*20+Math.sin(t*3+i)*8,a.y-70+k*90+i*6,9,t*2+i,'#7ad89a');
-    c.strokeStyle='rgba(191,255,208,.8)';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.arc(a.x,a.y,30+k*20,0,TAU);c.stroke();c.setLineDash([]);c.restore()}})},
+  // Selfless State (Tanjiro, second pass 2026-12-07): in total stillness a single green leaf drifts down beside you and
+  // settles on a mirror-flat pool, sending out perfect rings, while a faint clear outline surrounds you; then the leaf
+  // drifts off.
+  selfless105(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,px=b.x+120,py=b.y+54,pool=ease(Math.min(1,k/.2))*(k>.86?1-ease((k-.86)/.14):1);
+    const au=Math.min(1,k/.3)*(k>.8?Math.max(0,(1-k)/.2):1);c.strokeStyle='rgba(200,255,220,'+(.6*au)+')';c.lineWidth=2;c.setLineDash([6,6]);c.lineDashOffset=-t*30;c.beginPath();c.ellipse(b.x,b.y+4,58,66,0,0,TAU);c.stroke();c.setLineDash([]);
+    if(pool>0){c.fillStyle='rgba(40,110,150,.75)';c.beginPath();c.ellipse(px,py,90*pool,16*pool,0,0,TAU);c.fill();c.fillStyle='rgba(170,225,240,.45)';c.beginPath();c.ellipse(px,py-3,64*pool,8*pool,0,0,TAU);c.fill()}
+    if(k>.55&&k<.95){for(let i=0;i<3;i++){const q=(k-.55-i*.08)/.32;if(q<=0||q>=1)continue;c.strokeStyle='rgba(230,250,255,'+(1-q)+')';c.lineWidth=2;c.beginPath();c.ellipse(px,py,10+q*78,(10+q*78)*.18,0,0,TAU);c.stroke()}}
+    const y0=Math.max(top+20,b.y-140),lk=Math.min(1,k/.55),lx=px+Math.sin(lk*Math.PI*3)*40*(1-lk)+(k>.75?ease((k-.75)/.25)*190:0),ly=y0+(py-4-y0)*ease(lk),rot=Math.sin(lk*Math.PI*3)*.7*(1-lk);leafDraw(c,lx,ly,1.5,rot);
+    c.restore()}})},
   // Domain Amplification: a thin blue shell wraps Gojo's hand and a square frame closes on the enemy
   domainamp105(a,b,col,o){add({dur:.9,at:.55,hit(){hitAt(b,'#9cc8ff',false,'領域展延','#d8e8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55)),r=90-q*50;
     c.strokeStyle='#9cc8ff';c.lineWidth=4;c.strokeRect(b.x-r,b.y-r,r*2,r*2);c.strokeStyle='#ffffff';c.lineWidth=1.5;c.strokeRect(b.x-r+6,b.y-r+6,r*2-12,r*2-12);c.beginPath();c.arc(a.x+14,a.y-8,16,0,TAU);c.strokeStyle='rgba(156,200,255,.8)';c.lineWidth=5;c.stroke();c.restore()}})},
