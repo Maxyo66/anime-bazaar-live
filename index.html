@@ -1709,6 +1709,38 @@ const HFX=(()=>{
   c.fillStyle='#dfefff';c.beginPath();c.ellipse(12,-14,5,4,0,0,TAU);c.fill();c.fillStyle=INK;c.beginPath();c.arc(13,-14,2.2,0,TAU);c.fill();c.restore()}
  function leafDraw(c,x,y,s,rot){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);c.beginPath();c.moveTo(-20,0);c.quadraticCurveTo(0,-14,22,0);c.quadraticCurveTo(0,14,-20,0);c.closePath();const g=c.createLinearGradient(0,-12,0,12);g.addColorStop(0,'#7fd86a');g.addColorStop(1,'#2f8a3a');c.fillStyle=g;c.fill();c.strokeStyle='#1f5a26';c.lineWidth=1.2;c.stroke();
   c.strokeStyle='rgba(230,255,210,.8)';c.lineWidth=1.2;c.beginPath();c.moveTo(-24,0);c.lineTo(20,0);c.stroke();for(let i=0;i<4;i++){const vx=-12+i*8;c.beginPath();c.moveTo(vx,0);c.lineTo(vx+6,-7+i*.8);c.moveTo(vx,0);c.lineTo(vx+6,7-i*.8);c.stroke()}c.restore()}
+ // Gojo helpers (2026-12-07). cursedOrb: a glossy cursed-energy sphere (soft halo, shaded body, turning swirl, rim).
+ // rock: a shaded chunk of stone. dogFig: a wolf-like Divine Dog in profile facing +x with a four-leg run cycle.
+ // strawDoll: a straw curse doll. eyeDraw: one Six Eyes eye (white lashes, bright blue iris) opened by lid (0..1).
+ // blackBolt: black lightning with a red edge (Black Flash).
+ const ORB={blue:['rgba(70,120,255,.35)','#d6e4ff','#4f80ff','#0c1d78','rgba(210,228,255,.8)'],red:['rgba(255,60,70,.35)','#ffd6d6','#ff3a4a','#6a0610','rgba(255,215,215,.8)'],purple:['rgba(170,90,255,.38)','#f0dcff','#a24bff','#2a0a5a','rgba(240,220,255,.85)']};
+ function cursedOrb(c,x,y,R,t,P,dir=1){if(R<=.5)return;const [h,l,m,d,sw]=P;let g=c.createRadialGradient(x,y,0,x,y,R*2.1);g.addColorStop(0,h);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R*2.1,0,TAU);c.fill();
+  g=c.createRadialGradient(x-R*.3,y-R*.3,R*.08,x,y,R);g.addColorStop(0,l);g.addColorStop(.45,m);g.addColorStop(1,d);c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,TAU);c.fill();
+  c.strokeStyle=sw;c.lineCap='round';for(let j=0;j<4;j++){const an=dir*t*6+j*TAU/4;c.lineWidth=Math.max(1.5,R*.07);c.beginPath();for(let i=0;i<=12;i++){const u=i/12,rr=R*(.2+.7*u),aa=an+dir*u*2.4;c.lineTo(x+Math.cos(aa)*rr,y+Math.sin(aa)*rr)}c.stroke()}
+  c.strokeStyle=d;c.lineWidth=Math.max(2,R*.07);c.beginPath();c.arc(x,y,R,0,TAU);c.stroke()}
+ function rock(c,x,y,r,rot,seed){c.save();c.translate(x,y);c.rotate(rot);c.beginPath();for(let i=0;i<7;i++){const an=i/7*TAU,rr=r*(.7+.3*Math.abs(jit(i,seed,1)));c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.closePath();outline(c,'#8a8090',2);c.fillStyle='rgba(255,255,255,.22)';c.beginPath();c.ellipse(-r*.2,-r*.3,r*.45,r*.2,-.4,0,TAU);c.fill();c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(r*.2,r*.35,r*.5,r*.2,-.3,0,TAU);c.fill();c.restore()}
+ function dogFig(c,x,y,s,ph,fur,mark,bite=0){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';c.lineCap='round';
+  const leg=(hx,hy,sw,back)=>{const L1=16,L2=16,fx=hx+Math.sin(sw)*14,fy=hy+28-Math.max(0,Math.cos(sw))*8,dx=fx-hx,dy=fy-hy,dd=Math.min(L1+L2-.1,Math.hypot(dx,dy)),a0=Math.atan2(dy,dx),k=Math.acos(Math.min(1,(L1*L1+dd*dd-L2*L2)/(2*L1*dd)))*(back?1:-1),kx=hx+Math.cos(a0+k)*L1,ky=hy+Math.sin(a0+k)*L1;
+   c.strokeStyle=INK;c.lineWidth=9;c.beginPath();c.moveTo(hx,hy);c.lineTo(kx,ky);c.lineTo(fx,fy);c.stroke();c.strokeStyle=fur;c.lineWidth=6;c.stroke()};
+  leg(-22,4,ph+Math.PI,true);leg(18,4,ph,false);
+  c.beginPath();c.moveTo(-34,-6);c.quadraticCurveTo(-56,-22,-62,-6+Math.sin(ph*2)*4);c.quadraticCurveTo(-52,-12,-34,0);c.closePath();outline(c,fur,2);
+  c.beginPath();c.ellipse(-4,0,34,14,-.04,0,TAU);outline(c,fur,2.5);
+  c.save();c.translate(28,-10);c.rotate(-.2-bite*.15);c.beginPath();c.moveTo(-10,-8);c.quadraticCurveTo(0,-16,12,-12);c.lineTo(32,-6);c.lineTo(32,0);c.lineTo(14,2);c.lineTo(-10,10);c.closePath();outline(c,fur,2.5);
+  c.beginPath();c.moveTo(-2,-12);c.lineTo(2,-28);c.lineTo(10,-12);c.closePath();outline(c,fur,2);c.save();c.translate(14,2);c.rotate(bite*.55);c.beginPath();c.moveTo(0,0);c.lineTo(16,0);c.lineTo(14,5);c.lineTo(-2,6);c.closePath();outline(c,fur,2);c.fillStyle='#fff';for(let i=0;i<3;i++){c.beginPath();c.moveTo(4+i*4,0);c.lineTo(6+i*4,-4);c.lineTo(8+i*4,0);c.fill()}c.restore();
+  c.fillStyle='#fff';for(let i=0;i<3;i++){c.beginPath();c.moveTo(18+i*4,0);c.lineTo(20+i*4,4);c.lineTo(22+i*4,0);c.fill()}c.fillStyle=INK;c.beginPath();c.arc(31,-4,2.2,0,TAU);c.fill();
+  c.fillStyle='#ffd23a';c.beginPath();c.ellipse(8,-6,3.5,2,0,0,TAU);c.fill();c.fillStyle=INK;c.beginPath();c.arc(8.5,-6,1.2,0,TAU);c.fill();c.strokeStyle=mark;c.lineWidth=2.5;c.beginPath();c.moveTo(0,-2);c.lineTo(12,4);c.stroke();c.restore();
+  c.strokeStyle=mark;c.lineWidth=3;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-18+i*12,-13);c.quadraticCurveTo(-14+i*12,-4,-18+i*12,4);c.stroke()}
+  leg(-28,6,ph,true);leg(12,6,ph+Math.PI,false);c.restore()}
+ function strawDoll(c,x,y,s,rot=0){c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);c.lineJoin='round';const straw=(pts,w)=>{c.beginPath();pts.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.closePath();outline(c,'#d8b860',2);c.strokeStyle='rgba(140,100,30,.6)';c.lineWidth=1;for(let i=-w;i<=w;i+=3){c.beginPath();c.moveTo(i,pts[0][1]+2);c.lineTo(i*.9,pts[2][1]-2);c.stroke()}};
+  c.beginPath();c.ellipse(0,-30,11,12,0,0,TAU);outline(c,'#d8b860',2);straw([[-9,-20],[9,-20],[12,24],[-12,24]],9);straw([[-30,-14],[30,-14],[30,-6],[-30,-6]],28);
+  for(const d of [-1,1]){c.beginPath();c.moveTo(d*4,22);c.lineTo(d*14,48);c.lineTo(d*8,50);c.lineTo(-d*1,24);c.closePath();outline(c,'#d8b860',2)}
+  c.strokeStyle='#8a2a2a';c.lineWidth=3;c.beginPath();c.moveTo(-10,-20);c.lineTo(10,-20);c.moveTo(-11,18);c.lineTo(11,18);c.moveTo(-26,-10);c.lineTo(-20,-10);c.moveTo(20,-10);c.lineTo(26,-10);c.stroke();c.restore()}
+ function eyeDraw(c,x,y,w,lid,t,ir='#3aa8ff'){if(lid<=0.02){c.strokeStyle='#f2f6ff';c.lineWidth=3;c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x,y+w*.25,x+w,y);c.stroke();return}const h=w*.5*lid;c.save();c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x,y-h*2,x+w,y);c.quadraticCurveTo(x,y+h*1.6,x-w,y);c.closePath();c.fillStyle='#f4f8ff';c.fill();c.clip();
+  const g=c.createRadialGradient(x,y,0,x,y,w*.5);g.addColorStop(0,'#e8fbff');g.addColorStop(.35,ir);g.addColorStop(1,'#0a3a8a');c.fillStyle=g;c.beginPath();c.arc(x,y,w*.5,0,TAU);c.fill();c.strokeStyle='rgba(230,250,255,.8)';c.lineWidth=1.4;for(let i=0;i<14;i++){const an=i/14*TAU+t*.6;c.beginPath();c.moveTo(x+Math.cos(an)*w*.17,y+Math.sin(an)*w*.17);c.lineTo(x+Math.cos(an)*w*.45,y+Math.sin(an)*w*.45);c.stroke()}
+  c.fillStyle='#061a40';c.beginPath();c.arc(x,y,w*.13,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-w*.15,y-w*.15,w*.08,0,TAU);c.fill();c.restore();
+  c.strokeStyle='#f2f6ff';c.lineWidth=3;c.beginPath();c.moveTo(x-w,y);c.quadraticCurveTo(x,y-h*2,x+w,y);c.stroke();c.lineWidth=2;for(let i=0;i<6;i++){const u=-.8+i*.32,lx=x+u*w,ly=y-h*2*(1-u*u)*.5-1;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+u*6,ly-8);c.stroke()}}
+ function blackBolt(c,x1,y1,x2,y2,seed,w){const n=8,P=[];for(let i=0;i<=n;i++){const q=i/n,o=(i==0||i==n)?0:jit(i,seed,16);P.push([x1+(x2-x1)*q-(y2-y1)/Math.hypot(x2-x1,y2-y1||1)*o,y1+(y2-y1)*q+(x2-x1)/Math.hypot(x2-x1,y2-y1||1)*o])}
+  c.lineJoin='round';c.lineCap='round';for(const [cl,ww] of [['#e0102a',w+5],['#0a0508',w]]){c.strokeStyle=cl;c.lineWidth=ww;c.beginPath();P.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -2156,31 +2188,21 @@ const HFX=(()=>{
     if(k>.42&&k<.9){const q=(k-.42)/.48,g=Math.min(1,q*5),sh=q>.55?(q-.55)/.45:0;c.save();c.translate(b.x,b.y);c.rotate(-.14);c.strokeStyle='#fff6c0';c.lineWidth=4*(1-sh);c.lineCap='round';c.beginPath();c.moveTo(-74+148*sh,0);c.lineTo(-74+148*g,0);c.stroke();c.restore()}
     if(k>=.36&&k<.96){const q=(k-.36)/.6,out=q<.35?1:Math.max(0,1-ease((q-.35)/.3)),dy=q>.75?ease((q-.75)/.25)*160:0;sheath(E.x,E.y+dy,-1,out*.5)}
     c.restore()}})},
-  // Lapse: Blue (redrawn 2026-12-04, Max: "a gravity blue orb that gojo can throw at enemies"): a blue orb swirls into
-  // being at Gojo's fingertip, he throws it, it flies in dragging rubble and warped space behind it, then sits on the
-  // enemy pulling everything in before it collapses shut.
-  lapseblue(a,b,col,o){add({dur:1.35,at:.8,hit(){if(o.big)hitAt(b,'#4a7aff',true);else{shake(6,240);sparks(b.x,b.y,'#7fa8ff',12,180,.35,2.5)}},draw(c,k,t){c.save();const fade=k>.9?(1-k)/.1:1;c.globalAlpha=fade;
-    const st={x:a.x,y:a.y-26},fq=k<.3?0:ease(Math.min(1,(k-.3)/.25)),p=lerp(st,b,fq),grow=ease(Math.min(1,k/.25)),shut=k>.8?Math.max(0,1-(k-.8)/.08):1,R=(10+20*grow+8*Math.min(1,Math.max(0,(k-.55)/.2)))*shut;
-    for(let i=0;i<4;i++){const q=((t*1.3+i/4)%1),rr=R+90*(1-q);c.globalAlpha=fade*.4*q*grow;c.strokeStyle='#6f9cff';c.lineWidth=2;c.beginPath();c.ellipse(p.x,p.y,rr,rr*.8,t*.8,0,TAU);c.stroke()}
-    c.globalAlpha=fade;if(fq>0&&fq<1){const tl=lerp(st,b,Math.max(0,fq-.3));c.strokeStyle='rgba(90,140,255,.35)';c.lineCap='round';c.lineWidth=R*1.4;c.beginPath();c.moveTo(tl.x,tl.y);c.lineTo(p.x,p.y);c.stroke()}
-    for(let i=0;i<14;i++){const s0=.3+i*.035,q=Math.min(1,Math.max(0,(k-s0)/.45));if(q<=0||q>=1)continue;const an=i/14*TAU+q*4,rr=(130-110*ease(q))+R*.5;rubble(c,p.x+Math.cos(an)*rr,p.y+Math.sin(an)*rr*.8,(5+(i%3)*2.5)*(1-q*.5),q*9+i,i+20)}
-    if(R>.5){const g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,R*2.3);g.addColorStop(0,'rgba(70,120,255,.38)');g.addColorStop(1,'rgba(70,120,255,0)');c.fillStyle=g;c.beginPath();c.arc(p.x,p.y,R*2.3,0,TAU);c.fill();
-     const g2=c.createRadialGradient(p.x-R*.3,p.y-R*.3,R*.1,p.x,p.y,R);g2.addColorStop(0,'#d6e4ff');g2.addColorStop(.45,'#4f80ff');g2.addColorStop(1,'#0c1d78');c.fillStyle=g2;c.beginPath();c.arc(p.x,p.y,R,0,TAU);c.fill();
-     c.strokeStyle='rgba(200,220,255,.75)';c.lineWidth=2;for(let j=0;j<3;j++){const an=t*7+j*TAU/3;c.beginPath();c.arc(p.x,p.y,R*.62,an,an+1.6);c.stroke()}
-     c.strokeStyle='#1a2a7a';c.lineWidth=2.5;c.beginPath();c.arc(p.x,p.y,R,0,TAU);c.stroke()}
-    if(k<.3){c.strokeStyle='rgba(150,190,255,.7)';c.lineWidth=1.5;for(let i=0;i<8;i++){const an=i/8*TAU-t*6,r1=R+22*(1-grow)+10,r2=R+4;c.beginPath();c.moveTo(st.x+Math.cos(an)*r1,st.y+Math.sin(an)*r1);c.lineTo(st.x+Math.cos(an+.3)*r2,st.y+Math.sin(an+.3)*r2);c.stroke()}}
-    if(k>.8&&k<.95){const q=(k-.8)/.15;c.globalAlpha=(1-q)*.7;c.strokeStyle='#9cc0ff';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,24+q*80,0,TAU);c.stroke()}
-    c.restore()}})},
-  // Reversal: Red (2026-12-04): a red sphere gathers at the fingertip, shoots across, and blasts everything outward.
-  reversalred(a,b,col,o){add({dur:1.1,at:.5,hit(){hitAt(b,'#ff3040',!!o.big);shake(6,260)},draw(c,k,t){c.save();const fade=k>.85?(1-k)/.15:1;c.globalAlpha=fade;
-    const st={x:a.x,y:a.y-30};
-    if(k<.5){const g=ease(Math.min(1,k/.3)),q=k<.32?0:ease((k-.32)/.18),p=lerp(st,b,q),R=6+10*g;
-     if(q<.05)for(let i=0;i<6;i++){const an=i/6*TAU-t*5,r1=R+4,r2=R+10+8*g;c.strokeStyle='rgba(255,70,80,.7)';c.lineWidth=2;c.beginPath();c.moveTo(st.x+Math.cos(an)*r1,st.y+Math.sin(an)*r1);c.quadraticCurveTo(st.x+Math.cos(an+.5)*r2,st.y+Math.sin(an+.5)*r2,st.x+Math.cos(an+.9)*(r2+6),st.y+Math.sin(an+.9)*(r2+6));c.stroke()}
-     if(q>0){c.strokeStyle='rgba(255,60,70,.45)';c.lineCap='round';c.lineWidth=R*1.2;c.beginPath();const tl=lerp(st,b,Math.max(0,q-.25));c.moveTo(tl.x,tl.y);c.lineTo(p.x,p.y);c.stroke()}
-     c.fillStyle='#3a0008';c.beginPath();c.arc(p.x,p.y,R,0,TAU);c.fill();c.strokeStyle='#ff3040';c.lineWidth=4;c.stroke();c.strokeStyle='#ffc0c4';c.lineWidth=1.2;c.beginPath();c.arc(p.x,p.y,R-2,0,TAU);c.stroke()}
-    else{const q=(k-.5)/.5;for(let i=0;i<3;i++){const qq=q-i*.08;if(qq<=0)continue;c.globalAlpha=fade*Math.max(0,1-qq)*.8;c.strokeStyle=i?'#ff8a90':'#ff3040';c.lineWidth=5-i*1.5;c.beginPath();c.arc(b.x,b.y,20+qq*150,0,TAU);c.stroke()}
-     c.globalAlpha=fade;c.strokeStyle='rgba(255,90,100,.6)';c.lineWidth=2;for(let i=0;i<12;i++){const an=i/12*TAU+jit(i,2,.2),r1=30+q*90,r2=r1+24*(1-q);c.beginPath();c.moveTo(b.x+Math.cos(an)*r1,b.y+Math.sin(an)*r1);c.lineTo(b.x+Math.cos(an)*r2,b.y+Math.sin(an)*r2);c.stroke()}
-     for(let i=0;i<9;i++){const an=i/9*TAU+jit(i,5,.3),rr=24+ease(q)*150,y=b.y+Math.sin(an)*rr*.8+60*q*q;rubble(c,b.x+Math.cos(an)*rr,y,4+(i%3)*2,q*10+i,i+40)}}
+  // Lapse: Blue (Gojo, second pass 2026-12-07): a blue sphere of attraction swirls into being above your card, is
+  // thrown across, and sits on the enemy swelling and dragging rocks spiralling into it, then collapses shut.
+  lapseblue(a,b,col,o){add({dur:1.6,at:.42,hit(){shake(6,240)},draw(c,k,t){c.save();const st={x:a.x,y:a.y-90},fq=k<.24?0:ease(Math.min(1,(k-.24)/.18)),p=arcAt(st,b,fq,60);
+    const R=(k<.24?ease(k/.24)*30:30+(k>.42?ease(Math.min(1,(k-.42)/.2))*22:0))*(k>.84?1-ease((k-.84)/.1):1);
+    if(k<.24)for(let i=0;i<10;i++){const an=i/10*TAU+t*3,d=30+60*(1-((t*2+i/10)%1));c.fillStyle='rgba(160,195,255,.8)';c.beginPath();c.arc(st.x+Math.cos(an)*d,st.y+Math.sin(an)*d,2.5,0,TAU);c.fill()}
+    for(let i=0;i<12;i++){const s0=.42+i*.025,q=(k-s0)/.38;if(q<=0||q>=1)continue;const an=i/12*TAU+q*5,rr=(170-150*ease(q));rock(c,b.x+Math.cos(an)*rr,b.y+Math.sin(an)*rr*.8,(8+(i%3)*4)*(1-q*.7),q*8+i,i+20)}
+    cursedOrb(c,p.x,p.y,R,t,ORB.blue,-1);c.restore()}})},
+  // Reversal: Red (Gojo, second pass 2026-12-07): a red sphere of repulsion pulses above your card, shoving dust
+  // away from it, fires straight across and bursts on the enemy into an outward shockwave that flings rocks away.
+  reversalred(a,b,col,o){add({dur:1.5,at:.4,hit(){impact(b,'#ff3040',false);shake(8,320)},draw(c,k,t){c.save();const st={x:a.x,y:a.y-90},fq=k<.3?0:ease(Math.min(1,(k-.3)/.1)),p=lerp(st,b,fq),R=k<.3?ease(k/.3)*28:k<.4?28:0;
+    if(k<.3)for(let i=0;i<10;i++){const an=i/10*TAU,d=30+70*((t*2+i/10)%1);c.fillStyle='rgba(255,170,170,.8)';c.beginPath();c.arc(st.x+Math.cos(an)*d,st.y+Math.sin(an)*d,2.5,0,TAU);c.fill()}
+    if(fq>0&&fq<1){c.strokeStyle='rgba(255,80,90,.6)';c.lineWidth=18;c.lineCap='round';const tl=lerp(st,b,Math.max(0,fq-.4));c.beginPath();c.moveTo(tl.x,tl.y);c.lineTo(p.x,p.y);c.stroke()}
+    cursedOrb(c,p.x,p.y,R,t,ORB.red,1);
+    if(k>=.4){const q=(k-.4)/.6,r=30+ease(q)*170,w=Math.max(0,28*(1-q));if(w>0){c.strokeStyle='rgba(255,70,80,.85)';c.lineWidth=w;c.beginPath();c.arc(b.x,b.y,r,0,TAU);c.stroke();c.strokeStyle='rgba(255,210,210,.9)';c.lineWidth=w*.3;c.beginPath();c.arc(b.x,b.y,r-w*.3,0,TAU);c.stroke()}
+     for(let i=0;i<10;i++){const an=i/10*TAU+.3,d=20+ease(q)*260;rock(c,b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.8+q*q*60,9+(i%3)*5,q*10+i,i+40)}}
     c.restore()}})},
   // Lapse: a small sphere drags everything inward
   pull(a,b,col,o){add({dur:.8,at:.6,hit(){hitAt(b,col,!!o.big,o.word||'蒼',col)},draw(c,k,t){const fade=k>.7?(1-k)/.3:1;c.globalAlpha=fade;c.strokeStyle=col;c.lineWidth=2;
@@ -2304,9 +2326,13 @@ const HFX=(()=>{
     if(k<.5)speedLinesTo(c,gx,gy-40,-Math.PI/2,70,5,3);
     if(k>.48){const q=(k-.48)/.52;for(let i=0;i<7;i++)gasPuff(c,b.x+(i-3)*28*(1+q),b.y+30-q*25*Math.abs(jit(i,5,1)),14+q*22,(1-q)*.8);hitStar(c,b.x,b.y-10,44*(1-q)+4,.4,'#fff1b8');for(let i=0;i<8;i++)rubble(c,b.x+Math.cos(i*.8)*q*90,b.y+Math.sin(i*.8)*q*30-q*60+q*q*120,4+i%3*2,q*6+i,i)}
     c.restore()}})},
-  // Black Flash: the fist lands, a beat of silence, then black lightning and a red second impact
-  blackflash(a,b,col,o){add({dur:.9,at:.62,hit(){impactFrame(b,'#2a0008');hitAt(b,'#ff2a3a',true,'黒閃','#ff3a4a')},draw(c,k,t){const q=Math.min(1,k/.3),p=lerp(a,b,ease(q));if(k<.4)fist(c,p.x,p.y,18,'#f0c49b',Math.atan2(b.y-a.y,b.x-a.x));
-    if(k>.55){const s=step(t);c.lineWidth=4;for(let z=0;z<6;z++){c.strokeStyle=z%2?'#ff2a3a':'#0a0005';c.beginPath();let x=b.x,y=b.y;c.moveTo(x,y);const an=z/6*TAU+jit(z,s,.4);for(let i=0;i<5;i++){x+=Math.cos(an+jit(i,s+z,.6))*18;y+=Math.sin(an+jit(i+2,s+z,.6))*18;c.lineTo(x,y)}c.stroke()}}}})},
+  // Yuji Itadori: Black Flash (Gojo, second pass 2026-12-07; no text): a big fist drives into the enemy, a split
+  // second later space bends and crackling black lightning edged in red bursts out from the point of impact, and
+  // the fist snaps back out of view.
+  blackflash(a,b,col,o){add({dur:1.4,at:.36,hit(){impact(b,'#ff2a3a',false);shake(8,320)},draw(c,k,t){c.save();const ang=-.08,fx=k<.2?b.x-300+ease(k/.2)*220:k<.36?b.x-80+ease((k-.2)/.16)*50:k<.7?b.x-30:b.x-30-ease((k-.7)/.2)*320,fy=b.y+6;
+    if(k>.36&&k<.9){const q=(k-.36)/.54,s=step(t);if(q>.08){for(let i=0;i<7;i++){const an=i/7*TAU+jit(i,s,.3),L=60+90*Math.min(1,(q-.08)*4)*(1-Math.max(0,q-.6)/.4);blackBolt(c,b.x,b.y,b.x+Math.cos(an)*L,b.y+Math.sin(an)*L*.85,s+i,4)}}
+     c.strokeStyle='rgba(255,40,60,.7)';c.lineWidth=5*(1-q);c.beginPath();c.ellipse(b.x,b.y,30+q*120,(30+q*120)*.7,0,0,TAU);c.stroke()}
+    if(k<.2)speedLinesTo(c,fx-40,fy,ang,140,6,3);bigFist(c,fx,fy,40,ang,'#f0c49b',1.4);c.restore()}})},
   // Alchemy: a circle flares under the enemy and a stone fist punches up out of the floor
   stonefist(a,b,col,o){add({dur:.85,at:.55,hit(){hitAt(b,'#9aa4ae',false,'錬成','#8ce9ff')},draw(c,k){const r=ease(Math.min(1,k/.3));c.save();c.translate(b.x,b.y+46);c.scale(1,.3);c.strokeStyle='#8ce9ff';c.lineWidth=4;c.beginPath();c.arc(0,0,60*r,0,TAU);c.stroke();c.beginPath();for(let i=0;i<=3;i++){const an=i/3*TAU-Math.PI/2;c.lineTo(Math.cos(an)*52*r,Math.sin(an)*52*r)}c.stroke();c.restore();
     if(k>.3){const up=ease(Math.min(1,(k-.3)/.25))*70;c.beginPath();c.rect(b.x-16,b.y+46-up,32,up);outline(c,'#8a8070',3);fist(c,b.x,b.y+46-up,22,'#a89c8a',-Math.PI/2)}}})},
@@ -2451,9 +2477,17 @@ const HFX=(()=>{
   // Sisters network: bolts from every edge of the screen converge on the target
   network(a,b,col,o){const src=[[0,.2],[1,.15],[.1,1],[.9,1],[.5,0]];add({dur:.6,at:.3,hit(){hitAt(b,col,true,'ミサカ','#ffe04a')},draw(c,k,t){const fade=k<.3?1:Math.max(0,1-(k-.3)/.6),s=step(t),q=Math.min(1,k/.25);c.globalCompositeOperation='lighter';c.globalAlpha=fade;c.strokeStyle=col;c.lineWidth=3;
     for(const [fx,fy] of src){const st={x:fx*innerWidth,y:fy*innerHeight},tip=lerp(st,b,q);c.beginPath();c.moveTo(st.x,st.y);for(let i=1;i<=8;i++){const p=lerp(st,tip,i/8);c.lineTo(p.x+jit(i,s+fx*10,10),p.y+jit(i+1,s+fy*10,10))}c.stroke()}}})},
-  // Divine Dogs: a white dog and a black dog lunge from both sides
-  dogs(a,b,col,o){add({dur:.7,at:.5,hit(){hitAt(b,'#cfd6de',false,'玉犬','#e8f4ff')},draw(c,k){const q=ease(Math.min(1,k/.5));if(k>.65)return;for(const [d,fill] of [[-1,'#f0f0f0'],[1,'#22222a']]){const x=b.x+d*(140-110*q),y=b.y+10;c.save();c.translate(x,y);c.scale(-d,1);
-    c.beginPath();c.moveTo(-30,8);c.lineTo(10,-8);c.lineTo(30,0);c.lineTo(10,12);c.closePath();outline(c,fill,2.5);c.beginPath();c.moveTo(-6,-6);c.lineTo(0,-24);c.lineTo(6,-7);outline(c,fill,2);c.fillStyle=d<0?INK:'#ffd23f';c.beginPath();c.arc(14,-2,2.5,0,TAU);c.fill();c.restore()}}})},
+  // Megumi's Divine Dogs (Gojo, second pass 2026-12-07): his two shikigami wolves rise out of a pool of shadow,
+  // the white dog running in low along the ground and the black dog leaping from above, they bite into the enemy,
+  // claw marks open, and both sink back into the shadow.
+  dogs(a,b,col,o){add({dur:1.8,at:.52,hit(){impact(b,'#cfd6de',false);shake(6,260)},draw(c,k,t){c.save();const g=b.y+70,sh=k<.12?ease(k/.12):k>.84?1-ease((k-.84)/.16):1;
+    c.fillStyle='rgba(8,6,14,.85)';c.beginPath();c.ellipse(b.x-140,g,110*sh,16*sh,0,0,TAU);c.fill();
+    c.save();c.beginPath();c.rect(b.x-400,-2000,800,2000+g);c.clip();
+    {const q=k<.12?0:Math.min(1,(k-.12)/.4),sink=k>.72?ease((k-.72)/.14)*120:0,x=b.x-220+ease(q)*150,y=g-38+sink,ph=t*16;dogFig(c,x,y,1.5,ph,'#eef0f4','#1a1a22',k>.46&&k<.72?1:0)}
+    {const q=k<.16?0:Math.min(1,(k-.16)/.36),sink=k>.72?ease((k-.72)/.14)*160:0,x=b.x-200+ease(q)*160,y=g-40-Math.sin(q*Math.PI)*120+q*-40+sink+(q>=1?0:0),ph=t*12;c.save();c.translate(x,y);c.rotate(q<1?-.4+q*.7:.3);dogFig(c,0,0,1.5,ph,'#1c1a24','#e8e8f0',k>.5&&k<.72?1:0);c.restore()}
+    c.restore();
+    if(k>.52&&k<.86){const q=(k-.52)/.34;for(let i=0;i<3;i++)slashStreak(c,b.x+10+i*14,b.y,1.15,110,Math.min(1,q*4),1-q,7,'#e8eef8')}
+    c.restore()}})},
   // Venom fang: two curved fangs strike and green venom drips
   fang(a,b,col,o){add({dur:.75,at:.38,hit(){hitAt(b,col,false,'毒牙',col)},draw(c,k){const q=ease(Math.min(1,k/.35)),fade=k>.75?(1-k)/.25:1;c.globalAlpha=fade;for(const d of [-1,1]){c.save();c.translate(b.x+d*16,b.y-60+50*q);c.beginPath();c.moveTo(-7,0);c.quadraticCurveTo(-4,26,d*3,40);c.quadraticCurveTo(6,22,7,0);c.closePath();outline(c,'#f4f0e0',2.5);c.restore()}
     if(k>.4)for(let i=0;i<4;i++){c.fillStyle=col;c.beginPath();c.ellipse(b.x+jit(i,1,22),b.y+(k-.4)*90+i*8,3,5,0,0,TAU);c.fill()}}})},
@@ -3277,52 +3311,76 @@ const HFX=(()=>{
     if(k<.84){const [x,y]=pt(head),[x2,y2]=pt(head-.02);c.save();c.translate(x,y);c.rotate(Math.atan2(y-y2,x-x2)+Math.PI*.8);katana(c,110,'#1a1416','#ff7a2a');c.restore()}
     c.restore()}})},
   // ---- Gojo items (Claude 2026-11-06) ----
-  // Infinity (redrawn 2026-12-04): rubble flies at Gojo, slows to a crawl and stops just short of him on a faint
-  // rippling barrier, hangs there, then drops. Drawn around his portrait (b is his own avatar for self items).
-  infinity(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();const fade=k>.85?(1-k)/.15:1,g=Math.min(1,k/.25);
-    c.globalAlpha=fade*.55*g;c.strokeStyle='#cfe4ff';c.lineWidth=1.2;c.setLineDash([3,7]);c.lineDashOffset=-t*12;c.beginPath();c.arc(b.x,b.y,92,0,TAU);c.stroke();c.setLineDash([]);
-    for(let i=0;i<3;i++){const sy=b.y-36+i*34,D=170,q=Math.min(1,k/.55),dist=84+D*Math.pow(1-q,2.4),stop=q>=1;let x=b.x+dist+jit(i,4,6),y=sy;
-     if(k>.7){const f=(k-.7)/.3;y+=150*f*f}
-     if(q>.6){const rq=Math.min(1,(q-.6)/.4);c.globalAlpha=fade*(1-Math.max(0,(k-.7)/.3))*.6;c.strokeStyle='#9cc8ff';c.lineWidth=1.5;for(let j=0;j<3;j++){const rr=6+j*7+((t*14+j*7)%7);c.beginPath();c.ellipse(b.x+78,sy,rr*.35*rq,rr*rq,0,0,TAU);c.stroke()}}
-     c.globalAlpha=fade;if(!stop){c.strokeStyle='rgba(200,200,220,.35)';c.lineWidth=2;c.beginPath();c.moveTo(x+12,y);c.lineTo(x+12+30*(1-q),y);c.stroke()}
-     rubble(c,x,y,12+i*2,stop?jit(i,9,.3):k*8+i,i+3)}
+  // Infinity (Gojo, second pass 2026-12-07): big chunks of rock hurl at Gojo and slow down more and more the closer
+  // they get, stopping dead in the air just short of him against a faint rippling shell; they hang, then drop away.
+  infinity(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();const R=104;
+    const sh=Math.min(1,k/.2)*(k>.85?1-ease((k-.85)/.15):1);if(sh>0){c.strokeStyle='rgba(170,210,255,'+(.35*sh)+')';c.lineWidth=2;c.beginPath();c.ellipse(b.x,b.y,R,R*.92,0,0,TAU);c.stroke()}
+    for(let i=0;i<6;i++){const an=-.9+i*.38+jit(i,1,.1),s0=i*.05,q=Math.max(0,k-s0),d=R+16+300*Math.exp(-q*9),x=b.x+Math.cos(an)*d,y0=b.y+Math.sin(an)*d*.92,drop=k>.72?Math.pow((k-.72)/.28,2)*320:0,y=y0+drop;
+     if(q>0)rock(c,x,y,14+(i%3)*6,q*3*(1-Math.min(1,q*2))+i,i+5);
+     const st=d-R-16;if(q>0&&st<8&&k<.75){const r=(8-st)*3;c.strokeStyle='rgba(200,230,255,.55)';c.lineWidth=2;c.beginPath();c.arc(b.x+Math.cos(an)*R,b.y+Math.sin(an)*R*.92,r,0,TAU);c.stroke()}}
     c.restore()}})},
-  // Hollow Purple: blue and red spheres collide and fuse into an imaginary purple mass that tears a straight path through the enemy
-  hollowpurple(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);add({dur:1.4,at:.62,hit(){hitAt(b,'#b06bff',true,'虚式「茈」','#e2c8ff');ring(b.x,b.y,'#d8b8ff',20,180,.55,10)},draw(c,k,t){const fade=k>.85?(1-k)/.15:1;c.save();c.globalAlpha=fade;c.translate(a.x,a.y);c.rotate(ang);c.globalCompositeOperation='lighter';
-    if(k<.3){const q=k/.3;glow(c,0,-40*(1-q),26,'rgba(80,140,255,.9)');glow(c,0,40*(1-q),26,'rgba(255,70,70,.9)')}
-    else{const q=Math.min(1,(k-.3)/.32),x=L*ease(q),R=34+10*Math.sin(t*20);c.fillStyle='rgba(140,70,255,.25)';c.fillRect(0,-R*.9,x,R*1.8);glow(c,x,0,R*2,'rgba(170,90,255,.85)');glow(c,x,0,R,'rgba(255,240,255,.9)');
-      c.strokeStyle='rgba(220,190,255,.8)';c.lineWidth=2;for(let i=0;i<6;i++){c.beginPath();c.moveTo(x-20-i*24,-R+jit(i+step(t),1,8));c.lineTo(x-60-i*24,-R*.6+jit(i,2,6));c.stroke()}}
+  // Hollow Purple (Gojo, second pass 2026-12-07; no text): a blue sphere and a red sphere sweep in from either side
+  // above your card, circle each other and fuse into a crackling purple mass, which fires across, erasing a dark
+  // channel through everything in its path and through the enemy, and flies on out of view.
+  hollowpurple(a,b,col,o){add({dur:1.9,at:.62,hit(){impact(b,'#b06bff',false);shake(8,400)},draw(c,k,t){c.save();const C={x:a.x-20,y:Math.min(a.y-110,b.y-10)};
+    if(k<.42){const q=ease(Math.min(1,k/.42)),sp=(1-q)*150+6,an=k*16;cursedOrb(c,C.x+Math.cos(an)*sp,C.y+Math.sin(an)*sp*.45,24,t,ORB.blue,-1);cursedOrb(c,C.x-Math.cos(an)*sp,C.y-Math.sin(an)*sp*.45,24,t,ORB.red,1)}
+    else{const q=Math.min(1,(k-.42)/.2),fq=k<.5?0:ease(Math.min(1,(k-.5)/.12))*1+Math.max(0,k-.62)*2.2,ang=Math.atan2(b.y-C.y,b.x-C.x),L=Math.hypot(b.x-C.x,b.y-C.y),px=C.x+Math.cos(ang)*L*fq,py=C.y+Math.sin(ang)*L*fq,R=24+ease(q)*24;
+     if(fq>0){const w=R*1.7*(k<.75?1:Math.max(0,1-ease((k-.75)/.25))),tail=Math.max(0,fq-1.6);if(w>0){c.save();c.translate(C.x,C.y);c.rotate(ang);c.beginPath();c.moveTo(L*tail,-w*.5);for(let i=0;i<=16;i++){const x=L*(tail+(fq-tail)*i/16);c.lineTo(x,-w*.5+jit(i,3,3))}c.lineTo(L*fq,w*.5);for(let i=16;i>=0;i--){const x=L*(tail+(fq-tail)*i/16);c.lineTo(x,w*.5+jit(i,7,3))}c.closePath();c.fillStyle='#12061f';c.fill();c.strokeStyle='rgba(200,140,255,.9)';c.lineWidth=2.5;c.stroke();c.restore()}}
+     cursedOrb(c,px,py,R,t,ORB.purple,1);if(k<.6)for(let i=0;i<4;i++){const an=jit(i,step(t),Math.PI);bolt(c,px+Math.cos(an)*R,py+Math.sin(an)*R,px+Math.cos(an)*(R+26),py+Math.sin(an)*(R+26),step(t)+i,2,'#d8a8ff',0)}}
     c.restore()}})},
-  // Domain Expansion: Unlimited Void (redrawn 2026-12-04): Gojo's crossed-finger hand sign, then a dark starfield void
-  // spreads over the enemy while thin streams of information pour into them and freeze them. Dark, never a bright wash.
-  domainexp(a,b,col,o){add({dur:1.9,at:.55,hit(){shake(3,200)},draw(c,k,t){c.save();const fade=k>.86?(1-k)/.14:1;
-    if(k<.4){const al=Math.min(1,k/.08)*(k>.32?(.4-k)/.08:1);c.globalAlpha=al;c.save();c.translate(a.x,a.y-46);c.scale(1.6,1.6);c.fillStyle='#f2c49a';c.strokeStyle='#1a0f1f';c.lineWidth=1.6;
-     c.beginPath();c.roundRect(-9,-2,18,18,5);c.fill();c.stroke();c.save();c.rotate(.3);c.beginPath();c.roundRect(-5,-22,6,22,3);c.fill();c.stroke();c.restore();c.save();c.rotate(-.3);c.beginPath();c.roundRect(-1,-22,6,22,3);c.fill();c.stroke();c.restore();c.restore()}
-    const q=ease(Math.min(1,Math.max(0,(k-.2)/.4))),R=270*q;if(R>1){c.globalAlpha=fade;
-     const g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,R);g.addColorStop(0,'rgba(4,3,14,.9)');g.addColorStop(.75,'rgba(10,8,30,.82)');g.addColorStop(1,'rgba(30,20,70,0)');c.fillStyle=g;c.beginPath();c.arc(b.x,b.y,R,0,TAU);c.fill();
-     c.save();c.beginPath();c.arc(b.x,b.y,R*.97,0,TAU);c.clip();
-     for(let i=0;i<3;i++){c.globalAlpha=fade*.22;c.strokeStyle=['#7a6aff','#4a8aff','#c0a0ff'][i];c.lineWidth=10-i*3;c.beginPath();c.ellipse(b.x,b.y,R*(.45+i*.18),R*(.16+i*.06),.35+t*.15*(i%2?-1:1),0,TAU);c.stroke()}
-     for(let i=0;i<70;i++){const an=jit(i,1,Math.PI),d0=Math.abs(jit(i,2,1)),d=((d0+t*.08)%1)*R,tw=.55+.45*Math.sin(t*2+i);c.globalAlpha=fade*tw*Math.min(1,d/30);c.fillStyle=i%7?'#e6e0ff':'#9cc8ff';c.fillRect(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d,i%9?1.6:2.6,i%9?1.6:2.6)}
-     if(k>.5){c.strokeStyle='rgba(235,240,255,.55)';c.lineWidth=1.2;for(let i=0;i<14;i++){const an=i/14*TAU+jit(i,3,.2),u=((t*1.3+i*.37)%1),r1=R*(1-u),r2=Math.max(26,r1-40);if(r1<30)continue;c.globalAlpha=fade*.6*(1-u);c.beginPath();c.moveTo(b.x+Math.cos(an)*r1,b.y+Math.sin(an)*r1);c.lineTo(b.x+Math.cos(an)*r2,b.y+Math.sin(an)*r2);c.stroke()}}
-     c.restore();c.globalAlpha=fade*.6;c.strokeStyle='#b8a0ff';c.lineWidth=1.5;c.beginPath();c.arc(b.x,b.y,R*.97,0,TAU);c.stroke()}
+  // Domain Expansion (Gojo, second pass 2026-12-07; no hand sign, no text): a black void opens over the enemy and
+  // spreads into a huge dome of starfield with galaxy rings turning inside, thin streams of light pouring into the
+  // enemy; then the dome closes back down to a point. Dark, never a bright wash.
+  domainexp(a,b,col,o){add({dur:1.9,at:.45,hit(){shake(4,200)},draw(c,k,t){c.save();const R=(k<.35?ease(k/.35):k>.8?1-ease((k-.8)/.2):1)*190;if(R<1){c.restore();return}
+    c.beginPath();c.arc(b.x,b.y,R,0,TAU);const g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,R);g.addColorStop(0,'#1a1440');g.addColorStop(.8,'#07051a');g.addColorStop(1,'#020108');c.fillStyle=g;c.fill();c.save();c.clip();
+    for(let i=0;i<70;i++){const x=b.x+jit(i,1,190),y=b.y+jit(i,2,190),tw=.5+.5*Math.sin(t*4+i);c.fillStyle='rgba(230,240,255,'+(.4+.5*tw)+')';c.beginPath();c.arc(x,y,1+(i%4==0?1:0),0,TAU);c.fill()}
+    for(let j=0;j<3;j++){c.strokeStyle='rgba(140,160,255,'+(.35-j*.08)+')';c.lineWidth=2;c.beginPath();c.ellipse(b.x,b.y,60+j*42,(60+j*42)*.32,-.4+j*.25+t*.15,0,TAU);c.stroke()}
+    for(let i=0;i<14;i++){const an=i/14*TAU+.2,q=((t*1.2+i/14)%1),d=R*(1-q);c.strokeStyle='rgba(220,235,255,'+(.7*q)+')';c.lineWidth=1.5;c.beginPath();c.moveTo(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d);c.lineTo(b.x+Math.cos(an)*(d+26),b.y+Math.sin(an)*(d+26));c.stroke()}
+    c.restore();c.strokeStyle='rgba(170,190,255,.8)';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,R,0,TAU);c.stroke();c.restore()}})},
+  // Blindfold (Gojo, second pass 2026-12-07): beside you a black blindfold slides down, uncovering the two Six
+  // Eyes, white-lashed and bright blue, crackling with information; they narrow and the cloth slides back up.
+  blindfold(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();const x=b.x+132,y=b.y-14,down=k<.15?0:k<.35?ease((k-.15)/.2):k<.75?1:1-ease(Math.min(1,(k-.75)/.18)),lid=down>.6?Math.min(1,(down-.6)/.3):0,show=k<.08?ease(k/.08):k>.92?1-ease((k-.92)/.08):1;
+    if(show<=0){c.restore();return}c.save();c.translate(x,y+(1-show)*-60);
+    eyeDraw(c,-40,-4,34,lid,t);eyeDraw(c,40,-4,34,lid,t);
+    if(lid>.8){c.strokeStyle='rgba(120,200,255,.8)';c.lineWidth=1.8;for(let i=0;i<4;i++){const an=jit(i,step(t),Math.PI),cx=i%2?40:-40;c.beginPath();c.moveTo(cx+Math.cos(an)*38,Math.sin(an)*18);c.lineTo(cx+Math.cos(an)*42+jit(i,step(t)+1,5),Math.sin(an)*26);c.lineTo(cx+Math.cos(an)*52,Math.sin(an)*32);c.stroke()}}
+    const by=down*40;c.beginPath();c.moveTo(-90,by-24);c.quadraticCurveTo(0,by-30,90,by-24);c.lineTo(90,by+22);c.quadraticCurveTo(0,by+28,-90,by+22);c.closePath();outline(c,'#16141c',2.5);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=2;c.beginPath();c.moveTo(-80,by-8);c.quadraticCurveTo(0,by-14,80,by-8);c.stroke();
+    c.beginPath();c.moveTo(84,by-14);c.quadraticCurveTo(100,by-4,108,by+24);c.lineTo(98,by+26);c.quadraticCurveTo(94,by+4,84,by+8);c.closePath();outline(c,'#16141c',2);c.restore();c.restore()}})},
+  // Kikufuku (Gojo, second pass 2026-12-07): a wooden sweets box rises beside you, its lid slides off on four
+  // pale-green kikufuku mochi; one lifts out and is eaten in two big bites showing the green bean-cream filling,
+  // sparkles of sugar rush, then the box sinks away.
+  kikufuku(a,b,col,o){add({dur:1.7,draw(c,k,t){c.save();const x=b.x+130,y=b.y+24+(k<.12?(1-ease(k/.12))*90:0)+(k>.85?ease((k-.85)/.15)*200:0),lid=k<.18?0:ease(Math.min(1,(k-.18)/.14));
+    const mochi=(mx,my,r)=>{c.beginPath();c.ellipse(mx,my,r,r*.82,0,0,TAU);const g=c.createRadialGradient(mx-r*.3,my-r*.3,1,mx,my,r);g.addColorStop(0,'#f4fbe8');g.addColorStop(1,'#b8d89a');c.fillStyle=g;c.fill();c.strokeStyle='#6a8a4a';c.lineWidth=1.6;c.stroke();c.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<5;i++){c.beginPath();c.arc(mx+jit(i,mx,r*.6),my+jit(i,my,r*.4),1.2,0,TAU);c.fill()}};
+    c.beginPath();c.rect(x-58,y-10,116,46);outline(c,'#c9a06a',2.5);c.fillStyle='#e8d0a8';c.fillRect(x-52,y-6,104,8);
+    for(let i=0;i<3;i++)mochi(x-34+i*34,y-4,15);
+    c.save();c.translate(x+lid*140,y-14-lid*30);c.rotate(lid*.5);c.beginPath();c.rect(-62,-8,124,12);outline(c,'#b88a52',2.5);c.restore();
+    if(k>.3){const q=Math.min(1,(k-.3)/.15),mx=x,my=y-30-ease(q)*50,bites=k<.5?0:k<.64?1:k<.76?2:3;if(bites<3){c.save();c.beginPath();c.rect(mx-40,my-40,80,80);if(bites>=1)c.arc(mx+22,my-4,16,0,TAU,true);if(bites>=2)c.arc(mx+2,my-14,16,0,TAU,true);c.clip('evenodd');mochi(mx,my,24);c.restore();
+      if(bites>=1){c.fillStyle='#7aa84a';c.beginPath();c.arc(mx+10,my-4,8,0,TAU);c.fill()}}
+     if(bites>=1&&k<.85){const bq=((k-.5)%.14)/.14;for(let i=0;i<5;i++){c.fillStyle='#e8f4d8';c.beginPath();c.arc(mx+20+jit(i,bites,20)*bq,my+bq*40+jit(i,bites+2,6),2.2,0,TAU);c.fill()}}
+     if(k>.76){const q2=(k-.76)/.24;for(let i=0;i<6;i++){const an=i/6*TAU,r=20+q2*50;c.save();c.globalAlpha=1-q2;c.fillStyle='#9cf0b0';c.translate(mx+Math.cos(an)*r,my+Math.sin(an)*r);c.rotate(q2*3);c.fillRect(-2,-7,4,14);c.fillRect(-7,-2,14,4);c.restore()}}}
     c.restore()}})},
-  // Blindfold: the black blindfold is pulled down and the Six Eyes open, bright blue, crackling with information
-  blindfold(a,b,col,o){add({dur:1.2,at:.5,hit(){ring(b.x,b.y-10,'#7fd4ff',10,90,.45,5)},draw(c,k,t){const fade=k>.85?(1-k)/.15:1;c.save();c.globalAlpha=fade;c.translate(b.x,b.y-14);const off=k<.4?0:ease(Math.min(1,(k-.4)/.3))*40;
-    if(k>.35){for(const d of [-1,1]){c.save();c.translate(d*16,0);c.globalCompositeOperation='lighter';glow(c,0,0,26,'rgba(90,200,255,.7)');c.globalCompositeOperation='source-over';c.fillStyle='#eaf8ff';c.beginPath();c.ellipse(0,0,11,7,0,0,TAU);c.fill();c.fillStyle='#3aa8ff';c.beginPath();c.arc(0,0,5.5,0,TAU);c.fill();c.fillStyle='#e8fbff';c.beginPath();c.arc(-1.5,-1.5,1.6,0,TAU);c.fill();c.restore()}}
-    c.translate(0,off);c.fillStyle='#14101a';c.beginPath();c.moveTo(-44,-9);c.quadraticCurveTo(0,-14,44,-9);c.lineTo(44,9);c.quadraticCurveTo(0,4,-44,9);c.closePath();c.fill();c.restore()}});sfxText({x:b.x+46,y:b.y-60},'六眼','#9cdcff',28,-.1,.45)},
-  // Kikufuku: a box of green kikufuku mochi pops open and one is gulped down with a satisfied sparkle (the Six Eyes run on sugar)
-  kikufuku(a,b,col,o){add({dur:1.1,at:.55,hit(){VFX.heal(b);sparks(b.x,b.y-20,'#f6f0b0',10,120,.4,2.5,-60)},draw(c,k,t){const fade=k>.85?(1-k)/.15:1;c.save();c.globalAlpha=fade;if(k<.55){const q=k/.55,x=a.x+(b.x-a.x)*q,y=a.y+(b.y-a.y)*q-Math.sin(q*Math.PI)*70;c.translate(x,y);c.rotate(t*6);
-      c.beginPath();c.arc(0,0,12,0,TAU);outline(c,'#a8d88a',2);c.fillStyle='#f6f4ee';c.beginPath();c.arc(-3,-3,4,0,TAU);c.fill();c.restore();return}
-    const q=(k-.55)/.45;c.translate(b.x+28,b.y-36-q*20);c.globalAlpha=fade*(1-q);c.fillStyle='#ff9ab0';c.beginPath();c.moveTo(0,4);c.bezierCurveTo(-10,-6,-6,-14,0,-8);c.bezierCurveTo(6,-14,10,-6,0,4);c.fill();c.restore()}});sfxText({x:b.x-30,y:b.y-60},'あま〜','#f6f0b0',24,-.1,.5)},
-  // Unlimited Void: the enemy is dropped into an endless starfield of information; everything stops (calm and wide, not a flash)
-  unlimitedvoid(a,b,col,o){add({dur:2,at:.55,hit(){ring(b.x,b.y,'#cfe4ff',30,200,.6,6)},draw(c,k,t){const fade=k>.85?(1-k)/.15:1,q=ease(Math.min(1,k/.5)),R=Math.max(W(),H())*.75*q;c.save();c.globalAlpha=fade*.85;
-    const g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,R);g.addColorStop(0,'rgba(30,20,70,.9)');g.addColorStop(.6,'rgba(12,8,40,.75)');g.addColorStop(1,'rgba(8,4,20,0)');c.fillStyle=g;c.fillRect(0,0,W(),H());
-    for(let i=0;i<90;i++){const an=jit(i,1,Math.PI),rr=Math.abs(jit(i,2,1))*R,x=b.x+Math.cos(an)*rr,y=b.y+Math.sin(an)*rr,tw=.4+.6*Math.abs(Math.sin(t*3+i));c.fillStyle=`rgba(${200+i%55},${200+i%40},255,${tw})`;c.fillRect(x,y,i%7?1.5:2.5,i%7?1.5:2.5)}
-    c.strokeStyle='rgba(200,180,255,.5)';c.lineWidth=1.5;for(let i=0;i<3;i++){c.beginPath();c.ellipse(b.x,b.y,R*.25*(i+1),R*.08*(i+1),t*.3+i,0,TAU);c.stroke()}c.restore()}});sfxText({x:b.x,y:b.y-90},'無量空処','#e2d8ff',34,0,.5)},
-  // Six Eyes Insight: a single luminous blue eye opens over you, its iris turning as it reads every flow of cursed energy
-  sixeyes(a,b,col,o){add({dur:1.2,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,op=Math.min(1,k/.25);c.save();c.globalAlpha=fade;c.translate(b.x,b.y-70);c.globalCompositeOperation='lighter';glow(c,0,0,50,'rgba(90,200,255,.45)');c.globalCompositeOperation='source-over';
-    c.beginPath();c.ellipse(0,0,36,16*op,0,0,TAU);c.fillStyle='#eaf8ff';c.fill();c.strokeStyle='#1a0f1f';c.lineWidth=2;c.stroke();c.save();c.beginPath();c.ellipse(0,0,36,16*op,0,0,TAU);c.clip();
-    c.fillStyle='#2a9cff';c.beginPath();c.arc(0,0,13,0,TAU);c.fill();c.strokeStyle='#bfe9ff';c.lineWidth=1.2;for(let i=0;i<10;i++){c.save();c.rotate(i/10*TAU+t*.8);c.beginPath();c.moveTo(4,0);c.lineTo(13,0);c.stroke();c.restore()}c.fillStyle='#0a1a3a';c.beginPath();c.arc(0,0,4.5,0,TAU);c.fill();c.restore();c.restore()}})},
+  // Unlimited Void (Gojo, second pass 2026-12-07; no text): the enemy is pulled into the centre of a vast turning
+  // galaxy while endless streams of information rush into them from every direction; at the end everything stops
+  // dead in place, then the streams spring back outward and the galaxy is gone.
+  unlimitedvoid(a,b,col,o){add({dur:2.1,at:.5,hit(){shake(4,200)},draw(c,k,t){c.save();const sc=k<.25?ease(k/.25):k>.85?1-ease((k-.85)/.15):1,frz=k>.62&&k<.85,tt=frz?0.62*2.1:t;
+    c.fillStyle='rgba(4,3,14,'+(.55*sc)+')';c.beginPath();c.ellipse(b.x,b.y,260*sc,190*sc,0,0,TAU);c.fill();
+    for(let arm=0;arm<3;arm++)for(let i=0;i<40;i++){const u=i/40,an=arm*TAU/3+u*5.2+tt*.8,r=(20+u*230)*sc;c.fillStyle=u<.3?'rgba(255,240,220,.9)':'rgba(170,200,255,'+(.8-u*.5)+')';c.beginPath();c.arc(b.x+Math.cos(an)*r,b.y+Math.sin(an)*r*.6,2.2-u,0,TAU);c.fill()}
+    for(let i=0;i<26;i++){const an=i/26*TAU+jit(i,1,.2),q=frz?.5:((tt*1.5+i/26*3)%1),back=k>.85?(k-.85)/.15:0,d=(30+260*(1-q)+back*300)*sc;c.strokeStyle='rgba(230,240,255,.85)';c.lineWidth=1.6;c.beginPath();c.moveTo(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d*.7);c.lineTo(b.x+Math.cos(an)*(d+40),b.y+Math.sin(an)*(d+40)*.7);c.stroke()}
+    c.restore()}})},
+  // Six Eyes Insight (Gojo, second pass 2026-12-07): one huge Six Eyes eye opens beside you, its bright blue iris
+  // turning, rings of fine readout lines circling it and thin threads of sight reaching down to your spell cards;
+  // then it closes.
+  sixeyes(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();const x=b.x+134,y=b.y-6,lid=k<.25?ease(k/.25):k>.78?1-ease((k-.78)/.18):1;
+    if(lid>.3){for(let j=0;j<2;j++){c.strokeStyle='rgba(120,190,255,'+(.5*lid)+')';c.lineWidth=1.6;c.setLineDash([3,5]);c.lineDashOffset=t*40*(j?1:-1);c.beginPath();c.ellipse(x,y,70+j*18,(70+j*18)*.55,0,0,TAU);c.stroke()}c.setLineDash([]);
+     for(let i=0;i<3;i++){const q=((t*1.4+i/3)%1);c.strokeStyle='rgba(140,210,255,'+(.6*(1-q)*lid)+')';c.lineWidth=1.5;c.beginPath();c.moveTo(x-20+i*20,y+24);c.quadraticCurveTo(x-60+i*20,y+100,a.x+(i-1)*24,a.y-50+q*10);c.stroke()}}
+    eyeDraw(c,x,y,54,lid,t);c.restore()}})},
+  // Reverse Cursed Technique (Gojo, second pass 2026-12-07; its own move, no text): a torn wound beside you is
+  // healed by positive energy: pale blue-white light spirals inward into it and the gash closes from both ends.
+  rctheal(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();const x=b.x+128,y=b.y-4,cl=k<.3?0:ease(Math.min(1,(k-.3)/.45)),L=100*(1-cl);
+    for(let i=0;i<22;i++){const q=((t*.9+i/22)%1),an=i*2.4-q*5,r=110*(1-q)+6;c.fillStyle='rgba(200,235,255,'+(.85*q*(k<.85?1:(1-k)/.15))+')';c.beginPath();c.arc(x+Math.cos(an)*r,y+Math.sin(an)*r*.8,2.6,0,TAU);c.fill()}
+    if(L>1){c.save();c.translate(x,y);c.rotate(-.5);c.beginPath();c.moveTo(-L,0);for(let i=0;i<=10;i++){const u=i/10;c.lineTo(-L+2*L*u,-13*Math.sin(u*Math.PI)+jit(i,2,3))}for(let i=10;i>=0;i--){const u=i/10;c.lineTo(-L+2*L*u,13*Math.sin(u*Math.PI)+jit(i,4,3))}c.closePath();c.fillStyle='#8a0f1e';c.fill();c.strokeStyle='#4a0610';c.lineWidth=2;c.stroke();
+     c.strokeStyle='#dff2ff';c.lineWidth=2;for(let i=-3;i<=3;i++){const sx=i*L/4;c.beginPath();c.moveTo(sx-5,-15);c.lineTo(sx+5,15);c.stroke()}c.restore()}
+    if(cl>=1&&k<.95){const q=(k-.75)/.2;c.strokeStyle='rgba(220,245,255,'+(1-q)+')';c.lineWidth=3;c.beginPath();c.arc(x,y,10+q*50,0,TAU);c.stroke()}
+    c.restore()}})},
   // ---- Edward (Claude 2026-11-07, PLAN-08) ----
   // Alchemy helper used below: Edward claps, then blue transmutation sparks crackle along the ground
   // Automail Blade: his steel right arm transmutes into a blade and he slashes through the target
@@ -3989,12 +4047,13 @@ const HFX=(()=>{
      const tip=ang;c.save();c.translate(px,py);c.rotate(tip);c.beginPath();c.moveTo(34,0);c.lineTo(4,-12);c.lineTo(4,12);c.closePath();outline(c,'#d8e8c8',2.5);c.restore()}
     if(k>.5){const p=(k-.5)/.5;c.strokeStyle=INK;c.lineWidth=4;c.beginPath();c.moveTo(b.x-20,b.y+40);let x=b.x-20;for(let i=0;i<6;i++){x+=24*Math.min(1,p*2);c.lineTo(x,b.y+40+(i%2?-5:5))}c.stroke();hitStar(c,b.x,b.y,50*(1-p)+6,.3,'#e8ffe8')}
     c.restore()}})},
-  // Panda: Gorilla Core (new 2026-12-07): a heavy shockwave cone punches straight through the enemy and out the far side,
-  // leaving a dented crater ring and flying debris for the pierce. No text, no figure.
-  piercequake(a,b,col,o){add({dur:1.3,at:.4,hit(){impact(b,'#e8e8e8',false);shake(10,340)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x);
-    if(k<.4){const q=k/.4;for(let i=0;i<3;i++){const u=(q+i/3)%1;c.strokeStyle='rgba(232,232,232,'+(1-u)+')';c.lineWidth=6;c.beginPath();c.arc(m.x,m.y,90*(1-u)+10,0,TAU);c.stroke()}}
-    else{const p=(k-.4)/.6;c.save();c.translate(b.x,b.y);c.rotate(ang);for(let i=0;i<3;i++){const d=p*340-i*50;if(d<0)continue;c.strokeStyle='rgba(240,240,240,'+(1-p)*(1-i*.25)+')';c.lineWidth=18-i*4;c.beginPath();c.arc(d-110,0,110+i*16,-.75,.75);c.stroke();c.strokeStyle=INK;c.lineWidth=2;c.stroke()}c.restore();
-     c.strokeStyle='rgba(30,30,30,'+(1-p)+')';c.lineWidth=5;c.beginPath();c.ellipse(b.x,b.y+40,70+p*90,16+p*18,0,0,TAU);c.stroke();for(let i=0;i<8;i++)rubble(c,b.x+Math.cos(ang+jit(i,2,.6))*p*150,b.y+Math.sin(ang+jit(i,2,.6))*p*150-p*50+p*p*120,5+i%3*2,p*6+i,i)}
+  // Panda: Gorilla Core (Gojo, second pass 2026-12-07): Panda's big black furred fist slams into the enemy and the
+  // Drumming Beat shockwave passes straight through them, bursting out of their far side in a cone of rings and dust;
+  // the fist pulls back out of view.
+  piercequake(a,b,col,o){add({dur:1.4,at:.32,hit(){impact(b,'#e8e8e8',false);shake(8,320)},draw(c,k,t){c.save();const fx=k<.18?b.x-320+ease(k/.18)*220:k<.32?b.x-100+ease((k-.18)/.14)*44:k<.66?b.x-56:b.x-56-ease((k-.66)/.22)*340,fy=b.y+4;
+    if(k>.32&&k<.95){const q=(k-.32)/.63;for(let i=0;i<4;i++){const qq=q*1.6-i*.18;if(qq<=0||qq>=1)continue;const x=b.x-40+qq*220,r=20+qq*70;c.strokeStyle='rgba(240,240,245,'+(1-qq)+')';c.lineWidth=6*(1-qq)+1;c.beginPath();c.ellipse(x,fy,r*.35,r,0,0,TAU);c.stroke()}
+     for(let i=0;i<10;i++){const an=jit(i,2,.7),d=q*200;rock(c,b.x+50+Math.cos(an)*d,fy+Math.sin(an)*d+q*q*80,5+(i%3)*3,q*8+i,i+60)}}
+    if(k<.18)speedLinesTo(c,fx-46,fy,0,140,6,9);bigFist(c,fx,fy,46,0,'#1c1a22',1.5);c.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<5;i++){c.beginPath();c.moveTo(fx-60-i*14,fy-28);c.lineTo(fx-66-i*14,fy-34);c.lineTo(fx-60-i*14,fy-22);c.fill()}
     c.restore()}})},
   // Hunter License (new 2026-12-07): a plain ID card flips in beside you, a glint sweeps it, and gold coins pour out of
   // it into a stack while a thin shield ring forms.
@@ -4556,11 +4615,17 @@ const HFX=(()=>{
       c.strokeStyle=INK;c.lineWidth=14;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(30,50,0,g-hy);c.stroke();c.strokeStyle='#3aa83a';c.lineWidth=9;c.stroke();
       for(const d of [-1,1]){c.save();c.rotate(d*bite);c.beginPath();c.ellipse(0,d*R*.25,R,R*.55,0,d<0?Math.PI:0,d<0?TAU:Math.PI);c.closePath();outline(c,'#4ac84a',3);c.fillStyle='#c83a5a';c.beginPath();c.ellipse(0,d*R*.25,R*.8,R*.32,0,d<0?Math.PI:0,d<0?TAU:Math.PI);c.fill();c.fillStyle='#f8f8f0';for(let i=0;i<7;i++){const xx=-R*.7+i*R*.23;c.beginPath();c.moveTo(xx,d*R*.25);c.lineTo(xx+R*.1,d*R*.25-d*R*.2);c.lineTo(xx+R*.2,d*R*.25);c.closePath();c.fill()}c.restore()}c.restore()}}
     c.restore()}})},
-  // Resonance (Nobara Kugisaki): her hammer drives a nail into the straw doll and the target is hit by the same blow, shield or not
-  resonance(a,b,col,o){add({dur:1.2,at:.7,hit(){hitAt(b,'#c8945a',false,'共鳴り','#ffe0a8');sparks(b.x,b.y,'#ff8ab0',10,200,.5,2,0)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=a.x+20,y=a.y-70;
-    c.save();c.translate(x,y);c.strokeStyle='#d8b878';c.lineWidth=4;c.beginPath();c.moveTo(0,-16);c.lineTo(0,18);c.moveTo(-12,-2);c.lineTo(12,-2);c.moveTo(0,18);c.lineTo(-8,30);c.moveTo(0,18);c.lineTo(8,30);c.stroke();c.fillStyle='#d8b878';c.beginPath();c.arc(0,-20,7,0,TAU);c.fill();
-    c.fillStyle='#8a96a0';c.fillRect(-1,-6,2,10);const sw=k<.55?-1.4+ease(k/.55)*1.4:0;c.save();c.translate(18,-10);c.rotate(sw);c.fillStyle='#5a3a2a';c.fillRect(-2,-26,4,26);c.fillStyle='#6a6a7a';c.fillRect(-9,-32,18,9);c.restore();c.restore();
-    if(k>.55){const r=(k-.55)/.45;c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,140,190,'+(1-r)+')';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(b.x,b.y);c.stroke();glow(c,b.x,b.y,50*(1-r)+10,'rgba(255,160,200,.7)')}c.restore()}})},
+  // Nobara: Resonance (Gojo, second pass 2026-12-07; no figure): a straw curse doll stands above your card, her
+  // hammer swings down and drives a nail into it, and the same blow lands on the enemy as a giant nail of cursed energy
+  // punches in with ringing resonance waves.
+  resonance(a,b,col,o){add({dur:1.6,at:.42,hit(){impact(b,'#ff8ab0',false);shake(7,280)},draw(c,k,t){c.save();const dx=a.x-10,dy=a.y-120+(k<.1?(1-ease(k/.1))*60:0)+(k>.82?ease((k-.82)/.18)*220:0);
+    strawDoll(c,dx,dy,1.6,0);
+    const nailIn=k<.38?0:Math.min(1,(k-.38)/.06);c.save();c.translate(dx+44,dy-6);c.rotate(Math.PI);c.translate(-30*nailIn,0);c.fillStyle='#b8c0cc';c.fillRect(0,-2.5,40,5);c.beginPath();c.ellipse(40,0,3,8,0,0,TAU);outline(c,'#9aa4b0',1.5);c.restore();
+    const ha=k<.25?-1.6-ease(k/.25)*.5:k<.38?-2.1+ease((k-.25)/.13)*2.3:k<.6?.2:.2-ease(Math.min(1,(k-.6)/.2))*1.8;c.save();c.translate(dx+150,dy-70);c.rotate(ha);c.beginPath();c.roundRect(-6,0,12,110,4);outline(c,'#8a5a2a',2);c.beginPath();c.roundRect(-26,96,52,28,4);outline(c,'#5a5f6a',2.5);c.fillStyle='rgba(255,255,255,.3)';c.fillRect(-22,100,44,5);c.restore();
+    if(k>.38&&k<.95){const q=(k-.38)/.57,ins=Math.min(1,q*6),nx=b.x+110-ins*80,ny=b.y-80+ins*58;c.save();c.translate(nx,ny);c.rotate(Math.atan2(58,-80));c.beginPath();c.moveTo(0,-6);c.lineTo(-110,-4);c.lineTo(-130,0);c.lineTo(-110,4);c.lineTo(0,6);c.closePath();outline(c,'#e88ab8',2);c.beginPath();c.ellipse(0,0,6,18,0,0,TAU);outline(c,'#c86a98',2);c.restore();
+     for(let i=0;i<3;i++){const qq=q*1.4-i*.2;if(qq<=0||qq>=1)continue;c.strokeStyle='rgba(255,140,190,'+(1-qq)+')';c.lineWidth=4;c.beginPath();c.arc(b.x,b.y,20+qq*120,0,TAU);c.stroke()}
+     for(let i=0;i<3;i++){const qq=q*1.4-i*.2;if(qq<=0||qq>=1)continue;c.strokeStyle='rgba(255,140,190,'+(1-qq)+')';c.lineWidth=3;c.beginPath();c.arc(dx,dy,10+qq*60,0,TAU);c.stroke()}}
+    c.restore()}})},
   // ---- #94 animation redo (Claude 2026-11-15, Max 14:45): Chain Jail, Titan foot and hand, Nomu fist, distinct bites, beast paw, regenerations ----
   // Chain Jail + Judgment Chain (Hunter x Hunter): Kurapika's eyes turn scarlet; from his right hand (a ring on every finger) the middle-finger
   // chain with its hook coils round the target in real interlocking links and forces Zetsu; then the little-finger Judgment Chain's blade
@@ -4782,10 +4847,15 @@ const HFX=(()=>{
   godreflex(a,b,col,o){add({dur:1,at:.5,hit(){sfxText({x:b.x+20,y:b.y-70},'破壊神','#c8a8ff',30);ring(b.x,b.y,'#c8a8ff',6,50,.3,2)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.5,1.5);c.translate(-b.x,-b.y);c.translate(b.x,b.y);c.scale(1.4,1.4);c.translate(-b.x,-b.y);const lean=Math.sin(Math.min(1,k/.5)*Math.PI)*12;
     c.globalCompositeOperation='lighter';glow(c,b.x+lean,b.y-10,50,'rgba(160,110,255,.3)');c.globalCompositeOperation='source-over';c.strokeStyle='rgba(200,170,255,.8)';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.moveTo(b.x-20+lean,b.y-30+i*20);c.lineTo(b.x-34+lean,b.y-30+i*20);c.stroke()}
     if(k>.4&&k<.7){const p=lerp({x:b.x-100,y:b.y-20},{x:b.x-20,y:b.y-20},Math.min(1,(k-.4)/.15));c.fillStyle='#ff8a2a';c.beginPath();c.arc(p.x,p.y,7,0,TAU);c.fill();if(k>.55){c.save();c.translate(b.x-16,b.y-20);c.fillStyle='#8a5ac8';c.beginPath();c.roundRect(-4,-3,14,6,3);c.fill();c.restore();c.strokeStyle='#fff';c.beginPath();c.arc(b.x-20,b.y-20,14,0,TAU);c.stroke()}}c.restore()}})},
-  // Gojo's Blue teleport: a tiny Blue sphere implodes space; Gojo vanishes into it and reappears beside the target
-  blueteleport(a,b,col,o){add({dur:1,at:.6,hit(){ring(b.x+60,b.y,'#4a7aff',8,60,.35,3);sfxText({x:b.x+20,y:b.y-70},'瞬間移動','#9cc8ff',28)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
-    if(k<.5){const q=k/.5;c.fillStyle='rgba(60,110,255,.9)';c.beginPath();c.arc(a.x,a.y,6+10*Math.sin(q*Math.PI),0,TAU);c.fill();for(let i=0;i<10;i++){const an=i/10*TAU,r=60*(1-q);c.strokeStyle='rgba(150,190,255,.7)';c.lineWidth=1.5;c.beginPath();c.moveTo(a.x+Math.cos(an)*r,a.y+Math.sin(an)*r);c.lineTo(a.x+Math.cos(an)*(r+10),a.y+Math.sin(an)*(r+10));c.stroke()}}
-    else{const q=(k-.5)/.5;c.globalCompositeOperation='lighter';glow(c,b.x+60,b.y,40*(1-q)+10,'rgba(80,140,255,.8)');c.globalCompositeOperation='source-over';c.globalAlpha=fo(k)*Math.min(1,q*3);c.fillStyle='#f4f4f4';c.beginPath();c.arc(b.x+60,b.y-30,10,0,TAU);c.fill();c.fillStyle='#1a1a2a';c.fillRect(b.x+51,b.y-34,18,5);c.fillRect(b.x+50,b.y-20,20,40)}c.restore()}})},
+  // Blue: Teleport (Gojo, second pass 2026-12-07; no figure): a small Blue sphere above your card collapses space
+  // into itself with a sucking twist and vanishes; at the same instant space tears open beside the enemy in a twisted
+  // ring and springs back out, leaving a shimmer that turns the next blow aside.
+  blueteleport(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();const A={x:a.x,y:a.y-90},B={x:b.x-110,y:b.y};
+    const R1=k<.25?ease(k/.25)*26:k<.45?26*(1-ease((k-.25)/.2)):0;cursedOrb(c,A.x,A.y,R1,t,ORB.blue,-1);
+    if(k>.15&&k<.5){const q=(k-.15)/.35;for(let i=0;i<12;i++){const an=i/12*TAU+q*6,d=100*(1-q)+R1;c.strokeStyle='rgba(150,190,255,.75)';c.lineWidth=2;c.beginPath();c.arc(A.x,A.y,d,an,an+.5);c.stroke()}}
+    if(k>.42){const q=(k-.42)/.58,r=q<.3?ease(q/.3)*60:60*(1-ease((q-.3)/.7));if(r>1){for(let j=0;j<3;j++){c.strokeStyle='rgba(120,170,255,'+(.8-j*.2)+')';c.lineWidth=4-j;c.beginPath();for(let i=0;i<=40;i++){const an=i/40*TAU,rr=(r+j*12)*(1+.15*Math.sin(an*5+t*12+j));c.lineTo(B.x+Math.cos(an)*rr,B.y+Math.sin(an)*rr*1.3)}c.closePath();c.stroke()}}
+     c.strokeStyle='rgba(180,210,255,'+(.5*(1-q))+')';c.lineWidth=2;c.setLineDash([6,8]);c.beginPath();c.moveTo(A.x,A.y);c.quadraticCurveTo((A.x+B.x)/2,Math.min(A.y,B.y)-90,B.x,B.y);c.stroke();c.setLineDash([])}
+    c.restore()}})},
   // Auras: each its own
   // Nen: Ten - a calm, even layer of aura settles over the whole body like a second skin (no flare)
   ten(a,b,col,o){add({dur:1.2,at:.6,hit(){sfxText({x:b.x+20,y:b.y-70},'纏','#e8f4ff',30)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.3,1.3);c.translate(-b.x,-b.y);const q=ease(Math.min(1,k/.5));c.strokeStyle='rgba(220,240,255,.8)';c.lineWidth=3;c.beginPath();for(let i=0;i<=40;i++){const an=i/40*TAU,rx=34+3*Math.sin(an*6+t*3),ry=52+3*Math.cos(an*5+t*3);const x=b.x+Math.cos(an)*rx*q,y=b.y-6+Math.sin(an)*ry*q;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.stroke();c.fillStyle='rgba(200,230,255,.15)';c.fill();
@@ -4892,10 +4962,13 @@ const HFX=(()=>{
     if(drain<1)dragonBody(c,S,30+26*hu,{layers:[[1,'#1e64b8'],[.75,'#3f9ae6'],[.42,'#bfe8ff']],scale:'rgba(235,250,255,.8)'},t,0);
     if(drain<.12){const [hx,hy]=S[0],[nx,ny]=S[2];dragonHead(c,hx,hy,Math.atan2(hy-ny,hx-nx),1.1+.5*hu,{mane:'#e8f8ff',horn:'#bfe8ff',body:'#3f9ae6',belly:'#bfe8ff',eye:'#f2fbff',whisk:'#e8f8ff'})}
     c.restore()}})},
-  // Maximum Output: Blue (Gojo): a huge Blue that rips up the ground and drags debris and the target into it
-  maxblue(a,b,col,o){add({dur:1.3,at:.7,hit(){hitAt(b,'#4a7aff',true,'蒼 最大出力','#cfe0ff');shake(10,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5)),cx=b.x,cy=b.y-10;
-    c.fillStyle='rgba(30,60,200,.85)';c.beginPath();c.arc(cx,cy,10+36*q,0,TAU);c.fill();c.globalCompositeOperation='lighter';glow(c,cx,cy,90*q,'rgba(80,120,255,.4)');c.globalCompositeOperation='source-over';
-    for(let i=0;i<12;i++){const an=i/12*TAU+t*2,d=(160-130*((k*1.5+i/12)%1));c.save();c.translate(cx+Math.cos(an)*d,cy+Math.sin(an)*d*.7);c.rotate(t*5+i);c.fillStyle='#7a6a5a';c.fillRect(-6,-4,12,8);c.restore()}c.restore()}})},
+  // Maximum Output: Blue (Gojo, second pass 2026-12-07; no text): a huge Blue swells over the enemy, space bending
+  // in toward it, and tears great slabs of ground up from below that spiral in and are crushed into it, before it
+  // collapses shut.
+  maxblue(a,b,col,o){add({dur:1.8,at:.5,hit(){impact(b,'#4a7aff',false);shake(8,360)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,cy=Math.max(top+80,b.y-30),R=(k<.3?ease(k/.3)*64:64)*(k>.86?1-ease((k-.86)/.1):1);
+    if(R>2)for(let j=0;j<5;j++){const r=R+30+j*34+((t*60)%34);c.strokeStyle='rgba(110,150,255,'+(.4-j*.07)+')';c.lineWidth=2;c.beginPath();for(let i=0;i<=36;i++){const an=i/36*TAU,rr=r*(1-.08*Math.sin(an*4+t*3));c.lineTo(b.x+Math.cos(an)*rr,cy+Math.sin(an)*rr*.8)}c.closePath();c.stroke()}
+    for(let i=0;i<7;i++){const s0=.18+i*.05,q=(k-s0)/.5;if(q<=0||q>=1)continue;const x0=b.x-150+i*50,y0=b.y+110,an=q*4+i,px=x0+(b.x-x0)*ease(q)+Math.cos(an)*40*(1-q),py=y0+(cy-y0)*ease(q)+Math.sin(an)*30*(1-q),sz=(1-q*.75);c.save();c.translate(px,py);c.rotate(q*6+i);c.beginPath();c.rect(-26*sz,-12*sz,52*sz,24*sz);outline(c,'#7a6a5a',2);c.fillStyle='#5a7a3a';c.fillRect(-26*sz,-12*sz,52*sz,6*sz);c.restore()}
+    cursedOrb(c,b.x,cy,R,t,ORB.blue,-1);c.restore()}})},
   // Philosopher's Stone (neutral card): a red stone flares and a transmutation circle crackles with red alchemic lightning
   redstone(a,b,col,o){add({dur:1.2,at:.6,hit(){ring(b.x,b.y,'#ff2a3a',10,90,.4,4);sfxText({x:b.x+20,y:b.y-80},'賢者の石','#ff6a7a',28)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5));c.strokeStyle='rgba(255,60,80,.8)';c.lineWidth=2;c.beginPath();c.arc(b.x,b.y+40,70*q,0,TAU);c.stroke();c.beginPath();for(let i=0;i<6;i++){const an=i/6*TAU;c.lineTo(b.x+Math.cos(an)*70*q,b.y+40+Math.sin(an)*20*q)}c.closePath();c.stroke();
     for(let i=0;i<5;i++){c.strokeStyle='rgba(255,90,110,.9)';c.lineWidth=2;c.beginPath();let x=b.x-60+i*30,y=b.y+40;c.moveTo(x,y);for(let s=0;s<5;s++){x+=jit(i,s+step(t),12);y-=14;c.lineTo(x,y)}c.stroke()}
@@ -5615,13 +5688,22 @@ const HFX=(()=>{
      c.save();c.globalAlpha=al;c.translate(b.x+jit(i,2,14),b.y+jit(i,5,10));c.rotate(d*.55+jit(i,8,.25));c.scale(d,1);waveArc(c,0,0,56,-2.4,-2.4+2.6*ease(s),22,1,s<1,t+i);
      if(life>.12)waterDrops(c,Math.cos(.2)*56,Math.sin(.2)*56,4,Math.min(1,(life-.12)/.4),i*3+1,70);c.restore()}
     c.restore()}})},
-  // Divergent Fist: the punch lands, a beat later a second blue shock ripples out
-  divergent(a,b,col,o){add({dur:.95,at:.3,hit(){hitAt(b,'#f0c49b',false,'逕庭拳','#9cc8ff')},draw(c,k,t){const q=Math.min(1,k/.3),p=lerp(a,b,ease(q));if(k<.36)fist(c,p.x,p.y,17,'#f0c49b',Math.atan2(b.y-a.y,b.x-a.x));
-    if(k>.55){const r=(k-.55)/.45;for(let i=0;i<3;i++){const rr=r*90-i*18;if(rr<=0)continue;c.globalAlpha=Math.max(0,1-rr/90);c.strokeStyle=i?'#9cc8ff':'#3a6ad8';c.lineWidth=6-i*1.5;c.beginPath();c.arc(b.x,b.y,rr,0,TAU);c.stroke()}c.globalAlpha=1}}})},
-  // Cursed Speech: "Don't move" rolls out in sound rings and pins the target
-  cursedspeech(a,b,col,o){add({dur:.9,at:.6,hit(){hitAt(b,'#c8a2ff',false,'動くな','#e8d8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const ang=Math.atan2(b.y-a.y,b.x-a.x);
-    for(let i=0;i<5;i++){const s=(k*1.4-i*.15);if(s<0||s>1)continue;const p=lerp(a,b,s);c.save();c.translate(p.x,p.y);c.rotate(ang);c.strokeStyle='#b07cff';c.lineWidth=4;c.beginPath();c.arc(0,0,14+s*22,-.9,.9);c.stroke();c.restore()}
-    c.font='900 22px "Yu Gothic","Meiryo",sans-serif';c.textAlign='center';c.lineWidth=5;c.strokeStyle=INK;c.strokeText('呪言',a.x,a.y-46);c.fillStyle='#e8d8ff';c.fillText('呪言',a.x,a.y-46);c.restore()}})},
+  // Yuji: Divergent Fist (Gojo, second pass 2026-12-07): his fist lands with a thud, and a beat later the cursed
+  // energy that lagged behind arrives as a blue ghost of the same fist and hits again with a rippling shock.
+  divergent(a,b,col,o){add({dur:1.4,at:.3,hit(){impact(b,'#9cc8ff',false);shake(5,200)},draw(c,k,t){c.save();const fx=k<.3?b.x-300+ease(k/.3)*256:k<.45?b.x-44:b.x-44-ease(Math.min(1,(k-.45)/.2))*320,fy=b.y+6;
+    if(k>.3&&k<.5){const q=(k-.3)/.2;c.strokeStyle='rgba(255,255,255,'+(1-q)+')';c.lineWidth=4;c.beginPath();c.arc(b.x-10,fy,16+q*40,0,TAU);c.stroke()}
+    if(k>.36&&k<.62){const q=ease((k-.36)/.26),gx=b.x-300+q*256;c.save();c.globalAlpha=.55;bigFist(c,gx,fy,42,0,'#5aa8ff',1.4);c.restore()}
+    if(k>=.62){const q=(k-.62)/.38;for(let i=0;i<4;i++){const qq=q*1.5-i*.15;if(qq<=0||qq>=1)continue;c.strokeStyle='rgba(110,180,255,'+(1-qq)+')';c.lineWidth=7*(1-qq)+1;c.beginPath();c.ellipse(b.x,fy,20+qq*150,(20+qq*150)*.75,0,0,TAU);c.stroke()}}
+    if(k<.3)speedLinesTo(c,fx-40,fy,0,120,5,4);bigFist(c,fx,fy,42,0,'#f0c49b',1.4);c.restore()}})},
+  // Toge Inumaki: Cursed Speech (Gojo, second pass 2026-12-07; no text): his snake-eye-and-fangs seal appears above
+  // your card, purple sound waves roll out of it to the enemy, and they tighten into binding rings that clamp the
+  // enemy still, then snap away.
+  cursedspeech(a,b,col,o){add({dur:1.6,at:.5,hit(){shake(5,220)},draw(c,k,t){c.save();const sx=a.x,sy=a.y-100,sg=k<.12?ease(k/.12):k>.8?1-ease((k-.8)/.2):1;
+    if(sg>0){c.save();c.translate(sx,sy);c.scale(sg*1.6,sg*1.6);c.strokeStyle='#2a1440';c.lineWidth=3;c.fillStyle='#b07cff';c.beginPath();c.arc(0,-6,12,0,TAU);c.fill();c.stroke();c.fillStyle='#2a1440';c.beginPath();c.ellipse(0,-6,3,8,0,0,TAU);c.fill();
+     for(const d of [-1,1]){c.beginPath();c.moveTo(d*10,6);c.quadraticCurveTo(d*14,16,d*6,26);c.quadraticCurveTo(d*10,14,d*4,8);c.closePath();c.fillStyle='#b07cff';c.fill();c.stroke()}c.restore()}
+    if(k>.1&&k<.6){const ang=Math.atan2(b.y-sy,b.x-sx),L=Math.hypot(b.x-sx,b.y-sy);for(let i=0;i<5;i++){const q=((k-.1)*2.4-i*.18);if(q<=0||q>=1)continue;const d=q*L;c.strokeStyle='rgba(190,140,255,'+(1-q*.6)+')';c.lineWidth=5;c.beginPath();c.arc(sx+Math.cos(ang)*d,sy+Math.sin(ang)*d,26+q*40,ang-.8,ang+.8);c.stroke()}}
+    if(k>.48){const q=Math.min(1,(k-.48)/.14),out=k>.82?ease((k-.82)/.18):0;for(let i=0;i<3;i++){const yy=b.y-40+i*40,rx=(150-90*ease(q))*(1+out*1.5);if(out<1){c.strokeStyle='#9a5aff';c.lineWidth=8*(1-out);c.beginPath();c.ellipse(b.x,yy,rx,rx*.22,0,0,TAU);c.stroke();c.strokeStyle='#e8d8ff';c.lineWidth=2*(1-out);c.stroke()}}}
+    c.restore()}})},
   // Restraint Magic: glowing bands lash around the target and pull tight
   restraint(a,b,col,o){add({dur:.85,at:.55,hit(){hitAt(b,'#ffe6a0',false,'拘束','#fff2c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55));
     for(let i=0;i<3;i++){const y=b.y-24+i*24;c.save();c.translate(b.x,y);c.scale(1,.32);c.strokeStyle='#ffd27a';c.lineWidth=7;c.beginPath();c.arc(0,0,56-q*16,i,i+TAU*q);c.stroke();c.strokeStyle='#fff8e0';c.lineWidth=2;c.stroke();c.restore()}
@@ -5756,9 +5838,13 @@ const HFX=(()=>{
     if(k>.55&&k<.95){for(let i=0;i<3;i++){const q=(k-.55-i*.08)/.32;if(q<=0||q>=1)continue;c.strokeStyle='rgba(230,250,255,'+(1-q)+')';c.lineWidth=2;c.beginPath();c.ellipse(px,py,10+q*78,(10+q*78)*.18,0,0,TAU);c.stroke()}}
     const y0=Math.max(top+20,b.y-140),lk=Math.min(1,k/.55),lx=px+Math.sin(lk*Math.PI*3)*40*(1-lk)+(k>.75?ease((k-.75)/.25)*190:0),ly=y0+(py-4-y0)*ease(lk),rot=Math.sin(lk*Math.PI*3)*.7*(1-lk);leafDraw(c,lx,ly,1.5,rot);
     c.restore()}})},
-  // Domain Amplification: a thin blue shell wraps Gojo's hand and a square frame closes on the enemy
-  domainamp105(a,b,col,o){add({dur:.9,at:.55,hit(){hitAt(b,'#9cc8ff',false,'領域展延','#d8e8ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55)),r=90-q*50;
-    c.strokeStyle='#9cc8ff';c.lineWidth=4;c.strokeRect(b.x-r,b.y-r,r*2,r*2);c.strokeStyle='#ffffff';c.lineWidth=1.5;c.strokeRect(b.x-r+6,b.y-r+6,r*2-12,r*2-12);c.beginPath();c.arc(a.x+14,a.y-8,16,0,TAU);c.strokeStyle='rgba(156,200,255,.8)';c.lineWidth=5;c.stroke();c.restore()}})},
+  // Domain Amplification (Gojo, second pass 2026-12-07): a clear pale-blue shell closes around the enemy, the glowing
+  // sparks of their technique inside it are snuffed out one by one, and the shell holds them still, then shrinks away.
+  domainamp105(a,b,col,o){add({dur:1.6,at:.4,hit(){shake(4,180)},draw(c,k,t){c.save();const R=k<.3?150-ease(k/.3)*70:k>.82?80*(1-ease((k-.82)/.18)):80;
+    for(let i=0;i<10;i++){const an=i/10*TAU+t*.8,d=30+jit(i,3,20),life=1-Math.max(0,Math.min(1,(k-.35-i*.035)/.08));if(life<=0)continue;c.fillStyle='rgba(255,170,90,.9)';c.beginPath();c.arc(b.x+Math.cos(an)*d,b.y+Math.sin(an)*d,5*life,0,TAU);c.fill()}
+    if(R>2){c.fillStyle='rgba(160,200,255,.14)';c.beginPath();c.arc(b.x,b.y,R,0,TAU);c.fill();c.strokeStyle='rgba(190,220,255,.85)';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,R,0,TAU);c.stroke();c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;c.beginPath();c.arc(b.x,b.y,R*.9,-2.4,-1.6);c.stroke();
+     for(let i=0;i<6;i++){const an=i/6*TAU+t*.5;c.strokeStyle='rgba(190,220,255,.5)';c.lineWidth=1.5;c.beginPath();c.arc(b.x,b.y,R,an,an+.4);c.stroke()}}
+    c.restore()}})},
   // Ignition Cloth Gloves: a white glove with the red transmutation circle, a snap and a spark
   ignition105(a,b,col,o){add({dur:.8,at:.5,hit(){hitAt(b,'#ff7a3a',false,'パチン','#ffd0a0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.beginPath();c.arc(a.x+20,a.y-20,16,0,TAU);outline(c,'#ffffff',2.5);c.strokeStyle='#c8202a';c.lineWidth=2;c.beginPath();c.arc(a.x+20,a.y-20,9,0,TAU);c.stroke();
     starP(c,a.x+20,a.y-20,5,3,'#c8202a',t);if(k>.35){const q=ease(Math.min(1,(k-.35)/.2)),p=lerp({x:a.x+20,y:a.y-20},b,q);for(let i=0;i<5;i++){c.fillStyle=i%2?'#ffd23f':'#ff7a3a';c.beginPath();c.arc(p.x+jit(i,step(t),10),p.y+jit(i+3,step(t),10),4,0,TAU);c.fill()}}c.restore()}})},
@@ -6030,7 +6116,7 @@ const HERO_SIGS={rasenshuriken:['rasenshuriken','#bfe9ff',{big:true}],ultra_ego:
  battle_scars:['battlescars','#5a7aff',{self:true}],final_shine:['finalshine','#3aff6a',{big:true}],trunks:['burningattack','#7ac8ff'],ssb_evo:['ssbevo','#2a5aff',{self:true}],ki_barrage:['kiblasts','#ffe04a'],spirit_fission:['fission','#8a6aff'],
  gear3:['gear3','#ff6a4a',{big:true}],conq_haki:['haki','#ff2a3a'],gomu_storm:['gomustorm','#ff6a4a'],nami:['thundertempo','#ffe04a'],usopp:['popgreen','#5ad84a'],franky_beam:['radicalbeam','#3ad8ff'],
  constant_flux:['constantflux','#5ab8ff'],slayer_mark:['slayermark','#ff4a3a',{self:true}],giyu:['deadcalm','#5ab8ff',{self:true}],rengoku:['flametiger','#ff7a1a',{big:true}],kanao:['peonies','#ff9ad8'],fire_wheel:['firewheel','#ff6a1a',{big:true}],
- rct:['regen','#9cd2ff',{self:true,word:'反転術式'}],blue_teleport:['blueteleport','#4a7aff'],nobara:['resonance','#ff8ab0'],panda:['piercequake','#e8e8e8'],max_blue:['maxblue','#4a7aff',{big:true}],gojo_shades:['roundshades','#9cc8ff',{self:true}]
+ rct:['rctheal','#9cd2ff',{self:true}],blue_teleport:['blueteleport','#4a7aff'],nobara:['resonance','#ff8ab0'],panda:['piercequake','#e8e8e8'],max_blue:['maxblue','#4a7aff',{big:true}],gojo_shades:['roundshades','#9cc8ff',{self:true}]
 };
 // #102 new neutral items: each has its own animation
 Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],century_soup:['centurysoup','#f2d36b',{self:true}],bell_pepper_beef:['bebopwok','#4fa04a',{self:true}],hungry_bug_gyoza:['gyozabite','#e8c48a',{self:true}],
