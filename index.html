@@ -10999,8 +10999,9 @@ const ARENA_SCENES=(()=>{
     c.save();
     for(let i=0;i<(L?60:26);i++){const ang=rn(i,60)*TAU,px=W/2+Math.cos(ang)*rx,py=cy+Math.sin(ang)*ry,h=(10+rn(i,61)*30)*u*(.4+q);c.fillStyle=`rgba(210,206,198,${a*.7})`;c.beginPath();c.ellipse(px,py-h*.6,h*.6,h*.5,0,0,TAU);c.fill()}c.restore()}
    c.fillStyle='rgba(235,235,230,.5)';for(let i=0;i<(L?40:16);i++){const x=(rn(i,70)*W+t*(10+rn(i,71)*14)*u)%W,y=hz+(H-hz)*rn(i,72)-((t*6*u+rn(i,73)*40)%40);c.fillRect(x,y,2*u,2*u)}}},
- // ---- The Paths (anime): a night of stars over pale blue dunes, an aurora on the horizon, and the tree of light: a bright trunk
- // rising from one point in the sand that splits into countless jagged, glowing tendrils climbing up into the sky like lightning
+ // ---- The Paths (anime): a night of stars over pale blue dunes, an aurora on the horizon, a line of footprints in the sand leading
+ // to the tree of light: a bright trunk rising from one point that splits into countless glowing tendrils. Light flows up through
+ // every branch and on out of the crown along faint teal streams that fan across the sky (Claude 2026-12-07, after Max's batch 4 notes).
  paths:{tree:null,base(c,W,H,t){sky(c,W,H,[[0,'#01030e'],[.45,'#081a3a'],[.66,'#14305a']]);for(let i=0;i<180;i++){c.fillStyle=`rgba(220,240,255,${.25+.6*Math.abs(Math.sin(t*rn(i,1)+i))})`;c.fillRect(rn(i,2)*W,rn(i,3)*H*.66,1.3,1.3)}
    for(let k=0;k<3;k++){c.beginPath();for(let x=0;x<=W;x+=8){const y=H*(.5+k*.03)+Math.sin(x*.006+t*.15+k)*H*.04;x?c.lineTo(x,y):c.moveTo(x,y)}c.strokeStyle=`rgba(80,255,170,${.06+k*.02})`;c.lineWidth=H*.05;c.stroke()}
    for(let i=0;i<5;i++)ridge(c,W,H*(.66+i*.065),9+i*4,.004+i*.001,i+3,lg(c,0,H*(.62+i*.065),0,H,[[0,`rgb(${120-i*16},${150-i*18},${190-i*20})`],[1,`rgb(${40-i*4},${56-i*6},${90-i*8})`]]))
@@ -11010,16 +11011,29 @@ const ARENA_SCENES=(()=>{
      c.fillStyle='rgba(20,34,64,.38)';c.fill();c.strokeStyle='rgba(215,230,255,.4)';c.lineWidth=Math.max(.6,sc*.35);c.stroke()}}},
   fx(c,W,H,t,L){const cx=W*.5,base=H*.68;
    if(!this.tree||this.tree.W!==W||this.tree.H!==H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.globalCompositeOperation='lighter';const segs=[];
-    const lines=[];const grow=(x,y,a,len,w,d,sd)=>{if(d>5||len<6)return;let px=x,py=y;const n=5,pl=[[x,y]];lines.push({pl,w,d});for(let k=1;k<=n;k++){const jit=(rn(sd*7+k,d+40)-.5)*(d?.9:.15),nx=px+Math.cos(a+jit)*len/n,ny=py+Math.sin(a+jit)*len/n;segs.push([px,py,nx,ny,w*(1-k/n*.35),d]);pl.push([nx,ny]);px=nx;py=ny}
+    const lines=[],tips=[];const grow=(x,y,a,len,w,d,sd)=>{if(d>5||len<6){tips.push([x,y,a]);return}let px=x,py=y;const n=5,pl=[[x,y]];lines.push({pl,w,d,sd});for(let k=1;k<=n;k++){const jit=(rn(sd*7+k,d+40)-.5)*(d?.9:.15),nx=px+Math.cos(a+jit)*len/n,ny=py+Math.sin(a+jit)*len/n;segs.push([px,py,nx,ny,w*(1-k/n*.35),d]);pl.push([nx,ny]);px=nx;py=ny}
      const kids=d===0?7:2+(rn(sd,d+50)>.6?1:0);for(let k=0;k<kids;k++){const spread=d===0?1.35:.5,na=-Math.PI/2+(a+Math.PI/2)*.6+((k+.5)/kids-.5)*spread*2+(rn(sd*3+k,d+60)-.5)*.3;grow(px,py,na,len*(d===0?.62:.8),w*.6,d+1,sd*5+k+1)}};
     grow(cx,base,-Math.PI/2,H*.26,W*.034,0,1);g.lineCap='round';
     const core=document.createElement('canvas');core.width=W;core.height=H;const k2=core.getContext('2d');k2.lineCap='round';k2.lineJoin='round';
     for(const {pl,w,d} of lines){k2.strokeStyle=`rgba(235,255,255,${.95-d*.1})`;k2.lineWidth=Math.max(.8,w*.8);k2.beginPath();k2.moveTo(...pl[0]);for(let i=1;i<pl.length;i++)k2.lineTo(...pl[i]);k2.stroke()}
     g.filter='blur(10px)';g.globalAlpha=.9;g.drawImage(core,0,0);g.filter='blur(3px)';g.globalAlpha=.8;g.drawImage(core,0,0);g.filter='none';g.globalAlpha=1;
     g.globalCompositeOperation='source-over';const tint=document.createElement('canvas');tint.width=W;tint.height=H;const t2=tint.getContext('2d');t2.drawImage(cv,0,0);t2.globalCompositeOperation='source-in';t2.fillStyle='rgba(80,220,240,1)';t2.fillRect(0,0,W,H);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';g.drawImage(tint,0,0);g.drawImage(core,0,0);
-    this.tree={W,H,cv,segs}}
+    const st=[],sl=document.createElement('canvas');sl.width=W;sl.height=H;const q=sl.getContext('2d');q.globalCompositeOperation='lighter';q.lineCap='round';q.lineJoin='round';const u=Math.min(W/960,H/540);
+    const roots=lines.filter(l=>l.d===2).map(l=>l.pl[l.pl.length-1]).filter(p=>p[1]>H*.08).sort((a,b)=>a[0]-b[0]);for(let i=0;i<roots.length;i+=Math.max(1,Math.floor(roots.length/20))){let [x,y]=roots[i];const side=x<cx?-1:1,pts=[[x,y]],len=W*(.35+rn(i,70)*.3),n=36;let a=-Math.PI/2+side*(1.0+rn(i,75)*.6);
+     for(let k=1;k<=n;k++){a+=(sm(k*.25,i+9)-.5)*.1-side*.012;x+=Math.cos(a)*len/n;y+=Math.sin(a)*len/n;pts.push([x,y])}
+     const w=(7+rn(i,71)*12)*u,col=rn(i,72)<.5?[90,225,210]:[120,240,180];st.push({pts,w,sp:.12+rn(i,73)*.12,ph:rn(i,74)});
+     for(const [lw,al] of [[w*2.6,.05],[w,.1],[w*.3,.16],[Math.max(.8,w*.06),.4]]){q.strokeStyle=`rgba(${col[0]},${col[1]},${col[2]},${al})`;q.lineWidth=lw;q.beginPath();pts.forEach((p,k)=>k?q.lineTo(...p):q.moveTo(...p));q.stroke()}}
+    this.tree={W,H,cv,segs,lines,st,sl}}
    const tr=this.tree,sway=Math.sin(t*.8)*.02,pulse=.85+.15*Math.sin(t*1.7);c.save();c.globalCompositeOperation='lighter';glow(c,cx,H*.3,Math.max(W,H)*.5,'rgba(60,200,230,.14)');glow(c,cx,base,W*.12,`rgba(200,255,255,${.6*pulse})`);
-   c.globalAlpha=pulse;c.setTransform(1,0,-sway,1,sway*base,0);c.drawImage(tr.cv,0,0);c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+   c.globalAlpha=.85+.15*Math.sin(t*.5);c.drawImage(tr.sl,0,0);c.globalAlpha=1;
+   // light flowing out of the crown along every stream
+   for(const s of tr.st){const n=s.pts.length-1;for(let j=0;j<3;j++){const f=((t*s.sp*.45+s.ph+j/3)%1),k=f*n,i0=Math.floor(k),fr=k-i0,p0=s.pts[i0],p1=s.pts[Math.min(n,i0+1)],x=p0[0]+(p1[0]-p0[0])*fr,y=p0[1]+(p1[1]-p0[1])*fr,r=s.w*1.5*(1-f*.5);
+    c.fillStyle=rg(c,x,y,0,r,[[0,`rgba(200,255,240,${.42*Math.sin(f*Math.PI)})`],[1,'rgba(120,240,210,0)']]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}}
+   c.globalAlpha=pulse;c.setTransform(1,0,-sway,1,sway*base,0);c.drawImage(tr.cv,0,0);
+   // light climbing up through the trunk and branches, deeper branches lighting a moment later
+   for(const {pl,w,d,sd} of tr.lines){if(d>3)continue;const f=((t*.35-d*.22+rn(sd,80)*.15)%1+1)%1,k=f*(pl.length-1),i0=Math.floor(k),fr=k-i0,p0=pl[i0],p1=pl[Math.min(pl.length-1,i0+1)],x=p0[0]+(p1[0]-p0[0])*fr,y=p0[1]+(p1[1]-p0[1])*fr,r=Math.max(4,w*1.6);
+    c.fillStyle=rg(c,x,y,0,r,[[0,'rgba(230,255,255,.45)'],[1,'rgba(120,240,240,0)']]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+   c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
    const n=L?60:24;for(let i=0;i<n;i++){const sg=tr.segs[Math.floor(rn(i,20)*tr.segs.length)],q=((t*.7+rn(i,21))%1),y=sg[1]+(sg[3]-sg[1])*q;c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(sg[0]+(sg[2]-sg[0])*q+(base-y)*sway,y,1.5,0,TAU);c.fill()}
    c.restore()}},
  // ---- The 100th Loop: a burning sky at the end of the world; the loop's clock turns; meteors fall
@@ -11082,16 +11096,73 @@ const ARENA_SCENES=(()=>{
   fx(c,W,H,t,L){c.save();c.translate(W*.5,H*.2);c.rotate(t*.1);c.strokeStyle='rgba(255,230,140,.45)';c.lineWidth=2;for(const r of [64,50]){c.beginPath();c.arc(0,0,r,0,TAU);c.stroke()}for(let i=0;i<12;i++){c.rotate(TAU/12);c.beginPath();c.moveTo(50,0);c.lineTo(64,7);c.stroke()}c.restore();embers(c,W,H,t,L?40:18,7,'#ffe08a',-20,1.8)}}
 ,
   // ---- calamity arenas (Claude 2026-11-12) ----
-  // Beerus: his small floating planet under a violet sky: the giant tree-pyramid, floating rocks, and Hakai motes dissolving upward
-  beerus:{base(c,W,H,t){sky(c,W,H,[[0,'#140a24'],[.5,'#4a2066'],[1,'#a05a9a']]);for(let i=0;i<70;i++){c.fillStyle=`rgba(255,230,255,${.2+.5*rn(i,1)})`;c.fillRect(rn(i,2)*W,rn(i,3)*H*.55,1.3,1.3)}
-    glow(c,W*.78,H*.2,H*.22,'rgba(255,190,240,.35)');c.beginPath();c.arc(W*.78,H*.2,H*.06,0,TAU);c.fillStyle='#ffe6f6';c.fill();
-    for(let i=0;i<6;i++){const x=W*(.08+rn(i,4)*.84),y=H*(.18+rn(i,5)*.3)+Math.sin(t*.5+i)*6,r=H*(.02+rn(i,6)*.03);c.beginPath();c.ellipse(x,y,r*1.6,r,0,0,TAU);c.fillStyle='#3a2a3a';c.fill();c.beginPath();c.moveTo(x-r*1.6,y);c.lineTo(x,y+r*2.4);c.lineTo(x+r*1.6,y);c.fillStyle='#2a1a2a';c.fill()}
-    c.beginPath();c.ellipse(W*.5,H*.86,W*.62,H*.2,0,Math.PI,0);c.fillStyle=lg(c,0,H*.66,0,H,[[0,'#6a4a5a'],[1,'#2a1a24']]);c.fill();
-    const px=W*.5,base=H*.72;c.beginPath();c.moveTo(px-W*.16,base);c.lineTo(px-W*.04,base-H*.3);c.lineTo(px+W*.04,base-H*.3);c.lineTo(px+W*.16,base);c.closePath();c.fillStyle=lg(c,px-W*.16,0,px+W*.16,0,[[0,'#3a2a2a'],[.5,'#7a5a4a'],[1,'#2a1a1a']]);c.fill();
-    for(let k=1;k<5;k++){c.strokeStyle='rgba(20,10,10,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(px-W*.16+k*W*.024,base-k*H*.06);c.lineTo(px+W*.16-k*W*.024,base-k*H*.06);c.stroke()}
-    const br=(x,y,a,len,w,d)=>{if(d>5||len<8)return;const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;c.strokeStyle='#3a2418';c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();br(x2,y2,a-.5,len*.7,w*.65,d+1);br(x2,y2,a+.45,len*.7,w*.65,d+1)};
-    br(px,base-H*.3,-Math.PI/2,H*.14,W*.016,0);for(let i=0;i<14;i++){const a=-Math.PI/2+(rn(i,9)-.5)*2.4,r=H*(.12+rn(i,10)*.12);glow(c,px+Math.cos(a)*r,base-H*.36+Math.sin(a)*r*.7,H*.05,'rgba(120,200,110,.55)')}vignette(c,W,H,.5)},
-   fx(c,W,H,t,L){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<(L?16:34);i++){const x=(rn(i,11)*W+Math.sin(t+i)*14)%W,y=H-((t*(18+rn(i,12)*30)+rn(i,13)*H)%H),s=1+rn(i,14)*2.4;c.fillStyle=`rgba(${190+rn(i,15)*60|0},120,255,${.35+.5*rn(i,16)})`;c.fillRect(x,y,s,s);if(i%5===0)glow(c,x,y,10,'rgba(170,90,255,.35)')}c.restore()}},
+  // Beerus (anime, Super): his small planet floating in a pink sky with soft clouds and two distant planets. The planet is an
+  // upside-down stepped pyramid of violet stone with leafy teal foliage spilling over each tier, and on top a great gnarled tree:
+  // one trunk that splits into limbs and branches, every branch growing out of its parent, with teal leaf clumps. Sunlight falls
+  // behind it. The island bobs slowly, clouds drift and a few leaves fall (Claude 2026-12-07, after Max's batch 4 notes).
+  beerus:{cache:null,
+   base(c,W,H,t,L){const u=Math.min(W/960,H/540),cx=W*.5,cy=H*.48+Math.sin(t*.45)*5*u;
+    if(!this.cache||this.cache.W!==W||this.cache.H!==H){
+     const sk=document.createElement('canvas');sk.width=W;sk.height=H;let g=sk.getContext('2d');
+     g.fillStyle=lg(g,0,0,0,H,[[0,'#f2a0c0'],[.35,'#e06a9c'],[.75,'#c84a84'],[1,'#8a2a5c']]);g.fillRect(0,0,W,H);
+     g.fillStyle=rg(g,W*.5,H*.05,10,W*.45,[[0,'rgba(255,236,220,.75)'],[1,'rgba(255,220,220,0)']]);g.fillRect(0,0,W,H);
+     // the island, drawn once on its own layer at the origin
+     const is=document.createElement('canvas'),IW=Math.ceil(760*u),IH=Math.ceil(680*u);is.width=IW;is.height=IH;g=is.getContext('2d');const ox=IW/2,oy=IH*.56;g.translate(ox,oy);g.scale(u*.82,u*.82);
+     const tier=(y,w,h,d)=>{// a slab seen slightly from above: top face, a lit front face and a darker side face, narrowing below
+      g.fillStyle='#7a50b8';g.beginPath();g.moveTo(-w,y);g.lineTo(0,y-d);g.lineTo(w,y);g.lineTo(0,y+d);g.closePath();g.fill();
+      g.fillStyle=lg(g,-w,0,0,0,[[0,'#6a3aa8'],[1,'#9a72d6']]);g.beginPath();g.moveTo(-w,y);g.lineTo(0,y+d);g.lineTo(0,y+d+h);g.lineTo(-w*.82,y+h);g.closePath();g.fill();
+      g.fillStyle=lg(g,0,0,w,0,[[0,'#c4aef0'],[1,'#8c68c8']]);g.beginPath();g.moveTo(w,y);g.lineTo(0,y+d);g.lineTo(0,y+d+h);g.lineTo(w*.82,y+h);g.closePath();g.fill();
+      g.strokeStyle='rgba(50,20,90,.7)';g.lineWidth=1.4;g.beginPath();g.moveTo(-w,y);g.lineTo(0,y+d);g.lineTo(w,y);g.moveTo(0,y+d);g.lineTo(0,y+d+h);g.stroke();
+      g.strokeStyle='rgba(60,30,110,.4)';for(let k=1;k<3;k++){g.beginPath();g.moveTo(-w*(1-.06*k),y+h*k/3);g.lineTo(0,y+d+h*k/3);g.lineTo(w*(1-.06*k),y+h*k/3);g.stroke()}};
+     const leaf=(x,y,a,l,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a-.5)*l*.6,y+Math.sin(a-.5)*l*.6,x+Math.cos(a)*l,y+Math.sin(a)*l);g.quadraticCurveTo(x+Math.cos(a+.5)*l*.6,y+Math.sin(a+.5)*l*.6,x,y);g.fill()};
+     const clump=(x,y,r,sd)=>{// a clump of foliage: dark leaves underneath, lighter ones on top, a few hanging below
+      for(let k=0;k<38;k++){const a=rn(k,sd)*TAU,d=Math.sqrt(rn(k,sd+1))*r,lx=x+Math.cos(a)*d,ly=y+Math.sin(a)*d*.7,up=ly<y,col=up?(rn(k,sd+2)>.5?'#38b4a4':'#2a9a90'):(rn(k,sd+2)>.5?'#1a6e72':'#14585e');leaf(lx,ly,rn(k,sd+3)*TAU,r*(.35+rn(k,sd+4)*.25),col)}
+      for(let k=0;k<8;k++){const a=-2.4+rn(k,sd+5)*1.6,lx=x+Math.cos(a)*r*.4,ly=y+Math.sin(a)*r*.4;leaf(lx,ly,a,r*.4,'rgba(150,235,215,.7)')}};
+     const bush=(y,w,d,sd)=>{for(let k=0;k<22;k++){const q=(k+.5)/22*2-1+(rn(k,sd)-.5)*.08,x=q*w,yy=y+(1-Math.abs(q))*d*(k%2?.8:-.6),r=15+rn(k,sd+4)*8;clump(x,yy,r,sd*3+k)}
+      for(let k=0;k<10;k++){const q=rn(k,sd+7)*2-1,x=q*w*.95,yy=y+(1-Math.abs(q))*d+4;g.strokeStyle='#1a6e72';g.lineWidth=1.5;g.beginPath();g.moveTo(x,yy);g.quadraticCurveTo(x+3,yy+10,x-1,yy+16+rn(k,sd+8)*14);g.stroke();leaf(x-1,yy+16+rn(k,sd+8)*14,1.4,6,'#2a9a90')}};
+     tier(150,110,36,16);tier(106,150,40,20);bush(110,150,20,30);tier(56,180,46,24);bush(58,182,24,40);
+     g.fillStyle=lg(g,-40,0,40,0,[[0,'#6a3aa8'],[.5,'#b89ae6'],[1,'#5a2a98']]);g.beginPath();g.moveTo(-40,196);g.lineTo(40,196);g.lineTo(14,250);g.lineTo(-14,250);g.closePath();g.fill();g.beginPath();g.moveTo(-18,254);g.lineTo(18,254);g.lineTo(0,290);g.closePath();g.fill();
+     // the great tree: a gnarled trunk that splits into limbs; each branch starts inside its parent at the parent's width and
+     // tapers smoothly, so the whole crown is one connected piece of wood; teal leaf clumps sit on the outer branches
+     const bark=(x0,y0,x1,y1,w0,w1,bend)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,mx=(x0+x1)/2+nx*bend,my=(y0+y1)/2+ny*bend;
+      g.fillStyle=lg(g,x0-nx*w0,y0-ny*w0,x0+nx*w0,y0+ny*w0,[[0,'#6a3e40'],[.4,'#c99490'],[.7,'#a87070'],[1,'#5a3236']]);g.beginPath();g.moveTo(x0+nx*w0,y0+ny*w0);g.quadraticCurveTo(mx+nx*(w0+w1)/2,my+ny*(w0+w1)/2,x1+nx*w1,y1+ny*w1);g.lineTo(x1-nx*w1,y1-ny*w1);g.quadraticCurveTo(mx-nx*(w0+w1)/2,my-ny*(w0+w1)/2,x0-nx*w0,y0-ny*w0);g.closePath();g.fill();
+      g.fillStyle='#a87070';g.beginPath();g.arc(x1,y1,w1,0,TAU);g.fill()};
+     // natural limbs: each one a curving, steadily tapering ribbon of wood; side branches leave it at staggered points along its
+     // length, alternating sides, and start inside the parent so every branch grows out of the wood it sits on
+     const ends=[];const limb=(x,y,a,len,w,d,sd)=>{const n=9,pts=[[x,y,w]];let ca=a;
+      for(let k=1;k<=n;k++){ca+=(rn(sd*13+k,6)-.5)*.32+(d?(-Math.PI/2-ca)*.018:0);x+=Math.cos(ca)*len/n;y+=Math.sin(ca)*len/n;pts.push([x,y,w*(1-.62*k/n)])}
+      const L2=[],R2=[];pts.forEach(([px,py,pw],k)=>{const q=pts[Math.min(n,k+1)],o=pts[Math.max(0,k-1)],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;L2.push([px+nx*pw,py+ny*pw]);R2.push([px-nx*pw,py-ny*pw])});
+      g.beginPath();g.moveTo(...L2[0]);for(let k=1;k<=n;k++){const m=[(L2[k-1][0]+L2[k][0])/2,(L2[k-1][1]+L2[k][1])/2];g.quadraticCurveTo(...L2[k-1],...m)}g.lineTo(...L2[n]);g.arc(pts[n][0],pts[n][1],pts[n][2],0,Math.PI);for(let k=n;k>=1;k--){const m=[(R2[k-1][0]+R2[k][0])/2,(R2[k-1][1]+R2[k][1])/2];g.quadraticCurveTo(...R2[k],...m)}g.lineTo(...R2[0]);g.closePath();
+      g.fillStyle='#a87272';g.fill();
+      // shading: a dark underside line and a pale highlight along the top of the limb
+      g.lineCap='round';g.strokeStyle='rgba(80,40,46,.55)';g.lineWidth=Math.max(1,w*.28);g.beginPath();R2.forEach((p,k)=>{const c2=[(p[0]*3+pts[k][0])/4,(p[1]*3+pts[k][1])/4];k?g.lineTo(...c2):g.moveTo(...c2)});g.stroke();
+      g.strokeStyle='rgba(240,200,190,.45)';g.lineWidth=Math.max(.8,w*.18);g.beginPath();L2.forEach((p,k)=>{const c2=[(p[0]*2+pts[k][0]*3)/5,(p[1]*2+pts[k][1]*3)/5];k?g.lineTo(...c2):g.moveTo(...c2)});g.stroke();
+      if(d>=3||w<2){ends.push([pts[n][0],pts[n][1],sd]);return}
+      let side=rn(sd,7)>.5?1:-1;for(const k of [3,5,7]){if(rn(sd*3+k,8)<.15)continue;const [px,py,pw]=pts[k],q=pts[k+1],pa=Math.atan2(q[1]-py,q[0]-px);limb(px,py,pa+side*(.55+rn(sd+k,9)*.4),len*(.45+rn(sd+k,10)*.2)*(1-k/14),pw*.78,d+1,sd*7+k);side=-side}
+      // the tip forks into two smaller twigs
+      const [ex,ey,ew]=pts[n],ea=Math.atan2(ey-pts[n-1][1],ex-pts[n-1][0]);limb(ex,ey,ea-.35,len*.42,ew,d+1,sd*7+1);limb(ex,ey,ea+.3,len*.38,ew*.9,d+1,sd*7+2)};
+     // roots gripping the top tier, then the trunk twisting up
+     for(const [a,l] of [[2.6,46],[2.95,38],[.2,40],[.55,48],[1.6,26]])bark(0,34,Math.cos(a)*l*1.2,40+Math.sin(a)*l*.25,14,3,6);
+     bark(0,40,-6,-20,40,30,10);bark(-6,-20,4,-70,30,24,-12);
+     g.strokeStyle='rgba(80,40,44,.45)';g.lineWidth=1.6;for(let k=0;k<5;k++){g.beginPath();g.moveTo(-28+k*14,38);g.bezierCurveTo(-34+k*15,0,-14+k*8,-40,-16+k*8,-70);g.stroke()}
+     // three main limbs of different size leaving the trunk at different heights, plus one low limb reaching sideways
+     for(const [x,y,a,l,w,sd] of [[-4,-40,-2.8,135,12,3],[4,-66,-2.2,150,17,5],[6,-70,-1.2,145,16,8],[2,-52,-.45,135,13,11]])limb(x,y,a,l,w,0,sd);
+     ends.sort((a,b)=>a[1]-b[1]);for(const [x,y,sd] of ends)if(rn(sd,12)<.75)clump(x,y,8+rn(sd,9)*7,sd+100);
+     this.cache={W,H,sk,is,IW,IH,ox,oy}}
+    const C=this.cache;c.drawImage(C.sk,0,0);
+    // sunbeams through the tree, swaying slightly
+    c.save();c.globalCompositeOperation='lighter';for(let k=0;k<6;k++){const a=-.6+k*.24+Math.sin(t*.2+k)*.02,a2=a+.07;c.fillStyle=`rgba(255,240,230,${.06+.03*Math.sin(t*.4+k*1.7)})`;c.beginPath();c.moveTo(cx,cy-110*u);c.lineTo(cx+Math.sin(a)*H*1.4,cy-110*u-Math.cos(a)*H*1.4);c.lineTo(cx+Math.sin(a2)*H*1.4,cy-110*u-Math.cos(a2)*H*1.4);c.closePath();c.fill()}c.restore();
+    // pale moons and soft clouds drifting, two depths
+    const moon=(x,y,r)=>{c.save();c.globalAlpha=.75;c.fillStyle=rg(c,x-r*.3,y-r*.3,r*.1,r,[[0,'#fff2ec'],[.7,'#f0c8c8'],[1,'#d898a8']]);c.beginPath();c.arc(x,y,r,0,TAU);c.fill();c.fillStyle='rgba(190,120,150,.35)';for(const [a,b,rr] of [[-.3,.2,.22],[.35,-.25,.14],[.1,.45,.1]]){c.beginPath();c.arc(x+a*r,y+b*r,rr*r,0,TAU);c.fill()}c.restore()};
+    moon(W*.14,H*.2,46*u);moon(W*.86,H*.62,22*u);
+    const cloud=(x,y,w,col)=>{// one soft cloud: a flat base with puffs on top, filled as a single shape so nothing overlaps
+     c.fillStyle=col;c.beginPath();c.moveTo(x-w*.5,y);for(let k=0;k<=6;k++){const px=x-w*.5+w*k/6,r=w*(.07+.06*Math.sin(k*1.3+w));c.ellipse(px,y-r*.5,r*1.3,r,0,Math.PI,0)}c.lineTo(x+w*.5,y+w*.03);c.quadraticCurveTo(x,y+w*.06,x-w*.5,y+w*.03);c.closePath();c.fill()};
+    for(let i=0;i<10;i++){const w=(90+rn(i,70)*140)*u,x=((rn(i,71)*(W+w*2)+t*(6+rn(i,72)*6)*u)%(W+w*2))-w,y=H*(.08+rn(i,73)*.85);cloud(x,y,w,i%2?'rgba(170,60,110,.45)':'rgba(250,180,200,.4)')}
+    c.drawImage(C.is,cx-C.ox,cy-C.oy);
+    for(let i=0;i<6;i++){const w=(120+rn(i,80)*160)*u,x=((rn(i,81)*(W+w*2)+t*(10+rn(i,82)*6)*u)%(W+w*2))-w,y=H*(.7+rn(i,83)*.3);cloud(x,y,w,'rgba(120,30,80,.5)')}
+    vignette(c,W,H,.35)},
+   fx(c,W,H,t,L){const u=Math.min(W/960,H/540);// a few teal leaves falling slowly from the tree, turning as they go
+    for(let i=0;i<(L?10:5);i++){const k=(t*.05+rn(i,90))%1,x=W*(.38+rn(i,91)*.24)+Math.sin(t*.9+i*2)*24*u+k*30*u,y=H*.22+k*H*.8,a=t*1.3+i,l=7*u;c.save();c.globalAlpha=Math.min(1,Math.sin(k*Math.PI)*2)*.85;c.translate(x,y);c.rotate(a);c.scale(1,.5+.5*Math.abs(Math.sin(t*1.7+i)));c.fillStyle=i%2?'#38b4a4':'#1f8086';c.beginPath();c.moveTo(-l,0);c.quadraticCurveTo(0,-l*.6,l,0);c.quadraticCurveTo(0,l*.6,-l,0);c.fill();c.restore()}}},
   // Meruem: the East Gorteau palace at night, green Royal Aura rings pulsing out of the throne room, drifting dust
   gorteau:{base(c,W,H,t){sky(c,W,H,[[0,'#040a08'],[.6,'#0e2a1e'],[1,'#123a28']]);for(let i=0;i<60;i++){c.fillStyle=`rgba(200,255,220,${.15+.4*rn(i,1)})`;c.fillRect(rn(i,2)*W,rn(i,3)*H*.5,1.2,1.2)}
     ridge(c,W,H*.7,24,.006,3,'#0a1a14');const g=H*.72;c.fillStyle='#0c1612';c.fillRect(0,g,W,H-g);
@@ -11107,13 +11178,76 @@ const ARENA_SCENES=(()=>{
     for(let i=0;i<9;i++){const x=W*(.05+i*.11+rn(i,7)*.04),h=H*(.18+rn(i,8)*.34),w=W*(.018+rn(i,9)*.02);c.beginPath();c.moveTo(x-w,g+4);c.lineTo(x+(rn(i,10)-.5)*w,g-h);c.lineTo(x+w,g+4);c.closePath();c.fillStyle=lg(c,x-w,0,x+w,0,[[0,'#a8c4e4'],[.45,'#f4faff'],[1,'#7f9fc8']]);c.fill();c.strokeStyle='rgba(90,120,170,.5)';c.lineWidth=1;c.stroke()}vignette(c,W,H,.25)},
    fx(c,W,H,t,L){c.save();for(let i=0;i<(L?30:70);i++){const x=(rn(i,11)*W+Math.sin(t*.6+i)*16+t*8)%W,y=((t*(20+rn(i,12)*25)+rn(i,13)*H)%H);c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x,y,1+rn(i,14)*1.8,0,TAU);c.fill()}
     const rx=W*.72,ry=H*.42,p=(t*.25)%1;c.strokeStyle=`rgba(120,90,200,${.5*(1-p)})`;c.lineWidth=2;for(let k=0;k<3;k++){c.beginPath();c.ellipse(rx,ry,(30+k*24)*(.6+p),(12+k*10)*(.6+p),0,0,TAU);c.stroke()}c.restore()}},
-  // Yhwach: Wahrwelt, the white city of the Soul King's palace under a black sky full of the Almighty's eyes; black ink drifts down
-  wahrwelt:{base(c,W,H,t){sky(c,W,H,[[0,'#020308'],[.5,'#10162a'],[1,'#2a3044']]);
-    for(let i=0;i<22;i++){const x=rn(i,1)*W,y=rn(i,2)*H*.5,s=H*(.012+rn(i,3)*.03);c.save();c.translate(x,y);c.fillStyle='rgba(10,14,30,.9)';c.beginPath();c.ellipse(0,0,s*2.2,s,0,0,TAU);c.fill();c.strokeStyle='rgba(120,170,255,.6)';c.lineWidth=1;c.stroke();c.fillStyle='rgba(150,200,255,.8)';c.beginPath();c.arc(0,0,s*.45,0,TAU);c.fill();c.fillStyle='#000';c.beginPath();c.arc(0,0,s*.2,0,TAU);c.fill();c.restore()}
-    const g=H*.7;for(let i=0;i<14;i++){const x=W*(i/13),w=W*(.03+rn(i,4)*.04),h=H*(.1+rn(i,5)*.28);c.fillStyle=lg(c,x-w,0,x+w,0,[[0,'#b8bcc8'],[.5,'#f4f6fa'],[1,'#9aa0ae']]);c.fillRect(x-w/2,g-h,w,h);c.beginPath();c.moveTo(x-w*.6,g-h);c.lineTo(x,g-h-w*.9);c.lineTo(x+w*.6,g-h);c.fillStyle='#e8ecf2';c.fill()}
-    c.fillStyle=lg(c,0,g,0,H,[[0,'#d8dce6'],[1,'#8a90a0']]);c.fillRect(0,g,W,H-g);c.fillStyle='rgba(0,0,0,.85)';c.fillRect(W*.47,g-H*.42,W*.06,H*.42);vignette(c,W,H,.55)},
-   fx(c,W,H,t,L){c.save();for(let i=0;i<(L?10:26);i++){const x=(rn(i,6)*W+Math.sin(t*.4+i)*20)%W,y=((t*(14+rn(i,7)*18)+rn(i,8)*H)%H),s=3+rn(i,9)*7;c.fillStyle='rgba(0,0,0,.75)';c.beginPath();c.ellipse(x,y,s*.6,s,Math.sin(t+i)*.4,0,TAU);c.fill()}
-    const blink=(Math.sin(t*1.3)+1)/2;for(let i=0;i<5;i++){const x=W*(.12+i*.19),y=H*(.12+rn(i,10)*.2),s=H*.025;c.save();c.translate(x,y);c.scale(1,Math.max(.08,blink));c.fillStyle='rgba(150,210,255,.85)';c.beginPath();c.ellipse(0,0,s*2.4,s,0,0,TAU);c.fill();c.fillStyle='#000';c.beginPath();c.arc(0,0,s*.55,0,TAU);c.fill();c.restore()}c.restore()}},
+  // Yhwach: Wahrwelt (anime, TYBW): in a black void hangs a vast structure of violet crystal: a central disc with long arms reaching
+  // out to five smaller platforms, all seen from below, every rim edged with white light and every underside a mass of hanging
+  // crystal spikes. It sways slowly back and forth in true perspective (nearer platforms larger and brighter, farther ones smaller
+  // and dimmer, so they never cross). Yhwach's Almighty eyes, each with several irises clustered in one
+  // eye, open slowly in the void, and black ink drifts down (Claude 2026-12-07, after Max's batch 4 notes).
+  wahrwelt:{cache:null,
+   shard(R,sd,hub){const T=R*(hub?.95:.75),cv=document.createElement('canvas'),w=Math.ceil(R*2.3),h=Math.ceil(R*1.9+T);cv.width=w;cv.height=h;const g=cv.getContext('2d'),ox=w/2,oy=R*.32+T;
+    // hanging crystal spikes, longest in the middle, back ones first
+    const sp=[];for(let i=0;i<140;i++){const q=rn(i,sd)*2-1,z=rn(i,sd+1),x=ox+q*R*(.95-z*.1),top=oy+(z-.5)*R*.3*Math.sqrt(1-q*q),len=R*(.25+1.1*Math.pow(1-Math.abs(q),1.4))*(.4+rn(i,sd+2)*.7),wd=R*(.05+rn(i,sd+3)*.09);sp.push([x,top,len,wd,z,i])}
+    sp.sort((a,b)=>b[4]-a[4]);
+    for(const [x,top,len,wd,z,i] of sp){const lit=.4+.6*(1-z);g.beginPath();g.moveTo(x-wd,top);g.lineTo(x+wd*.2,top+len);g.lineTo(x+wd,top);g.closePath();
+     g.fillStyle=lg(g,x-wd,top,x+wd,top+len,[[0,`rgb(${70+70*lit|0},${50+60*lit|0},${150+90*lit|0})`],[.5,`rgb(${50+50*lit|0},${36+40*lit|0},${120+70*lit|0})`],[1,`rgb(${120+100*lit|0},${110+100*lit|0},${230+25*lit|0})`]]);g.fill();
+     g.strokeStyle=`rgba(225,215,255,${.25+.5*lit})`;g.lineWidth=Math.max(.6,R*.006);g.beginPath();g.moveTo(x-wd,top);g.lineTo(x+wd*.2,top+len);g.stroke()}
+    // the rim, edged with white light
+        g.save();g.translate(ox,0);g.beginPath();g.ellipse(0,oy+R*.08,R,R*.3,0,0,Math.PI);g.lineTo(-R,oy);g.ellipse(0,oy,R,R*.3,0,Math.PI,0,true);g.closePath();g.fillStyle=lg(g,-R,0,R,0,[[0,'#3a2a88'],[.35,'#7a68cc'],[.6,'#b0a2ee'],[1,'#3a2a88']]);g.fill();g.strokeStyle='rgba(235,225,255,.6)';g.lineWidth=Math.max(.8,R*.01);g.stroke();
+        g.beginPath();g.ellipse(0,oy,R,R*.3,0,0,TAU);g.fillStyle=lg(g,0,oy-R*.1,0,oy+R*.1,[[0,'#f0eaff'],[.4,'#8a78d8'],[1,'#4a3a98']]);g.fill();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=Math.max(1,R*.02);g.stroke();g.restore();
+    // the city on top: pale stone buildings, back rows first, with towers, pointed roofs, domes and lit windows; taller toward the
+    // middle, and on the hub a great central palace tower
+    const bl=[];for(let i=0;i<(hub?70:30);i++){const a=rn(i,sd+20)*TAU,r=Math.sqrt(rn(i,sd+21))*R*.86,x=Math.cos(a)*r,z=Math.sin(a)*R*.3*(r/R)/.86*.86;bl.push([x,z,i])}
+    bl.sort((a,b)=>a[1]-b[1]);
+    const bld=(x,y,bw,bh,kind,lit)=>{const sw=bw*.45;
+     g.fillStyle=`rgb(${150*lit|0},${148*lit|0},${190*lit|0})`;g.beginPath();g.moveTo(x+bw/2,y);g.lineTo(x+bw/2+sw,y-sw*.35);g.lineTo(x+bw/2+sw,y-bh-sw*.35);g.lineTo(x+bw/2,y-bh);g.closePath();g.fill();
+     g.fillStyle=lg(g,x-bw/2,0,x+bw/2,0,[[0,`rgb(${235*lit|0},${232*lit|0},${250*lit|0})`],[1,`rgb(${200*lit|0},${196*lit|0},${230*lit|0})`]]);g.fillRect(x-bw/2,y-bh,bw,bh);
+     g.strokeStyle='rgba(60,50,110,.55)';g.lineWidth=Math.max(.5,R*.004);g.strokeRect(x-bw/2,y-bh,bw,bh);
+     g.fillStyle=`rgb(${215*lit|0},${210*lit|0},${245*lit|0})`;g.beginPath();
+     if(kind===0){g.moveTo(x-bw/2-1,y-bh);g.lineTo(x+(sw)/2,y-bh-bw*1.3);g.lineTo(x+bw/2+sw,y-bh-sw*.35);g.closePath()}else if(kind===1){g.ellipse(x,y-bh,bw*.5,bw*.45,0,Math.PI,0)}else{g.moveTo(x-bw/2,y-bh);g.lineTo(x+bw/2,y-bh);g.lineTo(x+bw/2+sw,y-bh-sw*.35);g.lineTo(x-bw/2+sw,y-bh-sw*.35);g.closePath()}g.fill();
+     g.fillStyle='rgba(120,110,230,.75)';for(let r2=1;r2<bh/(bw*.6)-.5;r2++)for(const fx of [-.22,.22])if(rn(r2*3+fx*10,x)>.35)g.fillRect(x+fx*bw-bw*.07,y-bh+r2*bw*.6,bw*.14,bw*.22)};
+    g.save();g.translate(ox,0);for(const [x,z,i] of bl){const c0=1-Math.abs(x)/R,bw=R*(.05+rn(i,sd+22)*.05),bh=R*(.08+c0*(hub?.32:.28)*(.5+rn(i,sd+23)))+bw,lit=.82+.18*(z/(R*.3)+1)/2;bld(x,oy+z,bw,bh,i%3,lit)}
+    if(hub){bld(0,oy+R*.02,R*.12,R*.78,0,1);bld(-R*.13,oy+R*.03,R*.08,R*.5,1,.96);bld(R*.13,oy+R*.03,R*.08,R*.55,0,.96)}
+    g.restore();
+    const dk=document.createElement('canvas');dk.width=w;dk.height=h;const d2=dk.getContext('2d');d2.drawImage(cv,0,0);d2.globalCompositeOperation='source-in';d2.fillStyle='#05030c';d2.fillRect(0,0,w,h);
+    return {cv,dk,ox,oy}},
+   base(c,W,H,t,L){const u=Math.min(W/960,H/540),cx=W*.5,cy=H*.47;
+    if(!this.cache||this.cache.W!==W||this.cache.H!==H){
+     const bg=document.createElement('canvas');bg.width=W;bg.height=H;const g=bg.getContext('2d');g.fillStyle='#030208';g.fillRect(0,0,W,H);g.fillStyle=rg(g,cx,cy,10,W*.6,[[0,'rgba(40,24,80,.5)'],[1,'rgba(0,0,0,0)']]);g.fillRect(0,0,W,H);
+     this.cache={W,H,bg,hub:this.shard(135*u,1,true),pl:[0,1,2,3,4].map(k=>this.shard((58+rn(k,9)*16)*u,k*7+11))}}
+    const C=this.cache;c.drawImage(C.bg,0,0);
+    // Yhwach's eyes in the void: almond eyes, each holding a cluster of three or four irises (The Almighty), opening slowly
+    for(let i=0;i<4;i++){const x=W*[.13,.87,.12,.88][i],y=H*[.2,.22,.9,.88][i],s=(44+rn(i,42)*14)*u,o=Math.max(0,Math.sin(t*.2+i*1.6));if(o<.02)continue;
+     c.save();c.globalAlpha=.6*Math.min(1,o*1.5);c.translate(x,y);c.beginPath();c.moveTo(-s*2,0);c.quadraticCurveTo(0,-s*1.5*o,s*2,0);c.quadraticCurveTo(0,s*1.5*o,-s*2,0);c.closePath();
+     c.fillStyle=rg(c,0,0,s*.2,s*2,[[0,'#d8d2e0'],[1,'#6a6078']]);c.fill();c.save();c.clip();
+     for(const [ix,iy,ir] of [[-s*.55,-s*.1,.42],[s*.5,-s*.18,.38],[0,s*.32,.36],[s*.05,-s*.5,.28]]){const r=s*ir;c.fillStyle=rg(c,ix,iy,r*.1,r,[[0,'#2a0a08'],[.45,'#8a1e14'],[.8,'#5a0e0a'],[1,'#1a0404']]);c.beginPath();c.arc(ix,iy,r,0,TAU);c.fill();c.strokeStyle='rgba(20,0,0,.9)';c.lineWidth=Math.max(1,r*.12);c.stroke();c.fillStyle='#050000';c.beginPath();c.arc(ix,iy,r*.4,0,TAU);c.fill();c.fillStyle='rgba(255,240,240,.5)';c.beginPath();c.arc(ix-r*.3,iy-r*.3,r*.12,0,TAU);c.fill()}
+     c.restore();c.strokeStyle='#0a0610';c.lineWidth=Math.max(1.5,s*.08);c.stroke();c.restore()}
+    // the crystal structure in perspective, swaying slowly back and forth (never a full turn, so platforms never pass through each other)
+    const yaw=Math.sin(t*.12)*.25,F=900,P=(x,y,z)=>{const X=x*Math.cos(yaw)-z*Math.sin(yaw),Z=x*Math.sin(yaw)+z*Math.cos(yaw),p=F/(F+Z);return [cx+X*u*p,cy+(y-Z*.3)*u*p,Z,p]};
+    const arms=[[.2,10,340],[1.25,-10,360],[2.35,0,340],[3.85,15,330],[5.35,-5,330]].map(([a,dy,r],k)=>{const w=[Math.cos(a)*r,dy+Math.sin(t*.3+k)*5,Math.sin(a)*r];return {k,w,p:P(...w),R:58+rn(k,9)*16}});
+    const hub=P(0,0,0),fog=z=>Math.max(.35,Math.min(1,1-z/700));
+    // a walkway: a solid crystal bridge built in 3D from the hub's rim to the island's rim, with a lit top, darker sides,
+    // a white edge line and small crystals hanging under it; every corner goes through the same perspective as the islands
+    const bridge=a=>{const [px,py,pz]=a.w,l=Math.hypot(px,pz),dx=px/l,dz=pz/l,nx=-dz,nz=dx,hw=11,th=9,s0=135*1.01,s1=l-a.R*1.0,
+      at=(q,side,down)=>{const d=s0+(s1-s0)*q,y=py*((d-s0)/(s1-s0))+7;return P(dx*d+nx*hw*side,y+down,dz*d+nz*hw*side)};
+      const fg=fog(pz*.5),dk=(r,g2,b2)=>`rgb(${r*fg|0},${g2*fg|0},${b2*fg|0})`;c.save();
+      const quad=(a1,a2,a3,a4,fill)=>{c.beginPath();c.moveTo(a1[0],a1[1]);c.lineTo(a2[0],a2[1]);c.lineTo(a3[0],a3[1]);c.lineTo(a4[0],a4[1]);c.closePath();c.fillStyle=fill;c.fill()};
+      // the side facing the viewer (the one with the smaller depth) is drawn; then the top
+      const sd=at(.5,1,0)[2]<at(.5,-1,0)[2]?1:-1;
+      quad(at(0,sd,0),at(1,sd,0),at(1,sd,th),at(0,sd,th),dk(46,34,112));
+      quad(at(0,-1,th),at(1,-1,th),at(1,1,th),at(0,1,th),dk(36,26,92));
+      const A=at(0,-1,0),B=at(1,-1,0),C2=at(1,1,0),D=at(0,1,0);quad(A,B,C2,D,lg(c,A[0],A[1],B[0],B[1],[[0,dk(138,122,224)],[1,dk(94,76,184)]]));
+      c.strokeStyle=`rgba(235,228,255,${.75*fg})`;c.lineWidth=1.1;c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.moveTo(D[0],D[1]);c.lineTo(C2[0],C2[1]);c.stroke();
+      for(let j=1;j<10;j++){const q=j/10,b=at(q,(rn(j,a.k+60)-.5)*1.4,th),ln=(6+rn(j,a.k+50)*12)*u*b[3],wd=3*u*b[3];c.fillStyle=dk(150,140,240);c.beginPath();c.moveTo(b[0]-wd,b[1]);c.lineTo(b[0],b[1]+ln);c.lineTo(b[0]+wd,b[1]);c.closePath();c.fill()}
+      c.restore()};
+    const isle=a=>{const S=C.pl[a.k],p=a.p[3],f=fog(a.p[2]),X=a.p[0]-S.ox*p,Y=a.p[1]-S.oy*p,SW=S.cv.width*p,SH=S.cv.height*p;c.save();glow(c,a.p[0],a.p[1]+20*u*p,S.cv.width*.7*p,`rgba(140,110,255,${.22*f})`);c.drawImage(S.cv,X,Y,SW,SH);if(f<.99){c.globalAlpha=1-f;c.drawImage(S.dk,X,Y,SW,SH)}c.restore()};
+    const drawHub=()=>{const S=C.hub,p=hub[3];glow(c,hub[0],hub[1]+30*u,S.cv.width*.6,'rgba(140,110,255,.25)');c.drawImage(S.cv,hub[0]-S.ox*p,hub[1]-S.oy*p,S.cv.width*p,S.cv.height*p)};
+    // painter's order: islands behind the hub with their walkways first, then the hub, then the nearer walkways and islands.
+    // An island is drawn after its own walkway so the bridge tucks under its rim.
+    const bk=arms.filter(a=>a.p[2]>=0).sort((a,b)=>b.p[2]-a.p[2]),fr=arms.filter(a=>a.p[2]<0).sort((a,b)=>b.p[2]-a.p[2]);
+    for(const a of bk){bridge(a);isle(a)}drawHub();for(const a of fr){bridge(a);isle(a)}
+    vignette(c,W,H,.5)},
+   fx(c,W,H,t,L){const u=Math.min(W/960,H/540);// black ink drifting down, catching a little violet light
+    for(let i=0;i<(L?26:12);i++){const x=(rn(i,70)*W+Math.sin(t*.4+i)*12*u)%W,y=(rn(i,71)*H+t*(14+rn(i,72)*12)*u)%H,s=(2+rn(i,73)*3)*u;c.fillStyle='rgba(8,6,14,.9)';c.beginPath();c.ellipse(x,y,s*.7,s*1.3,0,0,TAU);c.fill();c.strokeStyle='rgba(150,130,230,.15)';c.lineWidth=1;c.stroke()}}},
  };
 // ---- Onigashima storm wind: cached cloud sprites + blown ash/embers
 function oniCloudSprite(w,h,seed,dark){const cv=document.createElement('canvas');cv.width=Math.ceil(w);cv.height=Math.ceil(h);const c=cv.getContext('2d');
