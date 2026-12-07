@@ -11364,21 +11364,81 @@ c.strokeStyle='rgba(255,226,140,.35)';c.lineWidth=3;c.beginPath();c.ellipse(W/2,
     vignette(c,W,H,.35)},
    fx(c,W,H,t,L){const u=Math.min(W/960,H/540);// a few teal leaves falling slowly from the tree, turning as they go
     for(let i=0;i<(L?10:5);i++){const k=(t*.05+rn(i,90))%1,x=W*(.38+rn(i,91)*.24)+Math.sin(t*.9+i*2)*24*u+k*30*u,y=H*.22+k*H*.8,a=t*1.3+i,l=7*u;c.save();c.globalAlpha=Math.min(1,Math.sin(k*Math.PI)*2)*.85;c.translate(x,y);c.rotate(a);c.scale(1,.5+.5*Math.abs(Math.sin(t*1.7+i)));c.fillStyle=i%2?'#38b4a4':'#1f8086';c.beginPath();c.moveTo(-l,0);c.quadraticCurveTo(0,-l*.6,l,0);c.quadraticCurveTo(0,l*.6,-l,0);c.fill();c.restore()}}},
-  // Meruem: the East Gorteau palace at night, green Royal Aura rings pulsing out of the throne room, drifting dust
-  gorteau:{base(c,W,H,t){sky(c,W,H,[[0,'#040a08'],[.6,'#0e2a1e'],[1,'#123a28']]);for(let i=0;i<60;i++){c.fillStyle=`rgba(200,255,220,${.15+.4*rn(i,1)})`;c.fillRect(rn(i,2)*W,rn(i,3)*H*.5,1.2,1.2)}
-    ridge(c,W,H*.7,24,.006,3,'#0a1a14');const g=H*.72;c.fillStyle='#0c1612';c.fillRect(0,g,W,H-g);
-    const pal=(x,w,h)=>{c.fillStyle=lg(c,x-w/2,0,x+w/2,0,[[0,'#2a3a32'],[.5,'#5a6a5a'],[1,'#1a2a22']]);c.fillRect(x-w/2,g-h,w,h);c.beginPath();c.moveTo(x-w*.6,g-h);c.lineTo(x,g-h-w*.55);c.lineTo(x+w*.6,g-h);c.fillStyle='#2a3a30';c.fill();for(let k=0;k<3;k++){c.fillStyle='rgba(255,230,140,.6)';c.fillRect(x-w*.3+k*w*.25,g-h*.6,w*.1,h*.18)}};
-    pal(W*.5,W*.16,H*.26);pal(W*.32,W*.09,H*.16);pal(W*.68,W*.09,H*.16);pal(W*.18,W*.06,H*.1);pal(W*.82,W*.06,H*.1);
-    c.beginPath();c.moveTo(W*.5,g-H*.26-W*.088);c.lineTo(W*.5,g-H*.26-W*.15);c.strokeStyle='#5a6a5a';c.lineWidth=3;c.stroke();vignette(c,W,H,.6)},
-   fx(c,W,H,t,L){const cx=W*.5,cy=H*.55;c.save();for(let k=0;k<3;k++){const p=((t*.35+k/3)%1),r=p*Math.max(W,H)*.7;c.strokeStyle=`rgba(110,255,170,${.45*(1-p)})`;c.lineWidth=3+6*(1-p);c.beginPath();c.ellipse(cx,cy,r,r*.55,0,0,TAU);c.stroke()}
-    for(let i=0;i<(L?10:24);i++){const x=(rn(i,5)*W+t*(6+rn(i,6)*10))%W,y=H*(.3+rn(i,7)*.6)+Math.sin(t+i)*6;c.fillStyle='rgba(180,220,190,.35)';c.beginPath();c.arc(x,y,1.5+rn(i,8)*2,0,TAU);c.fill()}c.restore()}},
-  // Kaguya: her ice dimension: a white plain of giant ice spires under a pale moon, snow and a rippling dimension rift
-  kaguya:{base(c,W,H,t){sky(c,W,H,[[0,'#2e4468'],[.55,'#7f9cc0'],[1,'#a8bcd4']]);glow(c,W*.3,H*.22,H*.3,'rgba(255,255,255,.6)');c.beginPath();c.arc(W*.3,H*.22,H*.09,0,TAU);c.fillStyle='#fbfdff';c.fill();
-    for(let i=0;i<5;i++){c.beginPath();c.arc(W*.3+(rn(i,4)-.5)*H*.1,H*.22+(rn(i,5)-.5)*H*.1,H*(.01+rn(i,6)*.015),0,TAU);c.fillStyle='rgba(170,190,220,.4)';c.fill()}
-    ridge(c,W,H*.66,30,.004,5,'rgba(150,180,215,.7)');const g=H*.7;c.fillStyle=lg(c,0,g,0,H,[[0,'#a8bcd4'],[1,'#6f86a6']]);c.fillRect(0,g,W,H-g);
-    for(let i=0;i<9;i++){const x=W*(.05+i*.11+rn(i,7)*.04),h=H*(.18+rn(i,8)*.34),w=W*(.018+rn(i,9)*.02);c.beginPath();c.moveTo(x-w,g+4);c.lineTo(x+(rn(i,10)-.5)*w,g-h);c.lineTo(x+w,g+4);c.closePath();c.fillStyle=lg(c,x-w,0,x+w,0,[[0,'#a8c4e4'],[.45,'#f4faff'],[1,'#7f9fc8']]);c.fill();c.strokeStyle='rgba(90,120,170,.5)';c.lineWidth=1;c.stroke()}vignette(c,W,H,.25)},
-   fx(c,W,H,t,L){c.save();for(let i=0;i<(L?30:70);i++){const x=(rn(i,11)*W+Math.sin(t*.6+i)*16+t*8)%W,y=((t*(20+rn(i,12)*25)+rn(i,13)*H)%H);c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x,y,1+rn(i,14)*1.8,0,TAU);c.fill()}
-    const rx=W*.72,ry=H*.42,p=(t*.25)%1;c.strokeStyle=`rgba(120,90,200,${.5*(1-p)})`;c.lineWidth=2;for(let k=0;k<3;k++){c.beginPath();c.ellipse(rx,ry,(30+k*24)*(.6+p),(12+k*10)*(.6+p),0,0,TAU);c.stroke()}c.restore()}},
+  // Meruem: the Royal Palace of East Gorteau (anime, 2011) at night, seen from high above as in the anime's establishing shots:
+  // long pale stone wings with lit windows enclose green lawns crossed by paths, and in the middle rises the main hall, tier on
+  // tier, crowned with a dome and spire. Dark jungle rings the palace. Green rings of the King's aura (kept from the old scene)
+  // pulse out across the grounds, and dust drifts (Claude 2026-12-07).
+  gorteau:{cache:null,
+   base(c,W,H,t,L){if(W<4||H<4)return;
+    if(!this.cache||this.cache.W!==W||this.cache.H!==H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),u=Math.min(W/960,H/540);
+     g.fillStyle=lg(g,0,0,0,H*.45,[[0,'#03080c'],[.7,'#0a1c1e'],[1,'#163430']]);g.fillRect(0,0,W,H);
+     for(let i=0;i<120;i++){g.fillStyle=`rgba(210,240,230,${.2+.5*rn(i,1)})`;g.fillRect(rn(i,2)*W,rn(i,3)*H*.36,1.3*u,1.3*u)}
+     g.fillStyle=rg(g,W*.82,H*.1,0,H*.05,[[0,'#f4f6e8'],[1,'#c8d2c0']]);g.beginPath();g.arc(W*.82,H*.1,H*.045,0,TAU);g.fill();glow(g,W*.82,H*.1,H*.2,'rgba(200,230,210,.18)');
+     // jungle around the palace: dark rounded treetops, farther rows bluer
+     for(let r=0;r<3;r++){const y0=H*(.36+r*.035);g.fillStyle=['#0c1e1c','#0a1a16','#081410'][r];g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=Math.max(4,14*u)){g.lineTo(x,y0-sm(x*.02,r+4)*16*u-6*u*Math.abs(Math.sin(x*.09+r)))}g.lineTo(W,H);g.closePath();g.fill()}
+     // ground plane in perspective: z=0 far, z=1 near
+     const P=(x,z,h=0)=>{const s=.42+.78*z,y=H*(.44+.48*Math.pow(z,1.15));return [W/2+x*W*.48*s,y-h*H*s]};
+     const quad=(a,b,c2,d,f)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...c2);g.lineTo(...d);g.closePath();g.fillStyle=f;g.fill()};
+     quad(P(-.78,.06),P(.78,.06),P(.78,1.05),P(-.78,1.05),'#0e1a14');
+     // lawns and paths inside the wings
+     quad(P(-.56,.2),P(.56,.2),P(.56,.86),P(-.56,.86),lg(g,0,P(0,.2)[1],0,P(0,.86)[1],[[0,'#1e4a2c'],[1,'#2e6a3a']]));
+     g.strokeStyle='rgba(20,50,30,.6)';g.lineWidth=1;for(let k=1;k<10;k++){const z=.2+k*.066;g.beginPath();g.moveTo(...P(-.56,z));g.lineTo(...P(.56,z));g.stroke()}
+     for(const [x0,x1,z0,z1] of [[-.04,.04,.2,.86],[-.56,.56,.62,.66],[-.32,-.28,.2,.86],[.28,.32,.2,.86]])quad(P(x0,z0),P(x1,z0),P(x1,z1),P(x0,z1),'#8a907a');
+     for(const [x,z] of [[-.16,.74],[.16,.74],[-.44,.74],[.44,.74]]){const [px,py]=P(x,z);g.fillStyle='#3a7a8a';g.beginPath();g.ellipse(px,py,14*u*(.42+.78*z),5*u*(.42+.78*z),0,0,TAU);g.fill()}
+     // a stone block: top face, then the faces turned toward the viewer, with rows of warm lit windows
+     const box=(x0,x1,z0,z1,h,win=true,roof='#bfc2b2')=>{const A=P(x0,z1),B=P(x1,z1),A2=P(x0,z1,h),B2=P(x1,z1,h),C2=P(x0,z0,h),D2=P(x1,z0,h);
+      if(x1<0){const E=P(x1,z0),E2=P(x1,z0,h);quad(B,E,E2,B2,'#6a6e60')}if(x0>0){const E=P(x0,z0),E2=P(x0,z0,h);quad(A,E,E2,A2,'#6a6e60')}
+      quad(A,B,B2,A2,lg(g,0,A2[1],0,A[1],[[0,'#a4a894'],[1,'#7a7e6c']]));quad(A2,B2,D2,C2,roof);g.strokeStyle='rgba(30,36,28,.55)';g.lineWidth=1;g.beginPath();g.moveTo(...A2);g.lineTo(...B2);g.stroke();
+      if(win){const n=Math.max(2,Math.round((B[0]-A[0])/(9*u))),rows=Math.max(1,Math.round((A[1]-A2[1])/(9*u)));for(let r=0;r<rows;r++)for(let k=0;k<n;k++){if(rn(k*7+r,x0*13+z1)<.35)continue;const q=(k+.5)/n,x=A[0]+(B[0]-A[0])*q,y=A2[1]+(A[1]-A2[1])*(r+.35)/(rows+.2),sz=Math.max(1.5,(B[0]-A[0])/n*.35);g.fillStyle=`rgba(255,${210+rn(k,r)*30|0},140,${.55+rn(k*3,r)*.4})`;g.fillRect(x-sz/2,y,sz,sz*1.3)}}};
+     box(-.62,.62,.12,.2,.035);
+     box(-.66,-.56,.12,.92,.04);box(.56,.66,.12,.92,.04);
+     // the main hall: tiers stepping in, a drum and a dome with a spire
+     box(-.17,.17,.36,.5,.07);box(-.12,.12,.38,.48,.13);box(-.08,.08,.4,.46,.19);
+     {const [dx,dy]=P(0,.43,.19),r=W*.06*(.42+.78*.43);g.fillStyle=lg(g,dx-r,0,dx+r,0,[[0,'#7a7e6c'],[.45,'#d8dccb'],[1,'#6a6e60']]);g.fillRect(dx-r*.8,dy-r*.5,r*1.6,r*.5);g.beginPath();g.ellipse(dx,dy-r*.5,r*.8,r*.75,0,Math.PI,0);g.fill();g.strokeStyle='#4a5048';g.lineWidth=2*u;g.beginPath();g.moveTo(dx,dy-r*1.25);g.lineTo(dx,dy-r*1.9);g.stroke();
+      g.fillStyle='rgba(255,220,150,.8)';for(let k=0;k<5;k++)g.fillRect(dx-r*.65+k*r*.3,dy-r*.38,r*.1,r*.22)}
+     for(const sx of [-1,1])box(sx>0?.2:-.27,sx>0?.27:-.2,.4,.47,.1);
+     box(-.66,.66,.86,.96,.05);
+     // the front gate, a dark arch in the middle of the near wing
+     {const [gx,gy]=P(0,.96),gw=W*.025;g.fillStyle='#14100c';g.beginPath();g.moveTo(gx-gw,gy);g.lineTo(gx-gw,gy-gw*1.2);g.arc(gx,gy-gw*1.2,gw,Math.PI,0);g.lineTo(gx+gw,gy);g.closePath();g.fill()}
+     g.fillStyle='rgba(4,10,8,.28)';g.fillRect(0,0,W,H);
+     this.cache={W,H,cv,c0:P(0,.43)}}
+    const C=this.cache;c.drawImage(C.cv,0,0);vignette(c,W,H,.55)},
+   fx(c,W,H,t,L){const u=Math.min(W/960,H/540),[cx,cy]=this.cache?this.cache.c0:[W/2,H*.6];
+    // the King's aura: green rings spreading over the grounds from the main hall, fading as they go
+    c.save();for(let k=0;k<3;k++){const p=((t*.22+k/3)%1),r=p*W*.75;c.strokeStyle=`rgba(110,255,170,${.3*Math.sin(p*Math.PI)})`;c.lineWidth=(2+5*(1-p))*u;c.beginPath();c.ellipse(cx,cy,r,r*.32,0,0,TAU);c.stroke()}
+    for(let i=0;i<(L?24:10);i++){const x=(rn(i,5)*W+t*(6+rn(i,6)*10)*u)%W,y=H*(.3+rn(i,7)*.6)+Math.sin(t+i)*6*u;c.fillStyle='rgba(180,220,190,.3)';c.beginPath();c.arc(x,y,(1.5+rn(i,8)*2)*u,0,TAU);c.fill()}c.restore()}},
+  // Kaguya: her ice dimension (anime, Shippuden): a pale sky over a range of jagged snow mountains, great faceted ice spires
+  // on either side, and a frozen plain of cracked ice plates reaching toward the viewer. The pale moon
+  // and falling snow are kept from the old scene (the old rift ripple was dropped at Max's request) (Claude 2026-12-07).
+  kaguya:{cache:null,
+   base(c,W,H,t,L){if(W<4||H<4)return;const u=Math.min(W/960,H/540);
+    if(!this.cache||this.cache.W!==W||this.cache.H!==H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),hz=H*.58;
+     g.fillStyle=lg(g,0,0,0,hz,[[0,'#6e92c4'],[.6,'#a8c4e4'],[1,'#dce8f4']]);g.fillRect(0,0,W,H);
+     // soft clouds
+     for(let i=0;i<6;i++){const x=rn(i,1)*W,y=H*(.08+rn(i,2)*.2),w=(160+rn(i,3)*220)*u;g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(x-w*.5,y);for(let m=0;m<=6;m++){const px=x-w*.5+w*m/6,r=w*(.05+.05*Math.sin(m*1.1+i));g.ellipse(px,y-r*.4,r*1.4,r,0,Math.PI,0)}g.lineTo(x+w*.5,y+w*.02);g.quadraticCurveTo(x,y+w*.05,x-w*.5,y+w*.02);g.closePath();g.fill()}
+     g.fillStyle=rg(g,W*.24,H*.16,0,H*.08,[[0,'#ffffff'],[1,'#e6eefa']]);g.beginPath();g.arc(W*.24,H*.16,H*.065,0,TAU);g.fill();
+     for(let i=0;i<5;i++){g.beginPath();g.arc(W*.24+(rn(i,4)-.5)*H*.07,H*.16+(rn(i,5)-.5)*H*.07,H*(.008+rn(i,6)*.012),0,TAU);g.fillStyle='rgba(170,190,220,.45)';g.fill()}
+     // jagged snow mountains in three rows: each a broken, irregular ridgeline; the sunlit snow is white and the far side of
+     // every peak falls into blue shadow
+     for(let r=0;r<3;r++){const base=hz+r*H*.025,amp=H*(.3-r*.075);const pts=[];let x=-20;while(x<W+40){const pk=rn(pts.length,r+10)>.55;pts.push([x,base-amp*(pk?.6+rn(pts.length,r+20)*.4:.15+rn(pts.length,r+30)*.35)]);x+=Math.max(6,W*(.025+rn(pts.length,r+40)*.05))}
+      g.fillStyle=['#c8d8ee','#d8e4f4','#eaf1fa'][r];g.beginPath();g.moveTo(-20,H);for(const p of pts)g.lineTo(...p);g.lineTo(W+40,H);g.closePath();g.fill();
+      g.fillStyle=['rgba(70,105,165,.55)','rgba(85,120,180,.42)','rgba(95,135,195,.32)'][r];for(let m=1;m<pts.length;m++){const [x0,y0]=pts[m-1],[x1,y1]=pts[m];if(y1>y0){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.lineTo(x1+(x1-x0)*.3,base);g.lineTo(x0+(x1-x0)*.25,base);g.closePath();g.fill()}}
+      g.strokeStyle='rgba(60,95,150,.3)';g.lineWidth=1;for(let m=1;m<pts.length;m++){const [x0,y0]=pts[m];if(y0<base-amp*.55){g.beginPath();g.moveTo(x0,y0+6);g.lineTo(x0-10*u,y0+(base-y0)*.45);g.stroke()}}}
+     // the frozen plain: pale ice with cracked plates, lines converging toward the horizon
+     const gy=hz+H*.06;g.fillStyle=lg(g,0,gy,0,H,[[0,'#d8e6f4'],[.5,'#b0c8e2'],[1,'#8aa8cc']]);g.fillRect(0,gy,W,H-gy);
+     {const rows=9,cols=14,pt=(rr,cc)=>{const z=Math.pow((rr+(rn(rr*31+cc,55)-.5)*.5)/rows,1.6),y=gy+z*(H-gy),s=.25+z*1.2;return [W/2+((cc+(rn(rr*17+cc,56)-.5)*.6)/cols-.5)*W*1.6*s,y]};
+      g.strokeStyle='rgba(90,130,185,.45)';g.lineWidth=1.1*u;for(let rr=1;rr<=rows;rr++)for(let cc=0;cc<=cols;cc++){const a=pt(rr,cc);if(cc<cols){g.beginPath();g.moveTo(...a);g.lineTo(...pt(rr,cc+1));g.stroke()}if(rr<rows&&rn(rr,cc+90)>.15){g.beginPath();g.moveTo(...a);g.lineTo(...pt(rr+1,cc+(rn(rr,cc+91)>.5?1:0)));g.stroke()}}}
+     g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<40;i++){const z=rn(i,60),y=gy+z*(H-gy);g.fillRect(rn(i,61)*W,y,(10+z*50)*u,1.2*u)}
+     // great ice spires rising from the plain on both sides (the old scene's signature), each a faceted crystal: a lit face,
+     // a shadow face and a bright edge
+     for(const [fx,fh,fw] of [[.06,.62,.07],[.14,.42,.045],[.2,.3,.03],[.95,.66,.075],[.86,.45,.05],[.79,.3,.03]]){const x=W*fx,b=H*(.98-(fh<.4?.1:0)),h=H*fh,w=W*fw,tip=x+(fx<.5?w*.15:-w*.15);
+      g.fillStyle=lg(g,x-w,0,tip,0,[[0,'#9ab8dc'],[1,'#f4f9ff']]);g.beginPath();g.moveTo(x-w,b);g.lineTo(tip,b-h);g.lineTo(x+w*.1,b);g.closePath();g.fill();
+      g.fillStyle=lg(g,tip,0,x+w,0,[[0,'#b8d0ec'],[1,'#6e90bc']]);g.beginPath();g.moveTo(x+w*.1,b);g.lineTo(tip,b-h);g.lineTo(x+w,b);g.closePath();g.fill();
+      g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.5*u;g.beginPath();g.moveTo(tip,b-h);g.lineTo(x+w*.1,b);g.stroke()}
+     this.cache={W,H,cv}}
+    c.drawImage(this.cache.cv,0,0);vignette(c,W,H,.22)},
+   fx(c,W,H,t,L){const u=Math.min(W/960,H/540);c.save();for(let i=0;i<(L?30:70);i++){const x=(rn(i,11)*W+Math.sin(t*.6+i)*16*u+t*8*u)%W,y=((t*(20+rn(i,12)*25)*u+rn(i,13)*H)%H);c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(x,y,(1+rn(i,14)*1.8)*u,0,TAU);c.fill()}
+    c.restore()}},
   // Yhwach: Wahrwelt (anime, TYBW): in a black void hangs a vast structure of violet crystal: a central disc with long arms reaching
   // out to five smaller platforms, all seen from below, every rim edged with white light and every underside a mass of hanging
   // crystal spikes. It sways slowly back and forth in true perspective (nearer platforms larger and brighter, farther ones smaller
