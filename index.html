@@ -3548,9 +3548,98 @@ const HFX=(()=>{
     if(k>.38&&k<.8){const q=ease(Math.min(1,(k-.38)/.3)),th=k>.68?Math.max(0,1-(k-.68)/.12):1,L=Math.hypot(tx-m.x,ty-m.y)*q;for(let i=0;i<14;i++){const u=i/14,x=m.x+Math.cos(ang)*L*u,y=m.y+Math.sin(ang)*L*u+Math.sin(u*12-t*20)*10;flameAt(c,x,y,ang,(40+jit(i,s,8))*th,14*th,jit(i,s+2,5),i%2===0)}}
     if(k>.72){const q=(k-.72)/.28;fireBurst(c,tx,ty,110,q,t,11);if(q<.6)for(let i=0;i<8;i++){const an=i/8*TAU;flameAt(c,tx+Math.cos(an)*70*q+Math.cos(an)*30,ty+Math.sin(an)*50*q+Math.sin(an)*20,an,34,10,jit(i,s,4),true)}}
     c.restore()}})},
-  // ---- #88 card animations: neutral items (Claude 2026-11-14). Researched looks noted per kind. ----
-  // Prop cards (pill, licence, donburi, Kamina's shades, Ryuk's apple, guild mark, cards, crystals, scrolls...)
-  emblem(a,b,col,o){emblemFx(a,b,o.style||'crystal',col,o)},
+  // Hunter License (new 2026-12-07): a plain ID card flips in beside you, a glint sweeps it, and gold coins pour out of
+  // it into a stack while a thin shield ring forms.
+  licensecard(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+130,cy=b.y-10,f=Math.min(1,k/.3),sx=Math.cos((1-f)*Math.PI*3);
+    c.save();c.translate(cx,cy);c.scale(Math.max(.06,Math.abs(sx)),1);c.beginPath();c.rect(-48,-30,96,60);outline(c,'#f4f0e4',3);c.fillStyle='#2a2a30';c.fillRect(-40,-22,26,30);c.fillStyle='#5a5a66';for(let i=0;i<3;i++)c.fillRect(-8,-18+i*10,44-i*10,5);c.fillStyle='#e0b84a';c.fillRect(-40,14,80,6);
+    if(f>=1&&k<.55){c.save();c.beginPath();c.rect(-48,-30,96,60);c.clip();c.fillStyle='rgba(255,255,255,.6)';c.translate(-70+(k-.3)/.25*140,0);c.rotate(.5);c.fillRect(-6,-60,12,120);c.restore()}c.restore();
+    if(k>.4){const p=(k-.4)/.6;for(let i=0;i<5;i++){const u=Math.min(1,Math.max(0,p*2-i*.2));if(!u)continue;const y=cy+30+u*50-Math.min(u*50,(4-i)*0+i*7+50-(4-i)*7);coin(c,cx+jit(i,1,10)*(1-u),cy+30+u*(46-i*8),11,t*4+i)}}
+    if(k>.5){const p=ease(Math.min(1,(k-.5)/.25));c.strokeStyle='#f2c230';c.lineWidth=4;c.beginPath();c.arc(b.x,b.y,72*p,0,TAU);c.stroke();c.lineWidth=1.5;c.strokeStyle=INK;c.stroke()}
+    c.restore()}})},
+  // Yukihira Special (new 2026-12-07): a covered bowl appears beside you, the lid lifts off, curls of steam rise, a warm
+  // golden shimmer washes over you and slow green plus signs keep rising for the regen.
+  donburi(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+130,cy=b.y+10;
+    c.beginPath();c.moveTo(cx-42,cy-6);c.quadraticCurveTo(cx,cy+52,cx+42,cy-6);c.closePath();outline(c,'#2a2a3a',3);c.fillStyle='#c8102e';c.fillRect(cx-34,cy+4,68,4);c.beginPath();c.ellipse(cx,cy-6,42,10,0,0,TAU);outline(c,'#f4e0a0',2.5);
+    const lid=Math.min(1,Math.max(0,(k-.15)/.2));c.save();c.translate(cx+lid*50,cy-10-lid*60);c.rotate(lid*.8);c.beginPath();c.ellipse(0,0,44,16,0,Math.PI,TAU);c.closePath();outline(c,'#3a3a4a',3);c.beginPath();c.arc(0,-16,6,0,TAU);outline(c,'#5a5a6a',2);c.restore();
+    if(k>.3){for(let i=0;i<4;i++){const u=((k-.3)*1.2+i/4)%1;c.strokeStyle='rgba(240,240,255,'+(.8*(1-u))+')';c.lineWidth=5;c.lineCap='round';c.beginPath();for(let j=0;j<10;j++){const y=cy-14-u*90-j*6;c.lineTo(cx-18+i*12+Math.sin(j*.9+t*4+i)*7,y)}c.stroke()}}
+    if(k>.45){const p=(k-.45)/.55;c.strokeStyle='rgba(255,210,110,'+(1-p)*.8+')';c.lineWidth=8;c.beginPath();c.arc(b.x,b.y,20+p*80,0,TAU);c.stroke();for(let i=0;i<4;i++){const u=(p*.7+i/4)%1;c.globalAlpha=fo(k)*(1-u);plusSign(c,b.x+jit(i,2,45),b.y+30-u*100,10,'#6cff8a')}}
+    c.restore()}})},
+  // Kamina Shades (new 2026-12-07): sharp pointed red sunglasses spin in and snap on beside you, then a red drill spiral
+  // of speed lines corkscrews out to every card. Generic shades, no character.
+  drillshades(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+120,cy=b.y-20,f=ease(Math.min(1,k/.3));
+    c.save();c.translate(cx,cy);c.rotate((1-f)*8);c.scale(f,f);for(const sx of [-1,1]){c.beginPath();c.moveTo(sx*6,-6);c.lineTo(sx*58,-22);c.lineTo(sx*44,10);c.lineTo(sx*10,8);c.closePath();outline(c,'#c2452f',3);c.fillStyle='rgba(255,200,180,.5)';c.beginPath();c.moveTo(sx*16,-4);c.lineTo(sx*40,-12);c.lineTo(sx*36,-6);c.closePath();c.fill()}c.restore();
+    if(k>.35){const p=(k-.35)/.65;c.lineCap='round';for(let j=0;j<3;j++){c.lineWidth=6;c.strokeStyle=j%2?'#ffb0a0':'#ff4a3a';c.beginPath();for(let i=0;i<40;i++){const u=i/40,r=10+u*160*p,an=u*TAU*2.5+j*TAU/3-t*10;c.lineTo(cx+Math.cos(an)*r,cy+Math.sin(an)*r*.55-u*40*p)}c.stroke()}}
+    c.restore()}})},
+  // Ryuk's Apple (new 2026-12-07): a shiny red apple is tossed up in an arc, a big bite is taken out of it with crumbs
+  // flying, you heal, and two small arrows charge the cards beside it.
+  applebite(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=Math.min(1,k/.4),x=b.x+150-q*40,y=b.y+20-Math.sin(q*Math.PI)*120,bit=k>.42;
+    c.save();c.translate(x,y);c.rotate(q*4);c.beginPath();c.arc(0,4,26,0,TAU);outline(c,'#d01a2a',3);if(bit){c.fillStyle='#fff4d8';c.beginPath();c.arc(22,-2,14,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(22,-2,14,Math.PI*.6,Math.PI*1.4);c.stroke()}c.fillStyle='rgba(255,200,200,.6)';c.beginPath();c.ellipse(-9,-6,6,10,-.4,0,TAU);c.fill();c.strokeStyle='#5a3a1a';c.lineWidth=4;c.beginPath();c.moveTo(0,-20);c.lineTo(3,-32);c.stroke();c.beginPath();c.ellipse(10,-28,9,4,-.4,0,TAU);outline(c,'#4aa04a',2);c.restore();
+    if(bit){const p=(k-.42)/.58;for(let i=0;i<8;i++){const an=jit(i,3,1)-.2,d=p*70;c.fillStyle='#fff4d8';c.fillRect(x+20+Math.cos(an)*d,y+Math.sin(an)*d+p*p*60,5,5)}c.strokeStyle='rgba(108,255,138,'+(1-p)+')';c.lineWidth=6;c.beginPath();c.arc(b.x,b.y,30+p*70,0,TAU);c.stroke();
+     for(const sx of [-1,1]){const ax=a.x+sx*(30+p*50),ay=a.y-30;c.strokeStyle='#ffe07a';c.lineWidth=5;c.beginPath();c.moveTo(a.x+sx*20,ay);c.lineTo(ax,ay);c.moveTo(ax-sx*10,ay-8);c.lineTo(ax,ay);c.lineTo(ax-sx*10,ay+8);c.stroke()}}
+    c.restore()}})},
+  // Fairy Tail Guild Mark (new 2026-12-07): a burst of pink feather-shaped wisps fans out from your card like spreading
+  // wings and streams off to speed up your friends. No logo.
+  wingsparks(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();c.globalAlpha=fo(k);const m={x:a.x,y:a.y-30},q=ease(Math.min(1,k/.4));
+    for(const sx of [-1,1])for(let i=0;i<6;i++){const an=-Math.PI/2+sx*(.3+i*.22)*q,L=50+i*12,x=m.x+Math.cos(an)*L*q,y=m.y+Math.sin(an)*L*q;c.save();c.translate(x,y);c.rotate(an+Math.PI/2);c.beginPath();c.moveTo(0,-26);c.quadraticCurveTo(12,0,0,22);c.quadraticCurveTo(-12,0,0,-26);c.closePath();outline(c,i%2?'#ffb0d0':'#e0457b',2);c.restore()}
+    if(k>.45){const p=(k-.45)/.55;for(let i=0;i<10;i++){const an=jit(i,4,Math.PI),d=60+p*200;starShape(c,m.x+Math.cos(an)*d,m.y+Math.sin(an)*d*.6,8*(1-p)+2,4,p*4,'#ffd0e8',1.5)}}
+    c.restore()}})},
+  // Dragon Slayer Lacrima (new 2026-12-07): a green crystal hovers over the card, cracks open, and green energy streams
+  // pour down into the card, which gets a pulsing green edge.
+  lacrimacore(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=a.x,cy=a.y-110,cr=k>.35;
+    if(k<.6){c.save();c.translate(cx,cy+Math.sin(t*4)*4);c.beginPath();c.moveTo(0,-30);c.lineTo(16,-6);c.lineTo(10,28);c.lineTo(-10,28);c.lineTo(-16,-6);c.closePath();outline(c,'#46d86a',3);c.fillStyle='rgba(220,255,220,.7)';c.beginPath();c.moveTo(-4,-22);c.lineTo(4,-8);c.lineTo(-2,10);c.closePath();c.fill();if(cr){c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(-8,-10);c.lineTo(2,0);c.lineTo(-4,12);c.lineTo(6,22);c.stroke()}c.restore()}
+    if(k>.38){const p=(k-.38)/.62;c.lineCap='round';for(let i=0;i<6;i++){const u=((p*2)+i/6)%1,sx=cx+jit(i,1,24);c.strokeStyle='#7aff9a';c.lineWidth=5;c.beginPath();c.moveTo(sx,cy+u*90);c.lineTo(sx+(cx-sx)*u,cy+u*90+18);c.stroke()}
+     c.strokeStyle='rgba(70,216,106,'+(.5+.5*Math.sin(t*12))+')';c.lineWidth=5;c.strokeRect(a.x-(a.w||40)/2-4,a.y-(a.h||60)/2-4-0,(a.w||40)+8,(a.h||60)+8)}
+    c.restore()}})},
+  // Shokugeki Plate (new 2026-12-07): a silver cloche on a plate lifts away, golden light beams burst up from the dish,
+  // and little gold stars fly off to power up your friends.
+  cloche(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+130,cy=b.y+20,lid=Math.min(1,Math.max(0,(k-.2)/.2));
+    c.beginPath();c.ellipse(cx,cy,56,12,0,0,TAU);outline(c,'#f0f0f6',3);
+    if(lid>0){for(let i=0;i<7;i++){const an=-Math.PI/2+(i-3)*.22;c.strokeStyle='rgba(255,220,120,'+(.8*lid*(1-Math.max(0,k-.7)*3))+')';c.lineWidth=8;c.beginPath();c.moveTo(cx,cy-6);c.lineTo(cx+Math.cos(an)*140,cy-6+Math.sin(an)*140);c.stroke()}c.beginPath();c.ellipse(cx,cy-6,30,8,0,0,TAU);outline(c,'#e8774a',2)}
+    c.save();c.translate(cx-lid*40,cy-6-lid*90);c.rotate(-lid*.6);c.beginPath();c.arc(0,0,44,Math.PI,TAU);c.closePath();outline(c,'#d8dce6',3);c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-16,-22,6,12,-.5,0,TAU);c.fill();c.beginPath();c.arc(0,-46,7,0,TAU);outline(c,'#b8bcc8',2);c.restore();
+    if(k>.5){const p=(k-.5)/.5;for(let i=0;i<6;i++){const an=-Math.PI/2+jit(i,2,1.2),d=40+p*150;starShape(c,cx+Math.cos(an)*d,cy-20+Math.sin(an)*d,10*(1-p)+3,5,p*3,'#ffd84a',1.5)}}
+    c.restore()}})},
+  // Mana Crystal (new 2026-12-07): three small blue crystals orbit your card, speeding up, then dive into it one after
+  // another with a blue ripple each.
+  crystalorbit(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=a.x,cy=a.y-30;
+    for(let i=0;i<3;i++){const dive=.55+i*.12,an=i/3*TAU+k*k*14;if(k<dive){const r=105*(k>dive-.1?(dive-k)/.1:1);c.save();c.translate(cx+Math.cos(an)*r,cy+Math.sin(an)*r*.6);c.rotate(an);c.beginPath();c.moveTo(0,-26);c.lineTo(14,0);c.lineTo(0,26);c.lineTo(-14,0);c.closePath();outline(c,'#6ac8ff',3);c.restore()}
+     else if(k<dive+.25){const p=(k-dive)/.25;c.strokeStyle='rgba(106,200,255,'+(1-p)+')';c.lineWidth=5;c.beginPath();c.ellipse(cx,cy,24+p*100,(24+p*100)*.6,0,0,TAU);c.stroke()}}
+    c.restore()}})},
+  // Amol Saiqa (new 2026-12-07): a curved flaming dagger stabs down into the ground beside your card and a line of fire
+  // races along the ground into the card, setting its edge burning.
+  emberblade(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t),gx=a.x+130,gy=a.y+30,d=Math.min(1,k/.25);
+    c.save();c.translate(gx,gy-120*(1-d*d));c.rotate(.15);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(12,-40,4,-80);c.lineTo(-6,-80);c.quadraticCurveTo(2,-40,-8,0);c.closePath();outline(c,'#e8e0d0',2.5);c.beginPath();c.rect(-18,-86,34,8);outline(c,'#e0b84a',2);c.beginPath();c.rect(-5,-112,10,26);outline(c,'#6a3a1a',2);c.restore();
+    if(d>=1){for(let i=0;i<5;i++)flame(c,gx+jit(i,s,10),gy,40+jit(i+2,s,10),16,jit(i+4,s,5));const p=Math.min(1,(k-.25)/.35);for(let i=0;i<8;i++){const u=i/7;if(u>p)break;flame(c,gx+(a.x-gx)*u,gy+jit(i,1,4),30+jit(i,s,8),14,jit(i+1,s,4))}
+     if(p>=1){for(let i=0;i<4;i++)flame(c,a.x-20+i*14,a.y-(a.h||60)/2+6,26+jit(i,s,8),10,jit(i+5,s,4))}}
+    c.restore()}})},
+  // Bingo Book (new 2026-12-07): a dark book slams open beside you, its pages riffle fast, a red X stamps onto a page,
+  // and a square shield frame snaps around you.
+  bingobook(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+140,cy=b.y,op=ease(Math.min(1,k/.2));
+    for(const sx of [-1,1]){c.save();c.translate(cx,cy);c.scale(sx*Math.max(.08,op),1);c.beginPath();c.rect(0,-44,66,88);outline(c,'#3a2418',3);c.beginPath();c.rect(4,-38,56,76);outline(c,'#f0e2b8',1.5);c.fillStyle='rgba(60,40,20,.5)';c.fillRect(12,-30,22,26);for(let i=0;i<4;i++)c.fillRect(12,4+i*8,40,3);c.restore()}
+    if(k>.2&&k<.5){for(let i=0;i<3;i++){const u=((k-.2)*6+i/3)%1,sx=Math.cos(u*Math.PI);c.save();c.translate(cx,cy);c.scale(sx,1);c.beginPath();c.rect(0,-38,56,76);c.globalAlpha*=.8;outline(c,'#f6ecd0',1.5);c.restore()}}
+    if(k>.5){const p=Math.min(1,(k-.5)/.08),r=22*(2-p);c.strokeStyle='#c8102e';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(cx+33-r*.7,cy-14-r*.7);c.lineTo(cx+33+r*.7,cy-14+r*.7);c.moveTo(cx+33+r*.7,cy-14-r*.7);c.lineTo(cx+33-r*.7,cy-14+r*.7);c.stroke()}
+    if(k>.6){const p=ease(Math.min(1,(k-.6)/.2)),R=70*p;c.strokeStyle='#c8a070';c.lineWidth=6;c.strokeRect(b.x-R,b.y-R,R*2,R*2);c.lineWidth=1.5;c.strokeStyle=INK;c.strokeRect(b.x-R-3,b.y-R-3,R*2+6,R*2+6)}
+    c.restore()}})},
+  // Adventurer's Card (new 2026-12-07): a card appears beside you and a bar chart of stats grows up out of it, bar by bar,
+  // then layered shield plates stack in front of you.
+  statcard(a,b,col,o){add({dur:1.7,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+140,cy=b.y+30;
+    c.beginPath();c.rect(cx-50,cy-10,100,26);outline(c,'#d9b45a',3);
+    const cols=['#ff6a6a','#6ac8ff','#7aff9a','#ffd84a','#c88aff'];for(let i=0;i<5;i++){const h=Math.min(1,Math.max(0,(k-.15-i*.07)/.2))*(40+jit(i,3,30)+30);c.beginPath();c.rect(cx-44+i*18,cy-12-h,13,h);outline(c,cols[i],2)}
+    if(k>.6){const p=(k-.6)/.4;for(let i=0;i<3;i++){const q=ease(Math.min(1,p*2-i*.3));if(q<=0)continue;c.save();c.globalAlpha*=.8;c.translate(b.x+44+i*8,b.y);c.scale(.3+.7*q,1);c.beginPath();c.moveTo(0,-50);c.lineTo(14,-40);c.lineTo(14,40);c.lineTo(0,50);c.closePath();outline(c,'#e8d8a8',2);c.restore()}}
+    c.restore()}})},
+  // Gifters' Feast (new 2026-12-07): a big pile of meat on the bone drops beside the user, chunks get torn off with
+  // crumbs flying, and a warm heal ring pulses.
+  meatfeast(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+130,cy=b.y+20,d=ease(Math.min(1,k/.2));
+    for(let i=0;i<3;i++){const x=cx+(i-1)*34,y=cy-150*(1-d)-i%2*12,gone=k>.4+i*.12;c.save();c.translate(x,y);c.rotate((i-1)*.4);c.beginPath();c.rect(-4,-30,8,24);outline(c,'#f4f0e4',2);c.beginPath();c.arc(-6,-32,6,0,TAU);c.arc(6,-32,6,0,TAU);c.fillStyle='#f4f0e4';c.fill();c.beginPath();c.ellipse(0,4,22,20,0,0,TAU);outline(c,'#a8402a',2.5);if(gone){c.fillStyle='#e8c8a0';c.beginPath();c.arc(14,-4,11,0,TAU);c.fill()}c.restore();
+     if(gone){const p=Math.min(1,(k-.4-i*.12)/.3);for(let j=0;j<5;j++){c.fillStyle='#a8402a';c.fillRect(x+14+jit(j,i,8)+p*30*Math.cos(j),y-4-p*40+p*p*60,4,4)}}}
+    if(k>.5){const p=(k-.5)/.5;c.strokeStyle='rgba(255,180,120,'+(1-p)+')';c.lineWidth=7;c.beginPath();c.arc(b.x,b.y,30+p*80,0,TAU);c.stroke()}
+    c.restore()}})},
+  // Gojo's Sunglasses (new 2026-12-07): small round dark glasses slide up and away, bright blue light spills out in rippling
+  // rings, and blue sparks streak into your spell cards. Generic round glasses only, no face.
+  roundshades(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+120,cy=b.y-10,up=Math.min(1,Math.max(0,(k-.2)/.2));
+    if(k>.3){const p=(k-.3)/.7;for(let i=0;i<3;i++){const u=Math.min(1,p*1.4-i*.2);if(u<=0)continue;c.strokeStyle='rgba(156,200,255,'+(1-u)+')';c.lineWidth=6;c.beginPath();c.ellipse(cx,cy,20+u*110,(20+u*110)*.45,0,0,TAU);c.stroke()}
+     for(let i=0;i<8;i++){const u=((p*1.5)+i/8)%1,an=i/8*TAU;c.fillStyle='#bfe0ff';c.beginPath();c.arc(cx+Math.cos(an)*u*150,cy+Math.sin(an)*u*70,4*(1-u)+1,0,TAU);c.fill()}}
+    c.save();c.translate(cx,cy-up*70);c.rotate(-up*.3);for(const sx of [-1,1]){c.beginPath();c.arc(sx*20,0,15,0,TAU);outline(c,'#14141c',3);c.fillStyle='rgba(120,140,200,.5)';c.beginPath();c.ellipse(sx*20-5,-5,4,7,-.5,0,TAU);c.fill()}c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.moveTo(-6,-2);c.quadraticCurveTo(0,-7,6,-2);c.stroke();c.restore();
+    c.restore()}})},
   // Soldier Pill (Naruto): the small brown pill is swallowed and chakra flares up round the ninja
   soldierpill(a,b,col,o){emblemFx(a,b,'pill',col,{word:'兵糧丸'});add({dur:1.3,at:.8,draw(c,k,t){if(k<.62)return;const q=(k-.62)/.38;c.save();c.globalAlpha=1-q;c.globalCompositeOperation='lighter';
     for(let i=0;i<14;i++){const an=i/14*TAU,h=40+jit(i,step(t),20);c.strokeStyle='rgba(120,200,255,.7)';c.lineWidth=4;c.beginPath();c.moveTo(b.x+Math.cos(an)*30,b.y+20);c.quadraticCurveTo(b.x+Math.cos(an)*40,b.y-h*q,b.x+Math.cos(an)*20,b.y-h-30*q);c.stroke()}c.restore()}})},
@@ -5312,16 +5401,16 @@ const HERO_SIGS={orihime:['orihimeshield','#ffb0d0',{self:true}],chad:['brazodia
  und_regen:['undregen','#c8102e',{self:true}],union_card:['remembercard','#c8102e',{self:true}],fuuko_touch:['fuukotouch','#ffe04a',{self:true}],regen_cannon:['crimsonbullet','#c8102e',{}],unluck_undead:['unluckundead','#ffe04a',{big:true}],
  bunker_gear:['bunkercoat','#ff9a3b',{self:true}],shinra_iris:['irisprayer','#fff6d0',{self:true}],shinra_maki:['makiflare','#ff6a3a',{}],shinra_vulcan:['vulcanwrench','#ffd04a',{self:true}],hysterical_strength:['hysteria','#ff7a1a',{self:true}],adolla_link:['adollalink','#ff2a2a',{}],corna:['corna','#ff7a1a',{}],
  // #88 card animation pass (Claude 2026-11-14): neutral items, monster loot, trophies and calamity drops
- potion:['soldierpill','#8ad8ff',{self:true}],buckler:['susanoo','#b48cff',{self:true}],dart:['deathnote','#c8102e'],hourglass:['dioworld','#ffd23f'],pouch:['emblem','#e8e8e8',{self:true,style:'license',word:'ハンター'}],
- bento:['emblem','#ffcf6b',{self:true,style:'donburi',word:'おそまつ!'}],drum:['emblem','#ff4a3a',{self:true,style:'shades',word:'俺を誰だと思ってやがる!'}],tea:['emblem','#ff3a4a',{self:true,style:'apple',word:'リンゴ'}],
+ potion:['soldierpill','#8ad8ff',{self:true}],buckler:['susanoo','#b48cff',{self:true}],dart:['deathnote','#c8102e'],hourglass:['dioworld','#ffd23f'],pouch:['licensecard','#f2c230',{self:true}],
+ bento:['donburi','#ffcf6b',{self:true}],drum:['drillshades','#ff4a3a',{self:true}],tea:['applebite','#ff3a4a',{self:true}],
  chain_jail:['chainjail','#d8dee6'],geass:['geass','#ff2a3a'],kagune:['kagune','#d81a2a'],healing_pod:['medpod','#7dff9a',{self:true}],ashisogi:['trident','#e8b830'],
  great_fireball:['fireball','#ff6a1a',{big:true,seal:true,word:'豪火球の術'}],dragon_roar:['breath','#ff6a1a',{word:'火竜の咆哮'}],adamantine:['adamantine','#5a7ad8',{self:true}],
- hiraishin:['hiraishin','#ffe04a',{self:true}],bokuto:['bokuto','#c8945a'],guild_mark:['emblem','#e8302a',{self:true,style:'fairy',word:'FAIRY TAIL'}],gravity_room:['gravroom','#b48cff',{self:true}],
+ hiraishin:['hiraishin','#ffe04a',{self:true}],bokuto:['bokuto','#c8945a'],guild_mark:['wingsparks','#e0457b',{self:true}],gravity_room:['gravroom','#b48cff',{self:true}],
  spirit_gun:['spiritgun','#5ab8ff'],six_rods:['sixrods','#fff6c0'],five_leaf:['fiveleaf','#3a3a3a'],book_zeref:['darkbook','#6a2a8a'],summon_scroll:['scroll','#e8e8e8',{self:true}],
- lacrima:['emblem','#46d86a',{self:true,style:'lacrima',word:'滅竜魔法'}],nen_ten:['ten','#cfe4ff',{self:true}],shokugeki:['emblem','#e8e8f0',{self:true,style:'cloche',word:'食戟'}],
- mana_crystal:['emblem','#6ac8ff',{self:true,style:'crystal'}],ifrit_ember:['emblem','#ff8a2a',{self:true,style:'flamesword',word:'アモン'}],grenade_gauntlet:['apshot','#ffb02e'],murasame:['murasame','#c8102e'],
- bingo_book:['emblem','#c8102e',{self:true,style:'bingo'}],giga_drill:['drill','#3ad86a',{big:true}],philosopher_stone:['redstone','#ff2a3a',{self:true}],predator:['predator','#5ab8ff'],
- guild_card:['emblem','#c89a3a',{self:true,style:'card'}],wings_freedom:['wingslash','#e8f4ff'],sky_roar:['breath','#bfefff',{style:'wind',word:'天竜の咆哮'}],full_counter:['counter','#ff4a4a'],
+ lacrima:['lacrimacore','#46d86a',{self:true}],nen_ten:['ten','#cfe4ff',{self:true}],shokugeki:['cloche','#e8e8f0',{self:true}],
+ mana_crystal:['crystalorbit','#6ac8ff',{self:true}],ifrit_ember:['emberblade','#ff8a2a',{self:true}],grenade_gauntlet:['apshot','#ffb02e'],murasame:['murasame','#c8102e'],
+ bingo_book:['bingobook','#c8102e',{self:true}],giga_drill:['drill','#3ad86a',{big:true}],philosopher_stone:['redstone','#ff2a3a',{self:true}],predator:['predator','#5ab8ff'],
+ guild_card:['statcard','#c89a3a',{self:true}],wings_freedom:['wingslash','#e8f4ff'],sky_roar:['breath','#bfefff',{style:'wind',word:'天竜の咆哮'}],full_counter:['counter','#ff4a4a'],
  fire_fist:['flamefist','#ff6a1a'],poison_cooking:['poisondish','#9a4ad8'],kakuja:['kakuja','#8a101e'],berserker_armor:['berserker','#c8102e',{self:true}],ice_devil:['icefist','#9cd2ff'],
  sai_claw:['saiclaw','#5ab84a'],sai_acid:['spit','#9ade5a',{word:'ジュワッ'}],sai_self:['selfdestruct','#5ab84a'],hand_grab:['hands','#6a8a4a'],demon_regen:['demonregen','#c8304a',{self:true}],hand_crush:['handcrush','#6a8a4a'],
  curse_miasma:['miasma','#9a5ad8',{skulls:true}],curse_bite:['cursebite','#8a5ad8'],curse_veil:['curtain','#1a1426'],
@@ -5339,7 +5428,7 @@ const HERO_SIGS={orihime:['orihimeshield','#ffb0d0',{self:true}],chad:['brazodia
  ginyu_jeice:['crusherball','#ff3a3a'],ginyu_pose:['poses','#fff',{self:true}],ginyu_recoome:['eraser','#ff8ad8',{big:true}],ginyu_change:['bodychange','#ffe04a'],
  daki_obi:['obi','#e86a9a'],daki_sickle:['sickles','#c8102e'],daki_regen:['dakiregen','#e86a9a',{self:true}],
  mahito_idle:['idletrans','#8aa8c8'],mahito_soul:['soulmulti','#9aa8c8'],mahito_body:['mahitomorph','#8aa8c8',{self:true}],
- gift_horn:['gifterhorn','#8a5a3a'],gift_club:['slam','#8a5a2a',{style:'club'}],gift_feast:['emblem','#8a3ac8',{self:true,style:'smile'}],
+ gift_horn:['gifterhorn','#8a5a3a'],gift_club:['slam','#8a5a2a',{style:'club'}],gift_feast:['meatfeast','#ff9a6a',{self:true}],
  king_flame:['pteranodon','#ff6a1a'],king_armor:['lunarian','#ffb02e',{self:true}],king_blade:['flameblade','#ff7a1a'],
  kisame_same:['samehada','#4a8ab8'],kisame_sharks:['swarm','#4a8ab8',{style:'sharks',n:8,word:'千食鮫'}],kisame_prison:['bind','#5aa8ff',{style:'water'}],
  chim_claw:['chimclaw','#c8a050'],chim_hide:['carapace','#8a7a5a',{self:true}],chim_howl:['howl','#c8a050',{self:true}],
@@ -5358,7 +5447,7 @@ const HERO_SIGS={orihime:['orihimeshield','#ffb0d0',{self:true}],chad:['brazodia
  battle_scars:['battlescars','#5a7aff',{self:true}],final_shine:['finalshine','#3aff6a',{big:true}],trunks:['burningattack','#7ac8ff'],ssb_evo:['ssbevo','#2a5aff',{self:true}],ki_barrage:['kiblasts','#ffe04a'],spirit_fission:['fission','#8a6aff'],
  gear3:['gear3','#ff6a4a',{big:true}],conq_haki:['haki','#ff2a3a'],gomu_storm:['gomustorm','#ff6a4a'],nami:['thundertempo','#ffe04a'],usopp:['popgreen','#5ad84a'],franky_beam:['radicalbeam','#3ad8ff'],
  constant_flux:['constantflux','#5ab8ff'],slayer_mark:['slayermark','#ff4a3a',{self:true}],giyu:['deadcalm','#5ab8ff',{self:true}],rengoku:['flametiger','#ff7a1a',{big:true}],kanao:['peonies','#ff9ad8'],fire_wheel:['firewheel','#ff6a1a',{big:true}],
- rct:['regen','#9cd2ff',{self:true,word:'反転術式'}],blue_teleport:['blueteleport','#4a7aff'],nobara:['resonance','#ff8ab0'],panda:['slam','#2a2a2a',{style:'fist',skin:'#e8e8e8',word:'ゴリラモード'}],max_blue:['maxblue','#4a7aff',{big:true}],gojo_shades:['emblem','#9cc8ff',{self:true,style:'roundshades'}]
+ rct:['regen','#9cd2ff',{self:true,word:'反転術式'}],blue_teleport:['blueteleport','#4a7aff'],nobara:['resonance','#ff8ab0'],panda:['slam','#2a2a2a',{style:'fist',skin:'#e8e8e8',word:'ゴリラモード'}],max_blue:['maxblue','#4a7aff',{big:true}],gojo_shades:['roundshades','#9cc8ff',{self:true}]
 };
 // #102 new neutral items: each has its own animation
 Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],century_soup:['centurysoup','#f2d36b',{self:true}],bell_pepper_beef:['bebopwok','#4fa04a',{self:true}],hungry_bug_gyoza:['gyozabite','#e8c48a',{self:true}],
