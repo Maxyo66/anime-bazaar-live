@@ -1625,6 +1625,33 @@ const HFX=(()=>{
   c.fillStyle='#f6f6f2';c.strokeStyle=INK;c.lineWidth=1.5;if(elder){c.beginPath();c.moveTo(4,-62);c.quadraticCurveTo(14,-70,24,-61);c.quadraticCurveTo(14,-64,4,-62);c.fill();c.stroke();c.beginPath();c.moveTo(22,-30);c.lineTo(30,-22);c.lineTo(18,-26);c.closePath();c.fill();c.stroke()}
   else{for(let i=0;i<3;i++){c.beginPath();c.arc(-2+i*6,-56-i%2*3,5,0,TAU);c.fill();c.stroke()}}
   if(sing>.05){c.beginPath();c.ellipse(28,-37,6,2+sing*6,0,0,TAU);outline(c,'#8a2a2a',2)}else{c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(32,-38);c.quadraticCurveTo(22,-34,12,-36);c.stroke()}}
+ // Luffy second pass helpers (2026-12-07). rubberArm: a stretched rubber arm as a thick inked curve (returns the
+ // angle at the tip). hakiWisps: red-orange haki streaks trailing off a fist. strawHatDraw: Luffy's straw hat.
+ // zoroBlade: one katana pointing +x (hilt colour per sword). meatDraw: a bone-in roast with bites taken out.
+ function rubberArm(c,x0,y0,x1,y1,w,bend,col){const mx=(x0+x1)/2-(y1-y0)*bend,my=(y0+y1)/2+(x1-x0)*bend;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(mx,my,x1,y1);c.strokeStyle=INK;c.lineWidth=w+5;c.stroke();c.strokeStyle=col;c.lineWidth=w;c.stroke();c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=Math.max(1,w*.22);c.stroke();return Math.atan2(y1-my,x1-mx)}
+ function hakiWisps(c,x,y,R,ang,t,col='255,90,40'){c.save();c.lineCap='round';for(let j=0;j<7;j++){const off=(j-3)*R*.28,L=R*(1.2+.6*Math.abs(Math.sin(j*2.1+t*9)));c.strokeStyle='rgba('+col+','+(.75-Math.abs(j-3)*.12)+')';c.lineWidth=3+(3-Math.abs(j-3));c.beginPath();for(let i=0;i<=8;i++){const u=i/8,bx=x-Math.cos(ang)*(R*.6+L*u)-Math.sin(ang)*off*(1+u*.4),by=y-Math.sin(ang)*(R*.6+L*u)+Math.cos(ang)*off*(1+u*.4),w=Math.sin(u*6+t*14+j)*5*u;c.lineTo(bx-Math.sin(ang)*w,by+Math.cos(ang)*w)}c.stroke()}c.restore()}
+ function bigFistUp(c,x,y,r,ang,col){c.save();c.translate(x,y);c.rotate(ang);c.scale(1,-1);bigFist(c,0,0,r,0,col,0);c.restore()}
+ function strawHatDraw(c){c.lineJoin='round';c.beginPath();c.ellipse(0,6,46,11,0,0,TAU);outline(c,'#f2cf6a',2.5);c.strokeStyle='rgba(170,120,40,.6)';c.lineWidth=1;for(let i=0;i<14;i++){const an=i/14*TAU;c.beginPath();c.moveTo(Math.cos(an)*28,6+Math.sin(an)*7);c.lineTo(Math.cos(an)*44,6+Math.sin(an)*10.5);c.stroke()}
+  c.beginPath();c.moveTo(-25,6);c.bezierCurveTo(-26,-24,26,-24,25,6);c.closePath();outline(c,'#f2cf6a',2.5);c.beginPath();c.moveTo(-25,6);c.lineTo(-25,-2);c.bezierCurveTo(-10,1,10,1,25,-2);c.lineTo(25,6);c.bezierCurveTo(10,9,-10,9,-25,6);c.closePath();outline(c,'#d8282a',2);c.strokeStyle='rgba(170,120,40,.55)';c.lineWidth=1;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*8,-14);c.lineTo(i*9,-3);c.stroke()}}
+ function zoroBlade(c,hilt,L){c.save();c.lineJoin='round';c.beginPath();c.rect(-L*.5,-3.5,L*.22,7);outline(c,hilt,1.6);c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=1;for(let i=0;i<4;i++){const xx=-L*.5+4+i*L*.05;c.beginPath();c.moveTo(xx,-3.5);c.lineTo(xx+3,3.5);c.stroke()}
+  c.beginPath();c.ellipse(-L*.27,0,2.5,8,0,0,TAU);outline(c,'#c8a040',1.5);c.beginPath();c.moveTo(-L*.26,-2.6);c.quadraticCurveTo(L*.1,-4.5,L*.5,-1);c.lineTo(L*.47,2.4);c.quadraticCurveTo(L*.1,0,-L*.26,2.6);c.closePath();outline(c,'#dfe6ee',1.4);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1;c.beginPath();c.moveTo(-L*.2,-1.6);c.quadraticCurveTo(L*.1,-3,L*.44,-.6);c.stroke();c.restore()}
+ function meatDraw(c,bites){c.lineJoin='round';c.lineCap='round';c.strokeStyle=INK;c.lineWidth=17;c.beginPath();c.moveTo(-78,0);c.lineTo(-20,0);c.stroke();c.strokeStyle='#f4ecdc';c.lineWidth=12;c.stroke();for(const d of [-1,1]){c.beginPath();c.arc(-80,d*7,9,0,TAU);outline(c,'#f4ecdc',2.5)}
+  const B=[[46,-26],[62,-2],[50,24]].slice(0,bites);c.save();c.beginPath();c.rect(-300,-300,600,600);for(const[bx,by]of B){c.moveTo(bx+20,by);c.arc(bx,by,20,0,TAU)}c.clip('evenodd');
+  c.beginPath();c.ellipse(12,0,50,38,0,0,TAU);outline(c,'#a8482a',3);c.save();c.clip();c.fillStyle='#c8643a';c.beginPath();c.ellipse(4,-12,40,18,-.2,0,TAU);c.fill();c.strokeStyle='#6a2a18';c.lineWidth=4;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-20+i*18,-26);c.lineTo(-4+i*18,22);c.stroke()}c.fillStyle='rgba(255,240,210,.45)';c.beginPath();c.ellipse(0,-20,22,5,-.2,0,TAU);c.fill();
+  for(const[bx,by]of B){c.strokeStyle='#f0a888';c.lineWidth=7;c.beginPath();c.arc(bx,by,23,0,TAU);c.stroke();c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.arc(bx,by,20.5,0,TAU);c.stroke()}c.restore();c.restore()}
+ // Continuous fire (2026-12-07). fireSheet: one flame body rising from a row of base points P in direction (ux,uy):
+ // a single flickering silhouette whose tongues lick and sway, filled as three nested layers of the SAME outline
+ // (deep red rim, orange body, yellow core) so it reads as one fire, not stacked flame sprites.
+ // fireBall: one billowing fireball silhouette that swells, tongues streaming up, then rolls into one dark smoke cloud.
+ function fireSheet(c,P,ux,uy,H,t,seed=0){const n=P.length;if(n<2)return;const nx=-uy,ny=ux;
+  for(const [sc,c0,c1] of [[1,'rgba(214,52,20,.95)','rgba(140,20,10,0)'],[.72,'rgba(255,132,30,1)','rgba(230,70,20,.2)'],[.42,'rgba(255,238,160,1)','rgba(255,170,50,.6)']]){
+   const top=[];for(let i=0;i<n;i++){const [x,y]=P[i],env=Math.sin(Math.PI*(i+.6)/(n+.2)),f=.6+.4*Math.sin(i*2.3+seed+t*11)*Math.cos(i*1.3-t*7+seed),tg=i%2?1:.62,h=H*sc*Math.max(.18,f)*tg*(.35+.65*env),sw=Math.sin(t*8+i*.9+seed)*H*.1*sc;top.push([x+ux*h+nx*sw,y+uy*h+ny*sw])}
+   const bx=(i)=>P[i][0]-ux*H*.06*sc,by=(i)=>P[i][1]-uy*H*.06*sc;c.beginPath();c.moveTo(bx(0),by(0));for(let i=1;i<n;i++)c.lineTo(bx(i),by(i));
+   for(let i=n-1;i>=0;i--){const [tx,ty]=top[i],pv=i<n-1?top[i+1]:[P[n-1][0],P[n-1][1]],mx=(tx+pv[0])/2-ux*H*.12*sc,my=(ty+pv[1])/2-uy*H*.12*sc;c.quadraticCurveTo(mx,my,tx,ty)}c.quadraticCurveTo((top[0][0]+P[0][0])/2-ux*H*.1*sc,(top[0][1]+P[0][1])/2-uy*H*.1*sc,bx(0),by(0));c.closePath();
+   let cx=0,cy=0;for(const[x,y]of P){cx+=x/n;cy+=y/n}const g=c.createLinearGradient(cx,cy,cx+ux*H*sc,cy+uy*H*sc);g.addColorStop(0,c0);g.addColorStop(.55,c0);g.addColorStop(1,c1);c.fillStyle=g;c.fill()}}
+ function fireBall(c,x,y,R,p,t,seed=0){if(p<=0||p>=1)return;const g=ease(Math.min(1,p/.3)),fade=p<.55?1:Math.max(0,1-(p-.55)/.45);
+  if(p>.35){const q=(p-.35)/.65,sr=R*(.7+.6*q);c.save();c.globalAlpha*=.6*(1-q);c.fillStyle='#3a3036';c.beginPath();for(let i=0;i<=36;i++){const an=i/36*TAU,r=sr*(1+.12*Math.sin(an*7+seed+t*2));c.lineTo(x+Math.cos(an)*r,y-R*.4-q*R*.9+Math.sin(an)*r*.75)}c.closePath();c.fill();c.restore()}
+  c.save();c.globalAlpha*=fade;for(const [sc,col] of [[1,'#c8321a'],[.78,'#ff8a24'],[.5,'#ffe48a']]){const r0=R*g*sc*(p<.55?1:1-(p-.55)*.6);c.fillStyle=col;c.beginPath();for(let i=0;i<=48;i++){const an=i/48*TAU,up=Math.max(0,-Math.sin(an)),lob=1+.13*Math.sin(an*9+seed+t*12)+.08*Math.sin(an*5-t*8),tongue=up*up*(.35+.25*Math.sin(an*11+t*14+seed));c.lineTo(x+Math.cos(an)*r0*lob,y+Math.sin(an)*r0*lob*.85-tongue*r0)}c.closePath();c.fill()}c.restore()}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1690,15 +1717,14 @@ const HFX=(()=>{
    if(q>=1){c.globalCompositeOperation='lighter';glow(c,b.x-9,b.y-40,14,'rgba(90,190,255,.9)');glow(c,b.x+9,b.y-40,14,'rgba(90,190,255,.9)')}},
  };
  const K={
-  // Rubber arm stretches across, the fist lands, the arm snaps back
-  stretch(a,b,col,o){const n=o.count||1,big=o.big,skin=o.toon?'#ffffff':'#f0c49b';
-   for(let i=0;i<n;i++){const off={x:jit(i,1,n>1?26:0),y:jit(i,2,n>1?30:0)},d=i*.06,dur=.5+d;
-    add({dur,at:Math.min(.95,(d+.18)/dur),hit(){if(i===0||i===n-1)hitAt(b,o.toon?'#fff6c2':col,big&&i===0,i===0?(big?'ドンッ!!':'ゴム'):null,'#ffe14d')},draw(c,k,t){const q=(t-d)/.5;if(q<0)return;
-     const ext=q<.36?ease(q/.36):q<.62?1:1-ease((q-.62)/.38);if(ext<=0)return;const tip={x:a.x+(b.x+off.x-a.x)*ext,y:a.y+(b.y+off.y-a.y)*ext};
-     const m={x:(a.x+tip.x)/2+jit(step(t),i,5),y:(a.y+tip.y)/2-34*Math.sin(ext*Math.PI)*(i%2?-1:1)},w=big?20:o.thin?6:12;
-     c.lineCap='round';c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(m.x,m.y,tip.x,tip.y);c.strokeStyle=INK;c.lineWidth=w+5;c.stroke();c.strokeStyle=o.thin?col:skin;c.lineWidth=w;c.stroke();
-     if(!o.thin)fist(c,tip.x,tip.y,big?30:14,skin,Math.atan2(tip.y-m.y,tip.x-m.x));else{c.fillStyle='#fff';c.beginPath();c.arc(tip.x,tip.y,5,0,TAU);c.fill()}
-     if(o.toon&&step(t)%2){c.fillStyle='#fff6c2';for(let j=0;j<4;j++){const s=lerp(a,tip,j/4+.1);c.beginPath();c.arc(s.x+jit(j,step(t),14),s.y+jit(j+3,step(t),14),3,0,TAU);c.fill()}}}})}},
+  // Gum-Gum Pistol (Luffy, second pass 2026-12-07): his rubber arm winds back, then snaps out across the field in a
+  // thick stretching curve, a big fist smashes the enemy with a ring and speed lines, and the arm wobbles back.
+  stretch(a,b,col,o){const n=o.count||1;for(let i=0;i<n;i++){const d=i*.08,D=1.1+d;add({dur:D,at:Math.min(.9,(.38+d)/D),hit(){impact(b,'#ff6a4a',false);shake(5,220)},draw(c,k,t){const q=(k*D-d)/1.1;if(q<0||q>=1)return;c.save();c.globalAlpha=fo(q);
+    const ox=a.x,oy=a.y-10,tx=b.x-26+jit(i,1,n>1?20:0),ty=b.y+jit(i,2,n>1?24:0),ang=Math.atan2(ty-oy,tx-ox),L=Math.hypot(tx-ox,ty-oy);
+    const e=q<.2?-.16*ease(q/.2):q<.34?-.16+1.16*Math.pow((q-.2)/.14,1.4):q<.5?1:Math.max(0,1-ease((q-.5)/.3)),fx=ox+Math.cos(ang)*L*e,fy=oy+Math.sin(ang)*L*e;
+    if(q<.8){const wob=q>.5?Math.sin(q*60)*.14*(1-(q-.5)/.3):.04;if(e>0)rubberArm(c,ox,oy,fx,fy,17,wob,'#f0c49b');if(q>.2&&q<.36)speedLinesTo(c,fx,fy,ang,90,6,i+2,'rgba(255,230,200,.8)');bigFist(c,fx,fy,26,ang,'#f0c49b',0)}
+    if(q>.34&&q<.52){const p=(q-.34)/.18;hitStar(c,tx+24,ty,42*(1-p)+10,i,'#fff0c8');c.strokeStyle='rgba(255,210,170,'+(1-p)+')';c.lineWidth=5;c.beginPath();c.arc(tx+24,ty,30+p*60,0,TAU);c.stroke()}
+    c.restore()}})}},
   // Serious Punch (2026-12-05): a still beat with air drawn inward, then one fist and a colossal shockwave: a wall of
   // air rolls off past the enemy to the screen edge, carving a groove of dust, and the clouds part overhead.
   seriouspunch(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:1.8,at:.4,hit(){hitAt(b,'#ffd23f',true,'マジ殴り','#ffd23f');shake(10,500)},draw(c,k,t){c.save();const M=c.getTransform(),x0=-M.e/M.a,y0=-M.f/M.d,W=c.canvas.width/M.a;
@@ -2242,14 +2268,15 @@ const HFX=(()=>{
   // An open-palm strike that sends ripples through the target
   palm(a,b,col,o){add({dur:.7,at:.35,hit(){hitAt(b,'#e0c8a8',false,'掌','#e0c8a8')},draw(c,k){const q=Math.min(1,k/.35),p=lerp(a,b,ease(q));if(k<.45){c.save();c.translate(p.x,p.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.beginPath();c.ellipse(0,0,14,18,0,0,TAU);outline(c,'#e0c8a8',2.5);for(let f=-2;f<=1;f++){c.beginPath();c.ellipse(16,f*8+4,10,3.5,0,0,TAU);outline(c,'#e0c8a8',2)}c.restore()}
     if(k>.35)for(let r=0;r<4;r++){const rr=(k-.35)/.65*110-r*22;if(rr>0){c.globalAlpha=Math.max(0,1-rr/110);c.strokeStyle='#e0c8a8';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,rr,0,TAU);c.stroke()}}}})},
-  // Zoro, Three-Sword Style: Oni Giri (redrawn 2026-12-04): a green blur dashes through the enemy, three blade arcs
-  // cross in an X-and-bar, and a beat later the cuts split open with a white edge.
-  santoryu(a,b,col,o){add({dur:1.05,at:.62,hit(){hitAt(b,'#7dd87d',!!o.big)},draw(c,k,t){c.save();
-    if(k<.4){const q=ease(k/.4),x=b.x-160+320*q,y=b.y+8;c.globalAlpha=.85*(1-q*.3);c.strokeStyle='#7dd87d';c.lineWidth=3;for(let i=0;i<6;i++){c.beginPath();c.moveTo(x-30-i*18,y-20+i*8);c.lineTo(x-80-i*18,y-20+i*8);c.stroke()}
-     c.fillStyle='#2f7a3a';c.beginPath();c.ellipse(x,y,14,24,.2,0,TAU);c.fill();c.strokeStyle='#e8f4ff';c.lineWidth=2.5;for(const d of [-1,0,1]){c.beginPath();c.moveTo(x-6,y-6+d*10);c.lineTo(x+30,y-12+d*14);c.stroke()}}
-    if(k>.3){const q=Math.min(1,(k-.3)/.2),fade=k>.8?(1-k)/.2:1,arcs=[[-.7,1],[.7,1],[0,.8]];for(const [i,[an,len]] of arcs.entries()){const dq=Math.min(1,Math.max(0,q*3-i));if(!dq)continue;c.save();c.translate(b.x,b.y);c.rotate(an);const L=80*len;
-     c.globalAlpha=.5*fade;c.strokeStyle='#7dd87d';c.lineWidth=10;c.beginPath();c.moveTo(-L,-6);c.quadraticCurveTo(0,6,-L+2*L*dq,-6);c.stroke();c.globalAlpha=fade;c.strokeStyle='#f4fff4';c.lineWidth=3;c.stroke();c.restore()}}
-    if(k>.62){const q=(k-.62)/.38;c.globalAlpha=(1-q);c.strokeStyle='#ffffff';c.lineWidth=2;for(const an of [-.7,.7,0]){c.save();c.translate(b.x,b.y);c.rotate(an);c.beginPath();c.moveTo(-70-20*q,0);c.lineTo(70+20*q,0);c.stroke();c.restore()}}
+  // Zoro: Three-Sword Style Oni Giri (Luffy, second pass 2026-12-07): his three swords (white Wado Ichimonji, red
+  // Sandai Kitetsu, black Shusui) cross in the Oni Giri stance, a green blur dashes straight through the enemy, the
+  // blades come to rest on the far side, and then three huge green cuts open across the enemy.
+  santoryu(a,b,col,o){add({dur:1.7,at:.55,hit(){impact(b,'#7dd87d',false);shake(8,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const sx=b.x-210,ex=b.x+160,y=b.y;
+    const set=(x,sc,al,fl)=>{c.save();c.globalAlpha*=al;c.translate(x,y);c.scale(sc*fl,sc);[['#f2f2f2',-.55],['#8a1a22',.55],['#16161c',0]].forEach(([h,an])=>{c.save();c.rotate(an);zoroBlade(c,h,110);c.restore()});c.restore()};
+    if(k<.3){const g=ease(Math.min(1,k/.2));c.save();c.globalAlpha*=.3*g;c.fillStyle='#5ad85a';c.beginPath();c.ellipse(sx,y,70,50,0,0,TAU);c.fill();c.restore();set(sx,1.2*g,g,1)}
+    else if(k<.36){const q=(k-.3)/.06;c.fillStyle='rgba(120,230,120,.55)';c.beginPath();c.moveTo(sx,y-26);c.lineTo(sx+(ex-sx)*q,y-10);c.lineTo(sx+(ex-sx)*q,y+10);c.lineTo(sx,y+26);c.closePath();c.fill();set(sx+(ex-sx)*q,1.2,1,1)}
+    else{const p=(k-.36)/.64;if(p<.3){c.fillStyle='rgba(120,230,120,'+(.5*(1-p/.3))+')';c.fillRect(sx,y-8,ex-sx,16)}set(ex,1.2,p>.6?1-(p-.6)/.4:1,-1);
+     if(k>.52){const q=(k-.52)/.12;slashStreak(c,b.x,b.y,-.62,230,q,k>.8?(1-k)/.2:1,14,'#9cff9a');slashStreak(c,b.x,b.y,.62,230,q-.15,k>.8?(1-k)/.2:1,14,'#9cff9a');slashStreak(c,b.x,b.y,0,250,q-.3,k>.8?(1-k)/.2:1,12,'#c8ffc0')}}
     c.restore()}})},
   // Water Wheel: a ring of water rolls forward and cuts
   waterwheel(a,b,col,o){add({dur:.75,at:.6,hit(){hitAt(b,'#72dfff',false,'水車','#c5f7ff')},draw(c,k,t){if(k>.7)return;const p=lerp(a,b,ease(Math.min(1,k/.6)));c.save();c.translate(p.x,p.y);c.rotate(t*14);for(let j=0;j<2;j++){c.strokeStyle=j?'#ffffff':'#3a9fd8';c.lineWidth=j?3:10;c.beginPath();c.arc(0,0,34,0,TAU*.85);c.stroke()}
@@ -2297,14 +2324,17 @@ const HFX=(()=>{
   // Bakuzan: one enormous horizontal white slash with gusts behind it
   bakuzan(a,b,col,o){add({dur:.6,at:.3,hit(){hitAt(b,'#e8f4ff',true,'縛斬','#e8f4ff')},draw(c,k,t){const q=ease(Math.min(1,k/.25)),fade=k>.55?(1-k)/.45:1;c.globalAlpha=fade;c.beginPath();c.moveTo(b.x-160,b.y);c.quadraticCurveTo(b.x,b.y-14,b.x-160+320*q,b.y);c.quadraticCurveTo(b.x,b.y+8,b.x-160,b.y);outline(c,'#ffffff',3);
     c.strokeStyle='#cfe4ff';c.lineWidth=2;for(let i=0;i<5;i++){const y=b.y+jit(i,1,40);c.beginPath();c.moveTo(b.x-140+jit(i,2,30),y);c.lineTo(b.x-60+jit(i,3,30),y);c.stroke()}}})},
-  // Sanji, Diable Jambe (redrawn 2026-12-04): he spins on one hand until his leg glows red-hot, flames peel off it in
-  // a whirling arc, and the burning kick lands with a spray of embers.
-  diablejambe(a,b,col,o){add({dur:1.05,at:.66,hit(){hitAt(b,'#ff7a1a',!!o.big);sparks(b.x,b.y,'#ffb04a',14,220,.5,3,120)},draw(c,k,t){c.save();
-    const cx=b.x-70,cy=b.y+6,spin=k*TAU*2.2,heat=Math.min(1,k/.5),L=82;
-    if(k<.72){c.globalAlpha=k>.6?(.72-k)/.12:1;for(let j=10;j>0;j--){const an=spin-j*.12;c.globalAlpha*=.92;c.strokeStyle=j%2?'rgba(255,120,30,.5)':'rgba(255,200,80,.4)';c.lineWidth=12-j*.6;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(an)*L,cy+Math.sin(an)*L*.6);c.stroke()}
-     c.globalAlpha=k>.6?(.72-k)/.12:1;const ex=cx+Math.cos(spin)*L,ey=cy+Math.sin(spin)*L*.6;c.lineCap='round';c.strokeStyle=INK;c.lineWidth=18;c.beginPath();c.moveTo(cx,cy);c.lineTo(ex,ey);c.stroke();
-     const r=Math.round(30+225*heat),g=Math.round(30+80*heat);c.strokeStyle=`rgb(${r},${g},30)`;c.lineWidth=13;c.stroke();c.fillStyle='#1a1a22';c.beginPath();c.ellipse(ex,ey,12,8,spin,0,TAU);c.fill();
-     c.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const f=(t*3+i/6)%1,px=cx+Math.cos(spin-.3)*L*f,py=cy+Math.sin(spin-.3)*L*.6*f-f*20;c.globalAlpha=.6*heat*(1-f);c.fillStyle=i%2?'#ffb04a':'#ff5a1a';c.beginPath();c.arc(px,py,6*(1-f)+2,0,TAU);c.fill()}}
+  // Sanji: Diable Jambe (Luffy, second pass 2026-12-07, fire redone as one continuous flame): his black-trousered leg
+  // whirls round on its pivot, heating from black to glowing red while one sheet of fire streams up off it, then it
+  // sweeps through the enemy in a burning kick that erupts into a fireball.
+  diablejambe(a,b,col,o){add({dur:1.8,at:.64,hit(){impact(b,'#ff6a1a',false);shake(8,320)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const g=b.y+58,heat=Math.min(1,k/.5),L=138;
+    const leg=(px,py,an)=>{if(heat>.25){const P=[];for(let i=0;i<=8;i++){const d=L*(.25+.8*i/8);P.push([px+Math.cos(an)*d,py+Math.sin(an)*d])}c.save();c.globalAlpha*=Math.min(1,(heat-.25)/.3);fireSheet(c,P,.25*Math.sin(an+1.6),-1,52+heat*44,t,3);c.restore()}
+      c.save();c.translate(px,py);c.rotate(an);c.beginPath();c.moveTo(0,-17);c.lineTo(L*.5,-13);c.lineTo(L,-9);c.lineTo(L,9);c.lineTo(L*.5,13);c.lineTo(0,17);c.closePath();outline(c,'#1c1c26',3);
+      c.strokeStyle='rgba(255,'+Math.round(80+heat*70)+',30,'+(heat*.8)+')';c.lineWidth=13;c.beginPath();c.moveTo(L*.3,0);c.lineTo(L-4,0);c.stroke();c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=3;c.beginPath();c.moveTo(4,-11);c.lineTo(L-6,-5);c.stroke();
+      c.beginPath();c.rect(L-2,-7,8,14);outline(c,'#e8e0d0',2);c.beginPath();c.moveTo(L+4,-10);c.lineTo(L+18,-12);c.quadraticCurveTo(L+40,-6,L+40,6);c.lineTo(L+40,12);c.lineTo(L+4,12);c.closePath();outline(c,heat>.6?'#3a1a10':'#121216',2.5);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(L+14,-9,14,2.5);c.restore()};
+    if(k<.5){const px=b.x-170,py=g-40,an=k*28;c.save();c.globalAlpha*=.25*heat;c.strokeStyle='#ff8a3a';c.lineWidth=10;c.beginPath();c.arc(px,py,L*.9,an-1.2,an);c.stroke();c.restore();leg(px,py,an)}
+    else if(k<.64){const q=(k-.5)/.14,px=b.x-120,py=g-70,an=q<.4?-2.6+ease(q/.4)*-.4:-3+ease((q-.4)/.6)*3.6;leg(px,py,an)}
+    else{const p=(k-.64)/.36;fireBall(c,b.x,b.y,96,p,t,4);leg(b.x-120,g-70,.6+p*.2)}
     c.restore()}})},
   // Kunai (Naruto, redrawn 2026-12-07): a real kunai (ring pommel, wrapped grip, leaf blade) whips point first in a
   // straight fast line with speed streaks, bites into the enemy with a spark, and stays stuck quivering.
@@ -2547,15 +2577,39 @@ const HFX=(()=>{
     if(k>.82){const q=(k-.82)/.18;for(let i=0;i<8;i++){const an=i/8*TAU,px=b.x+Math.cos(an)*120,py=b.y+30+Math.sin(an)*34;flame(c,px,py,(90+jit(i,s,15))*Math.sin(Math.min(1,q*1.5)*Math.PI*.5)*(1-q*.5),26,jit(i+3,s,8))}}
     if(k>.84){const q=(k-.84)/.16;fireBurst(c,b.x,b.y,150,Math.min(1,q*1.2),t,9);for(let i=0;i<10;i++)rubble(c,b.x+Math.cos(i*.63)*q*140,b.y-20+Math.sin(i*.63)*q*40-q*70+q*q*170,5+i%3*2,q*7+i,i)}
     c.restore()}})},
-  // Gear 4: a huge haki-black inflated fist launched with steam
-  gear4(a,b,col,o){add({dur:.75,at:.5,hit(){hitAt(b,'#ff6a4a',true,'猿王銃','#ff8a6a')},draw(c,k,t){const q=k<.5?ease(k/.5):k<.65?1:1-(k-.65)/.35;if(q<=0)return;const p=lerp(a,b,q);c.lineCap='round';c.strokeStyle=INK;c.lineWidth=30;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(p.x,p.y);c.stroke();c.strokeStyle='#2a1a1a';c.lineWidth=24;c.stroke();
-    fist(c,p.x,p.y,40,'#3a2222',Math.atan2(b.y-a.y,b.x-a.x));for(let i=0;i<4;i++){c.globalAlpha=.5;c.fillStyle='#f0f0f0';c.beginPath();c.arc(a.x+jit(i,step(t),26),a.y-30-((t*60+i*12)%50),8,0,TAU);c.fill()}}})},
-  // Jet Gatling: a blur of rubber fists hammering the target
-  gatling(a,b,col,o){add({dur:.85,at:.8,hit(){hitAt(b,'#ff6a4a',false,'ジェットガトリング','#ffb0a0')},draw(c,k,t){const s=step(t);for(let i=0;i<10;i++){const off={x:jit(i,s,40),y:jit(i+5,s,46)},tip={x:b.x+off.x,y:b.y+off.y};c.globalAlpha=.25;c.strokeStyle='#f0c49b';c.lineWidth=9;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(tip.x,tip.y);c.stroke();c.globalAlpha=1;fist(c,tip.x,tip.y,12,'#f0c49b',Math.atan2(tip.y-a.y,tip.x-a.x))}}})},
-  // Gear 5: a giant white cartoon hand bounces in with toon stars
-  toon(a,b,col,o){add({dur:1,at:.6,hit(){hitAt(b,'#fff6c2',true,'ニカ','#fff6c2');for(let i=0;i<6;i++)sparks(b.x+jit(i,1,60),b.y+jit(i,2,40),'#fff6c2',3,160,.6,4,-100)},draw(c,k,t){const q=Math.min(1,k/.6),y=b.y-160+160*Math.abs(Math.cos(q*Math.PI*1.5))*(1-q),x=a.x+(b.x-a.x)*q,sc=1+.25*Math.sin(t*20)*(1-q);if(k>.75)return;
-    c.save();c.translate(x,y);c.scale(sc,1/sc);c.beginPath();c.ellipse(0,0,46,40,0,0,TAU);outline(c,'#ffffff',4);for(let f=-2;f<=1;f++){c.beginPath();c.ellipse(f*20+8,-40,9,20,0,0,TAU);outline(c,'#ffffff',3)}c.restore();
-    c.fillStyle='#fff6c2';for(let i=0;i<5;i++){const sx=x+jit(i,step(t),70),sy=y+jit(i+3,step(t),60);c.beginPath();for(let j=0;j<10;j++){const an=j/10*TAU,r=j%2?3:8;c.lineTo(sx+Math.cos(an)*r,sy+Math.sin(an)*r)}c.fill()}}})},
+  // Gear Fourth: Kong Gun (Luffy, second pass 2026-12-07): his haki-black arm sucks back into itself, a huge black fist
+  // swells beside him venting steam with red haki streaks, then it fires across the field, slams the enemy with
+  // shockwave rings and flying rubble, and snaps back.
+  gear4(a,b,col,o){add({dur:1.7,at:.44,hit(){impact(b,'#ff4a2a',false);shake(10,420)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,ox=a.x,oy=a.y-24,ang=Math.atan2(b.y-oy,b.x-ox),R=Math.min(64,(b.y-top)*.6+34),HK='#1c1a22';
+    if(k<.34){const g=ease(k/.34),fx=ox-Math.cos(ang)*24*g,fy=oy-Math.sin(ang)*24*g;for(let i=0;i<7;i++){const u=((t*1.4)+i/7)%1;gasPuff(c,fx+jit(i,1,46),fy-24-u*70,10+u*16,.55*(1-u))}hakiWisps(c,fx,fy,R*.5*(.5+.5*g),ang,t);bigFistUp(c,fx,fy,R*.55*(.5+.5*g),ang,HK)}
+    else if(k<.44){const q=ease((k-.34)/.1),fx=ox+(b.x-ox)*q-Math.cos(ang)*R*.4,fy=oy+(b.y-oy)*q-Math.sin(ang)*R*.4;rubberArm(c,ox,oy,fx,fy,R*.45,0,HK);speedLinesTo(c,fx,fy,ang,150,8,3,'rgba(255,120,80,.7)');hakiWisps(c,fx,fy,R,ang,t);bigFistUp(c,fx,fy,R,ang,HK)}
+    else{const p=(k-.44)/.56,ret=p<.3?0:ease(Math.min(1,(p-.3)/.45)),hx=b.x-Math.cos(ang)*R*.4,hy=b.y-Math.sin(ang)*R*.4,fx=hx+(ox-hx)*ret,fy=hy+(oy-hy)*ret;
+     for(let i=0;i<3;i++){const u=Math.max(0,p*1.4-i*.15);if(u>0&&u<1){c.strokeStyle='rgba(255,'+(140-i*30)+',90,'+(1-u)+')';c.lineWidth=9-i*2;c.beginPath();c.arc(b.x,b.y,40+u*170,0,TAU);c.stroke()}}
+     for(let i=0;i<9;i++)rubble(c,b.x+Math.cos(i*.7)*p*190,b.y-p*110+p*p*230+jit(i,2,20),7+i%3*3,p*8+i,i);
+     if(ret<1){rubberArm(c,ox,oy,fx,fy,R*.45*(1-ret*.6),Math.sin(p*40)*.08*(1-ret),HK);bigFistUp(c,fx,fy,R*(1-ret*.6),ang,HK)}}
+    c.restore()}})},
+  // Jet Gatling (Luffy, second pass 2026-12-07): in Gear Second, steam pouring off, a blur of rubber fists hammers the
+  // enemy faster than the eye can follow, each with ghost afterimages and a hit star, ending in a dust ring.
+  gatling(a,b,col,o){const N=16;add({dur:1.6,at:.3,hit(){impact(b,'#ff6a4a',false);shake(6,520)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const ox=a.x,oy=a.y-12;
+    for(let i=0;i<6;i++){const u=((t*1.3)+i/6)%1;c.save();c.globalAlpha*=.6*(1-u)*(k<.8?1:(1-k)/.2);c.fillStyle='#ffd0dc';c.beginPath();c.arc(ox+jit(i,1,30),oy-20-u*70,10+u*14,0,TAU);c.fill();c.restore()}
+    for(let i=0;i<N;i++){const k0=i*.042,q=(k-k0)/.13;if(q<0||q>1)continue;const e=q<.5?ease(q/.5):1-ease((q-.5)/.5),tx=b.x-22+jit(i,2,34),ty=b.y+jit(i,3,40),ang=Math.atan2(ty-oy,tx-ox),fx=ox+(tx-ox)*e,fy=oy+(ty-oy)*e;
+     for(let g=2;g>=1;g--){const e2=Math.max(0,e-g*.12);c.save();c.globalAlpha*=.25;bigFist(c,ox+(tx-ox)*e2,oy+(ty-oy)*e2,20,ang,'#f0c49b',0);c.restore()}
+     c.save();c.globalAlpha*=.9;rubberArm(c,ox,oy,fx,fy,10,jit(i,4,.08),'#f0c49b');c.restore();bigFist(c,fx,fy,20,ang,'#f0c49b',0);if(q>.42&&q<.62)hitStar(c,tx+22,ty,24,i,'#fff0c8')}
+    if(k>.3){const p=Math.min(1,(k-.3)/.5);for(let i=0;i<10;i++){const an=i/10*TAU;gasPuff(c,b.x+Math.cos(an)*(50+p*40),b.y+44+Math.sin(an)*12,12+p*10,.45*p*(k>.85?(1-k)/.15:1))}}
+    c.restore()}})},
+  // Gear Fifth (Luffy, second pass 2026-12-07): the Drums of Liberation beat out in rhythmic white rings, fluffy white
+  // cloud-flames swirl round him, a giant white cartoon fist inflates like a balloon and bonks the enemy flat with a
+  // squash, rubbery ground waves and cartoon stars circling.
+  toon(a,b,col,o){add({dur:2,at:.6,hit(){impact(b,'#fff6c2',false);shake(8,360)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,ox=a.x,oy=a.y-30;
+    for(const k0 of [0,.08,.2,.28]){const p=(k-k0)/.3;if(p>0&&p<1){c.strokeStyle='rgba(255,255,250,'+(.8*(1-p))+')';c.lineWidth=6*(1-p)+2;c.beginPath();c.arc(ox,oy,30+p*120,0,TAU);c.stroke()}}
+    for(let i=0;i<10;i++){const an=i/10*TAU+t*2,r=54+6*Math.sin(t*5+i);c.save();c.globalAlpha*=.8*Math.min(1,k/.15)*(k>.75?(1-k)/.25:1);c.fillStyle='#ffffff';c.beginPath();c.arc(ox+Math.cos(an)*r,oy+Math.sin(an)*r*.7,13+5*Math.sin(t*7+i),0,TAU);c.fill();c.restore()}
+    const R=Math.min(72,(b.y-top)*.55+30);
+    if(k>.22&&k<.55){const g=ease((k-.22)/.33),wob=1+.1*Math.sin(t*16),fx=ox+20,fy=Math.max(top+R+8,oy-90*g);c.save();c.translate(fx,fy);c.scale(wob,2-wob);bigFist(c,0,0,R*(.3+.7*g),-.4,'#fafaf6',0);c.restore();c.strokeStyle=INK;c.lineWidth=3;c.beginPath();for(let i=0;i<=20;i++){const u=i/20;c.lineTo(ox+(fx-ox)*u+Math.sin(u*TAU*3)*8,oy+(fy-oy)*u)}c.stroke()}
+    else if(k>=.55&&k<.62){const q=ease((k-.55)/.07),sx=ox+20,sy=Math.max(top+R+8,oy-90),fx=sx+(b.x-sx)*q,fy=sy+(b.y-30-sy)*q-Math.sin(q*Math.PI)*60;bigFist(c,fx,fy,R,Math.atan2(b.y-sy,b.x-sx),'#fafaf6',0)}
+    else if(k>=.62){const p=(k-.62)/.38,sq=1-.35*Math.exp(-p*6)*Math.cos(p*30);c.save();c.globalAlpha*=p<.4?1:Math.max(0,1-(p-.4)/.3);c.translate(b.x,b.y-R*.55);c.scale(1.2/sq,.8*sq);bigFist(c,0,0,R,Math.PI/2,'#fafaf6',0);c.restore();
+     for(let i=0;i<3;i++){const u=Math.max(0,p*1.3-i*.15);if(u>0&&u<1){c.strokeStyle='rgba(255,250,230,'+(1-u)+')';c.lineWidth=4;c.beginPath();for(let j=0;j<=40;j++){const xx=b.x-90-u*80+j/40*(180+u*160);c.lineTo(xx,b.y+50+Math.sin(j*.8-p*20)*6*(1-u))}c.stroke()}}
+     for(let i=0;i<5;i++){const an=t*4+i/5*TAU;starShape(c,b.x+Math.cos(an)*60,b.y-40+Math.sin(an)*14,9,5,t*3+i,'#fff6a0',1.5)}}
+    c.restore()}})},
   // Full-Power Railgun (redrawn 2026-12-06): blue lightning arcs crackle in around her card while a coin spins at her
   // thumb, then a huge orange beam tears across the field and past the enemy with shock rings and kicked-up debris.
   fullrail(a,b,col,o){const m={x:a.x+12,y:a.y-34},ang=Math.atan2(b.y-m.y,b.x-m.x);add({dur:1.5,at:.45,hit(){impact(b,'#ffb02e',true);shake(10,380)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=step(t);
@@ -2984,23 +3038,36 @@ const HFX=(()=>{
      c.strokeStyle='rgba(255,236,170,.85)';c.lineWidth=5;c.beginPath();c.arc(a.x,a.y,r*.96,0,TAU);c.stroke();c.strokeStyle='rgba(255,180,70,.5)';c.lineWidth=12;c.beginPath();c.arc(a.x,a.y,r*.9,0,TAU);c.stroke();
      // ground debris thrown outward along the rim
      c.fillStyle='#6a4a2a';for(let i=0;i<12;i++){const an=Math.PI*(.05+.9*i/11),rr=r*(.85+.1*Math.abs(jit(i,3,1)));c.globalAlpha=fade*.8;c.fillRect(a.x+Math.cos(an)*rr*(i%2?1:-1)-3,a.y-Math.abs(Math.sin(an))*rr*.25+20-3,6,6)}}c.restore()}});speedLines(a,'#ffe7a0',.45,22)},
-  // ---- Luffy support items (Claude 2026-11-05) ----
-  // Gear Second: pink steam boils off you, your skin flushes red and speed lines streak past
-  gear2(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.75?(1-k)/.25:1,s=step(t);c.save();c.globalAlpha=fade*.5;glow(c,b.x,b.y,80,'rgba(255,90,120,.5)');c.globalAlpha=fade;
-    for(let i=0;i<10;i++){const ph=(k*1.8+i/10)%1,x=b.x+jit(i,1,60),y=b.y+30-ph*110,r=10+ph*16;c.globalAlpha=fade*(1-ph)*.75;c.fillStyle=i%2?'#ffd0dc':'#ffb0c4';c.beginPath();c.arc(x+Math.sin(ph*6+i)*8,y,r,0,TAU);c.fill()}
-    c.globalAlpha=fade*.8;c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<6;i++){const y=b.y-60+i*24+jit(s+i,2,6),x0=b.x-100+((t*600+i*90)%200);c.beginPath();c.moveTo(x0,y);c.lineTo(x0+40,y);c.stroke()}c.restore()}});sfxText({x:b.x+40,y:b.y-60},'シュウウ','#ff9ab0',26,-.1,.1)},
-  // Meat on the Bone: a huge bone-in roast flies over, is chomped in one gulp, and you balloon round for a beat
-  meat(a,b,col,o){add({dur:1.1,at:.5,hit(){VFX.heal(b);ring(b.x,b.y,'#ffcf6b',20,90,.4,5)},draw(c,k,t){if(k<.5){const q=k/.5,x=a.x+(b.x-a.x)*q,y=a.y+(b.y-a.y)*q-Math.sin(q*Math.PI)*90;c.save();c.translate(x,y);c.rotate(t*8);c.fillStyle='#f4ecd8';c.fillRect(-26,-4,52,8);c.beginPath();c.arc(-26,-5,6,0,TAU);c.arc(-26,5,6,0,TAU);c.arc(26,-5,6,0,TAU);c.arc(26,5,6,0,TAU);c.fill();c.beginPath();c.ellipse(0,0,20,15,0,0,TAU);outline(c,'#b5541e',2.5);c.fillStyle='#d9783a';c.beginPath();c.ellipse(-5,-5,8,5,0,0,TAU);c.fill();c.restore();return}
-    const q=(k-.5)/.5,r=40+40*Math.sin(Math.min(1,q*1.5)*Math.PI);c.save();c.globalAlpha=1-q;c.strokeStyle='#ffcf6b';c.lineWidth=4;c.beginPath();c.arc(b.x,b.y,r,0,TAU);c.stroke();c.restore()}});sfxText({x:b.x+30,y:b.y-64},'ガブッ','#ffcf6b',30,-.12,.5)},
-  // Straw Hat: the hat spins down onto your head and glints; a faint red cape-shadow of Shanks stands behind you
-  strawhat(a,b,col,o){add({dur:1.2,at:.55,hit(){ring(b.x,b.y-30,'#ffe07a',10,80,.4,4);sparks(b.x,b.y-40,'#fff6c2',8,120,.4,2.5)},draw(c,k,t){const fade=k>.8?(1-k)/.2:1,q=Math.min(1,k/.55),e=1-Math.pow(1-q,3);c.save();c.globalAlpha=fade*.35*Math.min(1,k*3);
-    c.fillStyle='#8a1a1a';c.beginPath();c.moveTo(b.x-60,b.y-50);c.quadraticCurveTo(b.x,b.y-80,b.x+60,b.y-50);c.lineTo(b.x+80,b.y+70);c.lineTo(b.x-80,b.y+70);c.closePath();c.fill();c.globalAlpha=fade;
-    c.translate(b.x,b.y-110+70*e);c.rotate((1-e)*TAU*1.5);c.beginPath();c.ellipse(0,6,44,11,0,0,TAU);outline(c,'#f2d36b',2.5);c.beginPath();c.ellipse(0,0,24,16,0,Math.PI,TAU);c.lineTo(24,4);c.lineTo(-24,4);c.closePath();outline(c,'#f2d36b',2.5);c.fillStyle='#d02a2a';c.fillRect(-24,-1,48,5);c.restore()}});sfxText({x:b.x+44,y:b.y-70},'約束','#ffe07a',30,-.1,.5)},
-  // Straw Hat Rally: the Jolly Roger flag unfurls and crew silhouettes rise around you, fists raised
-  rally(a,b,col,o){add({dur:1.2,at:.45,hit(){ring(b.x,b.y,'#ffe07a',20,120,.5,5)},draw(c,k,t){const fade=k>.8?(1-k)/.2:1,u=Math.min(1,k/.4);c.save();c.globalAlpha=fade;c.translate(b.x,b.y-70);c.strokeStyle='#4a3a2a';c.lineWidth=3;c.beginPath();c.moveTo(-50,40);c.lineTo(-50,-20);c.stroke();
-    c.beginPath();c.moveTo(-50,-20);for(let i=0;i<=10;i++){const x=-50+80*u*i/10,y=-20+Math.sin(i*.8+t*8)*4;c.lineTo(x,y)}for(let i=10;i>=0;i--){const x=-50+80*u*i/10,y=24+Math.sin(i*.8+t*8)*4;c.lineTo(x,y)}c.closePath();outline(c,'#141414',2);
-    if(u>.6){c.fillStyle='#f4f6ff';c.beginPath();c.arc(-10,2,8,0,TAU);c.fill();c.fillStyle='#f2d36b';c.fillRect(-22,-8,24,4)}c.restore();
-    c.save();c.globalAlpha=fade*.5;c.fillStyle='#1a1020';for(let i=0;i<5;i++){const x=b.x+(i-2)*42,h=60*Math.min(1,Math.max(0,(k-.2-i*.05)/.3));c.beginPath();c.arc(x,b.y+70-h,12,0,TAU);c.fill();c.fillRect(x-12,b.y+70-h+10,24,h)}c.restore()}});sfxText({x:b.x+50,y:b.y-30},'行くぞ!','#ffe07a',28,-.1,.45)},
+  // Gear Second (Luffy, second pass 2026-12-07): his blood pumps: heavy heartbeat rings thump out twice, his body flushes
+  // pink and thick pink-white steam billows up off him, then pink speed streaks carry the boost to his weapons.
+  gear2(a,b,col,o){add({dur:1.7,draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,x=b.x,y=b.y,rise=Math.min(150,y-top+20);
+    c.save();c.globalAlpha*=.35*Math.min(1,k/.2);c.fillStyle='#ff7aa0';c.beginPath();c.ellipse(x,y,58,64,0,0,TAU);c.fill();c.restore();
+    for(const k0 of [.06,.16,.4,.5]){const p=(k-k0)/.25;if(p>0&&p<1){c.strokeStyle='rgba(255,110,150,'+(1-p)+')';c.lineWidth=8*(1-p)+2;c.beginPath();c.ellipse(x,y,50+p*80,56+p*84,0,0,TAU);c.stroke()}}
+    for(let i=0;i<18;i++){const u=((k*1.3)+i/18)%1,sx=x+jit(i,1,64)+Math.sin(u*6+i)*12,sy=y+34-u*rise,r=10+u*24;c.save();c.globalAlpha*=Math.sin(u*Math.PI)*.75*Math.min(1,k/.15);c.fillStyle=i%3?'#ffd0dc':'#fff0f4';c.beginPath();c.arc(sx,sy,r,0,TAU);c.fill();c.restore()}
+    if(k>.45){const p=(k-.45)/.55;c.strokeStyle='rgba(255,190,210,'+(1-p)+')';c.lineWidth=4;c.lineCap='round';for(let i=0;i<7;i++){const yy=y-48+i*16,xx=x+64+p*180+jit(i,2,24);c.beginPath();c.moveTo(xx-60,yy);c.lineTo(xx,yy);c.stroke()}}
+    c.restore()}})},
+  // Meat on the Bone (Luffy, second pass 2026-12-07): a huge bone-in roast bounces in beside him and gets wolfed down in
+  // three big bites (crumbs fly with each), then only the bone is left and a warm green heal washes over him.
+  meat(a,b,col,o){add({dur:1.9,draw(c,k,t){c.save();c.globalAlpha=fo(k);const cx=b.x+140,cy=b.y+14,inq=Math.min(1,k/.22),bites=k<.32?0:k<.45?1:k<.58?2:3,bob=inq<1?Math.abs(Math.sin(inq*Math.PI*2.5))*(1-inq)*50:0;
+    c.save();c.translate(cx,cy-bob);c.rotate(-.45+Math.sin(t*3)*.05+(k>.7?(k-.7)*3:0));c.globalAlpha*=k>.7?Math.max(0,1-(k-.7)/.15):1;meatDraw(c,bites);c.restore();
+    for(const kb of [.32,.45,.58]){const p=(k-kb)/.2;if(p>0&&p<1){for(let i=0;i<8;i++){c.fillStyle='rgba(176,80,42,'+(1-p)+')';c.beginPath();c.arc(cx+26+jit(i,kb*10,26)+p*jit(i,3,50),cy-14-p*34+p*p*70,3.5,0,TAU);c.fill()}if(p<.35){c.strokeStyle='rgba(255,255,255,'+(1-p/.35)+')';c.lineWidth=4;for(const d of [-1,1]){c.beginPath();c.arc(cx+30,cy-6+d*4,22,d<0?-2.6:.5,d<0?-.5:2.6);c.stroke()}}}}
+    if(k>.6){const p=(k-.6)/.4;c.strokeStyle='rgba(120,255,150,'+(.85*(1-p))+')';c.lineWidth=8;c.beginPath();c.arc(b.x,b.y,36+p*70,0,TAU);c.stroke();for(let i=0;i<6;i++){const u=(p*1.3+i/6)%1;c.save();c.globalAlpha*=1-u;plusSign(c,b.x+jit(i,3,50),b.y+30-u*90,8,'#6aff8a');c.restore()}}
+    c.restore()}})},
+  // Straw Hat (Luffy, second pass 2026-12-07): his treasured straw hat drifts down out of the sky, rocking side to side,
+  // settles onto him with a glint, and a golden shield rises around him.
+  strawhat(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,hx=b.x,hy=Math.max(top+44,b.y-46),q=Math.min(1,k/.42),e=ease(q),x=hx+Math.sin(q*Math.PI*2)*70*(1-e),y=top-40+(hy-top+40)*e,rot=Math.sin(q*Math.PI*3)*.45*(1-e);
+    if(k>.4){const p=ease(Math.min(1,(k-.4)/.25));domeShield(c,b.x,b.y,86,p,'rgb(255,214,90)')}
+    c.save();c.translate(x,y);c.rotate(rot);c.scale(1.5,1.5);strawHatDraw(c);c.restore();
+    if(k>.42&&k<.62){const p=(k-.42)/.2;starShape(c,hx+54,hy+6,16*(1-Math.abs(p-.5)*2)+2,4,p*2,'#fffbe0',1.5)}
+    c.restore()}})},
+  // Straw Hat Rally (Luffy, second pass 2026-12-07): a mast rises beside him and the Straw Hat Jolly Roger unfurls and
+  // snaps in the wind, then a gold ring and orange chevrons rally the friends beside him.
+  rally(a,b,col,o){add({dur:1.9,draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,px=b.x+120,base=b.y+60,ht=Math.min(170,base-top-12),py=base-ht*ease(Math.min(1,k/.22)),fw=120*ease(Math.max(0,Math.min(1,(k-.15)/.25))),fh=76;
+    c.lineCap='round';c.strokeStyle=INK;c.lineWidth=10;c.beginPath();c.moveTo(px,base);c.lineTo(px,py-6);c.stroke();c.strokeStyle='#8a5a2a';c.lineWidth=6;c.stroke();c.fillStyle='#d8b040';c.beginPath();c.arc(px,py-8,5,0,TAU);c.fill();
+    if(fw>2){const wv=(x)=>Math.sin(x*.06-t*8)*7*(x/120);c.beginPath();for(let x=0;x<=fw;x+=6)c.lineTo(px+x,py+wv(x));for(let x=fw;x>=0;x-=6)c.lineTo(px+x,py+fh+wv(x));c.closePath();outline(c,'#141418',2.5);
+     if(fw>80){const sx=px+60,sy=py+fh/2+wv(60);c.save();c.translate(sx,sy);c.strokeStyle='#f4f4f0';c.lineWidth=7;c.lineCap='round';for(const d of [-1,1]){c.beginPath();c.moveTo(-24,d*-20);c.lineTo(24,d*20);c.stroke()}c.fillStyle='#f4f4f0';c.beginPath();c.arc(0,-2,15,0,TAU);c.fill();c.fillRect(-8,8,16,8);c.fillStyle='#141418';for(const d of [-1,1]){c.beginPath();c.arc(d*6,-3,4,0,TAU);c.fill()}c.fillRect(-1,3,2,4);c.translate(0,-12);c.scale(.5,.5);strawHatDraw(c);c.restore()}}
+    if(k>.5){const p=(k-.5)/.5;c.strokeStyle='rgba(255,214,90,'+(1-p)+')';c.lineWidth=6;c.beginPath();c.arc(b.x,b.y,44+p*60,0,TAU);c.stroke();for(const d of [-1,1]){c.save();c.globalAlpha*=1-p;c.translate(b.x+d*(70+p*90),b.y+46);c.scale(d,1);c.fillStyle='#ff9a3a';for(let j=0;j<2;j++){c.beginPath();c.moveTo(j*14,-12);c.lineTo(j*14+12,0);c.lineTo(j*14,12);c.lineTo(j*14+5,0);c.closePath();c.fill()}c.restore()}}
+    c.restore()}})},
   // Thousand Sunny (redrawn 2026-11-05): the Straw Hats' brigantine sails past on a wave: sunflower-maned lion figurehead,
   // wooden hull with green lawn deck, white main sail with the straw-hat Jolly Roger; on arrival it fires Coup de Burst
   sunny(a,b,col,o){const S=lite()?1.1:1.35;add({dur:1.6,at:.62,hit(){ring(b.x,b.y,'#ffffff',20,150,.5,7);sparks(b.x-70*S,b.y+10,'#e8f6ff',18,260,.5,3,-60);shake(6,260)},draw(c,k,t){const fade=k>.85?(1-k)/.15:1,q=k<.62?ease(k/.62):1,x=b.x-220+220*q+(k>.62?70*ease((k-.62)/.38):0),y=b.y+18+Math.sin(t*7)*3,rk=Math.sin(t*7+.6)*.03;c.save();c.globalAlpha=fade;
@@ -3028,43 +3095,25 @@ const HFX=(()=>{
     // Coup de Burst: a cannon of air from the stern
     if(k>.62){const q2=(k-.62)/.38;c.globalAlpha=fade*(1-q2);c.fillStyle='#ffffff';for(let i=0;i<7;i++){c.beginPath();c.arc(-100-q2*60-i*12,10+jit(i,3,10),14-i*1.4,0,TAU);c.fill()}}
     c.restore()}});sfxText({x:b.x+10,y:b.y-96},'クー・ド・バースト','#cfe8ff',24,-.06,.62)},
-  // Red Hawk (redrawn 2026-11-05): Luffy's rubber arm stretches across, the fist coated black in Armament Haki and
-  // wrapped in roaring flame; it lands in a fiery explosion
-  redhawk(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);add({dur:1,at:.42,hit(){hitAt(b,'#ff5a1a',true,'レッドホーク','#ffb43b');ring(b.x,b.y,'#ffcf6b',20,170,.55,9);sparks(b.x,b.y,'#ff8a2a',34,380,.7,4);shake(10,320)},draw(c,k,t){const ext=k<.42?ease(k/.42):k<.6?1:1-ease((k-.6)/.4),len=L*ext,fade=k>.85?(1-k)/.15:1,s=step(t);if(ext<=0)return;c.save();c.globalAlpha=fade;c.translate(a.x,a.y);c.rotate(ang);
-    // stretched arm: red sleeve, then skin-coloured rubber arm that thins as it stretches
-    const w=Math.max(9,17-ext*6);c.lineCap='round';c.strokeStyle='#1a0f1f';c.lineWidth=w+5;c.beginPath();c.moveTo(0,0);c.lineTo(len-26,0);c.stroke();c.strokeStyle='#f2c49a';c.lineWidth=w;c.stroke();c.fillStyle='#d02a2a';c.beginPath();c.ellipse(10,0,18,14,0,0,TAU);c.fill();c.strokeStyle='#1a0f1f';c.lineWidth=2.5;c.stroke();
-    // fire streaming back along the arm
-    c.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const u=1-i/14,px=len-30-i*Math.min(22,len/16),py=jit(i+s,5,6);c.globalAlpha=fade*u*.8;glow(c,px,py,(18+jit(i+s,6,5))*u+6,i<4?'rgba(255,230,140,.9)':'rgba(255,90,20,.75)')}
-    c.globalCompositeOperation='source-over';c.globalAlpha=fade;
-    // the fist: black Haki with a red-hot rim and knuckles, flame tongues around it
-    c.save();c.translate(len-14,0);c.scale(1.5,1.5);c.globalCompositeOperation='lighter';glow(c,-20,0,70,'rgba(255,90,20,.45)');c.globalCompositeOperation='source-over';for(let L2=0;L2<3;L2++)for(let i=0;i<13;i++){const an=Math.PI*.35+i/12*Math.PI*1.3,h=(L2===0?44:L2===1?32:20)+22*Math.abs(Math.sin(i*2.1+s+L2)),wd=L2===0?11:8;c.save();c.rotate(an);c.beginPath();c.moveTo(-wd,14);c.quadraticCurveTo(jit(i+s+L2,7,10),14+h,wd,14);c.closePath();c.fillStyle=['#d8280a','#ff7a1a','#ffd04a'][L2];c.fill();c.restore()}
-    c.beginPath();c.moveTo(-16,-18);c.lineTo(14,-20);c.quadraticCurveTo(28,-20,28,-8);c.lineTo(28,10);c.quadraticCurveTo(28,22,14,22);c.lineTo(-16,20);c.quadraticCurveTo(-24,0,-16,-18);c.closePath();c.fillStyle='#1a0f1f';c.fill();c.strokeStyle='#ff3a1a';c.lineWidth=3;c.stroke();
-    c.strokeStyle='#ff7a2a';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.moveTo(20,-12+i*11);c.lineTo(27,-12+i*11);c.stroke()}c.beginPath();c.moveTo(-4,-18);c.quadraticCurveTo(4,-8,-2,4);c.stroke();
-    c.globalCompositeOperation='lighter';glow(c,6,0,48,'rgba(255,120,30,.55)');c.restore();c.restore()}})},
-  // Chopper (redrawn 2026-11-05): Tony Tony Chopper in his small Brain Point form trots over: brown reindeer with
-  // branching antlers, blue nose, pink top hat marked with a white X and a blue medical bag; then a red cross and healing light
-  chopper(a,b,col,o){const S=lite()?1.3:1.65;add({dur:1.3,at:.58,hit(){VFX.heal(b);ring(b.x,b.y,'#ff9ab0',14,90,.45,5);for(let i=0;i<6;i++)sparks(b.x+jit(i,3,40),b.y+jit(i,4,30),'#ffd0dc',3,70,.5,3,-90)},draw(c,k,t){const fade=k>.88?(1-k)/.12:1;c.save();c.globalAlpha=fade;
-    const q=Math.min(1,k/.55),x=a.x+(b.x-40-a.x)*ease(q),hop=k<.55?Math.abs(Math.sin(q*Math.PI*5))*10:0,y=b.y+34-hop;
-    c.translate(x,y);c.scale(S,S);const leg=Math.sin(t*22)*(k<.55?5:0);
-    // legs, shorts and body
-    c.strokeStyle='#1a0f1f';c.lineWidth=2;for(const d of [-1,1]){c.fillStyle='#8a4a1e';c.beginPath();c.rect(d*6-3+d*leg*.3,6,6,12);c.fill();c.stroke();c.fillStyle='#3a2414';c.beginPath();c.ellipse(d*6+d*leg*.3,19,4.5,2.5,0,0,TAU);c.fill()}
-    c.beginPath();c.ellipse(0,-2,13,12,0,0,TAU);outline(c,'#a0602a',2.2);c.fillStyle='#e05a2a';c.beginPath();c.ellipse(0,6,12,5,0,0,Math.PI);c.fill();
-    // blue medical bag on his back
-    c.beginPath();c.rect(-20,-10,10,14);outline(c,'#3a7ad8',2);c.fillStyle='#fff';c.fillRect(-17,-5,4,1.6);c.fillRect(-15.8,-6.2,1.6,4);
-    // arms (hooves)
-    for(const d of [-1,1]){c.save();c.translate(d*12,-4);c.rotate(d*(.4+Math.sin(t*22)*.2*(k<.55?1:0)));c.beginPath();c.ellipse(0,5,3.5,7,0,0,TAU);outline(c,'#a0602a',2);c.restore()}
-    // head: brown face, pale muzzle, big eyes, blue nose
-    c.save();c.translate(0,-24);c.beginPath();c.arc(0,0,14,0,TAU);outline(c,'#a0602a',2.2);c.beginPath();c.ellipse(0,5,9,7,0,0,TAU);c.fillStyle='#ecc89a';c.fill();
-    for(const d of [-1,1]){c.fillStyle='#1a0f1f';c.beginPath();c.ellipse(d*5.5,-1,2.8,3.4,0,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(d*5.5+.9,-2.2,1,0,TAU);c.fill();c.beginPath();c.ellipse(d*15,-4,5,2.6,d*.5,0,TAU);outline(c,'#a0602a',1.6)}
-    c.beginPath();c.ellipse(0,3,3.6,2.6,0,0,TAU);outline(c,'#3a7ad8',1.4);c.strokeStyle='#1a0f1f';c.lineWidth=1.4;c.beginPath();c.arc(0,6,3,.2*Math.PI,.8*Math.PI);c.stroke();
-    // antlers poking out beside the hat
-    c.strokeStyle='#6a3e1a';c.lineWidth=3;c.lineCap='round';for(const d of [-1,1]){c.beginPath();c.moveTo(d*10,-12);c.quadraticCurveTo(d*20,-20,d*24,-30);c.moveTo(d*19,-20);c.lineTo(d*28,-22);c.moveTo(d*22,-26);c.lineTo(d*18,-36);c.stroke()}
-    // pink top hat with a white X
-    c.beginPath();c.ellipse(0,-13,17,4,0,0,TAU);outline(c,'#ff7aa8',2);c.beginPath();c.moveTo(-11,-14);c.lineTo(-10,-34);c.quadraticCurveTo(0,-38,10,-34);c.lineTo(11,-14);c.closePath();outline(c,'#ff7aa8',2);
-    c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(-5,-30);c.lineTo(5,-20);c.moveTo(5,-30);c.lineTo(-5,-20);c.stroke();c.fillStyle='#d8406a';c.fillRect(-11,-18,22,3);c.restore();c.restore();
-    // treatment: a red medical cross and soft healing light over you
-    if(k>.55){const q2=(k-.55)/.45;c.save();c.globalAlpha=fade*(1-q2*.6);c.translate(b.x,b.y-10-q2*20);const sc=.6+q2*.7;c.scale(sc,sc);c.fillStyle='#e8204a';c.fillRect(-8,-24,16,48);c.fillRect(-24,-8,48,16);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(-8,-24,16,48);c.strokeRect(-24,-8,48,16);c.restore();
-      c.save();c.globalCompositeOperation='lighter';c.globalAlpha=fade*.5*(1-q2);glow(c,b.x,b.y,90,'rgba(255,170,200,.5)');c.restore()}}});sfxText({x:b.x+36,y:b.y-70},'治療!','#ff9ab0',26,-.1,.58)},
+  // Red Hawk (Luffy, second pass 2026-12-07, fire redone as one continuous flame): his arm shoots across with the fist
+  // coated in black haki, the friction lighting one sheet of fire that streams back along the arm and engulfs the
+  // fist, and it erupts into a single billowing fireball on the enemy.
+  redhawk(a,b,col,o){add({dur:1.6,at:.38,hit(){impact(b,'#ff5a1a',false);shake(9,380)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const ox=a.x,oy=a.y-12,tx=b.x-30,ty=b.y,ang=Math.atan2(ty-oy,tx-ox),L=Math.hypot(tx-ox,ty-oy);
+    const e=k<.12?ease(k/.12)*.15:k<.38?.15+.85*Math.pow((k-.12)/.26,1.3):k<.55?1:Math.max(0,1-ease((k-.55)/.3)),fx=ox+Math.cos(ang)*L*e,fy=oy+Math.sin(ang)*L*e;
+    if(k>.4){const p=(k-.4)/.6;fireBall(c,b.x,b.y,110,p,t,5)}
+    if(e>0&&k<.85){const P=[];for(let i=0;i<=9;i++){const u=.3+.7*i/9;P.push([ox+(fx-ox)*u,oy+(fy-oy)*u])}const bx=-Math.cos(ang)*.55,by=-.85,bl=Math.hypot(bx,by);fireSheet(c,P,bx/bl,by/bl,40+e*34,t,2);
+     rubberArm(c,ox,oy,fx,fy,17,.05,'#f0c49b');const F=[];for(let i=0;i<=6;i++){const an=ang+Math.PI/2+(i/6-.5)*2.6;F.push([fx+Math.cos(an)*30,fy+Math.sin(an)*30])}fireSheet(c,F,bx/bl,by/bl,88,t,7);bigFistUp(c,fx,fy,28,ang,'#1c1a22')}
+    c.restore()}})},
+  // Chopper (Luffy, second pass 2026-12-07, no figure): the ship's doctor's pink top hat with its white cross hops in
+  // beside him, bandages wind round him, a big green medical cross pulses, ailments float off as grey motes, and
+  // orange speed chevrons reach his friends.
+  chopper(a,b,col,o){add({dur:1.9,draw(c,k,t){c.save();c.globalAlpha=fo(k);const hx=b.x+140,gy=b.y+40,q=Math.min(1,k/.3),bx=hx+60*(1-q),hop=Math.abs(Math.sin(q*Math.PI*3))*40*(1-q);
+    c.save();c.translate(bx,gy-hop);c.scale(1.4,1.4);c.beginPath();c.ellipse(0,0,28,8,0,0,TAU);outline(c,'#ff7aa8',2.5);c.beginPath();c.moveTo(-18,0);c.lineTo(-16,-38);c.quadraticCurveTo(0,-42,16,-38);c.lineTo(18,0);c.closePath();outline(c,'#ff8ab4',2.5);c.fillStyle='#e85a90';c.fillRect(-17.5,-8,35,6);
+     c.save();c.translate(0,-22);c.rotate(Math.PI/4);c.fillStyle='#ffffff';c.strokeStyle=INK;c.lineWidth=1.5;for(const r of [0,Math.PI/2]){c.save();c.rotate(r);c.beginPath();c.rect(-11,-3.5,22,7);c.fill();c.stroke();c.restore()}c.restore();c.restore();
+    if(k>.25){const p=Math.min(1,(k-.25)/.35);c.save();c.lineWidth=10;for(let j=0;j<3;j++){const yy=b.y-30+j*26;c.strokeStyle='rgba(250,250,240,.9)';c.beginPath();for(let i=0;i<=30*p;i++){const an=i/30*TAU*1.0+j,xx=b.x+Math.cos(an)*44;c.lineTo(xx,yy+Math.sin(an)*8)}c.stroke();c.strokeStyle='rgba(200,190,170,.7)';c.lineWidth=1.5;c.stroke();c.lineWidth=10}c.restore()}
+    if(k>.45){const p=(k-.45)/.55,pu=1+.08*Math.sin(p*18);c.save();c.globalAlpha*=Math.min(1,p*4)*(p>.7?(1-p)/.3:1);plusSign(c,b.x,b.y,30*pu,'#6aff8a');c.restore();for(let i=0;i<8;i++){const u=(p*1.2+i/8)%1;c.fillStyle='rgba(150,150,160,'+(.8*(1-u))+')';c.beginPath();c.arc(b.x+jit(i,4,46)+u*jit(i,5,40),b.y+jit(i,6,30)-u*70,5,0,TAU);c.fill()}
+     for(const d of [-1,1]){c.save();c.globalAlpha*=1-p;c.translate(b.x+d*(70+p*90),b.y+40);c.scale(d,1);c.fillStyle='#ff9a3a';for(let j=0;j<2;j++){c.beginPath();c.moveTo(j*14,-12);c.lineTo(j*14+12,0);c.lineTo(j*14,12);c.lineTo(j*14+5,0);c.closePath();c.fill()}c.restore()}}
+    c.restore()}})},
   // ---- Tanjiro items (Claude 2026-11-05) ----
   // Nichirin Blade: Tanjiro's black blade sweeps across in a Water Surface Slash, a blue water arc trailing the steel
   nichirin(a,b,col,o){add({dur:.75,at:.38,hit(){hitAt(b,'#7fc4ff',false,'水面斬り','#cfe8ff');sparks(b.x,b.y,'#9cd2ff',14,220,.45,3)},draw(c,k,t){const q=ease(Math.min(1,k/.4)),fade=k>.6?(1-k)/.4:1;c.save();c.globalAlpha=fade;c.translate(b.x,b.y);
@@ -4348,28 +4397,44 @@ const HFX=(()=>{
      c.save();c.globalAlpha*=.4;c.fillStyle='#a88aff';c.beginPath();c.arc(ox,oy,34,0,TAU);c.fill();c.restore();c.beginPath();c.moveTo(ox+26,oy);c.bezierCurveTo(ox+16,oy-30,ox-22,oy-26,ox-26,oy);c.bezierCurveTo(ox-24,oy+22,ox+10,oy+30,ox+26,oy);c.fillStyle='#8a6aff';c.fill();c.strokeStyle='#e8deff';c.lineWidth=3;c.stroke();c.fillStyle='#f4eeff';c.beginPath();c.arc(ox-6,oy-6,8,0,TAU);c.fill()}
     if(k>=.62){const p=(k-.62)/.38,ox=b.x-150,oy=b.y-60;glassShards(c,ox,oy,p,10,120,'#9a7aff',3);if(p<.3)hitStar(c,ox,oy,40*(1-p/.3)+8,.2,'#f4eeff')}
     c.restore()}})},
-  // Gear Third (Luffy): he bites his thumb, blows air into his arm and it inflates into a giant fist that slams down
-  gear3(a,b,col,o){add({dur:1.2,at:.8,hit(){hitAt(b,'#ff6a4a',true,'ゴムゴムの巨人の銃','#ffd27a');shake(14,500);boom(b.x,b.y+10,90,'#c8a080')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const g=ease(Math.min(1,k/.4)),q=k<.45?0:ease(Math.min(1,(k-.45)/.35)),R=14+46*g,p=lerp({x:a.x+20,y:a.y-90},{x:b.x,y:b.y-10},q);
-    c.strokeStyle=INK;c.lineWidth=16;c.beginPath();c.moveTo(a.x,a.y-20);c.quadraticCurveTo(a.x+10,a.y-80,p.x,p.y);c.stroke();c.strokeStyle='#f0c49b';c.lineWidth=11;c.stroke();
-    fist(c,p.x,p.y,R,'#f0c49b',Math.atan2(b.y-a.y,b.x-a.x)+(q?0:-1.2));if(k<.4){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.arc(p.x,p.y,R+6+i*5,0,TAU);c.stroke()}}c.restore()}})},
+  // Gear Third: Elephant Gun (Luffy, second pass 2026-12-07): he blows air into his arm and the fist balloons up to a
+  // giant size with air rushing in, rears back, then launches across and lands like a falling building, leaving a
+  // crater, shockwaves, dust and rubble, before it deflates and snaps back.
+  gear3(a,b,col,o){add({dur:2,at:.62,hit(){impact(b,'#ff6a4a',false);shake(10,440)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,ox=a.x,oy=a.y-20,Rm=Math.min(82,(b.y-top)*.7+30),SK='#f0c49b';
+    const hx0=ox+10,hy0=Math.max(top+Rm+6,oy-110),ang0=Math.atan2(b.y-hy0,b.x-hx0);
+    if(k<.5){const g=ease(Math.min(1,k/.45)),r=18+(Rm-18)*g*(1+.04*Math.sin(t*20)),fx=hx0-Math.cos(ang0)*20*Math.max(0,(k-.42)/.08),fy=hy0;rubberArm(c,ox,oy,fx-Math.cos(ang0)*r*.75,fy-Math.sin(ang0)*r*.75,10+r*.3,-.25,SK);
+     for(let i=0;i<8;i++){const u=((t*2)+i/8)%1,an=i/8*TAU;c.strokeStyle='rgba(235,245,255,'+(.7*(1-u))+')';c.lineWidth=3;c.beginPath();c.arc(fx,fy,r+20+(1-u)*60,an,an+.5);c.stroke()}bigFistUp(c,fx,fy,r,ang0,SK)}
+    else if(k<.62){const q=ease((k-.5)/.12),fx=hx0+(b.x-Rm*.3-hx0)*q,fy=hy0+(b.y-hy0)*q;rubberArm(c,ox,oy,fx-Math.cos(ang0)*Rm*.75,fy-Math.sin(ang0)*Rm*.75,10+Rm*.3,-.1,SK);speedLinesTo(c,fx,fy,ang0,160,8,5,'rgba(255,240,220,.8)');bigFistUp(c,fx,fy,Rm,ang0,SK)}
+    else{const p=(k-.62)/.38,ret=p<.35?0:ease(Math.min(1,(p-.35)/.5)),r=Rm*(1-ret*.75),fx=b.x-Rm*.3+(ox-b.x)*ret,fy=b.y+(oy-b.y)*ret;
+     c.fillStyle='rgba(20,14,18,'+(.6*(1-Math.max(0,p-.6)/.4))+')';c.beginPath();c.ellipse(b.x,b.y+58,110,24,0,0,TAU);c.fill();c.strokeStyle='rgba(20,14,18,.8)';c.lineWidth=3;for(let i=0;i<8;i++){const an=i/8*TAU;c.beginPath();c.moveTo(b.x+Math.cos(an)*60,b.y+58+Math.sin(an)*12);c.lineTo(b.x+Math.cos(an)*140,b.y+58+Math.sin(an)*30);c.stroke()}
+     for(let i=0;i<12;i++){const an=i/12*TAU;gasPuff(c,b.x+Math.cos(an)*(90+p*120),b.y+50+Math.sin(an)*(18+p*24),16+p*18,.7*(1-p))}for(let i=0;i<9;i++)rubble(c,b.x+Math.cos(i*.8)*p*200,b.y+20-p*130+p*p*250,8+i%3*3,p*7+i,i);
+     if(ret<1){rubberArm(c,ox,oy,fx-Math.cos(ang0)*r*.75,fy-Math.sin(ang0)*r*.75,10+r*.3,-.1,SK);bigFistUp(c,fx,fy,r,ang0,SK)}}
+    c.restore()}})},
   // Conqueror's Haki (One Piece): black-and-red lightning crackles out of the user in a pressure wave; weak foes buckle
-  haki(a,b,col,o){add({dur:1.2,at:.4,hit(){sfxText({x:b.x+20,y:b.y-70},'覇王色','#ff4a5a',34);shake(10,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=a.x,y=a.y-20,r=ease(Math.min(1,k/.6))*Math.hypot(b.x-x,b.y-y)*1.1;
+  haki(a,b,col,o){add({dur:1.2,at:.4,hit(){shake(8,400)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=a.x,y=a.y-20,r=ease(Math.min(1,k/.6))*Math.hypot(b.x-x,b.y-y)*1.1;
     c.strokeStyle='rgba(20,0,10,.6)';c.lineWidth=14;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke();c.strokeStyle='rgba(255,40,60,.5)';c.lineWidth=3;c.stroke();
     for(let i=0;i<10;i++){const an=i/10*TAU+jit(i,step(t),.2);c.strokeStyle=i%2?'#1a0a14':'#ff2a3a';c.lineWidth=3;c.beginPath();let px=x,py=y;c.moveTo(px,py);for(let s=0;s<6;s++){px+=Math.cos(an+jit(i,s+step(t),.6))*r/6;py+=Math.sin(an+jit(i+3,s+step(t),.6))*r/6;c.lineTo(px,py)}c.stroke()}c.restore()}})},
-  // Thunderbolt Tempo (Nami, Clima-Tact): a thundercloud forms over the target and a bolt drops out of it
-  thundertempo(a,b,col,o){add({dur:1.1,at:.68,hit(){hitAt(b,'#ffe04a',false,'サンダーボルト=テンポ','#fff6c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.5));
-    for(let i=0;i<5;i++)if(!SPR.draw(c,'k_smoke_07',b.x-50+i*25,b.y-130+jit(i,1,6),70*q,{tint:'#4a4a5a',alpha:.8,rot:i}))puff(c,b.x-50+i*25,b.y-130,18*q,'rgba(70,70,90,.8)',i);
-    if(k>.6&&k<.85){c.globalCompositeOperation='lighter';if(!SPR.draw(c,'k_spark_05',b.x,b.y-60,150,{tint:'#fff6a0',add:true,sx:.6})){c.strokeStyle='#fff6a0';c.lineWidth=4;c.beginPath();c.moveTo(b.x,b.y-120);c.lineTo(b.x-10,b.y-60);c.lineTo(b.x+8,b.y-50);c.lineTo(b.x,b.y);c.stroke()}glow(c,b.x,b.y,60,'rgba(255,250,180,.6)')}c.restore()}})},
-  // Pop Green (Usopp): a seed pellet from Kabuto lands and bursts into a fast-growing plant
-  popgreen(a,b,col,o){add({dur:1.35,at:.55,hit(){hitAt(b,'#5ad84a',false)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
-    // Pop Green (redrawn 2026-12-04): Usopp's Kabuto slingshot snaps, the seed lands and bursts into vines and a big
-    // flytrap that rears up and snaps its jaws shut on the enemy.
-    if(k<.3){const q=k/.3,pull=q<.4?q/.4:1;c.strokeStyle='#8a5a2a';c.lineWidth=4;c.beginPath();c.moveTo(a.x-10,a.y+10);c.lineTo(a.x,a.y-14);c.lineTo(a.x+10,a.y+10);c.moveTo(a.x,a.y-14);c.lineTo(a.x,a.y+20);c.stroke();c.strokeStyle='#e8e0c8';c.lineWidth=1.5;c.beginPath();c.moveTo(a.x-10,a.y-10);c.lineTo(a.x,a.y-10+pull*16);c.lineTo(a.x+10,a.y-10);c.stroke()}
-    if(k>.1&&k<.5){const p=arcAt({x:a.x,y:a.y-14},{x:b.x,y:b.y+30},(k-.1)/.4,80);c.fillStyle='#6a4a2a';c.beginPath();c.arc(p.x,p.y,5,0,TAU);c.fill()}
-    if(k>=.48){const r=ease(Math.min(1,(k-.48)/.25)),bx=b.x,by=b.y+40;c.strokeStyle='#2f7a2a';c.lineWidth=5;for(let i=0;i<5;i++){const an=-Math.PI/2+(i-2)*.5,L=50*r;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx+Math.cos(an)*L*.5+jit(i,1,12),by+Math.sin(an)*L*.5,bx+Math.cos(an)*L,by+Math.sin(an)*L);c.stroke();c.fillStyle='#6ad84a';c.beginPath();c.ellipse(bx+Math.cos(an)*L,by+Math.sin(an)*L,7*r,3.5*r,an,0,TAU);c.fill()}
-     const hy=by-70*r,snap=k<.62?.9:Math.max(0,.9-(k-.62)*8);c.strokeStyle='#2f7a2a';c.lineWidth=7;c.beginPath();c.moveTo(bx,by);c.quadraticCurveTo(bx-20,by-35*r,bx,hy);c.stroke();
-     c.save();c.translate(bx,hy);for(const d of [-1,1]){c.save();c.rotate(d*snap);c.beginPath();c.ellipse(0,d*-16,26*r,16*r,0,d>0?Math.PI:0,d>0?TAU:Math.PI);c.closePath();c.fillStyle='#4ab83a';c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();c.fillStyle='#d8344a';c.beginPath();c.ellipse(0,d*-10,18*r,6*r,0,0,TAU);c.fill();
-      c.fillStyle='#fff';for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*7-3,0);c.lineTo(i*7,d*-6);c.lineTo(i*7+3,0);c.fill()}c.restore()}c.restore()}
+  // Nami: Thunderbolt Tempo (Luffy, second pass 2026-12-07): three weather balls (cool, heat and thunder) float up from
+  // her Clima-Tact and merge into a big dark thundercloud over the enemy, which flickers and drops a thick forked bolt
+  // onto it with a ring of sparks, then rain falls.
+  thundertempo(a,b,col,o){add({dur:1.9,at:.55,hit(){impact(b,'#ffe04a',false);shake(7,300)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,cx=b.x,cy=Math.max(top+44,b.y-140);
+    if(k<.32){const q=ease(k/.32);[['#6ab8ff','#e0f2ff'],['#ff7a4a','#ffe0c8'],['#ffe04a','#fffbe0']].forEach(([b1,c1],i)=>{const sx=a.x+(i-1)*22,sy=a.y-30,x=sx+(cx-sx)*q+Math.sin(q*Math.PI)*(i-1)*60,y=sy+(cy-sy)*q-Math.sin(q*Math.PI)*50;kiOrb(c,x,y,10,b1,c1)})}
+    if(k>.25){const g=ease(Math.min(1,(k-.25)/.25)),fade=k>.85?(1-k)/.15:1;c.save();c.globalAlpha*=fade;for(let i=0;i<11;i++){const ox=(i-5)*17*g,oy=jit(i,1,10)*g;c.fillStyle=i%2?'#3a3a4a':'#4a4a5c';c.beginPath();c.arc(cx+ox,cy+oy,(22+jit(i,2,8))*g+4,0,TAU);c.fill()}c.fillStyle='#2a2a38';c.beginPath();c.ellipse(cx,cy+12*g,90*g,16*g,0,0,TAU);c.fill();
+     if(k<.55&&Math.sin(t*30)>.6){c.strokeStyle='rgba(255,240,150,.8)';c.lineWidth=2;c.beginPath();c.moveTo(cx-30+jit(step(t),1,40),cy);c.lineTo(cx+jit(step(t),2,40),cy+8);c.stroke()}c.restore()}
+    if(k>.5&&k<.66){const p=(k-.5)/.16;c.save();c.globalAlpha*=1-p*.6;bolt(c,cx+jit(step(t),3,10),cy+14,b.x,b.y,step(t),9,'#fff2a0',3);c.restore();c.strokeStyle='rgba(255,236,120,'+(1-p)+')';c.lineWidth=6;c.beginPath();c.arc(b.x,b.y,30+p*80,0,TAU);c.stroke()}
+    if(k>.6){const p=(k-.6)/.4;c.strokeStyle='rgba(150,190,255,'+(.6*(1-p))+')';c.lineWidth=2;for(let i=0;i<14;i++){const u=((t*2)+i/14)%1,x=cx-80+jit(i,5,80)+80;c.beginPath();c.moveTo(x-u*6,cy+20+u*(b.y+40-cy));c.lineTo(x-u*6-3,cy+32+u*(b.y+40-cy));c.stroke()}}
+    c.restore()}})},
+  // Usopp: Pop Green (Luffy, second pass 2026-12-07): a seed pellet arcs off his slingshot and pops in the ground at
+  // the enemy's feet; thick vines burst up and coil round it, and a huge man-eating plant head blooms above and
+  // snaps down on it.
+  popgreen(a,b,col,o){add({dur:2,at:.6,hit(){impact(b,'#5ad84a',false);shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d,g=b.y+58;
+    if(k<.28){const q=k/.28,x=a.x+(b.x-a.x)*q,y=a.y-30+(g-a.y+30)*q-Math.sin(q*Math.PI)*140;c.strokeStyle='rgba(140,200,100,.5)';c.lineWidth=3;c.beginPath();for(let j=0;j<6;j++){const qq=Math.max(0,q-j*.02);c.lineTo(a.x+(b.x-a.x)*qq,a.y-30+(g-a.y+30)*qq-Math.sin(qq*Math.PI)*140)}c.stroke();c.beginPath();c.arc(x,y,7,0,TAU);outline(c,'#6a8a3a',2)}
+    else{const gr=ease(Math.min(1,(k-.28)/.3));if(k<.45)for(let i=0;i<8;i++){const an=i/8*TAU,p=(k-.28)/.17;gasPuff(c,b.x+Math.cos(an)*30*p,g-4-p*20,10+p*10,.6*(1-p))}
+     for(let v=0;v<5;v++){const vx=b.x-70+v*35,hh=(80+v%2*40)*gr;c.lineCap='round';c.beginPath();for(let j=0;j<=20;j++){const u=j/20;if(u>gr)break;c.lineTo(vx+Math.sin(u*7+v+t*2)*22*u,g-u*hh)}c.strokeStyle=INK;c.lineWidth=12;c.stroke();c.strokeStyle=v%2?'#3aa83a':'#4ac84a';c.lineWidth=8;c.stroke();
+      if(gr>.5)for(let j=1;j<4;j++){const u=j/4*gr,lx=vx+Math.sin(u*7+v+t*2)*22*u,ly=g-u*hh;c.save();c.translate(lx,ly);c.rotate((j%2?1:-1)*.8);c.beginPath();c.ellipse(10,0,12,5,0,0,TAU);outline(c,'#5ad84a',1.5);c.restore()}}
+     if(k>.42){const q=ease(Math.min(1,(k-.42)/.16)),hx=b.x,hy=Math.max(top+50,b.y-90),bite=k<.58?.5:k<.66?.5-ease((k-.58)/.08)*.5:.05*Math.sin(t*12)+.05,R=46*q;c.save();c.globalAlpha*=k>.85?(1-k)/.15:1;c.translate(hx,hy+(k>.58?Math.min(1,(k-.58)/.08)*30:0));
+      c.strokeStyle=INK;c.lineWidth=14;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(30,50,0,g-hy);c.stroke();c.strokeStyle='#3aa83a';c.lineWidth=9;c.stroke();
+      for(const d of [-1,1]){c.save();c.rotate(d*bite);c.beginPath();c.ellipse(0,d*R*.25,R,R*.55,0,d<0?Math.PI:0,d<0?TAU:Math.PI);c.closePath();outline(c,'#4ac84a',3);c.fillStyle='#c83a5a';c.beginPath();c.ellipse(0,d*R*.25,R*.8,R*.32,0,d<0?Math.PI:0,d<0?TAU:Math.PI);c.fill();c.fillStyle='#f8f8f0';for(let i=0;i<7;i++){const xx=-R*.7+i*R*.23;c.beginPath();c.moveTo(xx,d*R*.25);c.lineTo(xx+R*.1,d*R*.25-d*R*.2);c.lineTo(xx+R*.2,d*R*.25);c.closePath();c.fill()}c.restore()}c.restore()}}
     c.restore()}})},
   // Resonance (Nobara Kugisaki): her hammer drives a nail into the straw doll and the target is hit by the same blow, shield or not
   resonance(a,b,col,o){add({dur:1.2,at:.7,hit(){hitAt(b,'#c8945a',false,'共鳴り','#ffe0a8');sparks(b.x,b.y,'#ff8ab0',10,200,.5,2,0)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=a.x+20,y=a.y-70;
@@ -4554,10 +4619,14 @@ const HFX=(()=>{
     else if(k<.6){const q=ease((k-.38)/.2),x=m.x+(b.x-m.x)*q,y=m.y+(b.y-m.y)*q,ang=Math.atan2(b.y-m.y,b.x-m.x);c.save();c.translate(x,y);c.rotate(ang);c.beginPath();c.moveTo(0,-46);c.quadraticCurveTo(-140*q-40,-10,-220*q-60,0);c.quadraticCurveTo(-140*q-40,10,0,46);c.closePath();c.fillStyle='rgba(60,230,110,.45)';c.fill();c.beginPath();c.moveTo(0,-26);c.quadraticCurveTo(-90*q-30,-6,-150*q-40,0);c.quadraticCurveTo(-90*q-30,6,0,26);c.closePath();c.fillStyle='rgba(200,255,210,.6)';c.fill();c.restore();kiOrb(c,x,y,50,'#2ad85a','#e8ffe8')}
     else{const p=(k-.6)/.4,R=60+p*110;c.save();c.globalAlpha*=1-p;c.fillStyle='rgba(60,230,110,.35)';c.beginPath();c.arc(b.x,b.y,R,Math.PI,TAU);c.ellipse(b.x,b.y,R,R*.3,0,0,Math.PI);c.fill();c.strokeStyle='#bfffcf';c.lineWidth=6;c.beginPath();c.arc(b.x,b.y,R,Math.PI,TAU);c.stroke();c.restore();for(let i=0;i<10;i++){const an=i/10*TAU,v=40+p*140;c.fillStyle='rgba(140,255,170,'+(1-p)+')';c.beginPath();c.arc(b.x+Math.cos(an)*v,b.y+Math.sin(an)*v*.6,4,0,TAU);c.fill()}}
     c.restore()}})},
-  // Franky: Radical Beam - Franky braces both forearms together and twin cyan beams fire from his wrist cannons
-  radicalbeam(a,b,col,o){add({dur:1.1,at:.68,hit(){hitAt(b,'#3ad8ff',true,'ラディカルビーム','#cff4ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const src={x:a.x+20,y:a.y-26},ang=Math.atan2(b.y-src.y,b.x-src.x);
-    c.save();c.translate(src.x,src.y);c.rotate(ang);c.fillStyle='#5a7ab8';c.strokeStyle=INK;c.lineWidth=2;for(const d of [-1,1]){c.beginPath();c.roundRect(-30,d*9-6,34,12,4);c.fill();c.stroke();c.fillStyle='#ffd23f';c.font='900 9px sans-serif';c.fillText('★',-24,d*9+3);c.fillStyle='#5a7ab8'}
-    if(k>.45){const q=ease(Math.min(1,(k-.45)/.2)),d2=Math.hypot(b.x-src.x,b.y-src.y)*q;c.globalCompositeOperation='lighter';for(const d of [-1,1]){c.fillStyle='rgba(60,210,255,.6)';c.fillRect(4,d*9-7,d2,14);c.fillStyle='rgba(230,250,255,.95)';c.fillRect(4,d*9-2.5,d2,5)}}else{c.globalCompositeOperation='lighter';for(const d of [-1,1])glow(c,6,d*9,14*k/.45,'rgba(60,210,255,.9)')}c.restore();c.restore()}})},
+  // Franky: Radical Beam (Luffy, second pass 2026-12-07): two chunky blue cyborg forearm cannons lock side by side, cyan
+  // light gathers in their muzzles, then twin thick cyan beams fire into the enemy and blow out in a cyan blast.
+  radicalbeam(a,b,col,o){add({dur:1.7,at:.46,hit(){impact(b,'#3ad8ff',false);shake(8,360)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const ox=a.x+20,oy=a.y-40,ang=Math.atan2(b.y-oy,b.x-ox),nx=-Math.sin(ang),ny=Math.cos(ang),inq=ease(Math.min(1,k/.15));
+    const mz=[];for(const d of [-1,1]){const cx=ox+nx*d*16,cy=oy+ny*d*16;c.save();c.translate(cx,cy);c.rotate(ang);c.globalAlpha*=inq;c.beginPath();c.rect(-56,-12,62,24);outline(c,'#4a6aa8',2.5);c.fillStyle='#2a3a6a';c.fillRect(-56,-12,10,24);c.fillStyle='#c8d4e8';for(let i=0;i<3;i++){c.beginPath();c.arc(-36+i*14,-7,2,0,TAU);c.fill()}c.beginPath();c.rect(6,-9,10,18);outline(c,'#8a9ab8',2);c.restore();mz.push({x:cx+Math.cos(ang)*16,y:cy+Math.sin(ang)*16})}
+    if(k>.12&&k<.46){const p=(k-.12)/.34;for(const m of mz){kiOrb(c,m.x,m.y,6+p*10,'#3ad8ff','#e8fbff');for(let i=0;i<5;i++){const u=((t*2)+i/5)%1,an=i/5*TAU+t;c.fillStyle='rgba(120,230,255,'+u+')';c.beginPath();c.arc(m.x+Math.cos(an)*40*(1-u),m.y+Math.sin(an)*40*(1-u),2.5,0,TAU);c.fill()}}}
+    if(k>=.42&&k<.82){const w=(k<.48?(k-.42)/.06:k>.72?(.82-k)/.1:1)*18;for(const m of mz)railBeam(c,m,{x:b.x,y:b.y},w,1,'#2ab8e8','#8aeaff','#f0fdff')}
+    if(k>.46){const p=(k-.46)/.54;for(let i=0;i<3;i++){const u=Math.max(0,p*1.3-i*.15);if(u>0&&u<1){c.strokeStyle='rgba(90,220,255,'+(1-u)+')';c.lineWidth=7-i*2;c.beginPath();c.arc(b.x,b.y,30+u*110,0,TAU);c.stroke()}}}
+    c.restore()}})},
   // Claws: each monster's own
   // Saibaman: the little green plant-man leaps on and scratches with stubby claws, head-first
   saiclaw(a,b,col,o){add({dur:.8,at:.45,hit(){hitAt(b,'#5ab84a',false,'キキッ','#c8ff9a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.4,1.4);c.translate(-b.x,-b.y);const q=k<.45?ease(k/.45):1,p=arcAt(a,{x:b.x-24,y:b.y-20},q,80);
@@ -4661,9 +4730,14 @@ const HFX=(()=>{
   gravroom(a,b,col,o){add({dur:1.3,at:.75,hit(){sfxText({x:b.x+20,y:b.y-80},'100倍','#ff4a5a',32)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.translate(b.x,b.y);c.scale(1.2,1.2);c.translate(-b.x,-b.y);const q=ease(Math.min(1,k/.6));c.fillStyle='rgba(230,230,240,.15)';c.strokeStyle='#cfd6de';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y+40,90,Math.PI,TAU);c.fill();c.stroke();
     c.fillStyle='#2a2a34';c.beginPath();c.roundRect(b.x-26,b.y-46,52,22,4);c.fill();c.fillStyle='#ff3a4a';c.font='900 14px monospace';c.textAlign='center';c.fillText(Math.round(1+99*q)+'x',b.x,b.y-30);
     c.strokeStyle='rgba(180,140,255,.6)';c.lineWidth=2;for(let i=0;i<9;i++){const x=b.x-70+i*17,y=b.y-20+((t*120*q+i*13)%60);c.beginPath();c.moveTo(x,y);c.lineTo(x,y+14);c.stroke()}c.restore()}})},
-  // Gum-Gum Storm (Luffy): in Gear Second, steaming, he fires a downpour of stretching punches from above
-  gomustorm(a,b,col,o){add({dur:1.2,at:.6,hit(){hitAt(b,'#ff6a4a',true,'ゴムゴムの暴風雨','#ffd27a')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<5;i++)if(!SPR.draw(c,'k_smoke_04',a.x+jit(i,1,20),a.y-30-((t*60+i*14)%50),50,{tint:'#ff9a8a',alpha:.5}))puff(c,a.x,a.y-40,14,'rgba(255,150,140,.4)',i);
-    for(let i=0;i<14;i++){const st=i*.04,q=Math.min(1,Math.max(0,(k-st)/.2));if(!q||q>=1)continue;const from={x:b.x-40+jit(i,2,60),y:b.y-150},p=lerp(from,{x:b.x+jit(i,3,30),y:b.y+jit(i,4,20)},q);c.strokeStyle='#f0c49b';c.lineWidth=6;c.beginPath();c.moveTo(from.x,from.y);c.lineTo(p.x,p.y);c.stroke();fist(c,p.x,p.y,10,'#f0c49b',Math.PI/2)}c.restore()}})},
+  // Gum-Gum Storm (Luffy, second pass 2026-12-07): steaming in Gear Second, he fires stretching punches up and over
+  // so they come down on the enemy like a storm, a downpour of fists from the sky, each one pocking the ground.
+  gomustorm(a,b,col,o){const N=22;add({dur:1.9,at:.35,hit(){impact(b,'#ff6a4a',false);shake(7,640)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const M=c.getTransform(),top=-M.f/M.d;
+    for(let i=0;i<5;i++){const u=((t*1.3)+i/5)%1;c.save();c.globalAlpha*=.55*(1-u);c.fillStyle='#ffd0dc';c.beginPath();c.arc(a.x+jit(i,1,30),a.y-30-u*70,10+u*14,0,TAU);c.fill();c.restore()}
+    for(let i=0;i<N;i++){const k0=.08+i*.03,q=(k-k0)/.12;if(q<0)continue;const sx=b.x-150+jit(i,1,90),sy=top+4,tx=b.x+jit(i,2,60),ty=b.y+jit(i,3,44),ang=Math.atan2(ty-sy,tx-sx);
+     if(q<1){const e=q<.6?ease(q/.6):1-ease((q-.6)/.4),fx=sx+(tx-sx)*e,fy=sy+(ty-sy)*e;rubberArm(c,sx,sy,fx,fy,9,0,'#f0c49b');bigFist(c,fx,fy,18,ang,'#f0c49b',0);if(q>.55&&q<.75)hitStar(c,tx,ty+16,22,i,'#fff0c8')}
+     if(q>.6){const al=Math.max(0,1-(k-.7)/.3);c.fillStyle='rgba(20,14,18,'+(.5*al)+')';c.beginPath();c.ellipse(tx,b.y+58+jit(i,4,6),12,4,0,0,TAU);c.fill()}}
+    c.restore()}})},
   // Constant Flux (Tanjiro, Water Tenth Form): a water dragon that grows longer and stronger with every coil, snaking forward
   constantflux(a,b,col,o){add({dur:1.2,at:.75,hit(){hitAt(b,'#5ab8ff',false,'生生流転','#cfeaff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.75)),N=Math.round(6+18*q);
     for(let i=N;i>=0;i--){const u=i/24,p=lerp({x:a.x,y:a.y},b,Math.max(0,q-u*.6)),y=p.y+Math.sin(u*10+t*8)*20*(1-u*.5),r=(14-u*8)*(.6+.6*q);c.fillStyle=i%2?'rgba(90,180,255,.85)':'rgba(150,215,255,.85)';c.beginPath();c.arc(p.x,y,r,0,TAU);c.fill();c.strokeStyle='#e8f6ff';c.lineWidth=1.5;c.stroke()}
@@ -5498,18 +5572,31 @@ const HFX=(()=>{
     else if(k<.5){const q=ease((k-.3)/.2),dx=b.x-m.x,dy=b.y-m.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;c.lineWidth=4;c.strokeStyle='rgba(255,230,140,.8)';c.beginPath();for(let i=0;i<=30;i++){const u=i/30*q,w=Math.sin(u*28-t*20)*12;c.lineTo(m.x+dx*u+nx*w,m.y+dy*u+ny*w)}c.stroke();kiOrb(c,m.x+dx*q,m.y+dy*q,18,'#ffcc33','#fffbe0')}
     else{const p=(k-.5)/.5;if(p<.35)starShape(c,b.x,b.y,60*(1-p/.35)+14,8,p*2,'#fff0a0',3);for(let i=0;i<8;i++){const u=Math.min(1,p*1.3),sx=b.x+(m.x-60-b.x)*u+Math.sin(i*1.7)*40*Math.sin(u*Math.PI),sy=b.y+(m.y-b.y)*u-Math.sin(u*Math.PI)*(40+i*8);c.fillStyle='rgba(255,215,80,'+(1-p)+')';c.beginPath();c.arc(sx,sy,4,0,TAU);c.fill()}}
     c.restore()}})},
-  // Armament Haki: black hardening spreads up the arm with a red glint
-  armament105(a,b,col,o){add({dur:1,at:.55,hit(){hitAt(a,'#3a3a4a',false);sparks(a.x+40,a.y-40,'#ff4a4a',8,120,.35,2)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55));
-    // Armament Haki (redrawn 2026-12-04): a big fist and forearm; glossy black hardening climbs from the knuckles up the
-    // arm, a white sheen slides across it and small red sparks crackle once it sets.
-    c.translate(a.x+10,a.y-20);c.rotate(-.5);c.scale(1.7,1.7);c.fillStyle='#f0c49b';c.fillRect(0,-8,50,16);c.strokeStyle=INK;c.lineWidth=2;c.strokeRect(0,-8,50,16);
-    c.fillStyle='#16161e';c.fillRect(50-50*q,-8,50*q,16);fist(c,60,0,13,q>.2?'#16161e':'#f0c49b',0);
-    if(q>.5){const sx=(t*80)%90-10;c.globalAlpha=fo(k)*.7;c.fillStyle='#ffffff';c.beginPath();c.moveTo(sx,-7);c.lineTo(sx+8,-7);c.lineTo(sx+2,7);c.lineTo(sx-6,7);c.closePath();c.fill()}
-    if(k>.55){c.globalAlpha=fo(k);c.strokeStyle='#ff3a3a';c.lineWidth=1.4;for(let i=0;i<2;i++){const s0=step(t)+i*5,x0=30+jit(s0,1,24);c.beginPath();c.moveTo(x0,-10);c.lineTo(x0+jit(s0,2,6),-18);c.lineTo(x0+jit(s0,3,8),-24);c.stroke()}}
+  // Armament Haki (Luffy, second pass 2026-12-07, fixed): his forearm rises beside him with the fist clenched, glossy
+  // black hardening creeps from the knuckles down the arm, a white sheen sweeps across it, red sparks crackle round the
+  // fist and a dark steel shield forms around him; then the arm drops back down out of view. The arm is never faded,
+  // so no see-through copy of it shows.
+  armament105(a,b,col,o){add({dur:1.4,draw(c,k,t){const M=c.getTransform(),x=b.x+130,y0=b.y+70,up=k<.16?ease(k/.16):k>.72?1-ease(Math.min(1,(k-.72)/.16)):1,fy=y0-110*up,fr=34,hard=ease(Math.max(0,Math.min(1,(k-.14)/.3)));
+    if(k>.42){const p=ease(Math.min(1,(k-.42)/.18));c.save();c.globalAlpha=k>.8?Math.max(0,(1-k)/.2):1;domeShield(c,b.x,b.y,80,p,'rgb(120,120,150)');c.restore()}
+    if(up<=0)return;c.save();c.beginPath();c.rect(x-80,-M.f/M.d-50,160,y0+20-(-M.f/M.d-50));c.clip();
+    const arm=(col2)=>{c.lineCap='butt';c.strokeStyle=INK;c.lineWidth=36;c.beginPath();c.moveTo(x,y0+60);c.lineTo(x,fy+fr*.6);c.stroke();c.strokeStyle=col2;c.lineWidth=30;c.stroke();bigFist(c,x,fy,fr,-Math.PI/2,col2,0)};
+    const yb=fy-fr-4+(y0+60-(fy-fr-4))*hard;
+    if(hard<1){c.save();c.beginPath();c.rect(x-60,yb,120,y0+80-yb);c.clip();arm('#f0c49b');c.restore()}
+    if(hard>0){c.save();c.beginPath();c.rect(x-60,fy-fr-10,120,yb-(fy-fr-10));c.clip();arm('#18161e');c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=5;c.beginPath();c.moveTo(x-9,y0+20);c.lineTo(x-9,fy);c.stroke();
+     if(k>.44&&k<.64){const p=(k-.44)/.2,sy=fy-fr+p*(y0-fy+fr);c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.moveTo(x-40,sy);c.lineTo(x+40,sy-24);c.lineTo(x+40,sy-10);c.lineTo(x-40,sy+14);c.closePath();c.fill()}c.restore()}
+    if(hard>0&&hard<1){c.strokeStyle='rgba(140,140,160,.8)';c.lineWidth=2;c.beginPath();for(let i=0;i<=10;i++)c.lineTo(x-15+i*3,yb+Math.sin(i*1.7+t*10)*3);c.stroke()}
+    if(k>.4&&k<.7){for(let i=0;i<3;i++){if(Math.sin(t*25+i*2)>.3){const an=jit(step(t),i,3),r1=fr+6,r2=fr+30;c.strokeStyle='#ff3a3a';c.lineWidth=2.5;c.beginPath();c.moveTo(x+Math.cos(an)*r1,fy+Math.sin(an)*r1);c.lineTo(x+Math.cos(an+.2)*(r1+r2)/2+6,fy+Math.sin(an+.2)*(r1+r2)/2);c.lineTo(x+Math.cos(an)*r2,fy+Math.sin(an)*r2);c.stroke()}}}
     c.restore()}})},
-  // Observation Haki: a purple ripple sweeps out and ghost outlines show where the enemy will strike
-  observation105(a,b,col,o){add({dur:.9,at:.4,hit(){hitAt(a,'#c8a8ff',false,'見聞色','#e8d8ff')},draw(c,k,t){c.save();for(let i=0;i<3;i++){const r=(k*1.3-i*.2)*160;if(r<=0)continue;c.globalAlpha=Math.max(0,1-r/160);c.strokeStyle='#c8a8ff';c.lineWidth=3;c.beginPath();c.arc(a.x,a.y,r,0,TAU);c.stroke()}
-    c.globalAlpha=fo(k)*.5;for(let i=0;i<3;i++)fist(c,b.x-40-i*30,b.y-20+i*14,12,'#c8a8ff',Math.PI);c.restore()}})},
+  // Observation Haki (Luffy, second pass 2026-12-07): a violet eye opens beside him and ripples of sensing sweep out; a
+  // ghostly preview line shows the enemy's coming strike, the strike then rips through where he was, but his afterimage
+  // has already slipped aside.
+  observation105(a,b,col,o){add({dur:1.9,draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=b.x,y=b.y,ex=x+120,ey=y-20,op=ease(Math.min(1,k/.2))*(k>.8?(1-k)/.2:1);
+    c.save();c.translate(ex,ey);c.globalAlpha*=op;c.beginPath();c.moveTo(-30,0);c.quadraticCurveTo(0,-22*op,30,0);c.quadraticCurveTo(0,22*op,-30,0);c.closePath();outline(c,'#efe6ff',2.5);c.beginPath();c.arc(0,0,11*op,0,TAU);c.fillStyle='#8a5ad8';c.fill();c.fillStyle='#1a1028';c.beginPath();c.arc(0,0,5*op,0,TAU);c.fill();c.restore();
+    for(let i=0;i<3;i++){const u=((k*1.6)+i/3)%1;if(k>.7)break;c.strokeStyle='rgba(200,168,255,'+(.7*(1-u))+')';c.lineWidth=3;c.beginPath();c.arc(x,y,40+u*150,0,TAU);c.stroke()}
+    const sx=x+220,sy=y-90;if(k>.2&&k<.5){c.save();c.setLineDash([10,8]);c.lineDashOffset=-t*60;c.strokeStyle='rgba(220,190,255,'+Math.min(1,(k-.2)/.1)+')';c.lineWidth=3;c.beginPath();c.moveTo(sx,sy);c.lineTo(x-60,y+40);c.stroke();c.restore()}
+    const dodge=k<.45?0:k<.55?ease((k-.45)/.1):k<.75?1:1-ease((k-.75)/.15);if(dodge>0){c.save();c.globalAlpha*=.6;c.strokeStyle='#c8a8ff';c.lineWidth=4;c.beginPath();c.roundRect?c.roundRect(x-34-dodge*56,y-34,68,68,10):c.rect(x-34-dodge*56,y-34,68,68);c.stroke();c.fillStyle='rgba(180,150,255,.18)';c.fill();c.restore()}
+    if(k>.5&&k<.68){const q=(k-.5)/.08;slashStreak(c,(sx+x-60)/2,(sy+y+40)/2,Math.atan2(y+40-sy,x-60-sx),Math.hypot(x-60-sx,y+40-sy),q,k>.6?(.68-k)/.08:1,10,'#b88aff')}
+    c.restore()}})},
   // Selfless State: a calm green leaf drifts down and the outlines around him go transparent
   selfless105(a,b,col,o){add({dur:1,at:.45,hit(){hitAt(a,'#bfffd0',false,'無我','#e8fff0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<5;i++)petal(c,a.x-40+i*20+Math.sin(t*3+i)*8,a.y-70+k*90+i*6,9,t*2+i,'#7ad89a');
     c.strokeStyle='rgba(191,255,208,.8)';c.lineWidth=2;c.setLineDash([4,6]);c.beginPath();c.arc(a.x,a.y,30+k*20,0,TAU);c.stroke();c.setLineDash([]);c.restore()}})},
