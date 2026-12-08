@@ -1649,9 +1649,9 @@ const HFX=(()=>{
    const bx=(i)=>P[i][0]-ux*H*.06*sc,by=(i)=>P[i][1]-uy*H*.06*sc;c.beginPath();c.moveTo(bx(0),by(0));for(let i=1;i<n;i++)c.lineTo(bx(i),by(i));
    for(let i=n-1;i>=0;i--){const [tx,ty]=top[i],pv=i<n-1?top[i+1]:[P[n-1][0],P[n-1][1]],mx=(tx+pv[0])/2-ux*H*.12*sc,my=(ty+pv[1])/2-uy*H*.12*sc;c.quadraticCurveTo(mx,my,tx,ty)}c.quadraticCurveTo((top[0][0]+P[0][0])/2-ux*H*.1*sc,(top[0][1]+P[0][1])/2-uy*H*.1*sc,bx(0),by(0));c.closePath();
    let cx=0,cy=0;for(const[x,y]of P){cx+=x/n;cy+=y/n}const g=c.createLinearGradient(cx,cy,cx+ux*H*sc,cy+uy*H*sc);g.addColorStop(0,c0);g.addColorStop(.55,c0);g.addColorStop(1,c1);c.fillStyle=g;c.fill()}}
- function fireBall(c,x,y,R,p,t,seed=0){if(p<=0||p>=1)return;const g=ease(Math.min(1,p/.3)),fade=p<.55?1:Math.max(0,1-(p-.55)/.45);
+ function fireBall(c,x,y,R,p,t,seed=0,pal=null){if(p<=0||p>=1)return;const g=ease(Math.min(1,p/.3)),fade=p<.55?1:Math.max(0,1-(p-.55)/.45);
   if(p>.35){const q=(p-.35)/.65,sr=R*(.7+.6*q);c.save();c.globalAlpha*=.6*(1-q);c.fillStyle='#3a3036';c.beginPath();for(let i=0;i<=36;i++){const an=i/36*TAU,r=sr*(1+.12*Math.sin(an*7+seed+t*2));c.lineTo(x+Math.cos(an)*r,y-R*.4-q*R*.9+Math.sin(an)*r*.75)}c.closePath();c.fill();c.restore()}
-  c.save();for(const [sc,col] of [[1,'#c8321a'],[.78,'#ff8a24'],[.5,'#ffe48a']]){const r0=R*g*sc*(p<.55?1:Math.max(0,1-ease((p-.55)/.45)));c.fillStyle=col;c.beginPath();for(let i=0;i<=48;i++){const an=i/48*TAU,up=Math.max(0,-Math.sin(an)),lob=1+.13*Math.sin(an*9+seed+t*12)+.08*Math.sin(an*5-t*8),tongue=up*up*(.35+.25*Math.sin(an*11+t*14+seed));c.lineTo(x+Math.cos(an)*r0*lob,y+Math.sin(an)*r0*lob*.85-tongue*r0)}c.closePath();c.fill()}c.restore()}
+  c.save();for(const [sc,col] of (pal||[[1,'#c8321a'],[.78,'#ff8a24'],[.5,'#ffe48a']])){const r0=R*g*sc*(p<.55?1:Math.max(0,1-ease((p-.55)/.45)));c.fillStyle=col;c.beginPath();for(let i=0;i<=48;i++){const an=i/48*TAU,up=Math.max(0,-Math.sin(an)),lob=1+.13*Math.sin(an*9+seed+t*12)+.08*Math.sin(an*5-t*8),tongue=up*up*(.35+.25*Math.sin(an*11+t*14+seed));c.lineTo(x+Math.cos(an)*r0*lob,y+Math.sin(an)*r0*lob*.85-tongue*r0)}c.closePath();c.fill()}c.restore()}
  // Tanjiro helpers (2026-12-07). katana: a sword drawn along +x from the guard (hilt behind the origin): curved blade,
  // pale cutting edge, oval guard, wrapped grip; zig adds a lightning pattern (Zenitsu). fireRing: ONE continuous band of
  // fire along an ellipse arc (three nested layers of the same outline), tongues licking outward or upward.
@@ -1882,6 +1882,41 @@ const HFX=(()=>{
   for(const [x,y] of [[-2,-6],[28,-4]]){c.beginPath();c.arc(x,y,5.5,0,TAU);outline(c,'#7a4a26',1.2);c.strokeStyle='#e8d8c0';c.lineWidth=1;c.beginPath();c.moveTo(x-3,y-3);c.lineTo(x+3,y+3);c.moveTo(x+3,y-3);c.lineTo(x-3,y+3);c.stroke()}
   c.strokeStyle=INK;c.lineWidth=5;c.beginPath();c.arc(-30,8,5,.2,4);c.stroke();c.strokeStyle='#ff8a5a';c.lineWidth=3.4;c.stroke();c.fillStyle='#4aa04a';for(const [x,y] of [[10,8],[-6,9],[24,8]]){c.beginPath();c.arc(x,y,2.2,0,TAU);c.fill()}
   for(let i=0;i<6;i++){const u=(t*1.6+i/6)%1;bub(-30+i*11+Math.sin(i*3)*4,-4+Math.cos(i*2)*6,1+u*3)}c.restore()}
+ // Jinwoo helpers (2026-12-08). shadowPool: a flat pool of shadow on the ground with a ragged violet rim and wisps.
+ // darkPuff: a billow of black-violet shadow smoke. glowEyes: a pair of glowing eyes (open 0..1). antHead: Beru's ant head
+ // facing +x (mandibles open with snap). scythe: an insect forelimb with a hooked blade along +x. wyvernDraw: Kaisel facing
+ // +x, wings flapping with f in -1..1. knightHelm: Igris's helm with visor slit and long red plume, pauldrons below.
+ // longSword: a straight longsword along +x from the guard. towerShield: Iron's spiked tower shield. bearPaw: a huge paw
+ // with four hooked claws pointing +y. sysWindow: the System's blue window frame (w x h, centred).
+ const VIOLET3=[[1,'#5a2ab8'],[.75,'#9a5cff'],[.48,'#e0c8ff']];
+ function shadowPool(c,x,y,rx,ry,t){if(rx<=1)return;c.save();c.fillStyle='rgba(12,6,22,.92)';c.beginPath();for(let i=0;i<=40;i++){const an=i/40*TAU,r=1+.08*Math.sin(an*6+t*3)+.05*Math.sin(an*11-t*5);c.lineTo(x+Math.cos(an)*rx*r,y+Math.sin(an)*ry*r)}c.closePath();c.fill();c.strokeStyle='rgba(150,100,255,.7)';c.lineWidth=2;c.stroke();
+  c.strokeStyle='rgba(120,80,230,.45)';c.lineWidth=2;c.lineCap='round';for(let i=0;i<6;i++){const u=((t*.9+i/6)%1),wx=x+jit(i,3,rx*.8);c.beginPath();c.moveTo(wx,y-2);c.quadraticCurveTo(wx+Math.sin(t*3+i)*8,y-14-u*24,wx+Math.sin(t*2+i)*4,y-20-u*40);c.stroke()}c.restore()}
+ function darkPuff(c,x,y,r,seed,t){if(r<=1)return;c.save();for(const [dy,f,cl] of [[r*.12,1,'#0c0814'],[0,.86,'#1e1430'],[-r*.12,.6,'#3a2a5a']]){c.beginPath();const ad=(px,py,pr)=>{c.moveTo(px+pr,py);c.arc(px,py,pr,0,TAU)};ad(x,y+dy,r*f*.62);for(let i=0;i<7;i++){const an=i/7*TAU+seed,pr=r*f*(.42+.12*Math.sin(i*2.3+seed+t*.8));ad(x+Math.cos(an)*r*f*.55,y+dy+Math.sin(an)*r*f*.34,pr)}c.fillStyle=cl;c.fill()}c.restore()}
+ function glowEyes(c,x,y,sp,op,cl='#c8a8ff',tilt=.18){if(op<=0)return;c.save();for(const d of [-1,1]){const g=c.createRadialGradient(x+d*sp,y,0,x+d*sp,y,14);g.addColorStop(0,cl);g.addColorStop(1,'rgba(120,60,255,0)');c.fillStyle=g;c.beginPath();c.arc(x+d*sp,y,14,0,TAU);c.fill();c.fillStyle='#f4ecff';c.beginPath();c.ellipse(x+d*sp,y,5,2.2*op,d*tilt,0,TAU);c.fill()}c.restore()}
+ function antHead(c,snap){c.save();c.lineJoin='round';c.lineCap='round';c.beginPath();c.ellipse(-34,46,24,42,-.25,0,TAU);outline(c,'#140e1e',2);c.strokeStyle='rgba(150,110,255,.35)';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();c.ellipse(-34,46,22,40-i*0,-.25,-.4+i*.1,.4+i*.1);c.stroke()}
+  c.strokeStyle='#241a38';c.lineWidth=3;for(const d of [0,1]){c.beginPath();c.moveTo(-6+d*8,-18);c.quadraticCurveTo(-28+d*10,-72,-62+d*16,-64-d*12);c.stroke()}
+  for(const d of [-1,1]){c.save();c.translate(28,8);c.rotate(d*(.15+.45*snap));c.beginPath();c.moveTo(0,-4*d);c.quadraticCurveTo(26,-6*d,34,10*d);c.quadraticCurveTo(22,2*d,0,6*d);c.closePath();outline(c,'#2a2040',1.6);c.restore()}
+  c.beginPath();c.moveTo(-30,-6);c.quadraticCurveTo(-20,-30,10,-24);c.quadraticCurveTo(40,-14,38,6);c.quadraticCurveTo(30,26,0,24);c.quadraticCurveTo(-26,20,-30,-6);c.closePath();outline(c,'#1d1530',2.4);c.strokeStyle='rgba(160,120,255,.55)';c.lineWidth=2;c.beginPath();c.moveTo(-22,-14);c.quadraticCurveTo(0,-26,26,-14);c.stroke();
+  const g=c.createRadialGradient(10,-8,0,10,-8,12);g.addColorStop(0,'#f4e8ff');g.addColorStop(.45,'#a070ff');g.addColorStop(1,'rgba(120,60,255,0)');c.fillStyle=g;c.beginPath();c.ellipse(10,-8,12,8,-.3,0,TAU);c.fill();c.restore()}
+ function scythe(c){c.save();c.lineJoin='round';c.beginPath();c.moveTo(0,-6);c.lineTo(56,-5);c.lineTo(60,5);c.lineTo(0,6);c.closePath();outline(c,'#1d1530',1.8);c.beginPath();c.moveTo(54,-7);c.quadraticCurveTo(100,-40,128,-14);c.quadraticCurveTo(110,-20,96,-12);c.quadraticCurveTo(80,-2,60,7);c.closePath();outline(c,'#2a2040',1.8);c.strokeStyle='rgba(190,160,255,.8)';c.lineWidth=1.5;c.beginPath();c.moveTo(62,-8);c.quadraticCurveTo(100,-38,126,-15);c.stroke();c.restore()}
+ function wyvernDraw(c,f){c.save();c.lineJoin='round';c.lineCap='round';const wing=(sh,cl)=>{const wy=-70*f*sh;c.beginPath();c.moveTo(8,-6);c.lineTo(-14,wy*.9-8);c.lineTo(-70,wy*1.15-4);c.quadraticCurveTo(-66,wy*.6,-92,wy*.75+6);c.quadraticCurveTo(-74,wy*.35+4,-90,wy*.25+14);c.quadraticCurveTo(-60,wy*.1+6,-36,2);c.closePath();outline(c,cl,2);c.strokeStyle='rgba(150,170,255,.75)';c.lineWidth=1.6;c.beginPath();c.moveTo(-14,wy*.9-8);c.lineTo(-92,wy*.75+6);c.moveTo(-14,wy*.9-8);c.lineTo(-90,wy*.25+14);c.stroke()};
+  wing(.75,'#1e2440');c.beginPath();c.moveTo(-40,2);c.quadraticCurveTo(-90,16,-128,6);c.lineTo(-140,0);c.lineTo(-132,12);c.quadraticCurveTo(-90,26,-40,10);c.closePath();outline(c,'#262c4c',2);
+  c.beginPath();c.ellipse(-6,2,42,13,0,0,TAU);outline(c,'#2a3154',2);c.beginPath();c.moveTo(28,-6);c.quadraticCurveTo(54,-30,76,-26);c.lineTo(80,-14);c.quadraticCurveTo(56,-12,34,8);c.closePath();outline(c,'#2a3154',2);
+  c.beginPath();c.moveTo(72,-30);c.lineTo(104,-24);c.lineTo(110,-18);c.lineTo(88,-14);c.lineTo(76,-12);c.closePath();outline(c,'#2e365a',2);c.strokeStyle='#2a3050';c.lineWidth=3;c.beginPath();c.moveTo(76,-30);c.lineTo(62,-44);c.moveTo(82,-29);c.lineTo(72,-46);c.stroke();
+  const g=c.createRadialGradient(88,-24,0,88,-24,8);g.addColorStop(0,'#e8f0ff');g.addColorStop(1,'rgba(90,120,255,0)');c.fillStyle=g;c.beginPath();c.arc(88,-24,8,0,TAU);c.fill();wing(1,'#323a64');c.restore()}
+ function knightHelm(c,t){c.save();c.lineJoin='round';c.beginPath();c.moveTo(-50,40);c.quadraticCurveTo(-46,18,-20,14);c.lineTo(20,14);c.quadraticCurveTo(46,18,50,40);c.lineTo(50,80);c.lineTo(-50,80);c.closePath();outline(c,'#16101f',2);for(const d of [-1,1]){c.beginPath();c.ellipse(d*40,30,20,13,d*.3,0,TAU);outline(c,'#22183a',2)}
+  c.lineWidth=6;c.strokeStyle='#8a0e22';c.beginPath();c.moveTo(-2,-40);c.bezierCurveTo(-30,-70+Math.sin(t*4)*4,-70,-50,-96,-14+Math.sin(t*5)*6);c.stroke();c.lineWidth=12;c.strokeStyle='rgba(200,16,46,.85)';c.beginPath();c.moveTo(-2,-40);c.bezierCurveTo(-30,-66+Math.sin(t*4)*4,-64,-48,-86,-18+Math.sin(t*5)*6);c.stroke();
+  c.beginPath();c.moveTo(-22,14);c.lineTo(-24,-18);c.quadraticCurveTo(-20,-42,0,-44);c.quadraticCurveTo(20,-42,24,-18);c.lineTo(22,14);c.closePath();outline(c,'#1d1530',2.2);c.strokeStyle='rgba(150,110,255,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,-42);c.lineTo(0,12);c.stroke();
+  c.fillStyle='#ff3040';c.fillRect(-16,-16,32,4);c.fillRect(-2,-16,4,16);const g=c.createRadialGradient(0,-14,0,0,-14,22);g.addColorStop(0,'rgba(255,60,70,.55)');g.addColorStop(1,'rgba(255,0,0,0)');c.fillStyle=g;c.fillRect(-24,-36,48,44);c.restore()}
+ function longSword(c,L){c.save();c.lineJoin='round';c.beginPath();c.rect(-26,-3.5,24,7);outline(c,'#2a1a2a',1.4);c.beginPath();c.arc(-28,0,5,0,TAU);outline(c,'#5a4a6a',1.2);c.beginPath();c.rect(-3,-14,6,28);outline(c,'#3a3048',1.4);
+  c.beginPath();c.moveTo(3,-5);c.lineTo(L-16,-4);c.lineTo(L,0);c.lineTo(L-16,4);c.lineTo(3,5);c.closePath();const g=c.createLinearGradient(0,-5,0,5);g.addColorStop(0,'#3a3046');g.addColorStop(.5,'#9a90b0');g.addColorStop(1,'#2a2236');c.fillStyle=g;c.fill();c.strokeStyle=INK;c.lineWidth=1.4;c.stroke();c.strokeStyle='rgba(255,90,100,.6)';c.lineWidth=1;c.beginPath();c.moveTo(6,-3.5);c.lineTo(L-14,-3);c.stroke();c.restore()}
+ function towerShield(c){c.save();c.lineJoin='round';c.beginPath();c.moveTo(-40,-80);c.quadraticCurveTo(0,-96,40,-80);c.lineTo(40,60);c.quadraticCurveTo(0,88,-40,60);c.closePath();const g=c.createLinearGradient(-40,0,40,0);g.addColorStop(0,'#1a1228');g.addColorStop(.5,'#3a2c58');g.addColorStop(1,'#120c1e');c.fillStyle=g;c.fill();c.strokeStyle='#9a6aff';c.lineWidth=3;c.stroke();
+  c.strokeStyle='rgba(150,110,255,.4)';c.lineWidth=2;c.beginPath();c.moveTo(-30,-70);c.quadraticCurveTo(0,-82,30,-70);c.lineTo(30,52);c.quadraticCurveTo(0,74,-30,52);c.closePath();c.stroke();c.beginPath();c.arc(0,-6,14,0,TAU);outline(c,'#4a3a70',2);
+  c.fillStyle='#c8c0e0';c.strokeStyle=INK;c.lineWidth=1.2;for(const [x,y] of [[0,-6],[-26,-50],[26,-50],[-26,40],[26,40]]){c.beginPath();c.moveTo(x+12,y);c.lineTo(x,y-5);c.lineTo(x,y+5);c.closePath();c.fill();c.stroke()}c.restore()}
+ function bearPaw(c){c.save();c.lineJoin='round';c.beginPath();c.moveTo(-40,-120);c.lineTo(-44,-10);c.quadraticCurveTo(-46,24,0,28);c.quadraticCurveTo(46,24,44,-10);c.lineTo(40,-120);c.closePath();outline(c,'#120a1e',2.4);c.strokeStyle='rgba(150,100,255,.45)';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();c.moveTo(-34+i*16,-110);c.lineTo(-30+i*16,-40);c.stroke()}
+  for(const [i,x] of [-30,-10,10,30].entries()){c.beginPath();c.moveTo(x-6,20);c.quadraticCurveTo(x-4,48+Math.abs(i-1.5)*-4,x+6,58);c.quadraticCurveTo(x+4,40,x+6,20);c.closePath();outline(c,'#e8e0f0',1.4)}c.restore()}
+ function sysWindow(c,w,h,t){c.save();c.fillStyle='rgba(8,24,60,.88)';c.fillRect(-w/2,-h/2,w,h);c.strokeStyle='#5ac8ff';c.lineWidth=2;c.strokeRect(-w/2,-h/2,w,h);c.fillStyle='rgba(90,200,255,.9)';c.fillRect(-w/2,-h/2,w,10);c.strokeStyle='rgba(90,200,255,.12)';c.lineWidth=1;for(let y=-h/2+14;y<h/2;y+=4){c.beginPath();c.moveTo(-w/2,y);c.lineTo(w/2,y);c.stroke()}
+  c.strokeStyle='#bfeaff';c.lineWidth=2.5;for(const [sx,sy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){c.beginPath();c.moveTo(sx*(w/2+5),sy*(h/2-6));c.lineTo(sx*(w/2+5),sy*(h/2+5));c.lineTo(sx*(w/2-6),sy*(h/2+5));c.stroke()}c.restore()}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -2570,10 +2605,13 @@ const HFX=(()=>{
     if(k<.75){sword(-1);sword(1)}
     if(k>.5&&k<.95){const q=(k-.5)/.45,g=Math.min(1,q*5),sh=q>.6?(q-.6)/.4:0;for(const d of [-1,1]){c.save();c.translate(b.x,b.y);c.rotate(d*.7);c.beginPath();const n=12;for(let i=0;i<=n;i++){const u=i/n*g;c.lineTo(-80+160*u,(i%2?-6:3)*(1-sh))}for(let i=n;i>=0;i--){const u=i/n*g;c.lineTo(-80+160*u,(i%2?2:7)*(1-sh))}c.closePath();c.fillStyle='#5a0a1a';c.fill();c.strokeStyle='#eaf6ff';c.lineWidth=2;c.stroke();c.restore()}}
     boarMask(c,mx,my,1.45,t);c.restore()}})},
-  // Knight Killer: he vanishes, reappears behind the enemy and stabs
-  backstab(a,b,col,o){add({dur:.7,at:.55,hit(){hitAt(b,col,false,'背後',col)},draw(c,k){const ga=k<.25?1-k/.25:0;c.globalAlpha=ga;c.fillStyle='#120a22';c.beginPath();c.ellipse(a.x,a.y,14,24,0,0,TAU);c.fill();
-    if(k>.3){c.globalAlpha=Math.min(1,(k-.3)/.1)*(k>.8?(1-k)/.2:1);const x=b.x+60,y=b.y;c.beginPath();c.ellipse(x,y,14,24,0,0,TAU);outline(c,'#1d1033',2.5);c.fillStyle='#a07cff';c.fillRect(x-6,y-14,3,2);c.fillRect(x+2,y-14,3,2);
-     const st=Math.min(1,(k-.45)/.1);c.beginPath();c.moveTo(x-10,y);c.lineTo(x-10-36*st,y-4);c.lineTo(x-10-30*st,y+4);c.closePath();outline(c,'#cfd6de',2)}}})},
+  // Jinwoo (2026-12-08 second pass).
+  backstab(a,b,col,o){add({dur:1.3,at:.42,hit(){impact(b,col,true);shake(6,240)},draw(c,k,t){c.save();
+    // Knight Killer: a shadow rift tears open right behind the enemy, the long black Knight Killer dagger drives out of it into their back, then pulls back as the rift seals
+    const rx=b.x+95,ry=b.y-6,op=k<.1?0:k<.25?ease((k-.1)/.15):k<.72?1:Math.max(0,1-ease((k-.72)/.16));if(op>0){c.fillStyle='rgba(8,4,16,.95)';c.beginPath();for(let i=0;i<=30;i++){const an=i/30*TAU,r=1+.12*Math.sin(an*7+t*6);c.lineTo(rx+Math.cos(an)*24*op*r,ry+Math.sin(an)*90*op*r)}c.closePath();c.fill();c.strokeStyle='rgba(170,120,255,.85)';c.lineWidth=2.5;c.stroke()}
+    const th=k<.3?0:k<.42?ease((k-.3)/.12):k<.6?1:k<.72?1-ease((k-.6)/.12):0;if(th>0){c.save();c.beginPath();c.rect(rx-400,ry-200,400,400);c.clip();c.translate(rx+60-150*th,ry);c.rotate(Math.PI);c.scale(2.2,2.2);c.beginPath();c.rect(-34,-4,26,8);outline(c,'#2a0e18',1.4);c.beginPath();c.ellipse(-8,0,3,10,0,0,TAU);outline(c,'#5a4a6a',1.2);c.beginPath();c.moveTo(-5,-4.5);c.lineTo(48,-3);c.lineTo(58,0);c.lineTo(48,3);c.lineTo(-5,4.5);c.closePath();outline(c,'#16121e',1.4);c.strokeStyle='rgba(200,180,255,.85)';c.lineWidth=1;c.beginPath();c.moveTo(-3,-3);c.lineTo(50,-2);c.stroke();c.restore()}
+    if(k>.42&&k<.6){const q=(k-.42)/.18;c.strokeStyle='rgba(200,170,255,'+(1-q)+')';c.lineWidth=3;c.lineCap='round';for(let i=0;i<8;i++){const an=i/8*TAU;c.beginPath();c.moveTo(b.x+20+Math.cos(an)*(14+q*20),b.y+Math.sin(an)*(14+q*20));c.lineTo(b.x+20+Math.cos(an)*(30+q*40),b.y+Math.sin(an)*(30+q*40));c.stroke()}}
+    c.restore()}})},
   // Bakuzan: one enormous horizontal white slash with gusts behind it
   bakuzan(a,b,col,o){add({dur:.6,at:.3,hit(){hitAt(b,'#e8f4ff',true,'縛斬','#e8f4ff')},draw(c,k,t){const q=ease(Math.min(1,k/.25)),fade=k>.55?(1-k)/.45:1;c.globalAlpha=fade;c.beginPath();c.moveTo(b.x-160,b.y);c.quadraticCurveTo(b.x,b.y-14,b.x-160+320*q,b.y);c.quadraticCurveTo(b.x,b.y+8,b.x-160,b.y);outline(c,'#ffffff',3);
     c.strokeStyle='#cfe4ff';c.lineWidth=2;for(let i=0;i<5;i++){const y=b.y+jit(i,1,40);c.beginPath();c.moveTo(b.x-140+jit(i,2,30),y);c.lineTo(b.x-60+jit(i,3,30),y);c.stroke()}}})},
@@ -2802,20 +2840,44 @@ const HFX=(()=>{
      c.strokeStyle='rgba(255,120,120,.6)';c.lineWidth=2;c.beginPath();top.forEach((p,i)=>{const m=[p[0],(p[1]+bot[i][1])/2-3];i?c.lineTo(m[0],m[1]):c.moveTo(m[0],m[1])});c.stroke()}
     if(k>.42){const r=Math.min(1,(k-.42)/.12),f=k>.75?Math.max(0,1-(k-.75)/.25):1;steelCut(c,b.x,b.y,-.45,130,r,f,14);if(k>.5)steelCut(c,b.x,b.y,.55,130,Math.min(1,(k-.5)/.12),f,14)}
     c.restore()}})},
-  // Igris: a red-plumed shadow knight steps out and cuts with a longsword
-  igris(a,b,col,o){add({dur:.95,at:.72,hit(){hitAt(b,'#c8102e',false,'イグリット','#ff5a5a')},draw(c,k){const x=b.x-80,y=b.y+20,rise=ease(Math.min(1,k/.4));c.globalAlpha=Math.min(1,k*3);c.beginPath();c.rect(x-18,y-70*rise,36,70*rise);outline(c,'#1d1033',3);c.beginPath();c.arc(x,y-80*rise,15,0,TAU);outline(c,'#2a1a40',3);
-    c.beginPath();c.moveTo(x,y-95*rise);c.quadraticCurveTo(x-20,y-130*rise,x-36,y-112*rise);c.lineWidth=7;c.strokeStyle='#c8102e';c.stroke();c.fillStyle='#ff4a4a';c.fillRect(x+3,y-82*rise,6,3);
-    if(k>.45){const sw=-1.8+Math.min(1,(k-.45)/.25)*2.4;c.save();c.translate(x+16,y-50);c.rotate(sw);c.beginPath();c.rect(0,-4,110,8);outline(c,'#cfd6de',2.5);c.restore()}}})},
-  // Tank: a giant shadow bear rears up and slams a paw down
-  tank(a,b,col,o){add({dur:1,at:.7,hit(){hitAt(b,'#8a5cff',true,'タンク','#c9a8ff');shake(12,400)},draw(c,k){const x=b.x+20,y=b.y+50,up=k<.55?ease(k/.55):1-ease(Math.min(1,(k-.55)/.15))*.6;c.globalAlpha=Math.min(1,k*3);c.beginPath();c.ellipse(x,y-70*up,70,90*up,0,0,TAU);outline(c,'#160b26',3);
-    for(const ex of [-16,16]){c.beginPath();c.arc(x+ex,y-150*up-10,10,0,TAU);outline(c,'#160b26',2)}c.fillStyle='#a07cff';c.fillRect(x-14,y-140*up,6,3);c.fillRect(x+8,y-140*up,6,3);c.beginPath();c.ellipse(x-70,y-120*up+60*(k>.55?1:0),22,14,0,0,TAU);outline(c,'#160b26',3)}})},
-  // Tusk: the orc shaman raises a staff and hurls violet fireballs
-  tusk(a,b,col,o){add({dur:1,at:.75,hit(){hitAt(b,'#b45cff',false,'タスク','#c9a8ff')},draw(c,k,t){const x=b.x-110,y=b.y+20;c.globalAlpha=Math.min(1,k*3);c.beginPath();c.ellipse(x,y-30,24,40,0,0,TAU);outline(c,'#1d1033',3);c.beginPath();c.arc(x,y-80,16,0,TAU);outline(c,'#1d1033',3);c.fillStyle='#e8e0c8';c.beginPath();c.moveTo(x+6,y-74);c.lineTo(x+14,y-62);c.lineTo(x+4,y-70);c.fill();
-    c.strokeStyle='#5a3a2a';c.lineWidth=4;c.beginPath();c.moveTo(x+24,y);c.lineTo(x+30,y-110);c.stroke();glow(c,x+30,y-114,30,'rgba(180,92,255,.7)');
-    for(let i=0;i<3;i++){const q=Math.min(1,Math.max(0,(k-.35-i*.1)/.3));if(!q||q>=1)continue;const p=lerp({x:x+30,y:y-114},b,q);glow(c,p.x,p.y,24,'rgba(180,92,255,.9)');c.beginPath();c.arc(p.x,p.y,9,0,TAU);c.fillStyle='#e8d0ff';c.fill()}}})},
-  // Iron: a heavy armoured shadow knight charges shield-first
-  iron(a,b,col,o){add({dur:.8,at:.6,hit(){hitAt(b,'#8a5cff',true,'アイアン','#c9a8ff')},draw(c,k){if(k>.66)return;const x=a.x+(b.x-40-a.x)*ease(Math.min(1,k/.6)),y=b.y+10;c.beginPath();c.rect(x-24,y-50,48,80);outline(c,'#22163a',3);c.beginPath();c.arc(x,y-62,16,0,TAU);outline(c,'#2a1e48',3);
-    c.beginPath();c.moveTo(x+30,y-50);c.lineTo(x+56,y-40);c.lineTo(x+56,y+20);c.lineTo(x+30,y+34);c.closePath();outline(c,'#5a4a7a',3);c.fillStyle='#a07cff';c.fillRect(x-6,y-66,12,3)}})},
+  // Jinwoo (2026-12-08 second pass).
+  igris(a,b,col,o){add({dur:1.6,at:.52,hit(){impact(b,'#c8102e',true);shake(7,280)},draw(c,k,t){c.save();
+    // Igris: a shadow pool opens beside the enemy, the red-plumed knight's helm and shoulders rise out of it, his longsword winds up behind and cuts down diagonally with follow-through, then he sinks away
+    const px=b.x-130,gy=b.y+60,pool=k<.1?ease(k/.1):k>.86?Math.max(0,1-ease((k-.86)/.14)):1,rise=k<.1?0:k<.3?ease((k-.1)/.2):k<.72?1:Math.max(0,1-ease((k-.72)/.14));shadowPool(c,px,gy,80*pool,18*pool,t);
+    if(rise>0){c.save();c.beginPath();c.rect(px-400,gy-600,800,600);c.clip();const hy=gy+150-230*rise;const sw=k<.34?-2.5:k<.44?-2.5-.25*ease((k-.34)/.1):k<.54?-2.75+3.6*ease((k-.44)/.1):.85+.12*Math.min(1,(k-.54)/.1);
+     c.save();c.translate(px+40,hy+30);c.rotate(sw);c.scale(1.4,1.4);longSword(c,120);c.restore();c.save();c.translate(px,hy);c.scale(1.3,1.3);knightHelm(c,t);c.restore();c.restore()}
+    if(k>.45&&k<.7){const q=(k-.45)/.25;c.strokeStyle='rgba(255,60,80,'+(.75*(1-q))+')';c.lineWidth=14*(1-q)+2;c.lineCap='round';c.beginPath();c.arc(px+40,gy+150-230+30,168,-2.6,.8);c.stroke()}
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  tank(a,b,col,o){add({dur:1.6,at:.5,hit(){impact(b,'#8a5cff',true);shake(11,400)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d;
+    // Tank: the giant shadow bear's head rises out of a pool beside the enemy with a roar, one huge paw lifts high and slams down on the enemy, cracking the ground
+    const px=b.x-150,gy=b.y+62,pool=k<.1?ease(k/.1):k>.86?Math.max(0,1-ease((k-.86)/.14)):1,rise=k<.1?0:k<.3?ease((k-.1)/.2):k<.72?1:Math.max(0,1-ease((k-.72)/.14));shadowPool(c,px,gy,90*pool,20*pool,t);
+    if(rise>0){c.save();c.beginPath();c.rect(px-400,gy-700,800,700);c.clip();const hy=gy+120-200*rise;c.translate(px,hy);c.scale(1.4,1.4);c.lineJoin='round';
+     for(const d of [-1,1]){c.beginPath();c.arc(d*34,-40,14,0,TAU);outline(c,'#140b22',2)}c.beginPath();c.ellipse(0,0,50,46,0,0,TAU);outline(c,'#140b22',2.2);c.beginPath();c.ellipse(26,14,26,18,.2,0,TAU);outline(c,'#1d1230',2);
+     const mo=k>.3&&k<.5?Math.sin((k-.3)/.2*Math.PI):0;c.fillStyle='#3a0a1a';c.beginPath();c.ellipse(36,26,14,4+mo*10,.2,0,TAU);c.fill();c.fillStyle='#e8e0f0';for(const dx of [28,42]){c.beginPath();c.moveTo(dx,22);c.lineTo(dx+3,22+5+mo*4);c.lineTo(dx+6,22);c.fill()}
+     glowEyes(c,8,-10,14,1);c.restore()}
+    const pw=k<.2?0:k<.42?ease((k-.2)/.22):1,dn=k<.42?0:k<.5?ease((k-.42)/.08):1,lift=k>.66?ease(Math.min(1,(k-.66)/.2)):0,hi=Math.max(top+130,b.y-200);
+    if(pw>0&&lift<1){const x=b.x-10+(1-pw)*-120,y=(hi+(b.y-60-hi)*dn)+lift*-260+(1-pw)*160;c.save();c.translate(x,y);c.scale(1.3*(1-lift*.6),1.3*(1-lift*.6));bearPaw(c);c.restore()}
+    if(k>.5&&k<.8){const q=(k-.5)/.3;c.strokeStyle='rgba(30,16,46,'+(.85*(1-q))+')';c.lineWidth=4;for(let i=0;i<7;i++){const an=Math.PI*(i/6)+Math.PI;let x=b.x,y=b.y+50;c.beginPath();c.moveTo(x,y);for(let j=0;j<3;j++){x+=Math.cos(an+jit(i*3+j,2,.3))*(22+q*14);y+=Math.sin(an+jit(i*3+j,4,.3))*8+6;c.lineTo(x,y)}c.stroke()}c.strokeStyle='rgba(170,130,255,'+(.6*(1-q))+')';c.lineWidth=5;c.beginPath();c.ellipse(b.x,b.y+50,40+q*140,10+q*24,0,0,TAU);c.stroke()}
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  tusk(a,b,col,o){add({dur:1.7,at:.5,hit(){impact(b,'#b45cff',true);shake(6,260)},draw(c,k,t){c.save();
+    // Tusk: the orc shaman's gnarled staff rises out of a shadow pool with a violet flame at its head, and three balls of violet fire arc out of it into the enemy
+    const px=b.x-200,gy=b.y+60,pool=k<.1?ease(k/.1):k>.86?Math.max(0,1-ease((k-.86)/.14)):1,rise=k<.1?0:k<.28?ease((k-.1)/.18):k<.74?1:Math.max(0,1-ease((k-.74)/.12));shadowPool(c,px,gy,70*pool,16*pool,t);
+    const top={x:px+8,y:gy-200*rise+30};if(rise>0){c.save();c.beginPath();c.rect(px-300,gy-600,600,600);c.clip();c.strokeStyle=INK;c.lineWidth=11;c.lineCap='round';c.beginPath();c.moveTo(px-6,gy+40);c.quadraticCurveTo(px+16,gy-80*rise,top.x,top.y);c.stroke();c.strokeStyle='#5a3a24';c.lineWidth=7;c.stroke();
+     c.strokeStyle='#5a3a24';c.lineWidth=5;c.beginPath();c.moveTo(top.x,top.y+6);c.quadraticCurveTo(top.x-22,top.y-6,top.x-16,top.y-26);c.moveTo(top.x,top.y+6);c.quadraticCurveTo(top.x+22,top.y-4,top.x+18,top.y-24);c.stroke();c.fillStyle='#e8e0c8';c.beginPath();c.moveTo(top.x-6,top.y+14);c.lineTo(top.x-14,top.y+30);c.lineTo(top.x-2,top.y+18);c.fill();c.restore();
+     fireBall(c,top.x,top.y-14,22,.45,t,2,VIOLET3)}
+    for(let i=0;i<3;i++){const t0=.28+i*.08,q=(k-t0)/.2;if(q<0)continue;if(q<1){const p=arcAt({x:top.x,y:top.y-14},{x:b.x+jit(i,2,20),y:b.y+jit(i,3,20)},ease(q),90+i*20);fireBall(c,p.x,p.y,20,.45,t,i,VIOLET3);for(let j=1;j<5;j++){const pp=arcAt({x:top.x,y:top.y-14},{x:b.x,y:b.y},Math.max(0,ease(q)-j*.05),90+i*20);c.fillStyle='rgba(150,90,255,'+(.4-j*.08)+')';c.beginPath();c.arc(pp.x,pp.y,12-j*2,0,TAU);c.fill()}}
+     else fireBall(c,b.x+jit(i,2,20),b.y+jit(i,3,20),60,Math.min(.999,(q-1)/2.2+.05),t,i,VIOLET3)}
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  iron(a,b,col,o){add({dur:1.5,at:.42,hit(){impact(b,'#8a5cff',true);shake(9,320)},draw(c,k,t){c.save();const M=c.getTransform(),x0=-M.e/M.a;
+    // Iron: the huge shadow knight's spiked tower shield charges in from the side, glowing eyes over the rim, slams into the enemy, then sinks into a shadow pool
+    const run=k<.42?Math.pow(k/.42,1.6):1,bx=b.x-80,x=x0-80+(bx-x0+80)*run-(k>.42&&k<.55?Math.sin((k-.42)/.13*Math.PI)*16:0),gy=b.y+70,sink=k>.66?ease(Math.min(1,(k-.66)/.22)):0;
+    if(k>.6)shadowPool(c,bx,gy,70*Math.min(1,(k-.6)/.08)*(k>.92?Math.max(0,1-(k-.92)/.08):1),16,t);
+    if(k<.42)for(let i=0;i<5;i++){const u=((t*3+i/5)%1);darkPuff(c,x-60-u*80,gy-10-u*10,(10+u*16)*(1-u*.5),i,t)}
+    if(sink<1){c.save();c.beginPath();c.rect(x-300,gy-500,600,500);c.clip();c.translate(x,b.y-10+sink*190);c.scale(1.3,1.3);glowEyes(c,-14,-92,9,1);c.beginPath();c.arc(-14,-88,24,Math.PI,0);outline(c,'#1d1530',2);towerShield(c);c.restore()}
+    c.restore()}})},
   // Parts Bullet: Head (redrawn 2026-12-06): blood bursts from his card and a big crimson blood bullet with a bone tip
   // spirals across, drilling into the enemy in a heavy blood splash. No drawn head, no text.
   headshot(a,b,col,o){const m={x:a.x,y:a.y-30},ang=Math.atan2(b.y-m.y,b.x-m.x);add({dur:1.1,at:.42,hit(){impact(b,'#c8102e',true);shake(7,280)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
@@ -4006,17 +4068,24 @@ const HFX=(()=>{
     c.globalAlpha=fade;for(let i=0;i<10;i++){const x=tx+jit(i,3,90),h=g*(30+jit(i,4,1)*25+Math.sin(t*3+i)*4);rubble(c,x,ty+56-Math.abs(h),4+i%3*2,i+t*.5,i)}
     c.strokeStyle='rgba(196,163,255,.7)';c.lineWidth=2;for(let i=0;i<6;i++){const x=tx-60+i*24,y0=ty-90;c.beginPath();c.moveTo(x,y0+g*10);c.lineTo(x,y0+20+g*30);c.stroke()}
     c.restore()}})},
-  // Shadow Exchange: the card sinks into a black pool and rises again through a second pool beside it
-  shadowexchange(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.85?(1-k)/.15:1;c.save();c.globalAlpha=fade;for(const [x,ph] of [[a.x,0],[a.x+60,.4]]){const q=Math.max(0,Math.min(1,(k-ph)/.5)),r=26*Math.sin(q*Math.PI);
-    c.beginPath();c.ellipse(x,a.y+24,r+6,(r+6)*.3,0,0,TAU);c.fillStyle='rgba(10,0,25,.85)';c.fill();c.strokeStyle='#8a5cff';c.lineWidth=2;c.stroke();
-    for(let i=0;i<6;i++){c.beginPath();c.moveTo(x+jit(i,1,r),a.y+24);c.lineTo(x+jit(i,1,r)+jit(i,2,4),a.y+24-r*1.4*(.4+.6*((i*7)%5)/5));c.strokeStyle='rgba(120,80,255,.6)';c.stroke()}}c.restore()}})},
-  // The System: a blue game window pops up with a quest line and a LEVEL UP flash
-  thesystem(a,b,col,o){add({dur:1.3,draw(c,k,t){const fade=k>.85?(1-k)/.15:1,op=ease(Math.min(1,k/.2));c.save();c.globalAlpha=fade;c.translate(a.x,a.y-50);c.scale(op,op);
-    c.fillStyle='rgba(10,30,70,.85)';c.fillRect(-60,-26,120,52);c.strokeStyle='#5ac8ff';c.lineWidth=2;c.strokeRect(-60,-26,120,52);c.fillStyle='#5ac8ff';c.fillRect(-60,-26,120,12);
-    c.fillStyle='#0a1e46';c.font='900 9px "Arial Black",Impact,sans-serif';c.textAlign='center';c.fillText('QUEST',0,-17);
-    c.fillStyle='#d8f2ff';c.font='700 9px Arial,sans-serif';c.fillText('Daily Quest: Strength Training',0,0);
-    const bar=Math.min(1,Math.max(0,(k-.2)/.4));c.strokeStyle='#5ac8ff';c.strokeRect(-46,8,92,7);c.fillStyle='#5ac8ff';c.fillRect(-46,8,92*bar,7);c.restore()}});
-    sfxText({x:a.x,y:a.y-90},'LEVEL UP!','#5ac8ff',20,0,.6)},
+  // Jinwoo (2026-12-08 second pass).
+  shadowexchange(a,b,col,o){add({dur:1.7,draw(c,k,t){c.save();const M=c.getTransform(),x0=-M.e/M.a,W=c.canvas.width/M.a;
+    // Shadow Exchange: a shadow pool opens under Jinwoo and his shadow spirals down into it, a violet streak races underground, and a second pool far across bursts upward in a fountain of shadow
+    const P1={x:Math.max(b.x,x0+90),y:b.y+60},P2={x:Math.min(x0+W-110,P1.x+300),y:b.y+60},o1=k<.1?ease(k/.1):k<.55?1:Math.max(0,1-ease((k-.55)/.12)),o2=k<.4?0:k<.5?ease((k-.4)/.1):k<.85?1:Math.max(0,1-ease((k-.85)/.15));
+    shadowPool(c,P1.x,P1.y,90*o1,20*o1,t);shadowPool(c,P2.x,P2.y,90*o2,20*o2,t);
+    if(k<.45){const q=k/.45;for(let i=0;i<14;i++){const u=((q*1.4+i/14)%1),an=u*TAU*2+i,R=110*(1-u);c.fillStyle='rgba(20,10,36,'+(.85*(1-u*.3))+')';c.beginPath();c.arc(P1.x+Math.cos(an)*R,P1.y-80*(1-u)+Math.sin(an)*R*.3,8+10*(1-u),0,TAU);c.fill()}}
+    if(k>.3&&k<.55){const q=ease((k-.3)/.2),x=P1.x+(P2.x-P1.x)*q;c.strokeStyle='rgba(170,120,255,.85)';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(Math.max(P1.x,x-120),P1.y+14);c.lineTo(x,P1.y+14);c.stroke();c.fillStyle='#e0c8ff';c.beginPath();c.arc(x,P1.y+14,5,0,TAU);c.fill()}
+    if(k>.48&&k<.9){const q=(k-.48)/.42;for(let i=0;i<18;i++){const u=Math.min(1,q*1.6-i*.03);if(u<=0)continue;const an=-Math.PI/2+jit(i,4,.7),v=160+Math.abs(jit(i,5,90)),x=P2.x+Math.cos(an)*v*u*.6,y=P2.y+Math.sin(an)*v*u+u*u*160,r=(14+i%3*5)*Math.max(0,1-u*.9);if(r>1)darkPuff(c,x,y,r,i,t)}}
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  thesystem(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();const sc=k<.12?ease(k/.12):k>.84?Math.max(0,1-ease((k-.84)/.16)):1;if(sc<=.01){c.restore();return}
+    // The System: a big blue status window pops up beside Jinwoo, its four stat bars climb one after another, then a glowing up-chevron rises out of it with a level-up ring
+    const cx=b.x+160,cy=b.y-20;c.save();c.translate(cx,cy);c.scale(sc*1.6,sc*1.6);sysWindow(c,140,92,t);
+    c.save();c.translate(-50,8);c.beginPath();c.rect(-18,-26,36,52);c.strokeStyle='rgba(90,200,255,.7)';c.lineWidth=1.5;c.stroke();c.fillStyle='#8ae0ff';c.beginPath();c.moveTo(0,-14);c.lineTo(12,0);c.lineTo(5,0);c.lineTo(5,14);c.lineTo(-5,14);c.lineTo(-5,0);c.lineTo(-12,0);c.closePath();c.fill();c.restore();
+    for(let i=0;i<4;i++){const f=Math.min(1,Math.max(0,(k-.18-i*.1)/.16)),base=.3+i*.1,y=-20+i*14;c.strokeStyle='rgba(90,200,255,.6)';c.lineWidth=1;c.strokeRect(-22,y,86,7);c.fillStyle='#5ac8ff';c.fillRect(-22,y,86*base,7);if(f>0){c.fillStyle='#bff0ff';c.fillRect(-22+86*base,y,86*(.95-base)*f,7)}}
+    c.restore();
+    if(k>.62){const q=Math.min(1,(k-.62)/.22);c.save();c.translate(cx,cy-90-q*60);c.scale(sc*(1+q*.3),sc*(1+q*.3));c.fillStyle='rgba(140,220,255,'+(1-q*.6)+')';for(const dy of [0,18]){c.beginPath();c.moveTo(-26,dy+12);c.lineTo(0,dy-12);c.lineTo(26,dy+12);c.lineTo(18,dy+18);c.lineTo(0,dy+2);c.lineTo(-18,dy+18);c.closePath();c.fill()}c.restore();c.strokeStyle='rgba(140,220,255,'+(.8*(1-q))+')';c.lineWidth=3;c.beginPath();c.ellipse(cx,cy,120+q*80,80+q*50,0,0,TAU);c.stroke()}
+    c.restore()}})},
   // Demon King's Daggers (redrawn 2026-12-05): two long black daggers crackling with violet lightning cross-slash the
   // enemy in an X; the cuts hang, then burst into purple sparks.
   demonkingdaggers(a,b,col,o){const tx=b?b.x:a.x+120,ty=b?b.y:a.y;add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;c.lineCap='round';const s=step(t);
@@ -4026,14 +4095,15 @@ const HFX=(()=>{
      if(q<1){shadowDagger(c,p.x,p.y,an,70);for(let i=0;i<2;i++)zap(c,p.x,p.y,p.x+jit(i,s+d,30),p.y+jit(i+2,s+d,30),s+i,'#c4a3ff',1.6)}}
     if(k>.45){const q=(k-.45)/.55;for(let i=0;i<14;i++){const an=i/14*TAU,d=20+q*80;c.globalAlpha=fade*(1-q);c.fillStyle=i%2?'#c4a3ff':'#7a4adf';c.beginPath();c.arc(tx+Math.cos(an)*d,ty+Math.sin(an)*d,3*(1-q)+1,0,TAU);c.fill()}}
     c.restore()}})},
-  // Shadow Extraction: "Arise." black-violet smoke pours out of the fallen enemy, sinks into a dark pool beside Jinwoo, and a shadow soldier rises from it with glowing eyes
-  extraction(a,b,col,o){const tx=b?b.x:a.x+160,ty=b?b.y:a.y,px=a.x+52,py=a.y+20;add({dur:2,draw(c,k,t){const fade=k>.9?(1-k)/.1:1;c.save();c.globalAlpha=fade;
-    if(k<.55){const q=k/.55;for(let i=0;i<22;i++){const p=(q*1.3-i/30);if(p<0||p>1)continue;const x=tx+(px-tx)*p,y=ty-20+(py-ty+20)*p-Math.sin(p*Math.PI)*60+jit(i,step(t),6);c.fillStyle='rgba(30,10,50,'+(.75*(1-Math.abs(p-.5)))+')';c.beginPath();c.arc(x,y,9+jit(i,0,3),0,TAU);c.fill()}}
-    const pool=Math.min(1,k/.3);c.fillStyle='rgba(10,4,20,.9)';c.beginPath();c.ellipse(px,py,30*pool,7*pool,0,0,TAU);c.fill();c.strokeStyle='rgba(150,100,255,.6)';c.lineWidth=1.5;c.stroke();
-    if(k>.5){const q=ease(Math.min(1,(k-.5)/.3)),h=64*q;c.save();c.beginPath();c.rect(px-40,py-80,80,80);c.clip();c.fillStyle='#0c0814';c.beginPath();c.moveTo(px-14,py);c.lineTo(px-16,py-h*.55);c.lineTo(px-10,py-h*.75);c.lineTo(px+10,py-h*.75);c.lineTo(px+16,py-h*.55);c.lineTo(px+14,py);c.fill();
-      c.beginPath();c.arc(px,py-h*.85,9,0,TAU);c.fill();c.beginPath();c.moveTo(px-9,py-h*.88);c.lineTo(px,py-h-8);c.lineTo(px+9,py-h*.88);c.fill();c.restore();
-      c.globalCompositeOperation='lighter';for(const ex of [-4,4])glow(c,px+ex,py-h*.86,5,'rgba(120,170,255,.95)');glow(c,px,py-h*.5,30,'rgba(120,80,255,.25)')}
-    c.restore()}});sfxText({x:a.x+20,y:a.y-70},'ARISE.','#c4a3ff',18,-.04,.45)},
+  // Jinwoo (2026-12-08 second pass).
+  extraction(a,b,col,o){const tx=b?b.x:a.x+160,ty=b?b.y:a.y;add({dur:2,draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d;
+    // Shadow Extraction: black-violet shadow is drawn up out of the fallen enemy in streams, gathers into a spinning vortex overhead where a soldier's eyes open, then the vortex dives down into a shadow pool by the card
+    const V={x:tx-140,y:Math.max(top+110,ty-150)},Pd={x:a.x,y:a.y-40},vr=k<.2?0:k<.45?ease((k-.2)/.25):k<.72?1:Math.max(0,1-ease((k-.72)/.14));
+    if(k<.55){for(let i=0;i<3;i++){const h=Math.min(1,k/.35),tl=Math.max(0,h-.6+(k>.4?(k-.4)/.15*.6:0)),P=[];for(let j=0;j<=20;j++){const u=tl+(h-tl)*j/20,pp=lerp({x:tx+jit(i,1,20),y:ty},V,u);P.push([pp.x+Math.sin(u*9+i*2+t*6)*18*(1-u),pp.y-Math.sin(u*Math.PI)*40])}flowRibbon(c,P,12-i*2,'rgba(26,12,46,.85)','rgba(150,100,255,.7)')}}
+    if(vr>0){c.save();c.translate(V.x,V.y);for(let i=0;i<5;i++){c.rotate(t*3+i*1.25);c.strokeStyle=i%2?'rgba(150,100,255,.7)':'rgba(20,10,36,.95)';c.lineWidth=10-i;c.lineCap='round';c.beginPath();c.arc(0,0,(20+i*14)*vr,0,3.6);c.stroke()}c.restore();c.fillStyle='rgba(8,4,16,.95)';c.beginPath();c.arc(V.x,V.y,22*vr,0,TAU);c.fill();glowEyes(c,V.x,V.y-2,9,k>.45&&k<.72?Math.min(1,(k-.45)/.05):0,'#a8c8ff')}
+    if(k>.72&&k<.9){const q=ease((k-.72)/.18),p=lerp(V,Pd,q);c.fillStyle='#d8c4ff';c.beginPath();c.arc(p.x,p.y,6,0,TAU);c.fill();c.strokeStyle='rgba(150,100,255,.7)';c.lineWidth=4;c.beginPath();c.moveTo(lerp(V,Pd,Math.max(0,q-.3)).x,lerp(V,Pd,Math.max(0,q-.3)).y);c.lineTo(p.x,p.y);c.stroke()}
+    const po=k<.7?0:k<.8?ease((k-.7)/.1):k<.88?1:Math.max(0,1-ease((k-.88)/.12));shadowPool(c,Pd.x,Pd.y,60*po,14*po,t);
+    c.restore()}})},
   // ---- Ainz (Claude 2026-11-11, PLAN-15) ----
   // Death Knight: a purple summoning circle opens and the hulking undead knight rises from it: spiked black armour, a burning red glare, a tower shield and a wavy flamberge
   deathknight(a,b,col,o){shake(6,300);add({dur:1.6,draw(c,k,t){const fade=k>.88?(1-k)/.12:1,cx=a.x-56,cy=a.y+26;c.save();c.globalAlpha=fade;
@@ -5874,25 +5944,48 @@ const HFX=(()=>{
      for(let r=0;r<4;r++){const u=Math.max(0,q-r*.1),d=80+u*560,w=20+u*230;c.save();c.translate(o0.x+Math.cos(ang)*d,o0.y+Math.sin(ang)*d);c.rotate(ang);c.globalAlpha=fade*(1-r*.2);c.lineWidth=7-r;c.strokeStyle='rgba(236,240,246,.8)';c.beginPath();c.ellipse(0,0,10+u*24,w,0,0,TAU);c.stroke();c.restore()}
      for(let i=0;i<12;i++){const d=60+((q*900+i*70)%(L)),sp=jit(i,5,.9);rubble(c,o0.x+Math.cos(ang+sp*.3)*d,o0.y+Math.sin(ang+sp*.3)*d+jit(i,6,30),5+i%3*2,q*10+i,i)}}
     c.restore()}})},
-  // Jinwoo
-  // Beru: the ant shadow lunges with wings buzzing and claws raking, spraying acid
-  beruant(a,b,col,o){add({dur:1.1,at:.55,hit(){hitAt(b,'#8a6ad8',false,'王の蟻','#e8dcff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.55)),p=lerp(a,b,q*.8);c.fillStyle='#1a1428';c.strokeStyle='#8a6ad8';c.lineWidth=2;
-    c.beginPath();c.ellipse(p.x,p.y,24,14,0,0,TAU);c.fill();c.stroke();c.beginPath();c.ellipse(p.x+26,p.y-6,12,10,0,0,TAU);c.fill();c.stroke();for(const d of [-1,1]){c.beginPath();c.ellipse(p.x-4,p.y-16,22,6,d*.5+Math.sin(t*40)*.3,0,TAU);c.strokeStyle='rgba(180,160,255,.6)';c.stroke()}
-    if(k>.45)claws(c,b.x,b.y,Math.min(1,(k-.45)/.2),'#a88aff',3,80);if(k>.55)for(let i=0;i<5;i++){c.fillStyle='#9aff5a';c.beginPath();c.arc(b.x+jit(i,1,30),b.y+jit(i,2,30)+(k-.55)*40,3,0,TAU);c.fill()}c.restore()}})},
-  // Kaisel: the shadow wyvern sweeps low over your board, and its wingbeat drives your Shadows on
-  kaiselwyvern(a,b,col,o){add({dur:1.3,at:.6,hit(){sfxText({x:a.x,y:a.y-120},'カイセル','#9ab0ff',26)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=a.x-160+320*k,y=a.y-70-Math.sin(k*Math.PI)*30,f=Math.sin(t*16)*.6;c.fillStyle='#141828';c.strokeStyle='#5a70d8';c.lineWidth=2;
-    for(const d of [-1,1]){c.beginPath();c.moveTo(x,y);c.lineTo(x-20,y+d*(40+30*f));c.lineTo(x-40,y+d*10);c.closePath();c.fill();c.stroke()}c.beginPath();c.ellipse(x,y,28,8,0,0,TAU);c.fill();c.stroke();c.beginPath();c.moveTo(x+26,y);c.lineTo(x+40,y-6);c.lineTo(x+40,y+4);c.fill();c.fillStyle='#8ab0ff';c.fillRect(x+30,y-3,3,2);c.restore()}})},
-  // Bellion: the Grand Marshal unrolls his two-handed blade-whip in one enormous arc
-  bellionwhip(a,b,col,o){add({dur:1.5,at:.85,hit(){hitAt(b,'#8a60d8',true,'大元帥','#e8dcff');impactFrame(b);shake(12,420)},draw(c,k,t){c.save();c.globalAlpha=fo(k);c.globalCompositeOperation='lighter';glow(c,a.x,a.y-50,80,'rgba(120,80,220,.45)');c.globalCompositeOperation='source-over';
-    chibi(c,a.x,a.y-10,2,{body:'#1a1a2a',hair:'#3a2a5a',pose:2,extra(c){c.fillStyle='#4a3a8a';c.beginPath();c.moveTo(-8,-30);c.lineTo(-4,-40);c.lineTo(0,-30);c.lineTo(4,-40);c.lineTo(8,-30);c.fill();c.stroke()}});
-    const q=Math.min(1,k/.85);c.strokeStyle='#c8c0e0';c.lineWidth=5;c.beginPath();c.moveTo(a.x,a.y-50);for(let i=1;i<=20;i++){const s=i/20*q,p=arcAt({x:a.x,y:a.y-50},b,s,140);c.lineTo(p.x+Math.sin(i+t*10)*8,p.y)}c.stroke();c.strokeStyle='rgba(140,100,255,.7)';c.lineWidth=2;c.stroke();c.restore()}})},
-  // Kamish's Wrath: two dagger slashes cross in an X with a red dragon-flame afterglow
-  kamishwrath(a,b,col,o){add({dur:1.0,at:.5,hit(){hitAt(b,'#ff5050',false,'カミッシュ','#ffe0e0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(const [i,kk] of [[0,.2],[1,.4]])if(k>kk){const q=Math.min(1,(k-kk)/.15),d=i?1:-1;
-    c.strokeStyle='rgba(255,80,60,.6)';c.lineWidth=12;c.beginPath();c.moveTo(b.x-60,b.y-60*d);c.lineTo(b.x-60+120*q,b.y-60*d+120*d*q);c.stroke();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
-    c.save();c.translate(b.x-60+120*q,b.y-60*d+120*d*q);c.rotate(d*Math.PI/4);blade(c,40,6,'#8a2020');c.restore()}c.restore()}})},
-  // Stealth: Jinwoo fades into shadow and reappears behind the target
-  stealthstab(a,b,col,o){add({dur:1.2,at:.6,hit(){sfxText({x:b.x,y:b.y-110},'隠密','#c8b8ff',28)},draw(c,k,t){c.save();const fade=k<.4?1-k/.4:k<.6?0:(k-.6)/.4;c.globalAlpha=Math.max(0,Math.min(1,fade))*fo(k);
-    chibi(c,k<.5?a.x:b.x+50,k<.5?a.y:b.y,1.3,{body:'#1a1a24',hair:'#141414',pose:k<.5?0:1,lean:k<.5?0:-.3});c.globalAlpha=.6*(1-fade);puff(c,k<.5?a.x:b.x+50,a.y,26,'rgba(40,30,60,.8)',step(t));c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  beruant(a,b,col,o){add({dur:1.6,at:.5,hit(){impact(b,'#8a6ad8',true);shake(6,260)},draw(c,k,t){c.save();
+    // Beru: a shadow pool spreads beside the enemy, the ant king's head and scythe forelimbs rise out of it, the mandibles snap and both scythes rake across the enemy, then he sinks back
+    const px=b.x-120,gy=b.y+56,pool=k<.1?ease(k/.1):k>.86?Math.max(0,1-ease((k-.86)/.14)):1,rise=k<.12?0:k<.32?ease((k-.12)/.2):k<.72?1:Math.max(0,1-ease((k-.72)/.14));shadowPool(c,px,gy,80*pool,18*pool,t);
+    if(rise>0){c.save();c.beginPath();c.rect(px-300,gy-500,600,500+Math.sin(0)*0);c.clip();const lunge=k>.38&&k<.62?Math.sin((k-.38)/.24*Math.PI)*36:0,hx=px+lunge,hy=gy+110-210*rise;
+     const sw=k<.38?0:k<.5?ease((k-.38)/.12):1;for(const [i,d] of [[0,-1],[1,1]].entries()){c.save();c.translate(hx-6+i*10,hy+40);c.rotate(-1.9+d*.15+sw*(2.2+i*.25));c.scale(1.5,1.5);scythe(c);c.restore()}
+     c.save();c.translate(hx,hy);c.scale(1.7,1.7);antHead(c,k>.36&&k<.52?Math.abs(Math.sin((k-.36)*40)):.9);c.restore();c.restore()}
+    if(k>.48&&k<.75){const q=(k-.48)/.27;for(let i=0;i<3;i++){const L=(130)*Math.min(1,q*3)*(q>.6?Math.max(0,1-(q-.6)/.4):1);if(L<2)continue;c.save();c.translate(b.x,b.y+(i-1)*22);c.rotate(.55);c.strokeStyle='rgba(170,130,255,.55)';c.lineWidth=10;c.lineCap='round';c.beginPath();c.moveTo(-L/2,0);c.lineTo(L/2,0);c.stroke();c.strokeStyle='#ffffff';c.lineWidth=3;c.stroke();c.restore()}}
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  kaiselwyvern(a,b,col,o){add({dur:1.7,draw(c,k,t){c.save();const M=c.getTransform(),x0=-M.e/M.a,W=c.canvas.width/M.a,top=-M.f/M.d;
+    // Kaisel: the shadow wyvern sweeps low across the sky over your side, its wings beating hard and its downdraft whipping the air below
+    const u=ease(k),x=x0-160+(W+320)*u,y=top+110+Math.sin(k*Math.PI)*40,f=Math.sin(t*9),gy=a.y-30;
+    c.fillStyle='rgba(10,8,20,.35)';c.beginPath();c.ellipse(x,gy,90,14,0,0,TAU);c.fill();
+    c.strokeStyle='rgba(150,170,255,.55)';c.lineWidth=2.5;c.lineCap='round';for(let i=0;i<8;i++){const ph=((t*2.4+i/8)%1),dx=x-60+i*16,dy=y+30+ph*(gy-y-40);c.beginPath();c.moveTo(dx,dy);c.quadraticCurveTo(dx-10,dy+16,dx-4,dy+30);c.stroke()}
+    const gl=c.createRadialGradient(x,y,0,x,y,170);gl.addColorStop(0,'rgba(90,110,220,.28)');gl.addColorStop(1,'rgba(90,110,220,0)');c.fillStyle=gl;c.beginPath();c.arc(x,y,170,0,TAU);c.fill();c.save();c.translate(x,y);c.rotate(-.05+Math.sin(k*Math.PI*2)*.06);c.scale(1.6,1.6);wyvernDraw(c,f);c.restore();
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  bellionwhip(a,b,col,o){const N=18;add({dur:1.8,at:.55,hit(){impact(b,'#8a60d8',true);impactFrame(b);shake(10,420)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d;
+    // Bellion: the Grand Marshal's two-handed blade-whip unrolls in one enormous coil overhead, then cracks down across the enemy and rattles back into the hilt
+    const Hp={x:b.x-260,y:Math.max(top+80,b.y-150)},sc=k<.08?ease(k/.08):k>.88?Math.max(0,1-ease((k-.88)/.12)):1,un=k<.42?ease(k/.42):k<.72?1:Math.max(.12,1-ease((k-.72)/.16)),m=k<.42?0:k<.55?ease((k-.42)/.13):1;
+    const raised=s=>({x:Hp.x-150*s+90*Math.sin(s*Math.PI),y:Hp.y-Math.min(Hp.y-top-20,150)*Math.sin(s*Math.PI*.9)-20*s}),strike=s=>arcAt(Hp,{x:b.x+40,y:b.y+10},s,110),P=s=>{const r=raised(s),q=strike(s);return {x:r.x+(q.x-r.x)*m,y:r.y+(q.y-r.y)*m}};
+    if(k>.5&&k<.7){const q=(k-.5)/.2;c.strokeStyle='rgba(170,130,255,'+(.5*(1-q))+')';c.lineWidth=26;c.lineCap='round';c.beginPath();for(let i=0;i<=20;i++){const p=strike(i/20);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke()}
+    let prev=P(0);for(let i=1;i<=N;i++){const s=i/N*un;const p=P(s),an=Math.atan2(p.y-prev.y,p.x-prev.x);c.save();c.translate(prev.x,prev.y);c.rotate(an);c.scale(sc,sc);const L=Math.hypot(p.x-prev.x,p.y-prev.y)+4;c.beginPath();c.moveTo(-2,0);c.lineTo(L*.35,-8);c.lineTo(L+4,0);c.lineTo(L*.35,8);c.closePath();const g=c.createLinearGradient(0,-8,0,8);g.addColorStop(0,'#e8e4f4');g.addColorStop(.5,'#9a92b8');g.addColorStop(1,'#4a4060');c.fillStyle=g;c.fill();c.strokeStyle=INK;c.lineWidth=1.4;c.stroke();c.strokeStyle='rgba(170,120,255,.8)';c.lineWidth=1;c.beginPath();c.moveTo(0,0);c.lineTo(L,0);c.stroke();c.restore();prev=p}
+    c.save();c.translate(Hp.x,Hp.y);c.rotate(Math.atan2(P(.05).y-Hp.y,P(.05).x-Hp.x)+Math.PI);c.scale(1.4*sc,1.4*sc);c.beginPath();c.rect(0,-5,44,10);outline(c,'#1a1228',1.6);c.beginPath();c.rect(-6,-14,8,28);outline(c,'#3a2c58',1.6);c.fillStyle='#b080ff';c.beginPath();c.arc(-2,0,3.5,0,TAU);c.fill();c.restore();
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  kamishwrath(a,b,col,o){const CR=[[1,'rgba(150,10,20,.95)','rgba(90,0,10,0)'],[.72,'rgba(230,40,30,1)','rgba(200,30,20,.2)'],[.42,'rgba(255,170,90,1)','rgba(255,90,40,.6)']];add({dur:1.4,at:.42,hit(){impact(b,'#ff5050',true);shake(7,260)},draw(c,k,t){c.save();
+    // Kamish's Wrath: two crimson daggers forged from the dragon slash across the enemy in an X, and dragon fire bursts up along both cuts
+    for(const [i,k0] of [[0,.16],[1,.32]]){const d=i?1:-1,A={x:b.x-95,y:b.y-85*d},B={x:b.x+95,y:b.y+85*d},q=Math.min(1,Math.max(0,(k-k0)/.12));if(q<=0)continue;const an=Math.atan2(B.y-A.y,B.x-A.x),e=lerp(A,B,ease(q));
+     const fl=k<k0+.12?0:Math.min(1,(k-k0-.12)/.1)*(k>.7?Math.max(0,1-(k-.7)/.22):1);if(fl>0){const P=[];for(let j=0;j<=12;j++){const p=lerp(A,B,j/12);P.push([p.x,p.y])}fireSheet(c,P,0,-1,70*fl,t,3+i,CR)}
+     if(k<k0+.2){c.strokeStyle='rgba(255,90,70,.5)';c.lineWidth=12;c.lineCap='round';c.beginPath();c.moveTo(A.x,A.y);c.lineTo(e.x,e.y);c.stroke();c.strokeStyle='#fff';c.lineWidth=3;c.stroke()}
+     const ds=k<k0+.22?1:Math.max(0,1-(k-k0-.22)/.08);if(ds>0){c.save();c.translate(e.x,e.y);c.rotate(an);c.scale(1.5*ds,1.5*ds);c.beginPath();c.rect(-30,-3.5,20,7);outline(c,'#5a0e14',1.4);c.beginPath();c.ellipse(-9,0,3,9,0,0,TAU);outline(c,'#c8a040',1.2);c.beginPath();c.moveTo(-6,-4);c.quadraticCurveTo(20,-7,36,2);c.quadraticCurveTo(18,4,-6,4);c.closePath();outline(c,'#d84040',1.4);c.strokeStyle='#ffd0c8';c.lineWidth=1;c.beginPath();c.moveTo(-4,-2.5);c.quadraticCurveTo(18,-5,34,1.5);c.stroke();c.restore()}}
+    c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  stealthstab(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();const M=c.getTransform(),x0=-M.e/M.a,cx=Math.max(b.x,x0+110),cy=b.y;
+    // Stealth: black shadow smoke swirls in and swallows Jinwoo until only two violet eyes show in the dark, then they close and the smoke thins away
+    const inn=ease(Math.min(1,k/.35)),out=k>.72?ease((k-.72)/.28):0;
+    for(let i=0;i<9;i++){const an=i/9*TAU+t*1.5,R=(150-110*inn)*(1+out*.8),r=(26+i%3*8)*(0.5+inn*.6)*(1-out);if(r>1)darkPuff(c,cx+Math.cos(an)*R,cy+Math.sin(an)*R*.6,r,i,t)}
+    const veil=Math.min(1,Math.max(0,(k-.2)/.2))*(1-out);if(veil>0){c.fillStyle='rgba(10,6,18,'+(.72*veil)+')';c.beginPath();for(let i=0;i<=30;i++){const an=i/30*TAU,r=1+.1*Math.sin(an*5+t*4);c.lineTo(cx+Math.cos(an)*70*r,cy+Math.sin(an)*85*r)}c.closePath();c.fill()}
+    const eo=k<.42?0:k<.48?(k-.42)/.06:k<.62?1:k<.68?1-(k-.62)/.06:0;glowEyes(c,cx,cy-20,12,eo);
+    c.restore()}})},
   // Dagger Rush (redrawn 2026-12-05): he blurs in as a violet streak, and a fan of black daggers with purple edges
   // flies one after another into the enemy, each leaving a short violet cut.
   daggerrush(a,b,col,o){const N=9,ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:1.15,at:.62,hit(){hitAt(b,'#a88aff',false,'','#e8dcff');shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=k>.85?(1-k)/.15:1;c.lineCap='round';
@@ -6599,9 +6692,17 @@ const HFX=(()=>{
     if(k>.3){const q=k-.3;for(let i=0;i<N;i++){const t0=i/N*.16;if(q<t0)continue;const an=jit(i,1,Math.PI),cx=b.x+jit(i,2,46),cy=b.y+jit(i,3,46),grow=Math.min(1,(q-t0)/.04),sh=k>.7?Math.max(0,1-(k-.7)/.2):1,L=(60+Math.abs(jit(i,4,40)))*grow*sh;if(L<=1)continue;
       c.strokeStyle='rgba(240,248,255,.95)';c.lineWidth=2.2;c.lineCap='round';c.beginPath();c.moveTo(cx-Math.cos(an)*L,cy-Math.sin(an)*L);c.lineTo(cx+Math.cos(an)*L,cy+Math.sin(an)*L);c.stroke();c.strokeStyle='rgba(180,210,255,.35)';c.lineWidth=6;c.stroke()}}
     c.restore()}})},
-  // Daily Quest: the blue System window pops up with a training checklist ticking off
-  dailyquest105(a,b,col,o){add({dur:1,at:.6,hit(){hitAt(a,'#5ac8ff',false,'クエスト完了','#c8f0ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.25)),x=a.x-60,y=a.y-110;
-    c.fillStyle='rgba(10,30,60,.85)';c.fillRect(x,y,120*q,70);c.strokeStyle='#5ac8ff';c.lineWidth=2;c.strokeRect(x,y,120*q,70);if(q>=1)for(let i=0;i<4;i++){c.strokeStyle='#5ac8ff';c.strokeRect(x+10,y+10+i*14,8,8);if(k>.3+i*.1){c.strokeStyle='#9cff9a';c.beginPath();c.moveTo(x+10,y+14+i*14);c.lineTo(x+14,y+18+i*14);c.lineTo(x+20,y+8+i*14);c.stroke()}c.fillStyle='#c8f0ff';c.fillRect(x+26,y+12+i*14,70,4)}c.restore()}})},
+  // Jinwoo (2026-12-08 second pass).
+  dailyquest105(a,b,col,o){add({dur:1.8,draw(c,k,t){c.save();const sc=k<.12?ease(k/.12):k>.84?Math.max(0,1-ease((k-.84)/.16)):1;if(sc<=.01){c.restore();return}
+    // Daily Quest: a tall blue quest window beside Jinwoo ticks off four training rows one by one, then a reward chest pops open below it with a burst of light
+    const cx=b.x+150,cy=b.y-30;c.save();c.translate(cx,cy);c.scale(sc*1.6,sc*1.6);sysWindow(c,96,92,t);
+    for(let i=0;i<4;i++){const y=-28+i*17,ck=Math.min(1,Math.max(0,(k-.2-i*.09)/.07));c.strokeStyle='#5ac8ff';c.lineWidth=1.4;c.strokeRect(-38,y,10,10);c.fillStyle=ck>=1?'#9cff9a':'#8ac8e8';c.fillRect(-22,y+3,52*(ck>=1?1:.75),4);
+     if(ck>0){c.strokeStyle='#9cff9a';c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(-36,y+5);c.lineTo(-33,y+5+3*Math.min(1,ck*2));if(ck>.5)c.lineTo(-33+7*(ck-.5)*2,y+8-11*(ck-.5)*2);c.stroke()}}
+    c.restore();
+    if(k>.58){const q=Math.min(1,(k-.58)/.1),lid=Math.min(1,Math.max(0,(k-.66)/.08));c.save();c.translate(cx,cy+118);c.scale(sc*q*2.2,sc*q*2.2);c.lineJoin='round';c.beginPath();c.rect(-22,-8,44,22);outline(c,'#7a4a20',1.6);c.fillStyle='#d8a030';c.fillRect(-22,-2,44,4);c.fillRect(-3,-8,6,22);
+     if(lid>0){const g=c.createRadialGradient(0,-10,0,0,-10,40*lid);g.addColorStop(0,'rgba(200,240,255,.9)');g.addColorStop(1,'rgba(90,200,255,0)');c.fillStyle=g;c.beginPath();c.arc(0,-10,40*lid,0,TAU);c.fill()}
+     c.save();c.translate(-22,-8);c.rotate(-lid*1.1);c.beginPath();c.roundRect(0,-10,44,10,[5,5,0,0]);outline(c,'#8a5428',1.6);c.fillStyle='#d8a030';c.fillRect(19,-10,6,10);c.restore();c.restore()}
+    c.restore()}})},
   // Dragon's Fear: a dark roar shockwave with a dragon's eye rolls over every enemy item
   dragonsfear105(a,b,col,o){add({dur:1,at:.5,hit(){hitAt(b,'#b07cff',false,'竜の恐怖','#e0c8ff');shake(6,260)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
     for(let i=0;i<4;i++){const r=(k*1.5-i*.15)*260;if(r<=0)continue;c.strokeStyle='rgba(176,124,255,'+Math.max(0,.8-r/300)+')';c.lineWidth=6;c.beginPath();c.arc(a.x,a.y,r,-.6,.6);c.stroke()}
