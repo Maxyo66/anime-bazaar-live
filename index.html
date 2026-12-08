@@ -1848,6 +1848,16 @@ const HFX=(()=>{
   c.beginPath();c.moveTo(-r,-r*.55);c.quadraticCurveTo(0,-r*.95,r,-r*.55);c.lineTo(r*1.25,0);c.lineTo(r,r*.55);c.quadraticCurveTo(0,r*.95,-r,r*.55);c.closePath();outline(c,'#f2ece0',2);
   c.strokeStyle='#b8ae98';c.lineWidth=1.4;c.beginPath();c.moveTo(-r*.6,-r*.3);c.lineTo(r*.6,-r*.3);c.stroke();c.restore()}
  function crescentBlade(c,R,w){c.save();c.lineJoin='round';c.beginPath();c.arc(0,0,R,-1,1);c.arc(-w,0,R*.95,.95,-.95,true);c.closePath();const g=c.createLinearGradient(-w,0,R,0);g.addColorStop(0,'#7a828c');g.addColorStop(1,'#eef2f6');c.fillStyle=g;c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();c.restore()}
+ // Levi helpers (2026-12-07). odmBlade: a long straight ODM blade along +x with snap-off score lines and its trigger
+ // grip behind the origin. odmGun: Kenny's anti-personnel ODM pistol along +x (grip, trigger guard, twin barrels).
+ // anchorHook: a grapple anchor pointing along +x. smokeCol: a column of coloured signal smoke along a list of points.
+ function odmBlade(c,L){c.save();c.lineJoin='round';c.beginPath();c.moveTo(-34,-6);c.lineTo(-2,-7);c.lineTo(-2,7);c.lineTo(-34,9);c.quadraticCurveTo(-40,0,-34,-6);c.closePath();outline(c,'#3a3e44',2);c.fillStyle='#8a9098';c.fillRect(-28,6,10,5);
+  c.beginPath();c.rect(-2,-8,6,16);outline(c,'#6a7078',1.6);c.beginPath();c.moveTo(4,-6);c.lineTo(L-14,-6);c.lineTo(L,6);c.lineTo(4,6);c.closePath();const g=c.createLinearGradient(0,-6,0,6);g.addColorStop(0,'#f2f6fa');g.addColorStop(1,'#9aa6b2');c.fillStyle=g;c.fill();c.strokeStyle=INK;c.lineWidth=1.6;c.stroke();
+  c.strokeStyle='rgba(60,70,80,.55)';c.lineWidth=1;for(let x=4+L/7;x<L-14;x+=L/7){c.beginPath();c.moveTo(x,-6);c.lineTo(x+4,6);c.stroke()}c.restore()}
+ function odmGun(c,S){c.save();c.scale(S,S);c.lineJoin='round';c.beginPath();c.moveTo(-26,-2);c.lineTo(-8,-6);c.lineTo(-4,16);c.quadraticCurveTo(-12,22,-20,18);c.closePath();outline(c,'#3a2e26',2);
+  c.beginPath();c.arc(-2,6,7,0,Math.PI);c.strokeStyle=INK;c.lineWidth=2;c.stroke();for(const y of [-9,-1]){c.beginPath();c.rect(-10,y,46,7);outline(c,'#5a6068',2)}c.fillStyle='#1a1a1e';c.beginPath();c.arc(36,-5.5,2.4,0,TAU);c.arc(36,2.5,2.4,0,TAU);c.fill();c.restore()}
+ function anchorHook(c,x,y,ang,S=1){c.save();c.translate(x,y);c.rotate(ang);c.scale(S,S);c.beginPath();c.moveTo(12,0);c.lineTo(-4,-8);c.lineTo(0,0);c.lineTo(-4,8);c.closePath();outline(c,'#9aa6b2',1.6);c.restore()}
+ function smokeCol(c,P,r0,r1,cl,cl2,t){for(let i=P.length-1;i>=0;i--){const u=i/Math.max(1,P.length-1),r=r0+(r1-r0)*u,[x,y]=P[i];c.fillStyle=cl;c.beginPath();c.arc(x+Math.sin(t*2+i)*3,y,r,0,TAU);c.fill();c.fillStyle=cl2;c.beginPath();c.arc(x-r*.25+Math.sin(t*2+i)*3,y-r*.25,r*.62,0,TAU);c.fill()}}
  function waterDrops(c,x,y,n,q,seed,spd=90){for(let i=0;i<n;i++){const vx=jit(i,seed,spd),vy=-Math.abs(jit(i,seed+1,spd))-20,px=x+vx*q,py=y+vy*q+160*q*q,r=2.6-q*1.2;if(r<=0)continue;
    c.fillStyle='#14467e';c.beginPath();c.arc(px,py,r+1.2,0,TAU);c.fill();c.fillStyle='#bfeaff';c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  function blade(c,len,w,col,edge='#fff'){c.beginPath();c.moveTo(0,-w/2);c.lineTo(len*.86,-w/2);c.lineTo(len,0);c.lineTo(len*.86,w/2);c.lineTo(0,w/2);c.closePath();outline(c,col,2);c.strokeStyle=edge;c.lineWidth=1;c.beginPath();c.moveTo(4,-w/2+1.5);c.lineTo(len*.85,-w/2+1.5);c.stroke()}
@@ -1951,7 +1961,7 @@ const HFX=(()=>{
   // Grapple cables fire past the enemy and bite in, gas streams along them, then long steel cuts cross the enemy
   // one after another (redrawn 2026-12-05).
   odm(a,b,col,o){const cuts=o.big?7:o.count||3,anchors=o.noCable?[]:[{x:b.x-150,y:b.y-140},{x:b.x+160,y:b.y-130}],seed=Math.floor(Math.random()*99);
-   add({dur:1.05,at:.45,hit(){hitAt(b,o.tint?col:'#e8f4ff',!!o.big,o.big?(o.word||'ザン'):'',o.tint?col:'#e8f4ff');shake(4,180)},draw(c,k,t){const q=Math.min(1,k/.18),fade=k<.85?1:(1-k)/.15;c.save();c.globalAlpha=fade;c.lineCap='round';
+   add({dur:1.05,at:.45,hit(){hitAt(b,o.tint?col:'#e8f4ff',!!o.big);shake(4,180)},draw(c,k,t){const q=Math.min(1,k/.18),fade=k<.85?1:(1-k)/.15;c.save();c.globalAlpha=fade;c.lineCap='round';
     for(const an of anchors){const e=lerp({x:a.x,y:a.y-20},an,ease(q));c.strokeStyle='#2a3440';c.lineWidth=3.5;c.beginPath();c.moveTo(a.x,a.y-20);c.lineTo(e.x,e.y);c.stroke();c.strokeStyle='#dfe6ee';c.lineWidth=1.6;c.stroke();
      c.save();c.translate(e.x,e.y);c.rotate(Math.atan2(an.y-a.y,an.x-a.x));c.beginPath();c.moveTo(8,0);c.lineTo(-4,-6);c.lineTo(-1,0);c.lineTo(-4,6);c.closePath();outline(c,'#9aa6b2',1.5);c.restore();
      if(q>=1&&k<.5)for(let i=0;i<4;i++){const u=((k-.18)*3+i*.25)%1,p=lerp({x:a.x,y:a.y-20},an,u*.6);gasPuff(c,p.x,p.y,6+u*8,(1-u)*.7)}}
@@ -2366,7 +2376,7 @@ const HFX=(()=>{
     c.restore()}})},
   // Thunder Spear (2026-12-05): the spear rockets in on a smoke trail, punches into the enemy, a fuse sputters,
   // then it blows in an orange fireball with a thick dark smoke cloud and flying debris.
-  thunderspear(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:1.6,at:.5,hit(){hitAt(b,'#ff9a2a',!!o.big,o.big?'雷槍':'','#ffd08a');shake(8,320);sparks(b.x,b.y,'#ffb84a',20,320,.7,3,300)},draw(c,k,t){c.save();
+  thunderspear(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x);add({dur:1.6,at:.5,hit(){hitAt(b,'#ff9a2a',!!o.big);shake(8,320);sparks(b.x,b.y,'#ffb84a',20,320,.7,3,300)},draw(c,k,t){c.save();
     const fly=ease(Math.min(1,k/.25)),tip=lerp({x:a.x+20,y:a.y-30},{x:b.x-14*Math.cos(ang),y:b.y-14*Math.sin(ang)},fly);
     // smoke trail
     for(let i=0;i<12;i++){const u=Math.max(0,fly-i*.06),p=lerp({x:a.x+20,y:a.y-30},tip,u/Math.max(.01,fly));gasPuff(c,p.x+jit(i,4,4),p.y+jit(i,5,4),5+i*1.2,(1-i/12)*.5*(k<.6?1:Math.max(0,(.8-k)/.2)))}
@@ -2723,7 +2733,7 @@ const HFX=(()=>{
     c.restore()}})},
   // Spin slash (redrawn 2026-12-05): a tight vortex of steel spins in on a spiral of gas, grinds through the enemy
   // throwing sparks, and leaves a ring of red cuts.
-  spin(a,b,col,o){add({dur:1.15,at:.55,hit(){hitAt(b,'#e8f4ff',!!o.big,o.big?'回転斬り':'','#e8f4ff');shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=k>.82?(1-k)/.18:1;const q=ease(Math.min(1,k/.5)),p=lerp(a,{x:b.x+40,y:b.y},q),R=58;
+  spin(a,b,col,o){add({dur:1.15,at:.55,hit(){hitAt(b,'#e8f4ff',!!o.big);shake(5,240)},draw(c,k,t){c.save();c.globalAlpha=k>.82?(1-k)/.18:1;const q=ease(Math.min(1,k/.5)),p=lerp(a,{x:b.x+40,y:b.y},q),R=58;
     // gas spiral trail
     for(let i=0;i<14;i++){const u=Math.max(0,q-i*.035),s=lerp(a,{x:b.x+40,y:b.y},u),an=u*30-t*4;gasPuff(c,s.x+Math.cos(an)*24,s.y+Math.sin(an)*14,7+i*.8,(1-i/14)*.55)}
     if(k<.7){c.translate(p.x,p.y);for(let j=0;j<4;j++){const an=t*26+j*Math.PI/2;steelCut(c,Math.cos(an)*R*.3,Math.sin(an)*R*.3,an+Math.PI/2,R,1,.85,9)}
@@ -2741,15 +2751,21 @@ const HFX=(()=>{
     c.restore()}})},
   // Nape cut (redrawn 2026-12-05): one long curved steel cut sweeps across, a held beat, it opens red and a column
   // of hot steam vents up out of it.
-  nape(a,b,col,o){add({dur:1.4,at:.45,hit(){hitAt(b,'#ff3a3a',!!o.big,o.big?'うなじ':'','#ffb0a0');shake(4,200)},draw(c,k,t){c.save();const x=b.x,y=b.y-20;c.globalAlpha=k>.85?(1-k)/.15:1;
+  nape(a,b,col,o){add({dur:1.4,at:.45,hit(){hitAt(b,'#ff3a3a',!!o.big);shake(4,200)},draw(c,k,t){c.save();const x=b.x,y=b.y-20;c.globalAlpha=k>.85?(1-k)/.15:1;
     if(k<.3)steelCut(c,x,y,-.12,110,k/.2,1,13);
     else{const op=Math.min(1,(k-.3)/.1);c.strokeStyle='#ffffff';c.lineWidth=3;c.beginPath();c.moveTo(x-100,y+8);c.quadraticCurveTo(x,y-10,x+100,y-16);c.stroke();
      if(k>.42){c.strokeStyle='#b01020';c.lineWidth=3+op*5;c.beginPath();c.moveTo(x-80,y+6);c.quadraticCurveTo(x,y-8,x+80,y-12);c.stroke()}}
     if(k>.42){const r=(k-.42)/.58;for(let i=0;i<14;i++){const u=(r*1.6+i/14)%1,px=x+jit(i,3,60)+Math.sin(u*6+i)*10,py=Math.max(-(c.getTransform().f/c.getTransform().d)+40,y-u*130);gasPuff(c,px,py,10+u*22,(1-u)*.6*(1-r*.5))}}
     c.restore()}})},
-  // Mikasa: a red scarf streams behind a double cut
-  scarf(a,b,col,o){add({dur:.75,at:.5,hit(){hitAt(b,'#e8f4ff',false,'ミカサ','#ff9a9a')},draw(c,k,t){const q=ease(Math.min(1,k/.5)),p=lerp(a,b,q);c.lineCap='round';c.strokeStyle='#c8102e';c.lineWidth=10;c.beginPath();for(let i=0;i<=20;i++){const s=lerp(a,p,i/20);c.lineTo(s.x,s.y+Math.sin(i*.6+t*14)*10)}c.stroke();
-    if(k>.45)for(let j=0;j<2;j++){c.save();c.translate(b.x,b.y);c.rotate(j?.5:-.3);c.beginPath();c.moveTo(-60,0);c.quadraticCurveTo(0,-10,60*Math.min(1,(k-.45)/.12),0);c.quadraticCurveTo(0,4,-60,0);outline(c,'#ffffff',2);c.restore()}}})},
+  // Levi (2026-12-07 second pass).
+  scarf(a,b,col,o){const P0={x:a.x+30,y:a.y-60};add({dur:1.2,at:.5,hit(){impact(b,'#e8f4ff',false);shake(5,220)},draw(c,k,t){c.save();
+    // Mikasa: her red scarf streams in like a banner behind her flight, and two long steel cuts cross through the enemy
+    const q=ease(Math.min(1,k/.5)),head=lerp(P0,{x:b.x-30,y:b.y-30},q),tail=k>.6?ease(Math.min(1,(k-.6)/.4)):0,n=24,top=[],bot=[];
+    for(let i=0;i<=n;i++){const u=i/n,v=tail+(1-tail)*u,p=lerp(P0,head,v),wv=Math.sin(u*7-t*12)*16*(1-u*.5),w=(16+u*10)*(1-tail);top.push([p.x,p.y+wv-w]);bot.push([p.x,p.y+wv+w])}
+    if(1-tail>.02){c.beginPath();top.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let i=n;i>=0;i--)c.lineTo(bot[i][0],bot[i][1]);c.closePath();c.fillStyle='#c8102e';c.fill();c.strokeStyle='#5a0610';c.lineWidth=2;c.stroke();
+     c.strokeStyle='rgba(255,120,120,.6)';c.lineWidth=2;c.beginPath();top.forEach((p,i)=>{const m=[p[0],(p[1]+bot[i][1])/2-3];i?c.lineTo(m[0],m[1]):c.moveTo(m[0],m[1])});c.stroke()}
+    if(k>.42){const r=Math.min(1,(k-.42)/.12),f=k>.75?Math.max(0,1-(k-.75)/.25):1;steelCut(c,b.x,b.y,-.45,130,r,f,14);if(k>.5)steelCut(c,b.x,b.y,.55,130,Math.min(1,(k-.5)/.12),f,14)}
+    c.restore()}})},
   // Igris: a red-plumed shadow knight steps out and cuts with a longsword
   igris(a,b,col,o){add({dur:.95,at:.72,hit(){hitAt(b,'#c8102e',false,'イグリット','#ff5a5a')},draw(c,k){const x=b.x-80,y=b.y+20,rise=ease(Math.min(1,k/.4));c.globalAlpha=Math.min(1,k*3);c.beginPath();c.rect(x-18,y-70*rise,36,70*rise);outline(c,'#1d1033',3);c.beginPath();c.arc(x,y-80*rise,15,0,TAU);outline(c,'#2a1a40',3);
     c.beginPath();c.moveTo(x,y-95*rise);c.quadraticCurveTo(x-20,y-130*rise,x-36,y-112*rise);c.lineWidth=7;c.strokeStyle='#c8102e';c.stroke();c.fillStyle='#ff4a4a';c.fillRect(x+3,y-82*rise,6,3);
@@ -3837,29 +3853,48 @@ const HFX=(()=>{
     if(k>.45){const d=(k-.45)/.55;c.strokeStyle='rgba(30,20,36,'+(.8*(1-d))+')';c.lineWidth=8*(1-d)+1;c.beginPath();c.ellipse(cx,cy+10,RX+d*120,RY+d*90,0,0,TAU);c.stroke()}
     c.restore()}})},
   // ---- Levi (Claude 2026-11-11, PLAN-12) ----
-  // ODM Gear: two grapple wires shoot out to either side, a gas puff blasts behind and the card whips forward
-  odmgear(a,b,col,o){add({dur:.9,draw(c,k,t){const fade=k>.75?(1-k)/.25:1,q=ease(Math.min(1,k/.35));c.save();c.globalAlpha=fade;c.strokeStyle='#cfd6dd';c.lineWidth=1.6;
-    for(const sd of [-1,1]){const x=a.x+sd*110*q,y=a.y-70*q;c.beginPath();c.moveTo(a.x,a.y-6);c.lineTo(x,y);c.stroke();c.beginPath();c.moveTo(x,y);c.lineTo(x-sd*6,y-5);c.lineTo(x-sd*2,y+6);c.closePath();c.fillStyle='#9aa4ad';c.fill()}
-    for(let i=0;i<8;i++){const r=6+22*k,an=Math.PI/2+jit(i,1,.9);c.beginPath();c.arc(a.x+Math.cos(an)*r*1.5,a.y+16+Math.sin(an)*r*.6,7*(1-k)+2,0,TAU);c.fillStyle='rgba(235,240,245,.55)';c.fill()}c.restore()}})},
-  // Cleaning Kit: a cloth wipes across the blade-shaped card and leaves sparkling clean glints
-  cleaning(a,b,col,o){add({dur:1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,x=a.x-40+80*Math.min(1,k/.5);c.save();c.globalAlpha=fade;c.fillStyle='#f4f1e8';c.beginPath();c.ellipse(x,a.y-10,12,16,.3,0,TAU);c.fill();c.strokeStyle='#bdb7a6';c.lineWidth=1;c.stroke();
-    if(k>.4){c.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const sx=a.x-30+i*15,sy=a.y-24+jit(i,1,14),s=(1-Math.abs(((k-.4)/.6)*2-1))*7;c.strokeStyle='#ffffff';c.lineWidth=1.5;c.beginPath();c.moveTo(sx-s,sy);c.lineTo(sx+s,sy);c.moveTo(sx,sy-s);c.lineTo(sx,sy+s);c.stroke()}}c.restore()}})},
-  // Survey Corps Cloak: a green cloak billows up with the blue-and-white Wings of Freedom on its back
-  cloak(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,w=Math.sin(t*9)*6;c.save();c.globalAlpha=fade;c.translate(a.x,a.y-20);
-    c.beginPath();c.moveTo(-18,-20);c.lineTo(18,-20);c.quadraticCurveTo(30+w,10,26+w,34);c.lineTo(-26-w,34);c.quadraticCurveTo(-30-w,10,-18,-20);c.closePath();outline(c,'#2f5a33',2.5);
-    for(const sd of [-1,1]){c.beginPath();c.moveTo(0,8);c.quadraticCurveTo(sd*6,-6,sd*14,-4);c.quadraticCurveTo(sd*10,4,sd*14,10);c.quadraticCurveTo(sd*6,10,0,14);c.closePath();c.fillStyle=sd<0?'#ffffff':'#2f6fd0';c.fill()}c.restore()}})},
-  // Hange: her goggles flash, a test tube bubbles over and a spark jumps toward the Thunder Spear
-  hange(a,b,col,o){add({dur:1.1,draw(c,k,t){const fade=k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;c.translate(a.x,a.y-30);
-    for(const sd of [-1,1]){c.beginPath();c.arc(sd*12,0,9,0,TAU);outline(c,'rgba(255,220,120,.35)',3);}c.strokeStyle='#5a4030';c.lineWidth=3;c.beginPath();c.moveTo(-3,0);c.lineTo(3,0);c.stroke();
-    if(k<.4){c.globalCompositeOperation='lighter';glow(c,-12,0,12,'rgba(255,255,255,.8)');glow(c,12,0,12,'rgba(255,255,255,.8)')}c.restore();
-    c.save();c.globalAlpha=fade;c.translate(a.x+26,a.y+4);c.beginPath();c.rect(-4,-16,8,22);outline(c,'rgba(210,240,255,.6)',1.5);c.fillStyle='#7ee05a';c.fillRect(-3,-4,6,9);
-    for(let i=0;i<4;i++){const y=-18-((k*50+i*9)%26);c.beginPath();c.arc(jit(i,1,3),y,2,0,TAU);c.fillStyle='#b8ff9a';c.fill()}c.restore();
-    if(k>.45){const q=(k-.45)/.55;c.save();c.globalAlpha=fade;c.strokeStyle='#ffe25a';c.lineWidth=2;c.beginPath();let x=a.x+26,y=a.y-14;c.moveTo(x,y);for(let i=1;i<=6;i++){x=a.x+26+80*q*i/6;y=a.y-14+jit(i,step(t),8);c.lineTo(x,y)}c.stroke();c.restore()}}})},
-  // Black Tea: a teacup held from the rim (his way), steam curling up in thin wisps
-  blacktea(a,b,col,o){add({dur:1.2,draw(c,k,t){const fade=k<.15?k/.15:k>.8?(1-k)/.2:1;c.save();c.globalAlpha=fade;c.translate(a.x,a.y-12);
-    c.beginPath();c.moveTo(-16,-8);c.lineTo(16,-8);c.quadraticCurveTo(14,14,0,14);c.quadraticCurveTo(-14,14,-16,-8);c.closePath();outline(c,'#f4f1ea',2);c.fillStyle='#7a3f1c';c.beginPath();c.ellipse(0,-8,15,3,0,0,TAU);c.fill();
-    c.fillStyle='#e8d2b6';for(const x of [-10,-2,6,13]){c.beginPath();c.ellipse(x,-12,2.5,4,0,0,TAU);c.fill()}
-    c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=2;for(let i=0;i<3;i++){c.beginPath();for(let y=0;y<30;y+=3)c.lineTo(-6+i*6+Math.sin(y/5+t*4+i)*3,-14-y-k*10);c.stroke()}c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  odmgear(a,b,col,o){add({dur:1.3,draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,sc=k<.12?ease(k/.12):k>.8?Math.max(0,1-ease((k-.8)/.2)):1;if(sc<=.01){c.restore();return}
+    // ODM Gear: the twin gas canisters and the reel unit appear at Levi's hips, both anchors fire up out of view, and gas jets blast out as the reels wind
+    const cx=b.x+150,cy=b.y+20;for(const d of [-1,1]){c.save();c.translate(cx+d*60*sc,cy);c.scale(1.5*sc,1.5*sc);c.beginPath();c.roundRect(-14,-46,28,82,12);const g=c.createLinearGradient(-14,0,14,0);g.addColorStop(0,'#7a828c');g.addColorStop(.4,'#e8eef4');g.addColorStop(1,'#6a727c');c.fillStyle=g;c.fill();c.strokeStyle=INK;c.lineWidth=2;c.stroke();
+     c.fillStyle='#3a3e44';c.fillRect(-14,-20,28,5);c.fillRect(-14,14,28,5);c.beginPath();c.arc(-d*16,-30,10,0,TAU);outline(c,'#9aa0a8',2);c.restore()}
+    const fire=ease(Math.min(1,Math.max(0,(k-.1)/.2)));for(const d of [-1,1]){const sx=cx+d*60*sc-d*24*sc,sy=cy-45*sc,an={x:cx+d*160,y:top+10},h=lerp({x:sx,y:sy},an,fire);c.strokeStyle='#2a3440';c.lineWidth=3;c.beginPath();c.moveTo(sx,sy);c.lineTo(h.x,h.y);c.stroke();c.strokeStyle='#dfe6ee';c.lineWidth=1.2;c.stroke();anchorHook(c,h.x,h.y,Math.atan2(an.y-sy,an.x-sx),1.6)}
+    if(k>.25){for(let i=0;i<10;i++){const u=((k-.25)*2.2+i*.1)%1;for(const d of [-1,1])gasPuff(c,cx+d*60*sc+jit(i,d+3,10),cy+60+u*90,8+u*22,(1-u)*.7*sc)}}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  cleaning(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();const sc=k<.12?ease(k/.12):k>.82?Math.max(0,1-ease((k-.82)/.18)):1;if(sc<=.01){c.restore();return}const bx=b.x+60,by=b.y-20;
+    // the Cleaning Kit: a long ODM blade lies beside Levi; a white cloth wipes along it, grime comes off, and it gleams
+    c.save();c.translate(bx,by);c.rotate(-.12);c.scale(2*sc,2*sc);odmBlade(c,120);const w=Math.min(1,Math.max(0,(k-.15)/.5));
+    c.fillStyle='rgba(110,90,70,.6)';for(let i=0;i<7;i++){const x=10+i*15;if(x>w*120)c.fillRect(x,-4+jit(i,2,2),6,5)}
+    if(w>0&&w<1){const x=w*120;c.save();c.translate(x,-2);c.rotate(Math.sin(t*20)*.1);c.beginPath();c.moveTo(-14,-12);c.quadraticCurveTo(0,-18,14,-12);c.lineTo(16,10);c.quadraticCurveTo(0,16,-16,10);c.closePath();outline(c,'#f6f4ee',1.2);c.strokeStyle='#cfcabc';c.lineWidth=.8;c.beginPath();c.moveTo(-10,-4);c.quadraticCurveTo(0,0,10,-6);c.stroke();c.restore()}
+    c.restore();if(k>.6){const r=(k-.6)/.4;for(let i=0;i<4;i++){const x=bx+(30+i*55)*Math.cos(-.12),y=by+(30+i*55)*Math.sin(-.12),s2=(1-Math.abs(r*2-1))*14*(i%2?.8:1);c.strokeStyle='#ffffff';c.lineWidth=2.4;c.beginPath();c.moveTo(x-s2,y);c.lineTo(x+s2,y);c.moveTo(x,y-s2);c.lineTo(x,y+s2);c.stroke()}}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  cloak(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();const sc=k<.2?ease(k/.2):k>.82?Math.max(0,1-ease((k-.82)/.18)):1;if(sc<=.01){c.restore();return}
+    // the Survey Corps cloak: a big green cloak billows up beside Levi with the Wings of Freedom on its back
+    c.translate(b.x+140,b.y-10);c.scale(2.4*sc,2.4*sc);const w=Math.sin(t*6)*5,w2=Math.sin(t*6+1.3)*7;c.lineJoin='round';
+    c.beginPath();c.moveTo(-16,-30);c.lineTo(16,-30);c.quadraticCurveTo(30+w,0,34+w2,36);c.quadraticCurveTo(20,30+w,8,40+w);c.quadraticCurveTo(-6,32,-18,40-w);c.quadraticCurveTo(-28,34,-34-w2,36);c.quadraticCurveTo(-30-w,0,-16,-30);c.closePath();
+    const g=c.createLinearGradient(-30,0,30,0);g.addColorStop(0,'#1f4426');g.addColorStop(.5,'#3a7444');g.addColorStop(1,'#1f4426');c.fillStyle=g;c.fill();c.strokeStyle=INK;c.lineWidth=1.4;c.stroke();
+    c.beginPath();c.ellipse(0,-30,18,6,0,0,Math.PI);c.fillStyle='#2a5a32';c.fill();c.stroke();
+    for(const d of [-1,1]){c.save();c.translate(0,8);for(let f=0;f<3;f++){c.beginPath();c.moveTo(0,-2+f*4);c.quadraticCurveTo(d*(8+f*2),-12+f*5,d*(16-f),-14+f*7);c.quadraticCurveTo(d*(9-f),-4+f*4,0,4+f*4);c.closePath();c.fillStyle=d<0?(f%2?'#e8eef4':'#ffffff'):(f%2?'#2a5ab8':'#3a72d8');c.fill()}c.restore()}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  hange(a,b,col,o){add({dur:1.5,draw(c,k,t){c.save();const sc=k<.15?ease(k/.15):k>.82?Math.max(0,1-ease((k-.82)/.18)):1;if(sc<=.01){c.restore();return}const fx=b.x+140,fy=b.y;
+    // Hange's experiment: a round flask bubbles over with green liquid, and a crackling spark leaps off it toward the weapons
+    c.save();c.translate(fx,fy);c.scale(2.2*sc,2.2*sc);c.lineJoin='round';c.beginPath();c.moveTo(-5,-30);c.lineTo(5,-30);c.lineTo(5,-12);c.arc(0,4,17,-1.27,Math.PI+1.27);c.lineTo(-5,-30);c.closePath();c.fillStyle='rgba(220,240,255,.35)';c.fill();
+    c.save();c.clip();const lv=-2+Math.sin(t*5)*1.5;c.fillStyle='#5ad04a';c.fillRect(-20,lv,40,30);c.fillStyle='#9af07a';c.fillRect(-20,lv,40,3);c.restore();c.strokeStyle=INK;c.lineWidth=1.6;c.stroke();c.fillStyle='#8a6a4a';c.fillRect(-6,-34,12,5);
+    for(let i=0;i<7;i++){const u=(t*1.2+i/7)%1;c.fillStyle='rgba(180,255,160,'+(1-u)+')';c.beginPath();c.arc(jit(i,1,6)+Math.sin(u*8+i)*4,-34-u*40,2.5+u*3,0,TAU);c.fill()}c.restore();
+    if(k>.4&&k<.85){const q=(k-.4)/.45;c.lineCap='round';for(let j=0;j<2;j++)zap(c,fx,fy-70,fx-60-q*140,fy-90+j*30,step(t)+j,j?'#ffe25a':'#fffbe0',2.6)}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  blacktea(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();const sc=k<.15?ease(k/.15):k>.82?Math.max(0,1-ease((k-.82)/.18)):1;if(sc<=.01){c.restore();return}
+    // Levi's black tea: a big white teacup on its saucer beside him, dark tea inside, thin steam curling up
+    c.translate(b.x+140,b.y+10);c.scale(2.6*sc,2.6*sc);c.lineJoin='round';c.beginPath();c.ellipse(0,18,30,6,0,0,TAU);outline(c,'#f4f1ea',1.6);
+    c.beginPath();c.arc(20,0,7,-1.4,1.4);c.strokeStyle=INK;c.lineWidth=4.4;c.stroke();c.strokeStyle='#f4f1ea';c.lineWidth=2.4;c.stroke();
+    c.beginPath();c.moveTo(-18,-8);c.lineTo(18,-8);c.quadraticCurveTo(16,16,0,16);c.quadraticCurveTo(-16,16,-18,-8);c.closePath();const g=c.createLinearGradient(-18,0,18,0);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d8d4ca');c.fillStyle=g;c.fill();c.strokeStyle=INK;c.lineWidth=1.6;c.stroke();
+    c.fillStyle='#5a2a10';c.beginPath();c.ellipse(0,-8,17,3.6,0,0,TAU);c.fill();c.fillStyle='rgba(255,200,150,.35)';c.beginPath();c.ellipse(-5,-9,6,1.2,0,0,TAU);c.fill();
+    c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=1.6;c.lineCap='round';for(let i=0;i<3;i++){c.beginPath();for(let y=0;y<36;y+=2)c.lineTo(-7+i*7+Math.sin(y/5+t*3+i)*3*(y/36+.3),-12-y);c.stroke()}
+    c.restore()}})},
   // Erwin's Charge: the Survey Corps banner rises, horses' dust surges forward and the commander's cry
   erwin(a,b,col,o){add({dur:1.4,draw(c,k,t){const fade=k>.8?(1-k)/.2:1,up=ease(Math.min(1,k/.3));c.save();c.globalAlpha=fade;c.strokeStyle='#5a4030';c.lineWidth=3;c.beginPath();c.moveTo(a.x-20,a.y+30);c.lineTo(a.x-20,a.y+30-90*up);c.stroke();
     const w=Math.sin(t*8)*4;c.beginPath();c.moveTo(a.x-20,a.y+30-90*up);c.lineTo(a.x+24,a.y+30-84*up+w);c.lineTo(a.x+20,a.y+30-58*up+w);c.lineTo(a.x-20,a.y+30-62*up);c.closePath();outline(c,'#2f5a33',2);
@@ -5658,30 +5693,63 @@ const HFX=(()=>{
     if(k>.45&&k<.8){const q=Math.min(1,(k-.45)/.17);slashArc(c,px,py,L*.55,L*1.02,-1.3,-1.3+1.9*q,'rgba(255,236,120,.55)')}
     if(L>2){c.save();c.translate(px,py);c.rotate(sw);notchedBlade(c,L);c.restore()}
     c.restore()}})},
-  // Levi
-  // Petra: she signals the squad with a green flare that arcs overhead, and adjacent allies pick up the pace
-  petraral(a,b,col,o){add({dur:1.2,at:.6,hit(){sfxText({x:a.x,y:a.y-130},'了解!','#c8f0c0',26)},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x-30,a.y,1.3,{body:'#6a4a2a',trim:'#e8e0c8',hair:'#e0a060',pose:2});const q=Math.min(1,k/.7),p=arcAt({x:a.x-30,y:a.y-30},{x:a.x+60,y:a.y-120},q,40);
-    c.globalCompositeOperation='lighter';glow(c,p.x,p.y,26,'rgba(120,255,140,.9)');c.strokeStyle='rgba(160,255,170,.6)';c.lineWidth=4;c.beginPath();c.moveTo(a.x-30,a.y-30);c.quadraticCurveTo(a.x,a.y-120,p.x,p.y);c.stroke();c.restore()}})},
-  // Oluo: a cocky spinning slash... and he bites his tongue at the end
-  oluobite(a,b,col,o){add({dur:1.2,at:.5,hit(){hitAt(b,'#c0a080',false,'ガブッ','#ffe0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.45)),x=a.x+(b.x-a.x-50)*q;
-    chibi(c,x,b.y,1.4,{body:'#6a4a2a',trim:'#e8e0c8',hair:'#c8a070',pose:1,lean:t*14*(k<.45)});c.save();c.translate(x,b.y-10);c.rotate(t*14);blade(c,40,5,'#c8d0d8');c.rotate(Math.PI);blade(c,40,5,'#c8d0d8');c.restore();
-    if(k>.6){c.fillStyle='#e04050';c.beginPath();c.ellipse(x+6,b.y-14,5,3,0,0,TAU);c.fill();sfxText({x:x,y:b.y-70},'!!','#ff6070',22)}c.restore()}})},
-  // Eld & Gunther: two Survey Corps soldiers swing in on ODM wires from both sides and cross their blades
-  eldgunther(a,b,col,o){add({dur:1.2,at:.6,hit(){hitAt(b,'#8fb0a0',false,'挟撃','#e0f0e8')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.6));for(const d of [-1,1]){const x=b.x+d*(160-130*q),y=b.y-40+20*q;
-    c.strokeStyle='#5a5a5a';c.lineWidth=1.5;c.beginPath();c.moveTo(b.x+d*200,b.y-200);c.lineTo(x,y);c.stroke();chibi(c,x,y,1.2,{body:'#6a4a2a',trim:'#e8e0c8',hair:d<0?'#e8d080':'#3a2a1a',pose:1,lean:-d*.3})}
-    if(k>.55&&k<.75){c.strokeStyle='rgba(230,240,235,.95)';c.lineWidth=5;c.beginPath();c.moveTo(b.x-40,b.y-40);c.lineTo(b.x+40,b.y+40);c.moveTo(b.x+40,b.y-40);c.lineTo(b.x-40,b.y+40);c.stroke()}c.restore()}})},
-  // Kenny: anti-personnel ODM pistols - two shotgun blasts in a cloud of smoke, his hat tilted low
-  kennyshotgun(a,b,col,o){add({dur:1.1,at:.4,hit(){hitAt(b,'#d8d8d8',false,'バン!','#fff');sparks(b.x,b.y,'#ffe0a0',12,220)},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x+10,a.y,1.4,{body:'#2a2a2a',hair:'#3a3a3a',pose:1,extra(c){c.fillStyle='#2a2a2a';c.fillRect(-14,-30,28,4);c.fillRect(-8,-38,16,9)}});
-    for(const [i,kk] of [[0,.35],[1,.55]])if(k>kk&&k<kk+.2){const p={x:a.x+60,y:a.y-14+i*10};puff(c,p.x+20,p.y,16,'rgba(200,200,200,.6)',step(t));c.globalCompositeOperation='lighter';glow(c,p.x,p.y,24,'rgba(255,220,140,.95)');c.globalCompositeOperation='source-over';
-     c.strokeStyle='rgba(255,230,160,.8)';c.lineWidth=2;for(let j=0;j<6;j++){c.beginPath();c.moveTo(p.x,p.y);c.lineTo(b.x+jit(j,i,30),b.y+jit(j+4,i,30));c.stroke()}}c.restore()}})},
-  // Ackerman Power (was Ackerman Awakening): the Ackerman's eyes go cold; a red pulse and the world slows around you
-  ackermanawaken(a,b,col,o){add({dur:1.4,at:.4,hit(){sfxText({x:b.x,y:b.y-120},'覚醒','#ff4040',34);ring(b.x,b.y,'#ff3030',10,120,.5,5)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.4));
-    c.fillStyle='rgba(60,0,0,'+(.25*q)+')';c.fillRect(0,0,c.canvas.width,c.canvas.height);c.translate(b.x,b.y-40);c.scale(3,3);c.fillStyle='#f2c9a0';c.strokeStyle=INK;c.lineWidth=1;c.beginPath();c.ellipse(0,0,16,9,0,0,TAU);c.fill();c.stroke();
-    for(const d of [-1,1]){c.fillStyle='#fff';c.beginPath();c.ellipse(d*7,0,4.5,2,0,0,TAU);c.fill();c.stroke();c.fillStyle='rgb('+Math.round(40+200*q)+',30,30)';c.beginPath();c.arc(d*7,0,1.4,0,TAU);c.fill()}c.fillStyle=INK;c.fillRect(-16,-9,32,4);c.restore()}})},
-  // Beast Titan Takedown: Levi spirals through a rain of thrown rocks and carves the giant in a blur of slashes
-  beasttakedown(a,b,col,o){add({dur:1.6,at:1.1,hit(){hitAt(b,'#e8e8e8',true,'獣の巨人','#fff');impactFrame(b);shake(10,380)},draw(c,k,t){c.save();c.globalAlpha=fo(k);for(let i=0;i<6;i++){const y=b.y-180+((k*2+i*.17)%1)*260;c.fillStyle='#7a6a5a';c.beginPath();c.arc(b.x-120+i*45,y,6+i%3*3,0,TAU);c.fill()}
-    const q=Math.min(1,k/.7),ang=q*TAU*2.5,x=lerp(a,b,q).x+Math.cos(ang)*40,y=lerp(a,b,q).y+Math.sin(ang)*30;chibi(c,x,y,1.2,{body:'#2a2a2a',trim:'#e8e0c8',hair:'#1a1a1a',pose:1,lean:ang});
-    if(k>.65)for(let i=0;i<6;i++){c.strokeStyle='rgba(255,255,255,'+(.9-i*.12)+')';c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,30+i*12,i+k*10,i+k*10+1.4);c.stroke()}c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  petraral(a,b,col,o){add({dur:1.6,draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d,x0=b.x+130,y0=b.y+40;
+    // Petra's green signal flare: a shot streaks straight up beside Levi and leaves a thick column of green smoke that drifts and thins
+    const up=ease(Math.min(1,k/.35)),hy=y0-(y0-(top+30))*up,sh=k>.7?Math.max(0,1-ease((k-.7)/.3)):1,n=44,P=[];
+    for(let i=0;i<=n;i++){const u=i/n,y=y0-(y0-hy)*u;P.push([x0+Math.sin(u*4+t*1.5)*12*u+u*u*30*Math.min(1,k*2),y])}
+    if(sh>.02)smokeCol(c,P,8*sh,34*sh,'rgba(70,170,90,.7)','rgba(150,230,160,.6)',t);
+    if(k<.38){c.fillStyle='#eaffea';c.beginPath();c.arc(P[n][0],P[n][1],8,0,TAU);c.fill();c.fillStyle='#5aff7a';c.beginPath();c.arc(P[n][0],P[n][1],5,0,TAU);c.fill()}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  oluobite(a,b,col,o){const P0={x:a.x+40,y:a.y-50};add({dur:1.35,at:.5,hit(){impact(b,'#c0a080',false);shake(5,220)},draw(c,k,t){c.save();
+    // Oluo copies Levi's spin: twin blades whirl in and cut... then the bite: a drop of blood flicks off (he bit his tongue again)
+    const q=ease(Math.min(1,k/.5)),p=lerp(P0,b,q),sc=k>.6?Math.max(0,1-ease((k-.6)/.25)):1,spin=t*16;
+    for(let i=0;i<10;i++){const u=Math.max(0,q-i*.04),s2=lerp(P0,b,u);gasPuff(c,s2.x+jit(i,2,6),s2.y+jit(i,3,6),6+i,(1-i/10)*.5*sc)}
+    if(sc>.02)for(const d of [0,Math.PI]){c.save();c.translate(p.x,p.y);c.rotate(spin+d);c.scale(sc,sc);c.translate(14,0);odmBlade(c,110);c.restore()}
+    if(k>.45&&k<.8){const r=(k-.45)/.35;for(let i=0;i<3;i++)steelCut(c,b.x,b.y-10+i*14,-.3+i*.3,100,r*3-i*.4,1,11)}
+    if(k>.62){const d=(k-.62)/.38,dx=b.x+40+d*70,dy=b.y-50-d*60+d*d*150;c.fillStyle='#c8202e';c.beginPath();c.moveTo(dx,dy-14);c.quadraticCurveTo(dx+10,dy,dx,dy+6);c.quadraticCurveTo(dx-10,dy,dx,dy-14);c.fill();c.strokeStyle=INK;c.lineWidth=1.4;c.stroke()}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  eldgunther(a,b,col,o){add({dur:1.4,at:.55,hit(){impact(b,'#8fb0a0',false);shake(6,240)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d;
+    // Eld and Gunther: anchors bite in high on both sides, two soldiers' blade pairs swing in on the wires from left and right, and cross through the enemy
+    const q=ease(Math.min(1,Math.max(0,(k-.12)/.4))),sc=k>.62?Math.max(0,1-ease((k-.62)/.3)):1;
+    for(const d of [-1,1]){const an={x:b.x+d*150,y:Math.max(top+16,b.y-190)},st={x:b.x+d*230,y:b.y+30},hk=ease(Math.min(1,k/.12)),h=lerp(st,an,hk);
+     c.strokeStyle='#2a3440';c.lineWidth=2.4;c.beginPath();c.moveTo(st.x,st.y);c.lineTo(h.x,h.y);c.stroke();anchorHook(c,h.x,h.y,Math.atan2(an.y-st.y,an.x-st.x),1.6);
+     if(k>.12&&sc>.02){const ctl={x:b.x+d*120,y:b.y+90},u=q,px=(1-u)*(1-u)*st.x+2*(1-u)*u*ctl.x+u*u*(b.x+d*40),py=(1-u)*(1-u)*st.y+2*(1-u)*u*ctl.y+u*u*(b.y-10);
+      c.strokeStyle='#2a3440';c.lineWidth=2.4;c.beginPath();c.moveTo(an.x,an.y);c.lineTo(px,py);c.stroke();c.strokeStyle='#dfe6ee';c.lineWidth=1;c.stroke();
+      for(let i=1;i<7;i++){const v=Math.max(0,u-i*.06);gasPuff(c,(1-v)*(1-v)*st.x+2*(1-v)*v*ctl.x+v*v*(b.x+d*40),(1-v)*(1-v)*st.y+2*(1-v)*v*ctl.y+v*v*(b.y-10),7+i*2,(1-i/7)*.5*sc)}
+      for(const off of [-.3,.3]){c.save();c.translate(px,py);c.rotate((d<0?-.4:Math.PI+.4)+off-(d<0?-1:1)*q*1.2);c.scale(1.3*sc,1.3*sc);odmBlade(c,100);c.restore()}}}
+    if(k>.48){const r=Math.min(1,(k-.48)/.12),f=k>.75?Math.max(0,1-(k-.75)/.25):1;steelCut(c,b.x,b.y,.7,130,r,f,14);steelCut(c,b.x,b.y,-.7+Math.PI,130,r,f,14)}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  kennyshotgun(a,b,col,o){const P={x:a.x+70,y:a.y-70},ang=Math.atan2(b.y-P.y,b.x-P.x);add({dur:1.3,at:.32,hit(){impact(b,'#d8d8d8',false);sparks(b.x,b.y,'#ffe0a0',14,240,.4,3,160);shake(5,200)},draw(c,k,t){c.save();
+    // Kenny's anti-personnel ODM pistols: two guns swing up and fire twice, each a flash, a cone of buckshot and a burst of smoke
+    const sc=k<.1?ease(k/.1):k>.82?Math.max(0,1-ease((k-.82)/.18)):1;
+    for(const [i,kk] of [[0,.22],[1,.5]]){const g={x:P.x-20+i*30,y:P.y-24+i*44},rec=k>kk&&k<kk+.12?-14*(1-(k-kk)/.12):0;
+     if(sc>.02){c.save();c.translate(g.x+Math.cos(ang)*rec,g.y+Math.sin(ang)*rec);c.rotate(ang);odmGun(c,2.2*sc);c.restore()}
+     const mz={x:g.x+Math.cos(ang)*80*sc,y:g.y+Math.sin(ang)*80*sc};
+     if(k>kk&&k<kk+.08){const f=(k-kk)/.08;c.fillStyle='rgba(255,220,140,'+(1-f)+')';c.beginPath();for(let j=0;j<=10;j++){const an=ang+(j-5)*.22,r=j%2?16:40;c.lineTo(mz.x+Math.cos(an)*r*(1-f*.5),mz.y+Math.sin(an)*r*(1-f*.5))}c.closePath();c.fill()}
+     if(k>kk&&k<kk+.14){const f=(k-kk)/.14;c.fillStyle='#ffe6a0';for(let j=0;j<12;j++){const an=ang+jit(j,i+3,.22),d=f*Math.hypot(b.x-mz.x,b.y-mz.y)*1.05;c.beginPath();c.arc(mz.x+Math.cos(an)*d,mz.y+Math.sin(an)*d,3,0,TAU);c.fill()}}
+     if(k>kk){const f=Math.min(1,(k-kk)/.5);if(f<1)for(let j=0;j<6;j++)gasPuff(c,mz.x+Math.cos(ang)*(10+j*12)*f+jit(j,i,10),mz.y+Math.sin(ang)*(10+j*12)*f-f*30+jit(j+3,i,10),(10+j*3)*(1-f*.4),(1-f)*.7)}}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  ackermanawaken(a,b,col,o){add({dur:1.5,at:.4,hit(){ring(b.x,b.y,'#ff3030',10,160,.5,5)},draw(c,k,t){c.save();const e=k<.25?ease(k/.25):k>.8?Math.max(0,1-ease((k-.8)/.2)):1,s=step(t),cx=b.x,cy=b.y+20,RX=100*e,RY=108*e;if(RX<1){c.restore();return}
+    // Ackerman Power: the bloodline wakes. One dark-red translucent aura wraps Levi, its top flickering up, with red sparks rising through it
+    c.beginPath();for(let i=0;i<=60;i++){const an=i/60*TAU,up=Math.max(0,-Math.sin(an)),r=1+.05*Math.sin(an*7+t*8)+up*up*(.22+.1*Math.sin(an*9-t*14));c.lineTo(cx+Math.cos(an)*RX*r,cy+Math.sin(an)*RY*r)}c.closePath();
+    const g=c.createRadialGradient(cx,cy,RX*.25,cx,cy,RY*1.1);g.addColorStop(0,'rgba(60,0,8,.12)');g.addColorStop(.7,'rgba(150,10,24,.3)');g.addColorStop(1,'rgba(230,40,50,.5)');c.fillStyle=g;c.fill();c.strokeStyle='rgba(255,70,70,.7)';c.lineWidth=2.4;c.stroke();
+    for(let i=0;i<10;i++){const u=(t*1.1+i/10)%1;c.strokeStyle='rgba(255,90,90,'+(.8*(1-u))+')';c.lineWidth=2.4;const x=cx+jit(i,4,RX*.75);c.beginPath();c.moveTo(x,cy+RY*.6-u*RY*1.6);c.lineTo(x+jit(i,s,4),cy+RY*.6-u*RY*1.6-18);c.stroke()}
+    for(let i=0;i<3;i++){const q=(k*1.6-i*.3);if(q<0||q>1)continue;c.strokeStyle='rgba(255,60,60,'+(.7*(1-q))+')';c.lineWidth=4*(1-q)+1;c.beginPath();c.ellipse(cx,cy,RX*(1+q*.8),RY*(1+q*.6),0,0,TAU);c.stroke()}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  beasttakedown(a,b,col,o){add({dur:1.8,at:.75,hit(){impact(b,'#e8e8e8',true);shake(10,400)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d;
+    // the Beast Titan hurls crushed rock from the right; a streak of steel zig-zags up through the rain, then a storm of cuts carves the target
+    for(let i=0;i<9;i++){const s0=i*.05,q=(k-s0)/.55;if(q<0||q>1)continue;const sx=b.x+340+jit(i,1,40),sy=Math.max(top+20,b.y-240+jit(i,2,30)),ex=a.x-80+i*40+jit(i,3,30),ey=a.y+40;rubble(c,sx+(ex-sx)*q,sy+(ey-sy)*q*q+(-60)*Math.sin(q*Math.PI),12+i%3*7,q*8+i,i)}
+    const zz=[{x:a.x+30,y:a.y-40},{x:a.x+150,y:a.y-160},{x:a.x+240,y:a.y-60},{x:b.x-80,y:Math.max(top+40,b.y-170)},{x:b.x,y:b.y}],q=Math.min(1,k/.62)*(zz.length-1),seg=Math.min(zz.length-2,Math.floor(q)),f=q-seg,head=lerp(zz[seg],zz[seg+1],f);
+    if(k<.7){c.lineCap='round';c.lineJoin='round';for(const [w,cl] of [[16,'rgba(200,215,230,.35)'],[6,'rgba(235,242,250,.9)'],[2,'#ffffff']]){c.strokeStyle=cl;c.lineWidth=w;c.beginPath();const st=Math.max(0,q-1.2);for(let j=0;j<=24;j++){const u=st+(q-st)*j/24,sg=Math.min(zz.length-2,Math.floor(u)),p=lerp(zz[sg],zz[sg+1],u-sg);j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke()}
+     for(let i=0;i<2;i++){c.save();c.translate(head.x,head.y);c.rotate(t*20+i*Math.PI);odmBlade(c,80);c.restore()}}
+    if(k>.62){const ci=(k-.62)/.3*8;for(let i=0;i<8;i++){if(i>ci)break;const age=ci-i,an=jit(i,7,1.5),f2=k>.9?Math.max(0,1-(k-.9)/.1):1;steelCut(c,b.x+jit(i,8,20),b.y+jit(i,9,20),an,150,age/.3,f2,15)}}
+    c.restore()}})},
   // Saitama
   // Silverfang: Water Stream Rock Smashing Fist - flowing hands trace circles of water that turn the blow aside, then strike
   silverfangflow(a,b,col,o){add({dur:1.3,at:.7,hit(){hitAt(b,'#c0e0ff',false,'流水岩砕拳','#eaf6ff')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x+40,a.y,1.4,{body:'#3a3a4a',hair:'#e8e8e8',pose:1});c.globalCompositeOperation='lighter';
@@ -6375,15 +6443,37 @@ const HFX=(()=>{
     c.strokeStyle='rgba(255,230,170,.6)';c.lineWidth=3;for(let i=0;i<3;i++){const a0=spin+i*2.1;c.beginPath();c.arc(p.x,p.y,R*1.15,a0,a0+.9);c.stroke()}
     if(k>.6){const d=(k-.6)/.4;for(let i=0;i<2;i++)airRing(c,b.x,b.y,Math.PI/2,8+d*10,40+d*120-i*20,Math.max(0,1-d))}
     c.restore()}})},
-  // Armin: the strategist points at a map and red arrows sweep in toward the target
-  armin105(a,b,col,o){add({dur:.9,at:.6,hit(){hitAt(b,'#ffe8a0',false,'作戦','#fff6d0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.2,{body:'#8a6a3a',hair:'#f0d870',pose:1});c.fillStyle='#f0e8c8';c.fillRect(a.x+16,a.y-40,34,24);c.strokeStyle=INK;c.lineWidth=1.5;c.strokeRect(a.x+16,a.y-40,34,24);
-    const q=ease(Math.min(1,k/.6));for(let i=0;i<3;i++){const s={x:a.x+60,y:a.y-60+i*30},p=lerp(s,b,q);c.strokeStyle='#d02a2a';c.lineWidth=3;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(p.x,p.y);c.stroke();c.beginPath();c.arc(p.x,p.y,4,0,TAU);c.fillStyle='#d02a2a';c.fill()}c.restore()}})},
-  // Flare Gun: a red signal flare streaks up in an arc and bursts above the enemy
-  flaregun105(a,b,col,o){add({dur:1,at:.7,hit(){hitAt(b,'#ff4a4a',false,'信煙弾','#ffc0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.7)),p=arcAt(a,b,q,180);
-    for(let i=0;i<14;i++){const s=arcAt(a,b,Math.max(0,q-i*.03),180);c.fillStyle='rgba(255,90,90,'+(.7-i*.045)+')';c.beginPath();c.arc(s.x,s.y,7-i*.3,0,TAU);c.fill()}c.beginPath();c.arc(p.x,p.y,6,0,TAU);outline(c,'#ffe0e0',2);c.restore()}})},
-  // Sasha Braus: she draws her bow and two arrows fly in quick succession
-  sasha105(a,b,col,o){add({dur:.8,at:.55,hit(){hitAt(b,'#c8a06a',false,'ヒュッ','#f0e0c0')},draw(c,k,t){c.save();c.globalAlpha=fo(k);chibi(c,a.x,a.y,1.2,{body:'#8a6a3a',hair:'#7a4a2a',pose:1});c.strokeStyle='#7a4a2a';c.lineWidth=3;c.beginPath();c.arc(a.x+18,a.y-6,22,-1.2,1.2);c.stroke();
-    for(let j=0;j<2;j++){const s=Math.min(1,Math.max(0,(k-j*.12)/.45)),p=lerp(a,b,s);if(s<=0||s>=1)continue;c.save();c.translate(p.x,p.y+j*10);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.strokeStyle='#5a3a1a';c.lineWidth=2;c.beginPath();c.moveTo(-24,0);c.lineTo(6,0);c.stroke();c.fillStyle='#c8ccd8';c.beginPath();c.moveTo(10,0);c.lineTo(2,-4);c.lineTo(2,4);c.fill();c.restore()}c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  armin105(a,b,col,o){add({dur:1.6,at:.62,hit(){impact(b,'#ffe8a0',false);shake(4,200)},draw(c,k,t){c.save();
+    // Armin's plan: a parchment map unrolls over the field, red attack arrows draw in from three sides, converge on the enemy and mark it
+    const un=k<.2?ease(k/.2):k>.8?Math.max(0,1-ease((k-.8)/.2)):1,cx=(a.x+b.x)/2,cy=b.y-10,W=(b.x-a.x+160)*un,Hh=150;if(W<4){c.restore();return}
+    c.fillStyle='rgba(236,220,180,.55)';c.fillRect(cx-W/2,cy-Hh/2,W,Hh);c.strokeStyle='rgba(120,90,50,.7)';c.lineWidth=2;c.strokeRect(cx-W/2,cy-Hh/2,W,Hh);
+    c.strokeStyle='rgba(120,90,50,.35)';c.lineWidth=1.4;for(let i=1;i<5;i++){const x=cx-W/2+W*i/5;c.beginPath();c.moveTo(x,cy-Hh/2);c.lineTo(x,cy+Hh/2);c.stroke()}c.beginPath();c.moveTo(cx-W/2,cy);c.lineTo(cx+W/2,cy);c.stroke();
+    for(const d of [-1,1]){c.beginPath();c.ellipse(cx+d*W/2,cy,8,Hh/2+4,0,0,TAU);c.fillStyle='#c8a870';c.fill();c.strokeStyle=INK;c.lineWidth=1.6;c.stroke()}
+    const starts=[{x:a.x+30,y:cy-60},{x:a.x+30,y:cy+60},{x:cx,y:cy-Hh/2+10}];if(k>.22)for(const [i,s0] of starts.entries()){const q=ease(Math.min(1,Math.max(0,(k-.22-i*.06)/.35))),e={x:b.x-30+i*10,y:b.y-6+(i-1)*14},m={x:(s0.x+e.x)/2,y:(s0.y+e.y)/2-40+i*30},pt=u=>({x:(1-u)*(1-u)*s0.x+2*(1-u)*u*m.x+u*u*e.x,y:(1-u)*(1-u)*s0.y+2*(1-u)*u*m.y+u*u*e.y});
+     c.strokeStyle='#c8202a';c.lineWidth=5;c.lineCap='round';c.beginPath();for(let j=0;j<=20;j++){const p=pt(q*j/20);j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)}c.stroke();
+     const p=pt(q),p2=pt(Math.max(0,q-.04)),an=Math.atan2(p.y-p2.y,p.x-p2.x);c.save();c.translate(p.x,p.y);c.rotate(an);c.fillStyle='#c8202a';c.beginPath();c.moveTo(12,0);c.lineTo(-8,-10);c.lineTo(-8,10);c.closePath();c.fill();c.restore()}
+    if(k>.6){const r=Math.min(1,(k-.6)/.1)*24*un;c.strokeStyle='#c8202a';c.lineWidth=6;c.beginPath();c.moveTo(b.x-r,b.y-r);c.lineTo(b.x+r,b.y+r);c.moveTo(b.x+r,b.y-r);c.lineTo(b.x-r,b.y+r);c.stroke()}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  flaregun105(a,b,col,o){add({dur:1.5,at:.55,hit(){impact(b,'#ff4a4a',false);shake(3,160)},draw(c,k,t){c.save();const M=c.getTransform(),top=-M.f/M.d;
+    // Flare Gun: a red signal flare streaks up in a high arc, trailing a thick column of red smoke, and bursts into a red cloud over the enemy
+    const q=ease(Math.min(1,k/.55)),H=Math.min(220,Math.min(a.y,b.y)-top-40),pt=u=>arcAt({x:a.x+30,y:a.y-40},{x:b.x,y:b.y-40},u,H),n=48,P=[];for(let i=0;i<=n;i++){const p=pt(q*i/n);P.push([p.x,p.y])}
+    const sh=k>.7?Math.max(0,1-ease((k-.7)/.3)):1;if(sh>.02)smokeCol(c,P,10*sh,24*sh,'rgba(170,40,40,.65)','rgba(240,110,100,.55)',t);
+    if(k<.56){const p=pt(q);c.fillStyle='#ffe0d0';c.beginPath();c.arc(p.x,p.y,9,0,TAU);c.fill();c.fillStyle='#ff3a2a';c.beginPath();c.arc(p.x,p.y,6,0,TAU);c.fill()}
+    else{const d=(k-.56)/.44,r=(30+d*60)*sh;for(let i=0;i<8;i++){const an=i/8*TAU;c.fillStyle=i%2?'rgba(200,50,50,.7)':'rgba(240,110,100,.6)';c.beginPath();c.arc(b.x+Math.cos(an)*r*.7,b.y-40+Math.sin(an)*r*.5+d*20,r*.5,0,TAU);c.fill()}}
+    c.restore()}})},
+  // Levi (2026-12-07 second pass).
+  sasha105(a,b,col,o){const B={x:a.x-80,y:a.y-50},ang=Math.atan2(b.y-B.y,b.x-B.x);add({dur:1.3,at:.5,hit(){impact(b,'#c8a06a',false);shake(4,180)},draw(c,k,t){c.save();
+    // Sasha's bow: a tall hunting bow draws, looses one arrow, nocks and looses a second, both thudding into the enemy
+    const sc=k<.1?ease(k/.1):k>.82?Math.max(0,1-ease((k-.82)/.18)):1,draws=[[.05,.3],[.35,.55]];let pull=0;for(const [d0,d1] of draws)if(k>d0&&k<d1)pull=Math.min(1,(k-d0)/(d1-d0-.04));
+    if(sc>.02){c.save();c.translate(B.x,B.y);c.rotate(ang);c.scale(sc,sc);const R=64;c.lineCap='round';c.strokeStyle=INK;c.lineWidth=9;c.beginPath();c.arc(-30,0,R,-1.05,1.05);c.stroke();c.strokeStyle='#8a5a2a';c.lineWidth=6;c.stroke();
+     const tx=-30+R*Math.cos(1.05),ty=R*Math.sin(1.05),sx=tx-34*pull;c.strokeStyle='#e8e0c8';c.lineWidth=1.6;c.beginPath();c.moveTo(tx,-ty);c.lineTo(sx,0);c.lineTo(tx,ty);c.stroke();
+     if(pull>0){c.strokeStyle='#5a3a1a';c.lineWidth=3;c.beginPath();c.moveTo(sx,0);c.lineTo(sx+90,0);c.stroke();c.fillStyle='#c8ccd8';c.beginPath();c.moveTo(sx+104,0);c.lineTo(sx+88,-6);c.lineTo(sx+88,6);c.closePath();c.fill();c.fillStyle='#e8e0c8';for(const d of [-1,1]){c.beginPath();c.moveTo(sx+18,0);c.lineTo(sx+10,d*8);c.lineTo(sx-6,d*8);c.lineTo(sx+2,0);c.closePath();c.fill()}}c.restore()}
+    for(const [i,[d0,d1]] of draws.entries()){const f=(k-d1)/.18;if(f<0)continue;const fl=Math.min(1,f),p=lerp({x:B.x+Math.cos(ang)*60,y:B.y+Math.sin(ang)*60},{x:b.x-Math.cos(ang)*30,y:b.y-Math.sin(ang)*30+(i-.5)*18},fl),stay=k>.85?Math.max(0,1-(k-.85)/.15):1;if(stay<=.02)continue;
+     c.save();c.translate(p.x,p.y);c.rotate(ang);c.scale(stay,stay);c.strokeStyle='#5a3a1a';c.lineWidth=3;c.beginPath();c.moveTo(-60,0);c.lineTo(4,0);c.stroke();c.fillStyle='#e8e0c8';c.strokeStyle='#8a7a5a';c.lineWidth=1;for(const d of [-1,1]){c.beginPath();c.moveTo(-42,0);c.lineTo(-50,d*8);c.lineTo(-66,d*8);c.lineTo(-58,0);c.closePath();c.fill();c.stroke()}
+     c.fillStyle='#c8ccd8';c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.moveTo(fl<1?18:10,0);c.lineTo(fl<1?2:-6,-6);c.lineTo(fl<1?2:-6,6);c.closePath();c.fill();c.stroke();if(fl<1){c.strokeStyle='rgba(230,230,240,.6)';c.lineWidth=2;c.beginPath();c.moveTo(-72,0);c.lineTo(-140,0);c.stroke()}c.restore()}
+    c.restore()}})},
   // Incineration Cannon (redrawn 2026-12-05): heat shimmers in the palm, then a thick column of rolling orange fire
   // pours out to the enemy, with dark smoke along its edges and embers, and the fire splashes wide on impact.
   incinerate105(a,b,col,o){const ang=Math.atan2(b.y-a.y,b.x-a.x),L=Math.hypot(b.x-a.x,b.y-a.y);add({dur:1.5,at:.42,hit(){hitAt(b,'#ff8a2a',true,'','#ffd27a');shake(8,300)},draw(c,k,t){c.save();const s=step(t),fade=k>.8?(1-k)/.2:1;c.globalAlpha=fade;
