@@ -216,7 +216,7 @@ body.drag-inv #sellzone{display:grid!important;place-items:center;padding:10px;b
 #toast.fight{bottom:auto;transform:translate(-50%,-50%)}
 .skillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
 .skill-art{position:relative;display:block;width:min(100%,160px);height:auto;aspect-ratio:8/5;margin:0 auto 8px;border-radius:12px;overflow:hidden;border:2px solid var(--brass2);background:#120b16;box-shadow:0 3px 10px #0008}
-.skill-art .skill-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:42px}
+.skill-art .skill-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:42px}.skill-art:has(img) .skill-fallback{visibility:hidden}/* LOADSPEED-1209 */
 .skill-art img{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:cover}
 .skill-art .art-crop{z-index:1}
 .avatar .art-crop,.skill-art .art-crop{position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;pointer-events:none}
@@ -1136,9 +1136,11 @@ body.anim-off .home-heroes .hero{transform:none!important}
 <div id="sellzone" data-drop="sell">💰 Drop here to sell</div>
 <div id="insmark"></div>
 <div id="toast"></div>
-<script src="audio/bank.js"></script>
+<script>/* LOADSPEED-1209: sound bank loads after the first screen (or earlier if a sound needs it) */
+window.AB_BANK=new Promise(r=>{let s=null;window.AB_BANK_GO=()=>{if(s)return;if(window.CUSTOM_AUDIO_BANK)return r();s=document.createElement("script");s.src="audio/bank.js";s.onload=s.onerror=()=>r();document.head.appendChild(s)};addEventListener("load",()=>setTimeout(window.AB_BANK_GO,200))});</script>
 <script src="save-code.js"></script>
 <script src="data/art.js?v=dabe452dcad4"></script>
+<script src="data/art-small.js"></script>
 <script src="data/rival-ghosts.js"></script>
 <script>
 'use strict';
@@ -8037,9 +8039,10 @@ const passiveHTML=id=>{const p=passiveOf(id);return p?`<span class="passive" tit
 // Image files in art/. Entries are a path or {src,focus}; focus is the CSS object-position. Missing/failed images fall back to the emoji.
 
 function artInfo(value){
- if(typeof value==='string')return {src:value};
+ const sm=v=>{const m=window.ART_SMALL&&window.ART_SMALL[v];return m?m[0]:v}; // LOADSPEED-1209: right-sized copy
+ if(typeof value==='string')return {src:sm(value)};
  if(!value||typeof value.src!=='string')return null;
- const a={src:value.src};if(typeof value.focus==='string')a.focus=value.focus;if(value.fit==='contain')a.fit='contain';
+ const a={src:sm(value.src)};if(typeof value.focus==='string')a.focus=value.focus;if(value.fit==='contain')a.fit='contain';
  if(value.crop){const c=value.crop,nums=['x','y','w','h','imageWidth','imageHeight'].map(k=>Number(c[k]));
   if(!nums.every(Number.isFinite))return null;
   const [x,y,w,h,imageWidth,imageHeight]=nums;
@@ -11592,7 +11595,6 @@ function stopMusic(){clearInterval(MUS.timer);MUS.timer=null}
 document.addEventListener('pointerdown',()=>{if(ac()&&AUDIO.musicOn&&SCREEN!=='lab')startMusic()},{capture:true});
 const soundBtns=()=>`<button class="iconbtn" data-act="settings" data-short-label="Settings" aria-label="Settings" title="Settings">⚙️</button><button class="iconbtn" data-act="toggleSfx" data-short-label="SFX" aria-label="Toggle sound effects" title="Sound effects">${AUDIO.sfxOn?'🔊':'🔇'}</button><button class="iconbtn" data-act="toggleMusic" data-short-label="Music" aria-label="Toggle music" title="Music" style="${AUDIO.musicOn?'':'opacity:.5'}">🎵</button>`;
 // Dedicated attack sounds and move callouts. Audio data is in audio/bank.js (window.CUSTOM_AUDIO_BANK).
-const CUSTOM_AUDIO_BANK=window.CUSTOM_AUDIO_BANK||{};
 const ANIME_VOICE_META={"purple": {"name": "Hollow Purple", "duration": 2.3, "voice": true, "source": "https://www.myinstants.com/ja/instant/hollow-purple-6717/", "status": "Japanese detected; episode unverified"}, "final_flash": {"name": "Final Flash", "duration": 2.65, "voice": true, "source": "https://www.myinstants.com/en/instant/vegeta-final-flash/", "status": "Japanese detected; episode unverified"}, "detroit": {"name": "Detroit Smash", "duration": 4.85, "voice": true, "source": "https://www.myinstants.com/en/instant/midoria-izuku-detroit-smash-18429/", "status": "Japanese detected; episode unverified"}, "shadow_clone": {"name": "Shadow Clone", "duration": 2.0, "voice": true, "source": "https://www.myinstants.com/en/instant/kage-bunshin-no-jutsu-naruto-21667/", "status": "Japanese detected; episode unverified"}};
 const DEMO_SOUND_ID={spiral:'rasengan',beam:'kamehameha',purple:'purple',flame:'hinokami',water:'nichirin',alchemy:'automail',chainsaw:'chainsaw',void:'unlimited_void',heal:'flowers',slash:'blades',impact:'serious_punch',lightning:'thunder_spear'};
 const CUSTOM_SIGNATURES={
@@ -11606,7 +11608,7 @@ const CUSTOM_SOUND_STATE={ready:null,buffers:{},voices:[],last:{},bus:null,epoch
 function primeCustomAudio(){
  const state=CUSTOM_SOUND_STATE,c=AUDIO.ctx;if(!c)return Promise.resolve();if(state.ready)return state.ready;
  const limiter=c.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.16;limiter.connect(AUDIO.sfxGain);state.bus=limiter;
- state.ready=Promise.all(Object.entries(CUSTOM_AUDIO_BANK).map(async([key,encoded])=>{try{const raw=atob(encoded),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);state.buffers[key]=await c.decodeAudioData(u.buffer)}catch(e){console.warn('Custom sound unavailable:',key)}}));return state.ready;
+ if(window.AB_BANK_GO)AB_BANK_GO();state.ready=(window.AB_BANK||Promise.resolve()).then(()=>Promise.all(Object.entries(window.CUSTOM_AUDIO_BANK||{}).map(async([key,encoded])=>{try{const raw=atob(encoded),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);state.buffers[key]=await c.decodeAudioData(u.buffer)}catch(e){console.warn('Custom sound unavailable:',key)}})));return state.ready;
 }
 function stopCustomSounds(){CUSTOM_SOUND_STATE.epoch++;for(const v of CUSTOM_SOUND_STATE.voices){try{v.source.stop()}catch(e){}}CUSTOM_SOUND_STATE.voices=[];if(AUDIO.music)AUDIO.music.gain.value=SET.musicVol/100}
 async function customSound(key,{preview=false,light=false,budget=Infinity}={}){
@@ -11631,7 +11633,7 @@ function attackSoundBudget(def,it){
 async function customAttackSound(def,light=false,it=null){
  const epoch=CUSTOM_SOUND_STATE.epoch,budget=attackSoundBudget(def,it);
  if(SET.animeVoices&&ANIME_VOICE_META[def.id]&&await customSound('voice:'+def.id,{light,budget}))return;
- if(epoch===CUSTOM_SOUND_STATE.epoch&&CUSTOM_AUDIO_BANK[def.id])customSound(def.id,{light,budget});
+ if(epoch===CUSTOM_SOUND_STATE.epoch&&(window.CUSTOM_AUDIO_BANK||{})[def.id])customSound(def.id,{light,budget});
 }
 const FX_DEMOS=[
  ['spiral','Rasengan','naruto','#76d8ff','Spiral chakra rings, curved flight and a radial burst.'],
