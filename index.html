@@ -10111,7 +10111,7 @@ const POSES={believe:{name:'Never Give Up',line:'I never give up!',price:150},ne
 const COS={skins:SKINS,frames:FRAMES,banners:BANNERS,themes:THEMES,titles:TITLE_DEFS,plates:PLATES,fx:FXS,poses:POSES,styles:STYLES};
 const COS_LABEL={skins:'Avatar style',frames:'Card frame',banners:'Profile banner',themes:'Board theme',titles:'Title',plates:'Nameplate',fx:'Victory effect',poses:'Victory pose',styles:'UI style'};
 const TITLE_PASS={bazaar_legend:1};for(const [id,s] of Object.entries(TITLE_PASS))TITLE_DEFS[id].pass=s;
-const bannerArt=id=>{const b=BANNERS[id],a=b&&artInfo(ART.heroes[b.hero]);if(!a)return null;const c=a.crop;return {src:a.src,pos:c?`${((c.x+c.w/2)/c.imageWidth*100).toFixed(0)}% ${((c.y+c.h/2)/c.imageHeight*100).toFixed(0)}%`:(a.focus||'50% 35%')}};
+const bannerArt=id=>{const ab=ART.banners&&ART.banners[id];if(ab&&ab.src)return {src:ab.src,pos:ab.focus||'50% 50%'};const b=BANNERS[id],a=b&&artInfo(ART.heroes[b.hero]);if(!a)return null;const c=a.crop;return {src:a.src,pos:c?`${((c.x+c.w/2)/c.imageWidth*100).toFixed(0)}% ${((c.y+c.h/2)/c.imageHeight*100).toFixed(0)}%`:(a.focus||'50% 35%')}};
 const bannerHTML=eq=>{const a=eq&&eq.banners&&bannerArt(eq.banners);return a?`<div class="pbanner" aria-hidden="true"><img src="${esc(a.src)}" alt="" style="object-position:${a.pos}" loading="lazy" decoding="async" onerror="this.remove()"></div>`:''};
 const plateCls=eq=>eq&&eq.plates&&PLATES[eq.plates]?' pl-'+eq.plates:'';
 const STYLE_LEVELS={ramen:8,manga:14,neon:20};
