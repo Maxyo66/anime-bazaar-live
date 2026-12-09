@@ -15079,7 +15079,8 @@ const UIUP=(()=>{
   if(!on){if(BG.raf)cancelAnimationFrame(BG.raf);BG.raf=0;return}
   const tint=(typeof S!=='undefined'&&S&&S.hero&&['run','combat','end'].includes(SCREEN))?(S.hero.color||'#ffb43b'):'#ffb43b';
   const resized=size(),lt=lite();let changed=false;if(resized||tint!==BG.tint||!BG.layers||lt!==BG.lt){BG.tint=tint;BG.lt=lt;build();changed=true}
-  const covered=typeof SCREEN!=='undefined'&&SCREEN==='combat'&&!!document.querySelector('#app .arena-bg .ar-cv');if(!document.querySelector('#app .arena-bg.ar-cover'))document.body.classList.remove('arena-cover');
+  // FIGHTPERF-1209 (Max said yes 2026-12-09): the market holds still during every fight, not only behind boss arenas.
+  const covered=typeof SCREEN!=='undefined'&&SCREEN==='combat';if(!document.querySelector('#app .arena-bg.ar-cover'))document.body.classList.remove('arena-cover');
   const was=BG.anim;BG.anim=motionOK()&&!covered;if(!motionOK()||lite()){BG.tx=BG.ty=0}
   if(changed||was!==BG.anim||!BG.anim&&!BG.stillDrawn){frame(performance.now());BG.stillDrawn=!BG.anim}
   if(BG.anim)BG.stillDrawn=false;
