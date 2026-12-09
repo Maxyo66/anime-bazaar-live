@@ -58,14 +58,25 @@
     const e = state.inspected && find(state.inspected);
     if (!e || e.k !== COL_TAB) return '';
     const s = status(e), requirements = routes(e);
-    return `<section class="cb-inspector" aria-labelledby="cb-inspect-heading"><div class="cb-heading"><h2 id="cb-inspect-heading" tabindex="-1">${esc(e.name)}</h2><button type="button" data-cb-close>Close details</button></div><div class="cb-inspect-body"><div class="cprev">${previews.get(state.inspected) || ''}</div><div><p>${esc(COS_LABEL[e.k])} · ${s.equipped ? 'Equipped' : s.owned ? 'Owned' : 'Not owned'}</p><h3>${s.owned ? 'Unlock routes' : 'How to unlock'}</h3><ul>${requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${requirements.length > 1 ? '<p class="small">These are alternative unlock routes.</p>' : ''}${e.def.excl ? '<p class="small">Reward only.</p>' : ''}</div></div><p class="small">Appearance only. Inspecting does not buy or equip anything.</p></section>`;
+    return `<section class="cb-inspector" aria-labelledby="cb-inspect-heading"><div class="cb-heading"><h2 id="cb-inspect-heading" tabindex="-1">${esc(e.name)}</h2><button type="button" data-cb-close>Close details</button></div><div class="cb-inspect-body"><div class="cb-zoom" data-cb-zoom tabindex="0" role="img" aria-label="Large preview of ${esc(e.name)}. Hover or tap to magnify."><div class="cb-zoom-in"><div class="cprev">${previews.get(state.inspected) || ''}</div></div><span class="cb-zoom-tip" aria-hidden="true">Hover or tap to magnify</span></div><div><p>${esc(COS_LABEL[e.k])} · ${s.equipped ? 'Equipped' : s.owned ? 'Owned' : 'Not owned'}</p><h3>${s.owned ? 'Unlock routes' : 'How to unlock'}</h3><ul>${requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${requirements.length > 1 ? '<p class="small">These are alternative unlock routes.</p>' : ''}${e.def.excl ? '<p class="small">Reward only.</p>' : ''}</div></div><p class="small">Appearance only. Inspecting does not buy or equip anything.</p></section>`;
   }
   function updateInspector(focus = false) {
     const panel = document.querySelector('[data-cb-inspector]'); if (!panel) return;
     panel.innerHTML = inspectorHTML();
     document.querySelectorAll('[data-cb-inspect]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.cbInspect === state.inspected)));
     if (focus) panel.querySelector('h2')?.focus();
+    fitZoom();
   }
+  // CALM-1209: the preview fills the stage; hovering (or tapping) magnifies around the pointer
+  function zoomBase(z) { const inn = z.firstElementChild, w = inn.offsetWidth || 1, h = inn.offsetHeight || 1, W = z.clientWidth, H = z.clientHeight; const k = Math.max(.5, Math.min(4, (W - 64) / w, (H - 64) / h)); return { k, x: (W - w * k) / 2, y: (H - h * k) / 2 }; }
+  function setZoom(z, b) { z.firstElementChild.style.transform = `translate(${b.x}px,${b.y}px) scale(${b.k})`; z._b = b; }
+  function fitZoom() { const z = document.querySelector('[data-cb-zoom]'); if (!z) return; z.classList.remove('mag'); z._base = zoomBase(z); setZoom(z, z._base); }
+  function magnify(z, ev) { const r = z.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top, b = z._base || zoomBase(z); const lx = (mx - b.x) / b.k, ly = (my - b.y) / b.k, k = b.k * 2; z.classList.add('mag'); setZoom(z, { k, x: mx - lx * k, y: my - ly * k }); }
+  document.addEventListener('pointermove', e => { const z = e.target.closest && e.target.closest('[data-cb-zoom]'); if (z && e.pointerType === 'mouse') magnify(z, e); });
+  document.addEventListener('pointerout', e => { const z = e.target.closest && e.target.closest('[data-cb-zoom]'); if (z && !z.contains(e.relatedTarget) && e.pointerType === 'mouse') { z.classList.remove('mag'); setZoom(z, z._base || zoomBase(z)); } });
+  document.addEventListener('pointerup', e => { const z = e.target.closest && e.target.closest('[data-cb-zoom]'); if (!z || e.pointerType === 'mouse') return; if (z.classList.contains('mag')) { z.classList.remove('mag'); setZoom(z, z._base || zoomBase(z)); } else magnify(z, e); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.inspected && document.querySelector('[data-cb-inspector] .cb-inspector')) document.querySelector('[data-cb-close]')?.click(); });
+  window.addEventListener('resize', () => fitZoom());
   function compareHTML() {
     if (!state.compared.length) return '<p class="small cb-help">Choose up to two cosmetics to compare their look and unlock requirements. Comparing does not buy or equip anything.</p>';
     return `<section class="cb-comparison" aria-label="Cosmetic comparison"><div class="cb-heading"><h2>Compare cosmetics</h2><button type="button" data-cb-clear>Clear comparison</button></div><div class="cb-columns">${state.compared.map(key => {
@@ -133,6 +144,7 @@
   });
   document.addEventListener('submit', e => { if (e.target.matches('.cb-toolbar')) e.preventDefault(); });
   document.addEventListener('click', e => {
+    if (e.target.matches && e.target.matches('[data-cb-inspector]') && state.inspected) { document.querySelector('[data-cb-close]')?.click(); return; }
     const button = e.target.closest('[data-cb-inspect],[data-cb-close],[data-cb-compare],[data-cb-remove],[data-cb-clear],[data-cb-reset]');
     if (!button) return;
     if (button.hasAttribute('data-cb-inspect')) {

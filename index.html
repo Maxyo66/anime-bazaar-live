@@ -538,7 +538,7 @@ details.logwrap .log{margin-top:6px}
 .rk-m{font-size:11px;font-weight:900;color:#f4e8d4;background:#ffffff14;border-radius:5px;padding:0 6px;margin-left:4px}
 .rk-d{font-size:12px;font-weight:600;color:#d8c3a0;line-height:1.3}
 .rk-f{font-size:11.5px;font-weight:600;color:#a8947a;line-height:1.35;border-top:1px solid #ffffff14;padding-top:7px}
-.ui-manga .rarpop{background:#fff;border-color:#111;box-shadow:5px 5px 0 #111}.ui-manga .rk-d,.ui-manga .rk-m,.ui-manga .rk-f{color:#333}.ui-manga .rarkey{background:#fff;color:#111}
+.ui-manga .rarpop{background:#f7f1e3;border-color:#2a2523;box-shadow:5px 5px 0 #2a2523}.ui-manga .rk-d,.ui-manga .rk-m,.ui-manga .rk-f{color:#333}.ui-manga .rarkey{background:#f7f1e3;color:#2a2523}
 
 /* ---------- acts, rest, quests, event rarity ---------- */
 .acthd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -550,7 +550,7 @@ details.logwrap .log{margin-top:6px}
 .restbtn{padding:5px 14px;font-size:13px;border-radius:20px;opacity:.9}.restbtn .small{color:#e8d0b0;margin-left:4px}
 .choice.ev-rare{--cg:#4a9aff77;border-color:#7fc0ff}.choice.ev-rare .kind{color:#9cd2ff;border-color:#4a7aaa}
 .choice.ev-legendary{--cg:#ff9ad277;border-color:#ffb0e0;box-shadow:inset 0 0 0 2px #1d0812,0 0 18px #ff9ad266}.choice.ev-legendary .kind{color:#ffb0e0;border-color:#c0609a}
-.ui-manga .actbar,.ui-manga .restbtn .small{color:#111;background:#fff}
+.ui-manga .actbar,.ui-manga .restbtn .small{color:#2a2523;background:#f7f1e3}
 /* ---------- item tooltip ---------- */
 #itemtip{position:fixed;z-index:500;display:none;pointer-events:none;width:min(300px,calc(100vw - 20px));animation:ttIn .12s ease-out}
 @keyframes ttIn{from{opacity:0;transform:translateY(4px)}}
@@ -726,72 +726,72 @@ body:not([class*="ui-"]) .board:not([class*="th-"]):not(.ar-board)::after{right:
 body.anim-off .card .shine,body.anim-off .card .shine::before{animation:none}
 
 /* ================= UI style: Shonen Manga ================= */
-body.ui-manga{--text:#111;--muted:#444;--brass:#111;--brass2:#111;background:#f4f1e8 radial-gradient(#0000001c 1.1px,transparent 1.3px) 0 0/7px 7px fixed;color:#111}
-html:has(body.ui-manga){background:#f4f1e8}
-body.ui-manga::before{background:repeating-linear-gradient(90deg,#111 0 34px,#f4f1e8 34px 68px);filter:none}
-.ui-manga .wood,.ui-manga .velvet{background:#fff;border:3px solid #111;border-radius:2px;box-shadow:6px 6px 0 #111}
-.ui-manga button{background:#fff;color:#111;border:2.5px solid #111;border-radius:2px;box-shadow:3px 3px 0 #111;text-shadow:none;font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:400;font-size:16px}
-.ui-manga button.primary{background:#111;color:#fff;box-shadow:3px 3px 0 #ff2a2a}
+body.ui-manga{--text:#2a2523;--muted:#5a524a;--brass:#2a2523;--brass2:#2a2523;background:#ebe3d1 radial-gradient(#1c18161c 1.1px,transparent 1.3px) 0 0/7px 7px fixed;color:#2a2523}
+html:has(body.ui-manga){background:#ebe3d1}
+body.ui-manga::before{background:repeating-linear-gradient(90deg,#2a2523 0 34px,#ebe3d1 34px 68px);filter:none}
+.ui-manga .wood,.ui-manga .velvet{background:#f7f1e3;border:3px solid #2a2523;border-radius:2px;box-shadow:6px 6px 0 #2a2523}
+.ui-manga button{background:#f7f1e3;color:#2a2523;border:2.5px solid #2a2523;border-radius:2px;box-shadow:3px 3px 0 #2a2523;text-shadow:none;font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:400;font-size:16px}
+.ui-manga button.primary{background:#2a2523;color:#f7f1e3;box-shadow:3px 3px 0 #c9564b}
 .ui-manga button.iconbtn{font-size:15px}
-.ui-manga h1,.ui-manga h2,.ui-manga h3{text-shadow:none;color:#111}
-.ui-manga .title{background:none;color:#111;-webkit-text-stroke:0;filter:none;text-shadow:5px 5px 0 #ff2a2a;transform:rotate(-2deg)}
-.ui-manga .stage h2,.ui-manga .detail h3{color:#111}
-.ui-manga .lbl{color:#111;text-shadow:none}
-.ui-manga .small,.ui-manga .sub{color:#444}
-.ui-manga .stat{background:#fff;border:2px solid #111;border-radius:2px;box-shadow:2px 2px 0 #111;color:#111;transform:skew(-6deg)}
-.ui-manga .hero,.ui-manga .choice{background:#fff;color:#111;border:3px solid #111;border-radius:2px;box-shadow:5px 5px 0 #111}
-.ui-manga .hero:hover,.ui-manga .choice:hover{box-shadow:7px 7px 0 #ff2a2a}
-.ui-manga .choice .kind,.ui-manga .tag{background:#111;color:#fff;border-color:#111}
-.ui-manga .choice.boss{border-color:#ff2a2a;animation:none;box-shadow:5px 5px 0 #ff2a2a}
-.ui-manga .avatar{box-shadow:0 0 0 3px #111,3px 3px 0 3px #111;background:#fff}
-.ui-manga .avatar .ini{background:#111;color:#fff;border-color:#111}
-.ui-manga .card{background:#111;box-shadow:3px 3px 0 #111;border-radius:3px;padding:2px}
-.ui-manga .card .in{background:#fff radial-gradient(color-mix(in srgb,var(--hc) 45%,transparent) 1.2px,transparent 1.5px) 0 0/5px 5px;border-radius:1px;box-shadow:inset 0 0 0 1.5px #111}
-.ui-manga .card .in::before{background:repeating-conic-gradient(from 0deg at 50% 38%,#0000000d 0 4deg,transparent 4deg 12deg);mix-blend-mode:normal}
+.ui-manga h1,.ui-manga h2,.ui-manga h3{text-shadow:none;color:#2a2523}
+.ui-manga .title{background:none;color:#2a2523;-webkit-text-stroke:0;filter:none;text-shadow:5px 5px 0 #c9564b;transform:rotate(-2deg)}
+.ui-manga .stage h2,.ui-manga .detail h3{color:#2a2523}
+.ui-manga .lbl{color:#2a2523;text-shadow:none}
+.ui-manga .small,.ui-manga .sub{color:#5a524a}
+.ui-manga .stat{background:#f7f1e3;border:2px solid #2a2523;border-radius:2px;box-shadow:2px 2px 0 #2a2523;color:#2a2523;transform:skew(-6deg)}
+.ui-manga .hero,.ui-manga .choice{background:#f7f1e3;color:#2a2523;border:3px solid #2a2523;border-radius:2px;box-shadow:5px 5px 0 #2a2523}
+.ui-manga .hero:hover,.ui-manga .choice:hover{box-shadow:7px 7px 0 #c9564b}
+.ui-manga .choice .kind,.ui-manga .tag{background:#2a2523;color:#f7f1e3;border-color:#2a2523}
+.ui-manga .choice.boss{border-color:#c9564b;animation:none;box-shadow:5px 5px 0 #c9564b}
+.ui-manga .avatar{box-shadow:0 0 0 3px #2a2523,3px 3px 0 3px #2a2523;background:#f7f1e3}
+.ui-manga .avatar .ini{background:#2a2523;color:#f7f1e3;border-color:#2a2523}
+.ui-manga .card{background:#2a2523;box-shadow:3px 3px 0 #2a2523;border-radius:3px;padding:2px}
+.ui-manga .card .in{background:#f7f1e3 radial-gradient(color-mix(in srgb,var(--hc) 45%,transparent) 1.2px,transparent 1.5px) 0 0/5px 5px;border-radius:1px;box-shadow:inset 0 0 0 1.5px #2a2523}
+.ui-manga .card .in::before{background:repeating-conic-gradient(from 0deg at 50% 38%,#1c18160d 0 4deg,transparent 4deg 12deg);mix-blend-mode:normal}
 .ui-manga .card .in::after{display:none}
-.ui-manga .card .ic{filter:grayscale(1) contrast(1.3) drop-shadow(2px 2px 0 #fff)}
-.ui-manga .card .nm{background:#111;color:#fff;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.5px;text-shadow:none}
-.ui-manga .card .cdl{background:#fff;color:#111;border:1.5px solid #111}
-.ui-manga .card .price{background:#ffd400;color:#111;border:2px solid #111;box-shadow:2px 2px 0 #111}
-.ui-manga .card.t1{background:repeating-linear-gradient(45deg,#111 0 2px,#fff 2px 4px)}
-.ui-manga .card.t2{background:#ffd400}.ui-manga .card.t2 .ic{filter:none}
+.ui-manga .card .ic{filter:grayscale(1) contrast(1.3) drop-shadow(2px 2px 0 #f7f1e3)}
+.ui-manga .card .nm{background:#2a2523;color:#f7f1e3;font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.5px;text-shadow:none}
+.ui-manga .card .cdl{background:#f7f1e3;color:#2a2523;border:1.5px solid #2a2523}
+.ui-manga .card .price{background:#d8b24c;color:#2a2523;border:2px solid #2a2523;box-shadow:2px 2px 0 #2a2523}
+.ui-manga .card.t1{background:repeating-linear-gradient(45deg,#2a2523 0 2px,#f7f1e3 2px 4px)}
+.ui-manga .card.t2{background:#d8b24c}.ui-manga .card.t2 .ic{filter:none}
 .ui-manga .card.t3{background:#2a7aff}.ui-manga .card.t3 .ic{filter:none}
-.ui-manga .card.t4{background:#ff2a2a;animation:none}.ui-manga .card.t4 .ic{filter:none}
-.ui-manga .board:not([class*="th-"]):not(.ar-board){background:#fff repeating-linear-gradient(90deg,transparent 0 calc(var(--u,84px) - 1px),#0002 calc(var(--u,84px) - 1px) var(--u,84px)) 5px 0/calc(100% - 10px) 100% no-repeat;border:3px solid #111;border-radius:2px;box-shadow:5px 5px 0 #111}
-.ui-manga .stash{background:#fff;border:3px dashed #111;border-radius:2px}
-.ui-manga .hpbar{background:#fff;border:2.5px solid #111;border-radius:2px;box-shadow:none}
-.ui-manga .hpbar .fill{background:repeating-linear-gradient(-45deg,#111 0 5px,#3a3a3a 5px 10px)}
-.ui-manga .enemy .hpbar .fill{background:repeating-linear-gradient(-45deg,#ff2a2a 0 5px,#c81a1a 5px 10px)}
-.ui-manga .hpbar .txt{color:#fff}
-.ui-manga .pop{-webkit-text-stroke:2px #111;font-size:34px}
+.ui-manga .card.t4{background:#c9564b;animation:none}.ui-manga .card.t4 .ic{filter:none}
+.ui-manga .board:not([class*="th-"]):not(.ar-board){background:#f7f1e3 repeating-linear-gradient(90deg,transparent 0 calc(var(--u,84px) - 1px),#0002 calc(var(--u,84px) - 1px) var(--u,84px)) 5px 0/calc(100% - 10px) 100% no-repeat;border:3px solid #2a2523;border-radius:2px;box-shadow:5px 5px 0 #2a2523}
+.ui-manga .stash{background:#f7f1e3;border:3px dashed #2a2523;border-radius:2px}
+.ui-manga .hpbar{background:#f7f1e3;border:2.5px solid #2a2523;border-radius:2px;box-shadow:none}
+.ui-manga .hpbar .fill{background:repeating-linear-gradient(-45deg,#2a2523 0 5px,#3a3a3a 5px 10px)}
+.ui-manga .enemy .hpbar .fill{background:repeating-linear-gradient(-45deg,#c9564b 0 5px,#a9483f 5px 10px)}
+.ui-manga .hpbar .txt{color:#f7f1e3}
+.ui-manga .pop{-webkit-text-stroke:2px #2a2523;font-size:34px}
 .ui-manga .pop.crit{font-size:48px}
-.ui-manga .cmid .clock{color:#111;text-shadow:3px 3px 0 #ff2a2a}
-.ui-manga .log .a{color:#1a5a2a}.ui-manga .log .b{color:#8a1a1a}.ui-manga .log .sys{color:#111}
-.ui-manga #toast,.ui-manga #sellzone{background:#fff;color:#111;border:3px solid #111;box-shadow:5px 5px 0 #111}
-.ui-manga .modal{background:#f4f1e8e8}
-.ui-manga .detail h3,.ui-manga .fx b,.ui-manga .howto b,.ui-manga .daily b{color:#c81a1a}
-.ui-manga .coach-hd{color:#c81a1a}
+.ui-manga .cmid .clock{color:#2a2523;text-shadow:3px 3px 0 #c9564b}
+.ui-manga .log .a{color:#1a5a2a}.ui-manga .log .b{color:#8a1a1a}.ui-manga .log .sys{color:#2a2523}
+.ui-manga #toast,.ui-manga #sellzone{background:#f7f1e3;color:#2a2523;border:3px solid #2a2523;box-shadow:5px 5px 0 #2a2523}
+.ui-manga .modal{background:#ebe3d1e8}
+.ui-manga .detail h3,.ui-manga .fx b,.ui-manga .howto b,.ui-manga .daily b{color:#a9483f}
+.ui-manga .coach-hd{color:#a9483f}
 
 /* ================= UI style: Neon Cyber ================= */
-body.ui-neon{--text:#e8f6ff;--muted:#8fb8c8;--brass:#2affff;--brass2:#2affff66;font-family:Rajdhani,Nunito,sans-serif;
-  background:radial-gradient(ellipse at 20% 0%,#2b0f4d 0,transparent 55%),radial-gradient(ellipse at 90% 100%,#003a4a 0,transparent 50%),#07060d fixed}
-html:has(body.ui-neon){background:#07060d}
-body.ui-neon::before{background:linear-gradient(90deg,#ff2a8a,#2affff,#7a2aff,#ff2a8a);height:calc(3px + env(safe-area-inset-top,0px));-webkit-mask:none;mask:none;filter:drop-shadow(0 0 8px #2affff)}
+body.ui-neon{--text:#e8f6ff;--muted:#8fb8c8;--brass:#84d2d6;--brass2:#84d2d666;font-family:Rajdhani,Nunito,sans-serif;
+  background:radial-gradient(ellipse at 20% 0%,#2b0f4d 0,transparent 55%),radial-gradient(ellipse at 90% 100%,#003a4a 0,transparent 50%),#0d0c14 fixed}
+html:has(body.ui-neon){background:#0d0c14}
+body.ui-neon::before{background:linear-gradient(90deg,#dc86a6,#84d2d6,#9a86d8,#dc86a6);height:calc(3px + env(safe-area-inset-top,0px));-webkit-mask:none;mask:none;filter:drop-shadow(0 0 8px #84d2d6)}
 body.ui-neon::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px)}
-.ui-neon .wood,.ui-neon .velvet{background:linear-gradient(160deg,#ffffff0d,#ffffff03),#0b0a16e6;border:1px solid #2affff66;border-radius:10px;box-shadow:0 0 18px #2affff22,inset 0 0 24px #2affff0d}
-.ui-neon button{background:#0b0a16;color:#2affff;border:1px solid #2affff;border-radius:4px;box-shadow:0 0 8px #2affff55,inset 0 0 8px #2affff22;text-shadow:0 0 6px #2affff;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:1.5px}
-.ui-neon button.primary{color:#ff2a8a;border-color:#ff2a8a;box-shadow:0 0 10px #ff2a8a88,inset 0 0 10px #ff2a8a33;text-shadow:0 0 6px #ff2a8a}
-.ui-neon h1,.ui-neon h2,.ui-neon h3{font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:2px;text-shadow:0 0 10px #2affff88}
-.ui-neon .title{background:linear-gradient(90deg,#ff2a8a,#2affff);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:0;filter:drop-shadow(0 0 16px #2affff66);font-size:clamp(36px,8vw,76px)}
+.ui-neon .wood,.ui-neon .velvet{background:linear-gradient(160deg,#ffffff0d,#ffffff03),#0b0a16e6;border:1px solid #84d2d666;border-radius:10px;box-shadow:0 0 18px #84d2d622,inset 0 0 24px #84d2d60d}
+.ui-neon button{background:#0b0a16;color:#84d2d6;border:1px solid #84d2d6;border-radius:4px;box-shadow:0 0 8px #84d2d655,inset 0 0 8px #84d2d622;text-shadow:0 0 6px #84d2d6;font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:1.5px}
+.ui-neon button.primary{color:#dc86a6;border-color:#dc86a6;box-shadow:0 0 10px #dc86a688,inset 0 0 10px #dc86a633;text-shadow:0 0 6px #dc86a6}
+.ui-neon h1,.ui-neon h2,.ui-neon h3{font-family:Orbitron,sans-serif;font-weight:900;letter-spacing:2px;text-shadow:0 0 10px #84d2d688}
+.ui-neon .title{background:linear-gradient(90deg,#dc86a6,#84d2d6);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:0;filter:drop-shadow(0 0 16px #84d2d666);font-size:clamp(36px,8vw,76px)}
 .ui-neon .stage h2,.ui-neon .detail h3{color:#fff}
-.ui-neon .lbl{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:3px;color:#2affff;text-shadow:0 0 6px #2affff}
-.ui-neon .stat{background:#0c1220;border:1px solid #2affff88;border-radius:3px;color:#bff;font-family:Orbitron,sans-serif;font-size:11px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:5px 13px}
-.ui-neon .hero,.ui-neon .choice{background:radial-gradient(circle at 50% 22%,color-mix(in srgb,var(--hc,var(--cg)) 40%,transparent),transparent 62%),#0b0a16;border:1px solid #2affff55;box-shadow:0 0 14px #2affff22}
-.ui-neon .choice .kind,.ui-neon .tag{background:#0b0a16;border-color:#ff2a8a;color:#ff2a8a;font-family:Orbitron,sans-serif}
-.ui-neon .avatar{box-shadow:0 0 0 2px #ff2a8a,0 0 14px #ff2a8a}
-.ui-neon .avatar .ini{background:#0b0a16;color:#2affff;border-color:#2affff}
-.ui-neon .card{--neon:#ff9b5a;background:var(--neon);padding:1.5px;border-radius:8px;box-shadow:0 0 10px color-mix(in srgb,var(--neon) 70%,transparent)}
-.ui-neon .card.t1{--neon:#c9d6ff}.ui-neon .card.t2{--neon:#ffd23f}.ui-neon .card.t3{--neon:#2affff}.ui-neon .card.t4{--neon:#ff6ad5}
+.ui-neon .lbl{font-family:Orbitron,sans-serif;font-size:12px;letter-spacing:3px;color:#84d2d6;text-shadow:0 0 6px #84d2d6}
+.ui-neon .stat{background:#0c1220;border:1px solid #84d2d688;border-radius:3px;color:#bff;font-family:Orbitron,sans-serif;font-size:11px;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:5px 13px}
+.ui-neon .hero,.ui-neon .choice{background:radial-gradient(circle at 50% 22%,color-mix(in srgb,var(--hc,var(--cg)) 40%,transparent),transparent 62%),#0b0a16;border:1px solid #84d2d655;box-shadow:0 0 14px #84d2d622}
+.ui-neon .choice .kind,.ui-neon .tag{background:#0b0a16;border-color:#dc86a6;color:#dc86a6;font-family:Orbitron,sans-serif}
+.ui-neon .avatar{box-shadow:0 0 0 2px #dc86a6,0 0 14px #dc86a6}
+.ui-neon .avatar .ini{background:#0b0a16;color:#84d2d6;border-color:#84d2d6}
+.ui-neon .card{--neon:#d8a07a;background:var(--neon);padding:1.5px;border-radius:8px;box-shadow:0 0 10px color-mix(in srgb,var(--neon) 70%,transparent)}
+.ui-neon .card.t1{--neon:#c9d6ff}.ui-neon .card.t2{--neon:#dcc070}.ui-neon .card.t3{--neon:#84d2d6}.ui-neon .card.t4{--neon:#d890c4}
 @keyframes neonHue{to{filter:hue-rotate(360deg)}}
 .ui-neon .card .in{inset:1.5px;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--hc) 45%,transparent),transparent 65%),#0b0a16;box-shadow:inset 0 0 14px color-mix(in srgb,var(--neon) 30%,transparent)}
 .ui-neon .card .in::before{background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,transparent 60%) 0 0/250% 100%;mix-blend-mode:normal;animation:neonHolo 3.2s linear infinite}
@@ -800,17 +800,17 @@ body.ui-neon::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 .ui-neon .card .ic{filter:drop-shadow(0 0 8px var(--neon))}
 .ui-neon .card .nm{background:linear-gradient(transparent,#0b0a16 50%);font-family:Rajdhani,sans-serif;text-shadow:0 0 6px var(--neon)}
 .ui-neon .card .cdl{background:#0b0a16;color:var(--neon);border-color:var(--neon);font-family:Orbitron,sans-serif;font-size:8px}
-.ui-neon .card .price{background:#0b0a16;color:#ffd23f;border:1px solid #ffd23f;box-shadow:0 0 8px #ffd23f88;font-family:Orbitron,sans-serif;font-size:10px}
-.ui-neon .board:not([class*="th-"]):not(.ar-board){background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u,84px) - 1px),#2affff26 calc(var(--u,84px) - 1px) var(--u,84px)) 5px 0/calc(100% - 10px) 100% no-repeat,#05040a;border:1px solid #2affff88;box-shadow:0 0 18px #2affff33,inset 0 0 30px #2affff14}
-.ui-neon .stash{background:#ff2a8a08;border:1px dashed #ff2a8a88}
-.ui-neon .hpbar{background:#03140c;border:1px solid #47ffb3;border-radius:3px}
-.ui-neon .hpbar .fill{background:linear-gradient(90deg,#0aff9d,#47ffb3);box-shadow:0 0 10px #47ffb3}
-.ui-neon .enemy .hpbar{background:#14030a;border-color:#ff2a8a}.ui-neon .enemy .hpbar .fill{background:linear-gradient(90deg,#ff2a8a,#ff7ab8);box-shadow:0 0 10px #ff2a8a}
-.ui-neon .cmid .clock{font-family:Orbitron,sans-serif;font-size:22px;color:#2affff;text-shadow:0 0 10px #2affff}
-.ui-neon #toast,.ui-neon #sellzone{background:#0b0a16;border:1px solid #2affff;color:#2affff;box-shadow:0 0 16px #2affff55}
+.ui-neon .card .price{background:#0b0a16;color:#dcc070;border:1px solid #dcc070;box-shadow:0 0 8px #dcc07088;font-family:Orbitron,sans-serif;font-size:10px}
+.ui-neon .board:not([class*="th-"]):not(.ar-board){background:repeating-linear-gradient(90deg,transparent 0 calc(var(--u,84px) - 1px),#84d2d626 calc(var(--u,84px) - 1px) var(--u,84px)) 5px 0/calc(100% - 10px) 100% no-repeat,#05040a;border:1px solid #84d2d688;box-shadow:0 0 18px #84d2d633,inset 0 0 30px #84d2d614}
+.ui-neon .stash{background:#dc86a608;border:1px dashed #dc86a688}
+.ui-neon .hpbar{background:#03140c;border:1px solid #86d6b0;border-radius:3px}
+.ui-neon .hpbar .fill{background:linear-gradient(90deg,#0aff9d,#86d6b0);box-shadow:0 0 10px #86d6b0}
+.ui-neon .enemy .hpbar{background:#14030a;border-color:#dc86a6}.ui-neon .enemy .hpbar .fill{background:linear-gradient(90deg,#dc86a6,#ff7ab8);box-shadow:0 0 10px #dc86a6}
+.ui-neon .cmid .clock{font-family:Orbitron,sans-serif;font-size:22px;color:#84d2d6;text-shadow:0 0 10px #84d2d6}
+.ui-neon #toast,.ui-neon #sellzone{background:#0b0a16;border:1px solid #84d2d6;color:#84d2d6;box-shadow:0 0 16px #84d2d655}
 .ui-neon .modal{background:radial-gradient(circle,#0b0a16cc,#000e)}
-.ui-neon .detail h3,.ui-neon .fx b,.ui-neon .howto b,.ui-neon .daily b{color:#2affff}
-.ui-neon .coach-hd{color:#2affff}
+.ui-neon .detail h3,.ui-neon .fx b,.ui-neon .howto b,.ui-neon .daily b{color:#84d2d6}
+.ui-neon .coach-hd{color:#84d2d6}
 
 /* ================= UI style: Ichiraku Ramen (warm cedar stand, indigo noren, red lanterns, steam) ================= */
 body.ui-ramen{--text:#fff1dc;--muted:#e2c8a4;--brass:#e8b46a;--brass2:#8a5a2a;--wood1:#6e3f1e;--wood2:#7c4a24;--wood3:#5e3418;
@@ -864,37 +864,37 @@ body.ui-ramen::after{content:"";position:fixed;top:calc(40px + env(safe-area-ins
 body.anim-off.ui-ramen::after{animation:none}
 
 /* ---------- Shonen Manga polish: screentone panels, speech-bubble toasts, ink hits, sound-effect text ---------- */
-.ui-manga .wood,.ui-manga .velvet{background:linear-gradient(135deg,transparent 70%,#fff 70%),radial-gradient(#0000002a 1.2px,transparent 1.4px) 0 0/6px 6px,#fff;background-blend-mode:normal}
-.ui-manga .velvet{background:radial-gradient(#00000014 1.2px,transparent 1.4px) 0 0/5px 5px,#fff}
-.ui-manga .stage,.ui-manga .cside{background:repeating-conic-gradient(from 0deg at 50% 50%,#0000000a 0 1.5deg,transparent 1.5deg 6deg),#fff}
-.ui-manga .title{font-size:clamp(56px,12vw,110px);-webkit-text-stroke:3px #111;color:#fff;text-shadow:6px 6px 0 #111,10px 10px 0 #ff2a2a}
-.ui-manga .hero h3,.ui-manga .choice h3{font-family:Bangers,Impact,sans-serif;font-size:26px;-webkit-text-stroke:.5px #111}
-.ui-manga .hero{background:linear-gradient(160deg,#fff 55%,color-mix(in srgb,var(--hc) 30%,#fff)),#fff}
+.ui-manga .wood,.ui-manga .velvet{background:linear-gradient(135deg,transparent 70%,#f7f1e3 70%),radial-gradient(#1c18162a 1.2px,transparent 1.4px) 0 0/6px 6px,#f7f1e3;background-blend-mode:normal}
+.ui-manga .velvet{background:radial-gradient(#1c181614 1.2px,transparent 1.4px) 0 0/5px 5px,#f7f1e3}
+.ui-manga .stage,.ui-manga .cside{background:repeating-conic-gradient(from 0deg at 50% 50%,#1c18160a 0 1.5deg,transparent 1.5deg 6deg),#f7f1e3}
+.ui-manga .title{font-size:clamp(56px,12vw,110px);-webkit-text-stroke:3px #2a2523;color:#f7f1e3;text-shadow:6px 6px 0 #2a2523,10px 10px 0 #c9564b}
+.ui-manga .hero h3,.ui-manga .choice h3{font-family:Bangers,Impact,sans-serif;font-size:26px;-webkit-text-stroke:.5px #2a2523}
+.ui-manga .hero{background:linear-gradient(160deg,#f7f1e3 55%,color-mix(in srgb,var(--hc) 30%,#f7f1e3)),#f7f1e3}
 .ui-manga .hero .avatar{filter:grayscale(.7) contrast(1.2)}
 .ui-manga .hero:hover .avatar{filter:none}
-.ui-manga .choice .big{filter:grayscale(1) contrast(1.4) drop-shadow(3px 3px 0 #ff2a2a)}
-.ui-manga .choice.boss .big{filter:drop-shadow(3px 3px 0 #111)}
-.ui-manga .card:hover{transform:translate(-2px,-4px);box-shadow:6px 7px 0 #111}
-.ui-manga .card.fire{box-shadow:0 0 0 3px #ff2a2a,5px 5px 0 #111}
-.ui-manga .card.t4 .in{background:#fff repeating-conic-gradient(from 0deg at 50% 40%,#ff2a2a33 0 3deg,transparent 3deg 10deg)}
-.ui-manga .card.t3 .in{background:#fff radial-gradient(#2a7aff55 1.3px,transparent 1.6px) 0 0/4px 4px}
-.ui-manga .card.t2 .in{background:#fff radial-gradient(#e0a80066 1.3px,transparent 1.6px) 0 0/4px 4px}
+.ui-manga .choice .big{filter:grayscale(1) contrast(1.4) drop-shadow(3px 3px 0 #c9564b)}
+.ui-manga .choice.boss .big{filter:drop-shadow(3px 3px 0 #2a2523)}
+.ui-manga .card:hover{transform:translate(-2px,-4px);box-shadow:6px 7px 0 #2a2523}
+.ui-manga .card.fire{box-shadow:0 0 0 3px #c9564b,5px 5px 0 #2a2523}
+.ui-manga .card.t4 .in{background:#f7f1e3 repeating-conic-gradient(from 0deg at 50% 40%,#c9564b33 0 3deg,transparent 3deg 10deg)}
+.ui-manga .card.t3 .in{background:#f7f1e3 radial-gradient(#2a7aff55 1.3px,transparent 1.6px) 0 0/4px 4px}
+.ui-manga .card.t2 .in{background:#f7f1e3 radial-gradient(#e0a80066 1.3px,transparent 1.6px) 0 0/4px 4px}
 .ui-manga #toast{border-radius:26px;padding:12px 22px;font-family:Bangers,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:1px}
-.ui-manga #toast::after{content:"";position:absolute;left:28%;bottom:-16px;border:9px solid transparent;border-top:12px solid #111;border-left-width:4px}
-.ui-manga .coach-in{background:#fff;color:#111;border:3px solid #111;border-radius:22px;box-shadow:6px 6px 0 #111}
-.ui-manga .coach-in p{color:#111}
+.ui-manga #toast::after{content:"";position:absolute;left:28%;bottom:-16px;border:9px solid transparent;border-top:12px solid #2a2523;border-left-width:4px}
+.ui-manga .coach-in{background:#f7f1e3;color:#2a2523;border:3px solid #2a2523;border-radius:22px;box-shadow:6px 6px 0 #2a2523}
+.ui-manga .coach-in p{color:#2a2523}
 .ui-manga .hpbar{transform:skewX(-10deg)}
 .ui-manga .clog,.ui-manga .log{font-family:Nunito}
 .mfx{position:absolute;z-index:30;pointer-events:none;font-family:Bangers,Impact,sans-serif;font-size:46px;letter-spacing:2px;color:#fff;-webkit-text-stroke:3px #111;paint-order:stroke fill;
   text-shadow:4px 4px 0 #ff2a2a;animation:mfx .7s cubic-bezier(.2,1.6,.4,1) forwards;white-space:nowrap}
 .mfx.crit{font-size:64px;color:#ffd400}
 @keyframes mfx{0%{transform:scale(.2) rotate(var(--r));opacity:0}25%{transform:scale(1.15) rotate(var(--r));opacity:1}80%{opacity:1}100%{transform:scale(1) rotate(var(--r)) translateY(-14px);opacity:0}}
-body.ui-manga .cside::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0 3deg,#00000010 3deg 3.6deg);mask:radial-gradient(ellipse,transparent 40%,#000 80%);-webkit-mask:radial-gradient(ellipse,transparent 40%,#000 80%)}
+body.ui-manga .cside::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,transparent 0 3deg,#1c181610 3deg 3.6deg);mask:radial-gradient(ellipse,transparent 40%,#1c1816 80%);-webkit-mask:radial-gradient(ellipse,transparent 40%,#1c1816 80%)}
 
 /* style preview tiles in the Collection */
 .stylechip{border-radius:10px;padding:8px;display:flex;gap:4px;justify-content:center;--u:34px}
-.stylechip.ui-manga{background:#f4f1e8 radial-gradient(#0000001c 1px,transparent 1.2px) 0 0/6px 6px;border:2px solid #111}
-.stylechip.ui-neon{background:#07060d;border:1px solid #2affff}
+.stylechip.ui-manga{background:#ebe3d1 radial-gradient(#1c18161c 1px,transparent 1.2px) 0 0/6px 6px;border:2px solid #2a2523}
+.stylechip.ui-neon{background:#0d0c14;border:1px solid #84d2d6}
 .stylechip.ui-ramen{background:linear-gradient(#24305a,#1a2240);border:3px solid #a8703c}
 .stylechip.ui-bazaar{background:linear-gradient(180deg,#2a1530,#120a12);border:2px solid #d9a44a}
 body.anim-off .arena-bg *,body.anim-off .arena-title{animation:none!important}
@@ -1138,6 +1138,61 @@ body.anim-off .home-heroes .hero{transform:none!important}
 .stall-text{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .keeper-say{position:relative;margin-top:8px;padding:7px 12px;max-width:520px;border-radius:10px;background:#f6eedd;color:#2a1c14;font-size:13.5px;font-weight:700;line-height:1.3;box-shadow:0 3px 8px #0006}
 .keeper-say::before{content:'';position:absolute;left:-7px;top:12px;border:7px solid transparent;border-left:0;border-right-color:#f6eedd}
+/* CALM-1209 (Claude 2026-12-09, Max): slower ambient card-frame motion, softer shines, calmer UI styles, big Collection inspector */
+/* card frames drift slowly instead of racing round the border */
+[class*="fr-"] .card::after{animation:frmove 18s linear infinite;opacity:.86}
+.fr-rasengan_swirl .card::after{animation:frmove 12s linear infinite}
+.fr-haki_crackle .card::after{animation:frmove 20s linear infinite,frbreath 7s ease-in-out infinite}
+.fr-getsuga_flame .card::after{background-size:100% 300%;animation:frrise 14s linear infinite}
+.fr-infinity_shimmer .card::after{animation:frmove 22s linear infinite,frglow 8s ease-in-out infinite alternate}
+@keyframes frbreath{0%,100%{opacity:.9}50%{opacity:.6}}
+body.anim-off [class*="fr-"] .card::after{animation:none}
+@media (prefers-reduced-motion:reduce){[class*="fr-"] .card::after{animation:none}}
+/* rarity shine: a slow, faint sheen every so often instead of a quick bright sweep */
+.card .shine::before{background:linear-gradient(115deg,transparent 42%,#ffffff2e 50%,transparent 58%) 0 0/50% 100%;animation:shineSweep 16s ease-in-out var(--shd,0s) infinite}
+body:not([class*="ui-"]) .card.t1 .shine::before{animation-duration:22s}
+body:not([class*="ui-"]) .card.t3:not(.res-on){animation:uiPrism 26s ease-in-out infinite}
+.ui-neon .card .in::before{animation:neonHolo 16s linear infinite}
+body.anim-off .card .shine::before{animation:none}
+/* Neon Cyber: no scanlines, softer glow */
+body.ui-neon::after{display:none}
+body.ui-neon::before{filter:none}
+.ui-neon .title{filter:drop-shadow(0 0 8px #84d2d633)}
+.ui-neon button{box-shadow:0 0 5px #84d2d633,inset 0 0 6px #84d2d61a;text-shadow:none}
+.ui-neon h1,.ui-neon h2,.ui-neon h3,.ui-neon .lbl{text-shadow:none}
+.ui-neon .card{box-shadow:0 0 6px color-mix(in srgb,var(--neon) 40%,transparent)}
+/* Shonen Manga: warm paper and soft ink instead of pure white and black */
+body.ui-manga{background-color:#ebe3d1;background-image:radial-gradient(#2a252314 1.1px,transparent 1.3px)}
+/* victory effects overlay */
+.vicfx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:400}
+/* Collection: Inspect opens a large preview you can magnify */
+[data-cb-inspector]:not(:empty){position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#08060cbb;padding:16px;overflow:auto}
+[data-cb-inspector] .cb-inspector{margin:0;width:min(940px,96vw);max-height:94vh;overflow:auto;background:#161826f7;box-shadow:0 20px 60px #000a}
+[data-cb-inspector] .cb-inspect-body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:20px;align-items:center}
+@media (max-width:720px){[data-cb-inspector] .cb-inspect-body{grid-template-columns:1fr}}
+.cb-zoom{position:relative;height:min(420px,56vh);border-radius:12px;overflow:hidden;cursor:zoom-in;background:radial-gradient(ellipse at 50% 45%,#2a2436,#0f0d16 75%);border:1px solid #e5bd6b55}
+.cb-zoom.mag{cursor:zoom-out}
+.cb-zoom-in{pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.cb-zoom.mag .cb-zoom-in{transition:transform .12s linear}
+.cb-zoom .cprev,.cb-zoom .cprev *{filter:none!important}
+.cb-zoom .cprev{min-height:0;width:auto}
+.cb-zoom-tip{position:absolute;right:10px;bottom:8px;font:700 11px/1 system-ui,sans-serif;color:#e8dcc4;background:#000a;padding:4px 7px;border-radius:6px;pointer-events:none}
+.cb-zoom.mag .cb-zoom-tip{opacity:0}
+.cb-zoom:focus-visible{outline:2px solid #ffe2a8;outline-offset:2px}
+/* Shonen Manga readability: paper cards and buttons with ink text (newer dark panels ignored this style) */
+body.ui-manga .title{color:#2a2523;-webkit-text-fill-color:#2a2523;text-shadow:3px 3px 0 #c9564b40}
+body.ui-manga .hero,body.ui-manga .choice{background:#f7f1e3 linear-gradient(165deg,color-mix(in srgb,var(--hc,#c9564b) 22%,transparent),transparent 62%)!important;border:2px solid #2a2523!important;box-shadow:4px 4px 0 #2a252355!important;color:#2a2523}
+body.ui-manga #app button:not(.primary):not(.on):not(.card):not([class*="cbtn"]){background:#f7f1e3!important;color:#2a2523!important;border-color:#2a2523!important}
+body.ui-manga #app button:not(.primary):not(.on) *{color:inherit}
+body.ui-manga select{background:#f7f1e3;color:#2a2523;border:2px solid #2a2523}
+body.ui-manga .mastery-chip{background:#2a2523!important;color:#f7f1e3!important}
+body.ui-manga .hero-build{filter:brightness(.6) saturate(1.3)}
+body.ui-manga .home-pick-heading h2,body.ui-manga .home-mark b{color:#2a2523;-webkit-text-fill-color:#2a2523;text-shadow:2px 2px 0 #c9564b40}
+body.ui-manga #app .iconbtn,body.ui-manga #app .iconbtn *{opacity:1;color:#2a2523!important}
+body.ui-manga #app select{background:#f7f1e3!important;color:#2a2523!important;border:2px solid #2a2523!important}
+/* item hover tooltip: no icon in the top-left (Max 2026-12-09) */
+.ttico{display:none!important}
+
 </style>
 </head>
 <body>
@@ -1475,7 +1530,7 @@ const HFX=(()=>{
   function src(n,col){const p=M[n];if(!p)return null;if(!col)return [img,p[0],p[1]];const key=n+col;let cv=tint[key];if(!cv){cv=document.createElement('canvas');cv.width=cv.height=C;const x=cv.getContext('2d');x.drawImage(img,p[0],p[1],C,C,0,0,C,C);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,C,C);tint[key]=cv}return [cv,0,0]}
   const on=()=>ok&&!(typeof SET!=='undefined'&&SET.spriteFx===false);
   function draw(c,n,x,y,size,o={}){if(!on())return false;const s=src(n,o.tint);if(!s)return false;c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot);if(o.alpha!=null)c.globalAlpha*=Math.max(0,o.alpha);if(o.add)c.globalCompositeOperation='lighter';const w=size*(o.sx||1),h=size*(o.sy||1);c.drawImage(s[0],s[1],s[2],C,C,-w/2,-h/2,w,h);c.restore();return true}
-  load();return {draw,on,load}})();
+  load();return {draw,on,load}})();window.__SPR=SPR;
  const flameN=(col)=>col==='blue'?'flameblue':col==='purple'?'flamepurple':'flame';
  // Hand-drawn flame tongue, animated on twos
  function flameSpr(c,x,y,size,t,col,i=0,o={}){return SPR.draw(c,flameN(col)+'_'+(1+((step(t)+i)%6)),x,y,size,o)}
@@ -15220,6 +15275,105 @@ const UIUP=(()=>{
 {const _mp=merchantPurchase;merchantPurchase=function(id){UIUP.setBought(id);if(typeof stallSay==="function")stallSay(id);return _mp.apply(this,arguments)}}
 {const _as=applySettings;applySettings=function(){const out=_as.apply(this,arguments);try{UIUP.sync()}catch(e){}return out}}
 UIUP.sync();
+</script>
+<script>
+/* CALM-1209 (Claude 2026-12-09, Max: "victory effects are very lackluster"): canvas victory effects.
+   Smooth physics particles, soft glows from the licensed effect atlas (window.__SPR, Kenney CC0 + hand-drawn flames),
+   no full-screen flashes, nothing strobes, everything fades out gently. Sits on its own overlay canvas so a stage win
+   animation can play underneath without doubling up. Reduced motion or Animations: Off skip it; Lite halves the count. */
+(()=>{
+ const TAU=Math.PI*2,R=Math.random,rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
+ let cv=null,cx=null,parts=[],tasks=[],raf=0,last=0,t0=0,dur=0,W=0,H=0,S=1;
+ const spr=()=>window.__SPR&&window.__SPR.on()?window.__SPR:null;
+ function setup(){if(!cv){cv=document.createElement('canvas');cv.className='vicfx';cv.setAttribute('aria-hidden','true')}
+  document.body.appendChild(cv);const d=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;S=Math.max(.6,Math.min(1.4,Math.min(W,H)/800));
+  cv.width=Math.round(W*d);cv.height=Math.round(H*d);cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0)}
+ function stop(){cancelAnimationFrame(raf);raf=0;parts=[];tasks=[];if(cv)cv.remove()}
+ const add=p=>{p.age=0;p.alpha=p.alpha||(q=>q.age>q.life-.7?Math.max(0,(q.life-q.age)/.7):1);parts.push(p);return p};
+ const at=(time,fn)=>tasks.push({at:time,fn});
+ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;cx.clearRect(0,0,W,H);
+  for(const k of tasks)if(!k.done&&t>=k.at){k.done=1;k.fn()}
+  const fade=t>dur-1?Math.max(0,dur-t):1;
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.age+=dt;if(p.age>p.life){parts.splice(i,1);continue}
+   if(p.step)p.step(p,dt,t);cx.save();cx.globalAlpha=Math.max(0,Math.min(1,fade*p.alpha(p)));p.draw(cx,p,t);cx.restore()}
+  if(t<dur&&(parts.length||tasks.some(k=>!k.done)))raf=requestAnimationFrame(frame);else stop()}
+ // generic motion: velocity, gravity, air drag, terminal fall speed
+ const phys=(p,dt)=>{p.vx*=Math.pow(p.drag||1,dt);p.vy*=Math.pow(p.drag||1,dt);p.vy=Math.min(p.vy+(p.g||0)*dt,p.vmax||1e9);p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot=(p.rot||0)+(p.vr||0)*dt};
+ const glow=(c,x,y,r,col,a)=>{const s=spr();if(s&&s.draw(c,'k_light_01',x,y,r*2.2,{tint:col,add:true,alpha:a}))return;c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha*=a;c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()};
+ const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.round(Math.max(0,Math.min(255,v*k)));return `rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+
+ // ---- effect recipes ----
+ const FX={};
+ FX.confetti=(f,n)=>{dur=4.8;const cols=f.colors;
+  for(const side of [-1,1])for(let b=0;b<2;b++)at(b*.35,()=>{for(let i=0;i<n/4;i++){const v=rr(700,1150)*S;
+   add({x:side<0?-10:W+10,y:H*.92,vx:-side*rr(.22,.62)*v,vy:-v*rr(.8,1),g:820*S,drag:.32,vmax:rr(90,150)*S,w:rr(7,11)*S,h:rr(4,6)*S,col:pick(cols),sp:rr(5,11),ph:R()*TAU,sw:rr(20,45)*S,vr:rr(-3,3),life:rr(3.6,4.6),
+    step(p,dt){phys(p,dt);if(p.vy>0)p.x+=Math.sin(p.age*2.6+p.ph)*p.sw*dt},
+    draw(c,p){c.translate(p.x,p.y);c.rotate(p.rot);const k=Math.cos(p.age*p.sp+p.ph);c.scale(1,Math.max(.08,Math.abs(k)));c.fillStyle=k>0?p.col:shade(p.col,.62);c.fillRect(-p.w/2,-p.h/2,p.w,p.h)}})}})};
+ FX.sakura_fx=(f,n)=>{dur=6;const cols=f.colors;
+  for(let i=0;i<n;i++)at(rr(0,2.2),()=>add(petal(rr(-.15,1)*W,-20,rr(20,70)*S,rr(55,110)*S,pick(cols),rr(.8,1.5))))};
+ function petal(x,y,vx,vy,col,sz){return {x,y,vx,vy,col,s:sz*S,ph:R()*TAU,fl:rr(1.4,2.6),vr:rr(-1.6,1.6),rot:R()*TAU,life:7,
+  alpha:p=>(p.y>H+20||p.x>W+40)?0:Math.min(1,p.age*2)*(p.age>p.life-.8?(p.life-p.age)/.8:1),
+  step(p,dt){p.x+=(p.vx+Math.sin(p.age*p.fl+p.ph)*38*S)*dt;p.y+=(p.vy+Math.cos(p.age*p.fl*1.3+p.ph)*14*S)*dt;p.rot+=p.vr*dt;if(p.y>H+30)p.age=p.life},
+  draw(c,p){c.translate(p.x,p.y);c.rotate(p.rot);const fl=.35+.65*Math.abs(Math.sin(p.age*p.fl*1.6+p.ph));c.scale(p.s/10,p.s/10*fl);
+   const g=c.createLinearGradient(-8,0,8,0);g.addColorStop(0,p.col);g.addColorStop(1,'#fff6fa');c.fillStyle=g;
+   c.beginPath();c.moveTo(-9,0);c.bezierCurveTo(-6,-7,4,-7,8,-2);c.lineTo(5,0);c.lineTo(8,2);c.bezierCurveTo(4,7,-6,7,-9,0);c.fill()}}}
+ FX.petal_storm=(f,n)=>{dur=6;const cols=f.colors;
+  for(let i=0;i<n;i++)at(rr(0,2.6),()=>{const p=add(petal(-30,rr(.05,.85)*H,rr(380,640)*S,rr(-40,60)*S,pick(cols),rr(.8,1.6)));const st=p.step,amp=rr(40,90)*S,k=rr(.004,.009)/S;
+   p.step=(q,dt)=>{st(q,dt);q.y+=Math.cos(q.x*k+q.ph)*amp*dt*2.2;if(q.x>W+30)q.age=q.life}});
+  for(let i=0;i<n/3;i++)at(rr(2,3.4),()=>add(petal(rr(0,1)*W,-20,rr(30,90)*S,rr(60,110)*S,pick(cols),rr(.8,1.3))))};
+ FX.gold_rain=(f,n)=>{dur=5;
+  for(let i=0;i<n;i++)at(rr(0,1.6),()=>add({x:rr(.03,.97)*W,y:-20,vx:rr(-20,20)*S,vy:rr(160,320)*S,g:420*S,vmax:620*S,r:rr(6,10)*S,sp:rr(5,10),ph:R()*TAU,life:4.6,
+   alpha:p=>p.y>H+20?0:1,
+   step(p,dt){phys(p,dt);if(p.y>H+30)p.age=p.life},
+   draw(c,p){const k=Math.cos(p.age*p.sp+p.ph),w=Math.max(.12,Math.abs(k))*p.r;c.translate(p.x,p.y);
+    c.fillStyle='#7a5200';c.beginPath();c.ellipse(0,0,w+.9,p.r+.9,0,0,TAU);c.fill();
+    const g=c.createLinearGradient(-w,-p.r,w,p.r);g.addColorStop(0,'#fff2b8');g.addColorStop(.45,k>0?'#e8b23a':'#c8901e');g.addColorStop(1,'#8a5a00');c.fillStyle=g;c.beginPath();c.ellipse(0,0,w,p.r,0,0,TAU);c.fill();
+    if(w>p.r*.55){c.strokeStyle='rgba(122,82,0,.55)';c.lineWidth=1;c.beginPath();c.ellipse(0,0,w*.62,p.r*.62,0,0,TAU);c.stroke()}
+    if(k>.97){const s=spr();if(s)s.draw(c,'k_star_04',-w*.3,-p.r*.3,p.r*3.2,{tint:'#fff6d0',add:true,alpha:(k-.97)/.03*.8})}}}))};
+ // lightning: separate strikes, each fading out smoothly (no screen flash, under 2 strikes a second)
+ function bolt(x0,y0,x1,y1,rough){let pts=[[x0,y0],[x1,y1]];for(let it=0;it<6;it++){const np=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);np.push([(a[0]+b[0])/2+rr(-1,1)*len*rough,(a[1]+b[1])/2+rr(-.3,.3)*len*rough*.4]);np.push(b)}pts=np}return pts}
+ const strokePts=(c,pts)=>{c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(const q of pts)c.lineTo(q[0],q[1]);c.stroke()};
+ function strike(x,y1,cols,branches){const main=bolt(x+rr(-60,60)*S,-10,x,y1,.28),br=[];for(let b=0;b<branches;b++){const s=main[Math.floor(rr(.25,.7)*main.length)];br.push(bolt(s[0],s[1],s[0]+rr(-1,1)*140*S,s[1]+rr(60,150)*S,.32))}
+  add({life:.85,alpha:p=>Math.pow(1-p.age/p.life,1.6),draw(c){c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation='lighter';
+   for(const [w,col,a] of [[14*S,cols[2]||cols[0],.18],[6*S,cols[1]||cols[0],.5],[2.2*S,'#ffffff',.9]]){c.strokeStyle=col;c.lineWidth=w;c.globalAlpha*=1;c.save();c.globalAlpha*=a;strokePts(c,main);c.lineWidth=w*.55;for(const b of br)strokePts(c,b);c.restore()}}});
+  add({life:1.2,draw(c,p){glow(c,x,y1,90*S*(1+p.age*.4),cols[0],.32*(1-p.age/p.life))}});
+  for(let i=0;i<22;i++){const a=rr(-Math.PI,0),v=rr(120,380)*S;add({x,y:y1,px:x,py:y1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:700*S,drag:.5,life:rr(.5,1.1),col:pick(cols),
+   step(p,dt){p.px=p.x;p.py=p.y;phys(p,dt)},draw(c,p){c.globalCompositeOperation='lighter';c.strokeStyle=p.col;c.lineWidth=2*S;c.lineCap='round';c.beginPath();c.moveTo(p.px-(p.x-p.px)*2,p.py-(p.y-p.py)*2);c.lineTo(p.x,p.y);c.stroke()}})}}
+ FX.lightning=(f)=>{dur=3.8;[.1,.75,1.4,2.05].forEach((tt,i)=>at(tt,()=>strike(W*(.2+.6*((i*.37+R()*.2)%1)),H*rr(.5,.72),f.colors,2)))};
+ // electric arcs that crawl upward, re-drawn a few times a second (small, never full-screen)
+ FX.lightning_arc=(f,n)=>{dur=4.2;const cols=f.colors;
+  for(let i=0;i<Math.max(5,n/6);i++)at(rr(0,1.8),()=>{const x=rr(.08,.92)*W,len=rr(90,170)*S,a0=rr(-.5,.5);let pts=null,tick=-1;
+   add({x,y:H+10,vx:0,vy:-rr(240,360)*S,life:rr(1.8,2.6),step:phys,draw(c,p){const k=Math.floor(p.age*14);if(k!==tick){tick=k;const dx=Math.cos(a0)*len/2,dy=Math.sin(a0)*len/2;pts=bolt(-dx,-dy,dx,dy,.35)}
+    c.translate(p.x,p.y);c.globalCompositeOperation='lighter';c.lineCap='round';c.lineJoin='round';
+    for(const [w,col,al] of [[9*S,cols[1],.22],[3.6*S,cols[0],.6],[1.4*S,'#ffffff',.9]]){c.save();c.globalAlpha*=al;c.strokeStyle=col;c.lineWidth=w;strokePts(c,pts);c.restore()}
+    glow(c,0,0,40*S,cols[0],.18)}})});
+  for(let i=0;i<n;i++)at(rr(0,2.4),()=>add({x:rr(0,1)*W,y:H+10,vx:rr(-30,30)*S,vy:-rr(160,340)*S,life:rr(1.6,2.8),r:rr(1.2,2.6)*S,col:pick(cols),step:phys,
+   draw(c,p){glow(c,p.x,p.y,p.r*5,p.col,.5);c.fillStyle='#ffffff';c.beginPath();c.arc(p.x,p.y,p.r*.6,0,TAU);c.fill()}}))};
+ FX.fireworks=(f,n)=>{dur=5.2;const cols=f.colors,per=Math.max(18,Math.round(n*1.1));
+  [0,.5,1,1.45,2.0,2.5].forEach((tt,i)=>at(tt,()=>{const x=W*(.15+.7*((i*.41+R()*.15)%1)),y=H*rr(.16,.4),col=cols[i%cols.length],t1=rr(.75,.95);
+   add({x,y:H+10,life:t1,draw(c,p){const q=p.age/p.life,e=1-Math.pow(1-q,2.2),yy=H+10+(y-H-10)*e;glow(c,x,yy,10*S,col,.8);c.strokeStyle=col;c.globalAlpha*=.5;c.lineWidth=2*S;c.beginPath();c.moveTo(x,yy);c.lineTo(x,yy+40*S*(1-q));c.stroke()}});
+   at(tt+t1,()=>{add({life:1,draw(c,p){glow(c,x,y,120*S*(.6+p.age),col,.28*(1-p.age))}});
+    for(let k=0;k<per;k++){const a=k/per*TAU+rr(-.05,.05),v=rr(170,250)*S;add({x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:110*S,drag:.42,life:rr(1.5,2.1),col:k%5?col:'#fff3d8',
+     step(p,dt){p.px=p.x;p.py=p.y;phys(p,dt)},draw(c,p){c.globalCompositeOperation='lighter';c.strokeStyle=p.col;c.lineCap='round';c.lineWidth=2.2*S;c.beginPath();c.moveTo(p.px-(p.x-p.px)*3,p.py-(p.y-p.py)*3);c.lineTo(p.x,p.y);c.stroke();
+      const s=spr();if(s&&p.age<.9)s.draw(c,'k_spark_05',p.x,p.y,12*S,{tint:p.col,add:true,alpha:.7})}})}})}))};
+ FX.cursed_fx=(f,n)=>{dur=4.8;const cols=f.colors;
+  const flames=Math.round(W/(110*S));for(let i=0;i<=flames;i++){const x=i/flames*W,sz=rr(130,190)*S,ph=Math.floor(R()*6);
+   add({life:4.2,alpha:p=>Math.min(1,p.age/.6)*(p.age>3.2?(p.life-p.age):1)*.62,draw(c,p){const s=spr(),fr=1+((Math.floor(p.age*12)+ph)%6);
+    if(!(s&&s.draw(c,'flamepurple_'+fr,x,H-sz*.38,sz,{add:true})))glow(c,x,H,sz*.6,cols[0],.6)}})}
+  for(let i=0;i<n;i++)at(rr(0,2.6),()=>add({x:rr(0,1)*W,y:H+5,vx:0,vy:-rr(70,170)*S,ph:R()*TAU,r:rr(1.6,3.4)*S,col:pick(cols),life:rr(2,3.4),
+   step(p,dt){p.y+=p.vy*dt;p.x+=Math.sin(p.age*2.2+p.ph)*26*S*dt},draw(c,p){glow(c,p.x,p.y,p.r*5,p.col,.55);c.fillStyle='#f0d8ff';c.beginPath();c.arc(p.x,p.y,p.r*.55,0,TAU);c.fill()}}));
+  for(let i=0;i<6;i++)at(rr(.2,1.6),()=>add({x:rr(.1,.9)*W,y:H-20*S,vy:-rr(30,60)*S,rot:R()*TAU,life:3,alpha:p=>Math.sin(Math.PI*p.age/p.life)*.32,step(p,dt){p.y+=p.vy*dt;p.rot+=.2*dt},
+   draw(c,p){const s=spr();if(s)s.draw(c,'k_smoke_04',p.x,p.y,(160+p.age*40)*S,{tint:'#2a0a3a',rot:p.rot})}}))};
+
+ window.CALM_VICFX=FX;
+ const old=window.playFx;
+ playFx=function(id){const f=FXS[id];if(!f||reduceMotion()||SET.anim==='off')return;
+  if(!FX[id])return old&&old(id);
+  stop();setup();const n=Math.round((f.count||60)*(SET.anim==='lite'?.5:1)*(id==='confetti'?1.6:1));
+  if(window.__SPR&&window.__SPR.load)window.__SPR.load();
+  FX[id](f,n);t0=last=performance.now();raf=requestAnimationFrame(frame)};
+})();
+
 </script>
 </body>
 </html>
