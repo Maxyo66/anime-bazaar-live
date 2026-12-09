@@ -132,7 +132,7 @@ h1,h2,h3{font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:40
 .card.hasted{box-shadow:0 0 0 2px var(--good),0 0 14px var(--good)}
 .card.slowed{box-shadow:0 0 0 2px #b07cff,0 0 14px #b07cff}
 .card.dragging{opacity:.25}
-.card.ghost{position:fixed;pointer-events:none;z-index:300;margin:0;transform:rotate(-4deg) scale(1.08);box-shadow:0 18px 30px #000c,0 0 20px var(--gem);transition:none}
+.card.ghost{position:fixed;pointer-events:none;z-index:300;margin:0;will-change:transform;box-shadow:0 18px 30px #000c,0 0 20px var(--gem);transition:none}
 .t0{--frame:linear-gradient(135deg,#f6c99a,#8a5228 35%,#e0a76a 55%,#5e3416 80%,#c08050);--gem:#e08a4b;--tc:#e8a368}
 .t1{--frame:linear-gradient(135deg,#ffffff,#8e98a6 35%,#eef2f6 55%,#5d6672 80%,#c9d1da);--gem:#dfe7f0;--tc:#d6dee8}
 .t2{--frame:linear-gradient(135deg,#fff6bf,#b8860b 35%,#ffe066 55%,#7a5200 80%,#f5c542);--gem:#ffd23f;--tc:#ffd23f}
@@ -152,6 +152,11 @@ body.is-dragging [data-drop]{outline:2px dashed #ffe08a55;outline-offset:2px}
 #insmark{position:fixed;width:4px;border-radius:10px;background:#ffe08a;box-shadow:0 0 10px #ffe08a;z-index:250;pointer-events:none;display:none}
 #insmark.slotmark{background:#ffe08a22;border:3px dashed #ffe08a;box-shadow:0 0 16px #ffe08a88}
 #insmark.swap{border-color:#7fd0ff;background:#7fd0ff22;box-shadow:0 0 16px #7fd0ff88}
+#insmark.nope{border-color:#ff7a7a;background:#ff7a7a1a;box-shadow:0 0 14px #ff7a7a77}
+.board>.card.dp-move,.board>.card.dp-out{transition:translate .14s cubic-bezier(.2,.8,.25,1),opacity .14s}
+.board>.card.dp-out{opacity:.45}
+body.drag-preview .board>.card.dragging{opacity:0}
+@media(prefers-reduced-motion:reduce){.board>.card.dp-move,.board>.card.dp-out{transition:none}}
 #sellzone{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);display:none;z-index:240;width:min(560px,calc(100vw - 32px));padding:30px 20px;text-align:center;border-radius:20px;font-family:Bangers;font-size:34px;letter-spacing:1.5px;
   background:linear-gradient(#3a1406,#1d0904);border:3px dashed #ffb43b;color:#ffd77a;box-shadow:0 8px 20px #000c}
 body.drag-inv #sellzone{display:block}
@@ -11122,6 +11127,7 @@ function boardPut(inst,pref){
   inst.slot=sl;S.board.sort((a,b)=>a.slot-b.slot);return true;
 }
 function placeInst(inst,where,slot,stashIdx){
+  if(where==='board'&&Number.isInteger(slot)){const plan=planBoardDrop(inst,slot,S.stash.length<STASH_MAX);return plan?applyBoardPlan(inst,plan):false}
   if(where!=='stash'&&boardUsed()+isz(inst)<=BOARD_SLOTS)return boardPut(inst,slot);
   if(where==='board')return false;
   if(S.stash.length<STASH_MAX){if(stashIdx==null)S.stash.push(inst);else S.stash.splice(stashIdx,0,inst);if(where!=='stash')toast('Board full: sent to stash');return true}
@@ -11152,25 +11158,41 @@ function insertWithNeighbours(inst,slot){
 }
 // Free space first; preserve board swaps, and only exchange with stash when both items cannot fit.
 
-function dropOnBoard(inst,slot){
-  const z=isz(inst),fromBoard=S.board.includes(inst);slot=Math.max(0,Math.min(BOARD_SLOTS-z,slot));
-  const others=S.board.filter(x=>x!==inst),hit=others.filter(o=>o.slot<slot+z&&slot<o.slot+isz(o));
-  if(!fromBoard&&boardUsed()+z>BOARD_SLOTS&&hit.length!==1){toast('Not enough board space');return false}
-  if(!hit.length){if(!fromBoard){S.stash=S.stash.filter(x=>x!==inst);S.board.push(inst)}inst.slot=slot;S.board.sort((a,b)=>a.slot-b.slot);return true}
-  if(hit.length===1){
-    const B=hit[0];
-    if(fromBoard){const old=inst.slot;inst.slot=slot;const o=occ([B]);const sl=nearestFree(o,isz(B),old);
-      if(sl>=0){B.slot=sl;S.board.sort((a,b)=>a.slot-b.slot);return true}inst.slot=old}
-    else if(boardUsed()+z<=BOARD_SLOTS&&insertWithNeighbours(inst,slot))return true;
-    else if(boardUsed()+z>BOARD_SLOTS&&boardUsed()-isz(B)+z<=BOARD_SLOTS){const si=S.stash.indexOf(inst);S.board=S.board.filter(x=>x!==B);S.stash.splice(si,1,B);S.board.push(inst);inst.slot=slot;
-      if(!fits(occ([inst]),slot,z)){inst.slot=undefined;boardPut(inst,slot)}S.board.sort((a,b)=>a.slot-b.slot);toast(`Swapped with ${ITEMS[B.id].name}`);return true}
+// Drag & drop placement (Claude 2026-12-09, Max: "sometimes it moves the item to the other side of the screen").
+// One planner decides where everything goes; the drag preview and the drop both use it, so what you see is what you get.
+// Rule: the dropped item lands exactly where it was dropped and the items it lands on move as little as possible
+// (shift aside, or swap if that moves them less). Nothing is flung across the board.
+function planBoardDrop(inst,slot,stashRoom){
+  const z=isz(inst),fromBoard=S.board.includes(inst),others=S.board.filter(x=>x!==inst);slot=Math.max(0,Math.min(BOARD_SLOTS-z,slot|0));
+  const used=others.reduce((a,o)=>a+isz(o),0),hit=others.filter(o=>o.slot<slot+z&&slot<o.slot+isz(o));
+  const o=new Array(BOARD_SLOTS).fill(null);for(const it of others)for(let k=0;k<isz(it);k++)o[it.slot+k]=it;
+  if(used+z<=BOARD_SLOTS){
+    if(fits(o,slot,z))return {slot,moves:[]};
+    const cost=moves=>{let mx=0,tot=0;for(const m of moves){const d=Math.abs(m.slot-m.item.slot);mx=Math.max(mx,d);tot+=d}return mx*100+tot};
+    const cands=[];const ins=boardInsertionPlan(inst,slot);if(ins)cands.push(ins.filter(m=>m.slot!==m.item.slot));
+    if(fromBoard&&hit.length===1){const B=hit[0],bz=isz(B),oo=o.slice();for(let k=0;k<bz;k++)oo[B.slot+k]=null;for(let k=0;k<z;k++)oo[slot+k]=inst;
+      const sl=nearestFree(oo,bz,inst.slot);if(sl>=0)cands.push([{item:B,slot:sl}])}
+    if(cands.length){cands.sort((x,y)=>cost(x)-cost(y));return {slot,moves:cands[0]}}
+    // last resort: keep the order, put the item at the drop point and pack everything
+    const rest=others.slice().sort((x,y)=>x.slot-y.slot),at=rest.findIndex(q=>q.slot+isz(q)/2>slot);rest.splice(at<0?rest.length:at,0,inst);
+    let n=0,mine=0;const moves=[];for(const it of rest){if(it===inst)mine=n;else if(it.slot!==n)moves.push({item:it,slot:n});n+=isz(it)}return {slot:mine,moves,packed:true};
   }
-  if(!fromBoard&&boardUsed()+z>BOARD_SLOTS){toast('Not enough board space');return false}
-  if(insertWithNeighbours(inst,slot))return true;
-  // shuffle: insert by order at the drop point, then pack
-  if(!fromBoard)S.stash=S.stash.filter(x=>x!==inst);
-  const rest=S.board.filter(x=>x!==inst).sort((a,b)=>a.slot-b.slot);const at=rest.findIndex(o=>o.slot+isz(o)/2>slot);
-  rest.splice(at<0?rest.length:at,0,inst);S.board=rest;let n=0;for(const it of S.board){it.slot=n;n+=isz(it)}return true;
+  // board full: the one item you dropped onto goes to the stash (or trades places with the stash item you dragged)
+  if(!fromBoard&&hit.length===1&&used-isz(hit[0])+z<=BOARD_SLOTS&&(stashRoom||S.stash.includes(inst))){
+    const B=hit[0],oo=o.slice();for(let k=0;k<isz(B);k++)oo[B.slot+k]=null;let sl=slot;if(!fits(oo,sl,z))sl=nearestFree(oo,z,slot);
+    if(sl>=0)return {slot:sl,moves:[],toStash:B};
+  }
+  return null;
+}
+function applyBoardPlan(inst,plan){
+  for(const m of plan.moves)m.item.slot=m.slot;
+  if(plan.toStash){const B=plan.toStash,si=S.stash.indexOf(inst);S.board=S.board.filter(x=>x!==B);B.slot=undefined;if(si>=0)S.stash.splice(si,1,B);else S.stash.push(B);toast(`${ITEMS[B.id].name} went to your stash`)}
+  else S.stash=S.stash.filter(x=>x!==inst);
+  if(!S.board.includes(inst))S.board.push(inst);inst.slot=plan.slot;S.board.sort((a,b)=>a.slot-b.slot);return true;
+}
+function dropOnBoard(inst,slot){
+  const plan=planBoardDrop(inst,slot,S.stash.length<STASH_MAX);if(!plan){toast('Not enough board space');return false}
+  return applyBoardPlan(inst,plan);
 }
 function nudge(inst,dir){
   normalizeBoard();const z=isz(inst),o=occ([inst]);const to=inst.slot+dir;
@@ -12250,6 +12272,7 @@ function render(){
     if(S.rewards&&!S.rewardsShown){S.rewardsShown=true;if(S.rewards.levelUps.length||S.rewards.achs.length){playFx(META.equip.fx||'confetti');sfx('level')}}}
   addScreenNavigation(app);
   coach();
+  if(DROP_FLIP)dropFlipPlay();
 }
 
 // ================= drag & drop =================
@@ -12269,35 +12292,68 @@ document.addEventListener('pointerdown',e=>{
   if(e.button>0||MERCHANT_TRANSITION)return;const el=e.target.closest('[data-drag]');if(!el||SCREEN!=='run')return;
   DRAG={el,kind:el.dataset.drag,arg:el.dataset.arg,x:e.clientX,y:e.clientY,active:false,pid:e.pointerId};
 });
-document.addEventListener('pointermove',e=>{
-  if(!DRAG||e.pointerId!==DRAG.pid)return;
-  if(!DRAG.active){
-    if(Math.hypot(e.clientX-DRAG.x,e.clientY-DRAG.y)<8)return;
-    DRAG.active=true;const r=DRAG.el.getBoundingClientRect();DRAG.ox=DRAG.x-r.left;DRAG.oy=DRAG.y-r.top;
-    const g=DRAG.el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel');g.removeAttribute('id');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.appendChild(g);DRAG.ghost=g;
-    DRAG.el.classList.add('dragging');document.body.classList.add('is-dragging');if(DRAG.kind==='inv'){placeSellZone(findInv(+DRAG.arg));document.body.classList.add('drag-inv')}
-  }
-  e.preventDefault();
-  DRAG.ghost.style.left=(e.clientX-DRAG.ox)+'px';DRAG.ghost.style.top=(e.clientY-DRAG.oy)+'px';
-  document.querySelectorAll('.dropok').forEach(z=>z.classList.remove('dropok'));
+// Pointer moves are coalesced into one update per frame: the ghost follows with a GPU transform, and the board shows a live
+// preview of the drop (neighbours slide aside, a bumped item fades toward the stash) using the same planner as the drop itself.
+function dragPreviewClear(){document.body.classList.remove('drag-preview');for(const c of document.querySelectorAll('.board .card.dp-move,.board .card.dp-out')){c.classList.remove('dp-move','dp-out');c.style.translate=''}if(DRAG)DRAG.pvKey=null}
+function dragPreviewBoard(z,inst,slot){
+  const key=slot+'|'+(inst&&inst.uid);if(DRAG.pvKey===key)return DRAG.pvPlan;DRAG.pvKey=key;
+  const plan=inst?planBoardDrop(inst,slot,DRAG.kind==='inv'?S.stash.length<STASH_MAX||S.stash.includes(inst):S.stash.length<STASH_MAX):null;DRAG.pvPlan=plan;
+  const g=slotGeom(z),mv=new Map((plan?plan.moves:[]).map(m=>[m.item,m.slot]));
+  for(const c of z.querySelectorAll('.card[data-drag="inv"]:not(.dragging)')){const it=findInv(+c.dataset.arg);if(!it)continue;
+    if(plan&&plan.toStash===it){c.classList.add('dp-out');c.classList.remove('dp-move');c.style.translate='0 14px';continue}
+    const to=mv.get(it);c.classList.toggle('dp-move',to!=null);c.classList.remove('dp-out');c.style.translate=to!=null?((to-it.slot)*g.w)+'px 0':''}
+  document.body.classList.toggle('drag-preview',!!plan);return plan;
+}
+function dragFrame(){
+  const e=DRAG&&DRAG.last;if(!DRAG||!e){if(DRAG)DRAG.raf=0;return}DRAG.raf=0;DRAG.last=null;
+  DRAG.ghost.style.transform=`translate3d(${e.clientX-DRAG.ox}px,${e.clientY-DRAG.oy}px,0) rotate(-3deg) scale(1.06)`;
   const z=dropZoneAt(e.clientX,e.clientY),mk=$('#insmark');mk.className='';
-  if(z)z.classList.add('dropok');
-  const src=dragInst(DRAG),mt=src&&mergeTarget(src,e.clientX,e.clientY);
+  if(DRAG.zone!==z){if(DRAG.zone)DRAG.zone.classList.remove('dropok');if(z)z.classList.add('dropok');DRAG.zone=z}
+  const src=dragInst(DRAG);let mt=src&&mergeTarget(src,e.clientX,e.clientY);
+  // a bought copy of something you own merges straight into it wherever it is dropped: point at that copy instead of shifting
+  if(!mt&&src&&DRAG.kind!=='inv'&&z&&(z.dataset.drop==='board'||z.dataset.drop==='stash')&&src.tier<MAX_TIER&&S.day>=TIER_DAY[src.tier+1])mt=[...S.board,...S.stash].find(i=>i.id===src.id&&i.tier===src.tier)||null;
   const ft=!mt&&DRAG.kind==='inv'&&src?fuseTarget(src,e.clientX,e.clientY):null;
-  if(ft){const r=document.querySelector(`.card[data-drag="inv"][data-arg="${ft.t.uid}"]`).getBoundingClientRect();mk.className='slotmark fuse';Object.assign(mk.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});return}
-  if(mt){const r=document.querySelector(`.card[data-drag="inv"][data-arg="${mt.uid}"]`).getBoundingClientRect();mk.className='slotmark swap';Object.assign(mk.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});return}
+  if(ft||mt){dragPreviewClear();const r=document.querySelector(`.card[data-drag="inv"][data-arg="${(ft?ft.t:mt).uid}"]`).getBoundingClientRect();mk.className='slotmark '+(ft?'fuse':'swap');Object.assign(mk.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});return}
   if(z&&z.dataset.drop==='board'){
     const size=dragSize(DRAG),sl=slotAt(z,e.clientX,size,DRAG.ox),g=slotGeom(z);
-    const inst=DRAG.kind==='inv'?findInv(+DRAG.arg):null,o=occ(inst?[inst]:[]);
-    mk.className='slotmark'+(fits(o,sl,size)?'':' swap');
-    Object.assign(mk.style,{display:'block',left:(g.left+sl*g.w+1)+'px',top:(g.r.top+5)+'px',width:(size*g.w-2)+'px',height:(g.r.height-10)+'px'});
-  }else if(z&&z.dataset.drop==='stash'){
+    const inst=DRAG.kind==='inv'?findInv(+DRAG.arg):src?{id:src.id,tier:src.tier}:null,plan=dragPreviewBoard(z,inst,sl);
+    const at=plan?plan.slot:sl;mk.className='slotmark'+(plan?'':' nope');
+    Object.assign(mk.style,{display:'block',left:(g.left+at*g.w+1)+'px',top:(g.r.top+5)+'px',width:(size*g.w-2)+'px',height:(g.r.height-10)+'px'});
+    return;
+  }
+  dragPreviewClear();
+  if(z&&z.dataset.drop==='stash'){
     const cards=[...z.querySelectorAll('.card:not(.dragging)')],idx=stashIndexAt(e.clientX,e.clientY),zr=z.getBoundingClientRect();
     const c=cards[idx]||cards[cards.length-1];let x=zr.left+8,top=zr.top+6,h=zr.height-12;
     if(c){const r=c.getBoundingClientRect();x=cards[idx]?r.left-3:r.right+1;top=r.top;h=r.height}
     Object.assign(mk.style,{display:'block',left:x+'px',top:top+'px',width:'4px',height:h+'px'});
   }else mk.style.display='none';
+}
+document.addEventListener('pointermove',e=>{
+  if(!DRAG||e.pointerId!==DRAG.pid)return;
+  if(!DRAG.active){
+    if(Math.hypot(e.clientX-DRAG.x,e.clientY-DRAG.y)<6)return;
+    DRAG.active=true;const r=DRAG.el.getBoundingClientRect();DRAG.ox=DRAG.x-r.left;DRAG.oy=DRAG.y-r.top;
+    const g=DRAG.el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel','dp-move','dp-out');g.removeAttribute('id');g.style.translate='';Object.assign(g.style,{width:r.width+'px',height:r.height+'px',left:'0',top:'0',transform:`translate3d(${r.left}px,${r.top}px,0)`});document.body.appendChild(g);DRAG.ghost=g;
+    DRAG.el.classList.add('dragging');document.body.classList.add('is-dragging');if(DRAG.kind==='inv'){placeSellZone(findInv(+DRAG.arg));document.body.classList.add('drag-inv')}
+  }
+  e.preventDefault();DRAG.last={clientX:e.clientX,clientY:e.clientY};if(!DRAG.raf)DRAG.raf=requestAnimationFrame(dragFrame);
 },{passive:false});
+// after a drop, cards glide from where they were shown (preview / ghost) to their new home instead of jumping
+let DROP_FLIP=null;
+function dropFlipCapture(ghostRect,uid){
+  if(reduceMotion()||SET.anim==='off'){DROP_FLIP=null;return}
+  const m=new Map();for(const c of document.querySelectorAll('.board .card[data-drag="inv"],.stash .card[data-drag="inv"]'))if(c.dataset.arg!==String(uid))m.set(c.dataset.arg,c.getBoundingClientRect());
+  DROP_FLIP={m,ghostRect,uid:uid!=null?String(uid):null,t:performance.now()};
+}
+function dropFlipPlay(){
+  const f=DROP_FLIP;DROP_FLIP=null;if(!f||performance.now()-f.t>600)return;
+  for(const c of document.querySelectorAll('.board .card[data-drag="inv"],.stash .card[data-drag="inv"]')){
+    const k=c.dataset.arg,from=f.m.get(k)||((k===f.uid||!f.m.has(k)&&f.uid==null)?f.ghostRect:null);if(!from)continue;
+    const r=c.getBoundingClientRect(),dx=from.left-r.left,dy=from.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)continue;
+    c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:Math.min(260,140+Math.hypot(dx,dy)*.25),easing:'cubic-bezier(.2,.8,.25,1)'});
+  }
+}
 // while dragging an owned item, the shop/encounter panel at the top turns into the sell zone (far from the stash)
 function placeSellZone(inst){
   const z=$('#sellzone'),st=$('.runwrap .stage');if(!z)return;
@@ -12309,13 +12365,15 @@ function placeSellZone(inst){
 function endDrag(e,cancel){
   if(!DRAG)return;const d=DRAG;DRAG=null;
   if(!d.active)return;
+  if(d.raf)cancelAnimationFrame(d.raf);
   const z=cancel?null:dropZoneAt(e.clientX,e.clientY),src=cancel?null:dragInst(d),mt=src&&mergeTarget(src,e.clientX,e.clientY);
+  d.el.classList.remove('dragging');if(!cancel)dropFlipCapture(d.ghost.getBoundingClientRect(),d.kind==='inv'?d.arg:null);DRAG=d;dragPreviewClear();DRAG=null;
   d.ghost.remove();document.body.classList.remove('is-dragging','drag-inv');const mk=$('#insmark');mk.style.display='none';mk.className='';
   document.querySelectorAll('.dropok').forEach(z=>z.classList.remove('dropok'));d.el.classList.remove('dragging');
   suppressClick=true;setTimeout(()=>suppressClick=false,50);
   if(cancel)return;
   // dropping a hero item onto its fusion partner asks first: fuse them, or just move the item (swap / place)
-  if(!mt&&d.kind==='inv'&&src){const ft=fuseTarget(src,e.clientX,e.clientY);if(ft){const pt={clientX:e.clientX,clientY:e.clientY};askFuse(src,ft,()=>{fuse(src,ft.r);render()},()=>dropAfterFuse(d,pt,src,z,mt));return}}
+  if(!mt&&d.kind==='inv'&&src){const ft=fuseTarget(src,e.clientX,e.clientY);if(ft){const pt={clientX:e.clientX,clientY:e.clientY};DROP_FLIP=null;askFuse(src,ft,()=>{fuse(src,ft.r);render()},()=>dropAfterFuse(d,pt,src,z,mt));return}}
   dropAfterFuse(d,e,src,z,mt);
 }
 function askFuse(src,ft,onFuse,onMove){const out=ITEMS[ft.r.out],old=$('#fuseask');if(old)old.remove();const m=document.createElement('div');m.className='modal';m.id='fuseask';
