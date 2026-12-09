@@ -222,6 +222,10 @@ body.drag-inv #sellzone{display:grid!important;place-items:center;padding:10px;b
 .skillgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
 .skill-art{position:relative;display:block;width:min(100%,160px);height:auto;aspect-ratio:8/5;margin:0 auto 8px;border-radius:12px;overflow:hidden;border:2px solid var(--brass2);background:#120b16;box-shadow:0 3px 10px #0008}
 .skill-art .skill-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:42px}.skill-art:has(img) .skill-fallback{visibility:hidden}/* LOADSPEED-1209 */
+/* SKILLART-1209: loading sheen until the picture arrives (static when motion is off) */
+.skill-art:has(img):not(.ld){background:linear-gradient(100deg,#120b16 25%,#3a2a48 50%,#120b16 75%) 0 0/300% 100%;animation:skShim 1.3s linear infinite}
+@keyframes skShim{from{background-position:100% 0}to{background-position:-50% 0}}
+body.anim-off .skill-art:not(.ld){animation:none}@media (prefers-reduced-motion:reduce){.skill-art:not(.ld){animation:none}}
 .skill-art img{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:cover}
 .skill-art .art-crop{z-index:1}
 .avatar .art-crop,.skill-art .art-crop{position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;pointer-events:none}
@@ -8070,9 +8074,11 @@ function artImage(value,cls='',label=''){
  return `<img class="${cls}" src="${esc(a.src)}" alt="${esc(label)}" style="object-position:${esc(a.focus||'50% 35%')}${a.fit==='contain'?';object-fit:contain;background:#19131e':''}" loading="lazy" decoding="async" draggable="false" onerror="this.remove()">`;
 }
 
+// SKILLART-1209: warm the browser cache with every skill picture shortly after the game opens
+addEventListener('load',()=>setTimeout(()=>{const go=()=>{try{for(const v of Object.values(ART.skills||{})){const a=artInfo(v);if(a){const im=new Image();im.decoding='async';if('fetchPriority' in im)im.fetchPriority='low';im.src=a.src}}}catch(e){}};(window.requestIdleCallback||setTimeout)(go,{timeout:4000})},2500));
 function skillArtHTML(skill){
  const art=skill&&ART.skills[skill.k];
- return art?`<span class="skill-art"><span class="skill-fallback" aria-hidden="true">${esc(skill.icon||'')}</span>${artImage(art,'',`${skill.name} skill artwork`)}</span>`:`<div class="big" aria-hidden="true">${skill&&skill.icon||''}</div>`;
+ return art?`<span class="skill-art"><span class="skill-fallback" aria-hidden="true">${esc(skill.icon||'')}</span>${artImage(art,'',`${skill.name} skill artwork`).replace('loading="lazy"','loading="eager" onload="var s=this.closest(\'.skill-art\');if(s)s.classList.add(\'ld\')"')}</span>`:`<div class="big" aria-hidden="true">${skill&&skill.icon||''}</div>`;
 }
 
 function avatarHTML(o){
