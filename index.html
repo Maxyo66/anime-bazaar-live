@@ -14301,8 +14301,72 @@ function oniWind(sc,c,W,H,t,L){
    const al=Math.max(0,n-.32)/.68;const i=(y*w+x)*4;im.data[i]=R;im.data[i+1]=G;im.data[i+2]=B;im.data[i+3]=Math.round(255*Math.pow(al,1.3)*bell)}}g.putImageData(im,0,0);return v};
  const grainTex=()=>{let v=atmoTex._g;if(v)return v;v=atmoTex._g=document.createElement('canvas');v.width=v.height=128;const g=v.getContext('2d'),im=g.createImageData(128,128);
   for(let i=0;i<128*128;i++){const k=rn(i,991),b=k>.5?255:0;im.data[i*4]=im.data[i*4+1]=im.data[i*4+2]=b;im.data[i*4+3]=Math.round(Math.abs(k-.5)*2*255)}g.putImageData(im,0,0);return v};
+ // ARENAMOVE-1209 (Max 2026-12-09: the arenas' motion was too faint to notice behind the board, so they looked like still
+ // pictures). Each arena gets more of its own motion, placed mostly at the screen edges where the fight UI doesn't cover it.
+ // Slow, soft and local: nothing flashes or brightens the whole screen. Drawn after the scene's fx, before the mist.
+ const edgeX=(i,s,W,w=.26)=>rn(i,s)<.5?W*rn(i,s+500)*w:W*(1-rn(i,s+500)*w);
+ const MORE={
+  // Namek: the wind picks up, pale Ajissa leaves tumble across the whole sky
+  namek(c,W,H,t,L,u){for(let i=0;i<(L?30:14);i++){const sp=(70+rn(i,201)*80)*u,x=((rn(i,202)*W*1.3+t*sp)%(W*1.3))-W*.15,y=H*(.1+rn(i,203)*.75)+Math.sin(t*1.3+i)*18*u,a=t*(2+rn(i,204)*2)+i,s=(4+rn(i,205)*4)*u;
+   c.save();c.translate(x,y);c.rotate(a);c.scale(1,.35+.65*Math.abs(Math.sin(a*1.1)));c.fillStyle=i%3?'#cfe3b0':'#9fc8a0';c.beginPath();c.ellipse(0,0,s,s*.45,0,0,TAU);c.fill();c.restore()}},
+  // Malevolent Shrine: ripples spread across the lake of blood, and Dismantle keeps cutting the air: thin slashes open and fade
+  shrine(c,W,H,t,L,u){const hz=H*.74;c.save();
+   for(let i=0;i<(L?12:6);i++){const P=3.2+rn(i,210)*2,v=t+rn(i,211)*P,k=(v%P)/P,s=Math.floor(v/P)*7+i,x=edgeX(s,212,W,.24),y=hz+(H-hz)*(.15+rn(s,214)*.8),r=(10+k*80)*u*(y/H);
+    c.strokeStyle=`rgba(255,130,120,${.75*(1-k)})`;c.lineWidth=2.2*u;c.beginPath();c.ellipse(x,y,r,r*.28,0,0,TAU);c.stroke()}
+   for(let i=0;i<(L?5:3);i++){const P=1.7+rn(i,220),v=t+rn(i,221)*P,k=(v%P)/P,s=Math.floor(v/P)*13+i;if(k>.35)continue;const q=k/.35,x=edgeX(s,222,W,.22),y=H*(.08+rn(s,224)*.6),len=(60+rn(s,226)*90)*u,grow=Math.min(1,q*4),a=q<.25?1:(1-q)/.75;
+    c.save();c.translate(x,y);c.rotate((rn(s,225)-.5)*1.6);c.strokeStyle=`rgba(255,255,255,${.85*a})`;c.lineWidth=2*u;c.beginPath();c.moveTo(-len/2,0);c.lineTo(-len/2+len*grow,0);c.stroke();
+    c.strokeStyle=`rgba(120,0,0,${.6*a})`;c.lineWidth=u;c.beginPath();c.moveTo(-len/2,2*u);c.lineTo(-len/2+len*grow,2*u);c.stroke();c.restore()}
+   c.restore()},
+  // Infinite Tsukuyomi: stronger gusts sweep big God Tree leaves through the canyon
+  tsukuyomi(c,W,H,t,L,u){for(let i=0;i<(L?26:12);i++){const sp=(60+rn(i,231)*70)*u,x=((rn(i,232)*W*1.3+t*sp)%(W*1.3))-W*.15,y=H*(.12+((rn(i,233)+t*.05*(1+rn(i,234)))%1)*.8)+Math.sin(t*1.4+i)*16*u,a=t*(2+rn(i,235)*2)+i,s=(7+rn(i,236)*5)*u;
+   c.save();c.translate(x,y);c.rotate(a);c.scale(1,.35+.65*Math.abs(Math.sin(a*1.2)));c.fillStyle=i%2?'#4a4a1e':'#7a6a30';c.beginPath();c.ellipse(0,0,s,s*.5,0,0,TAU);c.fill();c.restore()}},
+  // Father: the alchemic reaction crackles: blue-white sparks run over the stone in short jagged arcs, and light rises off the floor
+  circle(c,W,H,t,L,u){c.save();c.globalCompositeOperation='lighter';const q=Math.floor(t*8);
+   for(let i=0;i<(L?6:3);i++){const P=1.3+rn(i,240)*.9,v=t+rn(i,241)*P,k=(v%P)/P,s=Math.floor(v/P)*17+i;if(k>.45)continue;const a=Math.sin(k/.45*Math.PI),x0=edgeX(s,242,W,.24),y0=H*(.1+rn(s,244)*.85);
+    for(const [lw,al] of [[7*u,.2],[2.2*u,.9]]){c.strokeStyle=`rgba(170,205,255,${al*a})`;c.lineWidth=lw;c.beginPath();let x=x0,y=y0,ang=rn(s,245)*TAU;c.moveTo(x,y);for(let j=0;j<10;j++){ang+=(rn(q*3+j+i*31,246)-.5)*1.6;x+=Math.cos(ang)*14*u;y+=Math.sin(ang)*14*u;c.lineTo(x,y)}c.stroke()}}
+   // a wave of transmutation light rolls out from the circle across the stone every few seconds
+   {const G=this.geo(W,H),p=(t%4.5)/4.5,r=G.R*(1.02+p*1.1),a=.3*Math.sin(p*Math.PI);c.strokeStyle=`rgba(150,190,255,${a})`;c.lineWidth=(10-6*p)*u;c.beginPath();c.arc(G.cx,G.cy,r,0,TAU);c.stroke();c.strokeStyle=`rgba(225,235,255,${a*1.4})`;c.lineWidth=1.4*u;c.stroke()}
+   for(let i=0;i<(L?36:16);i++){const k=(t*.12+rn(i,250))%1,x=edgeX(i,251,W)+Math.sin(t*.8+i)*10*u,y=H*(1.02-k*1.1);c.fillStyle=`rgba(180,205,255,${.55*Math.sin(k*Math.PI)})`;c.beginPath();c.arc(x,y,(1.2+rn(i,253)*1.8)*u,0,TAU);c.fill()}
+   c.restore()},
+  // Cosmic Fear: rubble from the broken moon tumbles past in front, lit gold on one side
+  cosmic(c,W,H,t,L,u){for(let i=0;i<(L?14:7);i++){const sp=(25+rn(i,261)*45)*u,x=((rn(i,262)*W*1.4+t*sp)%(W*1.4))-W*.2,y=H*(.05+rn(i,263)*.9)+Math.sin(t*.4+i)*10*u,r=(4+rn(i,264)*10)*u;
+   c.save();c.translate(x,y);c.rotate(t*(.4+rn(i,265))+i);c.fillStyle=lg(c,-r,-r,r,r,[[0,'#e8c060'],[.45,'#8a6a24'],[1,'#2a1c0a']]);c.beginPath();for(let j=0;j<6;j++){const an=j/6*TAU,rr=r*(.7+rn(i*6+j,266)*.5);j?c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr):c.moveTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.closePath();c.fill();c.restore()}},
+  // Las Noches: gusts lift veils of white sand off the dune crests and carry them across
+  nochies(c,W,H,t,L,u){for(let i=0;i<(L?10:5);i++){const sp=(80+rn(i,271)*60)*u,len=(120+rn(i,272)*160)*u,x=((rn(i,273)*W*1.5+t*sp)%(W*1.5))-W*.25,y=H*(.55+rn(i,274)*.4)+Math.sin(t*.9+i)*8*u;
+    c.fillStyle=lg(c,x,0,x+len,0,[[0,'rgba(240,240,245,0)'],[.6,'rgba(240,240,245,.22)'],[1,'rgba(240,240,245,0)']]);c.fillRect(x,y,len,(2+rn(i,275)*3)*u)}
+   c.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<(L?40:16);i++){const x=(rn(i,276)*W+t*(90+rn(i,277)*60)*u)%W,y=H*(.45+rn(i,278)*.55)+Math.sin(t*2+i)*5*u;c.fillRect(x,y,(4+rn(i,279)*4)*u,1.2*u)}},
+  // Jaku City: dust from the collapse hangs in the sunlight, drifting and glinting
+  decay(c,W,H,t,L,u){for(let i=0;i<(L?30:12);i++){const x=(rn(i,281)*W+t*(18+rn(i,282)*22)*u)%W,y=H*(.25+rn(i,283)*.7)+Math.sin(t*.7+i)*12*u;c.fillStyle=`rgba(240,236,226,${.35+.25*Math.sin(t*1.3+i)})`;c.beginPath();c.arc(x,y,(1.5+rn(i,284)*2.5)*u,0,TAU);c.fill()}},
+  // The Paths: stars twinkle over the dunes, and glowing grains of sand drift in toward the tree
+  paths(c,W,H,t,L,u){c.save();c.globalCompositeOperation='lighter';
+   for(let i=0;i<(L?40:18);i++){const x=edgeX(i,291,W,.28),y=H*rn(i,293)*.5,a=.5+.5*Math.sin(t*(1+rn(i,294)*2)+i*3);c.fillStyle=`rgba(220,240,255,${.7*a})`;c.fillRect(x,y,1.6*u,1.6*u)}
+   for(let i=0;i<(L?30:14);i++){const k=(t*.07+rn(i,295))%1,side=rn(i,296)<.5?-1:1,x=W*.5+side*W*.55*(1-k),y=H*(.72+rn(i,297)*.25)-Math.sin(k*Math.PI)*H*.06;c.fillStyle=`rgba(170,240,230,${.6*Math.sin(k*Math.PI)})`;c.beginPath();c.arc(x,y,(1.2+rn(i,298)*1.5)*u,0,TAU);c.fill()}
+   c.restore()},
+  // The 100th Loop: the red sea glitters, and smaller pieces of the Unluck meteor streak down far off now and then
+  loop(c,W,H,t,L,u){const hz=H*.64;c.save();c.globalCompositeOperation='lighter';
+   for(let i=0;i<(L?50:20);i++){const y=hz+(H-hz)*((rn(i,303)+t*.03)%1),x=edgeX(i,301,W,.3)+Math.sin(t*.6+i)*14*u,a=Math.max(0,Math.sin(t*(1.5+rn(i,304))+i*2));c.fillStyle=`rgba(255,180,130,${.8*a})`;c.fillRect(x,y,(10+rn(i,305)*16)*u*(y/H),2*u)}
+   for(let i=0;i<3;i++){const P=3.6+i*1.3,v=t+i*1.7,k=(v%P)/P,s=Math.floor(v/P)*5+i;if(k>.18)continue;const q=k/.18,x0=edgeX(s,306,W,.22),dx=-90*u,dy=hz*.85,x=x0+dx*q,y=H*.02+dy*q,fade=Math.sin(q*Math.PI),d=Math.hypot(dx,dy),tl=120*u,tx=x-dx/d*tl,ty=y-dy/d*tl;
+    c.strokeStyle=lg(c,x,y,tx,ty,[[0,`rgba(255,210,150,${.8*fade})`],[1,'rgba(255,90,40,0)']]);c.lineWidth=3.2*u;c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke()}
+   c.restore()},
+  // Weisse: golden motes lift off the gold fields and drift up on the wind
+  weisse(c,W,H,t,L,u){c.save();c.globalCompositeOperation='lighter';for(let i=0;i<(L?36:16);i++){const k=(t*.08+rn(i,311))%1,x=edgeX(i,312,W,.28)+Math.sin(t*.7+i)*16*u+k*40*u,y=H*(1-k*.75);c.fillStyle=`rgba(255,220,130,${.7*Math.sin(k*Math.PI)})`;c.beginPath();c.arc(x,y,(1.3+rn(i,314)*1.8)*u,0,TAU);c.fill()}c.restore()},
+  // Beerus: a breeze carries more teal leaves off the tree and out across the sky
+  beerus(c,W,H,t,L,u){for(let i=0;i<(L?16:8);i++){const k=(t*.07+rn(i,321))%1,x=edgeX(i,322,W,.27)+Math.sin(t*1.1+i*2)*30*u+k*40*u,y=H*(.05+k*.95),l=8*u;
+   c.save();c.globalAlpha=Math.min(1,Math.sin(k*Math.PI)*2)*.85;c.translate(x,y);c.rotate(t*1.5+i);c.scale(1,.4+.6*Math.abs(Math.sin(t*1.9+i)));c.fillStyle=i%2?'#38b4a4':'#1f8086';c.beginPath();c.moveTo(-l,0);c.quadraticCurveTo(0,-l*.6,l,0);c.quadraticCurveTo(0,l*.6,-l,0);c.fill();c.restore()}},
+  // East Gorteau: the King's aura washes out past the palace walls, and jungle leaves blow across in the night wind
+  gorteau(c,W,H,t,L,u){const [cx,cy]=this.cache?this.cache.c0:[W/2,H*.6];c.save();
+   for(let k=0;k<2;k++){const p=((t*.16+k/2)%1),r=W*(.4+p*.9);c.strokeStyle=`rgba(110,255,170,${.22*Math.sin(p*Math.PI)})`;c.lineWidth=(3+6*(1-p))*u;c.beginPath();c.ellipse(cx,cy,r,r*.32,0,0,TAU);c.stroke()}
+   for(let i=0;i<(L?20:9);i++){const sp=(40+rn(i,331)*50)*u,x=((rn(i,332)*W*1.3+t*sp)%(W*1.3))-W*.15,y=H*(.1+rn(i,333)*.85)+Math.sin(t*1.2+i)*14*u,a=t*(1.5+rn(i,334)*2)+i,s=(4+rn(i,335)*3)*u;
+    c.translate(x,y);c.rotate(a);c.scale(1,.35+.65*Math.abs(Math.sin(a)));c.fillStyle=i%2?'#1e4a2a':'#2f6a3a';c.beginPath();c.ellipse(0,0,s,s*.45,0,0,TAU);c.fill();c.setTransform(1,0,0,1,0,0)}
+   c.restore()},
+  // Kaguya: a stronger wind drives big near flakes sideways, and spindrift blows off the ice in low streams
+  kaguya(c,W,H,t,L,u){c.save();c.fillStyle='rgba(255,255,255,.9)';
+   for(let i=0;i<(L?40:18);i++){const sp=(60+rn(i,341)*50)*u,x=((rn(i,342)*W*1.2+t*sp)%(W*1.2))-W*.1,y=((t*(45+rn(i,343)*35)*u+rn(i,344)*H)%(H*1.05))-H*.03;c.beginPath();c.arc(x,y,(2+rn(i,345)*2.6)*u,0,TAU);c.fill()}
+   for(let i=0;i<(L?10:5);i++){const sp=(110+rn(i,346)*70)*u,len=(100+rn(i,347)*150)*u,x=((rn(i,348)*W*1.5+t*sp)%(W*1.5))-W*.25,y=H*(.7+rn(i,349)*.28)+Math.sin(t+i)*5*u;
+    c.fillStyle=lg(c,x,0,x+len,0,[[0,'rgba(240,250,255,0)'],[.6,'rgba(240,250,255,.3)'],[1,'rgba(240,250,255,0)']]);c.fillRect(x,y,len,(2+rn(i,350)*3)*u)}
+   c.restore()}};
  function atmo(c,W,H,t,id,L){const m=MIST[id];if(!m||W<4||H<4)return;const tex=mistTex(m[0]),a=m[1]*1.4;c.save();c.setTransform(1,0,0,1,0,0);
-  for(const [yy,hh,sp,al,sc] of [[.56,.26,5,.75,1.6],[.74,.34,12,1,2.2]]){const tw=W*sc,th=H*hh,x=-((t*sp*Math.min(W/960,H/540))%tw);c.globalAlpha=a*al;for(let xx=x;xx<W;xx+=tw)c.drawImage(tex,xx,H*yy,tw+1,th)}
+  for(const [yy,hh,sp,al,sc] of [[.56,.26,11,.75,1.6],[.74,.34,26,1,2.2]]){const tw=W*sc,th=H*hh,x=-((t*sp*Math.min(W/960,H/540))%tw);c.globalAlpha=a*al;for(let xx=x;xx<W;xx+=tw)c.drawImage(tex,xx,H*yy,tw+1,th)}
   if(L){const g=grainTex(),q=Math.floor(t*6);c.globalAlpha=.045;c.globalCompositeOperation='overlay';const ox=-Math.floor(rn(q,5)*128),oy=-Math.floor(rn(q,6)*128);for(let y=oy;y<H;y+=128)for(let x=ox;x<W;x+=128)c.drawImage(g,x,y)}
   c.restore()}
  const plates={};function plate(id){if(!(id in plates)){plates[id]=null;const src=ARENA_PLATES[id];if(src&&typeof Image!=='undefined'){const im=new Image();im.onload=()=>{plates[id]=im};im.src=src}}return plates[id]}
@@ -14310,25 +14374,28 @@ function oniWind(sc,c,W,H,t,L){
  function start(cv){stop();const id=cv.dataset.ar,sc=S[id];if(!sc)return;const ctx=cv.getContext('2d');let last=0,t0=performance.now();plate(id);
   // speed guard (Claude 2026-12-07, phone check): every frame is timed on the player's own device. If the scene keeps taking too
   // long, it steps down one notch at a time: less detail, then a smaller canvas (stretched to fit), then fewer frames a second.
-  // As a last resort on a very slow device it holds one still frame, so the fight itself always stays smooth.
-  const TIERS=[{s:1,f:30,d:1},{s:1,f:30,d:0},{s:.75,f:24,d:0},{s:.6,f:20,d:0},{s:.5,f:15,d:0}],BUDGET=12,Q={tier:0,ema:0,n:0,held:false};
+  // ARENAMOVE-1209 (Max: "the live game boss fights do not have animated screens"): the old last resort held one still
+  // frame for the rest of the fight, so a single slow patch (a busy 4x fight, a browser CPU limiter) froze the arena for good.
+  // Now the slowest notch still moves (10 frames a second at a smaller size), and the scene climbs back up once frames are quick again.
+  const TIERS=[{s:1,f:30,d:1},{s:1,f:30,d:0},{s:.75,f:24,d:0},{s:.6,f:20,d:0},{s:.5,f:15,d:0},{s:.4,f:10,d:0}],BUDGET=12,Q={tier:0,ema:0,n:0,held:false};
   let box=cv.getBoundingClientRect(),boxW=box.width;if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(()=>{box=cv.getBoundingClientRect();boxW=box.width});ro.observe(cv);Q.ro=ro}else boxW=null;
   const size=()=>{const r=boxW==null?cv.getBoundingClientRect():box,k=TIERS[Q.tier].s;cv.width=Math.max(1,Math.round(r.width*k));cv.height=Math.max(1,Math.round(r.height*k))};size();
   const level=()=>typeof SET!=='undefined'?SET.anim:'full',still=()=>typeof SET!=='undefined'&&SET.arenaBg==='still',
    reduced=()=>level()==='off'||still()||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const draw=(t,L)=>{const W=cv.width,H=cv.height,pl=plates[id];ctx.save();try{if(pl){const s=Math.max(W/pl.width,H/pl.height)*(1.04+.02*Math.sin(t*.1)),pw=pl.width*s,ph=pl.height*s;ctx.drawImage(pl,(W-pw)/2+Math.sin(t*.07)*8,(H-ph)/2,pw,ph)}else sc.base(ctx,W,H,t,L);ctx.restore();ctx.save();sc.fx(ctx,W,H,t,L);ctx.restore();ctx.save();atmo(ctx,W,H,t,id,L)}catch(e){}ctx.restore()};
+  const draw=(t,L)=>{const W=cv.width,H=cv.height,pl=plates[id];ctx.save();try{if(pl){const s=Math.max(W/pl.width,H/pl.height)*(1.04+.02*Math.sin(t*.1)),pw=pl.width*s,ph=pl.height*s;ctx.drawImage(pl,(W-pw)/2+Math.sin(t*.07)*8,(H-ph)/2,pw,ph)}else sc.base(ctx,W,H,t,L);ctx.restore();ctx.save();sc.fx(ctx,W,H,t,L);ctx.restore();ctx.save();if(MORE[id])MORE[id].call(sc,ctx,W,H,t,L,Math.min(W/960,H/540));ctx.restore();ctx.save();atmo(ctx,W,H,t,id,L)}catch(e){}ctx.restore()};
   const frame=now=>{if(!cv.isConnected){run=null;if(Q.ro)Q.ro.disconnect();return}const tq=TIERS[Q.tier],fps=Math.min(level()==='lite'?20:30,tq.f);
    if(now-last>=1000/fps){last=now;if(cv.width!==Math.max(1,Math.round((boxW==null?cv.getBoundingClientRect().width:boxW)*tq.s)))size();
     const a=performance.now();draw(reduced()?4:(now-t0)/1000,level()==='full'&&tq.d===1);const ms=performance.now()-a;if(!Q.cov){Q.cov=1;cover(cv)}
     // skip the first frames (they paint the cached layers), then keep a running average
     if(!reduced()&&++Q.n>6){Q.ema=Q.n===7?ms:Q.ema*.9+ms*.1;
-     if(Q.n>36&&Q.ema>BUDGET){if(Q.tier<TIERS.length-1){Q.tier++;Q.n=0;size()}else if(Q.ema>BUDGET*2.5)Q.held=true}}}
-   if(reduced()||Q.held){run=null;return}run=requestAnimationFrame(frame)};run=requestAnimationFrame(frame);return Q}
+     if(Q.n>36&&Q.ema>BUDGET){if(Q.tier<TIERS.length-1){Q.tier++;Q.n=0;size()}}
+     else if(Q.n>120&&Q.tier>0&&Q.ema<BUDGET*.4){Q.tier--;Q.n=0;size()}}}
+   if(reduced()){run=null;return}run=requestAnimationFrame(frame)};run=requestAnimationFrame(frame);return Q}
  // FIGHTPERF-1208: hide the layers under a solid arena scene (sampled on a tiny copy, so the big canvas is never read back)
  function cover(cv){try{const t=document.createElement('canvas');t.width=t.height=6;const x=t.getContext('2d');x.drawImage(cv,0,0,6,6);const d=x.getImageData(0,0,6,6).data;for(let i=3;i<d.length;i+=4)if(d[i]<255)return;
   const bg=cv.closest('.arena-bg');if(bg&&cv.isConnected){bg.classList.add('ar-cover');document.body.classList.add('arena-cover')}}catch(e){}}
  function stop(){if(run)cancelAnimationFrame(run);run=null}
- const scenes={};for(const [k,v] of Object.entries(S))scenes[k]=(c,W,H,t,L)=>{c.save();v.base(c,W,H,t,L);c.restore();c.save();v.fx(c,W,H,t,L);c.restore();c.save();atmo(c,W,H,t,k,L);c.restore()};
+ const scenes={};for(const [k,v] of Object.entries(S))scenes[k]=(c,W,H,t,L)=>{c.save();v.base(c,W,H,t,L);c.restore();c.save();v.fx(c,W,H,t,L);c.restore();c.save();if(MORE[k])MORE[k].call(v,c,W,H,t,L,Math.min(W/960,H/540));c.restore();c.save();atmo(c,W,H,t,k,L);c.restore()};
  return {start,stop,scenes,parts:S,plates:ARENA_PLATES};
 })();
 function arenaHTML(a){
