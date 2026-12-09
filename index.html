@@ -1171,7 +1171,7 @@ const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.get
 // Every effect takes viewport points/rects, so it works with any layout. Sprite sheets can replace
 // any effect later via VFX.sprites[type] = {img, frames, fps, size} (see drawSprite).
 const VFX=(()=>{
-  let cv=null,ctx=null,W=0,H=0,list=[],running=false,last=0,speed=1;
+  let cv=null,ctx=null,W=0,H=0,list=[],running=false,last=0,speed=1,baseOp=1;
   const cfg={level:'full',shake:true,cinematics:true};
   const fast=()=>typeof F!=='undefined'&&F&&!F.skipping&&(F.speed||1)>=2;
   const reduced=()=>cfg.level==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1203,11 +1203,16 @@ const VFX=(()=>{
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=Math.max(0,Math.min(1,FOL.v));ctx.drawImage(lay.c,0,0);ctx.restore()}
   function tick(now){
     const dt=Math.max(0,Math.min(.05,(now-last)/1000))*speed;last=now;ctx.clearRect(0,0,W,H);
+    // Fight-end fade (Claude 2026-12-09): settled effects used to fade with a canvas filter per effect, which stalled the
+    // whole browser for 1-2 s at the end of every fight (4x speed ends fights 4 times as often). Now the canvas element
+    // itself fades (one cheap compositor opacity); effects that start after the fight ended are never faded.
+    let gf=-1,fresh=false;
     const cur=list;list=[];const kept=cur.filter(e=>{e.t+=dt;const k=Math.min(1,e.t/e.dur);
-      let fade=1;if(e.endAt!=null){fade=1-(now-e.endAt)/300;if(fade<=0)return false}
+      let fade=1;if(e.endAt!=null){fade=1-(now-e.endAt)/300;if(fade<=0)return false;gf=Math.max(gf,fade)}else fresh=true;
       if(e.at&&!e.fired&&k>=e.at&&e.endAt==null){e.fired=true;if(e.hit){const pz=add.zoom;add.zoom=e.zoom||null;try{e.hit()}finally{add.zoom=pz}}}
-      ctx.save();try{const dx=e.sx-scrollX,dy=e.sy-scrollY;if(dx||dy)ctx.translate(dx,dy);if(e.zoom){const z=e.zoom;ctx.translate(z.x,z.y);ctx.scale(z.s,z.s);ctx.translate(-z.x,-z.y)}if(fade<1)ctx.filter=`opacity(${fade.toFixed(2)})`;drawFx(e,k)}catch(err){}ctx.restore();return k<1});list=kept.concat(list);if(list.length>60)list=list.slice(-60);
-    if(list.length)requestAnimationFrame(tick);else{running=false;ctx.clearRect(0,0,W,H)}
+      ctx.save();try{const dx=e.sx-scrollX,dy=e.sy-scrollY;if(dx||dy)ctx.translate(dx,dy);if(e.zoom){const z=e.zoom;ctx.translate(z.x,z.y);ctx.scale(z.s,z.s);ctx.translate(-z.x,-z.y)}drawFx(e,k)}catch(err){}ctx.restore();return k<1});list=kept.concat(list);if(list.length>60)list=list.slice(-60);
+    const op=gf>=0&&!fresh?(baseOp*gf).toFixed(2):String(baseOp);if(cv.style.opacity!==op)cv.style.opacity=op;
+    if(list.length)requestAnimationFrame(tick);else{running=false;ctx.clearRect(0,0,W,H);cv.style.opacity=String(baseOp)}
   }
   const pt=el=>{if(!el)return null;if(el.x!=null)return el;const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}};
   const ease=k=>1-Math.pow(1-k,3);
@@ -1401,7 +1406,7 @@ const VFX=(()=>{
   // Fight over: effects still playing fade out over 0.3s instead of lingering on the result screen; clear() drops them at once.
   function settle(){const now=performance.now();for(const e of list)if(e.endAt==null)e.endAt=now}
   function clear(){list=[];if(ctx)ctx.clearRect(0,0,W,H)}
-  return {settle,clear,add,pt,ease,glowLine,lite,impact,signature,beam,slash,sphere,punch,lightning,bolt,burn,poison,heal,freeze,shield,crit,cutin,bossIntro,flash,shake,sparks,ring,setSpeed:s=>{speed=s;if(cv)cv.style.opacity=fast()?'.82':'1'},fast,setCfg:o=>Object.assign(cfg,o),cfg,reduced};
+  return {settle,clear,add,pt,ease,glowLine,lite,impact,signature,beam,slash,sphere,punch,lightning,bolt,burn,poison,heal,freeze,shield,crit,cutin,bossIntro,flash,shake,sparks,ring,setSpeed:s=>{speed=s;baseOp=fast()?.82:1;if(cv&&!running)cv.style.opacity=String(baseOp)},fast,setCfg:o=>Object.assign(cfg,o),cfg,reduced};
 })();
 
 // ================= hero signature attacks (Claude 2026-10-30, BZ-HERO-FX-01) =================
@@ -12982,7 +12987,37 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
 const avEl=side=>$('#av-'+side.key);
 const hpEl=side=>$('#hpbar-'+side.key);
 const cardEl=(side,it)=>$(`#c-${side.key}-${it.idx}`);
-function itemVfx(me,foe,it,crit,light){
+// Animation queue (Claude 2026-12-09, Max: 4x speed froze his browser; "do the same animation queuing as the 3d version
+// to reduce clutter and lag"). Same rules as the pixel stage's S3.use:
+//  - each fighter plays ONE card animation at a time; a card that fires mid-animation waits its turn,
+//  - quick self-cards (buffs, heals on yourself) play straight away as small effects,
+//  - big moves never overlap another big move, from either side,
+//  - the same card firing again within .6s (copies, multi-casts) joins the animation already on its way,
+//  - when animations pile up, effects play faster (up to 2x) to catch up; past FXQ.MAXWAIT a card's animation is
+//    skipped (its numbers and sound-free effects still apply), so the screen never falls far behind the fight.
+// Times are in effect seconds (the VFX clock), so 4x fights queue the same way, just with more skipping.
+const FXQ={MAXWAIT:3,side:{},bigUntil:0,fight:null,
+ now(){return performance.now()/1000},
+ reset(){this.side={};this.bigUntil=0;this.fight=F},
+ pace(){return Math.max(.05,fxPace(F?F.speed:1))},
+ backlog(){const n=this.now();let b=Math.max(0,this.bigUntil-n);for(const k in this.side)b=Math.max(b,(this.side[k].busy||0)-n);return b*this.pace()},
+ rate(){return 1+Math.min(1,this.backlog()/this.MAXWAIT)},
+ kind(it,light){const hs=HERO_SIGS[it.def.id];const o=hs?hs[2]||{}:((vfxFor(it.def)||[])[2]||{});
+  if(hs&&o.self)return {k:'quick',len:.5};if(light)return {k:'quick',len:.4};if(o.big||o.huge)return {k:'big',len:1.3};return {k:'',len:.9}},
+ use(me,foe,it,crit,light){
+  if(!F||F.skipping)return;if(this.fight!==F)this.reset();
+  const n=this.now(),key=me.key,sd=this.side[key]||(this.side[key]={busy:0,last:null}),id=it.def.id,pace=this.pace()*this.rate();
+  const lu=sd.last;if(lu&&lu.id===id&&n-lu.at<.6/pace)return;
+  const m=this.kind(it,light);
+  if(m.k==='quick'){sd.last={id,at:n};return itemVfxNow(me,foe,it,crit,light)}
+  let start=Math.max(n,sd.busy);if(m.k==='big')start=Math.max(start,this.bigUntil);const wait=start-n;
+  if(wait*pace>this.MAXWAIT)return;
+  const len=m.len/pace;sd.busy=start+len;sd.last={id,at:n};if(m.k==='big')this.bigUntil=start+len;
+  if(wait<.02)return itemVfxNow(me,foe,it,crit,light);
+  const f=F;setTimeout(()=>{if(F===f&&!F.over&&!F.skipping)itemVfxNow(me,foe,it,crit,light)},wait*1000)}
+};
+function itemVfx(me,foe,it,crit,light){return FXQ.use(me,foe,it,crit,light)}
+function itemVfxNow(me,foe,it,crit,light){
   if(F.skipping)return;
   const hs=HERO_SIGS[it.def.id];if(hs){const [k,col,ho={}]=hs,dst=ho.self?avEl(me):avEl(foe);customAttackSound(it.def,light,it);HFX.play(k,cardEl(me,it),dst,col,{...(light?{...ho,big:false,huge:false,count:Math.min(ho.count||1,2)}:ho),transmute:it.def.id==='exchange'&&exMode(me,it)==='transmute'});if(crit)VFX.crit(dst);return}
   const v=vfxFor(it.def);if(!v)return;
@@ -13124,7 +13159,11 @@ function step(){
 function pop(side,text,cls){
   if(!F||F.skipping||!SET.dmgNumbers)return;
   const box=$('#pops-'+side.key);if(!box)return;
-  const p=document.createElement('div');p.className='pop '+cls;p.textContent=text;p.style.top=(rnd(24)-8)+'px';p.style.right=rnd(60)+'px';
+  // numbers in the same moment merge (Claude 2026-12-09, like the pixel stage): a second "-12" of the same kind within
+  // .3s adds onto the number already showing instead of stacking another pop (fast fights made dozens per second)
+  const mt=String(text).match(/^(\D*?)([-+])(\d+)$/),now=performance.now();
+  if(mt){const q=box.__last;if(q&&q.isConnected&&q.__cls===cls&&q.__pre===mt[1]+mt[2]&&now-q.__at<300){q.__v+=+mt[3];q.textContent=q.__pre+q.__v;return}}
+  const p=document.createElement('div');p.className='pop '+cls;p.textContent=text;if(mt){p.__cls=cls;p.__pre=mt[1]+mt[2];p.__v=+mt[3];p.__at=now;box.__last=p}p.style.top=(rnd(24)-8)+'px';p.style.right=rnd(60)+'px';
   box.appendChild(p);setTimeout(()=>p.remove(),1000);
 }
 // ================= boss arenas: every boss fight happens on its own animated battlefield =================
@@ -14312,7 +14351,7 @@ function updateCombat(){
 function loop(ts){
   if(SCREEN!=='combat'||!F||F.over)return;
   const dt=F.last?Math.min(0.1,(ts-F.last)/1000):0;F.last=ts;
-  VFX.setSpeed(fxPace(F.speed));
+  VFX.setSpeed(fxPace(F.speed)*FXQ.rate());
   if(F.paused){updateCombat();requestAnimationFrame(loop);return}
   F.acc+=dt*F.speed;
   while(F.acc>=TICK&&!F.over){step();F.acc-=TICK}
