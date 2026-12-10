@@ -8129,11 +8129,21 @@ function artImage(value,cls='',label=''){
  return `<img class="${cls}" src="${esc(a.src)}" alt="${esc(label)}" style="object-position:${esc(a.focus||'50% 35%')}${a.fit==='contain'?';object-fit:contain;background:#19131e':''}" loading="lazy" decoding="async" draggable="false" onerror="this.remove()">`;
 }
 
-// SKILLART-1209: warm the browser cache with every skill picture shortly after the game opens
-addEventListener('load',()=>setTimeout(()=>{const go=()=>{try{for(const v of Object.values(ART.skills||{})){const a=artInfo(v);if(a){const im=new Image();im.decoding='async';if('fetchPriority' in im)im.fetchPriority='low';im.src=a.src}}}catch(e){}};(window.requestIdleCallback||setTimeout)(go,{timeout:4000})},2500));
+// SKILLINSTANT-1210: every skill picture is downloaded once into memory (blob URL, never re-checked with the server),
+// decoded ahead of time and kept, so a skill card paints its picture in the same frame it appears.
+const SKILL_PIX={};
+function skillPixWarm(src,hi){if(!src||SKILL_PIX[src])return;const e=SKILL_PIX[src]={};
+ try{fetch(src,{priority:hi?'high':'low'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(bl=>{const u=URL.createObjectURL(bl),im=new Image();im.src=u;e.img=im;
+  return (im.decode?im.decode():Promise.resolve()).then(()=>{e.url=u},()=>{e.failed=true;URL.revokeObjectURL(u)})}).catch(()=>{e.failed=true;if(!hi){const im=new Image();im.src=src;e.img=im}})}catch(err){e.failed=true}}
+function skillPixWarmList(list){for(const k of list||[]){const v=k&&ART.skills&&ART.skills[k.k],a=v&&artInfo(v);if(a){const e=SKILL_PIX[a.src];if(e&&e.failed&&!e.url)delete SKILL_PIX[a.src];skillPixWarm(a.src,true)}}}
+function skillPixWarmAll(){try{for(const v of Object.values(ART.skills||{})){const a=artInfo(v);if(a)skillPixWarm(a.src,false)}}catch(e){}}
+if(document.readyState==='complete')setTimeout(skillPixWarmAll,300);else addEventListener('load',()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(skillPixWarmAll,{timeout:1500}),400));
 function skillArtHTML(skill){
  const art=skill&&ART.skills[skill.k];
- return art?`<span class="skill-art"><span class="skill-fallback" aria-hidden="true">${esc(skill.icon||'')}</span>${artImage(art,'',`${skill.name} skill artwork`).replace('loading="lazy"','loading="eager" onload="var s=this.closest(\'.skill-art\');if(s)s.classList.add(\'ld\')"')}</span>`:`<div class="big" aria-hidden="true">${skill&&skill.icon||''}</div>`;
+ const ai=art&&artInfo(art),px=ai&&SKILL_PIX[ai.src],ready=!!(px&&px.url);if(ai&&!px)skillPixWarm(ai.src,true);
+ let im=art?artImage(art,'',`${skill.name} skill artwork`).replace('loading="lazy"','loading="eager" onload="var s=this.closest(\'.skill-art\');if(s)s.classList.add(\'ld\')"'):'';
+ if(ready)im=im.replace(`src="${esc(ai.src)}"`,`src="${px.url}"`).replace('decoding="async"','decoding="sync"');
+ return art?`<span class="skill-art${ready?' ld':''}"><span class="skill-fallback" aria-hidden="true">${esc(skill.icon||'')}</span>${im}</span>`:`<div class="big" aria-hidden="true">${skill&&skill.icon||''}</div>`;
 }
 
 function avatarHTML(o){
@@ -9668,6 +9678,7 @@ function skillCopies(sk,k){return (sk&&sk._copies&&sk._copies[k.k])||0}
 function rollSkillChoices(day=(S&&S.day)||1){
  const gold=Math.min(.25,.04+.02*day),silver=.35,out=[];
  for(let i=0;i<3;i++){const r=R(),tier=r<gold?'Gold':r<gold+silver?'Silver':'Bronze';let pool=SKILLS.filter(k=>k.rarity===tier&&!out.includes(k));if(!pool.length)pool=SKILLS.filter(k=>!out.includes(k));out.push(pool[rnd(pool.length)])}
+ skillPixWarmList(out); // SKILLINSTANT-1210: fetch the offered pictures now, at high priority
  return out;
 }
 // Extra skill values are explicit so older saves retain their original learned bonuses.
