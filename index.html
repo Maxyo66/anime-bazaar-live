@@ -7309,6 +7309,30 @@ const HFX=(()=>{
     c.restore()}})},
   // ---- #102 new neutral item animations (Claude 2026-11-20): one per card ----
   // Walking Mushroom Hot Pot: a bubbling pot, a mushroom slice hops out of the broth and steam rises in curls
+  // #108 neutral build payoffs (2D card effects when the pixel stage is off)
+  babylongate(a,b,col,o){const N=5;add({dur:1.5,at:.75,hit(){sparks(b.x,b.y,'#ffd84a',16,170,.5,3);ring(b.x,b.y,'#fff0a0',8,90,.4,4)},draw(c,k,t){c.save();c.globalAlpha=fo(k);
+    for(let i=0;i<N;i++){const px=a.x-60+i*30,py=a.y-120-Math.abs(i-2)*-14,q=ease(Math.min(1,k/.3));c.strokeStyle='rgba(255,214,74,.9)';c.lineWidth=3;c.beginPath();c.ellipse(px,py,16*q,22*q,0,0,TAU);c.stroke();c.strokeStyle='rgba(255,246,200,.6)';c.beginPath();c.ellipse(px,py,9*q,13*q,0,0,TAU);c.stroke();
+     const f=Math.max(0,Math.min(1,(k-.3-i*.06)/.2)),x=px+(b.x-px)*f,y=py+(b.y-py)*f,an=Math.atan2(b.y-py,b.x-px);if(f>0&&f<1){c.save();c.translate(x,y);c.rotate(an);c.fillStyle=i%2?'#d8dde8':'#e8d070';c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.moveTo(24,0);c.lineTo(-8,-4);c.lineTo(-8,4);c.closePath();c.fill();c.stroke();c.fillStyle='#e8c050';c.fillRect(-12,-7,4,14);c.fillStyle='#5a3a20';c.fillRect(-22,-2,10,4);c.restore()}}c.restore()}})},
+  eva01knife(a,b,col,o){add({dur:1.4,at:.8,hit(){sparks(b.x,b.y,'#ff9a3a',18,180,.5,3);ring(b.x,b.y,'#ffc080',10,110,.45,5)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.4)),x=a.x-70,y=a.y+40-q*90;
+    c.fillStyle='#6a3ab8';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.moveTo(x-18,y);c.lineTo(x-14,y-40);c.lineTo(x+14,y-40);c.lineTo(x+18,y);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(x-12,y-40);c.lineTo(x-10,y-64);c.lineTo(x+10,y-64);c.lineTo(x+12,y-40);c.fill();c.stroke();c.fillStyle='#8ae04a';c.fillRect(x-8,y-48,16,5);c.fillStyle='#e8e0f0';c.beginPath();c.moveTo(x-2,y-64);c.lineTo(x+4,y-84);c.lineTo(x+4,y-64);c.fill();
+    c.fillStyle='#e8ff80';c.fillRect(x-6,y-58,4,3);c.fillRect(x+2,y-58,4,3);
+    const s=Math.max(0,Math.min(1,(k-.45)/.35)),kx=x+20+(b.x-x-20)*s,ky=y-30+(b.y-y+30)*s;c.strokeStyle='#6a3ab8';c.lineWidth=9;c.beginPath();c.moveTo(x+14,y-36);c.lineTo(kx,ky);c.stroke();c.save();c.translate(kx,ky);c.rotate(Math.atan2(b.y-y,b.x-x));c.fillStyle='#c8ccd4';c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.moveTo(30,0);c.lineTo(0,-6);c.lineTo(0,6);c.closePath();c.fill();c.stroke();c.strokeStyle='#ff8a2a';c.beginPath();c.moveTo(28,1);c.lineTo(0,5);c.stroke();c.restore();c.restore()}})},
+  chaliapindon(a,b,col,o){add({dur:1.3,at:.7,hit(){sparks(b.x,b.y-20,'#ffd890',14,140,.55,3,-150);ring(b.x,b.y,'#ffe0a0',10,100,.5,5)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=b.x,y=b.y+12;
+    c.fillStyle='#1a1a20';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.ellipse(x,y,40,18,0,0,Math.PI);c.lineTo(x-40,y);c.fill();c.stroke();c.fillStyle='#8a2020';c.fillRect(x-40,y-3,80,4);c.fillStyle='#f4f0e4';c.beginPath();c.ellipse(x,y-4,38,10,0,0,TAU);c.fill();
+    for(let i=0;i<5;i++){c.fillStyle='#7a3a1e';c.save();c.translate(x-26+i*13,y-8);c.rotate(-.3);c.fillRect(-7,-4,14,7);c.fillStyle='#b0603a';c.fillRect(-7,-4,14,2);c.restore()}
+    c.fillStyle='#d8c080';for(let i=0;i<10;i++){c.beginPath();c.arc(x-14+(i*7)%28,y-14-(i%3)*3,3,0,TAU);c.fill()}
+    c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x-18+i*18,y-20);c.bezierCurveTo(x-26+i*18,y-44-k*30,x-8+i*18,y-60-k*30,x-18+i*18,y-80-k*40);c.stroke()}c.restore()}})},
+  dragonballs7(a,b,col,o){add({dur:1.5,at:.9,hit(){ring(b.x,b.y,'#ffc040',12,120,.55,6);sparks(b.x,b.y,'#ffe080',14,150,.5,3)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const R=50*ease(Math.min(1,k/.4));
+    for(let i=0;i<7;i++){const an=i/7*TAU+t*2.4,x=b.x+Math.cos(an)*R,y=b.y-30+Math.sin(an)*R*.45;c.fillStyle='#ffa020';c.strokeStyle=INK;c.lineWidth=1.5;c.beginPath();c.arc(x,y,9,0,TAU);c.fill();c.stroke();c.fillStyle='rgba(255,240,200,.85)';c.beginPath();c.arc(x-3,y-3,3,0,TAU);c.fill();
+     c.fillStyle='#e02010';for(let j=0;j<=i;j++){const sa=j/(i+1)*TAU,sr=i?4:0;c.beginPath();c.arc(x+Math.cos(sa)*sr,y+Math.sin(sa)*sr,1.6,0,TAU);c.fill()}}c.restore()}})},
+  purgatoryclub(a,b,col,o){add({dur:1.3,at:.75,hit(){sparks(b.x,b.y,'#c8c4d4',16,170,.5,3);ring(b.x,b.y,'#e0dcf0',10,110,.45,6)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const s=Math.min(1,k/.75),an=-2.2+2.4*ease(s),x=b.x-40,y=b.y-20;c.save();c.translate(x,y);c.rotate(an);
+    c.fillStyle='#3a3040';c.fillRect(-4,-10,8,30);c.fillStyle='#4a4656';c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(-10,-10);c.lineTo(-13,-80);c.lineTo(13,-80);c.lineTo(10,-10);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#c8c4d4';for(let i=0;i<6;i++)for(const sd of [-1,1]){const yy=-20-i*11;c.beginPath();c.moveTo(sd*11,yy);c.lineTo(sd*22,yy-4);c.lineTo(sd*11,yy-8);c.fill()}c.restore();c.restore()}})},
+  clowcards(a,b,col,o){add({dur:1.5,at:.9,hit(){sparks(b.x,b.y,'#ffd870',14,150,.5,3);ring(b.x,b.y,'#ffe8b0',9,100,.45,4)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const q=ease(Math.min(1,k/.3)),x=a.x,y=a.y+30;
+    c.strokeStyle='rgba(232,192,80,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(x,y,70*q,24*q,0,0,TAU);c.stroke();c.beginPath();c.ellipse(x,y,56*q,19*q,0,0,TAU);c.stroke();c.fillStyle='rgba(255,176,48,.5)';c.beginPath();c.ellipse(x,y,16*q,6*q,0,0,TAU);c.fill();
+    c.fillStyle='#c82838';c.strokeStyle=INK;c.lineWidth=2;c.fillRect(x-24,y-90,22,30);c.strokeRect(x-24,y-90,22,30);c.fillRect(x+2,y-90,22,30);c.strokeRect(x+2,y-90,22,30);c.fillStyle='#e8c050';c.beginPath();c.arc(x+13,y-75,5,0,TAU);c.fill();
+    for(let i=0;i<4;i++){const f=Math.max(0,Math.min(1,(k-.35-i*.08)/.3)),cx=x+(b.x-x)*f,cy=y-90+(b.y-y+90)*f-Math.sin(f*Math.PI)*40;if(f>0&&f<1){c.save();c.translate(cx,cy);c.rotate(t*10+i);c.fillStyle='#d04050';c.fillRect(-7,-10,14,20);c.fillStyle='#f0d890';c.fillRect(-5,-8,10,16);c.restore()}}c.restore()}})},
   dunmeshipot(a,b,col,o){add({dur:1.3,at:.7,hit(){sfxText({x:b.x,y:b.y-110},'いただきます','#ffe0b0',22);sparks(b.x,b.y,'#ffd890',10,120,.5,3,-140)},draw(c,k,t){c.save();c.globalAlpha=fo(k);const x=b.x,y=b.y+10;
     c.fillStyle='#4a4a52';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.ellipse(x,y,46,22,0,0,Math.PI);c.lineTo(x-46,y);c.fill();c.stroke();c.fillStyle='#d89a4a';c.beginPath();c.ellipse(x,y,46,12,0,0,TAU);c.fill();c.stroke();
     for(let i=0;i<5;i++){c.fillStyle='rgba(255,240,200,.8)';c.beginPath();c.arc(x-30+i*15,y+Math.sin(t*12+i)*3,4,0,TAU);c.fill()}
@@ -9033,6 +9057,14 @@ I(null,'millennium_eye','Millennium Eye','👁',1,['Relic'],8,[{t:'stripShield',
 I(null,'avalon','Avalon','🛡️',2,['Relic'],9,[{t:'heal',v:20},{t:'shield',v:14}],{src:'Fate/stay night',color:'#5a8ad8'});
 I(null,'jericho','Jericho 941','🔫',1,['Weapon'],3,[{t:'dmg',v:3}],{multicast:2,crit:.15,opening:true,src:'Cowboy Bebop',color:'#4a5a8a'});
 I(null,'wind_scar','Tessaiga: Wind Scar','🌪️',3,['Weapon'],10,[{t:'dmg',v:50,pierce:true}],{crit:.2,src:'Inuyasha',color:'#f0e0a0'});
+// #108 Neutral builds (Claude 2026-12-12, Max: "the only useful shop is the hero's exclusive shop ... come up with neutral item builds").
+// One Large payoff per neutral archetype; each does its own thing (see NEUTRAL108 block for the mechanics).
+I(null,'gate_babylon','Gate of Babylon','⚔️',3,['Weapon','Relic'],10,[{t:'dmg',v:13}],{babylon108:{max:6},src:'Fate/Zero',color:'#e8c050'});
+I(null,'eva01','Evangelion Unit-01','🤖',3,['Tool','Weapon'],12,[{t:'dmg',v:64}],{onAllyUse:{tag:'Tool',fx:[{t:'charge',to:'self',v:1}]},berserk108:true,src:'Neon Genesis Evangelion',color:'#7a4ab0'});
+I(null,'chaliapin','Chaliapin Steak Don','🍚',3,['Food'],8,[{t:'heal',v:60}],{overShield108:true,src:'Food Wars!',color:'#c8843a'});
+I(null,'dragon_balls','The Seven Dragon Balls','🐉',3,['Relic'],10,[{t:'shield',v:34}],{wish108:{need:7,heal:.3,charge:2},src:'Dragon Ball',color:'#ff9a20'});
+I(null,'purgatory_armor','Purgatory Armor','🛡️',3,['Apparel','Weapon'],9,[{t:'shield',v:20},{t:'shieldStrike108',k:25,perTag:{tag:'Apparel',v:5}}],{src:'Fairy Tail',color:'#5a4a6a'});
+I(null,'clow_book','The Clow Book','📕',3,['Spell','Relic'],9,[{t:'dmg',v:44}],{clowGrow108:5,src:'Cardcaptor Sakura',color:'#d04060'});
 // ---- end #102 neutrals ----
 // ---- #98 item audit (Claude 2026-11-17, Max 00:44): twists so no two items in a player's pool do the exact same thing ----
 const TWIST98={
@@ -9900,6 +9932,76 @@ const foeOf105=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
    if(s.hp<=0&&!s.revive107Done){const o=s.items.find(x=>!x.broken&&x.def.revive107);if(o){s.revive107Done=true;s.hp=Math.max(1,Math.round(s.max*o.def.revive107*(1+(o.inst.tier||0)*.25)));log(s,`${itemIcon(o.def)} ${o.def.name}: revived at ${s.hp} HP!`);if(!F.skipping&&typeof pop==='function')pop(s,'REVIVE','heal')}}}
   return _deku(s)};
 }
+// #108 Neutral builds (Claude 2026-12-12, Max: "i noticed the only useful shop is the heros exclusive shop ... i never use friends from the friend
+// shop or the tool shop ... come up with neutral item builds"). Max chose the whole plan: https://claude.ai/artifact/Luoq9qazDvAJLMFcV5EpA2
+// (1) the six Large archetype payoffs work here, (2) every hero gets two hooks into a neutral tag, (3) Small/Medium neutrals get stronger.
+{
+ const NEW108=['gate_babylon','eva01','chaliapin','dragon_balls','purgatory_armor','clow_book'];
+ // (3) Small and Medium neutrals were about half as strong as hero items of the same size; bring them to roughly 85%.
+ const BUFF108={},NUM108=['dmg','heal','shield'],CONV108=['sky_roar','full_counter','fire_fist','poison_cooking','kakuja','berserker_armor'];
+ for(const id of NEUTRAL){const d=ITEMS[id],f=BUFF108[d.size];if(!f||NEW108.includes(id)||d.circle||id==='walking_mushroom'||CONV108.includes(id))continue;   // the Hot Pot is already the Medium Food payoff
+  for(const x of d.fx){if(NUM108.includes(x.t)&&typeof x.v==='number'&&x.v>0)x.v=Math.max(x.v+1,Math.round(x.v*f));}}
+ // (2) Hero hooks: each hero has two cards that get better with a neutral tag that fits the character.
+ // per = "+N per <tag> item on your board" on its main effect; ally = "When you use a <tag> item: ..."
+ const HOOK108=[
+  ['sbb_rasengan','ally','Food',{t:'charge',to:'self',v:1}],['kunai','per','Weapon',2], // Naruto: ramen first, then the big one; a full ninja tool pouch
+  ['weighted_gi','per','Apparel',5],['kamehameha','ally','Food',{t:'charge',to:'self',v:1}], // Goku: training gear; eats, then fires
+  ['battle_scars','per','Apparel',3],['galick','ally','Tool',{t:'charge',to:'self',v:.5}],         // Vegeta: Saiyan battle gear (Zenkai); Capsule Corp gadgets
+  ['gear4','per','Food',4],['gear3','ally','Food',{t:'charge',to:'self',v:1}],              // Luffy: a fed Luffy hits harder, Gear Fourth and Elephant Gun
+  ['slayer_mark','per','Apparel',3],['hinokami','ally','Relic',{t:'charge',to:'self',v:1}], // Tanjiro: blades from the village; the hanafuda earrings
+  ['domain','per','Spell',6],['red','ally','Food',{t:'charge',to:'self',v:1}],            // Gojo: techniques stack; sugar for the Six Eyes
+  ['alch_cannon','per','Tool',2],['circle','ally','Relic',{t:'shield',v:2}],  // Edward: tools to transmute; the Stone amplifies alchemy
+  ['vollzanbel','per','Spell',4],['def_magic','ally','Relic',{t:'shield',v:6}],              // Frieren: a thousand years of spells; she collects magic items
+  ['manchester','per','Apparel',4],['delaware','ally','Tool',{t:'charge',to:'self',v:.5}], // Deku: iron soles; support-course gear
+  ['getsuga','per','Weapon',5],['zangetsu','ally','Relic',{t:'charge',to:'self',v:.5}],   // Ichigo: blade against blade; the Substitute Badge
+  ['kenny','per','Tool',3],['beast_takedown','ally','Weapon',{t:'charge',to:'self',v:.5}], // Levi: Hange's gear; spare blades
+  ['flyer','per','Food',2],['normal_punch','ally','Apparel',{t:'charge',to:'self',v:.5}], // Saitama: the supermarket sale flyer; the hero suit
+  ['dagger_rush','per','Weapon',2],['knight_killer','ally','Relic',{t:'charge',to:'self',v:.5}], // Jinwoo: dungeon loot; System rewards
+  ['ainz_negative','per','Spell',4],['ainz_grasp','ally','Relic',{t:'charge',to:'self',v:1}], // Ainz: tier magic; World Items
+  ['rope_whip','per','Weapon',3],['chainsaw','ally','Food',{t:'charge',to:'self',v:.5}],    // Denji: anything is a weapon; bread and jam
+  ['apothecary_kit','per','Toxin',3],['herbal_salve','ally','Food',{t:'heal',v:4}],          // Maomao: poisons to study; good food is medicine
+  ['iron_sand','per','Weapon',3],['railgun','ally','Tool',{t:'charge',to:'self',v:1}],      // Misaka: metal to magnetize; arcade coins to flick
+  ['rampage','per','Apparel',5],['decapitation','ally','Weapon',{t:'charge',to:'self',v:.5}], // Ryuko: Kamui; Scissor Blade halves
+  ['gakuran','per','Apparel',3],['ora_rush','ally','Relic',{t:'charge',to:'self',v:.5}],    // Jotaro: the coat; the Stand Arrow
+  ['limb_shot','per','Weapon',3],['und_regen','ally','Relic',{t:'heal',v:4}],              // Andy: weapons through flesh; Union artifacts
+  ['full_throttle','per','Apparel',3],['devils_footprints','ally','Tool',{t:'charge',to:'self',v:.5}], // Shinra: bunker gear; Company 8 tools
+ ];
+ for(const [id,k,tag,v] of HOOK108){const d=ITEMS[id];if(!d)throw new Error('HOOK108 missing '+id);
+  if(k==='per'){const f=d.fx.find(x=>['dmg','shield','heal'].includes(x.t)&&typeof x.v==='number');if(!f||f.per)throw new Error('HOOK108 per '+id);f.per={tag,v,neu:true}}
+  else{if(d.onAllyUse)throw new Error('HOOK108 ally '+id);d.onAllyUse={tag,fx:[v],neu:true}}}
+ window.HOOK108=HOOK108;window.NEW108=NEW108;
+ Object.assign(HERO_SIGS,{gate_babylon:['babylongate','#ffd84a'],eva01:['eva01knife','#6a3ab8',{big:true}],chaliapin:['chaliapindon','#c8843a',{self:true}],dragon_balls:['dragonballs7','#ffa020',{self:true}],purgatory_armor:['purgatoryclub','#5a4a6a'],clow_book:['clowcards','#d04060']});
+ // (1) Payoff mechanics
+ const _fxText=fxText;
+ fxText=function(fx,inst){if(fx.t==='shieldStrike108'){const k=fx.k+5*(inst.tier||0);return `Deal damage equal to <b>${k}%</b> of your Shield (+${fx.perTag.v}% per ${fx.perTag.tag} item on your board)`}return _fxText(fx,inst)};
+ const _descLines=descLines;
+ descLines=function(inst){const L=_descLines(inst),d=ITEMS[inst.id];if(!d)return L;const T=VAL_MULT[inst.tier||0];
+  if(d.babylon108)L.push(`Fires once for each Weapon you used since its last use (at least once, up to ${d.babylon108.max})`);
+  if(d.berserk108)L.push(`Berserk: at half HP or below, its damage ignores Shield`);
+  if(d.overShield108)L.push(`While on your board: all your healing past your max HP becomes Shield`);
+  if(d.wish108)L.push(`Each time you use a Relic (this one too), gather a Dragon Ball. At ${d.wish108.need}: Shenron grants a wish: Heal ${Math.round((d.wish108.heal+.05*(inst.tier||0))*100)}% of your max HP and Charge your other items ${d.wish108.charge}s (once per fight)`);
+  if(d.clowGrow108)L.push(`When you use another Spell item: this gains <b>+${d.clowGrow108*T}</b> damage for the fight`);
+  return L};
+ const _applyFx=applyFx;
+ applyFx=function(me,foe,it,fx,m){
+  if(fx.t==='shieldStrike108'){const n=me.items.filter(o=>!o.broken&&o.def.tags.includes(fx.perTag.tag)).length,k=(fx.k+5*(it.inst.tier||0)+fx.perTag.v*n)/100,raw=Math.round((me.shield||0)*k);if(raw<=0)return '';
+   return _applyFx(me,foe,it,{t:'dmg',v:raw/VAL_MULT[it.inst.tier]},m)}
+  return _applyFx(me,foe,it,fx,m)};
+ const _useItem=useItem;
+ useItem=function(me,foe,it){const d=it.def,mc0=d.multicast,f0=d.fx[0],p0=f0&&f0.pierce;let mc=false,pc=false;
+  if(d.babylon108){d.multicast=Math.max(1,Math.min(d.babylon108.max,it.bab108||0));it.bab108=0;mc=true}
+  if(d.berserk108&&me.hp<=me.max*.5&&f0){f0.pierce=true;pc=true}
+  try{_useItem(me,foe,it)}finally{if(mc){if(mc0==null)delete d.multicast;else d.multicast=mc0}if(pc){if(p0==null)delete f0.pierce;else f0.pierce=p0}}
+  if(isW(it))for(const o of me.items)if(o!==it&&!o.broken&&o.def.babylon108)o.bab108=(o.bab108||0)+1;
+  if(d.tags.includes('Spell'))for(const o of me.items)if(o!==it&&!o.broken&&o.def.clowGrow108){o.emp=o.emp||{};o.emp.dmg=(o.emp.dmg||0)+o.def.clowGrow108*VAL_MULT[o.inst.tier]}
+  if(d.tags.includes('Relic')){const db=me.items.find(o=>!o.broken&&o.def.wish108);if(db&&!me.wish108Done){me.db108=(me.db108||0)+1;const w=db.def.wish108;
+   if(me.db108>=w.need){me.wish108Done=true;const h=Math.round(me.max*(w.heal+.05*(db.inst.tier||0)));heal(me,h);for(const o of me.items)if(o!==db&&!o.broken)chargeCombatItem(o,w.charge);log(me,`${itemIcon(db.def)} ${db.def.name}: all seven gathered. Shenron grants a wish: +${h} HP, every item Charged ${w.charge}s`)}
+   else if(!F.skipping)log(me,`${itemIcon(db.def)} Dragon Ball ${me.db108}/${w.need}`)}}};
+ const _heal=heal;
+ heal=function(side,v){const hb=side.hp,hc=side.healCast||0;_heal(side,v);
+  if(side&&side.items&&side.items.some(o=>!o.broken&&o.def.overShield108)){const over=Math.round(((side.healCast||0)-hc)-(side.hp-hb));if(over>0){side.shield=(side.shield||0)+over;if(F&&!F.skipping)pop(side,'+'+over,'shield')}}};
+}
+
 const ALL_SHOP=Object.values(ITEMS).filter(d=>!d.special&&(d.hero==='fuuko'||!LEGACY_HEROES.some(h=>h.id===d.hero))).map(d=>d.id);
 
 // fusion recipes: [hero, a, b, result, tierBonus]
@@ -9991,13 +10093,13 @@ function price(id,tier){
   const day=S?S.day:1,mult=S&&S.priceMult||1;
   return Math.max(1,Math.round(SIZE_PRICE[ITEMS[id].size]*PRICE_MULT[tier]*mult*(S&&D().inflate?1+Math.max(0,day-3)*0.08:1+Math.max(0,day-5)*0.06)));
 }
-const sellPrice=inst=>Math.max(1,Math.floor(SIZE_PRICE[ITEMS[inst.id].size]*PRICE_MULT[inst.tier]/2));
+const sellPrice=inst=>Math.max(1,Math.floor(SIZE_PRICE[ITEMS[inst.id].size]*PRICE_MULT[inst.tier]/2))*(window.buyerMult110?buyerMult110(inst):1);
 const allFx=inst=>inst.ench?[...ITEMS[inst.id].fx,...ENCH[inst.ench].fx]:ITEMS[inst.id].fx;
 function cdOf(inst,sk={}){let c=ITEMS[inst.id].cd;if(ITEMS[inst.id].tierCd)c*=1-.1*(inst.tier||0);if(inst.ench&&ENCH[inst.ench].cdMult)c*=ENCH[inst.ench].cdMult;const d=ITEMS[inst.id],tag=(d.tags.includes('Friend')?sk.friendSpeed||0:0)+(d.size===1?sk.smallSpeed||0:0)+(d.tags.includes('Spell')?sk.spellSpeed||0:0);return c*(1-Math.min(0.5,(sk.speed||0)+tag))}
 function fxVal(fx,inst,tagCount,stats){
   if(!SCALED.includes(fx.t))return fx.v||0;
   let v=(fx.v||0)*VAL_MULT[inst.tier];
-  if(fx.per&&tagCount)v+=tagCount(fx.per.tag)*fx.per.v*VAL_MULT[inst.tier];
+  if(fx.per&&tagCount)v+=tagCount(fx.per.tag,fx.per.neu)*fx.per.v*VAL_MULT[inst.tier];
   if(fx.perType&&stats&&stats.items)v+=distinctTypes(stats.items)*fx.perType*VAL_MULT[inst.tier];
   if(fx.perRegen&&stats)v+=Math.min(Math.max(0,Number(stats.regen)||0)*fx.perRegen.v,fx.perRegen.max)*VAL_MULT[inst.tier];
   if(fx.perHeat&&stats)v+=Math.min(6,Math.max(0,Number(stats.heat)||0))*fx.perHeat*VAL_MULT[inst.tier];
@@ -10066,8 +10168,8 @@ function baseFxText(fx,inst){
     case 'extendContract':return `Your ${kw('Contract','Contracts')} last <b>${fx.v}s</b> longer`;
     case 'doom':return `${kw('Once per fight')}: after <b>${fx.d}s</b>, deal <b>${fx.v*T}</b> damage that ignores Shield (+${kw('Seal','Seals')}). Freezing this pauses it`;
     case 'drain':return `Deal <b>${fx.v*T}</b> damage and heal for the damage that hits HP`;
-    case 'dmg':return (fx.onlyLow?'At 30% HP or below: ':'')+`Deal <b>${v}</b> damage`+(fx.pierce?' that ignores Shield':'')+(fx.pierceCharged?' (ignores Shield when Charged)':'')+(fx.critShieldBreak?'; crits destroy enemy Shield first':'')+(fx.critPierce?'; crits ignore Shield':'')+(fx.perChargeHit?` (+${fx.perChargeHit*T} for each time it was Charged since its last use)`:'')+(fx.per?` (+${fx.per.v*T} per ${fx.per.tag} item on your board)`:'')+(fx.perType?` (+${fx.perType*T} per different type on your board)`:'')+(fx.perRegen?` (+${fx.perRegen.v*T} per ${kw('Regeneration')}, up to +${fx.perRegen.max*T})`:'')+(fx.chargedBonus?`. ${kw('Charged')}: <b>+${fx.chargedBonus*T}</b>`:'')+(fx.donorBonus?`. First hit: <b>+${fx.donorBonus*T}</b> per different Tool used (up to 4)`:'')+(fx.readyBonus?`. ${kw('Ready')}: <b>+${fx.readyBonus*T}</b>`:'');
-    case 'shield':return (fx.pureHeart?'If none of your items damage you: ':'')+`Gain <b>${v}</b> shield`+(fx.armorMark?'; broken: next Weapon +30% crit':'')+(fx.per?` (+${fx.per.v*T} per ${fx.per.tag} item on your board)`:'')+(fx.perType?` (+${fx.perType*T} per different type on your board)`:'')+(fx.emptyBonus?` (+${fx.emptyBonus*T} if you have no Shield)`:'')+(fx.perHeat?` (+${fx.perHeat*T} per ${kw('Heat')})`:'');
+    case 'dmg':return (fx.onlyLow?'At 30% HP or below: ':'')+`Deal <b>${v}</b> damage`+(fx.pierce?' that ignores Shield':'')+(fx.pierceCharged?' (ignores Shield when Charged)':'')+(fx.critShieldBreak?'; crits destroy enemy Shield first':'')+(fx.critPierce?'; crits ignore Shield':'')+(fx.perChargeHit?` (+${fx.perChargeHit*T} for each time it was Charged since its last use)`:'')+(fx.per?` (+${fx.per.v*T} per ${fx.per.neu?'neutral ':''}${fx.per.tag} item on your board)`:'')+(fx.perType?` (+${fx.perType*T} per different type on your board)`:'')+(fx.perRegen?` (+${fx.perRegen.v*T} per ${kw('Regeneration')}, up to +${fx.perRegen.max*T})`:'')+(fx.chargedBonus?`. ${kw('Charged')}: <b>+${fx.chargedBonus*T}</b>`:'')+(fx.donorBonus?`. First hit: <b>+${fx.donorBonus*T}</b> per different Tool used (up to 4)`:'')+(fx.readyBonus?`. ${kw('Ready')}: <b>+${fx.readyBonus*T}</b>`:'');
+    case 'shield':return (fx.pureHeart?'If none of your items damage you: ':'')+`Gain <b>${v}</b> shield`+(fx.armorMark?'; broken: next Weapon +30% crit':'')+(fx.per?` (+${fx.per.v*T} per ${fx.per.neu?'neutral ':''}${fx.per.tag} item on your board)`:'')+(fx.perType?` (+${fx.perType*T} per different type on your board)`:'')+(fx.emptyBonus?` (+${fx.emptyBonus*T} if you have no Shield)`:'')+(fx.perHeat?` (+${fx.perHeat*T} per ${kw('Heat')})`:'');
     case 'exchange':return inst.exchangeMode==='transmute'?`<b>Transmute:</b> deal <b>${fx.v*T}</b> damage, then turn up to <b>${fx.cap*T}</b> of your Shield into bonus damage`:`<b>Protect:</b> deal <b>${fx.v*T}</b> damage, then gain <b>${fx.v*T}</b> Shield`;
     case 'flank':return `${kw('Flank')}: both neighbouring Weapons gain <b>+${Math.round(FLANK_CRIT[inst.tier]*100)}%</b> crit for ${fx.d}s`;
     case 'stripShield':return `Remove up to <b>${fx.v*T}</b> enemy Shield`;
@@ -10075,7 +10177,7 @@ function baseFxText(fx,inst){
     case 'heat':return `Gain <b>${fx.v}</b> ${kw('Heat')}`;
     case 'command':return `Gain <b>${fx.v}</b> ${kw('Command')}`;
     case 'heatBurst':return `Spend all ${kw('Heat')}: <b>${fx.v*T}</b> damage and <b>${fx.b*T}</b> Burn per Heat`;
-    case 'heal':return (fx.repairFirst?'Repair a Broken item, or ':'')+`${kw('Heal')} <b>${v}</b>`+(fx.per?` (+${fx.per.v*T} per ${fx.per.tag} item on your board)`:'');
+    case 'heal':return (fx.repairFirst?'Repair a Broken item, or ':'')+`${kw('Heal')} <b>${v}</b>`+(fx.per?` (+${fx.per.v*T} per ${fx.per.neu?'neutral ':''}${fx.per.tag} item on your board)`:'');
     case 'cleanse':return `${fx.onlyLow?'At 30% HP or below: ':''}remove all your Burn and Poison`;
     case 'nocrit':return (fx.firstOnly?'First use: ':'')+`The enemy's next critical hit misses`;
     case 'curePoison':return `Cure all your Poison`;
@@ -10086,9 +10188,9 @@ function baseFxText(fx,inst){
     case 'empower':return `Your ${fx.tag} items gain <b>+${fx.v*T+(fx.growBonus?inst.bonus||0:0)}</b> ${{dmg:'damage',shield:'Shield',burn:'Burn',poison:'Poison',heal:'healing'}[fx.stat]||fx.stat} for the fight`;
     case 'break':return `${kw('Break')} an enemy ${SIZE_NAME[ITEMS[inst.id]?ITEMS[inst.id].size:2]} item`+(fx.first?' (first use)':'');
     case 'copy':return `${kw('Break')} an enemy ${SIZE_NAME[ITEMS[inst.id]?ITEMS[inst.id].size:2]} item and become a copy of it`;
-    case 'burn':return (fx.onlyLow?'At 30% HP or below: ':'')+`Apply <b>${v}</b> burn`+(fx.per?` (+${fx.per.v*T} per ${fx.per.tag} item on your board)`:'');
-    case 'poison':return `Apply <b>${v}</b> poison`+(fx.per?` (+${fx.per.v*T} per ${fx.per.tag} item on your board)`:'');
-    case 'regen':return `Gain <b>${v}</b> ${kw('Regeneration')}`+(fx.per?` (+${fx.per.v*T} per ${fx.per.tag} item on your board)`:'');
+    case 'burn':return (fx.onlyLow?'At 30% HP or below: ':'')+`Apply <b>${v}</b> burn`+(fx.per?` (+${fx.per.v*T} per ${fx.per.neu?'neutral ':''}${fx.per.tag} item on your board)`:'');
+    case 'poison':return `Apply <b>${v}</b> poison`+(fx.per?` (+${fx.per.v*T} per ${fx.per.neu?'neutral ':''}${fx.per.tag} item on your board)`:'');
+    case 'regen':return `Gain <b>${v}</b> ${kw('Regeneration')}`+(fx.per?` (+${fx.per.v*T} per ${fx.per.neu?'neutral ':''}${fx.per.tag} item on your board)`:'');
     case 'selfdmg':return `Take <b>${v}</b> damage yourself`;
     case 'haste':return (fx.firstOnly?'First use: ':'')+`Haste ${tgtText(fx.to)} for ${fx.d}s`+(fx.grow?` (+${fx.grow}s each use, up to ${fx.max}s)`:'')+(fx.lowExtra?` (+${fx.lowExtra}s at 50% HP or below)`:'');
     case 'charge':return fx.fullOnce?`Once per fight: fully Charge ${tgtText(fx.to)} so it fires now; afterwards Charge it by ${fx.v}s`:`Charge ${tgtText(fx.to)} by ${fx.v}s`+(fx.lowMult?` (×${fx.lowMult} at 50% HP or below)`:'');
@@ -10188,7 +10290,7 @@ function descLines(inst){
   if(d.weights)L.push('Fight start: your Weapons are weighed down for 2s, then Hasted once the weights come off');
   for(const fx of d.fx){L.push(fxText(fx,inst));if(fx.position){const own=S&&S.board&&S.board.find(i=>i.uid===inst.uid);if(own){const me={items:S.board.map(i=>({slot:i.slot,def:ITEMS[i.id]}))},it={inst:own,slot:own.slot,def:d},v=placementBonus(me,it,fx);L.push(`<b>Current placement:</b> ${v?'active: +'+v+' '+(fx.t==='shield'?'Shield':'damage'):'inactive: rearrange the board to activate'}`)}}}
   if(d.crit)L.push(`<b>${Math.round(d.crit*100)}%</b> crit chance`);
-  if(d.onAllyUse)L.push(`When you use a ${d.onAllyUse.tag} item: `+d.onAllyUse.fx.map(f=>fxText(f,inst)).join(', '));
+  if(d.onAllyUse)L.push(`When you use ${!d.onAllyUse.neu&&/^[AEIOU]/.test(d.onAllyUse.tag)?'an':'a'} ${d.onAllyUse.neu?'neutral ':''}${d.onAllyUse.tag} item: `+d.onAllyUse.fx.map(f=>fxText(f,inst)).join(', '));
   if(d.income)L.push(`Earn <b>${d.income*(inst.tier+1)}</b> extra gold each day (on board)`);
   if(d.conceal)L.push(`<b>Conceal:</b> your next damaging Spell deals <b>+${d.conceal*VAL_MULT[inst.tier]}</b> on its opening hit (does not stack)`);
   if(d.grow)L.push(`Gains <b>+${d.grow}</b> permanently after every fight`+(inst.bonus?` (now +${inst.bonus})`:''));
@@ -10217,9 +10319,9 @@ function boardSynergyHTML(inst){
   const me={items},it=items.find(x=>x.inst===inst),lines=[];
   for(const fx of allFx(inst)){
     if(fx.per){
-      const peers=items.filter(x=>x.def.tags.includes(fx.per.tag));
-      const bonus=fxVal(fx,inst,tag=>items.filter(x=>x.def.tags.includes(tag)).length)-fxVal(fx,inst,null);
-      lines.push(`<b>+${bonus} ${fx.t==='dmg'?'base damage':esc(fx.t)}</b> from ${peers.length} ${esc(fx.per.tag)} item${peers.length===1?'':'s'}${peers.length?': '+peers.map(x=>esc(x.def.name)).join(', '):' on your board'}.`);
+      const peers=items.filter(x=>x.def.tags.includes(fx.per.tag)&&(!fx.per.neu||!x.def.hero));
+      const bonus=fxVal(fx,inst,(tag,neu)=>items.filter(x=>x.def.tags.includes(tag)&&(!neu||!x.def.hero)).length)-fxVal(fx,inst,null);
+      lines.push(`<b>+${bonus} ${fx.t==='dmg'?'base damage':esc(fx.t)}</b> from ${peers.length} ${fx.per.neu?'neutral ':''}${esc(fx.per.tag)} item${peers.length===1?'':'s'}${peers.length?': '+peers.map(x=>esc(x.def.name)).join(', '):' on your board'}.`);
     }
     if((fx.t==='haste'||fx.t==='charge')&&fx.to){
       const peers=targets(me,it,fx.to);
@@ -10247,7 +10349,7 @@ function ttHTML(inst,isShopOffer=false){
   if(d.grow)chips.push(`<span class="ttc">📈 +${d.grow} per fight${inst.bonus?` (now +${inst.bonus})`:''}</span>`);
   const extra=[];
   if(d.note)extra.push(`<div class="ttx">${esc(d.note)}</div>`);
-  if(d.onAllyUse)extra.push(`<div class="ttx">When you use a <b>${d.onAllyUse.tag}</b> item: ${d.onAllyUse.fx.map(f=>fxText(f,inst)).join(', ')}</div>`);
+  if(d.onAllyUse)extra.push(`<div class="ttx">When you use ${!d.onAllyUse.neu&&/^[AEIOU]/.test(d.onAllyUse.tag)?'an':'a'} <b>${d.onAllyUse.neu?'neutral ':''}${d.onAllyUse.tag}</b> item: ${d.onAllyUse.fx.map(f=>fxText(f,inst)).join(', ')}</div>`);
   if(inst.ench)extra.push(`<div class="ttx ench">${ENCH[inst.ench].icon} <b>${ENCH[inst.ench].name}</b>: ${ENCH[inst.ench].desc}</div>`);
   const rec=typeof RECIPES!=='undefined'&&d.hero?RECIPES.find(r=>r.a===d.id||r.b===d.id):null;
   if(rec)extra.push(`<div class="ttx fuse">🧬 Fuses with <b>${ITEMS[rec.a===d.id?rec.b:rec.a].name}</b> into ${ITEMS[rec.out].name}</div>`);
@@ -11420,7 +11522,7 @@ function heroPickOpts(n,verb,extra=[]){const ids=shuffle(heroPool(S.hero.id).fil
 function questPay(q){const out=[];if(q.reward){S.gold+=q.reward;out.push(`+${q.reward} gold`)}if(q.xp){gainXp(q.xp);out.push(`+${q.xp} XP`)}
   if(q.item){const id=pick(heroPool(S.hero.id)),t=Math.min(MAX_TIER,q.itemTier??2);out.push(evGive(id,t))}
   for(let k=0;k<(q.items||0);k++){const id=pick(ALL_SHOP.filter(x=>!ITEMS[x].hero||heroOwnsItem(S.hero.id,ITEMS[x])));out.push(evGive(id,Math.min(MAX_TIER,rollTier(S.day)+1)))}
-  if(q.ench){const c=S.board.filter(i=>!i.ench);if(c.length){const it=pick(c),k=pick(Object.keys(ENCH));it.ench=k;out.push(`${ITEMS[it.id].name} gained ${ENCH[k].name}`)}}
+  if(q.ench){const c=S.board.filter(i=>!i.ench);if(c.length){const it=pick(c),k=pick(ENCH_POOL());it.ench=k;out.push(`${ITEMS[it.id].name} gained ${ENCH[k].name}`)}}
   S.quest=null;setTimeout(()=>toast(`${q.title||'Quest'} complete! ${out.join(' · ')}`),1400)}
 function questWin(kind,hard){const q=S.quest;if(!q)return;
   if(q.kind===kind&&(kind!=='elite'||hard))return questPay(q);
@@ -11443,7 +11545,7 @@ function expWin(mon){const x=mon.exp;
   else{S.reward.items=shuffle(expRelicPool()).slice(0,3).map(id=>mkInst(id,[2,3,4][x.t]));S.reward.note='The Guardian falls. Claim one legendary relic.';S.exp.stage='done';META.counters.expeditions=(META.counters.expeditions||0)+1}}
 function expTicketRoll(mon){if(mon.exp||S.expTicket||S.exp||S.day<3||S.day>=EXP_DAY||R()>=.3)return;S.expTicket=true;S.reward.note=(S.reward.note?S.reward.note+' ':'')+'🗝️ It dropped a Gate Key! On Day 9 it opens the Expedition.'}
 function marketKind(){const guestOk=S.day>=2&&circleOf(S.hero.id)&&guestPool(S.hero.id,null).length;
-  const w=[['hero',40],['neutral',25],...(guestOk?[['guest',15]]:[]),...(S.day>=2?[['special',18]]:[]),...(S.day>=3?[['forge',12]]:[])];
+  const w=[['hero',40],['neutral',25],...(guestOk?[['guest',15]]:[]),...(S.day>=2?[['special',24]]:[]),...(S.day>=3?[['forge',12]]:[])];
   let r=R()*w.reduce((a,x)=>a+x[1],0);for(const [k,v] of w){r-=v;if(r<=0)return k}return 'hero'}
 function rollGift(){const d=S.day,k=pick(['gold','gold','gold','xp','xp','hp','hp','item','item']);
   if(k==='gold'){const v=3+Math.floor(d*1.2);return {k,v,label:`+${v} gold, +1 XP`}}
@@ -11453,7 +11555,7 @@ function rollGift(){const d=S.day,k=pick(['gold','gold','gold','xp','xp','hp','h
 function genChoices(){
   const bossHr=isBossDay()&&S.hour===HOURS-1&&!S.bossDoneToday,lu=bossHr?null:lineupPick();
   let c=[{type:'merchant',kind:marketKind()},{type:'event'},...(bossHr||lu?[{type:'monster',hard:lu?lu.hard:false,lineup:lu&&lu.name}]:[])];S.freeGift=rollGift();
-  c=c.map(o=>o.kind==='guest'?{...o,tag:pickGuestTag(S.hero.id)}:o.kind==='special'?{...o,theme:pick(Object.keys(SPECIALTY))}:o);
+  c=c.map(o=>o.kind==='guest'?{...o,tag:pickGuestTag(S.hero.id)}:o.kind==='special'?{...o,theme:pickSpecial110()}:o);
   const bossHour=isBossDay()&&S.hour===HOURS-1&&!S.bossDoneToday;if(bossHour)c=[{type:'boss'}];
   const usedMon=[];
   S.choices=c.map(o=>o.type==='monster'?(()=>{const mon=genMonster(S.day,o.hard,usedMon,o.lineup);usedMon.push(mon.name);return {...o,mon}})():o.type==='boss'?{...o,mon:genBoss(S.day)}:o.type==='event'?{...o,ev:pickEvent()}:o);
@@ -11836,7 +11938,7 @@ const EVENTS=[
  {title:'Abandoned Dojo',icon:'⛩️',minDay:2,maxDay:8,text:'Dust covers the training mats. Scrolls of forgotten techniques line the walls.',opts:()=>[
    {label:'Spar with the training post: upgrade your lowest-tier item',act:()=>{const c=S.board.filter(i=>i.tier<MAX_TIER&&S.day>=TIER_DAY[i.tier+1]);if(!c.length){gainXp(2);return 'Nothing can go higher today. +2 XP instead.'}const lo=Math.min(...c.map(i=>i.tier)),it=pick(c.filter(i=>i.tier===lo));it.tier++;return `${ITEMS[it.id].name} is now ${TIERS[it.tier]}!`}},
    {label:'Loot the storeroom: a random item',act:()=>{const id=pick(neutralPoolFor(S.hero.id));return evGive(id,rollTier(S.day+1))}},
-   ...(hasTag('Spell')?[{label:'✨ (Spell) Decipher the sealed scroll: enchant a Spell',act:()=>{const c=S.board.filter(i=>!i.ench&&ITEMS[i.id].tags.includes('Spell'));if(!c.length){gainXp(2);return 'Every Spell is already enchanted. +2 XP.'}const it=pick(c),k=pick(Object.keys(ENCH));it.ench=k;return `${ITEMS[it.id].name} gained ${ENCH[k].name}.`}}]:[])]},
+   ...(hasTag('Spell')?[{label:'✨ (Spell) Decipher the sealed scroll: enchant a Spell',act:()=>{const c=S.board.filter(i=>!i.ench&&ITEMS[i.id].tags.includes('Spell'));if(!c.length){gainXp(2);return 'Every Spell is already enchanted. +2 XP.'}const it=pick(c),k=pick(ENCH_POOL());it.ench=k;return `${ITEMS[it.id].name} gained ${ENCH[k].name}.`}}]:[])]},
  {title:'Arena Betting',icon:'🏟️',minDay:3,text:'The underground arena is taking bets on tonight\'s fight. Yours.',opts:()=>{const b=Math.min(S.gold,6+S.day*2);return [
    {label:`Hedge ${b} gold against yourself: if you lose tonight's rival fight, get ${b*2} back`,act:()=>{if(b<1)return 'You have nothing to bet.';S.gold-=b;S.quest={kind:'hedge',reward:b*2,day:S.day,title:'🏟️ Arena hedge: pays if you lose tonight'};return `Hedge placed. Lose tonight and collect ${b*2} gold; win and the bookie keeps it.`}},
    {label:'Just watch: +1 XP',act:()=>{gainXp(1);return '+1 XP.'}}]}},
@@ -11924,6 +12026,165 @@ const EVENTS=[
  {title:'Union Round Table',hero:'andy',rarity:'rare',minDay:3,icon:'🃏',text:'Juiz calls the Union to order. A new Rule must be captured.',opts:()=>heroPickOpts(2,'Claim it',[{label:'Take a seat at the table: +1 skill',act:()=>{evSkill();return 'Choose a skill.'}}])},
  {title:'Company 8 Night Patrol',hero:'shinra',rarity:'rare',minDay:2,icon:'🚒',text:'An Infernal sighting downtown. Obi hands out assignments.',opts:()=>heroPickOpts(2,'Requisition it',[{label:'Douse the fire: +8 gold and +1 XP',act:()=>{S.gold+=8;gainXp(1);return '+8 gold, +1 XP.'}}])},
 ];
+// ===== EVENTS109 (Claude 2026-12-12, Max: "the events are kind of lackluster... make them more interesting, involved and have more unique rewards") =====
+// Bazaar-style events: you pick the target of every upgrade/enchant, Improve events boost one keyword for the run, pick-your-loot events,
+// 10 event-only enchantments, two chains (7 Dragon Balls -> Shenron; Hunter License -> licensed options), item-gated options,
+// scaled-up rewards instead of +1 XP / +2 gold filler, and rare/legendary events get likelier as the days go on.
+(()=>{
+const EV=t=>{const e=EVENTS.find(x=>x.title===t);if(!e)throw new Error('EVENTS109 missing event '+t);return e};
+const dXp=b=>b+Math.floor(S.day/2), dGold=b=>b+Math.round(S.day*1.5);
+const canUp=i=>i.tier<MAX_TIER&&S.day>=TIER_DAY[i.tier+1];
+const lbl=i=>`${ITEMS[i.id].name} (${TIERS[i.tier]})`;
+const own=id=>[...S.board,...(S.stash||[])].some(i=>i&&i.id===id);
+const mine=()=>[...S.board,...(S.stash||[])].filter(Boolean);
+const tagOf=(i,t)=>ITEMS[i.id].tags.includes(t);
+const fxOf=(i,t)=>ITEMS[i.id].fx.some(f=>f.t===t);
+// ---- event-only enchantments: never sold, never rolled by random enchant picks ----
+Object.assign(ENCH,{
+ ev_haki:{name:'Busoshoku Haki',icon:'🖤',desc:'Its damage ignores Shield',pierce109:true,fx:[],ev109:true},
+ ev_hamon:{name:'Sunlight Yellow Overdrive',icon:'🌟',desc:'Also heal 10',fx:[{t:'heal',v:10}],ev109:true},
+ ev_holychain:{name:'Holy Chain',icon:'💚',desc:'Also gain 2 Regeneration',fx:[{t:'regen',v:2}],ev109:true},
+ ev_chainjail:{name:'Chain Jail',icon:'🔮',desc:'Also slow the enemy\'s largest item for 1.5s',fx:[{t:'slow',n:1,d:1.5,biggest:true}],ev109:true},
+ ev_thunder:{name:'Thunderclap and Flash',icon:'⚡',desc:'Also haste the items next to it for 1s',fx:[{t:'haste',to:'adj',d:1}],ev109:true},
+ ev_flicker:{name:'Body Flicker',icon:'🌀',desc:'Also charge the items next to it 0.5s',fx:[{t:'charge',to:'adj',v:.5}],ev109:true},
+ ev_redwater:{name:'Red Water',icon:'🧪',desc:'Cooldown reduced by 25%',cdMult:.75,fx:[],ev109:true},
+ ev_eyes:{name:'Shinigami Eyes',icon:'🍎',desc:'+35% crit chance',crit:.35,fx:[],ev109:true},
+ ev_arrow:{name:'Stand Arrow',icon:'🏹',desc:'Activates one extra time',multi109:true,fx:[],ev109:true},
+ ev_shenron:{name:'Shenron\'s Wish',icon:'🐉',desc:'Also gain 14 Shield and heal 14',fx:[{t:'shield',v:14},{t:'heal',v:14}],ev109:true},
+});
+window.ENCH_POOL=()=>Object.keys(ENCH).filter(k=>!ENCH[k].ev109);
+window.EV_ENCH109=Object.keys(ENCH).filter(k=>ENCH[k].ev109);
+{const _use=useItem;useItem=function(me,foe,it){const e=it&&it.inst&&ENCH[it.inst.ench];if(!e||!(e.pierce109||e.multi109))return _use.apply(this,arguments);
+  const d=it.def,save=[],mc0=d.multicast;if(e.pierce109)for(const f of d.fx)if(f.t==='dmg'){save.push([f,f.pierce]);f.pierce=true}
+  if(e.multi109)d.multicast=(mc0||1)+1;
+  try{return _use.apply(this,arguments)}finally{for(const [f,p] of save){if(p===undefined)delete f.pierce;else f.pierce=p}if(e.multi109){if(mc0==null)delete d.multicast;else d.multicast=mc0}}}}
+// ---- Improve: permanent per-item boosts from events (inst.imp109 = {dmg, shield, heal, burn, poison, cd}) ----
+{const _fv=fxVal;fxVal=function(fx,inst,tc,st){let v=_fv(fx,inst,tc,st);const m=inst&&inst.imp109;if(m&&m[fx.t]&&SCALED.includes(fx.t))v+=m[fx.t];return v}}
+{const _cd=cdOf;cdOf=function(inst,sk){let c=_cd(inst,sk);const m=inst&&inst.imp109;if(m&&m.cd)c*=m.cd;return c}}
+{const _dl=descLines;descLines=function(inst){const L=_dl(inst),m=inst&&inst.imp109;if(m){const p=[];for(const [k,n] of Object.entries(m))if(k==='cd')p.push(`${Math.round((1-n)*100)}% faster`);else if(n)p.push(`+${n} ${{dmg:'damage',shield:'Shield',heal:'healing',burn:'Burn',poison:'Poison'}[k]||k}`);if(p.length)L.push('Improved by events: '+p.join(', '))}return L}}
+const improve=(items,k,v)=>{for(const i of items){const m=i.imp109||(i.imp109={});if(k==='cd')m.cd=Math.max(.6,(m.cd||1)*v);else m[k]=(m[k]||0)+v}return items};
+const impEv=(name,f,k,v,what)=>({label:`${name}: every ${what} you own gets ${k==='cd'?Math.round((1-v)*100)+'% faster':'+'+v+' '+{dmg:'damage',shield:'Shield',heal:'healing',burn:'Burn',poison:'Poison'}[k]} for the run`,
+  act:()=>{const c=improve(mine().filter(f),k,v);if(!c.length){S.gold+=dGold(4);return `You own no ${what} yet. You sell what you learned for ${dGold(4)} gold.`}sfx('merge');return `Improved ${c.map(i=>ITEMS[i.id].name).join(', ')}.`}});
+const iv=b=>b+Math.floor(S.day/3);
+// ---- pick-your-target steps: an act may return {text, pick:[options]} to show a second choice ----
+const pickUp=(n,f=()=>true,tail=()=>'',none)=>()=>{const step=(left,got)=>{const c=S.board.filter(i=>canUp(i)&&f(i)&&!got.includes(i));
+   if(!left||!c.length){if(!got.length){if(none)return none();gainXp(dXp(2));return `Nothing can go up a tier today. +${dXp(2)} XP instead.`+tail()}return `Upgraded ${got.map(lbl).join(', ')}.`+tail()}
+   return {text:`Choose an item to upgrade${n>1?` (${n-left+1} of ${n})`:''}.`,pick:c.map(i=>({label:`${lbl(i)} → ${TIERS[i.tier+1]}`,act:()=>{i.tier++;sfx('merge');return step(left-1,[...got,i])}}))}};return step(n,[])};
+const pickEnch=(k,f=()=>true)=>()=>{const c=S.board.filter(f);if(!c.length){S.gold+=dGold(3);return `Nothing could take it. +${dGold(3)} gold.`}
+  return {text:`Choose the item that gains ${ENCH[k].name} (${ENCH[k].desc}).`,pick:c.map(i=>({label:lbl(i)+(i.ench?` (replaces ${ENCH[i.ench].name})`:''),act:()=>{i.ench=k;sfx('merge');return `${ITEMS[i.id].name} gained ${ENCH[k].name}: ${ENCH[k].desc}.`}}))}};
+const pickEvEnch=(n,f=()=>true)=>()=>({text:'Choose a power. Only events grant these.',pick:shuffle(EV_ENCH109.slice()).slice(0,n).map(k=>({label:`${ENCH[k].name}: ${ENCH[k].desc}`,act:pickEnch(k,f)}))});
+const pickItem=(ids,tierOf,verb)=>ids.map(id=>{const t=tierOf(id);return {label:`${verb}: ${TIERS[t]} ${ITEMS[id].name}`,act:()=>evGive(id,t)}});
+window.EV109={pickUp,pickEnch,pickEvEnch,improve};
+// ---- chains ----
+const DB_NAMES=['One','Two','Three','Four','Five','Six','Seven'];
+const dbOpt=()=>({label:`Follow the Dragon Radar: take the ${DB_NAMES[S.db109||0]}-Star Dragon Ball (${(S.db109||0)+1}/7)`,act:()=>{S.db109=(S.db109||0)+1;sfx('merge');return S.db109>=7?'All seven Dragon Balls! The sky darkens. Shenron will rise at your next event.':`Dragon Balls: ${S.db109}/7. Find all seven and Shenron grants a wish.`}});
+{const _qp=questPay;questPay=function(q){const lic=q&&q.lic109;_qp(q);if(lic&&!S.lic109){S.lic109=true;setTimeout(()=>toast('You earned a Hunter License! Licensed options now appear in events.'),2600)}}}
+// ---- filler -> scaled reward (wraps the original events before the rewrites below) ----
+const FILL=/^([^:]+): \+([1-4]) (XP|gold)\b(.*)$/;
+for(const e of EVENTS){const o=e.opts;e.opts=()=>o().map(x=>{const m=typeof x.label==='string'&&!/ and /.test(x.label)&&x.label.match(FILL);if(!m)return x;
+    const xp=m[3]==='XP',v=xp?dXp(2):dGold(4);return {label:`${m[1]}: +${v} ${m[3]}`,act:()=>{if(xp)gainXp(v);else S.gold+=v;return `${m[1]}. +${v} ${m[3]}.`}}})}
+// ---- rewrite existing events ----
+const E=(t,o)=>{const e=EV(t);Object.assign(e,o);return e};
+E('Hyperbolic Time Chamber',{opts:()=>[{label:'Train hard: upgrade an item you choose',act:pickUp(1)},
+  {label:`Spar with Vegeta: +${dXp(3)} XP`,act:()=>{gainXp(dXp(3));return `"Hmph. Not bad." +${dXp(3)} XP.`}},
+  ...(own('senzu')?[{label:'(Senzu Bean) Train until you drop, eat a bean, repeat: upgrade two items you choose',act:pickUp(2)}]:[])]});
+E('Scroll of Seals',{opts:()=>[...shuffle(ENCH_POOL()).slice(0,3).map(k=>({label:`${ENCH[k].icon} ${ENCH[k].name}: ${ENCH[k].desc} (you choose the item)`,act:pickEnch(k,i=>!i.ench)}))]});
+E('Wish on the Dragon Balls',{hidden:true});
+E('Kingdom of Science',{opts:()=>[{label:'Transmute: choose an item to become a different item of the same size, one tier higher',act:()=>{const c=S.board.filter(i=>!ITEMS[i.id].special&&i.tier<MAX_TIER);if(!c.length){S.gold+=dGold(6);return `Nothing to transmute. Senku pays you ${dGold(6)} gold for help in the lab.`}
+   return {text:'Choose the item to transmute.',pick:c.map(it=>({label:lbl(it),act:()=>{const sz=ITEMS[it.id].size,pool=ALL_SHOP.filter(id=>ITEMS[id].size===sz&&id!==it.id&&(!ITEMS[id].hero||heroOwnsItem(S.hero.id,ITEMS[id]))),nid=pick(pool),old=ITEMS[it.id].name;it.id=nid;it.tier=Math.min(MAX_TIER,it.tier+1);it.bonus=0;it.imp109=null;return `${old} became a ${TIERS[it.tier]} ${ITEMS[nid].name}!`}}))}}},
+  {label:`Sell him rare minerals: +${dGold(6)} gold`,act:()=>{S.gold+=dGold(6);return `+${dGold(6)} gold.`}},
+  ...(own('philosopher_stone')?[{label:'(Philosopher\'s Stone) Let Senku study the Stone: Red Water on an item you choose',act:pickEnch('ev_redwater')}]:[])]});
+{const e=EV('Hunter Exam'),o=e.opts;e.opts=()=>{const L=o();if(L[0]){const a=L[0].act;L[0]={label:L[0].label.replace('(lose it','and a Hunter License (lose it'),act:()=>{const r=a();if(S.quest&&S.quest.kind==='pvp'&&S.quest.day===S.day)S.quest.lic109=true;return r+' Pass and you also get a Hunter License.'}}}
+  if(L[1])L[1]={label:`Sell exam tips: +${dGold(3)} gold`,act:()=>{S.gold+=dGold(3);return `+${dGold(3)} gold.`}};if(S.lic109)L.splice(1,0,{label:'(Hunter License) Proctor the exam instead: +'+dGold(10)+' gold',act:()=>{S.gold+=dGold(10);return `Netero pays well. +${dGold(10)} gold.`}});return L}}
+{const e=EV('Bounty Board'),o=e.opts;e.opts=()=>{const L=o();if(S.lic109&&L[0])L.push({label:`(Hunter License) Take the Blacklist bounty: beat an Elite today for +${dGold(24)} gold and an event-only power`,act:()=>{S.quest={kind:'elite',reward:dGold(24),day:S.day,ench109:true,title:'Blacklist bounty'};return 'Blacklist bounty accepted. Beat an Elite today.'}});return L}}
+{const _qp=questPay;questPay=function(q){if(q&&q.ench109){const c=S.board.filter(i=>!i.ench);if(c.length){const it=pick(c),k=pick(EV_ENCH109);it.ench=k;setTimeout(()=>toast(`${ITEMS[it.id].name} gained ${ENCH[k].name}`),2000)}}return _qp(q)}}
+{const e=EV('Yorknew Auction'),o=e.opts;e.opts=()=>{const L=o();if(S.lic109){const ids=shuffle(heroPool(S.hero.id).filter(id=>ownedTier(id)<MAX_TIER)).slice(0,3),c=4+S.day*2;
+   L.splice(L.length-1,0,{label:`(Hunter License) Private room: pay ${c} gold and choose one of three Gold hero items`,act:()=>{if(S.gold<c)return 'The dealer laughs at your empty purse.';S.gold-=c;return {text:'Choose your lot.',pick:pickItem(ids,()=>Math.min(MAX_TIER,2),'Win the bid')}}})}return L}}
+E('Shinigami Eyes',{opts:()=>[{label:'Make the deal: Shinigami Eyes on an item you choose (+35% crit), lose 3 prestige',act:()=>{if(S.prestige<=3)return 'Ryuk laughs. "You don\'t have enough left to pay me."';S.prestige-=3;return pickEnch('ev_eyes')()}},
+  {label:'Make a smaller deal: +12% crit chance for the run, lose 2 prestige',act:()=>{if(S.prestige<=2)return 'Ryuk laughs.';S.skills.crit=(S.skills.crit||0)+.12;S.prestige-=2;return '+12% crit chance. −2 prestige.'}},
+  {label:`Feed him apples: +${dXp(3)} XP`,act:()=>{gainXp(dXp(3));return `Ryuk is delighted. +${dXp(3)} XP.`}}]});
+{const e=EV('Street Food Stall'),o=e.opts;e.opts=()=>o().map(x=>/upgrade a random Food/.test(x.label)?{label:'(Food) Trade recipes: upgrade a Food item you choose',act:pickUp(1,i=>tagOf(i,'Food'))}:x)}
+{const e=EV('Training Dummy Gauntlet'),o=e.opts;e.opts=()=>o().map(x=>/upgrade a random Weapon/.test(x.label)?{label:'(Weapon) Spar with your weapon: upgrade a Weapon you choose',act:pickUp(1,i=>tagOf(i,'Weapon'))}:x)}
+E('Pawn Shop',{opts:()=>{const c=S.board.filter(i=>!ITEMS[i.id].special);return [...(c.length?[{label:'Sell an item you choose for double its value',act:()=>({text:'Choose what to sell.',pick:c.map(it=>({label:`${lbl(it)}: ${sellPrice(it)*2} gold`,act:()=>{const g=sellPrice(it)*2;S.board=S.board.filter(x=>x!==it);S.gold+=g;return `Sold for ${g} gold. Gintoki spends it on a jumbo parfait.`}}))})}]:[]),
+  {label:`Help out at Yorozuya: +${dGold(4)} gold`,act:()=>{S.gold+=dGold(4);return `+${dGold(4)} gold.`}}]}});
+E('Shady Swap',{opts:()=>{const c=S.board.filter(i=>!ITEMS[i.id].special);return [...(c.length?[{label:'Swap an item you choose for a random item of the same size, one tier higher',act:()=>({text:'Choose what to hand over.',pick:c.map(it=>({label:lbl(it),act:()=>{const sz=ITEMS[it.id].size,pool=ALL_SHOP.filter(id=>ITEMS[id].size===sz&&id!==it.id&&(!ITEMS[id].hero||heroOwnsItem(S.hero.id,ITEMS[id])));const nid=pick(pool),old=ITEMS[it.id].name;it.id=nid;it.tier=Math.min(MAX_TIER,it.tier+1);it.bonus=0;it.imp109=null;return `${old} became a ${TIERS[it.tier]} ${ITEMS[nid].name}.`}}))})}]:[]),
+  {label:`Refuse: +${dGold(3)} gold for your time`,act:()=>{S.gold+=dGold(3);return `+${dGold(3)} gold.`}}]}});
+{const e=EV('Abandoned Dojo'),o=e.opts;e.opts=()=>o().map(x=>/lowest-tier/.test(x.label)?{label:'Spar with the training post: upgrade a Bronze or Silver item you choose',act:pickUp(1,i=>i.tier<=1)}:/enchant a Spell/.test(x.label)?{label:'(Spell) Decipher the sealed scroll: an event-only power for a Spell you choose',act:pickEvEnch(2,i=>tagOf(i,'Spell'))}:x)}
+E('Cursed Object Market',{opts:()=>[{label:`Buy a curse: upgrade two items you choose, lose ${20+S.day*5} max HP`,act:pickUp(2,()=>true,()=>{evHP(-(20+S.day*5));return ` Your body feels heavier (−${20+S.day*5} max HP).`},()=>{S.gold+=8;return 'Nothing could go higher today. They give you 8 gold to go away.'})},
+  {label:'Buy a cursed tool: Busoshoku Haki on an item you choose (ignores Shield), lose 2 prestige',act:()=>{if(S.prestige<=2)return 'They won\'t sell to someone so close to defeat.';S.prestige-=2;return pickEnch('ev_haki',i=>fxOf(i,'dmg'))()}},
+  {label:'Walk away',act:()=>'Wise.'}]});
+{const e=EV('Blacksmith\'s Apprentice'),o=e.opts;e.opts=()=>o().map(x=>/70% chance/.test(x.label)?{label:'Let him try on an item you choose: 70% it goes up a tier, 30% it loses its enchantment',act:()=>{const c=S.board.filter(canUp);if(!c.length){S.gold+=dGold(4);return `Nothing could go higher today. +${dGold(4)} gold.`}
+   return {text:'Choose the item he works on.',pick:c.map(i=>({label:lbl(i),act:()=>{if(R()<.7){i.tier++;sfx('merge');return `Success! ${lbl(i)}.`}if(i.ench){const n=ENCH[i.ench].name;i.ench=null;return `Oops. ${ITEMS[i.id].name} lost ${n}.`}return 'He fumbles, but nothing breaks.'}}))}}}
+  :/proper technique/.test(x.label)?{label:'(Weapon) Show him proper technique: upgrade a Weapon you choose, no risk',act:pickUp(1,i=>tagOf(i,'Weapon'))}:/^Decline/.test(x.label)?{label:`Decline: +${dGold(3)} gold`,act:()=>{S.gold+=dGold(3);return `+${dGold(3)} gold.`}}:x)}
+E('Clone Factory',{opts:()=>{const c=S.board.filter(i=>!ITEMS[i.id].special&&ITEMS[i.id].size===1);return [...(c.length?[{label:'Copy a Small item you choose (a Bronze copy)',act:()=>({text:'Choose what to copy.',pick:c.map(it=>({label:lbl(it),act:()=>evGive(it.id,0)}))})}]:[]),
+  {label:`Sell them data: +${dGold(6)} gold`,act:()=>{S.gold+=dGold(6);return `+${dGold(6)} gold.`}}]}});
+{const e=EV('Library of Ohara'),o=e.opts;e.opts=()=>{const L=o();if(hasTag('Spell')||own('grimoire'))L.push({label:'(Spell) Translate a forbidden page: an event-only power for a Spell you choose',act:pickEvEnch(3,i=>tagOf(i,'Spell'))});return L}}
+{const e=EV('Mysterious Island'),o=e.opts;e.opts=()=>{const L=o();if(own('straw_hat'))L.push({label:'(Straw Hat) The islanders recognise the hat: choose one of three Diamond hero items',act:()=>({text:'Choose your treasure.',pick:pickItem(shuffle(heroPool(S.hero.id).filter(id=>ownedTier(id)<MAX_TIER)).slice(0,3),()=>Math.min(MAX_TIER,3),'Claim')})});return L}}
+{const e=EV('Hidden Leaf Hospital'),o=e.opts;e.opts=()=>{const L=o();if(own('senzu'))L.push({label:'(Senzu Bean) Share a bean with Sakura: regain 3 prestige for free',act:()=>{const cap=D().prestige||20,g=Math.min(3,cap-S.prestige);if(g<=0)return '"You\'re perfectly healthy."';S.prestige+=g;return `+${g} prestige.`}});return L}}
+{const e=EV('Capsule Corp Gacha'),o=e.opts;e.opts=()=>{const L=o();if(own('dragon_balls')&&(S.db109||0)<7)L.splice(L.length-1,0,{label:'(Seven Dragon Balls) Bulma tunes her radar to your set: +2 Dragon Balls for the chain',act:()=>{S.db109=Math.min(7,(S.db109||0)+2);return `Dragon Balls: ${S.db109}/7.`+(S.db109>=7?' Shenron will rise at your next event.':'')}});return L}}
+// hero story events: the random upgrade options become yours to aim
+{const e=EV('Pride of the Saiyans'),o=e.opts;e.opts=()=>{const L=o();L[L.length-1]={label:'Push past your limit: upgrade an item you choose, lose 1 prestige',act:()=>{if(S.prestige<=1)return 'Not now.';S.prestige--;return pickUp(1,()=>true,()=>' −1 prestige.')()}};return L}}
+{const e=EV('Urokodaki\'s Boulder'),o=e.opts;e.opts=()=>{const L=o();L[L.length-1]={label:'Cut the boulder: upgrade a Weapon you choose',act:pickUp(1,i=>tagOf(i,'Weapon'))};return L}}
+{const e=EV('The Truth Behind the Gate'),o=e.opts;e.opts=()=>{const L=o();L[L.length-1]={label:'Give up 2 prestige: upgrade two items you choose',act:()=>{if(S.prestige<=2)return 'Truth says you have nothing left to give.';S.prestige-=2;return pickUp(2,()=>true,()=>' −2 prestige.')()}};return L}}
+{const e=EV('Nudist Beach Hideout'),o=e.opts;e.opts=()=>{const L=o();L[L.length-1]={label:'Take the plans: upgrade an Apparel or Weapon you choose',act:pickUp(1,i=>tagOf(i,'Apparel')||tagOf(i,'Weapon'))};return L}}
+// ---- new events ----
+const NEW=[
+ // Improve events: one keyword gets better for the whole run
+ {title:'Kamado Charcoal Kiln',icon:'🔥',minDay:2,text:'Tanjiro\'s family kiln on the snowy mountain. The coals have burned for generations.',opts:()=>[
+   impEv('Stoke the coals',i=>fxOf(i,'burn'),'burn',iv(2),'Burn item'),impEv('Temper your blades',i=>tagOf(i,'Weapon'),'dmg',iv(3),'Weapon'),
+   {label:`Sell charcoal in town: +${dGold(5)} gold`,act:()=>{S.gold+=dGold(5);return `+${dGold(5)} gold.`}}]},
+ {title:'Maomao\'s Herb Garden',icon:'🌿',minDay:2,text:'Behind the Jade Pavilion, Maomao tends rows of very pretty, very deadly plants.',opts:()=>[
+   impEv('Harvest the nightshade',i=>fxOf(i,'poison'),'poison',iv(2),'Poison item'),impEv('Brew a tonic',i=>fxOf(i,'heal'),'heal',iv(5),'healing item'),
+   {label:`Help weed the beds: +${dXp(3)} XP`,act:()=>{gainXp(dXp(3));return `Maomao lectures you the whole time. +${dXp(3)} XP.`}}]},
+ {title:'Turtle School Sparring',icon:'🐢',minDay:2,text:'Krillin is already stretching on the beach. "Master Roshi says we go until sunset."',opts:()=>[
+   impEv('Weighted shell drills',i=>tagOf(i,'Weapon'),'dmg',iv(3),'Weapon'),impEv('Milk delivery run',i=>tagOf(i,'Apparel'),'shield',iv(6),'Apparel'),
+   ...(own('weighted_gi')||own('turtle_gi')?[impEv('(Weighted Gi) Train in full weights',i=>true,'dmg',iv(2),'item')]:[])]},
+ {title:'Survey Corps Supply Depot',icon:'🧰',minDay:3,text:'Hange waves you into the depot. "Fresh gas canisters, sharpened blades, and one experimental thing."',opts:()=>[
+   impEv('Refill the gas canisters',i=>tagOf(i,'Tool'),'cd',.9,'Tool'),impEv('Restock the spare blades',i=>tagOf(i,'Weapon'),'cd',.94,'Weapon'),
+   {label:`Haul crates: +${dGold(5)} gold`,act:()=>{S.gold+=dGold(5);return `+${dGold(5)} gold.`}}]},
+ {title:'Wing\'s Nen Dojo',icon:'✨',minDay:2,text:'Wing adjusts his glasses. "Ten, Zetsu, Ren. Then we talk about Hatsu."',opts:()=>[
+   impEv('Practice Ten',i=>fxOf(i,'shield'),'shield',iv(6),'Shield item'),impEv('Practice Ren',i=>fxOf(i,'dmg'),'dmg',iv(2),'damage item'),
+   ...(S.lic109?[{label:'(Hunter License) Learn Hatsu: Chain Jail on an item you choose',act:pickEnch('ev_chainjail')}]:[])]},
+ {title:'Totsuki Kitchen Trial',icon:'🍲',minDay:2,text:'A Shokugeki is about to start. The judges look hungry and merciless.',opts:()=>[
+   impEv('Cook for the judges',i=>tagOf(i,'Food'),'heal',iv(8),'Food item'),impEv('Cook for your crew',i=>tagOf(i,'Friend'),'cd',.92,'Friend'),
+   {label:`Wash dishes: +${dGold(5)} gold`,act:()=>{S.gold+=dGold(5);return `+${dGold(5)} gold.`}}]},
+ {title:'First-Class Mage Exam',icon:'📜',minDay:3,text:'Serie watches the examinees from her throne. "Show me your magic."',opts:()=>[
+   impEv('Study the grimoires',i=>tagOf(i,'Spell'),'dmg',iv(4),'Spell'),impEv('Polish your relics',i=>tagOf(i,'Relic'),'cd',.92,'Relic'),
+   {label:`Collect a useless spell: +${dXp(3)} XP`,act:()=>{gainXp(dXp(3));return `A spell that makes grapes sour. +${dXp(3)} XP.`}}]},
+ // Pick-your-loot events
+ {title:'Monster Trophy Hall',rarity:'rare',minDay:4,icon:'🦴',text:'The Hunter Association keeps the spoils of famous hunts here. You may take one.',opts:()=>{const ids=shuffle(Object.keys(ITEMS).filter(id=>ITEMS[id].special==='trophy')).slice(0,4);return [
+   ...pickItem(ids,()=>Math.min(MAX_TIER,Math.max(1,rollTier(S.day))),'Take'),{label:`Sell the hall's map: +${dGold(8)} gold`,act:()=>{S.gold+=dGold(8);return `+${dGold(8)} gold.`}}]}},
+ {title:'Shandora Ruins Dig',icon:'🏺',minDay:2,text:'Gan Fall points to the ruins of the City of Gold. "Dig. Whatever you find is yours."',opts:()=>{let cost=2,cur=null;const roll=()=>{const ids=shuffle([...new Set([...heroPool(S.hero.id),...neutralPoolFor(S.hero.id)])]).slice(0,3),t=Math.min(MAX_TIER,rollTier(S.day)+1);
+   cur=pickItem(ids,()=>t,'Dig it up');return [...cur,{label:`Dig deeper (${cost} gold): three new finds`,act:()=>{if(S.gold<cost)return {text:'You can\'t pay the diggers. Choose from what you found.',pick:cur};S.gold-=cost;cost+=2;return {text:'The shovels go deeper.',pick:roll()}}}]};return roll()}},
+ {title:'Gate of Babylon Vault',rarity:'legendary',minDay:7,icon:'💎',text:'Golden ripples open in the air. The King of Heroes is away, and his treasury is not.',opts:()=>{const ids=shuffle(Object.keys(ITEMS).filter(id=>ITEMS[id].special==='trophy'||ITEMS[id].special==='calamity')).slice(0,3);return [
+   ...pickItem(ids,()=>Math.min(MAX_TIER,S.day>=10?4:3),'Take'),{label:'Take a sealed treasure: an event-only power on an item you choose',act:pickEvEnch(3)}]}},
+ // Chains
+ {title:'Bulma\'s Dragon Radar',maxDay:8,icon:'🐉',text:'Bulma tosses you a beeping gadget. "Seven balls. Find them all and the dragon grants a wish. Don\'t lose it!"',opts:()=>[
+   dbOpt(),{label:`Sell the radar back to Capsule Corp: +${dGold(6)} gold`,act:()=>{S.gold+=dGold(6);return `+${dGold(6)} gold.`}}],when109:()=>(S.db109||0)<7},
+ {title:'Shenron Rises',hidden:true,rarity:'legendary',icon:'🐉',text:'The seven Dragon Balls glow and the sky turns black. "State your wish. I will grant one."',opts:()=>[
+   {label:'"Give me power no shop sells": choose an event-only power and the item that gets it',act:()=>{S.db109=0;S.dbWishes109=(S.dbWishes109||0)+1;return pickEvEnch(3)()}},
+   {label:'"Make me stronger": upgrade two items you choose',act:()=>{S.db109=0;S.dbWishes109=(S.dbWishes109||0)+1;return pickUp(2)()}},
+   {label:'"Bring back the fallen": regain all lost prestige',act:()=>{S.db109=0;S.dbWishes109=(S.dbWishes109||0)+1;const cap=D().prestige||20,g=Math.max(0,cap-S.prestige);S.prestige=cap;return `+${g} prestige. The balls scatter across the world again.`}}]},
+ {title:'Greed Island Cartridge',rarity:'rare',minDay:4,icon:'🎴',text:'A Joystation hums in a quiet room. With a License you can enter the game and keep a card.',req109:()=>S.lic109,opts:()=>[
+   {label:'Play for a spell card: choose an event-only power and the item that gets it',act:pickEvEnch(3)},
+   {label:'Sell the save file: +'+dGold(14)+' gold',act:()=>{S.gold+=dGold(14);return `+${dGold(14)} gold.`}}]},
+ {title:'DIO\'s Mansion Cellar',rarity:'rare',minDay:5,icon:'🏹',text:'A broken case in the cellar. One golden arrowhead still lies inside, humming.',opts:()=>[
+   {label:'Pierce an item with the Arrow: it activates one extra time, lose 3 prestige',act:()=>{if(S.prestige<=3)return 'The Arrow rejects you.';S.prestige-=3;return pickEnch('ev_arrow')()}},
+   {label:'Learn the Ripple from Zeppeli: Sunlight Yellow Overdrive on an item you choose',act:pickEnch('ev_hamon')},
+   {label:`Leave and sell the case: +${dGold(8)} gold`,act:()=>{S.gold+=dGold(8);return `+${dGold(8)} gold.`}}]},
+];
+for(const e of NEW){if(EVENTS.some(x=>x.title===e.title))throw new Error('EVENTS109 duplicate '+e.title);EVENTS.push(e)}
+window.EVENTS109_NEW=NEW.map(e=>e.title);
+// ---- Dragon Ball sightings once the chain has started ----
+for(const e of EVENTS){if(e.title==='Bulma\'s Dragon Radar'||e.title==='Shenron Rises')continue;const o=e.opts;e.opts=()=>{const L=o();if((S.db109||0)>0&&(S.db109||0)<7&&R()<.3)L.push(dbOpt());return L}}
+// ---- event picking: rarer events get likelier each day; chains and licenses ----
+pickEvent=function(){const sh=EVENTS.findIndex(e=>e.title==='Shenron Rises');if((S.db109||0)>=7)return sh;
+  const okE=e=>(!e.req109||e.req109())&&(!e.when109||e.when109());
+  const W={common:6,rare:3+.35*S.day,legendary:1+.3*S.day};
+  const ok=EVENTS.map((e,i)=>({e,i})).filter(({e})=>!e.hidden&&okE(e)&&(!e.hero||e.hero===S.hero.id)&&S.day>=(e.minDay||1)&&S.day<=(e.maxDay||99)&&!(S.seenEv||[]).includes(e.title));
+  const pool=ok.length?ok:EVENTS.map((e,i)=>({e,i})).filter(({e})=>!e.hidden&&okE(e)&&(!e.hero||e.hero===S.hero.id));let tot=pool.reduce((a,x)=>a+W[x.e.rarity||'common'],0),r=R()*tot;
+  for(const x of pool){r-=W[x.e.rarity||'common'];if(r<=0)return x.i}return pool[0].i};
+})();
 
 // ================= audio (synthesized, no files) =================
 const AUDIO={ctx:null,master:null,music:null,sfxOn:store.get('abSfx',true),musicOn:store.get('abMusic',false),last:{}};
@@ -12094,7 +12355,7 @@ function cardHTML(inst,o={}){
   const fusable=o.fuse&&recipesFor(inst).some(r=>canFuse(inst,r));
   const scaling=d.fx.find(f=>f.per||f.perRegen||f.chargedBonus||f.donorBonus||f.readyBonus),flankFx=d.fx.find(f=>f.t==='flank');
   const contractFx=d.fx.find(f=>f.t==='contract'),positionFx=d.fx.find(f=>f.position);
-  const scalingHint=positionFx?`<div class="synergy-badge" title="${esc(placementText(positionFx,inst).replace(/<[^>]*>/g,''))}">${positionFx.position.kind==='isolated'?'Clear space':'Touching '+positionFx.position.tag}</div>`:flankFx?`<div class="synergy-badge" title="${esc(baseFxText(flankFx,inst).replace(/<[^>]*>/g,''))}">Flank: Weapon | Weapon</div>`:contractFx?`<div class="synergy-badge">Contract ${contractFx.d}s</div>`:d.id==='exchange'?`<div class="synergy-badge">${inst.exchangeMode==='transmute'?'Transmute':'Protect'}</div>`:scaling?`<div class="synergy-badge" title="${esc(fxText(scaling,inst).replace(/<[^>]*>/g,''))}">${scaling.per?`+${scaling.per.v*VAL_MULT[inst.tier]} per ${esc(scaling.per.tag)}`:scaling.chargedBonus?`Charge: +${scaling.chargedBonus*VAL_MULT[inst.tier]}`:scaling.donorBonus?`First: +${scaling.donorBonus*VAL_MULT[inst.tier]} per Tool`:scaling.readyBonus?`Ready: +${scaling.readyBonus*VAL_MULT[inst.tier]}`:`+${scaling.perRegen.v*VAL_MULT[inst.tier]} per Regen (max +${scaling.perRegen.max*VAL_MULT[inst.tier]})`}</div>`:'';
+  const scalingHint=positionFx?`<div class="synergy-badge" title="${esc(placementText(positionFx,inst).replace(/<[^>]*>/g,''))}">${positionFx.position.kind==='isolated'?'Clear space':'Touching '+positionFx.position.tag}</div>`:flankFx?`<div class="synergy-badge" title="${esc(baseFxText(flankFx,inst).replace(/<[^>]*>/g,''))}">Flank: Weapon | Weapon</div>`:contractFx?`<div class="synergy-badge">Contract ${contractFx.d}s</div>`:d.id==='exchange'?`<div class="synergy-badge">${inst.exchangeMode==='transmute'?'Transmute':'Protect'}</div>`:scaling?`<div class="synergy-badge" title="${esc(fxText(scaling,inst).replace(/<[^>]*>/g,''))}">${scaling.per?`+${scaling.per.v*VAL_MULT[inst.tier]} per ${scaling.per.neu?'neutral ':''}${esc(scaling.per.tag)}`:scaling.chargedBonus?`Charge: +${scaling.chargedBonus*VAL_MULT[inst.tier]}`:scaling.donorBonus?`First: +${scaling.donorBonus*VAL_MULT[inst.tier]} per Tool`:scaling.readyBonus?`Ready: +${scaling.readyBonus*VAL_MULT[inst.tier]}`:`+${scaling.perRegen.v*VAL_MULT[inst.tier]} per Regen (max +${scaling.perRegen.max*VAL_MULT[inst.tier]})`}</div>`:'';
   const pairs=o.drag==='inv'||SCREEN==='combat'?activePairs(inst):[];
   const cdSk=o.sk||(SCREEN==='run'&&S&&S.skills)||{},cdBase=cdOf(inst),cdNow=cdOf(inst,cdSk),cdBoost=cdNow<cdBase-1e-6;
   return `<div class="card t${inst.tier} s${d.size} ${o.id?'':'idle'} ${o.sel?'sel':''} ${o.sold?'sold':''} ${pairs.length?'res-on':''}" style="--s:${d.size};--hc:${hc};grid-column:${o.slot!=null?(o.slot+1)+' / ':''}span ${d.size}" ${o.act?`data-act="${o.act}" data-arg="${o.arg}" tabindex="0" role="button"`:''} ${o.drag?`data-drag="${o.drag}"`:''} data-tt="${ttKey(inst)}" aria-label="${esc(d.name+' ('+TIERS[inst.tier]+'): '+plainDesc(inst).split('\n').slice(1).join('. '))}" ${o.id?`id="${o.id}"`:''}>
@@ -12238,6 +12499,56 @@ function specialtyPool(theme,h=S&&S.hero&&S.hero.id){const sp=SPECIALTY[theme];i
  for(const id of [...(h?heroPool(h):[]),...HEROES.flatMap(x=>heroPool(x.id)),...NEUTRAL]){const d=ITEMS[id];if(!d||seen.has(id)||d.special==='ult'||!sp.ok(d))continue;seen.add(id);out.push(id);if(own.has(id))out.push(id)}return out}
 const circleShop=()=>{const c=S&&S.hero&&circleOf(S.hero.id);return c?MERCHANT_SCENES[CIRCLE_SHOPS[c]]:null};
 const tagPlural=t=>({Weapon:'Weapons',Friend:'Friends',Tool:'Tools',Spell:'Spells',Relic:'Relics',Toxin:'Toxins',Clone:'Clones',Shadow:'Shadows',Contract:'Contracts',Disaster:'Disasters',Vehicle:'Vehicles'}[t]||t);
+// ===== MERCHANTS110 (Claude 2026-12-12, Max: "the only useful shop is the hero's exclusive shop and the others are just secondary") =====
+// Bazaar-style merchants: keyword shops (Burn, Shield, Speed), an enchanted-goods stall, a Gold-tier treasury and a Buyer who pays
+// double for one size. The circle guest shop also stocks neutral items of the day's tag, and some hours offer two merchants.
+(()=>{
+const art=id=>{const A=typeof ART!=='undefined'&&ART.items;return (A&&A[id]&&A[id].src)||''};
+const scene=(key,id,o)=>{MERCHANT_SCENES[key]=Object.assign({get portrait(){return art(id)}},o)};
+scene('rengoku','rengoku',{name:'Flame Hashira\'s Stall',icon:'🔥',card:'Burn items only',speaker:'Kyojuro Rengoku',greeting:'Welcome! Set your heart ablaze!',heroGreeting:'Welcome! Set your heart ablaze!',returnGreeting:'Back again? Splendid! Your spirit burns bright!',purchase:'A fine choice! Use it with all your heart!',weapon:'A blade that burns! Wield it well!',farewell:'Go forward, and never stop!'});
+scene('eisen','eisen',{name:'Eisen\'s Armory',icon:'🛡',card:'Shield items only',speaker:'Eisen',greeting:'Warriors who survive are the ones who guard well.',heroGreeting:'Warriors who survive are the ones who guard well.',returnGreeting:'Still standing. Good.',purchase:'It will hold.',weapon:'Keep your guard up when you swing it.',farewell:'Come back alive.'});
+scene('iida','iida',{name:'Iida Engine Works',icon:'⚡',card:'Haste and Charge items only',speaker:'Tenya Iida',greeting:'Welcome! Please browse in an orderly fashion!',heroGreeting:'Welcome! Please browse in an orderly fashion!',returnGreeting:'Punctual as ever! Excellent!',purchase:'Recipro-approved! Thank you!',weapon:'Handle that with proper safety procedures!',farewell:'Full throttle ahead!'});
+scene('hange','hange',{name:'Hange\'s Workshop',icon:'🧪',card:'Every item comes enchanted',speaker:'Hange Zoë',greeting:'Oh! A test subject! I mean, a customer!',heroGreeting:'Oh! A test subject! I mean, a customer!',returnGreeting:'You came back! Did the last one explode? No? Wonderful!',purchase:'Tell me EVERYTHING about how it performs!',weapon:'I modified it. Probably safely.',farewell:'Write down your results!'});
+scene('albedo','albedo',{name:'Nazarick Treasury',icon:'💎',card:'Gold items and better, at their price',speaker:'Albedo',greeting:'Lord Ainz permits you to browse. Do not touch what you cannot afford.',heroGreeting:'Lord Ainz permits you to browse. Do not touch what you cannot afford.',returnGreeting:'You again. Be quick.',purchase:'A worthy purchase. For a lesser being.',weapon:'Forged for the Supreme Beings. Try not to embarrass it.',farewell:'Leave. Quietly.'});
+scene('nami','nami',{name:'Nami\'s Treasure Exchange',icon:'🪙',card:'Pays double for one size of item',speaker:'Nami',greeting:'Got treasure? I pay well. Today, anyway.',heroGreeting:'Got treasure? I pay well. Today, anyway.',returnGreeting:'Back with more loot? Show me!',purchase:'Pleasure doing business!',weapon:'That one\'s worth a fortune, you know.',farewell:'Come back when you\'re rich!'});
+const has=(d,ts)=>d.fx.some(f=>ts.includes(f.t))||(d.onAllyUse&&d.onAllyUse.fx.some(f=>ts.includes(f.t)));
+Object.assign(SPECIALTY,{
+ rengoku:{only:'Burn only',ok:d=>has(d,['burn'])},
+ eisen:{only:'Shield only',ok:d=>has(d,['shield'])},
+ iida:{only:'Haste and Charge only',ok:d=>has(d,['haste','charge'])},
+ hange:{only:'Enchanted goods',ok:d=>!d.special,mod110:'ench'},
+ albedo:{only:'Gold and up',ok:d=>!d.special,mod110:'gold',minDay110:4},
+ nami:{only:'Buys one size at double price',ok:d=>!d.hero&&!d.special,mod110:'buyer'},
+});
+window.MERCHANTS110=['rengoku','eisen','iida','hange','albedo','nami'];
+// stock changes per merchant (after every roll and reroll)
+window.fix110=m=>{if(!m||m.kind!=='special')return;const sp=SPECIALTY[m.theme];if(!sp||!sp.mod110)return;
+  if(sp.mod110==='ench')for(const it of m.items){if(!it.ench)it.ench=pick(ENCH_POOL());it.price110=Math.round(price(it.id,it.tier)*1.25)}
+  if(sp.mod110==='gold')for(const it of m.items){it.tier=Math.min(MAX_TIER,Math.max(it.tier,2))}
+  if(sp.mod110==='buyer'&&!m.buySize110)m.buySize110=pick([1,2,3])};
+window.shopPrice110=it=>it.price110||price(it.id,it.tier);
+window.buyerMult110=inst=>{const m=S&&S.phase==='merchant'&&S.merchant;return m&&m.buySize110&&ITEMS[inst.id]&&ITEMS[inst.id].size===m.buySize110?2:1};
+{const _b=beginMerchantVisit;beginMerchantVisit=function(){fix110(S.merchant);const r=_b.apply(this,arguments);const m=S.merchant;if(m&&m.buySize110&&m.dialogue!==undefined)m.dialogue+=` Today I pay double for ${['','Small','Medium','Large'][m.buySize110]} items.`;return r}}
+// specialty theme picks: a theme needs enough stock and its day
+window.pickSpecial110=()=>{const ok=Object.keys(SPECIALTY).filter(k=>MERCHANT_SCENES[k]&&S.day>=(SPECIALTY[k].minDay110||1)&&specialtyPool(k).length>=4);return pick(ok.length?ok:Object.keys(SPECIALTY))};
+// guest shop: the circle's items plus neutral items of the day's tag
+window.guestMix110=(tag)=>{const g=guestPool(S.hero.id,tag),n=neutralPoolFor(S.hero.id).filter(id=>!tag||ITEMS[id].tags.includes(tag));return n.length?[...g,...n,...n]:g};
+// two merchants some hours: the second one is always a different kind
+{const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.choices,i=c.findIndex(x=>x.type==='merchant');
+  if(i<0||S.day<2||R()>=.35||c.some(x=>x.type==='boss')||c.filter(x=>x.type==='merchant').length>1)return;
+  const k0=c[i].kind,opts=['hero','neutral','special'].filter(k=>k!==k0);const k=k0==='hero'?pick(['neutral','special','special']):opts.includes('hero')?'hero':pick(opts);
+  c.splice(i+1,0,k==='special'?{type:'merchant',kind:'special',theme:pickSpecial110()}:{type:'merchant',kind:k})}}
+// framed portraits like the other specialty merchants
+const css=document.createElement('style');const sel=p=>MERCHANTS110.map(k=>`.merchant-${k} ${p}`).join(',');
+css.textContent=`${sel('.merchant-portrait')}{right:16px;bottom:-18px;height:150px;max-width:36%;object-fit:cover;object-position:center top;border:2px solid #d5ad71;border-bottom:0;border-radius:8px 8px 0 0;filter:drop-shadow(0 4px 8px #000b)}${sel('.merchant-lantern')}{display:none}@media(max-width:640px){${sel('.merchant-portrait')}{right:7px;bottom:-10px;height:132px;max-width:38%}}
+.merchant-rengoku{background:radial-gradient(ellipse at 50% 70%,#ff7a2a55,transparent 50%),repeating-linear-gradient(90deg,#2e1a12 0 8px,#4a2817 9px 70px,#22140e 71px 76px),linear-gradient(#5a2a14,#1c100a);border:1px solid #e0702a}
+.merchant-eisen{background:radial-gradient(ellipse at 50% 60%,#c8d2dc33,transparent 55%),repeating-linear-gradient(0deg,#2a2c30 0 10px,#36393e 11px 22px),linear-gradient(#3e4248,#181a1d);border:1px solid #a8b2bc}
+.merchant-iida{background:radial-gradient(ellipse at 50% 60%,#6ab0ff44,transparent 55%),repeating-linear-gradient(90deg,#e6ebf0 0 2px,transparent 3px 48px),linear-gradient(#2a4a78,#121e30);border:1px solid #7ab8ff}
+.merchant-hange{background:radial-gradient(ellipse at 50% 60%,#9be36a33,transparent 55%),repeating-linear-gradient(90deg,#2a261c 0 8px,#3a3426 9px 64px,#221e16 65px 70px),linear-gradient(#433a28,#1b1711);border:1px solid #a8c070}
+.merchant-albedo{background:radial-gradient(ellipse at 50% 55%,#ffd86a44,transparent 55%),repeating-linear-gradient(90deg,#2a1830 0 8px,#3c2244 9px 70px,#201226 71px 76px),linear-gradient(#3a2040,#140a18);border:1px solid #e0c060}
+.merchant-nami{background:radial-gradient(ellipse at 50% 60%,#ffb24a44,transparent 55%),repeating-linear-gradient(0deg,#1f3a4a 0 10px,#24465a 11px 22px),linear-gradient(#2c5470,#122230);border:1px solid #f0a040}`;
+document.head.appendChild(css);
+})();
 function merchantScene(m=S&&S.merchant){if(m&&m.kind==='special'&&S)return MERCHANT_SCENES[m.theme]||null;if(m&&m.kind==='guest'&&S)return circleShop();if(!m||m.kind!=='hero'||!S)return null;return S.hero.id==='ichigo'?MERCHANT_SCENES.urahara:S.hero.id==='naruto'?MERCHANT_SCENES.ramen:null}
 function merchantSceneKey(m=S&&S.merchant){const c=merchantScene(m);return c?Object.keys(MERCHANT_SCENES).find(k=>MERCHANT_SCENES[k]===c)||'':''}
 function beginMerchantVisit(){const c=merchantScene();if(!c)return;const key=merchantSceneKey();S.merchantVisits=S.merchantVisits||{};const visits=Math.max(0,Number(S.merchantVisits[key])||0);S.merchantVisits[key]=visits+1;S.merchant.dialogue=(visits?c.returnGreeting:c.heroGreeting)+(c.stock&&S.merchant.tag?' '+c.stock.replace('{tag}',tagPlural(S.merchant.tag)):'');S.merchant.reactions=0}
@@ -12342,12 +12653,12 @@ function stageHTML(){
   }
   if(S.phase==='merchant'){
     const M=S.merchant,rc=rerollCost();
-    return `${merchantSceneHTML()||heroStallHTML(M)}<div class="small">${usePanel()?'Tap to inspect, or drag':'Hover to inspect. Drag'} an item onto your board to buy it.</div><div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:price(it.id,it.tier),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
+    return `${merchantSceneHTML()||heroStallHTML(M)}<div class="small">${usePanel()?'Tap to inspect, or drag':'Hover to inspect. Drag'} an item onto your board to buy it.</div><div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:shopPrice110(it),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
     <div class="btns"><button data-act="reroll" ${S.gold<rc?'disabled':''}>🔄 Reroll (${rc}g)</button><button class="primary" data-act="cont">Leave shop →</button></div>`;
   }
   if(S.phase==='event'){
     const e=EVENTS[S.event.ev];
-    return `<div style="text-align:center"><div class="ev-ema">${choiceArt({style:'ema',tone:e.rarity||'common',glyph:EVENT_GI[e.title]||giOf(e.icon)||'scroll'})}</div><h2>${e.title}</h2><p>${e.text}</p></div><div class="btns" style="flex-direction:column;align-items:stretch">${S.event.opts.map((o,i)=>`<button data-act="evOpt" data-arg="${i}">${o.label}</button>`).join('')}</div>`;
+    return `<div style="text-align:center"><div class="ev-ema">${choiceArt({style:'ema',tone:e.rarity||'common',glyph:EVENT_GI[e.title]||giOf(e.icon)||'scroll'})}</div><h2>${e.title}</h2><p>${S.event.note?esc(S.event.note):e.text}</p></div><div class="btns" style="flex-direction:column;align-items:stretch">${S.event.opts.map((o,i)=>`<button data-act="evOpt" data-arg="${i}">${o.label}</button>`).join('')}</div>`;
   }
   if(S.phase==='msg')return `<h2>${S.msg.title}</h2><p>${S.msg.text}</p><div class="btns"><button class="primary" data-act="cont">Continue →</button></div>`;
   if(S.phase==='reward'){
@@ -12786,10 +13097,10 @@ function dropAfterFuse(d,e,src,z,mt){
     S.sel={k:'inv',uid:inst.uid};render();return;
   }
   if(d.kind==='shop'&&(zone==='board'||zone==='stash')){
-    const it=S.merchant.items[+d.arg],p=price(it.id,it.tier);
+    const it=S.merchant.items[+d.arg],p=shopPrice110(it);
     if(it.sold){render();return}
     if(S.gold<p){toast(`You need ${p} gold`);render();return}
-    if(acquire(it.id,it.tier,null,zone,slot,sIdx)){S.gold-=p;it.sold=true;S.sel=null;merchantPurchase(it.id);sfx('buy')}
+    if(acquire(it.id,it.tier,it.ench||null,zone,slot,sIdx)){S.gold-=p;it.sold=true;S.sel=null;merchantPurchase(it.id);sfx('buy')}
     render();return;
   }
   if(d.kind==='reward'&&(zone==='board'||zone==='stash')){
@@ -12809,7 +13120,7 @@ function makeSide(key,name,icon,color,hp,items,sk,heroId){
   s.items=items.map((inst,idx)=>({inst,idx,slot:inst.slot,def:ITEMS[inst.id],cd:cdOf(inst,sk),prog:0,haste:0,slow:0,freeze:0,fired:-99,dealt:0,uses:0}));
   {const o=new Array(BOARD_SLOTS).fill(0);let ok=s.items.every(it=>Number.isInteger(it.slot)&&it.slot>=0&&it.slot+it.def.size<=BOARD_SLOTS&&o.slice(it.slot,it.slot+it.def.size).every(x=>!x)&&(o.fill(1,it.slot,it.slot+it.def.size),true));
    if(!ok){let n=0;for(const it of s.items){it.slot=n;n+=it.def.size}}}
-  s.tagCount=tag=>s.items.filter(o=>o.def.tags.includes(tag)).length;
+  s.tagCount=(tag,neu)=>s.items.filter(o=>o.def.tags.includes(tag)&&(!neu||!o.def.hero)).length;
   s.pas=passiveOf(heroId);
   if(s.pas){if(s.pas.hp){s.max+=s.pas.hp;s.hp+=s.pas.hp}if(s.pas.cd)for(const it of s.items)it.cd*=s.pas.cd(it)}
   if(sk.objectControl)for(const it of s.items)if(it.def.tags.includes('Relic')){const rt=s.items.find(o=>o.slot===it.slot+it.def.size&&o.def.tags.includes('Weapon'));if(rt&&!rt.objectControlDone){rt.prog+=1.5;rt.objectControlDone=true}}
@@ -13370,7 +13681,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
  load(){if(window.STAGE3D&&window.STAGE3D.moves&&window.STAGE3D.figs.gojo)return Promise.resolve(true);if(STG.loading)return STG.loading;
   // STAGE-PRELOAD-1212 (Max: the stage should show up sooner): all the stage scripts download in parallel and still run
   // in order (async=false), instead of one round trip after another
-  const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/exits.js','stage/sword.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js','stage/story.js','stage/neutral.js']);
+  const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/exits.js','stage/sword.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js','stage/story.js','stage/neutral.js','stage/neutral108.js']);
   const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   STG.loading=Promise.all(all.map(ordered)).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
  // fetch the stage in the background as soon as the game is idle, so the first fight opens with it already loaded
@@ -13546,7 +13857,7 @@ function useItem(me,foe,it){
   if(it.def.overload&&!it.broken)breakItem(me,it,me);
   if(it.def.escalate){const e=it.def.escalate;it.emp=it.emp||{};it.emp[e.t]=(it.emp[e.t]||0)+e.v*VAL_MULT[it.inst.tier];it.rank=(it.rank||0)+1}
   {const _T=it.tr||it.def;if(_T.rankUp||_T.multiply||_T.devour)if(it.tr||it.def.special==='enemy')enemyTraits(me,foe,it)}
-  for(const o of me.items)if(o!==it&&!o.broken&&o.def.onAllyUse&&it.def.tags.includes(o.def.onAllyUse.tag)){const parts=o.def.onAllyUse.fx.map(fx=>applyFx(me,foe,o,fx,1)).filter(Boolean);if(parts.length)log(me,`${itemIcon(o.def)} ${o.def.name} triggers: ${parts.join(', ')}`)}
+  for(const o of me.items)if(o!==it&&!o.broken&&o.def.onAllyUse&&it.def.tags.includes(o.def.onAllyUse.tag)&&(!o.def.onAllyUse.neu||!it.def.hero)){const parts=o.def.onAllyUse.fx.map(fx=>applyFx(me,foe,o,fx,1)).filter(Boolean);if(parts.length)log(me,`${itemIcon(o.def)} ${o.def.name} triggers: ${parts.join(', ')}`)}
 }
 function step(){
   F.ticks++;
@@ -14963,7 +15274,7 @@ const ACT={
     if(c.type==='freeUp'){S.event={ev:FORGE_EV,opts:forgeOpts(true),free:true};S.phase='event';return}
     if(c.type==='merchant'&&c.kind==='forge'){S.event={ev:FORGE_EV,opts:forgeOpts(false)};S.phase='event';return}
     if(c.type==='merchant'){
-      const pool=c.kind==='hero'?heroPool(S.hero.id):c.kind==='special'&&specialtyPool(c.theme).length>=4?specialtyPool(c.theme):c.kind==='guest'?guestPool(S.hero.id,c.tag):neutralPoolFor(S.hero.id);
+      const pool=c.kind==='hero'?heroPool(S.hero.id):c.kind==='special'&&specialtyPool(c.theme).length>=4?specialtyPool(c.theme):c.kind==='guest'?guestMix110(c.tag):neutralPoolFor(S.hero.id);
       const seen=c.kind==='neutral'?(S.neutralSeen=S.neutralSeen||{}):{};S.merchant={kind:c.kind,tag:c.tag||null,theme:c.theme||null,pool,rerolls:0,seen,items:shopItems(pool,seen)};S.phase='merchant';beginMerchantVisit();
     }else if(c.type==='event'){
       S.event={ev:c.ev,opts:EVENTS[c.ev].opts()};S.phase='event';(S.seenEv=S.seenEv||[]).push(EVENTS[c.ev].title);
@@ -15010,8 +15321,8 @@ const ACT={
   },
   selShop:i=>{if(!usePanel())return 'norender';S.sel={k:'shop',i:+i};sfx('click')},
   selReward:i=>{if(!usePanel())return 'norender';S.sel={k:'reward',i:+i};sfx('click')},
-  buy:()=>{const it=S.merchant.items[S.sel.i],p=price(it.id,it.tier);if(it.sold||S.gold<p)return;if(acquire(it.id,it.tier)){S.gold-=p;it.sold=true;S.sel=null;merchantPurchase(it.id);sfx('buy')}},
-  reroll:()=>{const c=rerollCost();if(S.gold<c)return;S.gold-=c;S.merchant.rerolls++;S.merchant.items=shopItems(S.merchant.pool,shopSeen(S.merchant));if(S.merchant.kind==='neutral')S.neutralSeen=S.merchant.seen;S.sel=null;sfx('click')},
+  buy:()=>{const it=S.merchant.items[S.sel.i],p=shopPrice110(it);if(it.sold||S.gold<p)return;if(acquire(it.id,it.tier,it.ench||null)){S.gold-=p;it.sold=true;S.sel=null;merchantPurchase(it.id);sfx('buy')}},
+  reroll:()=>{const c=rerollCost();if(S.gold<c)return;S.gold-=c;S.merchant.rerolls++;S.merchant.items=shopItems(S.merchant.pool,shopSeen(S.merchant));fix110(S.merchant);if(S.merchant.kind==='neutral')S.neutralSeen=S.merchant.seen;S.sel=null;sfx('click')},
   take:()=>{const it=S.reward.items[S.sel.i];if(acquire(it.id,it.tier,it.ench)){sfx('buy');finishHour()}},
   sell:()=>{const it=findInv(S.sel.uid);if(!it)return;S.gold+=sellPrice(it);S.board=S.board.filter(x=>x!==it);S.stash=S.stash.filter(x=>x!==it);S.sel=null;sfx('sell');toast(`Sold for ${sellPrice(it)}g`)},
   fuse:i=>{const inst=findInv(S.sel.uid);if(inst)fuse(inst,RECIPES[+i])},
@@ -15019,7 +15330,7 @@ const ACT={
   right:()=>{const it=findInv(S.sel.uid);if(it&&S.board.includes(it))nudge(it,1)},
   toStash:()=>{if(S.stash.length>=STASH_MAX)return toast('Stash is full');const it=findInv(S.sel.uid);S.board=S.board.filter(x=>x!==it);S.stash.push(it)},
   toBoard:()=>{const it=findInv(S.sel.uid);if(boardUsed()+ITEMS[it.id].size>BOARD_SLOTS)return toast('Not enough board space');S.stash=S.stash.filter(x=>x!==it);boardPut(it)},
-  evOpt:i=>{const e=EVENTS[S.event.ev];const text=S.event.opts[+i].act();if(S.event.free){toast(text);S.event=null;S.choices=S.choices.filter(c=>c.type!=='freeUp'||S.freeUps>0);S.phase='choose';render();return}S.msg={title:`${e.icon} ${e.title}`,text};S.phase='msg';sfx('click')},
+  evOpt:i=>{const e=EVENTS[S.event.ev];const text=S.event.opts[+i].act();if(text&&typeof text==='object'&&text.pick){S.event.opts=text.pick;S.event.note=text.text||'';sfx('click');render();return}if(S.event.free){toast(text);S.event=null;S.choices=S.choices.filter(c=>c.type!=='freeUp'||S.freeUps>0);S.phase='choose';render();return}S.msg={title:`${e.icon} ${e.title}`,text};S.phase='msg';sfx('click')},
   cont:()=>{sfx('click');const merchant=merchantScene();if(S.phase==='merchant'&&merchant)toast(merchant.speaker+': '+merchant.farewell);if(S.arcReturnWithoutHour){S.arcReturnWithoutHour=false;S.phase='choose';S.choices=S.choices.filter(c=>c.type!=='ichigoArc');return}finishHour()},
   skill:i=>{const chosen=S.skillChoices[+i],k=SKILLS.find(x=>x.k===chosen.k)||chosen;gainSkill(S.skills,k);S.pendingSkills--;S.skillChoices=S.pendingSkills>0?rollSkillChoices():null;sfx('level');toast(`Learned ${k.name}`)},
   ultOk:()=>{S.ultShow=null;sfx('merge')},
