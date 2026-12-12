@@ -18,7 +18,7 @@ S3.mount=function(el,cfg){
  S3.unmount();const T=window.THREE;if(!T)return false;
  const cv=document.createElement('canvas');cv.className='s3-cv';cv.setAttribute('aria-hidden','true');el.appendChild(cv);
  const pops=document.createElement('div');pops.className='s3-pops';el.appendChild(pops);
- let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'low-power'})}catch(e){cv.remove();pops.remove();return false}
+ let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'low-power'});R.debug.checkShaderErrors=false}catch(e){cv.remove();pops.remove();return false}
  R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.setPixelRatio(1);
  const scene=new T.Scene();
  const grad=new T.DataTexture(new Uint8Array(TOON),3,1,T.RedFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
@@ -88,8 +88,10 @@ function size(){if(!st)return;const W=st.el.clientWidth,H=st.el.clientHeight;if(
  const gz=st.gz||1;let hh=3.05;const asp=fw/fh;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;const c=st.cam;c.left=-hh*asp;c.right=hh*asp;c.top=hh+1.95*gz;c.bottom=-hh+1.95*gz;c.updateProjectionMatrix();st.unit=2*hh/fh;st.W=W;st.H=H}
 // ---------- frame loop ----------
 function frame(now){if(!st||!st.run)return;const s=st;const real=Math.min(.05,(now-s.last)/1000);s.last=now;
+ // fast fights (2x/4x) take a few bigger sub-steps instead of one full step per speed unit, so a frame costs about the
+ // same at 4x as at 1x and the stage holds 60 fps (Max 12-12; the springs are exact for any step, timers are time-based)
  const sp=(s.cfg.speed?s.cfg.speed():1)*(s.slow||1);
- if(sp>0){if(s.stop>0)s.stop-=real;else{const rate=1+Math.min(1,Math.max(0,(S3.backlog()-1)/2)),n=Math.max(1,Math.round(sp*rate)),dt=real*sp*rate/n;for(let i=0;i<n;i++)step(dt)}}
+ if(sp>0){if(s.stop>0)s.stop-=real;else{const rate=1+Math.min(1,Math.max(0,(S3.backlog()-1)/2)),n=Math.min(3,Math.max(1,Math.ceil(real*sp*rate/.034))),dt=real*sp*rate/n;for(let i=0;i<n;i++)step(dt)}}
  s.cam.position.copy(s.camBase);if(s.shake>0&&!s.rm){const a=s.shake*s.unit;s.cam.position.addScaledVector(s.camRight,(Math.random()-.5)*2*a).addScaledVector(s.camUp,(Math.random()-.5)*2*a);s.shake=Math.max(0,s.shake-real*14)}
  // idle stage (nothing flying, nobody moving) redraws at 30 fps; any action goes back to full rate
  const idle=!s.FX.length&&!s.POPS.length&&s.shake<=0&&['a','b'].every(k=>{const f=s.f[k];return f.vel.lengthSq()<.01&&f.pos.y<.01});
@@ -342,7 +344,7 @@ function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 //  - big moves (k:'big') never overlap another big move, from either side,
 //  - when moves pile up the whole stage plays faster (up to 2x) to catch up; past MAXWAIT a card is not staged at all
 //    (its numbers still pop, with a small flinch), so the stage never falls far behind the fight.
-const MAXWAIT=3;
+const MAXWAIT=2;
 S3.hopTo=(f,to,d,h)=>{const from=f.pos.clone().setY(0),dist=from.distanceTo(to);f.hop={from,to:to.clone().setY(0),t:0,d:d||Math.min(.38,.16+dist*.07),h:h||Math.min(.7,.2+dist*.12)};f.vel.set(0,0,0);f.o.rotation.x=0;f.o.rotation.z=0};
 function runMove(mv,me,foe,o,id){
  // still away from his spot when the next move starts: jump straight back first, then begin (moves measure from home)
@@ -358,7 +360,10 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
  const busy=Math.max(0,(me.busy||0)-s.t);
  if(m.k==='quick'){const d=runMove(mv,me,foe,{...o,busy:busy>0},id);me.lastUse={id,at:s.t,land:s.t+d};return d}
  let start=s.t+busy;if(m.k==='big')start=Math.max(start,s.bigUntil||0);const wait=start-s.t;
- if(wait>MAXWAIT){K.pose(me,{aR:-1.4},.3);return Math.min(wait,.2)}
+ // two cards waiting on one fighter: only one of them is staged (Max 12-12: "if two skills queue then only one plays",
+ // less clutter); the extra card's numbers still pop with a small flinch
+ if(wait>MAXWAIT||(wait>.02&&(me.pend||0)>s.t)){K.pose(me,{aR:-1.4},.3);return Math.min(wait,.2)}
+ if(wait>.02)me.pend=start;
  const len=m.len||1.4;me.busy=start+len;me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
  if(wait<.02)return runMove(mv,me,foe,o,id);
  K.at(wait,()=>{if(st===s)runMove(mv,me,foe,o,id)});return wait+(m.d||0)};

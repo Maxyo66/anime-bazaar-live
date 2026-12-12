@@ -29,6 +29,9 @@ function saiBuild(K){const {g,b}=shinobi(K,{top:YEL,pants:YEL,sleeve:YEL,cuff:RE
  b.body.add(K.box(.44,.035,.2,CAPE,0,.627,-.035));for(const sd of [-1,1]){b.body.add(K.box(.07,.12,.03,CAPE,sd*.15,.56,.117));const fb=K.cyl(.036,.036,.02,BLK,sd*.15,.585,.142,10);fb.rotation.x=Math.PI/2;b.body.add(fb)}
  b.cape=K.group();b.cape.position.set(0,.62,-.135);b.body.add(b.cape);b.capeS=[];let par=b.cape;
  for(let i=0;i<3;i++){const s=K.group();if(i)s.position.y=-.3;par.add(s);const w=.44+i*.05;s.add(K.box(w,.31,.022,CAPE,0,-.15,0));if(i===2)s.add(K.box(w+.02,.035,.03,CAPE2,0,-.29,0));b.capeS.push(s);par=s}
+ // a real neck (Max 12-12: the head sat on the collar with nothing joining it): a skin column rising out of the suit's
+ // collar into the base of the skull, with the head lifted to show it
+ b.head.position.y=.72;b.body.add(K.cyl(.064,.074,.17,SK,0,.66,0,12));b.body.add(K.cyl(.077,.082,.025,YEL2,0,.618,0,12));
  saiHead(K,b);g.userData.b=b;return {g,b}}
 // the cape hangs straight in the world (it swings back as he leans forward) and streams out behind when he moves
 function saiIdle(f,t,dt){const b=f.b;if(!b.capeS)return;const sp=Math.min(1.0,Math.hypot(f.vel.x,f.vel.z)/3+Math.abs(f.vel.y)*.12+(f.flags.wind||0));const ln=b.body?b.body.rotation.x:0;const k=1-Math.exp(-8*dt);

@@ -7,6 +7,7 @@
 (function(){
 'use strict';const S3=window.STAGE3D;if(!S3)return;const MV=S3.moves,FIN=S3.finish=S3.finish||{},SET=S3.finSet=S3.finSet||{};
 const clamp01=x=>Math.max(0,Math.min(1,x)),ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,easeOut=k=>1-(1-k)*(1-k),lerp=(a,b,k)=>a+(b-a)*k;
+const smooth01=x=>{x=clamp01(x);return x*x*(3-2*x)};
 const ST=()=>S3._st&&S3._st();
 // ---------- the loser's flight: taken out of the physics (flags.fin) and flown along a path we control ----------
 // path(k) -> position; spin around the body; onLand at the end. The fighter stays where it lands.
@@ -230,13 +231,27 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
  const pre=s.fxRoot.children.slice();
  P.root.visible=false;K.add(P.root,(e,dt)=>{P.root.rotation.y+=(dt||.016)*(o.turn||.02);return true});
  const veil=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:o.veilCol??(kind==='namek'?0xe8f4ee:0xeef2f8),transparent:true,opacity:0,depthTest:false,depthWrite:false}));veil.renderOrder=999;veil.castShadow=false;veil.visible=false;K.add(veil,(e)=>e.t<(dur+.2)||(veil.visible=false));
+ // the stage does not linger as a flat block of buildings over the globe (Max 12-12): as the view pulls out, every
+ // building, rock and tree of the stage wraps round the curve of the planet (each piece carried to the same arc
+ // distance on the sphere and tilted to stand on it, so the far scenery sinks under the horizon), and settles flat
+ // into the surface; wide sheets that cannot bend (ground planes, merged tile sets) go out under the veil
+ let bend=null;const bendStage=(H)=>{const b=smooth01((H-H0*1.15)/(R*.3-H0*1.15));if(b<=0&&!bend)return;
+  if(!bend){bend=[];const bx=new T.Box3(),v=K.V();for(const grp of [s.world,s.decals])for(const c of grp.children){bx.setFromObject(c);if(bx.isEmpty())continue;const z=bx.getSize(v),ctr=bx.getCenter(K.V());
+    bend.push({c,grp,wide:Math.max(z.x,z.z)>14,c0:K.V(ctr.x,0,ctr.z),p0:c.position.clone(),q0:c.quaternion.clone(),sy:c.scale.y,vis:c.visible})}}
+  const sq=Math.max(.02,1-smooth01((H-R*.2)/(R*.5-R*.2))),Q=new T.Quaternion(),I=new T.Quaternion(),ax=K.V(),hz=K.V(),cn=K.V(),rel=K.V();
+  for(const e of bend){const {c}=e;if(e.wide){if(H>R*.3)c.visible=false;c.scale.y=e.sy*Math.max(.05,sq);c.updateMatrix();continue}
+   const d=Math.hypot(e.c0.x,e.c0.z),th=Math.min(1.5,d/R);hz.set(e.c0.x,0,e.c0.z);if(d>1e-4)hz.multiplyScalar(1/d);ax.set(hz.z,0,-hz.x);
+   Q.setFromAxisAngle(ax,th);Q.slerpQuaternions(I,Q,b);cn.set(0,-R,0).addScaledVector(K.V(0,1,0),R*Math.cos(th)).addScaledVector(hz,R*Math.sin(th));cn.lerpVectors(e.c0,cn,b).sub(e.grp.position);
+   rel.copy(e.p0).sub(K.V(e.c0.x,-e.grp.position.y,e.c0.z)).applyQuaternion(Q);c.position.copy(cn).add(rel);c.quaternion.copy(Q).multiply(e.q0);c.scale.y=e.sy*sq;c.updateMatrix()}};
  let farHid=0;const bigs=[];const bg0=s.scene.background?s.scene.background.clone():new T.Color(0x111111),bg1=new T.Color(0x04050c);const D=30+3*R;s.cam.far=D+4*R;s.cam.near=.1;
  K.add(K.group(),(e)=>{const u=ease(clamp01(e.t/dur)),H=H0*Math.pow(H1/H0,u),w=(H-H0)/(H1-H0);const c=c0.clone().lerp(Pc.clone().add(up.clone().multiplyScalar(R*(o.lift??.05))),w);
   s.camBase.copy(c).addScaledVector(dir,D);s.cam.left=-H*asp;s.cam.right=H*asp;s.cam.top=H;s.cam.bottom=-H;s.cam.updateProjectionMatrix();s.unit=2*H/(s.R.domElement.height||180);
   if(s.scene.background&&s.scene.background.isColor)s.scene.background.copy(bg0).lerp(bg1,clamp01(w*4));P.root.visible=H>Math.min(H0*1.4,R*.55);if(!farHid&&H>H0*1.4){farHid=1;s.world.children.forEach(c=>{const b=new T.Box3().setFromObject(c),z=b.getSize(K.V());if(z.x>30||z.z>30){c.visible=false;bigs.push(c)}})}
   // the climb out through the sky: a veil of cloud-white haze swells over the view as the stage gives way to the globe,
   // so the hand-over never pops; it peaks exactly at the switch and thins away as the planet comes clear
-  {const x=Math.log(H/(R*.3))/.42,op=(o.veil??.9)*Math.exp(-x*x/2);veil.visible=op>.01;veil.material.opacity=op;veil.position.copy(s.camBase).addScaledVector(dir,-2);veil.quaternion.copy(s.cam.quaternion);veil.scale.set(H*asp*2.2,H*2.2,1)}P.stars.visible=H>R*.25;const showStage=H<R*.6;s.world.visible=s.decals.visible=showStage;if(P.clouds)P.clouds.visible=!showStage;pre.forEach(c=>{if(c!==P.root&&c!==P.stars&&!c.userData.inSpace)c.visible=showStage});s.scene.children.forEach(c=>{if(c.userData.amb&&!c.userData.inSpace)c.visible=showStage});if(!showStage)s.fxRoot.children.forEach(c=>{if(c!==P.root&&c!==P.stars&&c!==veil&&!c.userData.inSpace&&c.visible&&!pre.includes(c))c.visible=false});['a','b'].forEach(k=>{if(s.f[k].o)s.f[k].o.visible=showStage&&!s.f[k].flags.hidden});
+  // the stage does not linger as a little block on the globe (Max 12-12): as the planet comes in, every building,
+  // tree and rock of the stage settles flat into the surface (world squashed to nothing) and is gone before the veil clears
+  {const x=Math.log(H/(R*.3))/.42,op=(o.veil??.9)*Math.exp(-x*x/2);veil.visible=op>.01;veil.material.opacity=op;veil.position.copy(s.camBase).addScaledVector(dir,-2);veil.quaternion.copy(s.cam.quaternion);veil.scale.set(H*asp*2.2,H*2.2,1)}P.stars.visible=H>R*.25;const showStage=H<R*.6;s.world.visible=s.decals.visible=showStage;bendStage(H);if(P.clouds)P.clouds.visible=!showStage;pre.forEach(c=>{if(c!==P.root&&c!==P.stars&&!c.userData.inSpace)c.visible=showStage});s.scene.children.forEach(c=>{if(c.userData.amb&&!c.userData.inSpace)c.visible=showStage});if(!showStage)s.fxRoot.children.forEach(c=>{if(c!==P.root&&c!==P.stars&&c!==veil&&!c.userData.inSpace&&c.visible&&!pre.includes(c))c.visible=false});['a','b'].forEach(k=>{if(s.f[k].o)s.f[k].o.visible=H<R*.35&&!s.f[k].flags.hidden});
   if(o.tick)o.tick(u,e.t,H);return e.t<dur});
  // a blast at the stage spot: a dome of light swelling over the surface, then a pressure band racing round the globe
  P.blast=(r=R*.4,col=0xffc878,life=3)=>{const g=K.group();g.position.set(0,0,0);const d=new T.Mesh(new T.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),K.BM(col,.85));const core=new T.Mesh(new T.SphereGeometry(.6,20,10,0,Math.PI*2,0,Math.PI/2),K.BM(0xfff4dc,.9));g.add(d,core);d.castShadow=core.castShadow=false;

@@ -1158,7 +1158,15 @@ body.anim-off .home-heroes .hero{transform:none!important}
 /* STAGE3D-1209: pixel diorama fight stage (Max 2026-12-09). Stage strip replaces the portrait row; small portraits, clock and
    speed buttons sit over it; damage numbers are pixel-font pop-ups that hop off the fighter. */
 .cstage.s3on{position:relative;display:block;height:var(--s3h,330px);margin:8px 0;border-radius:12px;overflow:hidden;border:1px solid #5c4733;background:#0d0a12}
-.cstage:not(.s3on) .s3box{display:none}.s3on .s3box{position:absolute;inset:0}
+.cstage:not(.s3on) .s3box{display:none}
+/* RESULT-DOCK-1212 (Max: "i dont like the fact that i have to scroll down to press the victory screen"): the fight result docks to
+   the bottom of the window, so Continue is always on screen and the stage (winner's pose) stays in view above it */
+.result.dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:60;width:min(980px,calc(100vw - 24px));margin:0;padding:10px 18px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;text-align:left;box-shadow:0 12px 34px #000b;animation:dockUp .35s ease-out both}
+.result.dock h2{font-size:40px;margin:0;line-height:1}.result.dock .report{margin:0;gap:4px 16px}.result.dock .report div{font-size:12px}
+.result.dock .vpose{grid-column:1/-1;margin:0 auto}.result.dock button{font-size:17px;padding:10px 22px}
+@keyframes dockUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (max-width:720px){.result.dock{grid-template-columns:1fr;text-align:center;gap:8px;padding:10px}.result.dock h2{font-size:30px}.result.dock .report{display:none}}
+@media (prefers-reduced-motion:reduce){.result.dock{animation:none}}.s3on .s3box{position:absolute;inset:0}
 .s3-cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .s3-pops{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 .s3-pop{position:absolute;left:0;top:0;opacity:0;font:700 24px Silkscreen,monospace;color:#fff;white-space:nowrap;will-change:transform,opacity;text-shadow:2px 0 #1a0f14,-2px 0 #1a0f14,0 2px #1a0f14,0 -2px #1a0f14,2px 2px #1a0f14,-2px 2px #1a0f14,2px -2px #1a0f14,-2px -2px #1a0f14}
@@ -8229,13 +8237,13 @@ const PASSIVES={
  denji:{name:'Devil Heart',icon:'💓',desc:'Whenever you damage yourself, gain 1 regen (up to 5 per fight).',dmg:(s,it)=>isW(it)&&s.sk.engineRestart===1?1.2:1,onSelf(s){if((s.dh=(s.dh||0))<(s.sk.engineRestart===1?12:s.items&&s.items.some(o=>o.def.heartCap&&!o.broken)?8:5)){s.dh++;s.regen+=s.sk.engineRestart===1?3:1}}},
  maomao:{name:'Poison Tolerance',icon:'🍵',desc:'Take 40% less Poison damage. Hurting yourself makes your next Toxin apply +2 Poison (first 4 times). Your heals restore +1 per 5 enemy Poison (maximum +3).',taken:(s,v,k)=>k==='poison'?Math.round(v*(s.sk.apNotes===1?.3:.6)):v},
  misaka:{name:'Electromaster',icon:'⚡',desc:'Every 3rd Weapon activation also fires chain lightning for 30% of that hit (Railgun: 60%).',dmg:(s,it)=>isW(it)&&s.sk.calibration===1?1.25:1,
-   onUse(s,f,it){const zn=s.sk.calibration===1?2:3,z0=s.zap||0;if(isW(it)){s.zap=z0+(it.kurokoTp?2:1);it.kurokoTp=false}if(isW(it)&&Math.floor(s.zap/zn)>Math.floor(z0/zn)){for(const o of s.items)if(o.def.dischargeShield&&!o.broken){const sh=Math.round(o.def.dischargeShield*VAL_MULT[o.inst.tier]*(1+(s.sk.shieldMult||0)));s.shield+=sh}const df=it.def.fx.find(x=>x.t==='dmg')||{t:'dmg',v:0},d=Math.max(Math.round(fxVal(df,it.inst,s.tagCount,s)*(df.dischargeMult||.3)*(s.sk.calibration===1?1.5:1)),df.v>0?DISCHARGE_MIN*VAL_MULT[it.inst.tier]:0);if(d>0){damage(f,d,'hit');if(!F.skipping)VFX.lightning(cardEl(s,it),avEl(f),'#ffe04a');log(s,`⚡ Chain lightning: ${d} dmg`)}}}},
+   onUse(s,f,it){const zn=s.sk.calibration===1?2:3,z0=s.zap||0;if(isW(it)){s.zap=z0+(it.kurokoTp?2:1);it.kurokoTp=false}if(isW(it)&&Math.floor(s.zap/zn)>Math.floor(z0/zn)){for(const o of s.items)if(o.def.dischargeShield&&!o.broken){const sh=Math.round(o.def.dischargeShield*VAL_MULT[o.inst.tier]*(1+(s.sk.shieldMult||0)));s.shield+=sh}const df=it.def.fx.find(x=>x.t==='dmg')||{t:'dmg',v:0},d=Math.max(Math.round(fxVal(df,it.inst,s.tagCount,s)*(df.dischargeMult||.3)*(s.sk.calibration===1?1.5:1)),df.v>0?DISCHARGE_MIN*VAL_MULT[it.inst.tier]:0);if(d>0){damage(f,d,'hit');if(fx2d())VFX.lightning(cardEl(s,it),avEl(f),'#ffe04a');log(s,`⚡ Chain lightning: ${d} dmg`)}}}},
  jotaro:{name:'Star Platinum: The World',icon:'⏱️',desc:'Every 10s Star Platinum stops time for 1.5s: every enemy item is Frozen.'},
  ryuko:{name:'Life Fiber Synchronization',icon:'🧵',desc:'Deal up to 50% more damage the lower your HP. Dropping to half HP Hastes your Weapons for 2s (twice per fight).',dmg:s=>(s.sk.senketsuResolve===1?1.6:1)+.5*Math.max(0,1-s.hp/s.max)},
  andy:{name:'Undead × Unluck',icon:'🧟',shortDesc:'Revive once at 30% HP. Bank up to +50 points of disaster crit chance through contact, blood attacks and missed crits.',desc:'Revive once per fight at 30% HP. Hurting yourself banks +5% Unluck; a Disaster that misses its crit banks +10%.',revive:.3,
    onUse(s,f,it){if(s.hp>0&&allFx(it.inst).some(x=>x.t==='selfdmg'&&x.v>0)){s.unluck=Math.min(50,s.unluck+(s.fuukoDouble?10:5));s.fuukoDouble=false}}},
  fuuko:{name:'Unluck',icon:'🌩️',desc:'Your crits have a 30% chance to cause a disaster: 12 bonus damage per day to the enemy, and 3 to you.',
-   onCrit(s,f){if(R()<.3){const d=12*Math.max(1,S?S.day:1);damage(f,d,'hit');damage(s,3,'self');if(!F.skipping)VFX.lightning(avEl(s),avEl(f),'#ffe04a');log(s,`🌩️ Unluck disaster! ${d} dmg`)}}},
+   onCrit(s,f){if(R()<.3){const d=12*Math.max(1,S?S.day:1);damage(f,d,'hit');damage(s,3,'self');if(fx2d())VFX.lightning(avEl(s),avEl(f),'#ffe04a');log(s,`🌩️ Unluck disaster! ${d} dmg`)}}},
  juiz:{name:'Unjustice',icon:'⚖️',desc:'Whenever you gain shield, deal 25% of it as damage to the enemy.',onShield(s,f,v){const d=Math.round(v*.25);if(d>0)damage(f,d,'hit')}},
  vegeta:{name:'Prince of All Saiyans',icon:'👑',desc:'+8% crit chance, and your crits deal 2.5× instead of 2×. Crit chance is capped at 100%.',crit:.08,critMult:2.5,
    onCrit(s,f,it){if(it.critActUse===it.uses)return;it.critActUse=it.uses;if(it.def.critShield&&(it.critShieldUses||0)<it.def.critShieldMax){it.critShieldUses=(it.critShieldUses||0)+1;const sh=Math.round(it.def.critShield*VAL_MULT[it.inst.tier]*(1+(s.sk.shieldMult||0)));s.shield+=sh;log(s,`💜 ${it.def.name} crit ${it.critShieldUses}/${it.def.critShieldMax}: +${sh} Shield`)}if(s.sk.royalPride===1){s.royalUses=(s.royalUses||0)+1;const sh=Math.round(6*(1+(s.sk.shieldMult||0)));s.shield+=sh;log(s,`👑 Royal Pride: +${sh} Shield`)}}},
@@ -9476,7 +9484,7 @@ const fx104=(it,t)=>it.def.fx.find(f=>f.t===t);
  const _applyFx=applyFx;
  applyFx=function(me,foe,it,fx,m){
   if(fx.t==='slow'){const kk=has104(me,'slowLonger104');if(kk||fx.grow104){let d=fx.d;if(fx.grow104)d+=Math.min((fx.max||9)-fx.d,fx.grow104*Math.max(0,(it.uses||1)-1));if(kk)d+=fx104(kk,'slowLonger104').d;fx={...fx,d}}}
-  if(fx.t==='freeze'&&fx.biggest104){if(it.def.tierScale&&it.inst)fx=tierFx(fx,it.inst.tier);const T=foe.items.filter(o=>!o.broken).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx).slice(0,fx.n);for(const o of T)o.freeze+=fx.d;if(T.length&&!F.skipping){sfx('freeze');for(const o of T)VFX.freeze(cardEl(foe,o))}if(T.length)freezeHook104(me,foe);return T.length?`froze ${T.map(o=>o.def.name).join(', ')}`:''}
+  if(fx.t==='freeze'&&fx.biggest104){if(it.def.tierScale&&it.inst)fx=tierFx(fx,it.inst.tier);const T=foe.items.filter(o=>!o.broken).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx).slice(0,fx.n);for(const o of T)o.freeze+=fx.d;if(T.length)fxCard(()=>{sfx('freeze');for(const o of T)VFX.freeze(cardEl(foe,o))});if(T.length)freezeHook104(me,foe);return T.length?`froze ${T.map(o=>o.def.name).join(', ')}`:''}
   if(fx.halfOnly104&&me.hp>me.max*.5)return '';
   if(fx.slowedOnly104&&!(foe&&foe.items.some(o=>!o.broken&&o.slow>0)))return '';
   if(fx.t==='shield'&&fx.armorDmg104)me.armorUp=true;
@@ -10921,7 +10929,7 @@ function readTransparentWorld(defender,attack){
  const weapon=defender.items.filter(it=>it.def.tags.includes('Weapon')).sort((a,b)=>a.slot-b.slot)[0];
  if(weapon)weapon.prog=Math.min(weapon.cd,weapon.prog+2);
  log(defender,`👁️ <b>Transparent World</b>: +${shield} Shield${weapon?`, ${weapon.def.name} charged 2s`:''} (once per fight)`);
- if(!F.skipping){pop(defender,'Transparent World','shield');VFX.shield(avEl(defender))}
+ if(!F.skipping){pop(defender,'Transparent World','shield');if(fx2d())VFX.shield(avEl(defender))}
 }
 
 // ================= Character ultimate trials: reusable state/claim flow =================
@@ -12905,8 +12913,8 @@ function damage(side,v,kind,crit,bypassShield=false){
   if(!F.skipping){
     pop(side,(crit?'💥':'')+'-'+v,crit?'crit':kind==='burn'?'burn':kind==='poison'?'poison':'hit');
     sfx(crit?'crit':kind==='burn'?'burn':kind==='poison'?'poison':'hit');
-    if(SET.anim!=='off'&&document.body.classList.contains('ui-manga')&&(crit||v>=side.max*0.06))mangaFx(side,kind,crit);
-    if(SET.anim==='full'&&SET.shake&&(crit||v>=side.max*0.08)){const el=$('#side-'+side.key);if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
+    if(!STG.on&&SET.anim!=='off'&&document.body.classList.contains('ui-manga')&&(crit||v>=side.max*0.06))mangaFx(side,kind,crit);
+    if(!STG.on&&SET.anim==='full'&&SET.shake&&(crit||v>=side.max*0.08)){const el=$('#side-'+side.key);if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
   }
   return v;
 }
@@ -12921,7 +12929,7 @@ function jotaroTimeStop(s){
  for(const o of foe.items)if(!o.broken)o.freeze=Math.max(o.freeze||0,d+(ky&&o.slow>0?ky.def.stopSlowed:0));
  for(const o of s.items)if(o.def.stopShield&&!o.broken){const sh=Math.round(o.def.stopShield*VAL_MULT[o.inst.tier]*(1+(s.sk.shieldMult||0)));s.shield+=sh}
  s.timeStops=(s.timeStops||0)+1;log(s,`⏱️ <b>Star Platinum: The World</b>: time stops for ${d}s`);
- if(!F.skipping)for(const o of foe.items){const el=cardEl(foe,o);if(el)VFX.freeze(el)}
+ fxCard(()=>{for(const o of foe.items){const el=cardEl(foe,o);if(el)VFX.freeze(el)}});
 }
 function ryukoSync(s){
  if(s.heroId!=='ryuko'||s.hp<=0)return;
@@ -13170,11 +13178,11 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
       return `${d} dmg; ${tm?`${spent} Shield spent`:`Protect: ${Math.round(fx.v*VAL_MULT[it.inst.tier]*(1+(me.sk.shieldMult||0)))} Shield`}`;
     }
     case 'stripShield':{const removed=Math.min(Math.max(0,foe.shield),fx.v*VAL_MULT[it.inst.tier]);foe.shield-=removed;return `${removed} enemy Shield removed`}
-    case 'shield':{if(fx.armorMark)me.armorUp=true;if(it.syncShield){me.shield+=Math.round(it.syncShield*(1+(me.sk.shieldMult||0)))}if(me.heroId==='edward'&&me.sk.equivalentRebound===1){const eh=Math.round(fxVal(fx,it.inst,me.tagCount,me)*.4);if(eh>0)heal(me,eh)}const bonus=fx.emptyBonus&&it.castOpening&&it.startedWithoutShield?fx.emptyBonus*VAL_MULT[it.inst.tier]:0;const s=Math.round((v+bonus)*m*(1+(me.sk.shieldMult||0)));me.shield+=s;if(me.res&&me.res.elric_brothers&&(pairIs(it.def,'automail')||it.def.id==='alphonse')){const other=me.items.find(o=>!o.broken&&o!==it&&pairIs(o.def,it.def.id==='alphonse'?'automail':'alphonse'));if(other)chargeCombatItem(other,.5)}if(me.pas&&me.pas.onShield)me.pas.onShield(me,foe,s);if(!F.skipping){pop(me,'🛡+'+s,'sh');sfx('shield');VFX.shield(avEl(me))}return `+${s} shield`}
-    case 'heal':{if(it.def.id==='meat'&&me.res&&me.res.second_helping)for(const o of me.items)if(isW(o))o.slow=0;if(fx.repairFirst){const br=me.items.find(o=>o.broken);if(br){br.broken=false;br.prog=0;return `repaired ${br.def.name}`}}const h=Math.round(v*(it.foodMult||1)*resLook(me.resHeal,it.def)*(it.def.id==='meat'&&me.res&&me.res.second_helping?1.5:1)*(it.def.id==='flowers'&&me.res&&me.res.hero_party?1.5:1)*m*(1+(me.sk.healMult||0))),room=Math.max(0,me.max-me.hp);heal(me,h);if(fx.overflow&&h>room){const o=Math.round((h-room)*(1+(me.sk.shieldMult||0)));me.shield+=o;if(!F.skipping)pop(me,'🛡+'+o,'sh')}const cl=(me.poison>0?1:0)+(me.burn>0?1:0);if(me.poison>0)me.poison--;if(me.burn>0)me.burn--;if(!F.skipping)VFX.heal(hpEl(me));return `+${h} heal`+(cl?` (cleansed ${cl})`:'')}
+    case 'shield':{if(fx.armorMark)me.armorUp=true;if(it.syncShield){me.shield+=Math.round(it.syncShield*(1+(me.sk.shieldMult||0)))}if(me.heroId==='edward'&&me.sk.equivalentRebound===1){const eh=Math.round(fxVal(fx,it.inst,me.tagCount,me)*.4);if(eh>0)heal(me,eh)}const bonus=fx.emptyBonus&&it.castOpening&&it.startedWithoutShield?fx.emptyBonus*VAL_MULT[it.inst.tier]:0;const s=Math.round((v+bonus)*m*(1+(me.sk.shieldMult||0)));me.shield+=s;if(me.res&&me.res.elric_brothers&&(pairIs(it.def,'automail')||it.def.id==='alphonse')){const other=me.items.find(o=>!o.broken&&o!==it&&pairIs(o.def,it.def.id==='alphonse'?'automail':'alphonse'));if(other)chargeCombatItem(other,.5)}if(me.pas&&me.pas.onShield)me.pas.onShield(me,foe,s);if(!F.skipping){pop(me,'🛡+'+s,'sh');sfx('shield');if(fx2d())VFX.shield(avEl(me))}return `+${s} shield`}
+    case 'heal':{if(it.def.id==='meat'&&me.res&&me.res.second_helping)for(const o of me.items)if(isW(o))o.slow=0;if(fx.repairFirst){const br=me.items.find(o=>o.broken);if(br){br.broken=false;br.prog=0;return `repaired ${br.def.name}`}}const h=Math.round(v*(it.foodMult||1)*resLook(me.resHeal,it.def)*(it.def.id==='meat'&&me.res&&me.res.second_helping?1.5:1)*(it.def.id==='flowers'&&me.res&&me.res.hero_party?1.5:1)*m*(1+(me.sk.healMult||0))),room=Math.max(0,me.max-me.hp);heal(me,h);if(fx.overflow&&h>room){const o=Math.round((h-room)*(1+(me.sk.shieldMult||0)));me.shield+=o;if(!F.skipping)pop(me,'🛡+'+o,'sh')}const cl=(me.poison>0?1:0)+(me.burn>0?1:0);if(me.poison>0)me.poison--;if(me.burn>0)me.burn--;if(fx2d())VFX.heal(hpEl(me));return `+${h} heal`+(cl?` (cleansed ${cl})`:'')}
     case 'regen':{const r=Math.round(v*m);me.regen+=r;return `+${r} regen`}
-    case 'burn':{const b=Math.round((v+(me.sk.burnBonus||0))*m);foe.burn+=b;if(!F.skipping){pop(foe,'🔥+'+b,'burn');VFX.burn(avEl(foe))}it.dealt+=b*2;return `${b} burn`}
-    case 'poison':{const p=Math.round((v+(me.sk.poisonBonus||0))*m);foe.poison+=p;if(p>0&&me.sk.curseShelter&&!me.curseSheltered){me.curseSheltered=true;me.shield+=me.sk.curseShelter;log(me,`Curtain: +${me.sk.curseShelter} Shield (once per fight)`)}if(!F.skipping){pop(foe,'☠+'+p,'poison');VFX.poison(avEl(foe))}it.dealt+=p*3;return `${p} poison`}
+    case 'burn':{const b=Math.round((v+(me.sk.burnBonus||0))*m);foe.burn+=b;if(!F.skipping){pop(foe,'🔥+'+b,'burn');if(fx2d())VFX.burn(avEl(foe))}it.dealt+=b*2;return `${b} burn`}
+    case 'poison':{const p=Math.round((v+(me.sk.poisonBonus||0))*m);foe.poison+=p;if(p>0&&me.sk.curseShelter&&!me.curseSheltered){me.curseSheltered=true;me.shield+=me.sk.curseShelter;log(me,`Curtain: +${me.sk.curseShelter} Shield (once per fight)`)}if(!F.skipping){pop(foe,'☠+'+p,'poison');if(fx2d())VFX.poison(avEl(foe))}it.dealt+=p*3;return `${p} poison`}
     case 'selfSlow':{const T=targets(me,it,fx.to);for(const o of T)o.slow+=fx.d;return T.length?`your ${T.length} Weapon${T.length>1?'s':''} weighed down ${fx.d}s`:''}
     case 'scout':{if(foe.hp>me.hp){me.scoutCrit=Math.max(me.scoutCrit||0,fx.v);return `power level over 9000: Weapons +${Math.round(fx.v*100)}% crit`}return ''}
     case 'analyze':{const ids=foe.items.map(o=>o.def.id);me.analyzed=me.analyzed||new Set();const n0=analysisCount(me);const nx=ids.find(id=>!me.analyzed.has(id));if(nx)me.analyzed.add(nx);else me.extraAnalysis=(me.extraAnalysis||0)+1;const n1=analysisCount(me);return n1>n0?`Analysis ${n1}`:''}
@@ -13225,8 +13233,8 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
     case 'selfdmg':{const sv=Math.round(v*(me.pas&&me.pas.self||1)*(me.heroId==='deku'&&me.sk.heroInstinct===1?.5:1)*(fx.lowHalf&&it.castLow?.5:1)*(me.res&&me.res.symbol_peace&&it.def.id==='ofa100'?.5:1)*(me.res&&me.res.bulma_trunks&&it.def.id==='final_explosion'?.5:1));me.selfTotal=(me.selfTotal||0)+sv;damage(me,sv,'self');testedDose(me);if(me.pas&&me.pas.onSelf)me.pas.onSelf(me);return `−${sv} self`}
     case 'haste':{const T=targets(me,it,fx.to),hd=fx.d+(fx.lowExtra&&me.hp<=me.max*.5?fx.lowExtra:0)+(fx.grow?Math.min((fx.max||9)-fx.d,fx.grow*Math.max(0,(it.uses||1)-1)):0);for(const o of T)o.haste=Math.min(6,o.haste+hd);return T.length?`haste ${T.length}`:''}
     case 'charge':{const T=targets(me,it,fx.to).filter(o=>!fx.smallW||(isW(o)&&o.def.size===1)),full=fx.fullOnce&&!it.fullDone;if(full)it.fullDone=true;const cv=fx.v*(fx.lowMult&&me.hp<=me.max*.5?fx.lowMult:1);for(const o of T)chargeCombatItem(o,full?Math.max(cv,o.cd-o.prog):cv);return T.length?`charge ${T.length}`:''}
-    case 'slow':{const T=(fx.allW?foe.items.filter(o=>!o.broken&&isW(o)):fx.biggest?foe.items.filter(o=>!o.broken).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx).slice(0,fx.n):pickEnemy(foe,fx.n,'slow')).filter(o=>!(isW(o)&&(foe.slowWard||0)>F.ticks*TICK));if(T.length)for(const g of me.items)if(g.def.onFoeSlowed&&!g.broken&&g!==it)for(const f of g.def.onFoeSlowed.fx){const r=applyFx(me,foe,g,f,1);if(r)log(me,`${itemIcon(g.def)} ${g.def.name} strikes the slowed foe: ${r}`)}for(const o of T){o.slow+=fx.d;if(!F.skipping){const el=cardEl(foe,o);if(el){const r=el.getBoundingClientRect();VFX.ring(r.left+r.width/2,r.top+r.height/2,'#b07cff',8,50,.4,4)}}}return T.length?`slow ${T.length}`:''}
-    case 'freeze':{const T=pickEnemy(foe,fx.n,'freeze');for(const o of T)o.freeze+=fx.d;if(!F.skipping){sfx('freeze');for(const o of T)VFX.freeze(cardEl(foe,o))}return T.length?`freeze ${T.length}`:''}
+    case 'slow':{const T=(fx.allW?foe.items.filter(o=>!o.broken&&isW(o)):fx.biggest?foe.items.filter(o=>!o.broken).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx).slice(0,fx.n):pickEnemy(foe,fx.n,'slow')).filter(o=>!(isW(o)&&(foe.slowWard||0)>F.ticks*TICK));if(T.length)for(const g of me.items)if(g.def.onFoeSlowed&&!g.broken&&g!==it)for(const f of g.def.onFoeSlowed.fx){const r=applyFx(me,foe,g,f,1);if(r)log(me,`${itemIcon(g.def)} ${g.def.name} strikes the slowed foe: ${r}`)}for(const o of T){o.slow+=fx.d;fxCard(()=>{const el=cardEl(foe,o);if(el){const r=el.getBoundingClientRect();VFX.ring(r.left+r.width/2,r.top+r.height/2,'#b07cff',8,50,.4,4)}});}return T.length?`slow ${T.length}`:''}
+    case 'freeze':{const T=pickEnemy(foe,fx.n,'freeze');for(const o of T)o.freeze+=fx.d;fxCard(()=>{sfx('freeze');for(const o of T)VFX.freeze(cardEl(foe,o))});return T.length?`freeze ${T.length}`:''}
   }
   return '';
 }
@@ -13236,23 +13244,47 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
 // out the card that fires. Engine/figures/moves live in stage/*.js and load only when a fight can use them (three.js is
 // vendor/three.min.js, ~600 KB). The stage turns on only when BOTH fighters have a figure; otherwise the old portrait row
 // and card animations stay. Rollout goes hero by hero (Gojo + Frieza first).
-const STAGE_FIGS={heroes:{gojo:'gojo',goku:'goku',vegeta:'vegeta',luffy:'luffy',tanjiro:'tanjiro',naruto:'naruto',edward:'edward',frieren:'frieren',deku:'deku',ichigo:'ichigo',levi:'levi',saitama:'saitama',jinwoo:'jinwoo',ainz:'ainz',denji:'denji',maomao:'maomao',misaka:'misaka',ryuko:'ryuko',jotaro:'jotaro',andy:'andy',shinra:'shinra'},foes:{'Beerus':'beerus','Meruem':'meruem','Kaguya Ōtsutsuki':'kaguya','Yhwach':'yhwach','Frieza':'frieza1','Kaido':'kaido','Akaza':'akaza','Madara Uchiha':'madara','Scar':'scar','Aura':'aura','Aura the Guillotine':'aura','Muscular':'muscular','Kugo Ginjo':'ginjo','Xcution':'ginjo','Zeke Yeager':'beast','Boros':'boros','Igris':'igris','Shalltear':'shalltear','Shalltear Bloodfallen':'shalltear','Katana Man':'katana','Suirei':'suirei','Accelerator':'accel','Nui Harime':'nui','DIO':'dio','Victor':'victor','Arthur Boyle':'arthur','Ryomen Sukuna':'sukuna','Cursed Spirit':'curse','Mahito':'mahito','Muzan Kibutsuji':'muzan','Hand Demon':'handdemon','Daki':'daki','Father':'father','Chimera Ant':'chimant','Chimera Soldiers':'chimera','Lust':'lust','Garou':'garou','Mystic Beast':'mbeast','Psykos':'psykos','Makima':'makima','Zombie Devil':'zombiedevil','Sosuke Aizen':'aizen','Hollow':'hollow','Ulquiorra':'ulq','Tomura Shigaraki':'shig','Nomu':'nomu','Himiko Toga':'toga','Macht':'macht','Linie':'linie','Saibaman':'saibaman','Ginyu Force':'ginyu','Rogue Ninja':'rogueninja','Kisame Hoshigaki':'kisame','Marine Captain':'marine','Gifters':'gifter','King the Wildfire':'king','Female Titan':'ftitan','UMA Beasts':'umabeast','Billy':'billy','Pure Titan':'ptitan_a'},grounds:{'Beerus':'beerusplanet','Meruem':'gorteau','Kaguya Ōtsutsuki':'kaguyaice','Yhwach':'wahrwelt','Frieza':'namek','Kaido':'onigashima','Akaza':'mugen','Madara Uchiha':'war','Scar':'eastcity','Aura':'granat','Aura the Guillotine':'granat','Muscular':'forestcamp','Kugo Ginjo':'xcution','Xcution':'xcution','Zeke Yeager':'shiganshina','Boros':'acity','Igris':'jobcastle','Shalltear':'valkfield','Shalltear Bloodfallen':'valkfield','Katana Man':'rainstreet','Suirei':'shifort','Accelerator':'railyard','Nui Harime':'honnouji','DIO':'cairo','Victor':'dc1865','Arthur Boyle':'company8','Ryomen Sukuna':'malshrine','Cursed Spirit':'shibuya','Mahito':'shibuya','Muzan Kibutsuji':'infinity','Hand Demon':'fujikasane','Daki':'yoshiwara','Father':'fatherlair','Chimera Ant':'ngl','Chimera Soldiers':'undercentral','Lust':'undercentral','Garou':'mahq','Mystic Beast':'zcity','Psykos':'mahq','Makima':'mshrine','Zombie Devil':'zombietown','Sosuke Aizen':'fakekarakura','Hollow':'hueco','Ulquiorra':'lasnoches','Tomura Shigaraki':'deika','Nomu':'usj','Himiko Toga':'forestcamp','Macht':'weise','Linie':'granat','Saibaman':'namek','Ginyu Force':'namek','Rogue Ninja':'war','Kisame Hoshigaki':'war','Marine Captain':'onigashima','Gifters':'onigashima','King the Wildfire':'onigashima','Female Titan':'shiganshina','UMA Beasts':'dc1865','Billy':'dc1865','Pure Titan':'shiganshina'}};
-const STG={on:false,tick:-1,delay:{},loading:null,
+const STAGE_FIGS={heroes:{gojo:'gojo',goku:'goku',vegeta:'vegeta',luffy:'luffy',tanjiro:'tanjiro',naruto:'naruto',edward:'edward',frieren:'frieren',deku:'deku',ichigo:'ichigo',levi:'levi',saitama:'saitama',jinwoo:'jinwoo',ainz:'ainz',denji:'denji',maomao:'maomao',misaka:'misaka',ryuko:'ryuko',jotaro:'jotaro',andy:'andy',shinra:'shinra'},foes:{'Beerus':'beerus','Meruem':'meruem','Kaguya Ōtsutsuki':'kaguya','Yhwach':'yhwach','Frieza':'frieza1','Kaido':'kaido','Akaza':'akaza','Madara Uchiha':'madara','Scar':'scar','Aura':'aura','Aura the Guillotine':'aura','Muscular':'muscular','Kugo Ginjo':'ginjo','Xcution':'ginjo','Zeke Yeager':'beast','Boros':'boros','Igris':'igris','Shalltear':'shalltear','Shalltear Bloodfallen':'shalltear','Katana Man':'katana','Suirei':'suirei','Accelerator':'accel','Nui Harime':'nui','DIO':'dio','Victor':'victor','Arthur Boyle':'arthur','Ryomen Sukuna':'sukuna','Cursed Spirit':'curse','Mahito':'mahito','Muzan Kibutsuji':'muzan','Hand Demon':'handdemon','Daki':'daki','Father':'father','Chimera Ant':'chimant','Chimera Soldiers':'chimera','Lust':'lust','Garou':'garou','Mystic Beast':'mbeast','Psykos':'psykos','Makima':'makima','Zombie Devil':'zombiedevil','Sosuke Aizen':'aizen','Hollow':'hollow','Ulquiorra':'ulq','Tomura Shigaraki':'shig','Nomu':'nomu','Himiko Toga':'toga','Macht':'macht','Linie':'linie','Saibaman':'saibaman','Ginyu Force':'ginyu','Rogue Ninja':'rogueninja','Kisame Hoshigaki':'kisame','Marine Captain':'marine','Gifters':'gifter','King the Wildfire':'king','Female Titan':'ftitan','UMA Beasts':'umabeast','Billy':'billy','Pure Titan':'ptitan_a','UMA Autumn':'umabeast','Goku':'goku'},grounds:{'Beerus':'beerusplanet','Meruem':'gorteau','Kaguya Ōtsutsuki':'kaguyaice','Yhwach':'wahrwelt','Frieza':'namek','Kaido':'onigashima','Akaza':'mugen','Madara Uchiha':'war','Scar':'eastcity','Aura':'granat','Aura the Guillotine':'granat','Muscular':'forestcamp','Kugo Ginjo':'xcution','Xcution':'xcution','Zeke Yeager':'shiganshina','Boros':'acity','Igris':'jobcastle','Shalltear':'valkfield','Shalltear Bloodfallen':'valkfield','Katana Man':'rainstreet','Suirei':'shifort','Accelerator':'railyard','Nui Harime':'honnouji','DIO':'cairo','Victor':'dc1865','Arthur Boyle':'company8','Ryomen Sukuna':'malshrine','Cursed Spirit':'shibuya','Mahito':'shibuya','Muzan Kibutsuji':'infinity','Hand Demon':'fujikasane','Daki':'yoshiwara','Father':'fatherlair','Chimera Ant':'ngl','Chimera Soldiers':'undercentral','Lust':'undercentral','Garou':'mahq','Mystic Beast':'zcity','Psykos':'mahq','Makima':'mshrine','Zombie Devil':'zombietown','Sosuke Aizen':'fakekarakura','Hollow':'hueco','Ulquiorra':'lasnoches','Tomura Shigaraki':'deika','Nomu':'usj','Himiko Toga':'forestcamp','Macht':'weise','Linie':'granat','Saibaman':'namek','Ginyu Force':'namek','Rogue Ninja':'war','Kisame Hoshigaki':'war','Marine Captain':'onigashima','Gifters':'onigashima','King the Wildfire':'onigashima','Female Titan':'shiganshina','UMA Beasts':'dc1865','Billy':'dc1865','Pure Titan':'shiganshina','UMA Autumn':'dc1865','Goku':'namek'}};
+const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
  figFor(side){if(side.key==='a')return STAGE_FIGS.heroes[side.heroId]||null;const nm=String(side.name||'').split(' — ')[0].replace(/ \(.*\)$/,'');return STAGE_FIGS.foes[nm]||(side.heroId&&STAGE_FIGS.heroes[side.heroId])||null},
  eligible(){return !!(F&&SET.stage3d!==false&&SET.anim!=='off'&&typeof WebGLRenderingContext!=='undefined'&&STG.figFor(F.a)&&STG.figFor(F.b))},
  load(){if(window.STAGE3D&&window.STAGE3D.moves&&window.STAGE3D.figs.gojo)return Promise.resolve(true);if(STG.loading)return STG.loading;
-  const one=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  STG.loading=(window.THREE?Promise.resolve():one('vendor/three.min.js')).then(()=>one('stage/stage3d.js')).then(()=>one('stage/exits.js')).then(()=>one('stage/sword.js')).then(()=>one('stage/figures.js')).then(()=>one('stage/moves.js')).then(()=>one('stage/goku.js')).then(()=>one('stage/vegeta.js')).then(()=>one('stage/luffy.js')).then(()=>one('stage/kaido.js')).then(()=>one('stage/tanjiro.js')).then(()=>one('stage/akaza.js')).then(()=>one('stage/naruto.js')).then(()=>one('stage/madara.js')).then(()=>one('stage/edward.js')).then(()=>one('stage/scar.js')).then(()=>one('stage/frieren.js')).then(()=>one('stage/aura.js')).then(()=>one('stage/deku.js')).then(()=>one('stage/muscular.js')).then(()=>one('stage/ichigo.js')).then(()=>one('stage/ginjo.js')).then(()=>one('stage/levi.js')).then(()=>one('stage/zeke.js')).then(()=>one('stage/saitama.js')).then(()=>one('stage/boros.js')).then(()=>one('stage/jinwoo.js')).then(()=>one('stage/igris.js')).then(()=>one('stage/ainz.js')).then(()=>one('stage/nazarick.js')).then(()=>one('stage/shalltear.js')).then(()=>one('stage/denji.js')).then(()=>one('stage/katana.js')).then(()=>one('stage/maomao.js')).then(()=>one('stage/suirei.js')).then(()=>one('stage/misaka.js')).then(()=>one('stage/accel.js')).then(()=>one('stage/ryuko.js')).then(()=>one('stage/nui.js')).then(()=>one('stage/jotaro.js')).then(()=>one('stage/crusaders.js')).then(()=>one('stage/dio.js')).then(()=>one('stage/andy.js')).then(()=>one('stage/victor.js')).then(()=>one('stage/shinra.js')).then(()=>one('stage/arthur.js')).then(()=>one('stage/sukuna.js')).then(()=>one('stage/muzan.js')).then(()=>one('stage/father.js')).then(()=>one('stage/garou.js')).then(()=>one('stage/makima.js')).then(()=>one('stage/aizen.js')).then(()=>one('stage/shigaraki.js')).then(()=>one('stage/macht.js')).then(()=>one('stage/dbmon.js')).then(()=>one('stage/ninja.js')).then(()=>one('stage/opmon.js')).then(()=>one('stage/ftitan.js')).then(()=>one('stage/umamon.js')).then(()=>one('stage/finishers.js')).then(()=>one('stage/skins.js')).then(()=>one('stage/calamity.js')).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
- start(){STG.stop();if(!STG.eligible())return;const fight=F;STG.load().then(ok=>{if(!ok||F!==fight||SCREEN!=='combat'||F.skipping)return;const row=document.querySelector('.cstage'),box=row&&row.querySelector('.s3box');if(!box)return;
+  // STAGE-PRELOAD-1212 (Max: the stage should show up sooner): all the stage scripts download in parallel and still run
+  // in order (async=false), instead of one round trip after another
+  const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/exits.js','stage/sword.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js']);
+  const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  STG.loading=Promise.all(all.map(ordered)).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
+ // fetch the stage in the background as soon as the game is idle, so the first fight opens with it already loaded
+ preload(){if(STG.loading||SET.stage3d===false||SET.anim==='off'||typeof WebGLRenderingContext==='undefined')return;const go=()=>{try{STG.load()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:4000});else setTimeout(go,1500)},
+ // STAGE-EARLYFX-1212 (Max: card effects showed before the stage appeared): while the stage loads, the fight clock waits
+ // (STG.wait, see loop) and card effects/numbers queue in STG.pend; they play once the stage is up, or as the old 2D
+ // effects if it cannot load (8 s cap so a slow connection never stalls a fight)
+ start(){STG.stop();if(!STG.eligible())return;const fight=F;STG.wait=true;STG.pend=[];
+  const done=()=>{if(F!==fight||!STG.wait)return;STG.wait=false;const q=STG.pend;STG.pend=[];if(!F.skipping&&!F.over)for(const fn of q)try{fn()}catch(e){}};
+  setTimeout(done,8000);
+  STG.load().then(ok=>{if(!ok||F!==fight||SCREEN!=='combat'||F.skipping)return done();const row=document.querySelector('.cstage'),box=row&&row.querySelector('.s3box');if(!box)return done();
   const nm=String(F.b.name||'').split(' — ')[0].replace(/ \(.*\)$/,'');
   const okm=STAGE3D.mount(box,{a:STG.figFor(F.a),b:STG.figFor(F.b),skinA:F.a.skin&&F.a.skin.id,skinB:F.b.skin&&F.b.skin.id,ground:STAGE_FIGS.grounds[nm]||'market',fine:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
    speed:()=>!F||F!==fight?0:F.over?1:F.paused?0:(F.speed||1),shield:k=>F===fight&&F[k]?F[k].shield:0});
-  if(okm){row.classList.add('s3on');STG.on=true}})},
- stop(){STG.on=false;STG.delay={};if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
+  if(okm){row.classList.add('s3on');STG.on=true}done()}).catch(done)},
+ stop(){STG.on=false;STG.delay={};STG.wait=false;STG.pend=[];if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
  // play the card on the stage; true = staged (skip the old card animation)
  play(me,foe,it,crit,light){if(!STG.on||!window.STAGE3D)return false;const d=STAGE3D.use(me.key,it.def.id,{crit,light});if(d<0)return false;STG.tick=F.ticks;STG.delay={a:d,b:d};return true},
  owns(it){return STG.on&&window.STAGE3D&&STAGE3D.hasMove(it.def.id)},
  num(side,text,cls){const d=STG.tick===F.ticks?(STG.delay[side.key]||0):0;STAGE3D.num(side.key,String(text).replace(/^(\D*)-/,'$1'),cls,d)}};
+// While the pixel stage is up it is the only place the fight is drawn (Max 2026-12-12: the old visual-style effects
+// still showed over the diorama): the old 2D effects aimed at the portraits / full screen are dropped. Effects on the
+// item cards themselves (freeze frost on a card, slow) stay, since the boards are still on screen.
+{const quiet=['burn','poison','heal','shield','crit','ring','punch','slash','sphere','beam','lightning','signature','cutin'];
+ for(const k of quiet)if(typeof VFX[k]==='function'){const f0=VFX[k];VFX[k]=function(...a){if(STG.on)return k==='cutin'?Promise.resolve():undefined;return f0.apply(this,a)}}
+ if(typeof HFX.play==='function'){const p0=HFX.play;HFX.play=function(...a){if(STG.on)return;return p0.apply(this,a)}}}
+addEventListener('load',()=>setTimeout(()=>STG.preload(),1200)); // STAGE-PRELOAD-1212
+// STAGE-OLDFX-1212 (Max: "the old visual style effects still appear on screen even though we have the new diorama style"):
+// fighter-level 2D effects (shield/heal/burn/poison/lightning on the portraits and HP bars) stay off while the pixel stage
+// is up; the stage shows its own numbers. Board-card markers (freeze/slow on the item cards) still play.
+function fx2d(){return !!F&&!F.skipping&&!STG.on&&!STG.wait}
+// board-card markers (freeze/slow on the item cards) wait with the card effects while the stage loads
+function fxCard(fn){if(!F||F.skipping)return;if(STG.wait)STG.pend.push(fn);else fn()}
 const avEl=side=>$('#av-'+side.key);
 const hpEl=side=>$('#hpbar-'+side.key);
 const cardEl=(side,it)=>$(`#c-${side.key}-${it.idx}`);
@@ -13288,7 +13320,9 @@ const FXQ={MAXWAIT:3,side:{},bigUntil:0,fight:null,
 function itemVfx(me,foe,it,crit,light){return FXQ.use(me,foe,it,crit,light)}
 function itemVfxNow(me,foe,it,crit,light){
   if(F.skipping)return;
+  if(STG.wait){STG.pend.push(()=>itemVfxNow(me,foe,it,crit,light));return} // STAGE-EARLYFX-1212
   if(STG.play(me,foe,it,crit,light))return; // STAGE3D-1209: staged card replaces the old card animation
+  if(STG.on){customAttackSound(it.def,light,it);return} // no staged move for this card: no old 2D animation over the stage either
   const hs=HERO_SIGS[it.def.id];if(hs){const [k,col,ho={}]=hs,dst=ho.self?avEl(me):avEl(foe);customAttackSound(it.def,light,it);HFX.play(k,cardEl(me,it),dst,col,{...(light?{...ho,big:false,huge:false,count:Math.min(ho.count||1,2)}:ho),transmute:it.def.id==='exchange'&&exMode(me,it)==='transmute'});if(crit)VFX.crit(dst);return}
   const v=vfxFor(it.def);if(!v)return;
   const [type,color,opt={}]=v,src=cardEl(me,it),dst=avEl(foe);
@@ -13318,9 +13352,9 @@ function useItem(me,foe,it){
   it.castLow=me.hp<=me.max*.4;it.castAfterHeal=(me.healedTotal||0)>(it.healMark||0);it.healMark=me.healedTotal||0;it.castAfterSelf=(me.selfTotal||0)>(it.selfMark||0);it.selfMark=me.selfTotal||0;it.healStart=me.healedTotal||0;
   const prepared=!!it.externallyCharged;it.externallyCharged=false;
   it.patienceReady=!!it.def.patienceCrit&&!prepared;
-  if(!F.skipping&&!vfxFor(it.def)&&CUSTOM_SIGNATURES[it.def.id]&&!STG.owns(it)){const kind=CUSTOM_SIGNATURES[it.def.id];VFX.signature(kind,cardEl(me,it),avEl(me),heroById(it.def.hero)?.color||'#9ce9ff');customAttackSound(it.def,false,it)}
-  if(it.def.special==='ult'&&!it.cutDone&&!F.skipping&&SET.cinematics&&SET.anim==='full'&&(F.speed||1)>=2){it.cutDone=true;toast(`${itemIcon(it.def)} ${me.key==='a'?'':'Rival '}${it.def.name}!`)}
-  if(it.def.special==='ult'&&!it.cutDone&&!F.skipping&&SET.cinematics&&SET.anim==='full'){
+  if(!F.skipping&&!vfxFor(it.def)&&CUSTOM_SIGNATURES[it.def.id]){const sg=()=>{if(STG.owns(it))return;const kind=CUSTOM_SIGNATURES[it.def.id];VFX.signature(kind,cardEl(me,it),avEl(me),heroById(it.def.hero)?.color||'#9ce9ff');customAttackSound(it.def,false,it)};if(STG.wait)STG.pend.push(sg);else sg()}
+  if(it.def.special==='ult'&&!it.cutDone&&!F.skipping&&!STG.on&&SET.cinematics&&SET.anim==='full'&&(F.speed||1)>=2){it.cutDone=true;toast(`${itemIcon(it.def)} ${me.key==='a'?'':'Rival '}${it.def.name}!`)}
+  if(it.def.special==='ult'&&!it.cutDone&&!F.skipping&&!STG.on&&SET.cinematics&&SET.anim==='full'){
     it.cutDone=true;F.paused=true;const lk=me.key==='a'?myLook(S.hero.id):{color:me.color};
     VFX.cutin({emblem:it.def.icon,art:ART.items[it.def.id],hero:(me.key==='a'?'':'RIVAL · ')+heroById(it.def.hero).name,move:it.def.name.toUpperCase()+'!',color:lk.color}).then(()=>{if(F)F.paused=false});
   }
@@ -13416,18 +13450,19 @@ function step(){
   if(F.ticks===300){log(null,'🌪 The sandstorm rolls in!');if(!F.skipping)sfx('storm')}
   if(F.ticks>300&&F.ticks%5===0){const d=Math.round(2+(F.ticks-300)*0.25);damage(F.a,d,'hit');damage(F.b,d,'hit')}
   for(const s of [F.a,F.b])if(s.sk.nomuGuard&&!s.nomuGuardDone&&s.hp>0&&s.hp<=s.max*.5){s.nomuGuardDone=true;s.shield+=s.sk.nomuGuard;const smash=s.items.find(it=>it.def.id==='nomu_smash');if(smash)smash.prog+=1.5;log(s,`Shock Absorption: +${s.sk.nomuGuard} Shield, charge Nomu Smash 1.5s (once per fight)`)}
-  for(const s of [F.a,F.b])if(s.pas&&s.pas.low&&!s.lowDone&&s.hp>0&&s.hp<s.max*.5){s.lowDone=true;log(s,`${s.pas.icon} <b>${s.pas.name}</b>: ${s.pas.low(s)}`);if(!F.skipping)VFX.shield(avEl(s))}
-  for(const s of [F.a,F.b])if(s.hp<=0&&s.sk.regenOnce>0&&!s.regenDone){s.regenDone=true;s.hp=Math.round(s.max*Math.min(.9,s.sk.regenOnce));s.burn=0;s.poison=0;log(s,`🧬 <b>Regeneration</b>: ${s.name} reforms at ${s.hp} HP!`);if(!F.skipping){pop(s,'REGENERATE','heal');VFX.heal(hpEl(s))}}
+  for(const s of [F.a,F.b])if(s.pas&&s.pas.low&&!s.lowDone&&s.hp>0&&s.hp<s.max*.5){s.lowDone=true;log(s,`${s.pas.icon} <b>${s.pas.name}</b>: ${s.pas.low(s)}`);if(fx2d())VFX.shield(avEl(s))}
+  for(const s of [F.a,F.b])if(s.hp<=0&&s.sk.regenOnce>0&&!s.regenDone){s.regenDone=true;s.hp=Math.round(s.max*Math.min(.9,s.sk.regenOnce));s.burn=0;s.poison=0;log(s,`🧬 <b>Regeneration</b>: ${s.name} reforms at ${s.hp} HP!`);if(!F.skipping){pop(s,'REGENERATE','heal');if(fx2d())VFX.heal(hpEl(s))}}
   for(const s of [F.a,F.b])ryukoSync(s);
   for(const s of [F.a,F.b])jotaroTimeStop(s);
   for(const s of [F.a,F.b])dekuInstinct(s);
-  for(const s of [F.a,F.b])if(s.hp<=0&&s.pas&&s.pas.revive&&!s.revived){s.revived=true;s.hp=Math.round(s.max*s.pas.revive);s.burn=0;s.poison=0;for(const o of s.items)if(o.def.reviveRegen&&!o.broken)s.regen+=o.def.reviveRegen;log(s,`🧟 <b>Undead</b>: regenerates to ${s.hp} HP!`);if(!F.skipping){pop(s,'REVIVE','heal');VFX.heal(hpEl(s))}}
+  for(const s of [F.a,F.b])if(s.hp<=0&&s.pas&&s.pas.revive&&!s.revived){s.revived=true;s.hp=Math.round(s.max*s.pas.revive);s.burn=0;s.poison=0;for(const o of s.items)if(o.def.reviveRegen&&!o.broken)s.regen+=o.def.reviveRegen;log(s,`🧟 <b>Undead</b>: regenerates to ${s.hp} HP!`);if(!F.skipping){pop(s,'REVIVE','heal');if(fx2d())VFX.heal(hpEl(s))}}
   const ad=F.a.hp<=0,bd=F.b.hp<=0;
   if(ad||bd){F.over=true;F.winner=ad&&bd?'draw':ad?'b':'a'}
   else if(F.ticks>=1500){F.over=true;F.winner=F.a.hp/F.a.max>=F.b.hp/F.b.max?'a':'b'}
 }
 function pop(side,text,cls){
   if(!F||F.skipping||!SET.dmgNumbers)return;
+  if(STG.wait){STG.pend.push(()=>pop(side,text,cls));return} // STAGE-EARLYFX-1212
   if(STG.on){STG.num(side,text,cls);return}
   const box=$('#pops-'+side.key);if(!box)return;
   // numbers in the same moment merge (Claude 2026-12-09, like the pixel stage): a second "-12" of the same kind within
@@ -14691,7 +14726,7 @@ function loop(ts){
   if(SCREEN!=='combat'||!F||F.over)return;
   const dt=F.last?Math.min(0.1,(ts-F.last)/1000):0;F.last=ts;
   VFX.setSpeed(fxPace(F.speed)*FXQ.rate());
-  if(F.paused){updateCombat();requestAnimationFrame(loop);return}
+  if(F.paused||STG.wait){updateCombat();requestAnimationFrame(loop);return} // STG.wait: the pixel stage is still loading
   F.acc+=dt*F.speed;
   while(F.acc>=TICK&&!F.over){step();F.acc-=TICK}
   updateCombat();
@@ -14709,10 +14744,14 @@ function showResult(){
   const box=$('#clog');if(box){box.innerHTML='';[...F.log].reverse().slice(0,120).forEach(e=>box.appendChild(logRow(e)))}
   sfx(w==='a'?'win':'lose');if(STG.on&&window.STAGE3D&&STAGE3D.win&&(w==='a'||w==='b'))STAGE3D.win(w); // STAGE3D-1209: loser flies off, winner strikes their pose (replaces the 2D victory effect)
   else if(w==='a'&&F.kind!=='pve'&&META.equip.fx)playFx(META.equip.fx);
-  $('#result').innerHTML=`<div class="result velvet"><h2 class="${w==='a'?'win':'lose'}">${label}</h2>${w==='a'&&META.equip.poses&&POSES[META.equip.poses]?`<div class="vpose" role="status">${esc(POSES[META.equip.poses].line)}</div>`:''}
+  $('#result').innerHTML=`<div class="result velvet dock" role="dialog" aria-label="${label}"><h2 class="${w==='a'?'win':'lose'}">${label}</h2>${w==='a'&&META.equip.poses&&POSES[META.equip.poses]?`<div class="vpose" role="status">${esc(POSES[META.equip.poses].line)}</div>`:''}
     <div class="report"><div><div class="lbl" style="margin:0 0 4px">Your top items</div>${reportHTML(F.a,5)}</div><div><div class="lbl" style="margin:0 0 4px">Enemy top items</div>${reportHTML(F.b,3)}</div></div>
     <button class="primary" data-act="combatDone">Continue →</button></div>`;
-  $('#result').scrollIntoView({behavior:'smooth',block:'center'});
+  // RESULT-DOCK-1212: no scrolling to reach Continue. Leave room under the page for the docked panel, keep the stage in view
+  // above it, and focus Continue so Enter or Space carries on
+  {const res=$('#result'),dk=res&&res.querySelector('.result.dock');if(dk){const h=dk.offsetHeight+24;res.style.height=h+'px';
+   const st=document.querySelector('.cstage');if(st){const r=st.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight-h)window.scrollBy({top:r.top-Math.max(8,(innerHeight-h-r.height)/2),behavior:'smooth'})}
+   const b=dk.querySelector('[data-act="combatDone"]');if(b)b.focus({preventScroll:true})}}
 }
 function afterFight(){const pg=(passiveOf(S.hero.id)||{}).grow||0;for(const i of S.board){const g=ITEMS[i.id].grow;if(g){i.bonus+=g+pg;if(ITEMS[i.id].growMax)i.bonus=Math.min(ITEMS[i.id].growMax,i.bonus)}}}
 
