@@ -199,8 +199,14 @@ function gouge(K,a,b,col=0x1a1418){const d=b.clone().sub(a).setY(0),L=d.length()
 function reiatsu(K,me,t0,dur,col=0x1a0a10,rim=0xd0202a,rate=.7){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;
   if(Math.random()<rate){const p=me.pos.clone().add(K.V((Math.random()-.5)*.7,Math.random()*me.h,(Math.random()-.5)*.7));const s=fxBox(K,.06,.22+Math.random()*.2,.06,Math.random()<.6?col:rim,.85);s.position.copy(p);K.add(s,(e2)=>{s.position.y+=.025;s.material.opacity=.85*(1-e2.t/.35);return e2.t<.35})}return e.t<dur}))}
 // a figure's afterimage left where it stood (Flash Step)
-function ghostOf(K,me,life=.3,op=.5){me.o.updateMatrixWorld(true);const c=me.o.clone(true);c.traverse(m=>{if(m.isMesh){m.material=K.BM(0x101018,op);m.castShadow=false}});c.position.copy(me.o.position);c.rotation.copy(me.o.rotation);
- K.add(c,(e)=>{c.traverse(m=>{if(m.isMesh)m.material.opacity=op*(1-e.t/life)});return e.t<life});return c}
+function ghostOf(K,me,life=.3,op=.5){const T=K.T;me.o.updateMatrixWorld(true);
+ // one merged silhouette mesh with one material (cloning every body part gave ~130 transparent meshes per afterimage)
+ const par=me.o.parent,inv=new T.Matrix4();if(par)inv.copy(par.matrixWorld).invert();const gs=[];let n=0;
+ me.o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.visible||!m.geometry||!m.geometry.attributes.position)return;let v=m,vis=true;while(v&&v!==me.o){if(!v.visible){vis=false;break}v=v.parent}if(!vis)return;
+  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const k of Object.keys(g.attributes))if(k!=='position')g.deleteAttribute(k);g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));gs.push(g);n+=g.attributes.position.count});
+ const P=new Float32Array(n*3);let o=0;for(const g of gs){P.set(g.attributes.position.array,o*3);o+=g.attributes.position.count;g.dispose()}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.computeBoundingSphere();const c=new T.Mesh(G,K.BM(0x101018,op));c.castShadow=false;
+ K.add(c,(e)=>{c.material.opacity=op*(1-e.t/life);return e.t<life});return c}
 const hold=(K,me,p,d)=>K.pose(me,p,d);
 const G0={aR:-.45,aRz:.14,aRf:-.55,aL:-.12,aLz:-.1,aLf:-.3,sw:-.1,twist:0,lean:0,crouch:0};
 

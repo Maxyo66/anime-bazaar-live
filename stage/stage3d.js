@@ -11,6 +11,7 @@
 const S3={figs:{},moves:{},grounds:{},fighterFor:{},version:1};window.STAGE3D=S3;
 let st=null;
 const TOON=[80,150,215];
+const PBUD=150;
 S3.has=fig=>!!S3.figs[fig];
 S3.active=()=>!!st;
 // ---------- mount / unmount ----------
@@ -100,7 +101,7 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
  for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);try{t.fn()}catch(e){console.warn('stage timer',e)}}
  for(const k of ['a','b'])fighterStep(s.f[k],dt);
- for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;let keep=false;try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1)}}
+ for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;let keep=false;try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1);if(e.pt)s.pN--}}
  // a held blade never runs through its holder (stage/sword.js); after the moves' own updaters so it sees the final pose
  if(window.STAGE3D.bladeGuard)for(const k of ['a','b']){window.STAGE3D.bladeGuard(s.f[k]);window.STAGE3D.hangStep(s.f[k]);if(window.STAGE3D.fistStep)window.STAGE3D.fistStep(s.f[k]);window.STAGE3D.armGround(s.f[k])}
  // nobody goes through the floor: a finished loser's tumbling/lying body (and any rolled or flipped fighter) is lifted so
@@ -257,7 +258,12 @@ function makeK(s){const T=s.T;const K={T,s};
  K.limb=(w,h,d,c,x,y)=>{const g=new T.Group();g.position.set(x,y,0);g.add(K.box(w,h,d,c,0,-h/2,0));return g};
  K.group=(...a)=>{const g=new T.Group();if(a.length)g.add(...a);return g};
  K.V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
- K.add=(o,upd)=>{s.fxRoot.add(o);s.FX.push({o,upd,t:0});return o};
+ // particle budget (Max 12-12, frame drops in heavy spells): small see-through bits (sparks, smoke, motes) are the bulk of
+ // a heavy effect's meshes; past PBUD of them alive at once, new ones are skipped (never uploaded), so a storm of
+ // emitters thins out a little at its peak instead of stalling the frame. Big pieces, groups and opaque meshes always go in.
+ K.add=(o,upd)=>{let pt=false;if(o.isMesh&&!o.isInstancedMesh&&o.material&&o.material.transparent&&o.geometry){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();pt=g.boundingSphere.radius<.35}
+  if(pt&&s.pN>=PBUD){disposeTree(o);return o}
+  if(pt)s.pN=(s.pN||0)+1;s.fxRoot.add(o);s.FX.push({o,upd,t:0,pt});return o};
  K.at=(d,fn)=>{s.timers.push({at:s.t+d,fn})};K.hop=(f,to,t0=0,d,h)=>K.at(t0,()=>{if(!f.flags.gone)S3.hopTo(f,to||f.home,d,h)});
  K.now=()=>s.t;
  K.impact=(hs,sh)=>{s.stop=Math.max(s.stop,hs);if(!s.rm)s.shake=Math.max(s.shake,sh)};
@@ -370,7 +376,7 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
 S3.meta={};
 S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=>(s.f[k].busy||0)-s.t),(s.bigUntil||0)-s.t)};
 S3.hasMove=id=>!!S3.moves[id];
-S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null}};
+S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null}};
 S3._st=()=>st;
 // ---------- battle damage: the lower a fighter's health, the more beaten up they look ----------
 // three stages (75% / 50% / 25%): 1 dirt and scuffs, 2 + torn clothes (ragged holes showing skin), 3 + bruises and

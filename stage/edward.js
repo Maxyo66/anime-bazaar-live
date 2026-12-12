@@ -87,11 +87,13 @@ F.may={height:1.38,build:K=>{const {g,b}=soldier(K,{top:0xe86a9a,pants:0x7a3a8a,
 // a burst of blue alchemic lightning round a point: short jagged arcs that crackle for a moment
 function zap(K,p,r=.45,n=5,col=ALC,life=.16){for(let i=0;i<n;i++)K.at(i*.03,()=>{const d=K.V(Math.random()-.5,Math.random()*.7,Math.random()-.5).normalize();const g=bolt(K,p.clone(),p.clone().addScaledVector(d,r*(.6+Math.random()*.6)),col,4,.035);K.add(g,(e)=>{g.visible=Math.sin(e.t*90)>-.3;return e.t<life})})}
 // a transmutation circle lying on the ground: rings, a triangle, a hexagram's lines, glyph ticks
-function tcircle(K,r,col=ALC){const T=K.T,g=K.group(),M=[];const ringM=(a,b)=>{const m=new T.Mesh(new T.RingGeometry(a,b,40),K.BM(col,.95));m.rotation.x=-Math.PI/2;m.castShadow=false;g.add(m);M.push(m)};
- ringM(r-.06,r);ringM(r*.8-.04,r*.8);const line=(a0,a1,rr)=>{const p=K.V(Math.cos(a0)*rr,0,Math.sin(a0)*rr),q=K.V(Math.cos(a1)*rr,0,Math.sin(a1)*rr);const l=fxBox(K,.045,.012,p.distanceTo(q),col,.95);l.position.copy(p).lerp(q,.5);l.lookAt(q.clone().setY(0));g.add(l);M.push(l)};
+function tcircle(K,r,col=ALC,sep=false){const T=K.T,g=K.group(),M=[];const MAT=K.BM(col,.95);const one=m=>{if(!sep&&m.material!==MAT){m.material.dispose();m.material=MAT}};const ringM=(a,b)=>{const m=new T.Mesh(new T.RingGeometry(a,b,40),sep?K.BM(col,.95):MAT);m.rotation.x=-Math.PI/2;m.castShadow=false;g.add(m);M.push(m)};
+ ringM(r-.06,r);ringM(r*.8-.04,r*.8);const line=(a0,a1,rr)=>{const p=K.V(Math.cos(a0)*rr,0,Math.sin(a0)*rr),q=K.V(Math.cos(a1)*rr,0,Math.sin(a1)*rr);const l=fxBox(K,.045,.012,p.distanceTo(q),col,.95);one(l);l.position.copy(p).lerp(q,.5);l.lookAt(q.clone().setY(0));g.add(l);M.push(l)};
  for(let i=0;i<3;i++){line(i/3*Math.PI*2-Math.PI/2,(i+1)/3*Math.PI*2-Math.PI/2,r*.8);line(i/3*Math.PI*2+Math.PI/2,(i+1)/3*Math.PI*2+Math.PI/2,r*.8)}
- for(let i=0;i<12;i++){const a=i/12*Math.PI*2,t=fxBox(K,.06,.012,.08,col,.95);t.position.set(Math.cos(a)*r*.9,0,Math.sin(a)*r*.9);t.rotation.y=-a;g.add(t);M.push(t)}
- g.userData.M=M;g.userData.op=o=>M.forEach(m=>m.material.opacity=o);return g}
+ for(let i=0;i<12;i++){const a=i/12*Math.PI*2,t=fxBox(K,.06,.012,.08,col,.95);one(t);t.position.set(Math.cos(a)*r*.9,0,Math.sin(a)*r*.9);t.rotation.y=-a;g.add(t);M.push(t)}
+ if(!sep){g.updateMatrixWorld(true);const gs=[];let n=0;for(const m of M){const q=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const k of Object.keys(q.attributes))if(k!=='position')q.deleteAttribute(k);q.applyMatrix4(m.matrix);gs.push(q);n+=q.attributes.position.count;g.remove(m);m.geometry.dispose()}
+  const P=new Float32Array(n*3);let o=0;for(const q of gs){P.set(q.attributes.position.array,o*3);o+=q.attributes.position.count;q.dispose()}const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.computeBoundingSphere();const one1=new T.Mesh(G,MAT);one1.castShadow=false;g.add(one1);M.length=0;M.push(one1)}
+ g.userData.M=M;g.userData.op=o=>{if(sep)M.forEach(m=>m.material.opacity=o);else MAT.opacity=o};return g}
 // rubble or worked stone that rises out of the ground (the ground itself is what changes in this alchemy)
 function rise(K,o,to,t0,d,life,sink=.3){o.visible=false;o.position.copy(to).add(K.V(0,-2,0));K.at(t0,()=>{o.visible=true;K.add(o,(e)=>{const k=ease(clamp01(e.t/d));const s=e.t>life?ease(clamp01((e.t-life)/sink)):0;o.position.y=to.y-o.userData.h*(1-k)-o.userData.h*s*1.05;if(e.t<d&&Math.random()<.4)K.dust(to.clone().setY(.05),1,.2,0xa09888,.6);return e.t<life+sink})})}
 function stoneBox(K,w,h,d,c=STONE){const g=K.group(K.box(w,h,d,c,0,h/2,0));g.userData.h=h;return g}
@@ -114,7 +116,7 @@ const nf=n=>({o:n.o,b:n.b,pos:n.o.position});
 // wall of stone rises between him and the enemy, holds, and sinks back
 MV.circle=(K,me,foe)=>{const f=fwd(K,me),c=me.pos.clone().addScaledVector(f,.6).setY(.07);
  swing(K,me,[[0,{crouch:.5,lean:.55,aR:-.8,aRz:.35,aRf:-.3,aL:-.3,look:-.3}],[.2,{aRz:-.35,twist:.2}],[.4,{aRz:.35,twist:-.2}],[.6,{aRz:-.35,twist:.15}],[.75,{aRz:0,twist:0}],[.9,DOWN],[1.6,DOWN],[1.8,UP]],{hold:.05,rate:18});
- const tc=tcircle(K,.42,0xe8e8e0);tc.position.copy(c);tc.userData.op(0);const M=tc.userData.M;
+ const tc=tcircle(K,.42,0xe8e8e0,true);tc.position.copy(c);tc.userData.op(0);const M=tc.userData.M;
  K.at(.1,()=>K.add(tc,(e)=>{M.forEach((m,i)=>{const show=e.t>i/M.length*.62;if(e.t<.9)m.material.opacity=show?.9:0});
   if(e.t>.9&&e.t<1.0)M.forEach(m=>m.material.color.lerp(new K.T.Color(ALC),.4));if(e.t>1.6)tc.userData.op(Math.max(0,.9-(e.t-1.6)*2.5));return e.t<2}));
  K.at(1.0,()=>{zap(K,c.clone().setY(.12),.5,6);K.flatRing(c.clone().setY(.1),ALC,.9,.3,.6)});
