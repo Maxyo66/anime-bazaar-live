@@ -309,6 +309,31 @@ function propFloor(f){const b=f.b;if(!b||!f.o.visible||f.flags&&(f.flags.sinkOK|
   else if(A&&lo>.04){const A1=Math.max(0,A-.03);apply(di,A1);if(low()>-.02)A=A1;else apply(di,A)}
   g.userData.pfA=A;g.userData.pfD=di;if(A){g.userData.pf0=q0;g.userData.pf1=g.quaternion.clone()}else g.quaternion.copy(q0)}}
 function propUnfloor(f){const b=f.b;if(!b)return;for(const k of PROPS){const g=b[k];if(!g||!g.isObject3D||!g.userData.pf1)continue;if(g.quaternion.equals(g.userData.pf1))g.quaternion.copy(g.userData.pf0);g.userData.pf1=null}}
+// held props never pass through their holder (Max 12-12: "make sure no skills or characters clip through things or
+// eachother"): a staff, gun, scale or any other prop in a hand whose points sink into the holder's own torso or head
+// tips about the hand, a little more each frame, the way that clears it soonest; it eases back once clear. Display-only,
+// undone before the next poseStep like the floor guard, so the moves' own poses are untouched
+const _pb={};
+function bodyBox(b){if(b._tb)return b._tb;const T=window.THREE,tb=new T.Box3();for(const m of b.body.children)if(m.isMesh){m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,sz=bb.getSize(new T.Vector3());if(Math.max(sz.x,sz.y,sz.z)>.2)tb.union(bb.clone().applyMatrix4(m.matrix))}
+ if(tb.isEmpty())return b._tb=tb;const c=tb.getCenter(new T.Vector3()),h=tb.getSize(new T.Vector3()).multiplyScalar(.36);return b._tb=new T.Box3(c.clone().sub(h),c.clone().add(h))}
+function propPts(g){if(g.userData.pbP)return g.userData.pbP;const T=window.THREE,pts=[],inv=new T.Matrix4().copy(g.matrixWorld).invert(),v=new T.Vector3();g.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;const pa=m.geometry.attributes.position,st=Math.max(1,Math.floor(pa.count/12));const M=new T.Matrix4().multiplyMatrices(inv,m.matrixWorld);for(let i=0;i<pa.count;i+=st)pts.push(v.fromBufferAttribute(pa,i).applyMatrix4(M).clone())});
+ while(pts.length>48)pts.splice(Math.floor(Math.random()*pts.length),1);return g.userData.pbP=pts}
+function propBody(f){const b=f.b;if(!b||!b.body||!b.head||!f.o.visible||f.flags&&f.flags.fin)return;const T=window.THREE;if(!_pb.v){_pb.v=new T.Vector3();_pb.q=new T.Quaternion();_pb.bi=new T.Matrix4();_pb.hi=new T.Matrix4();_pb.ax=[new T.Vector3(1,0,0),new T.Vector3(-1,0,0),new T.Vector3(0,0,1),new T.Vector3(0,0,-1),new T.Vector3(0,1,0),new T.Vector3(0,-1,0)]}
+ const TB=bodyBox(b);if(TB.isEmpty())return;
+ if(!b._pbL){const T2=window.THREE,L=[];for(const k of PROPS)if(b[k]&&b[k].isObject3D&&!(b.bladeLen&&GRIPS.includes(k)))L.push(b[k]);const skip=new Set(GRIPS.map(n=>b[n]).filter(Boolean));
+  // any other object carried in a hand (shields, lances, parasols, tools): a group hung on a forearm that reaches well past the palm
+  for(const fa of [b.aRf,b.aLf])if(fa)for(const g of fa.children)if(!g.isMesh&&!skip.has(g)&&!L.includes(g)&&!g.userData.costume){const bx=new T2.Box3().setFromObject(g),sz=bx.getSize(new T2.Vector3());if(Math.max(sz.x,sz.y,sz.z)>.32)L.push(g)}b._pbL=L}
+ for(const g of b._pbL){if(!g||!g.isObject3D||!g.parent||g===b.blade)continue;let inArm=false;for(let q=g.parent;q&&q!==f.o;q=q.parent)if(q===b.aR||q===b.aL){inArm=true;break}if(!inArm)continue;let vis=true;for(let q=g;q&&q!==f.o;q=q.parent)if(!q.visible){vis=false;break}if(!vis){g.userData.pbA=0;continue}
+  f.o.updateMatrixWorld(true);const P=propPts(g);if(!P.length)continue;
+  const hits=()=>{g.updateMatrixWorld(true);_pb.bi.copy(b.body.matrixWorld).invert();_pb.hi.copy(b.head.matrixWorld).invert();let n=0;for(const p of P){const w=_pb.v.copy(p).applyMatrix4(g.matrixWorld);const bl=w.clone().applyMatrix4(_pb.bi);if(TB.containsPoint(bl)){n++;continue}const hl=w.applyMatrix4(_pb.hi);if(Math.abs(hl.x)<.12&&hl.y>.06&&hl.y<.3&&Math.abs(hl.z)<.12)n++}return n};
+  const q0=g.quaternion.clone();let A=g.userData.pbA||0,di=g.userData.pbD||0;
+  const apply=(d,a)=>{g.quaternion.copy(q0);if(a)g.quaternion.multiply(_pb.q.setFromAxisAngle(_pb.ax[d],a))};
+  apply(di,A);let n=hits();
+  if(n){if(!A){let best=1e9;for(let d=0;d<6;d++){apply(d,.35);const h=hits();if(h<best){best=h;di=d}}}const A1=Math.min(1.5,A+.18);apply(di,A1);const n1=hits();if(n1<=n){A=A1;n=n1}else apply(di,A)}
+  else if(A){const A1=Math.max(0,A-.04);apply(di,A1);if(!hits())A=A1;else apply(di,A)}
+  g.userData.pbA=A;g.userData.pbD=di;if(A){g.userData.pb0=q0;g.userData.pb1=g.quaternion.clone()}else g.quaternion.copy(q0)}}
+function propUnbody(f){const b=f.b;if(!b||!b._pbL)return;for(const g of b._pbL){if(!g||!g.isObject3D||!g.userData.pb1)continue;if(g.quaternion.equals(g.userData.pb1))g.quaternion.copy(g.userData.pb0);g.userData.pb1=null}}
+S3.propBody=propBody;S3.propUnbody=propUnbody;
 S3.propFloor=propFloor;S3.propUnfloor=propUnfloor;S3.bladeGuard=bladeGuard;S3.armGround=f=>{armGround(f);legGround(f)};S3.armUnground=armUnground;S3.hangStep=hangStep;S3.bladeUnguard=bladeUnguard;
 S3.sword={cut,punch,chain,solve,tip,CUTS,GUARD,at,STYLE,mirror,hang};
 })();

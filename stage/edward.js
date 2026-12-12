@@ -304,8 +304,8 @@ MV.ignition_gloves=(K,me,foe)=>{const {n,spot,ent}=royIn(K,me,foe);
 // his fingers, winds across the field and wraps the enemy in fire
 MV.mustang=(K,me,foe)=>{const f=fwd(K,me),r=K.V(1,0,0),spot=me.pos.clone().addScaledVector(r,1.0).addScaledVector(f,.2),ent=spot.clone().add(K.V(2.4,0,0));const n=spawn(K,'roy',ent,K.toward(me));enterRun(K,n,ent,spot,0,.36);
  K.at(.38,()=>{face(n,foe.pos);n.rate=20;n.pose={aR:-1.45,aRz:-.15,aRf:-.2,aL:-.1,look:.05}});
- K.at(.55,()=>{n.o.updateMatrixWorld(true);const a=K.hand(nf(n),'aR',.06),b=K.chest(foe);zap(K,a,.15,3,0xffd040,.1);const pts=[];for(let i=0;i<=8;i++){const k=i/8;const p=a.clone().lerp(b,k);p.addScaledVector(r,Math.sin(k*Math.PI*2)*.55*(1-k*.4));p.y+=Math.sin(k*Math.PI)*.5;pts.push(p)}
-  for(let i=0;i<6;i++){const aa=i/6*Math.PI*2;pts.push(b.clone().add(K.V(Math.cos(aa)*.45,-.4+i*.12,Math.sin(aa)*.45)))}stroke(K,pts,{kind:'fire',r:.16,seg:70},.4,1.0)});
+ K.at(.55,()=>{n.o.updateMatrixWorld(true);const a=K.hand(nf(n),'aR',.06),b=K.chest(foe),be=b.clone().addScaledVector(b.clone().sub(a).setY(0).normalize(),-.5);zap(K,a,.15,3,0xffd040,.1);const pts=[];for(let i=0;i<=8;i++){const k=i/8;const p=a.clone().lerp(be,k);p.addScaledVector(r,Math.sin(k*Math.PI*2)*.55*(1-k*.4));p.y+=Math.sin(k*Math.PI)*.5;pts.push(p)}
+  for(let i=0;i<6;i++){const aa=i/6*Math.PI*2;pts.push(b.clone().add(K.V(Math.cos(aa)*.55,-.4+i*.12,Math.sin(aa)*.55)))}stroke(K,pts,{kind:'fire',r:.16,seg:70},.4,1.0)});
  K.at(.88,()=>{K.impact(.1,1.8);K.knock(foe,.7,.15);K.scorch(foe.pos,1,0x2a1a10,.55,6);embers(K,K.chest(foe),10)});
  K.lamp(0xff7a2a,(e)=>e.t<1.8&&[K.chest(foe),e.t<.55?0:e.t<1.4?1.2:Math.max(0,1.2-(e.t-1.4)/.4*1.2)],1.5);
  K.at(1.4,()=>{n.pose=Object.assign({},REST)});S3.ex(K,n,me,1.5,'walk',{pre:'wave',speed:3.4});return .88};

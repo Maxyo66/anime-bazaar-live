@@ -71,8 +71,8 @@ MV.blood_whip=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x),up=K.V
 MV.blood_art=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x),up=K.V(0,1,0);hold(K,me,2.0);
  swing(K,me,[[0,REST],[.3,{aR:-1.5,aRz:.2,aRf:-.4,look:-.1,lean:-.05}],[.55,{aR:-.9,aRz:-.1,aRf:-.1,lean:.15,crouch:.12,look:.1},'out'],[1.5,{aR:-.8,lean:.1,crouch:.1}],[1.85,REST]],{hold:.05,rate:22});
  const spot=me.pos.clone().addScaledVector(f,1.2).setY(-.25);
- for(let i=0;i<3;i++){const sp=i-1,g=whipG(K,14);const base=()=>K.chest(me).addScaledVector(f,-.14).addScaledVector(side,sp*.06);
-  const rise=()=>base().addScaledVector(up,1.55).addScaledVector(f,.5).addScaledVector(side,sp*.6);const dive=()=>spot.clone().addScaledVector(side,sp*.35);
+ for(let i=0;i<3;i++){const sp=i-1,g=whipG(K,14);const base=()=>K.chest(me).addScaledVector(f,-.3).addScaledVector(side,sp*.06);
+  const rise=()=>base().addScaledVector(up,1.55).addScaledVector(f,-.15).addScaledVector(side,sp*.6);const dive=()=>spot.clone().addScaledVector(side,sp*.35);
   const back=()=>base().addScaledVector(up,1.3).addScaledVector(f,-.5).addScaledVector(side,sp*.6);const tip=track([[0,base],[.22,back],[.38,rise],[.55,dive],[1.4,dive],[1.58,rise],[1.72,back],[1.86,base]]);
   K.at(.05,()=>{if(me.o!==o0)return;g.visible=false;K.add(g,(e)=>{if(me.o!==o0)return false;const t=e.t+.05;const B=base(),T=tip(t);layPts(K,g,whipRoute(K,me,f,side,up,sp,B,T),t<.28?Math.max(.05,t/.28):1);g.visible=true;return t<1.88})})}
  K.at(.56,()=>{K.impact(.08,2);for(let i=0;i<6;i++)K.dust(spot.clone().setY(0).add(K.V((Math.random()-.5)*.8,0,(Math.random()-.5)*.8)),2,.35,0x3a2a24,1.1)});

@@ -117,7 +117,7 @@ MV.aura_scale=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);swing(K,me,[[0,{aL:-1.6,aLz
 // their own, and Aura commands them, even to cut off their own head): the scale grows great between them; both souls
 // settle in the pans and the beam crashes down on Aura's side; the enemy is wrenched to its knees and a violet chain of
 // light ties its neck to the pan
-MV.aura_weigh=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);swing(K,me,[[0,{aL:-1.6,aLz:.2,aLf:-.6,look:.1}],[.3,{aL:-2.6,aLz:.0,aLf:-.2,aR:-.7,aRz:-.5,look:.2,lean:-.1}],[1.6,{aL:-2.6,aLf:-.2,aR:-.7,aRz:-.5,look:.2}],[1.85,REST]],{hold:.05,rate:16});
+MV.aura_weigh=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);swing(K,me,[[0,{aL:-1.6,aLz:.2,aLf:-.6,look:.1}],[.3,{aL:-2.4,aLz:.55,aLf:-.2,aR:-.7,aRz:-.5,look:.2,lean:-.1}],[1.6,{aL:-2.4,aLz:.55,aLf:-.2,aR:-.7,aRz:-.5,look:.2}],[1.85,REST]],{hold:.05,rate:16});
  const mid=me.pos.clone().lerp(foe.pos,.5).add(K.V(0,3.0,0)),big=scale(K,3.2);big.position.copy(mid);{const r=K.V(f.z,0,-f.x);big.rotation.y=Math.atan2(f.x,f.z)+Math.PI/2}
  let side=0;K.at(.2,()=>{big.updateMatrixWorld(true);side=big.userData.pans[0].getWorldPosition(K.V()).distanceTo(me.pos)<big.userData.pans[1].getWorldPosition(K.V()).distanceTo(me.pos)?0:1;
   big.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true}});

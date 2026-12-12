@@ -78,7 +78,7 @@ function rollerBoom(K,rr){const p=rr.position.clone().add(K.V(0,1.1,0));rr.paren
 // Road Roller (the card: a road roller dropping out of the sky): time stops; DIO leaps high into the air and comes
 // down out of the sky riding a road roller, slams it onto the enemy, and pounds it with The World's fists from on top
 // before leaping clear as time starts again
-MV.dio_roadroller=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,me,3.4);timeStop(K,me,foe,.2,3.0,{...ZW,shellEnd:.7});
+MV.dio_roadroller=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,me,3.4);K.flag(me,'touch',3.4);timeStop(K,me,foe,.2,3.0,{...ZW,shellEnd:.7});
  // the leap up: a crouch, then straight up off the top of the stage
  swing(K,me,[[0,REST],[.3,{crouch:.3,lean:.2,aR:.4,aL:.4}],[.45,{crouch:0,lean:-.1,aR:-2.6,aRz:-.3,aL:-2.6,aLz:.3}],[1.0,{aR:-2.6,aL:-2.6}],[1.3,{aR:-1.6,aRz:-.5,aRf:-.3,aL:-1.6,aLz:.5,aLf:-.3,crouch:.25,lean:.3}],[2.6,{aR:-1.6,aRz:-.5,aL:-1.6,aLz:.5,crouch:.25,lean:.3}],[3.0,REST]],{hold:.05,rate:22});
  const top=foe.pos.clone().add(K.V(0,1.8,0));const rr=roller(K);rr.scale.setScalar(.95);rr.traverse(m=>{if(m.isMesh)m.castShadow=true});const sky=foe.pos.clone().add(K.V(0,11,0)).addScaledVector(f,-1);

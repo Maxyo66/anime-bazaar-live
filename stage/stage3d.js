@@ -97,11 +97,25 @@ function frame(now){if(!st||!st.run)return;const s=st;const real=Math.min(.05,(n
  // idle stage (nothing flying, nobody moving) redraws at 30 fps; any action goes back to full rate
  const idle=!s.FX.length&&!s.POPS.length&&s.shake<=0&&['a','b'].every(k=>{const f=s.f[k];return f.vel.lengthSq()<.01&&f.pos.y<.01});
  if(!idle||s.dirty||now-(s.lastDraw||0)>30){s.dirty=0;s.lastDraw=now;popDraw();if(now-(s.acneAt||0)>500){s.acneAt=now;noAcne(s.scene)}s.R.render(s.scene,s.cam)}s.raf=requestAnimationFrame(frame)}
+function sepStep(s){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const free=f=>f.o.visible&&!(f.flags.fin||f.flags.gone||f.won||(f.flags.touch&&f.flags.touch>s.t));
+ const ok=free(A)&&free(B);const ha=A.h||1.8,hb=B.h||1.8;if(ok&&Math.abs(A.pos.y-B.pos.y)<Math.min(ha,hb)*.7){const dx=B.pos.x-A.pos.x,dz=B.pos.z-A.pos.z,d=Math.hypot(dx,dz),R=.3*(ha+hb)/1.8;
+  if(d<R){const ma=A._sp?Math.hypot(A.pos.x-A._sp.x,A.pos.z-A._sp.z):0,mb=B._sp?Math.hypot(B.pos.x-B._sp.x,B.pos.z-B._sp.z):0;let ux=dx,uz=dz;if(d<1e-4){const m=ma>=mb?A:B,o=m.o.rotation.y;ux=Math.sin(o)*(m===A?1:-1);uz=Math.cos(o)*(m===A?1:-1)}const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
+   if(ma>=mb){A.pos.x=B.pos.x-ux*R;A.pos.z=B.pos.z-uz*R;A.o.position.x=A.pos.x;A.o.position.z=A.pos.z}else{B.pos.x=A.pos.x+ux*R;B.pos.z=A.pos.z+uz*R;B.o.position.x=B.pos.x;B.o.position.z=B.pos.z}}}
+ for(const f of [A,B]){if(!f._sp)f._sp=f.pos.clone();else f._sp.copy(f.pos)}
+ // summoned friends and creatures (figures added as effects) are kept out of both fighters' bodies too; Stands, riders
+ // and anything that really holds someone set userData.noSep. Finishers stage their own contact, so they're left alone
+ if(A.flags.fin||B.flags.fin||!s.fxRoot)return;for(const n of s.fxRoot.children){const u=n.userData;if(!u||!u.fighter||u.noSep||!n.visible)continue;const hn=u.h||1.8;
+  for(const F of [A,B]){if(!F.o.visible||F.flags.gone||(F.flags.touch&&F.flags.touch>s.t))continue;const hf=F.h||1.8;if(Math.abs(n.position.y-F.pos.y)>Math.min(hn,hf)*.7)continue;const dx=n.position.x-F.pos.x,dz=n.position.z-F.pos.z,d=Math.hypot(dx,dz),R=.28*(hn+hf)/1.8;
+   if(d<R&&d>.12){n.position.x=F.pos.x+dx/d*R;n.position.z=F.pos.z+dz/d*R}}}}
 function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
  for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);try{t.fn()}catch(e){console.warn('stage timer',e)}}
  for(const k of ['a','b'])fighterStep(s.f[k],dt);
- for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;let keep=false;try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1);if(e.pt)s.pN--}}
+ for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;e.dt=dt;let keep=false;try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1);if(e.pt)s.pN--}}
+ // the two fighters never stand inside each other (Max 12-12: nothing clips through each other): after the moves have
+ // placed them, whoever moved into the other this frame is held at body distance (dash-throughs, lunges, knock-backs).
+ // Finishers, KO'd bodies and moves that really grab or carry (K.flag(f,'touch',dur)) are left alone
+ sepStep(s);
  // a held blade never runs through its holder (stage/sword.js); after the moves' own updaters so it sees the final pose
  if(window.STAGE3D.bladeGuard)for(const k of ['a','b']){window.STAGE3D.bladeGuard(s.f[k]);window.STAGE3D.hangStep(s.f[k]);if(window.STAGE3D.fistStep)window.STAGE3D.fistStep(s.f[k]);window.STAGE3D.armGround(s.f[k])}
  // nobody goes through the floor: a finished loser's tumbling/lying body (and any rolled or flipped fighter) is lifted so
@@ -123,7 +137,7 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
      A.rotation.x=x0+fx.x;A.rotation.z=z0+fx.z;A.updateMatrixWorld(true);if(fx.x||fx.z)(f.lfxU||(f.lfxU=[])).push([A,fx.x,fx.z])}}
    if(gap<-.03){P.y+=-.03-gap;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true);gap=-.03}if(f._rt>.3&&gap>.02&&gap<.4*Math.max(1,f.o.scale.y||1)){const dy=Math.min(gap-.0,Math.max(.004,gap*.25));P.y-=dy;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true)}(f._rp||(f._rp=P.clone())).copy(P)}}
  // held props tip up out of the floor last, once the body and its arms have settled for this frame (stage/sword.js)
- if(window.STAGE3D.propFloor)for(const k of ['a','b'])window.STAGE3D.propFloor(s.f[k]);
+ if(window.STAGE3D.propBody)for(const k of ['a','b'])window.STAGE3D.propBody(s.f[k]);if(window.STAGE3D.propFloor)for(const k of ['a','b'])window.STAGE3D.propFloor(s.f[k]);
  for(let i=s.POPS.length-1;i>=0;i--){const p=s.POPS[i];if(p.wait>0){p.wait-=dt;continue}p.t+=dt;p.vy-=6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.t>1.05){p.el.remove();s.POPS.splice(i,1)}}
  if(s.tick)s.tick(dt,s.t)}
 function disposeTree(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){const ML=Array.isArray(x.material)?x.material:[x.material];for(const q of ML)if(q.userData.own)q.dispose()}})}
@@ -194,12 +208,19 @@ function fighterStep(f,dt){const s=st;
  if(!f.won&&!f.hop&&f.pos.y<=0&&!(f.flags.hold>s.t)&&!((f.busy||0)>s.t)&&!f.flags.flip&&f.face!=null){const dl=((f.face-f.o.rotation.y)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(dl)>.002)f.o.rotation.y+=dl*(1-Math.exp(-8*dt));else f.o.rotation.y=f.face}
  poseStep(f,dt)}
 // the body's pose (arms, legs, crouch, lean, look) eases toward f.pose; also runs for a finished loser lying where he fell
-function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguard){if(window.STAGE3D.propUnfloor)window.STAGE3D.propUnfloor(f);window.STAGE3D.bladeUnguard(f);window.STAGE3D.armUnground(f)}rxUndo(f);
+function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguard){if(window.STAGE3D.propUnfloor)window.STAGE3D.propUnfloor(f);if(window.STAGE3D.propUnbody)window.STAGE3D.propUnbody(f);window.STAGE3D.bladeUnguard(f);window.STAGE3D.armUnground(f)}rxUndo(f);
  const b=f.b,p=f.pose,k=1-Math.exp(-(f.prate||14)*dt),t=s.t,w=Math.min(60,2.15*(f.prate||14));// w: spring rate with the same settle time as the old exponential ease, capped so even a 'snap' key takes a few frames (no one-frame jumps)
  const RP=f.def.rest||NOREST;// a figure's own resting arms (def.rest), e.g. a heavy-built giant whose arms hang clear of its flanks
- for(const a of ['aL','aR'])if(b[a]){spr(b[a],'x',p[a]??RP[a]??0,w,dt);spr(b[a],'z',p[a+'z']??RP[a+'z']??0,w,dt);spr(b[a],'y',p[a+'y']??0,w,dt);const fa=b[a+'f'];if(fa)spr(fa,'x',p[a+'f']??RP[a+'f']??0,w,dt)}
- const air=f.pos.y>.02&&!f.hover&&!f.flags.fin,walk=Math.min(1,Math.hypot(f.vel.x,f.vel.z)/2);
- if(b.lL&&!b.lLk){spr(b.lL,'x',p.lL??(air?-.5:Math.sin(t*14)*.5*walk),w,dt);spr(b.lR,'x',p.lR??(air?.3:-Math.sin(t*14)*.5*walk),w,dt)}
+ const air=f.pos.y>.02&&!f.hover&&!f.flags.fin;
+ // gait from how far the body really travelled this frame (moves often slide the root directly with zero velocity, which
+ // left the legs still and the feet skating): the stride phase advances with distance, so each foot is down while the
+ // body passes over it (planted feet), and faster runs take longer, higher strides (Max 12-12: natural, exaggerated motion)
+ if(!f._lp)f._lp=f.pos.clone();const mv=Math.hypot(f.pos.x-f._lp.x,f.pos.z-f._lp.z);f._lp.copy(f.pos);const spd=dt>0&&mv<1.5?Math.max(Math.hypot(f.vel.x,f.vel.z),mv/dt):0;
+ f._gs=(f._gs||0)+(spd-(f._gs||0))*Math.min(1,dt*10);const walk=Math.min(1,f._gs/1.6),SL=.42*(f.h||1.8)/1.8;f._gp=((f._gp||0)+Math.min(16,f._gs/SL*Math.PI)*dt)%(Math.PI*2);const gA=(.45+.3*Math.min(1,f._gs/5))*walk,gS=Math.sin(f._gp);
+ // arms swing against the legs while running (only when the move doesn't place them)
+ for(const a of ['aL','aR'])if(b[a]){sprO(b[a],'x',p[a]??((RP[a]??0)+(air?0:(a==='aL'?1:-1)*gS*gA*.8)),w,dt);sprO(b[a],'z',p[a+'z']??RP[a+'z']??0,w,dt);spr(b[a],'y',p[a+'y']??0,w,dt);const fa=b[a+'f'];if(fa)sprO(fa,'x',p[a+'f']??RP[a+'f']??0,w,dt)}
+
+ if(b.lL&&!b.lLk){spr(b.lL,'x',p.lL??(air?-.5:gS*gA),w,dt);spr(b.lR,'x',p.lR??(air?.3:-gS*gA),w,dt)}
  if(b.lL){spr(b.lL,'z',p.lLz??0,w,dt);spr(b.lR,'z',p.lRz??0,w,dt)}
  // figures with knees (b.lLk/b.lRk shin groups): the hips drop with the crouch and the knees bend so the feet stay planted
  // (two equal segments: thigh tips forward by acos(d/H), the knee folds back by twice that, the foot levels out again)
@@ -219,9 +240,9 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
    const T0=Math.min(H*.6,Math.max(0,(p.crouch||0)+(f.rx&&f.rx.R.kn?f.rx.R.kn*.35*rxEnv(f):0))),D0=H-T0,tt=Math.acos(Math.max(-1,Math.min(1,(A*A+D0*D0-B*B)/(2*A*D0)))),w=Math.min(40,2.15*(f.prate||14)),e=(b.thS??0)-tt,v=b.thV||0,ex=Math.exp(-w*dt),q=v+w*e;
    b.thS=Math.max(0,tt+(e+q*dt)*ex);b.thV=(v-w*q*dt)*ex;const sn=A*Math.sin(b.thS);b.crS=Math.max(0,H-(A*Math.cos(b.thS)+Math.sqrt(Math.max(0,B*B-sn*sn))))}
   const c=b.crS,th1=b.thS,th2=Math.asin(Math.max(-1,Math.min(1,A*Math.sin(th1)/B))),th=th1;
-  const tg={lL:p.lL??(air?-.5:Math.sin(t*14)*.5*walk),lR:p.lR??(air?.3:-Math.sin(t*14)*.5*walk)};
+  const tg={lL:p.lL??(air?-.5:gS*gA),lR:p.lR??(air?.3:-gS*gA)};
   for(const l of ['lL','lR']){const L=b[l];L.position.y=b.hipY0-c;{const u=L.userData,e=(u.base??0)-tg[l],v=u.baseV||0,ex=Math.exp(-w*dt),q=v+w*e;u.base=tg[l]+(e+q*dt)*ex;u.baseV=(v-w*q*dt)*ex}L.rotation.x=L.userData.base-th;const kn=b[l+'k'];if(p[l+'k']!=null)spr(kn,'x',p[l+'k'],w,dt);else{kn.rotation.x=th1+th2;kn.userData.sv_x=0}const ft=b[l+'ft'];if(ft)ft.rotation.x=-(L.rotation.x+kn.rotation.x)*(air?.6:1)}}
- if(b.body){spr(b.body,'x',p.lean??0,w,dt);spr(b.body,'y',p.twist??0,w,dt);if(b.body.userData.y0==null)b.body.userData.y0=b.body.position.y;b.body.position.y=b.body.userData.y0+Math.sin(t*3+(f.key==='b'?1:0))*.012+(b.lLk?-(b.crS||0):(p.crouch?-p.crouch:0))}
+ if(b.body){sprO(b.body,'x',p.lean??0,w,dt,.7);sprO(b.body,'y',p.twist??0,w,dt,.7);if(b.body.userData.y0==null)b.body.userData.y0=b.body.position.y;b.body.position.y=b.body.userData.y0+Math.sin(t*3+(f.key==='b'?1:0))*.012+(b.lLk?-(b.crS||0):(p.crouch?-p.crouch:0))}
  if(b.head&&(p.look!=null||b.head.rotation.x))spr(b.head,'x',p.look??0,w,dt);
  // badly hurt (last stage of battle damage): shoulders heave, a slight stoop and an occasional sway on his feet
  if(f.dmg>=3&&b.body&&p.lean==null&&!f.won){b.body.rotation.x+=(.16+Math.sin(t*5.5)*.05-b.body.rotation.x)*k;b.body.position.y-=.03+Math.abs(Math.sin(t*5.5))*.02;b.body.rotation.z=Math.sin(t*1.3)*.04}else if(b.body&&b.body.rotation.z)b.body.rotation.z*=.9;
@@ -245,6 +266,9 @@ function rxUndo(f){if(f.lfxU){for(const [A,x,z] of f.lfxU){A.rotation.x-=x;A.rot
 // critically damped spring toward a pose target (exact step): a joint starts moving gently, speeds up and settles without
 // overshoot, instead of the old exponential ease that jumped at full speed in the very first frame of every new pose.
 // The velocity lives in userData.sv_<axis>; anything else that sets the rotation directly just leaves the spring to catch up.
+// the same spring slightly under-damped (zeta .62, ~8% overshoot): arms and torso swing a touch past each key and
+// settle back (follow-through), so moves read with weight and snap at pixel size (Max 12-12: exaggerated natural motion)
+function sprO(o,ax,tg,w,dt,z=.62){const u=o.userData,kv='sv_'+ax;let x=o.rotation[ax],v=u[kv]||0;const n=Math.max(1,Math.ceil(w*dt/.3)),h=dt/n;for(let i=0;i<n;i++){v+=(-w*w*(x-tg)-2*z*w*v)*h;x+=v*h}o.rotation[ax]=x;u[kv]=v}
 function spr(o,ax,tg,w,dt){const u=o.userData,kv='sv_'+ax,e=o.rotation[ax]-tg,v=u[kv]||0,ex=Math.exp(-w*dt),q=v+w*e;o.rotation[ax]=tg+(e+q*dt)*ex;u[kv]=(v-w*q*dt)*ex}
 // ---------- context handed to figures, grounds and moves ----------
 function makeK(s){const T=s.T;const K={T,s};
@@ -310,9 +334,10 @@ function makeK(s){const T=s.T;const K={T,s};
  K.fly=(o,from,to,dur,arc=0,onHit)=>{let hit=false;K.add(o,(e)=>{const k=Math.min(1,e.t/dur);o.position.lerpVectors(from,to,k);o.position.y+=Math.sin(k*Math.PI)*arc;if(k>=1&&!hit){hit=true;onHit&&onHit();return false}return true})};
  return K}
 // ---------- small reusable bits (each move still builds its own look) ----------
+function dustOff(P,v,rr){for(const k in st.f){const f=st.f[k];if(!f||!f.o||!f.o.visible||!f.pos)continue;const H=f.h||1.8;if(P.y>H*1.05)continue;const dx=P.x-f.pos.x,dz=P.z-f.pos.z,r=Math.hypot(dx,dz),R=.3*H/1.8+rr;if(r>=R)continue;const ux=r>1e-4?dx/r:Math.sign(v.x||1),uz=r>1e-4?dz/r:0;P.x=f.pos.x+ux*R;P.z=f.pos.z+uz*R;const vn=v.x*ux+v.z*uz;if(vn<0){v.x-=2*vn*ux;v.z-=2*vn*uz}}}
 function dust(p,n=6,sz=.25,col=0xcab79a,spread=.6){const K=st.K,T=st.T;for(let i=0;i<n;i++){const m=new T.Mesh(new T.IcosahedronGeometry(sz*(.6+Math.random()*.6),0),K.M(col));
  m.position.copy(p).add(K.V((Math.random()-.5)*spread,Math.random()*.2,(Math.random()-.5)*spread));const v=K.V((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2);
- K.add(m,(e,dt)=>{v.y-=4*dt;m.position.addScaledVector(v,dt);if(m.position.y<.05){m.position.y=.05;v.multiplyScalar(.6)}const k=1-e.t/.9;m.scale.setScalar(Math.max(.01,k*(1+e.t)));return e.t<.9})}}
+ const rr=sz*.6;K.add(m,(e,dt)=>{v.y-=4*dt;m.position.addScaledVector(v,dt);if(m.position.y<.05){m.position.y=.05;v.multiplyScalar(.6)}dustOff(m.position,v,rr);const k=1-e.t/.9;m.scale.setScalar(Math.max(.01,k*(1+e.t)));return e.t<.9})}}
 function ring(p,c,r1,dur,o=.7){const K=st.K,T=st.T;const m=new T.Mesh(new T.RingGeometry(.8,1,24),K.BM(c,o));m.position.copy(p);m.quaternion.copy(st.cam.quaternion);
  K.add(m,(e)=>{const k=e.t/dur;m.scale.setScalar(.2+k*r1);m.material.opacity=o*(1-k);return k<1});return m}
 function flatRing(p,c,r1,dur,o=.6){const K=st.K,T=st.T;const m=new T.Mesh(new T.RingGeometry(.8,1,24),K.BM(c,o));m.position.copy(p);m.rotation.x=-Math.PI/2;

@@ -241,7 +241,7 @@ MV.meat=(K,me)=>{const meat=K.group(K.box(.08,.8,.08,0xf2ead8,0,0,0),K.box(.16,.
 // Straw Hat: Luffy takes the hat off, looks down at it held to his chest, then puts it back on and presses it down
 // firmly with his palm (his determined gesture); a warm gold shimmer settles over him like a shield.
 MV.straw_hat=(K,me)=>{const hat=me.b.hat;if(!hat)return 0;hold(K,me,{aR:-2.5,aRz:-.2,aRf:-1.1},.4);let held=null;
- K.at(.35,()=>{held=strawHat(K);hat.visible=false;K.add(held,(e)=>{const t=e.t;held.position.copy(t<.25?K.head(me).add(K.V(0,.2-t*.4,K.toward(me)*.12)):K.chest(me).add(K.V(0,.05,K.toward(me)*.24)));held.rotation.set(t<.25?0:Math.PI/2*K.toward(me)*-.9,0,0);return t<.9});hold(K,me,{aR:-1.1,aRz:-.3,aRf:-.8,look:.35,lean:.12,crouch:.04},.6)});
+ K.at(.35,()=>{held=strawHat(K);hat.visible=false;K.add(held,(e)=>{const t=e.t;held.position.copy(t<.25?K.head(me).add(K.V(0,.2-t*.4,K.toward(me)*.12)):K.chest(me).add(K.V(0,.05,K.toward(me)*.38)));held.rotation.set(t<.25?0:Math.PI/2*K.toward(me)*-.9,0,0);return t<.9});hold(K,me,{aR:-1.1,aRz:-.3,aRf:-.8,look:.35,lean:.12,crouch:.04},.6)});
  K.at(1.25,()=>{hold(K,me,{aR:-2.5,aRz:-.2,aRf:-1.1,look:0,lean:0},.55)});K.at(1.45,()=>{hat.visible=true;me.pose.look=.2;K.impact(.03,.5);const sh=K.glow(.6,0xffd84a,.001);sh.scale.set(.75,1.45,.75);sh.castShadow=false;K.add(sh,(e)=>{sh.position.copy(K.chest(me)).add(K.V(0,-.1,0));sh.material.opacity=.28*Math.min(1,e.t/.15)*Math.max(0,1-(e.t-.4)/.4);return e.t<.8});K.ring(K.head(me),0xfff0a0,1.1,.4,.6)});
  K.at(1.85,()=>hold(K,me,{look:0},.1));return 0};
 

@@ -168,14 +168,14 @@ MV.vollzanbel=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,crouch:
 // at it): she fixes the enemy with her eyes and points her staff; three golden rings spin up round it at angles and lock
 // it rigid in place, then break
 MV.sorganeil=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.2,aRf:-.4,look:.05}],[.25,AIM],[1.3,AIM],[1.5,REST]],{hold:.05,rate:18});staffAim(K,me,.1,1.3);
- const rs=[];for(let i=0;i<3;i++){const r=new T.Mesh(new T.TorusGeometry(.5,.03,4,28),K.BM(0xffe070,.95));r.castShadow=false;rs.push(r)}
+ const rs=[];for(let i=0;i<3;i++){const r=new T.Mesh(new T.TorusGeometry(.62,.03,4,28),K.BM(0xffe070,.95));r.castShadow=false;rs.push(r)}
  K.at(.35,()=>{if(me.o!==o0)return;beam(K,tipOf(K,me),K.chest(foe),.015,0xffe070,.15,0xfff4c0)});
- K.at(.42,()=>{rs.forEach((r,i)=>K.add(r,(e)=>{r.position.copy(K.chest(foe));r.rotation.set(1.1+i*.7+e.t*.3,i*1.2,i*.9+e.t*(i%2?1:-1)*.8);const s=e.t<.18?1.8-ease(e.t/.18)*.8:1;r.scale.setScalar(s);r.material.opacity=.95*(e.t>1.0?Math.max(0,1-(e.t-1.0)/.15):1);return e.t<1.15}));
+ K.at(.42,()=>{rs.forEach((r,i)=>K.add(r,(e)=>{r.position.copy(K.chest(foe));r.rotation.set(Math.PI/2+(i-1)*.35+Math.sin(e.t*2+i)*.08,0,e.t*(i%2?1:-1)*1.2);r.position.y+=(i-1)*.32;const s=e.t<.18?1.8-ease(e.t/.18)*.8:1;r.scale.setScalar(s);r.material.opacity=.95*(e.t>1.0?Math.max(0,1-(e.t-1.0)/.15):1);return e.t<1.15}));
   K.pose(foe,{aR:.15,aL:.15,aRz:.2,aLz:-.2,lean:-.05,crouch:.05},1.05);K.impact(.05,1);K.add(K.group(),(e)=>{foe.vel.set(0,0,0);foe.o.rotation.z=Math.sin(e.t*40)*.01;if(e.t>=1.05)foe.o.rotation.z=0;return e.t<1.05})});
  K.lamp(0xffe070,(e)=>e.t<1.6&&[K.chest(foe),e.t<.42?0:e.t<1.35?.6:Math.max(0,.6-(e.t-1.35)*3)],.8);return .42};
 // Flower Field Spell (anime: the magic to make flowers bloom, Himmel's favourite; blue moon-weed fills a field): she
 // kneels and touches the staff to the ground, and a field of little blue flowers ripples out round her, petals lifting
-MV.flowers=(K,me)=>{const o0=me.o;swing(K,me,[[0,{crouch:.45,lean:.35,aR:-.9,aRf:-.2,aL:-.4,look:-.2}],[1.2,{crouch:.45,lean:.35,aR:-.9}],[1.4,REST]],{hold:.05,rate:14});
+MV.flowers=(K,me)=>{const o0=me.o;swing(K,me,[[0,{crouch:.45,lean:.35,aR:-.9,aRz:-.55,aRf:-.2,aL:-.4,look:-.2}],[1.2,{crouch:.45,lean:.35,aR:-.9,aRz:-.55}],[1.4,REST]],{hold:.05,rate:14});
  const fl=K.group();const P=[0x7aa8ff,0x9ab8ff,0xa8c8ff,0xe8f0ff,0x6a98f0];const N=60,items=[];for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,r=.25+Math.sqrt(Math.random())*1.5;const g=K.group(K.box(.02,.14,.02,0x4a8a3a,0,.07,0),K.box(.08,.04,.08,P[i%5],0,.15,0),K.box(.035,.045,.035,0xf8f0a0,0,.17,0));g.position.set(Math.cos(a)*r,.05,Math.sin(a)*r);g.rotation.y=Math.random()*3;g.scale.setScalar(.01);fl.add(g);items.push([g,r])}
  K.at(.3,()=>K.add(fl,(e)=>{fl.position.copy(me.pos).setY(0);for(const [g,r] of items){const k=clamp01((e.t-r*.35)/.25);const f=e.t>1.6?Math.max(.01,1-(e.t-1.6)/.4):1;g.scale.setScalar(Math.max(.01,ease(k)*1.2*f));g.rotation.z=Math.sin(e.t*3+r*4)*.15}return e.t<2.0}));
  for(let i=0;i<14;i++)K.at(.5+i*.06,()=>{const p=me.pos.clone().add(K.V((Math.random()-.5)*2.4,.2,(Math.random()-.5)*2.4));const s=fxBox(K,.05,.012,.05,P[i%5],.95);s.position.copy(p);K.add(s,(e)=>{s.position.y+=.012;s.position.x+=Math.sin(e.t*4+i)*.006;s.rotation.y+=.1;s.material.opacity=.95*(1-e.t/.9);return e.t<.9})});
@@ -311,7 +311,7 @@ MV.replica_sword=(K,me,foe)=>{const f=fwd(K,me),st=me.pos.clone().add(K.V(.9,0,0
 // and draw tight
 MV.methode=(K,me,foe)=>{const f=fwd(K,me),spot=me.pos.clone().add(K.V(1.0,0,0)).addScaledVector(f,.1),ent=spot.clone().addScaledVector(f,-2.6).add(K.V(.6,0,0));const n=spawn(K,'methode',ent,K.toward(me));enterRun(K,n,ent,spot,0,.36);
  K.at(.38,()=>{face(n,foe.pos);n.rate=22;n.pose={aR:-1.4,aRz:.6,aRf:-.3}});K.at(.5,()=>{n.pose={aR:-1.4,aRz:-.7,aRf:-.1,twist:-.3}});
- K.at(.52,()=>{const a=K.hand(nf(n),'aR'),c=K.chest(foe);for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=10;i++){const k=i/10,p=a.clone().lerp(c,k);p.y+=Math.sin(k*Math.PI)*(.3+j*.2);pts.push(p)}for(let i=0;i<14;i++){const aa=i/14*Math.PI*4+j*2,p=c.clone().add(K.V(Math.cos(aa)*.32,-.5+i*.07+j*.05,Math.sin(aa)*.32));pts.push(p)}
+ K.at(.52,()=>{const a=K.hand(nf(n),'aR'),c=K.chest(foe),ce=c.clone().addScaledVector(c.clone().sub(a).setY(0).normalize(),-.36);for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=10;i++){const k=i/10,p=a.clone().lerp(ce,k);p.y+=Math.sin(k*Math.PI)*(.3+j*.2);pts.push(p)}for(let i=0;i<14;i++){const aa=i/14*Math.PI*4+j*2,p=c.clone().add(K.V(Math.cos(aa)*.38,-.5+i*.07+j*.05,Math.sin(aa)*.38));pts.push(p)}
   K.at(j*.05,()=>stroke(K,pts,{kind:'calm',r:.04,seg:60},.3,1.0))}});
  K.at(.8,()=>{K.impact(.05,1);K.pose(foe,{aR:.1,aL:.1,aRz:.15,aLz:-.15,crouch:.05},.8);K.add(K.group(),(e)=>{foe.vel.set(0,0,0);return e.t<.8})});
  K.lamp(0x3aa8ff,(e)=>e.t<1.5&&[K.chest(foe),e.t<.55?0:e.t<1.2?.6:Math.max(0,.6-(e.t-1.2)*2)],.8);

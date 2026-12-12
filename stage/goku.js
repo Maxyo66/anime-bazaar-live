@@ -8,7 +8,7 @@
 const SKIN=0xf1d1b4,OR=0xf0862a,BLU=0x22408f,BOOT=0x1d2c66,YEL=0xe2b93b;
 const lerp=(a,b,k)=>a+(b-a)*k,clamp01=k=>Math.max(0,Math.min(1,k)),ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 const side=(K,f,x,d=0,y=0)=>f.pos.clone().add(K.V(x,y,K.toward(f)*d));
-function summon(K,fig,pos,faceZ){const o=F[fig].build(K);if(S3.addNeck)S3.addNeck(K,o);o.userData.fighter=1;o.traverse(m=>{if(m.isMesh)m.castShadow=true});o.position.copy(pos);o.rotation.y=faceZ>0?0:Math.PI;return {o,b:o.userData.b,h:F[fig].height}}
+function summon(K,fig,pos,faceZ){const o=F[fig].build(K);if(S3.addNeck)S3.addNeck(K,o);o.userData.fighter=1;o.userData.h=F[fig].height;o.traverse(m=>{if(m.isMesh)m.castShadow=true});o.position.copy(pos);o.rotation.y=faceZ>0?0:Math.PI;return {o,b:o.userData.b,h:F[fig].height}}
 function legs(b,t,amt){if(b.lL){b.lL.rotation.x=Math.sin(t*16)*.7*amt;b.lR.rotation.x=-Math.sin(t*16)*.7*amt}}
 // a friend runs in from Goku's side to a spot, does their bit (act(e,t) from arrival), then runs back out
 function friend(K,me,fig,spot,actLen,act){const enter=spot.clone().add(K.V(me.home.x>=0?2.6:-2.6,0,K.toward(me)*.6)),n=summon(K,fig,enter,K.toward(me));

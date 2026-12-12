@@ -177,7 +177,7 @@ F.pochita={height:.6,build:K=>{const g=K.group(),b={};const O=0xe8742a,O2=0xc85a
  let par=bd,tl=K.group();tl.position.set(0,.05,-.21);par.add(tl);tl.add(K.box(.02,.02,.24,0x2a2a2e,0,0,-.12),K.box(.1,.03,.035,0x1a1a1e,0,0,-.25));b.tail=tl;g.userData.b=b;return g}};
 // Pochita (the card: Pochita's round face, the saw on his head): he scampers in on his stubby legs, tail-cord wagging,
 // and hops up into Denji's arms; Denji hugs him and warmth glows out of the two of them
-MV.pochita=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),spot=me.pos.clone().addScaledVector(f,.75),ent=beside(K,me,foe,2.6).addScaledVector(f,.6);const n=spawn(K,'pochita',ent,1);n.o.rotation.y=Math.atan2(spot.x-ent.x,spot.z-ent.z);me.flags.hold=K.now()+2.2;
+MV.pochita=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),spot=me.pos.clone().addScaledVector(f,.75),ent=beside(K,me,foe,2.6).addScaledVector(f,.6);const n=spawn(K,'pochita',ent,1);n.o.userData.noSep=1;n.o.rotation.y=Math.atan2(spot.x-ent.x,spot.z-ent.z);me.flags.hold=K.now()+2.2;
  K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(n.b.tail)n.b.tail.rotation.y=Math.sin(e.t*18)*.6;n.b.saw.userData.rev=e.t<.6;revSaws([n.b.saw],e.t);if(e.t<.6){const k=e.t/.6;n.o.position.lerpVectors(ent,spot,k);n.o.position.y=Math.abs(Math.sin(e.t*22))*.06}return e.t<2.2});
  K.at(.5,()=>{if(me.o!==o0)return;swing(K,me,[[0,REST],[.15,{aR:-.9,aRz:-.15,aRf:-.6,aL:-.9,aLz:.15,aLf:-.6,crouch:.16,lean:.15,look:.35}],[.45,{aR:-1.15,aRz:-.55,aRf:-1.05,aL:-1.15,aLz:.55,aLf:-1.05,crouch:.06,lean:-.04,look:.3}],[.9,{aR:-1.15,aRz:-.6,aRf:-1.1,aL:-1.15,aLz:.6,aLf:-1.1,lean:-.06,look:.32,twist:.12}],[1.2,{aR:-1.15,aRz:-.6,aRf:-1.1,aL:-1.15,aLz:.6,aLf:-1.1,lean:-.06,look:.32,twist:-.12}],[1.45,REST]],{hold:.05,rate:22})});
  K.at(.65,()=>{if(!n.o.parent)return;const a=n.o.position.clone();K.add(K.group(),(e)=>{if(!n.o.parent||me.o!==o0)return false;const tgt=K.chest(me).addScaledVector(f,.46).add(K.V(0,-.34,0));const k=clamp01(e.t/.3);n.o.position.lerpVectors(a,tgt,ease(k));n.o.position.y+=Math.sin(k*Math.PI)*.4;n.o.rotation.y=me.o.rotation.y+Math.PI;return e.t<1.25})});
@@ -358,9 +358,9 @@ MV.kishibe=(K,me,foe)=>{const f=fwd(K,me),spot=beside(K,me,foe,1.15),ent=beside(
  [['aR',.6],['aL',.78],['aR',.96]].forEach(([arm,t],i)=>{K.at(t-.1,()=>{n.pose=arm==='aR'?{aR:-1.9,aRz:.4,aRf:-1.2,twist:.35,lean:-.05}:{aL:-1.9,aLz:-.4,aLf:-1.2,twist:-.35,lean:-.05}});
   K.at(t,()=>{if(!n.o.parent)return;n.pose=arm==='aR'?{aR:-1.5,aRz:-.15,aRf:-.05,twist:-.3,lean:.15}:{aL:-1.5,aLz:.15,aLf:-.05,twist:.3,lean:.15};n.o.updateMatrixWorld(true);const a=n.b[arm+'f'].localToWorld(K.V(0,-.4,0)),tg=K.chest(foe).add(K.V((i-1)*.15,(1-i)*.12,0));const kn=knife();kn.position.copy(a);kn.lookAt(tg);
    K.add(kn,(e)=>{const k=clamp01(e.t/.14);kn.position.lerpVectors(a,tg,k);if(k>=1&&!kn.userData.hit){kn.userData.hit=1;K.impact(.04,1.1);bloodBurst(K,tg,4,f);K.knock(foe,.12,0)}return e.t<.6})})});
- K.at(1.2,()=>{if(!n.o.parent)return;const from=n.o.position.clone(),bh=foe.pos.clone().addScaledVector(f,.85);after(K,{o:n.o},.25,.5,.3);n.o.position.copy(bh);face(n,K.chest(foe));n.pose={crouch:.45,lean:.25,lR:-1.3,lL:.3,twist:.9,aR:-.4,aRz:.8,aL:-.6,aLz:-.5};
+ K.at(1.2,()=>{if(!n.o.parent)return;const from=n.o.position.clone(),bh=foe.pos.clone().addScaledVector(f,.6).add(K.V(.75,0,0));after(K,{o:n.o},.25,.5,.3);n.o.position.copy(bh);face(n,K.chest(foe));n.pose={crouch:.45,lean:.25,lR:-1.3,lL:.3,twist:.9,aR:-.4,aRz:.8,aL:-.6,aLz:-.5};
   K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.pose.twist=.9-ease(clamp01(e.t/.18))*1.9;return e.t<.25})});
- K.at(1.32,()=>{K.impact(.1,1.8);K.pose(foe,{crouch:.4,lean:-.45,lL:-.9,lR:-.6},.5);K.knock(foe,.5,.6,.2);K.dust(foe.pos,4,.25,0x6a6a72,.8)});
+ K.at(1.32,()=>{K.impact(.1,1.8);K.pose(foe,{crouch:.4,lean:.45,lL:-.9,lR:-.6},.5);K.knock(foe,-.5,.6,.2);K.dust(foe.pos,4,.25,0x6a6a72,.8)});
  K.at(1.7,()=>{if(!n.o.parent)return;after(K,{o:n.o},.25,.5,.3);n.o.position.copy(spot);face(n,K.chest(foe));n.pose={...REST}});S3.ex(K,n,me,2.0,'walk',{pre:'sip',speed:3.3});return .6};
 
 // Angel Devil: a slender young man, shoulder-length light ginger hair, a gold halo, huge white feathered wings, black

@@ -59,7 +59,7 @@ MV.sai_acid=(K,me,foe)=>{const o0=me.o;hold(K,me,1.6);
 
 // Self-Destruct (the card: a Saibaman wrapped round Yamcha): it leaps onto the enemy and clamps round them, glows
 // hotter and hotter and explodes in a ball of fire and smoke; it is flung out charred, and drags itself back up
-MV.sai_self=(K,me,foe)=>{const o0=me.o;hold(K,me,3.0);const home=me.pos.clone();
+MV.sai_self=(K,me,foe)=>{const o0=me.o;hold(K,me,3.0);K.flag(me,'touch',3.0);const home=me.pos.clone();
  leapTo(K,me,spotBy(K,me,foe,.42),.15,.4,1.0);
  swing(K,me,[[0,REST],[.15,{crouch:.35,lean:.2}],[.3,{crouch:0,aR:-2.4,aL:-2.4}],[.55,{aR:-1.6,aRz:-.9,aRf:-1.0,aL:-1.6,aLz:.9,aLf:-1.0,lL:-.9,lR:-.9,lean:.25},'io'],[1.3,{aR:-1.6,aRz:-.9,aRf:-1.0,aL:-1.6,aLz:.9,aLf:-1.0,lL:-.9,lR:-.9,lean:.25}],
   [1.35,{aR:-2.8,aL:-2.8,lL:-.2,lR:.2,lean:-.3}],[2.2,{aR:-2.6,aL:-2.6,lean:-.2,crouch:.2}],[2.9,REST]],{rate:16});
@@ -130,7 +130,7 @@ MV.ginyu_pose=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K
   burter:(b)=>{b.aR.rotation.x=-2.8;b.aR.rotation.z=.5;b.aL.rotation.x=-1.4;b.aL.rotation.z=-.6;b.body.rotation.z=-.15},
   recoome:(b)=>{b.aR.rotation.x=-1.6;b.aR.rotation.z=1.5;b.aRf.rotation.x=-1.5;b.aL.rotation.x=-1.6;b.aL.rotation.z=-1.5;b.aLf.rotation.x=-1.5},
   guldo:(b)=>{b.aR.rotation.x=-1.4;b.aR.rotation.z=.8;b.aL.rotation.x=-1.4;b.aL.rotation.z=-.8;b.aLf.rotation.x=-1.2;b.aRf.rotation.x=-1.2}};
- [['recoome',1.05,-.15],['burter',1.95,-.05],['jeice',-1.0,-.05],['guldo',-1.85,-.1]].forEach(([k,o,fo],i)=>{const spot=me.pos.clone().addScaledVector(side,o).addScaledVector(f,fo);member(K,me,foe,k,spot,.05+i*.1,1.75-i*.1,(g,b,t)=>{if(t>.35)P[k](b)})});
+ [['recoome',1.3,-.15],['burter',2.3,-.05],['jeice',-1.25,-.05],['guldo',-2.2,-.1]].forEach(([k,o,fo],i)=>{const spot=me.pos.clone().addScaledVector(side,o).addScaledVector(f,fo);member(K,me,foe,k,spot,.05+i*.1,1.75-i*.1,(g,b,t)=>{if(t>.35)P[k](b)})});
  K.at(1.0,()=>{const c=me.pos.clone().addScaledVector(f,-.8).add(K.V(0,1.2,0));const cols=[0xff5a5a,0xffd040,0x5ad0ff,0x8aff6a,0xd080ff];for(let i=0;i<5;i++){const r=K.flatRing?null:null;const s=glowBox(K,1.2,.08,.04,cols[i],0,0,0,.6);s.castShadow=false;s.position.copy(c);s.rotation.y=Math.atan2(side.x,side.z);s.rotation.z=i/5*Math.PI;
   K.add(s,(e)=>{s.scale.setScalar(.3+e.t*2.5);s.material.opacity=.6*(1-e.t/.9);return e.t<.9})}sparkle(K,c,0xfff0b0,10,1.2,.8)});
  K.at(1.1,()=>healGlow(K,me,0xffe080,0,1.0,.3));return 1.0};

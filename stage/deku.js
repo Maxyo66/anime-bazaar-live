@@ -223,7 +223,7 @@ MV.shattered_arm=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.95);
 MV.gearshift=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),BL=0x4aa8ff;const past=foe.pos.clone().addScaledVector(f,1.1);const home=me.pos.clone();me.flags.hold=K.now()+1.4;
  swing(K,me,[[0,{crouch:.5,lean:.45,aR:.4,aL:.4}],[.3,{crouch:.5,lean:.55,aR:.6,aL:.6,lL:.4,lR:-.4}],[.6,{crouch:.4,lean:.3,twist:1.4,aR:-.8,aL:.6}],[.9,{crouch:.2,twist:3.1}],[1.1,REST]],{hold:.05,rate:28});
  K.at(.05,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.7){for(const s of ['L','R']){const p=footOf(K,me,s).add(K.V(0,Math.random()*.6,0));const b=fxBox(K,.05,.05,.05,BL,.9);b.position.copy(p);K.add(b,(e2)=>{b.position.y+=.01;b.material.opacity=.9*(1-e2.t/.3);return e2.t<.3})}}return e.t<.9}));
- K.at(.3,()=>{K.flatRing(me.pos.clone().setY(.1),BL,.9,.25,.5);const a=me.pos.clone();let last=a.clone();K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.22);me.pos.lerpVectors(a,past,k);me.vel.set(0,0,0);
+ K.at(.3,()=>{K.flatRing(me.pos.clone().setY(.1),BL,.9,.25,.5);const a=me.pos.clone();let last=a.clone();K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.22);me.pos.lerpVectors(a,past,k).add(K.V(-f.z,0,f.x).multiplyScalar(Math.sin(k*Math.PI)*.85));me.vel.set(0,0,0);
   const s=fxBox(K,.25,.25,Math.max(.05,me.pos.distanceTo(last)),BL,.6);s.position.copy(me.pos).lerp(last,.5).setY(.5);s.lookAt(last.clone().setY(.5));K.add(s,(e2)=>{s.material.opacity=.6*(1-e2.t/.4);return e2.t<.4});last=me.pos.clone();return e.t<.22})});
  K.at(.42,()=>{K.impact(.08,1.8);K.knock(foe,.7,.3);K.ring(K.chest(foe),BL,1.1,.25,.6);streaks(K,K.chest(foe),f,10,0xc8e8ff)});
  K.at(.75,()=>K.dust(me.pos,8,.3,0x8a8a80,.9));dashTo(K,me,home,.95,.18,1.4,.35);return .42};
@@ -232,7 +232,7 @@ MV.gearshift=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),BL=0x4aa8ff;const past=foe.p
 MV.blackwhip=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.2,aRz:-.3,aRf:-.6,aL:-1.2,aLz:.3,aLf:-.6,crouch:.2}],[.25,{aR:-1.5,aRf:0,aL:-1.5,aLf:0,crouch:.25,lean:.1}],[.6,{aR:-.6,aRf:-1.4,aL:-.6,aLf:-1.4,lean:-.25,crouch:.3,twist:.3}],[.85,{aR:-2.2,aRf:-.4,aL:-2.2,aLf:-.4,lean:.3}],[1.0,{aR:-.8,aL:-.8,lean:.4}],[1.25,REST]],{hold:.05,rate:24});
  const whip=(arm,j)=>{const segs=16,ms=[];const g=K.group();for(let i=0;i<segs;i++){const m=new T.Mesh(new T.BoxGeometry(.07,.07,.2),K.BM(i%3?0x0c0c10:0x1a3a2a,.95));m.castShadow=false;g.add(m);ms.push(m)}g.visible=false;
   K.at(.25,()=>K.add(g,(e)=>{if(me.o!==o0)return false;g.visible=true;const a=K.hand(me,arm),c=K.chest(foe);const reach=clamp01(e.t/.18);const P=[];
-   for(let i=0;i<=segs;i++){const k=i/segs*reach,p=a.clone().lerp(c,k);p.y+=Math.sin(k*Math.PI)*(.4+j*.2)+Math.sin(e.t*20+i)*.04;if(k>.85){const w=(k-.85)/.15*Math.PI*2+j*3;p.x+=Math.cos(w)*.22;p.z+=Math.sin(w)*.22;p.y+=(k-.85)*1.5-.3}P.push(p)}
+   for(let i=0;i<=segs;i++){const k=i/segs*reach,p=a.clone().lerp(c,k);p.y+=Math.sin(k*Math.PI)*(.4+j*.2)+Math.sin(e.t*20+i)*.04;if(k>.85){const w=(k-.85)/.15*Math.PI*2+j*3;p.x+=Math.cos(w)*.36;p.z+=Math.sin(w)*.36;p.y+=(k-.85)*1.5-.3}P.push(p)}
    ms.forEach((m,i)=>{m.position.copy(P[i]).lerp(P[i+1],.5);m.lookAt(P[i+1]);m.scale.z=Math.max(.2,P[i].distanceTo(P[i+1])/.2)});
    if(Math.random()<.4){const i=Math.floor(Math.random()*segs);const z=bolt(K,P[i],P[i].clone().add(K.V((Math.random()-.5)*.25,(Math.random()-.5)*.25,(Math.random()-.5)*.25)),GREEN,3,.02);K.add(z,(e2)=>e2.t<.06)}
    return e.t<.8}))};
@@ -303,7 +303,7 @@ MV.notebook=(K,me,foe)=>{const o0=me.o;me.flags.hold=K.now()+1.6;
    const tip=nb.localToWorld(K.V(.1+Math.sin(e.t*31)*.05,.06-(e.t*.12)%.2,.08));const hr=K.hand(me,'aR',-.02);pen.position.copy(hr).addScaledVector(tip.clone().sub(hr).normalize(),.07);pen.lookAt(tip);return e.t<1.2});K.add(pen,(e)=>e.t<1.2&&me.o===o0)});
  for(let i=0;i<10;i++)K.at(.3+i*.08,()=>{if(me.o!==o0)return;const s=fxBox(K,.05,.012,.03,INK,.9);s.position.copy(nb.localToWorld(K.V(.1,0,.06)));K.add(s,(e)=>{s.position.y+=.012;s.rotation.y+=.2;s.material.opacity=.9*(1-e.t/.4);return e.t<.4})});
  K.at(.9,()=>{const T=K.T;const r=new T.Mesh(new T.TorusGeometry(.32,.025,4,24),K.BM(0xffe04a,.9));r.castShadow=false;const c=new T.Mesh(new T.TorusGeometry(.12,.02,4,16),K.BM(0xffe04a,.9));c.castShadow=false;
-  for(const m of [r,c]){m.position.copy(K.chest(foe));K.add(m,(e)=>{m.position.copy(K.chest(foe));m.lookAt(K.s.cam.position);m.scale.setScalar(m===r?1.8-ease(clamp01(e.t/.2))*.8:1);m.rotation.z+=.05;m.material.opacity=.9*(e.t>.5?Math.max(0,1-(e.t-.5)/.2):1);return e.t<.7})}});return 0};
+  const toC=()=>K.chest(foe).add(K.s.cam.position.clone().sub(K.chest(foe)).setY(0).normalize().multiplyScalar(.45));for(const m of [r,c]){m.position.copy(toC());K.add(m,(e)=>{m.position.copy(toC());m.lookAt(K.s.cam.position);m.scale.setScalar(m===r?1.8-ease(clamp01(e.t/.2))*.8:1);m.rotation.z+=.05;m.material.opacity=.9*(e.t>.5?Math.max(0,1-(e.t-.5)/.2):1);return e.t<.7})}});return 0};
 // All Might (anime: the Symbol of Peace arrives with a laugh, "I am here!", and his Texas Smash blows the villain away
 // with the wind of one punch): All Might lands from the sky beside Deku, laughs with his chest out, then throws a huge
 // punch whose wind pressure blasts the enemy, gives a thumbs up and leaps away

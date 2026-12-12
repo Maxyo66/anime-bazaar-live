@@ -7,7 +7,7 @@
 const fwd=(K,f,d,y=0)=>f.pos.clone().add(K.V(0,y,K.toward(f)*d));
 const side=(K,f,x,d=0,y=0)=>f.pos.clone().add(K.V(x,y,K.toward(f)*d));
 // a friend figure who walks/runs in for one card, then leaves (built fresh, removed when done)
-function summon(K,fig,pos,faceZ){const o=S3.figs[fig].build(K);o.userData.fighter=1;o.traverse(m=>{if(m.isMesh){m.castShadow=true}});o.position.copy(pos);o.rotation.y=faceZ>0?0:Math.PI;const b=o.userData.b;return {o,b,h:S3.figs[fig].height}}
+function summon(K,fig,pos,faceZ){const o=S3.figs[fig].build(K);o.userData.fighter=1;o.userData.h=S3.figs[fig].height;o.traverse(m=>{if(m.isMesh){m.castShadow=true}});o.position.copy(pos);o.rotation.y=faceZ>0?0:Math.PI;const b=o.userData.b;return {o,b,h:S3.figs[fig].height}}
 function legs(b,t,amt){if(b.lL){b.lL.rotation.x=Math.sin(t*16)*.7*amt;b.lR.rotation.x=-Math.sin(t*16)*.7*amt}if(b.legs)b.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*16+(i%2?Math.PI:0)+(i>1?1:0))*.7*amt)}
 const lerp=(a,b,k)=>a+(b-a)*k,clamp01=k=>Math.max(0,Math.min(1,k)),ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 function jag(K,from,to,col,w=.05){const T=K.T,d=from.distanceTo(to),m=new T.Mesh(new T.BoxGeometry(w,w,d),K.BM(col));m.position.lerpVectors(from,to,.5);m.lookAt(to);return m}
@@ -118,7 +118,7 @@ MV.yuji=(K,me,foe)=>{const start=side(K,me,1.6,-.3),hitAt=side(K,foe,.4,-.7);con
 // leaps from above, they bite into the enemy leaving claw marks, then sink back into the shadow.
 MV.megumi=(K,me,foe)=>{const T=K.T;const pool=new T.Mesh(new T.CircleGeometry(.8,14),K.BM(0x07070c,.85));pool.rotation.x=-Math.PI/2;pool.position.copy(side(K,me,1.2,.2)).setY(.16);
  K.add(pool,(e)=>{pool.scale.setScalar(e.t<.3?e.t/.3:e.t>2?Math.max(.01,1-(e.t-2)/.3):1);return e.t<2.3});
- const mk=(fig,dx,delay,leap)=>{const s=pool.position.clone().add(K.V(dx,-1.2,0)),tgt=side(K,foe,dx*.5,-.6);const d=summon(K,fig,s,K.toward(me));let bit=false;
+ const mk=(fig,dx,delay,leap)=>{const s=pool.position.clone().add(K.V(dx,-1.2,0)),tgt=(()=>{const dm=K.V(me.pos.x-foe.pos.x,0,me.pos.z-foe.pos.z).normalize(),lt=K.V(-dm.z,0,dm.x);return foe.pos.clone().addScaledVector(dm,.62).addScaledVector(lt,dx*1.1).setY(0)})();const d=summon(K,fig,s,K.toward(me));let bit=false;
   K.add(d.o,(e)=>{const t=e.t-delay;if(t<0){d.o.visible=false;return true}d.o.visible=true;
    if(t<.3){d.o.position.y=lerp(-1.2,0,t/.3);legs(d.b,t,.3)}
    else if(t<.85){const k=(t-.3)/.55;d.o.position.lerpVectors(K.V(s.x,0,s.z),tgt,ease(k));d.o.position.y=leap?Math.sin(k*Math.PI)*1.4:0;legs(d.b,t,1)}
