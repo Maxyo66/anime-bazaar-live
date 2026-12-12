@@ -1,0 +1,341 @@
+// Sosuke Aizen (Bleach), with the Hollows that serve under him in the game: a Hollow (rank 1) and Ulquiorra Cifer
+// (rank 2). Aizen fights in Fake Karakura Town (the Winter War), the Hollow in the white desert of Hueco Mundo, and
+// Ulquiorra on top of the dome of Las Noches under the crescent moon (his fight with Ichigo).
+// Aizen (anime, Arrancar arc): tall; brown hair slicked back with a single lock falling over his forehead; brown eyes;
+// a long white robe with a high collar over a black inner kimono, a broad black sash; Kyoka Suigetsu, a katana with a
+// green-wrapped hilt and an oval guard, held low and loose. Kyoka Suigetsu (the card: the world shattering round him
+// like glass): Complete Hypnosis - what the enemy sees breaks apart. Zanpakuto: an effortless one-handed cut after a
+// flash step. Hogyoku (the card: a blue orb inside a faceted crystal cage). Kurohitsugi (the card: a tower of black
+// slabs with violet fire on its crown): Hado 90, a black coffin closes round the target and spears stab in.
+// Hollow (the card: a huge grey crab-like Hollow with a white spiked bone mask, yellow eyes, a grin of teeth): claws,
+// regeneration (white bone crust closing over a wound), and a red Cero charged in front of its mouth.
+// Ulquiorra (anime): slight and pale; black hair to the jaw; green eyes with green tear lines down his cheeks; the
+// broken helmet on the left of his head with one horn; a long white coat with a high collar over the hollow hole at
+// his throat; hands in his pockets. Cero Oscuras: a black Cero rimmed in green from one fingertip. Hierro: his bare
+// skin stops a blade. Lanza del Relampago (Resurreccion, Murcielago: huge black bat wings, a horned helmet): a spear
+// of green light thrown point-first, a vast green explosion. Segunda Etapa: black fur from the waist down, long hair,
+// a tail, larger wings, instant regeneration. No text, no flashes, no manji.
+(function(){
+'use strict';const S3=window.STAGE3D;if(!S3||!S3.sai||!S3.tj||!S3.dk||!S3.ed||!S3.fr||!S3.dn||!S3.jw||!S3.zk||!S3.ich||!S3.sword)return;const F=S3.figs,G=S3.grounds,MV=S3.moves;
+const {clamp01,ease}=S3.fx;const {swing,spray,fxBox}=S3.tj;const {fwd,zap}=S3.ed;const {strand}=S3.fr;const {REST,punchKeys}=S3.dk;const {person,cap,healGlow,sparkle,after}=S3.sai;
+const {glowBox}=S3.jw;const {surfOf,shell,flush,bake}=S3.zk;const {smear}=S3.ich;
+const spotBy=(K,me,foe,d=1.15,x=0)=>S3.tj.spotBy(K,me,foe,d+Math.max(0,(foe.h||1.8)-1.8)*1.2,x);const hold=(K,me,d)=>{me.flags.hold=K.now()+d};
+let SEED=11;const rnd=()=>{SEED=(SEED*16807)%2147483647;return SEED/2147483647};
+
+// a quick flash step (canon for Aizen and Ulquiorra's Sonido): after-images where he leaves, a short blur of travel
+function flashTo(K,me,to,t0,d=.1){const o0=me.o;const a=K.V();K.at(t0,()=>{if(me.o!==o0)return;a.copy(me.pos);after(K,me,.35,.45,.2);
+ K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=ease(clamp01(e.t/d));me.pos.lerpVectors(a,to,k);const dd=to.clone().sub(a);me.o.rotation.y=Math.atan2(dd.x,dd.z);return e.t<d})})}
+
+// ---------------- Aizen ----------------
+const ASK=0xf4dcc8,AH=0x6a3a22,AH2=0x7e4a2c,AW=0xf4f2ec,AW2=0xdcd8d0,ABK=0x18161a;
+// the grip pivot sits in the MIDDLE of the fist (the hand box is centred 32 cm down the forearm), so the hilt turns
+// inside the closed hand instead of swinging out of it; the fist rides just above the guard, the pommel end beyond
+function kyokaG(K){const g=K.group();g.position.y=-.32;const s=K.group();s.position.y=-.01;g.add(s);
+ // the hilt: green wrap with diamond gaps over white, a gold pommel, an oval guard, the habaki
+ s.add(K.box(.045,.26,.045,0x2a6a3a,0,.06,0),K.box(.05,.03,.05,0xd8c070,0,.2,0));for(let i=0;i<4;i++)s.add(K.box(.02,.02,.05,0xf0ece0,0,-.04+i*.06,.001));
+ const gd=K.cyl(.07,.07,.025,0xc8b060,0,-.08,0,10);gd.scale.z=.7;s.add(gd);s.add(K.box(.04,.04,.04,0xd8c890,0,-.11,0));
+ const bl=K.group();bl.position.y=-.13;s.add(bl);const L=.95;bl.add(K.box(.04,L,.018,0xd8dce8,0,-L/2,0),K.box(.012,L-.04,.022,0xffffff,.016,-L/2-.01,0));
+ s.rotation.y=Math.PI/2;g.userData={s,blade:bl,len:L,edge:K.V(0,0,-1)};return g}
+F.aizen={height:1.86,idle:aiIdle,build:K=>{const {g,b}=person(K,{top:AW,pants:AW,sleeve:AW,cuff:AW,hand:ASK,skin:ASK,shoe:0x1a1a1a,hip:.92,legH:.88,neck:.74,eye:0x5a3a22,eh:.034,brow:AH,browTilt:.05,mouth:0xa86a5a,mw:.05,bw:.36,bd:.22});
+ // the robe: a black inner kimono showing in a V, a high white collar, the broad black sash; long skirts hinged at the waist
+ for(const sd of [-1,1]){const v=K.box(.06,.26,.012,ABK,sd*.04,.43,.111);v.rotation.z=-sd*.3;b.body.add(v);const lp=K.box(.07,.28,.016,AW2,sd*.085,.42,.114);lp.rotation.z=-sd*.3;b.body.add(lp)}
+ b.body.add(K.box(.3,.09,.24,AW,0,.6,-.01),K.box(.38,.12,.24,ABK,0,.12,0),K.box(.1,.08,.02,ABK,.12,.04,.125));
+ for(const [sd,z] of [[-1,1],[1,1],[0,-1]]){const pv=K.group();pv.position.set(sd*.09,.07,z*.09);b.body.add(pv);pv.add(K.box(sd?.17:.36,.72,.03,AW,0,-.36,z*.028),K.box(sd?.17:.36,.03,.034,AW2,0,-.7,z*.028))}
+ for(const a of [b.aL,b.aR])a.add(K.box(.2,.3,.22,AW,0,-.14,0));for(const f of [b.aLf,b.aRf])f.add(K.box(.2,.18,.22,AW,0,-.14,0),K.box(.205,.03,.225,AW2,0,-.22,0));
+ // hair slicked straight back, brown, with the single lock falling over his forehead
+ const H=K.group(cap(K,AH,1.05,.26));for(let i=0;i<9;i++){const x=-.14+i*.035;H.add(strand(K,i%2?AH:AH2,[[x*.8,.36,.1],[x,.36,-.04],[x*1.05,.25,-.16],[x*1.1,.1,-.17]],.045,.016))}
+ for(const sd of [-1,1])H.add(strand(K,AH,[[sd*.14,.3,.04],[sd*.155,.2,-.06],[sd*.15,.08,-.1]],.045,.016));
+ H.add(strand(K,AH2,[[.02,.37,.11],[.04,.3,.15],[.03,.22,.152],[.05,.15,.15]],.025,.01));b.head.add(H);b.hair=H;
+ b.grip=kyokaG(K);b.aRf.add(b.grip);b.blade=b.grip.userData.blade;b.bladeLen=b.grip.userData.len;b.grip.rotation.x=-.5;g.userData.b=b;return g}};
+const AST={aR:-.12,aRz:.1,aRf:-.35,aL:-.05,aLz:-.1,aLf:-.25,sw:-.55};
+function aiIdle(f,t,dt){const b=f.b,p=f.pose;if(!b.grip)return;const k=1-Math.exp(-(f.prate||12)*dt);if(!(f.cutLock&&f.cutLock.aR)){b.grip.rotation.x+=((p.sw??AST.sw)-b.grip.rotation.x)*k;b.grip.rotation.z+=((p.swz??0)-b.grip.rotation.z)*k;b.grip.rotation.y+=((p.swy??0)-b.grip.rotation.y)*k;}
+ if(!(f.cutLock&&f.cutLock.aR))b.aRf.rotation.y-=b.aRf.rotation.y*k;if(p.aR!=null||p.aRf!=null||p.aL!=null||p.aLf!=null)return;for(const a of ['aR','aL']){b[a].rotation.x+=(AST[a]-b[a].rotation.x)*k;b[a].rotation.z+=(AST[a+'z']-b[a].rotation.z)*k;b[a+'f'].rotation.x+=(AST[a+'f']-b[a+'f'].rotation.x)*k}}
+S3.sword.STYLE.aizen={w:.2,step:.12,back:.3,off:false,wrist:true};
+// glass shards: thin white panes flung outward, spinning, then dropping and fading
+function shards(K,p,n,R=1.6,life=1.1,up=1.6){for(let i=0;i<n;i++){const w=.1+Math.random()*.16,h=.08+Math.random()*.14;const s=glowBox(K,w,h,.02,i%3?0xf4f8ff:0xd8e8ff,0,0,0,.9);s.castShadow=false;
+ const v=K.V(Math.random()-.5,Math.random()*.7,Math.random()-.5).normalize().multiplyScalar(R*(.5+Math.random()*.8));v.y+=up*.4;const sp=K.V(Math.random()*8,Math.random()*8,Math.random()*8);s.position.copy(p).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.9,(Math.random()-.5)*.5));
+ K.add(s,(e,dt)=>{v.y-=3.2*dt;s.position.addScaledVector(v,dt);if(s.position.y<.03){s.position.y=.03;v.multiplyScalar(.5);v.y=Math.abs(v.y)*.3}s.rotation.x+=sp.x*dt;s.rotation.y+=sp.y*dt;s.rotation.z+=sp.z*dt;s.material.opacity=.9*(1-clamp01((e.t-life*.6)/(life*.4)));return e.t<life})}}
+// Kyoka Suigetsu (the card: Aizen raising his sword as the world around him shatters like glass): he lifts the sword
+// upright before his face; the image of him beside the enemy - the one they were watching - cracks and shatters into
+// panes of glass, and the air round the enemy breaks apart with it; they reel, looking about for the real one
+MV.kyoka=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K,me,1.5);
+ S3.sword.cut(K,me,[[0,{h:[.15,-.35,.25],d:[0,-.6,.8]}],[.3,{h:[.08,.12,.4],d:[0,1,.1],look:.05,ease:'io'}],[1.1,{h:[.08,.13,.42],d:[0,1,.08]}],[1.4,{h:[.15,-.35,.25],d:[0,-.6,.8],look:0}]],{blend:.1});
+ // the false Aizen: a pale copy of him standing just beside the enemy, which cracks and falls apart
+ K.at(.1,()=>{if(me.o!==o0)return;me.o.updateMatrixWorld(true);const gm=S3.sai.ghostMesh(K,me.o,.75,.1);const p=foe.pos.clone().addScaledVector(f,-1.0).addScaledVector(side,.7);gm.position.copy(p);const d=foe.pos.clone().sub(p);gm.rotation.y=Math.atan2(d.x,d.z);
+  K.add(gm,(e)=>{gm.material.opacity=e.t<.6?.75:Math.max(0,.75*(1-(e.t-.6)/.08));return e.t<.7});
+  K.at(.6,()=>{const c=p.clone().add(K.V(0,.95,0));shards(K,c,26,1.3,1.1,1.2);for(let i=0;i<8;i++){const cr=fxBox(K,.02,.5,.02,0xffffff,.9);cr.castShadow=false;cr.position.copy(c).add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.9,(Math.random()-.5)*.3));cr.rotation.z=Math.random()*3;K.add(cr,(e)=>e.t<.08)}})});
+ K.at(.66,()=>{const c=K.chest(foe);shards(K,c,30,2.0,1.3,1.4);K.flag(foe,'hold',1.0);K.pose(foe,{look:.15,twist:.6,lean:-.05,aR:-.6,aRz:.3,aL:-.3,aLz:-.2},.4);K.at(.4,()=>K.pose(foe,{look:.1,twist:-.6,lean:-.05,aR:-.3,aL:-.6,aLz:-.3},.5));K.lamp(0xd8e4ff,(e)=>e.t<.8&&[c,.2*(1-e.t/.8)],.25)});return .66};
+// Zanpakuto (the card: Kyoka Suigetsu's blade): a flash step to the enemy's side and one unhurried cut across them
+// with one hand, walking on past; blood follows a beat later
+MV.aizen_blade=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K,me,1.3);const to=spotBy(K,me,foe,.95).addScaledVector(side,.35);
+ flashTo(K,me,to,.08,.09);
+ S3.sword.cut(K,me,[[0,{h:[.15,-.35,.25],d:[0,-.6,.8]}],[.2,{h:[-.25,.15,.35],d:[-.85,.15,-.4],twist:-.35,ease:'io'}],[.3,{h:[-.1,.12,.6],d:[-.7,.1,.7],ease:'in'}],[.36,{h:[.45,.08,.75],d:[.9,0,.35],twist:.35,lean:.1,ease:'snap'}],[.44,{h:[.65,.05,.35],d:[.85,-.1,-.4],twist:.45,ease:'out'}],[.75,{h:[.4,-.2,.3],d:[.3,-.7,.6],twist:.15}],[1.05,{h:[.15,-.35,.25],d:[0,-.6,.8],twist:0,lean:0}]],{blend:.08});
+ smear(K,me,.31,.44,0xf0f4ff,.12,.85,.25);
+ K.at(.36,()=>{K.impact(.1,2.2);K.knock(foe,.3,.05,0)});K.at(.55,()=>{const p=K.chest(foe);for(let i=0;i<10;i++)spray(K,p,0x9a1020,1);K.pose(foe,{crouch:.25,lean:.35,aR:-.4,aRz:-.3},.5)});return .36};
+// Hogyoku (the card: a blue orb inside a cage of white crystal facets): he opens his left hand at his chest; the
+// Hogyoku rises out of his chest, blue light caged in white crystal, turning; its light runs over him and a faceted
+// shell of pale crystal closes round him, then fades as his wounds close
+function cage(K,r,col=0xf0f4ff,th=.035,op=.95){const g=K.group(),geo=new K.T.IcosahedronGeometry(r,0).toNonIndexed(),P=geo.attributes.position,pts=[];for(let i=0;i<P.count;i++)pts.push(new K.T.Vector3().fromBufferAttribute(P,i));
+ const seen=new Set();for(let i=0;i<pts.length;i+=3)for(const [a,c] of [[0,1],[1,2],[2,0]]){const A=pts[i+a],B=pts[i+c];const key=[A,B].map(v=>v.toArray().map(x=>x.toFixed(3)).join()).sort().join('|');if(seen.has(key))continue;seen.add(key);
+  const m=glowBox(K,th,th,A.distanceTo(B),col,0,0,0,op);m.castShadow=false;m.position.copy(A).lerp(B,.5);m.lookAt(g.localToWorld(B.clone()));g.add(m)}
+ geo.dispose();return g}
+MV.hogyoku=(K,me)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);
+ swing(K,me,[[0,REST],[.25,{aL:-.6,aLz:.55,aLf:-1.3,look:.12,lean:-.04}],[1.2,{aL:-.6,aLz:.55,aLf:-1.3,look:.1}],[1.45,REST]],{hold:.05,rate:18});
+ const H=K.group();const core=new K.T.Mesh(new K.T.IcosahedronGeometry(.13,1),new K.T.MeshBasicMaterial({color:0x5a8aff}));const halo=new K.T.Mesh(new K.T.IcosahedronGeometry(.2,1),new K.T.MeshBasicMaterial({color:0x8ab0ff,transparent:true,opacity:.35,depthWrite:false}));
+ const cg=cage(K,.3);H.add(core,halo,cg);H.traverse(m=>{if(m.isMesh)m.castShadow=false});H.visible=false;
+ K.at(.25,()=>{if(me.o!==o0)return;H.visible=true;K.add(H,(e)=>{if(me.o!==o0)return false;const k=e.t<.3?ease(e.t/.3):e.t>1.0?Math.max(.02,1-(e.t-1.0)/.25):1;H.position.copy(K.chest(me)).addScaledVector(f,.25+.25*k).add(K.V(0,.15*k,0));H.scale.setScalar(k);cg.rotation.y+=.03;cg.rotation.x+=.012;halo.material.opacity=.3+.12*Math.sin(e.t*9);return e.t<1.25});
+  K.lamp(0x6a9aff,(e)=>e.t<1.1&&[K.chest(me).addScaledVector(f,.5),.35*Math.min(1,e.t/.3)*(1-clamp01((e.t-.8)/.3))],.4)});
+ K.at(.55,()=>{if(me.o!==o0)return;const sh=cage(K,1.15,0xd8e8ff,.05,.6);sh.visible=false;sh.position.copy(me.pos).add(K.V(0,me.h*.5,0));sh.visible=true;
+  K.add(sh,(e)=>{const k=e.t<.25?ease(e.t/.25):1;sh.scale.set(k,k*1.05,k);sh.rotation.y+=.01;sh.traverse(m=>{if(m.isMesh)m.material.opacity=.6*(1-clamp01((e.t-.7)/.3))});return e.t<1.0})});
+ healGlow(K,me,0x8ab0ff,.6,.6);return .55};
+// Kurohitsugi (the card: a tower of black slabs with violet fire on its crown): Hado 90. He raises his free hand; black
+// walls rise out of the ground round the enemy and close into a coffin, violet fire licking its rim; black spears
+// stab into it from every side; then the slabs crack apart and fall away from a bloodied enemy
+MV.kurohitsugi=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);
+ swing(K,me,[[0,REST],[.25,{aL:-1.6,aLz:.15,aLf:-.25,look:-.05}],[.9,{aL:-1.65,aLz:.1,aLf:-.15,look:-.05}],[1.0,{aL:-1.3,aLz:.15,aLf:-.6},'out'],[1.6,REST]],{hold:.05,rate:16});
+ const H=(foe.h||1.8)+.55,W=1.3,c=foe.pos.clone();const coffin=K.group();coffin.position.copy(c);const ang=Math.atan2(K.toward(foe),0);coffin.rotation.y=0;
+ const walls=[];const add=(w,d,x,z,h)=>{const g=K.group();g.position.set(x,0,z);coffin.add(g);const m=fxBox(K,w,h,d,0x0a080e,1);m.position.y=h/2;g.add(m);
+  // dark violet seams down the slab faces
+  for(let i=0;i<3;i++){const s=glowBox(K,w>d?.03:w+.012,h*.85,w>d?d+.012:.03,0x5a2a8a,0,0,0,.7);s.castShadow=false;if(w>d)s.position.set(-w/2+.25+i*(w-.5)/2,h*.5,0);else s.position.set(0,h*.5,-d/2+.25+i*(d-.5)/2);g.add(s)}
+  g.scale.y=.01;walls.push(g);return g};
+ add(W,.09,0,W/2,H);add(W,.09,0,-W/2,H);add(.09,W-.2,W/2-.06,0,H-.02);add(.09,W-.2,-W/2+.06,0,H-.02);const lid=K.group();lid.position.y=H+1.2;coffin.add(lid);lid.add(fxBox(K,W+.06,.1,W+.06,0x0a080e,1));lid.visible=false;
+ // violet fire on the crown: thin bent tongues flickering on their own
+ const fire=K.group();fire.position.y=H+.05;coffin.add(fire);const tongues=[];for(let i=0;i<14;i++){const tg=glowBox(K,.08,.3+Math.random()*.25,.08,i%2?0xa050e8:0x6a2ab0,0,0,0,.8);tg.castShadow=false;const a=i/14*6.28;tg.position.set(Math.cos(a)*W*.42,.15,Math.sin(a)*W*.42);fire.add(tg);tongues.push(tg)}fire.visible=false;
+ coffin.traverse(m=>{if(m.isMesh)m.castShadow=false});
+ K.at(.3,()=>{K.add(coffin,(e)=>{const t=e.t+.3;
+   walls.forEach((g,i)=>{const r=clamp01((t-.3-i*.05)/.3);g.scale.y=Math.max(.01,ease(r));if(t>1.55){const k=clamp01((t-1.55)/.4);g.rotation[(i<2?'x':'z')]=(i%2?-1:1)*(i<2?1:-1)*k*k*1.4;g.position.y=-k*.4}});
+   if(t>.75){lid.visible=t<1.55;lid.position.y=H+.05+Math.max(0,1.2*(1-ease(clamp01((t-.75)/.2))))}
+   fire.visible=t>.95&&t<1.6;tongues.forEach((tg,i)=>{tg.scale.y=.7+.4*Math.sin(t*22+i*1.7);tg.rotation.z=Math.sin(t*9+i)*.25});return t<2.05});
+  K.dust(c,10,.4,0x2a2030,1.2);K.flag(foe,'hold',1.4);K.lamp(0x8a4ad8,(e)=>e.t<1.6&&[c.clone().setY(H),.3*Math.min(1,e.t/.4)*(1-clamp01((e.t-1.2)/.4))],.35)});
+ // the spears: black lances driven into the coffin from every side, point first
+ for(let i=0;i<8;i++){const a=i/8*6.28+.2,y=.4+(i%4)*.38;const sp=K.group(fxBox(K,.08,.08,1.6,0x141018,1));const tip=new K.T.Mesh(new K.T.ConeGeometry(.08,.3,4),K.BM(0x2a1a3a,1));tip.rotation.x=Math.PI/2;tip.position.z=.95;sp.add(tip);sp.traverse(m=>{if(m.isMesh)m.castShadow=false});
+  const out=c.clone().add(K.V(Math.cos(a)*2.4,y,Math.sin(a)*2.4)),inn=c.clone().add(K.V(Math.cos(a)*1.25,y,Math.sin(a)*1.25));sp.position.copy(out);sp.lookAt(c.clone().setY(y));sp.visible=false;
+  K.at(1.12+i*.035,()=>{sp.visible=true;K.add(sp,(e)=>{const k=e.t<.07?ease(e.t/.07):1;sp.position.lerpVectors(out,inn,k);sp.material;if(e.t>.35){sp.position.lerp(out,.15)}return e.t<.5})})}
+ K.at(1.2,()=>{K.impact(.18,3.4);K.knock(foe,.05,0,0)});
+ K.at(1.6,()=>{const p=K.chest(foe);for(let i=0;i<14;i++)spray(K,p,0x9a1020,1.1);K.knock(foe,1.0,.25,.3);K.dust(c,10,.35,0x2a2030,1.3);for(let i=0;i<10;i++){const s=fxBox(K,.16,.16,.08,0x0a080e,1);s.castShadow=false;s.position.copy(c).add(K.V((Math.random()-.5)*1.2,.4+Math.random()*H,(Math.random()-.5)*1.2));const v=s.position.clone().sub(c).setY(0).normalize().multiplyScalar(2+Math.random()*2);v.y=1.5;
+   K.add(s,(e,dt)=>{v.y-=9*dt;s.position.addScaledVector(v,dt);if(s.position.y<.08){s.position.y=.08;v.set(0,0,0)}s.rotation.x+=dt*6;return e.t<1.1})}});
+ return 1.2};
+
+// ---------------- the Hollow ----------------
+const HG=0x7a7a74,HG2=0x5e5e5a,HG3=0x8e8e86,HM=0xf2eee2,HM2=0xd8d2c2;
+function hollowBuild(K){SEED=13;const g=K.group(),b={};const bones=new Set(),acc=new Map();
+ b.body=K.group();b.body.position.y=1.11;g.add(b.body);bones.add(b.body);
+ // the low, wide carapace (one faceted shell), studded with knobs along its rim, and the hole through its back
+ const cp=surfOf(K,[[0,-.35],[.55,-.32],[.8,-.2],[.9,0],[.82,.18],[.6,.32],[.3,.4],[0,.42]],1.25,1,(p,u,a)=>{p.y+=.04*Math.sin(a*5)*Math.sin(u*Math.PI)});shell(K,acc,(u,a)=>u>.45&&u<.6?HG3:HG,cp,10,16,.02);flush(K,acc,b.body);
+ for(let i=0;i<12;i++){const a=i/12*6.28;b.body.add(K.box(.14,.1,.14,HG2,Math.cos(a)*1.0,.12,Math.sin(a)*.8))}
+ b.body.add(K.cyl(.18,.18,.05,0x101012,0,.425,-.2,10));
+ // the bone mask on its front: a broad flat face with spikes fanning up, slanted yellow eyes, a grin of square teeth
+ b.head=K.group();b.head.position.set(0,.05,.78);b.body.add(b.head);bones.add(b.head);
+ b.head.add(K.box(.95,.42,.14,HM,0,.05,0),K.box(.7,.2,.13,HM2,0,-.22,.0));
+ for(const [x,y,r,h] of [[0,.55,0,.6],[-.3,.38,.5,.42],[.3,.38,-.5,.42],[-.58,.22,1.0,.34],[.58,.22,-1.0,.34]]){const s=new K.T.Mesh(new K.T.ConeGeometry(.11,h,4),K.M(HM));s.position.set(x,y-.12,0);s.rotation.z=r;b.head.add(s)}
+ for(const sd of [-1,1]){const e=K.box(.17,.07,.02,0x1a1810,sd*.2,.1,.071);e.rotation.z=-sd*.25;b.head.add(e);const ir=glowBox(K,.11,.05,.02,0xf0c020,sd*.2,.1,.075,.95);ir.rotation.z=-sd*.25;ir.castShadow=false;b.head.add(ir)}
+ b.jaw=K.group();b.jaw.position.set(0,-.13,.0);b.head.add(b.jaw);bones.add(b.jaw);b.jaw.add(K.box(.62,.14,.13,HM,0,-.12,.005),K.box(.5,.05,.08,0x2a0a0a,0,-.02,.02));
+ for(let i=0;i<8;i++){b.head.add(K.box(.05,.06,.02,0xfffff4,-.2+i*.057,-.07,.072));b.jaw.add(K.box(.05,.05,.02,0xfffff4,-.2+i*.057,-.06,.078))}
+ // the two front claws it strikes with (pose keys aR/aRf, aL/aLf) and six legs bent like a crab's
+ for(const [sd,k] of [[-1,'L'],[1,'R']]){const a=K.group();a.position.set(sd*.75,0,.45);b.body.add(a);const up=surfOf(K,[[0,-.6],[.1,-.55],[.13,-.3],[.13,-.05],[.09,.05],[0,.07]],1,1);shell(K,acc,HG,up,6,7,.01);flush(K,acc,a);
+  const fo=K.group();fo.position.y=-.58;a.add(fo);const lo=surfOf(K,[[0,-.6],[.07,-.5],[.1,-.25],[.11,-.05],[.08,.04],[0,.06]],1,1);shell(K,acc,HG2,lo,6,7,.01);flush(K,acc,fo);
+  const cl=new K.T.Mesh(new K.T.ConeGeometry(.09,.4,4),K.M(HM));cl.position.y=-.78;cl.rotation.x=Math.PI;fo.add(cl);const cl2=new K.T.Mesh(new K.T.ConeGeometry(.06,.26,4),K.M(HM2));cl2.position.set(0,-.66,.1);cl2.rotation.x=Math.PI*.8;fo.add(cl2);
+  b['a'+k]=a;b['a'+k+'f']=fo;bones.add(a).add(fo)}
+ b.legs=[];for(let i=0;i<6;i++){const sd=i<3?-1:1,j=i%3,z=.3-j*.35;const l=K.group();l.position.set(sd*.82,-.05,z);b.body.add(l);const th=K.box(.13,.13,.7,HG2,0,0,0);th.position.set(sd*.3,.18,0);th.rotation.z=sd*-.6;th.rotation.y=sd*(.5-j*.35);l.add(th);
+  const sh=K.group();sh.position.set(sd*.58,.38,0);l.add(sh);const s=K.box(.1,1.25,.1,HG,0,-.6,0);s.rotation.z=sd*.25;sh.add(s);const tp=new K.T.Mesh(new K.T.ConeGeometry(.06,.25,4),K.M(HM2));tp.position.set(sd*.16,-1.3,0);tp.rotation.x=Math.PI;sh.add(tp);l.userData.sd=sd;b.legs.push(l)}
+ for(const bn of bones)bake(K,bn,bones);g.traverse(m=>{if(m.isMesh){m.castShadow=true}});g.scale.setScalar(1.15);g.userData.b=b;return g}
+function hlIdle(f,t,dt){const b=f.b,p=f.pose;const k=1-Math.exp(-10*dt);if(b.jaw)b.jaw.rotation.x+=((p.jaw??0)-b.jaw.rotation.x)*k;
+ for(const [a,sd] of [['aR',1],['aL',-1]]){if(p[a]==null)b[a].rotation.x+=((-.5+Math.sin(t*1.6+sd)*.06)-b[a].rotation.x)*k;if(p[a+'z']==null)b[a].rotation.z+=(sd*.25-b[a].rotation.z)*k;if(p[a+'f']==null)b[a+'f'].rotation.x+=(-.9-b[a+'f'].rotation.x)*k}
+ // the legs stay planted under it: they counter the carapace's lean/roll and only lift a little as they shift
+ if(b.legs){const ln=b.body.rotation.x,rl=b.body.rotation.z||0;b.legs.forEach((l,i)=>{l.rotation.x=-ln+Math.max(0,Math.sin(t*2.2+i*1.3))*.05;l.rotation.z=-rl+Math.sin(t*2.2+i)*.03*l.userData.sd})}}
+F.hollow={height:2.6,idle:hlIdle,build:K=>hollowBuild(K)};
+// Hollow Claws (the card: the Hollow crouched on its legs, claws spread): it rears, scuttles in and rakes with one
+// claw and then the other; three torn gashes open on the ground
+MV.hollow_claw=(K,me,foe)=>{const f=fwd(K,me);hold(K,me,1.4);const to=spotBy(K,me,foe,1.6);S3.dn.runTo(K,me,to,.05,.3,1.4);
+ swing(K,me,[[0,REST],[.2,{aR:-2.2,aRz:.5,aRf:-.4,aL:-.5,aLz:-.2,aLf:-.6,jaw:.3,lean:-.1}],[.42,{aR:-.3,aRz:-.3,aRf:-.2,aL:-.5,aLz:-.2,aLf:-.6,lean:.15},'out'],[.5,{aR:-.3,aRz:-.3,aRf:-.2,aL:-2.2,aLz:-.5,aLf:-.4}],[.68,{aL:-.3,aLz:.3,aLf:-.2,aR:-.5,aRz:.25,aRf:-.9,lean:.15},'out'],[1.1,{aR:-.5,aRz:.25,aRf:-.9,aL:-.5,aLz:-.25,aLf:-.9,lean:0,jaw:0}]],{hold:.05,rate:24});
+ for(const t of [.42,.68])K.at(t,()=>{const p=K.chest(foe);spray(K,p,0x9a1020,.9);K.impact(.08,2.2);K.knock(foe,t>.6?.8:.2,.05,0);const side=K.V(-f.z,0,f.x).multiplyScalar(t>.6?-1:1);
+  for(let i=-1;i<=1;i++){const a=foe.pos.clone().addScaledVector(side,.6).addScaledVector(f,i*.15),bb=foe.pos.clone().addScaledVector(side,-.6).addScaledVector(f,i*.15+.2);S3.ich.gouge(K,a,bb)}});return .42};
+// High-Speed Regeneration (the card: a wound swallowed by white bone foaming over it): a torn red wound opens on its
+// shell, then white bone crust foams up and spreads over it until it is whole, steam rising off it
+MV.hollow_regen=(K,me)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.4);swing(K,me,[[0,REST],[.2,{jaw:.5,lean:-.1}],[1.0,{jaw:.2,lean:0}],[1.2,REST]],{hold:.05,rate:14});
+ K.at(.1,()=>{if(me.o!==o0)return;const at=me.b.body;const W=K.group();W.position.set(.35,.3,.4);at.add(W);W.add(K.box(.36,.06,.3,0x8a1018,0,0,0),K.box(.2,.07,.18,0x5a0a10,0,.005,0));const crust=[];
+  for(let i=0;i<10;i++){const c=K.box(.11+Math.random()*.08,.06,.11+Math.random()*.08,i%2?HM:HM2,(Math.random()-.5)*.3,.03,(Math.random()-.5)*.24);c.scale.setScalar(.01);W.add(c);crust.push(c)}
+  K.add(K.group(),(e)=>{if(me.o!==o0){W.parent&&W.parent.remove(W);return false}crust.forEach((c,i)=>{const k=clamp01((e.t-.3-i*.05)/.2);c.scale.setScalar(Math.max(.01,ease(k)*1.1))});if(e.t>1.1)W.scale.setScalar(Math.max(.01,1-(e.t-1.1)/.25));if(e.t>1.35){W.parent&&W.parent.remove(W);return false}return true});
+  for(let i=0;i<8;i++)K.at(.35+i*.07,()=>{if(me.o!==o0)return;const s=glowBox(K,.12,.12,.12,0xe8e8e0,0,0,0,.5);s.castShadow=false;W.updateMatrixWorld(true);s.position.setFromMatrixPosition(W.matrixWorld);K.add(s,(e)=>{s.position.y+=.012;s.scale.setScalar(1+e.t*3);s.material.opacity=.5*(1-e.t/.6);return e.t<.6})})});
+ healGlow(K,me,0xf0ece0,.5,.6);return .35};
+// Cero (the card: a Hollow firing a red beam from its mouth): its jaw drops, red light gathers into a ball in front
+// of its mouth, swelling, and a thick red beam fires across the stage into the enemy and bursts
+MV.cero=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);
+ swing(K,me,[[0,REST],[.2,{jaw:.7,lean:-.15,aR:-.9,aL:-.9}],[.7,{jaw:.8,lean:-.12,aR:-.9,aL:-.9}],[.78,{jaw:.8,lean:.08},'out'],[1.2,{jaw:.6,lean:.05}],[1.45,REST]],{hold:.05,rate:16});
+ const mouth=()=>{me.b.jaw.updateMatrixWorld(true);return K.V().setFromMatrixPosition(me.b.jaw.matrixWorld).addScaledVector(f,.6)};
+ const orb=new K.T.Mesh(new K.T.IcosahedronGeometry(.3,1),new K.T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.9}));const core=new K.T.Mesh(new K.T.IcosahedronGeometry(.17,1),new K.T.MeshBasicMaterial({color:0xffd0c8}));orb.add(core);orb.visible=false;
+ K.at(.2,()=>{if(me.o!==o0)return;orb.position.copy(mouth());orb.visible=true;K.add(orb,(e)=>{if(me.o!==o0)return false;orb.position.copy(mouth());const k=e.t<.55?ease(e.t/.55):1;orb.scale.setScalar(.2+k*(1+.08*Math.sin(e.t*30)));return e.t<.62});
+  K.lamp(0xff3030,(e)=>e.t<1.3&&[mouth(),.4*Math.min(1,e.t/.4)*(1-clamp01((e.t-1.0)/.3))],.45);
+  for(let i=0;i<14;i++)K.at(i*.035,()=>{if(me.o!==o0)return;const s=glowBox(K,.07,.07,.07,0xff6040,0,0,0,.9);s.castShadow=false;const m0=mouth(),st=m0.clone().add(K.V((Math.random()-.5)*1.6,(Math.random()-.5)*1.2,(Math.random()-.5)*1.6));s.position.copy(st);K.add(s,(e)=>{s.position.lerpVectors(st,mouth(),ease(clamp01(e.t/.25)));return e.t<.25})})});
+ K.at(.8,()=>{if(me.o!==o0)return;const a=mouth(),c=K.chest(foe),L=a.distanceTo(c)+.3;const beam=K.group();const outer=new K.T.Mesh(new K.T.CylinderGeometry(.32,.32,1,12,1,true),new K.T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:.8,depthWrite:false}));const inner=new K.T.Mesh(new K.T.CylinderGeometry(.14,.14,1,10),new K.T.MeshBasicMaterial({color:0xffd8d0}));
+  beam.add(outer,inner);outer.rotation.x=inner.rotation.x=Math.PI/2;beam.position.copy(a);beam.lookAt(c);
+  K.add(beam,(e)=>{const k=clamp01(e.t/.1),w=e.t>.45?Math.max(.02,1-(e.t-.45)/.2):1;const l=L*k;outer.scale.set(w,l,w);inner.scale.set(w,l,w);outer.position.z=inner.position.z=l/2;outer.material.opacity=.8*w;return e.t<.65})});
+ K.at(.9,()=>{const c=K.chest(foe);K.impact(.2,4);K.knock(foe,1.3,.3,.2);K.ring(c,0xff3a30,1.6,.4,.7);K.dust(foe.pos,10,.4,0x6a3a30,1.3);for(let i=0;i<10;i++)spray(K,c,0x9a1020,1.1)});return .9};
+
+// ---------------- Ulquiorra ----------------
+const USK=0xf6f6f2,UHR=0x101014,UW=0xf4f4f0,UW2=0xd8d8d4,UGR=0x2ab86a,UGR2=0x7af0a0;
+function ulqHead(K,b,o={}){// green eyes with the green tear lines running down from them; the broken horned helmet on his left
+ for(const sd of [-1,1]){b.head.add(K.box(.022,.12,.012,UGR,sd*.065,.08,.137))}
+ const hm=K.group();hm.position.set(-.12,.37,0);b.head.add(hm);hm.add(K.box(.14,.1,.28,0xf2f2ec,0,0,0),K.box(.1,.06,.2,0xe2e2da,-.02,.06,0));
+ const hn=new K.T.Mesh(new K.T.ConeGeometry(.04,o.horn||.24,5),K.M(0xf2f2ec));hn.position.set(-.06,.12+(o.horn||.24)/2-.05,.02);hn.rotation.z=.35;hm.add(hn);
+ if(o.horn2){const h2=new K.T.Mesh(new K.T.ConeGeometry(.04,o.horn2,5),K.M(0xf2f2ec));h2.position.set(.26,.12+o.horn2/2-.05,.02);h2.rotation.z=-.35;hm.add(h2)}
+ const H=K.group(cap(K,UHR,1.06,.31));const L=o.long||.2;for(let i=0;i<10;i++){const a=-1.6+i/9*3.2,sx=Math.sin(a),cz=-Math.cos(a);H.add(strand(K,i%2?UHR:0x1c1c22,[[sx*.13,.26,cz*.1],[sx*.17,.1,cz*.15],[sx*.17,-.04,cz*.16],[sx*.16,-L,cz*.14]],.055,.018))}
+ for(const x of [-.07,0,.06])H.add(strand(K,UHR,[[x,.33,.1],[x+.02,.29,.145],[x+.025,.23,.15]],.04,.01));b.head.add(H);b.hair=H}
+function ulqBase(K,o={}){const {g,b}=person(K,{top:o.top||UW,pants:o.pants||UW,sleeve:o.top||UW,cuff:o.top||UW,hand:USK,skin:USK,shoe:0x1a1a1a,hip:.86,legH:.82,neck:.72,eye:UGR2,eh:.034,brow:UHR,browTilt:0,mouth:0x8a8a8a,mw:.04,bw:.32,bd:.2});ulqHead(K,b,o);return {g,b}}
+F.ulq={height:1.69,idle:ulIdle,build:K=>{const {g,b}=ulqBase(K);
+ // the long white coat: a high open collar showing the black hollow hole at the base of his throat, a black sash, the
+ // coat's skirts hinged at the waist and falling to his shins
+ b.body.add(K.box(.24,.14,.22,UW,0,.6,-.01),K.cyl(.035,.035,.03,0x101012,0,.57,.115,10),K.box(.34,.07,.22,0x1a1a1e,0,.12,0));b.body.children[b.body.children.length-2].rotation.x=Math.PI/2;
+ for(const sd of [-1,1]){const c=K.box(.06,.16,.02,UW2,sd*.1,.6,.08);c.rotation.z=sd*.25;b.body.add(c)}
+ for(const [sd,z] of [[-1,1],[1,1],[0,-1]]){const pv=K.group();pv.position.set(sd*.08,.08,z*.08);b.body.add(pv);pv.add(K.box(sd?.15:.32,.6,.03,UW,0,-.3,z*.026),K.box(sd?.15:.32,.03,.034,UW2,0,-.59,z*.026))}
+ g.userData.b=b;return g}};
+// Murcielago (first release): white, a high-collared long white robe, the horned helmet with both horns, green lines
+// running from his eyes, huge black bat wings
+function wings(K,b,s=1,col=0x141418){b.wings=[];for(const sd of [-1,1]){const w=K.group();w.position.set(sd*.1,.5,-.14);b.body.add(w);
+ // the wing bone rising up and out from his shoulder blade, a claw at its tip, and the black membrane hanging from it
+ // in scalloped panels that fan outward and down (seen broad-on from front and back)
+ const bone=K.box(1.15*s,.06,.06,0x0e0e12,sd*.52*s,.36*s,0);bone.rotation.z=sd*.6;w.add(bone);const cl=new K.T.Mesh(new K.T.ConeGeometry(.04,.16,4),K.M(0x2a2a30));cl.position.set(sd*1.0*s,.72*s,0);cl.rotation.z=-sd*.9;w.add(cl);
+ for(let i=0;i<5;i++){const x=sd*(.12+i*.2)*s,top=Math.abs(x)*.68+.02,L=(.75+i*.12)*s;const p=K.box(.24*s,L,.025,i%2?col:0x1e1e24,x,top-L/2,-.03-i*.012);p.rotation.z=sd*(.05+i*.07);w.add(p)}
+ b.wings.push(w)}}
+F.ulq_res={height:1.69,idle:ulIdle,build:K=>{const {g,b}=ulqBase(K,{horn:.3,horn2:.3,long:.25});
+ b.body.add(K.box(.26,.16,.22,UW,0,.6,-.01),K.box(.03,.4,.012,0x2a2a2e,0,.34,.111));for(const sd of [-1,1])b.body.add(K.box(.02,.3,.012,UGR,sd*.08,.36,.112));
+ for(const [sd,z] of [[-1,1],[1,1],[0,-1]]){const pv=K.group();pv.position.set(sd*.08,.08,z*.08);b.body.add(pv);pv.add(K.box(sd?.15:.32,.78,.03,UW,0,-.39,z*.026))}
+ wings(K,b,1);g.userData.b=b;return g}};
+// Segunda Etapa: black fur from the waist down ending in clawed feet, long black hair, a long tail, bigger wings, the
+// green lines across his bare white chest, horns pointing forward
+F.ulq_seg={height:1.9,idle:ulIdle,build:K=>{const {g,b}=ulqBase(K,{top:0xf2f2ee,pants:0x141418,horn:.34,horn2:.34,long:.6});
+ for(const l of [b.lL,b.lR]){for(let i=0;i<5;i++){const t=K.box(.2,.06,.22,i%2?0x141418:0x22222a,0,-.1-i*.14,0);t.rotation.z=(i%2?.1:-.1);l.add(t)}}
+ b.body.add(K.box(.06,.3,.012,0x101012,0,.38,.111));for(const sd of [-1,1]){const gl=K.box(.025,.34,.012,UGR,sd*.09,.33,.112);gl.rotation.z=sd*.2;b.body.add(gl)}
+ const tl=K.group();tl.position.set(0,.05,-.12);b.body.add(tl);for(let i=0;i<8;i++){const s=K.box(.07-i*.005,.07-i*.005,.2,0x141418,0,-.05-i*.06,-.1-i*.17);s.rotation.x=.4;tl.add(s)}b.tail=tl;
+ wings(K,b,1.35);g.userData.b=b;return g}};
+// his rest: both hands in his coat pockets, shoulders square, looking straight at the enemy
+const UREST={aR:.12,aRz:.18,aRf:-.55,aL:.12,aLz:-.18,aLf:-.55};
+function ulIdle(f,t,dt){const b=f.b,p=f.pose;const k=1-Math.exp(-10*dt);
+ if(p.aR==null&&p.aL==null)for(const a of ['aR','aL']){b[a].rotation.x+=(UREST[a]-b[a].rotation.x)*k;b[a].rotation.z+=(UREST[a+'z']-b[a].rotation.z)*k;b[a+'f'].rotation.x+=(UREST[a+'f']-b[a+'f'].rotation.x)*k}
+ if(b.wings)b.wings.forEach((w,i)=>{const sp=p.wing??0;w.rotation.y+=(((i?-1:1)*(-.25+sp*.25))+Math.sin(t*1.5)*.03-w.rotation.y)*k});if(b.tail)b.tail.rotation.y=Math.sin(t*1.2)*.25}
+const fingerTip=(K,me)=>K.hand(me,'aR').addScaledVector(fwd(K,me),.12);
+// Cero Oscuras (the card: Ulquiorra with a black orb rimmed in green at his fingertip): he lifts one arm and points a
+// finger; a black ball with a green rim swells at the tip, and a black beam edged in green tears across to the enemy
+MV.ulq_cero=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.5);
+ swing(K,me,[[0,REST],[.25,{aR:-1.5,aRz:.05,aRf:-.05,look:.03,aL:.12,aLz:-.18,aLf:-.55}],[1.2,{aR:-1.5,aRz:.05,aRf:-.05,aL:.12,aLz:-.18,aLf:-.55}],[1.45,REST]],{hold:.05,rate:18});
+ const orb=new K.T.Mesh(new K.T.IcosahedronGeometry(.24,1),new K.T.MeshBasicMaterial({color:0x0a0a0c}));const rim=new K.T.Mesh(new K.T.IcosahedronGeometry(.3,1),new K.T.MeshBasicMaterial({color:0x3aff9a,transparent:true,opacity:.45,depthWrite:false}));orb.add(rim);orb.visible=false;
+ K.at(.3,()=>{if(me.o!==o0)return;orb.position.copy(fingerTip(K,me).addScaledVector(f,.25));orb.visible=true;K.add(orb,(e)=>{if(me.o!==o0)return false;orb.position.copy(fingerTip(K,me).addScaledVector(f,.25));const k=ease(clamp01(e.t/.4));orb.scale.setScalar(.15+k*(1+.06*Math.sin(e.t*25)));return e.t<.48});
+  K.lamp(0x3aff9a,(e)=>e.t<1.0&&[fingerTip(K,me),.3*Math.min(1,e.t/.3)*(1-clamp01((e.t-.7)/.3))],.35)});
+ K.at(.8,()=>{if(me.o!==o0)return;const a=fingerTip(K,me).addScaledVector(f,.25),c=K.chest(foe),L=a.distanceTo(c)+.3;const beam=K.group();const outer=new K.T.Mesh(new K.T.CylinderGeometry(.32,.32,1,12,1,true),new K.T.MeshBasicMaterial({color:0x2ae88a,transparent:true,opacity:.3,depthWrite:false}));const inner=new K.T.Mesh(new K.T.CylinderGeometry(.24,.24,1,10),new K.T.MeshBasicMaterial({color:0x08080a}));
+  inner.renderOrder=1;outer.renderOrder=2;beam.add(outer,inner);outer.rotation.x=inner.rotation.x=Math.PI/2;beam.position.copy(a);beam.lookAt(c);
+  K.add(beam,(e)=>{const k=clamp01(e.t/.1),w=e.t>.4?Math.max(.02,1-(e.t-.4)/.2):1;const l=L*k;outer.scale.set(w,l,w);inner.scale.set(w,l,w);outer.position.z=inner.position.z=l/2;return e.t<.6})});
+ K.at(.9,()=>{const c=K.chest(foe);K.impact(.16,3.2);K.knock(foe,1.1,.25,.15);K.ring(c,0x2ae88a,1.4,.4,.6);K.dust(foe.pos,8,.35,0x3a3a40,1.1);for(let i=0;i<8;i++)spray(K,c,0x9a1020,1)});return .9};
+// Hierro (the card: a blade stopped dead against Ulquiorra's bare skin): the enemy's strike comes in - he does not move
+// but to lift one forearm, and it stops against his skin with a spray of sparks; a pale sheen runs over him
+MV.ulq_hierro=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.3);
+ swing(K,me,[[0,REST],[.25,{aL:-1.4,aLz:-.2,aLf:-1.2,aR:.12,aRz:.18,aRf:-.55,look:.02}],[.95,{aL:-1.4,aLz:-.2,aLf:-1.2,aR:.12,aRz:.18,aRf:-.55}],[1.2,REST]],{hold:.05,rate:20});
+ // the blow: a ghostly blade swung down at him from the enemy's side
+ // the blow: a ghostly blade swung down from the enemy's side, pivoting from above in front of him onto his forearm
+ const blm=glowBox(K,.11,.035,1,0xf4f8ff,0,0,.5,.95);blm.castShadow=false;const bl=K.group(blm);bl.visible=false;
+ K.at(.25,()=>{if(me.o!==o0)return;K.pose(foe,{aR:-2.3,aRz:.2,aRf:-.3,lean:-.05},.25);K.at(.25,()=>K.pose(foe,{aR:-1.2,aRz:-.1,aRf:-.1,lean:.25},.4));
+  bl.visible=true;K.add(bl,(e)=>{if(me.o!==o0)return false;const H=K.hand(me,'aL'),tf=foe.pos.clone().sub(me.pos).setY(0).normalize(),P=H.clone().addScaledVector(tf,.7).add(K.V(0,.8,0));const to=H.clone().sub(P),L=to.length()+.08;to.normalize();
+   const k=ease(clamp01(e.t/.32)),d=K.V(0,1,0).lerp(to,k).normalize();bl.position.copy(P);bl.lookAt(P.clone().add(d));blm.scale.z=L;blm.position.z=L/2;blm.material.opacity=.85*(e.t>.55?Math.max(0,1-(e.t-.55)/.2):1);return e.t<.75})});
+ K.at(.57,()=>{if(me.o!==o0)return;const p=K.hand(me,'aL');for(let i=0;i<14;i++){const s=glowBox(K,.05,.05,.05,i%2?0xfff0b0:0xffffff,0,0,0,.95);s.castShadow=false;s.position.copy(p);const v=K.V(Math.random()-.5,Math.random()*.8,Math.random()-.5).normalize().multiplyScalar(2.4);K.add(s,(e,dt)=>{v.y-=6*dt;s.position.addScaledVector(v,dt);return e.t<.3})}K.impact(.06,1.4);
+  const sh=new K.T.Mesh(new K.T.IcosahedronGeometry(1,1),new K.T.MeshBasicMaterial({color:0xe8f4ff,transparent:true,opacity:.25,depthWrite:false}));sh.position.copy(me.pos).add(K.V(0,me.h*.5,0));sh.scale.set(.5,me.h*.55,.5);K.add(sh,(e)=>{sh.material.opacity=.25*(1-e.t/.5);return e.t<.5})});return .57};
+// Lanza del Relampago (the card: Ulquiorra in his released form holding a long spear of green light across his body):
+// the first time he releases - black bat wings unfold and the helmet grows its horns; he draws a spear of green light
+// into his hand, rears back and throws it point-first; it strikes and a vast green explosion swallows the enemy
+function lanzaG(K){const g=K.group();g.add(glowBox(K,.08,.08,2.0,0xc8ffe0,0,0,0,.95),glowBox(K,.16,.16,1.9,0x3aff9a,0,0,0,.45));for(const sd of [-1,1]){const t=new K.T.Mesh(new K.T.ConeGeometry(.14,.4,4),new K.T.MeshBasicMaterial({color:0x8affc0}));t.rotation.x=sd*Math.PI/2;t.position.z=sd*1.15;g.add(t)}
+ for(const sd of [-1,1])for(const s2 of [-1,1]){const fl=glowBox(K,.05,.05,.35,0x3aff9a,s2*.1,0,sd*.85,.8);fl.rotation.y=s2*sd*.5;g.add(fl)}g.traverse(m=>{if(m.isMesh)m.castShadow=false});return g}
+MV.ulq_lanza=(K,me,foe)=>{let o0=me.o;const f=fwd(K,me);hold(K,me,2.0);const first=me.fig==='ulq';let T=0;
+ if(first){T=.6;K.at(.05,()=>{K.aura(me,.6,.35,0x1a1a1e,0x2ae88a)});K.at(.45,()=>{K.setFig(me,'ulq_res');K.ring(me.pos.clone().setY(.05),0x2ae88a,1.4,.4,.5)})}
+ K.at(T+.01,()=>{o0=me.o;
+  swing(K,me,[[0,REST],[.25,{aR:-1.2,aRz:.4,aRf:-.7,wing:.4,look:.02}],[.55,{aR:-2.6,aRz:.3,aRf:-.6,twist:.5,lean:-.12,wing:.8,lL:-.2,lR:.25}],[.68,{aR:-1.3,aRz:-.1,aRf:-.05,twist:-.35,lean:.25,lL:-.45,lR:.45},'snap'],[1.1,{aR:-.7,aRz:0,aRf:-.2,twist:0,lean:.05,lL:0,lR:0,wing:.2}],[1.35,{...REST,wing:0}]],{hold:.05,rate:24});
+  const sp=lanzaG(K);sp.visible=false;let thrown=false;
+  K.at(.2,()=>{if(me.o!==o0)return;sp.visible=true;sp.scale.setScalar(.01);K.add(sp,(e)=>{if(me.o!==o0)return false;if(thrown)return false;const h=K.hand(me,'aR');sp.position.copy(h);sp.scale.setScalar(Math.max(.01,ease(clamp01(e.t/.25))));sp.lookAt(K.chest(foe));sp.position.addScaledVector(fwd(K,me),.1);return true})});
+  K.at(.66,()=>{if(me.o!==o0)return;thrown=true;const a=K.hand(me,'aR'),c=K.chest(foe);const s2=lanzaG(K);s2.position.copy(a);s2.lookAt(c);K.add(s2,(e)=>{const k=clamp01(e.t/.14);s2.position.lerpVectors(a,c,k);return k<1})});
+  K.at(.8,()=>{const c=K.chest(foe);K.impact(.3,5);K.knock(foe,1.6,.45,.3);K.lamp(0x3aff9a,(e)=>e.t<1.3&&[c,.6*(1-e.t/1.3)],.6);
+   const dome=new K.T.Mesh(new K.T.IcosahedronGeometry(1,2),new K.T.MeshBasicMaterial({color:0x3aff9a,transparent:true,opacity:.55,depthWrite:false}));const core=new K.T.Mesh(new K.T.IcosahedronGeometry(1,2),new K.T.MeshBasicMaterial({color:0xd8ffe8,transparent:true,opacity:.8,depthWrite:false}));dome.position.copy(c);core.position.copy(c);
+   K.add(dome,(e)=>{const k=ease(clamp01(e.t/.35));dome.scale.setScalar(.3+k*3.6);dome.material.opacity=.55*(1-clamp01((e.t-.35)/.6));return e.t<.95});K.add(core,(e)=>{core.scale.setScalar(.2+e.t*3.2);core.material.opacity=.8*(1-clamp01(e.t/.45));return e.t<.45});
+   const col=new K.T.Mesh(new K.T.CylinderGeometry(1,1.3,1,12,1,true),new K.T.MeshBasicMaterial({color:0x2ae88a,transparent:true,opacity:.4,depthWrite:false,side:K.T.DoubleSide}));col.position.copy(foe.pos);K.add(col,(e)=>{col.scale.set(1.4+e.t,6*ease(clamp01(e.t/.3)),1.4+e.t);col.position.y=col.scale.y/2;col.material.opacity=.4*(1-clamp01((e.t-.3)/.5));return e.t<.8});
+   K.dust(foe.pos,16,.5,0x4a4a50,2.2);K.flatRing(foe.pos.clone().setY(.03),0x2a3a30,2.6,.6,.7);for(let i=0;i<12;i++)spray(K,c,0x9a1020,1.3)})});
+ return T+.8};
+// Resurreccion: Segunda Etapa (the card: Ulquiorra in his second release, black-winged, long-haired, glowing green):
+// the first time, darkness pours down over him and he rises in his second release; after that, a torn arm grows
+// straight back out of the stump in a rush of green, whole again
+MV.ulq_regen=(K,me)=>{let o0=me.o;hold(K,me,1.8);const first=me.fig!=='ulq_seg';let T=0;
+ if(first){T=.7;K.at(.05,()=>{K.aura(me,.7,.45,0x0a0a0c,0x2ae88a);for(let i=0;i<16;i++){const s=glowBox(K,.1,.25,.1,0x0a0a0c,0,0,0,.85);s.castShadow=false;const a=i/16*6.28;s.position.copy(me.pos).add(K.V(Math.cos(a)*.6,2.4,Math.sin(a)*.6));K.add(s,(e)=>{s.position.y-=.06;s.position.x+=(me.pos.x-s.position.x)*.05;s.position.z+=(me.pos.z-s.position.z)*.05;s.material.opacity=.85*(1-e.t/.55);return e.t<.55})}});
+  K.at(.55,()=>{K.setFig(me,'ulq_seg');K.ring(me.pos.clone().setY(.05),0x2ae88a,1.6,.45,.5)})}
+ K.at(T+.01,()=>{o0=me.o;swing(K,me,[[0,REST],[.2,{wing:.9,look:-.15,aL:-.4,aLz:.5,aLf:-.5}],[.8,{wing:.6,aL:-.5,aLz:.4,aLf:-.3}],[1.05,{...REST,wing:0}]],{hold:.05,rate:16});
+  // the arm torn off at the elbow grows back: the left forearm hidden, then a green rush builds it back from the stump
+  K.at(.05,()=>{if(me.o!==o0)return;const fa=me.b.aLf;fa.scale.setScalar(.01);K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01((e.t-.25)/.35);fa.scale.setScalar(Math.max(.01,ease(k)));if(k>=1){fa.scale.setScalar(1);return false}return true});
+   for(let i=0;i<12;i++)K.at(.2+i*.03,()=>{if(me.o!==o0)return;const s=glowBox(K,.06,.06,.06,0x3aff9a,0,0,0,.9);s.castShadow=false;me.b.aLf.updateMatrixWorld(true);const p=K.V().setFromMatrixPosition(me.b.aLf.matrixWorld);s.position.copy(p).add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.4,(Math.random()-.5)*.4));K.add(s,(e)=>{s.position.lerp(p,.12);s.material.opacity=.9*(1-e.t/.3);return e.t<.3})})});
+  healGlow(K,me,0x3aff9a,.3,.7)});return T+.35};
+
+S3.wins=S3.wins||{};
+S3.wins.aizen=(K,me)=>{K.pose(me,{aL:-2.6,aLz:.35,aLf:-1.6,look:.12,lean:-.04,aR:-.12,aRz:.1,aRf:-.35,sw:-.55})};
+S3.wins.hollow=(K,me)=>{K.pose(me,{aR:-2.4,aRz:.6,aRf:-.3,aL:-2.4,aLz:-.6,aLf:-.3,jaw:.8,lean:-.15})};
+S3.wins.ulq=(K,me)=>{K.pose(me,{look:.18,aR:.12,aRz:.18,aRf:-.55,aL:.12,aLz:-.18,aLf:-.55})};
+
+// ---------- grounds ----------
+// Fake Karakura Town (the Winter War): a quiet Japanese town under a clear sky - two-storey houses and blocks of flats,
+// a road with white lines, power poles and wires, a convenience store - and far off at the edge of town one of the four
+// giant pillars that hold it, the street broken here and there from the fighting
+G.fakekarakura=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x9ac4e8);K.sun(0xfff4e4,.85,[-4,10,3]);K.hemi(0xc8dcf0,0x5a5a52,.85);
+ const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x5a6a5a));far.rotation.x=-Math.PI/2;far.position.y=-.3;K.world(far);K.world(K.box(30,.3,40,0x5a5c62,-4,-.15,0));
+ {const c=[];for(let i=0;i<160;i++){const s=.3+r()*.5;c.push([s,.012,s*.6,[0x62646a,0x55575d,0x6a6c72][Math.floor(r()*3)],-12+r()*20,.008,-18+r()*36])}
+  for(let i=0;i<10;i++)c.push([.12,.012,2,0xe8e8e0,-6.5,.01,-18+i*4]);c.push([.1,.012,40,0xe8e8e0,-6.8,.01,0],[.1,.012,40,0xe8e8e0,3.6,.01,0]);
+  // sidewalk kerb on the far side and broken asphalt
+  c.push([1.6,.14,40,0x9a9a96,-7.8,.07,0]);for(let i=0;i<7;i++){const w=.25+r()*.35;c.push([w,.1,w*.8,0x4a4c52,-4+r()*5,.05,-9+r()*18])}K.scatter(c)}
+ const house=(x,z,w,d,hS,col,roof,ry=0)=>{const g=K.group();g.position.set(x,0,z);g.rotation.y=ry;K.world(g);const H=hS*3;g.add(K.box(w,H,d,col,0,H/2,0),K.box(w+.4,.25,d+.4,roof,0,H+.12,0));for(let s=0;s<hS;s++)for(let i=0;i<Math.floor(w/1.8);i++)g.add(K.box(1.0,1.1,.06,0x3a5a7a,-w/2+1.1+i*1.8,1.6+s*3,d/2+.03));g.add(K.box(1.1,2.1,.06,0x5a3a2a,w/2-1,1.05,d/2+.03));return g};
+ house(-11.6,-13,6,6,2,0xe8e0d0,0x5a4a44,Math.PI/2);house(-11.6,-5.5,7,6,2,0xd8d8d0,0x3a4a5a,Math.PI/2);house(-12.6,3.5,9,8,4,0xc8c4bc,0x6a6a6a,Math.PI/2);house(-11.6,12.5,6,6,2,0xe8d8c0,0x6a3a2a,Math.PI/2);house(-3,-24,9,6,3,0xd0ccc4,0x4a4a52);
+ // a parked car, a vending machine, a bicycle by the kerb
+ {const g=K.group();g.position.set(-5.4,0,8.5);g.rotation.y=.08;K.world(g);g.add(K.box(1.7,.7,4.2,0xe8e8ec,0,.55,0),K.box(1.55,.55,2.1,0xd8d8dc,0,1.15,-.2),K.box(1.45,.45,.03,0x2a3a4a,0,1.17,.87));for(const [x,z] of [[-.82,1.3],[.82,1.3],[-.82,-1.3],[.82,-1.3]])g.add(K.box(.22,.6,.6,0x141414,x,.3,z))}
+ {const g=K.group();g.position.set(-8.3,0,-2.5);g.rotation.y=Math.PI/2;K.world(g);g.add(K.box(1.0,1.8,.8,0xd83a3a,0,.9,0),K.box(.8,1.0,.05,0xe8f0f8,0,1.15,.42))}
+ {const g=K.group();g.position.set(-7.4,0,3);K.world(g);g.add(K.cyl(.33,.33,.06,0x2a2a2a,0,.33,.5,10),K.cyl(.33,.33,.06,0x2a2a2a,0,.33,-.5,10),K.box(.05,.05,.9,0x3a6aa8,0,.55,0),K.box(.05,.5,.05,0x3a6aa8,0,.6,-.3));g.children[0].rotation.z=g.children[1].rotation.z=Math.PI/2}
+ for(const z of [-14,-4,6,16]){const g=K.group();g.position.set(-8.2,0,z);K.world(g);g.add(K.cyl(.13,.16,9,0x7a7a72,0,4.5,0,6),K.box(1.4,.12,.12,0x5a5a56,0,8,0),K.box(.3,.4,.3,0x8a8a86,.4,7.6,0))}
+ for(let i=0;i<3;i++)K.world(K.box(.02,.02,30,0x2a2a2a,-8.2+(i-1)*.5,8-i*.05,1));
+ /* the near side of the street: a kerb and pavement, a concrete-block garden wall with gateways, an orange curve mirror at the corner and a red post box */
+ {const c=[];c.push([.2,.14,40,0x9a9a96,5.6,.07,-2]);for(let x=5.8;x<7.4;x+=.5)for(let z=-22;z<18;z+=.5)c.push([.48,.06,.48,(Math.floor(x*2)+Math.floor(z*2))%2?0xa4a4a0:0x9a9a96,x+.25,.03,z+.25]);
+  for(let z=-22;z<18;z+=.42){if((z>-9.6&&z<-8.2)||(z>2.6&&z<4))continue;for(let y=0;y<4;y++)c.push([.4,.3,.4,(y+Math.floor(z*2.4))%2?0xb8b4ac:0xaca8a0,7.6,.15+y*.3,z])}c.push([.46,.08,40,0x8a8680,7.6,1.24,-2]);K.scatter(c);
+  for(const z of [-9.8,-8,2.4,4.2])K.world(K.box(.5,1.5,.5,0xc8c4bc,7.6,.75,z));
+
+  const cm=K.group();cm.position.set(6.2,0,-11.4);K.world(cm);cm.add(K.cyl(.05,.05,2.8,0xe87a2a,0,1.4,0,6),K.box(.1,.1,.5,0xe87a2a,0,2.8,-.2));const mr=K.cyl(.36,.36,.06,0xe87a2a,0,2.8,-.5,12);mr.rotation.x=Math.PI/2;mr.rotation.y=-.6;cm.add(mr);const mg=K.cyl(.3,.3,.02,0xc8d8e8,0,2.8,-.54,12);mg.rotation.x=Math.PI/2;mg.rotation.y=-.6;cm.add(mg);
+  const pb=K.group();pb.position.set(6.4,0,-1.4);K.world(pb);pb.add(K.box(.45,1.1,.4,0xc8302a,0,.75,0),K.box(.5,.08,.45,0xa82a24,0,1.32,0),K.box(.1,.2,.1,0x5a5a56,0,.1,0))}
+ // one of the four great pillars at the edge of town, rising into the sky
+ {const g=K.group();g.position.set(-34,0,-30);K.world(g);g.add(K.cyl(3.2,3.6,60,0xd8d0c0,0,30,0,10),K.cyl(3.8,3.8,1.2,0xb8b0a0,0,.6,0,10));for(let i=0;i<6;i++)g.add(K.cyl(3.3,3.3,.3,0xb8b0a0,0,8+i*9,0,10))}
+ // a crater and broken slabs where a blow landed
+ for(let i=0;i<8;i++){const s=K.box(.8+r()*.6,.12,.6+r()*.5,0x5a5c62,-4.5+r()*2,.15,8+r()*2);s.rotation.set(r()*.4,r()*3,r()*.4);K.world(s)}K.fog(0x9ac4e8,44,100)};
+// Hueco Mundo: endless white sand under a black sky and a pale crescent moon, low dunes, white quartz trees with bare
+// crystal branches, bone-white rocks; the dome of Las Noches far off on the horizon
+G.hueco=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x08080e);K.sun(0xdde4ff,.62,[-4,10,3]);K.hemi(0x7078a0,0x3a3a42,.7);
+ const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0xb8b4aa));far.rotation.x=-Math.PI/2;far.position.y=-.3;K.world(far);K.world(K.box(30,.3,40,0xc4c0b4,-4,-.15,0));
+ {const c=[];for(let i=0;i<220;i++){const s=.4+r()*.9;c.push([s,.015,s*.5,[0xbcb8ac,0xd0ccc0,0xb0aca0][Math.floor(r()*3)],-12+r()*20,.01,-18+r()*36])}
+  for(let i=0;i<14;i++){const x=-14+r()*8,z=-20+r()*40,w=3+r()*4;c.push([w,.35+r()*.4,w*.6,0xc8c4b8,x,.15,z])}for(let i=0;i<18;i++){const s=.25+r()*.5;c.push([s,s*.7,s,0xdcd8cc,-10+r()*16,s*.3,-16+r()*32])}K.scatter(c)}
+ // quartz trees: white crystal trunks forking into bare angular branches
+ const tree=(x,z,s)=>{const g=K.group();g.position.set(x,0,z);g.rotation.y=r()*6;K.world(g);const tr=K.cyl(.12*s,.18*s,2.2*s,0xf0f2f8,0,1.1*s,0,5);g.add(tr);for(let i=0;i<5;i++){const b=K.cyl(.04*s,.08*s,1.3*s,0xe8ecf4,0,0,0,4);const a=i/5*6.28;b.position.set(Math.cos(a)*.4*s,2.3*s+i*.12*s,Math.sin(a)*.4*s);b.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);g.add(b);
+  const tw=K.cyl(.02*s,.04*s,.6*s,0xf4f6fc,0,0,0,4);tw.position.set(Math.cos(a)*.8*s,2.9*s+i*.12*s,Math.sin(a)*.8*s);tw.rotation.set(Math.sin(a)*.3,0,-Math.cos(a)*.3);g.add(tw)}};
+ for(const [x,z,s] of [[-7,-7,1.3],[-9,4,1.1],[-6,11,1.5],[-12,-14,1.6],[-4,-15,1.0],[-11,14,1.2],[-14,0,1.8]])tree(x,z,s);
+ /* low wind-shaped dunes of white sand, more quartz trees standing in them, and half-buried bone-white rocks */
+ {const geo=new T.IcosahedronGeometry(1,1);for(const [x,z,a,b,h] of [[-6,6.5,3.2,2.2,.7],[4.6,-9.5,3.6,2.4,.8],[-4,-10.5,2.6,1.8,.5],[6.8,-3.8,2.2,1.6,.45],[-9.5,-3,3,2.2,.6]]){const d=new T.Mesh(geo,K.M(0xccc8bc));d.position.set(x,-.05,z);d.scale.set(a,h,b);d.rotation.y=r()*3;d.castShadow=true;d.receiveShadow=false;K.world(d)}}
+ for(const [x,z,s] of [[4.2,-8.6,1.1],[-5.6,6,.9],[6.4,-4.8,.8],[-2.6,-11,1.2]])tree(x,z,s);
+ for(const [x,z,sz] of [[2.6,-6.2,.35],[-4.2,4.2,.3],[1,-9.5,.45],[5.5,-1.8,.28]]){const b=K.ball(sz,0xe8e4d8,x,sz*.3,z,0);b.scale.set(1.3,.7,1);b.receiveShadow=false;K.world(b)}
+ // the crescent moon and the far dome of Las Noches on the horizon
+ {const m=K.group();m.position.set(-50,26,-40);K.world(m);m.add(K.cyl(4,4,.3,0xf4f4e8,0,0,0,24));m.children[0].rotation.x=Math.PI/2;m.add(K.cyl(3.6,3.6,.31,0x08080e,1.6,.8,.05,24));m.children[1].rotation.x=Math.PI/2;m.lookAt(0,0,0)}
+ {const d=new T.Mesh(new T.SphereGeometry(18,16,8,0,Math.PI*2,0,Math.PI/2),K.M(0xe8e4d8));d.position.set(-70,-2,10);d.scale.y=.45;K.world(d)}K.fog(0x14141c,42,95)};
+// the roof of Las Noches: the curved white top of the dome under a black sky and a crescent moon, its stone cracked,
+// a broken white tower jutting from it, the hole Ichigo and Ulquiorra blasted through to the sky
+G.lasnoches=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x06060c);K.sun(0xdce4ff,.65,[-4,10,3]);K.hemi(0x7078a0,0x30303a,.75);
+ const dome=new T.Mesh(new T.SphereGeometry(70,32,12,0,Math.PI*2,0,.5),K.M(0xd8d4cc));dome.position.set(-4,-70.03,0);K.world(dome);K.world(K.box(30,.3,40,0xdcd8d0,-4,-.15,0));
+ {const c=[];for(let i=0;i<120;i++){const s=1+r()*1.5;c.push([s,.012,s*.7,[0xd0ccc4,0xe2ded6,0xc8c4bc][Math.floor(r()*3)],-12+r()*20,.008,-18+r()*36])}
+  for(let i=0;i<16;i++){const s=.3+r()*.5;c.push([s,s*.6,s,0xe8e4dc,-9+r()*13,s*.3,-14+r()*28])}K.scatter(c)}
+ // the broken tower: a tall white shaft snapped off at the top, chunks lying round it
+ {const g=K.group();g.position.set(-11,0,-8);K.world(g);g.add(K.box(3,16,3,0xeeeae2,0,8,0),K.box(3.4,.6,3.4,0xd8d4cc,0,.3,0),K.box(1.2,1.4,1.2,0xeeeae2,.6,16.6,.4));for(let i=0;i<8;i++){const s=K.box(.8+r(),.5+r()*.6,.8+r(),0xe2ded6,(r()-.5)*6,.3,3+r()*3);s.rotation.y=r()*3;g.add(s)}}
+ for(const [x,z] of [[-14,6],[-9,14],[-16,-16]]){const g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.cyl(.9,1,10,0xe8e4dc,0,5,0,8),K.cyl(1.2,1.2,.5,0xd0ccc4,0,10.2,0,8))}
+ /* closer to the fight: two pillar stumps snapped off with their drums lying beside them, a long skylight slit in the roof showing the dark inside, and low parapet blocks along the roof's curve */
+ for(const [x,z,h,dx,dz] of [[-6.5,6.2,2.6,1,.4],[4.8,-8.4,1.8,-.4,-1]]){const g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.cyl(.9,1,h,0xe8e4dc,0,h/2,0,8),K.cyl(1.2,1.2,.4,0xd0ccc4,0,.2,0,8));for(let i=0;i<2;i++){const d=K.cyl(.9,.9,1.2,0xe2ded6,0,0,0,8);d.rotation.z=Math.PI/2;d.rotation.y=Math.atan2(dz,dx);d.position.set(dx*(1.8+i*1.3),.9,dz*(1.8+i*1.3));g.add(d)}}
+ {const sl=K.box(.9,.02,9,0x14141c,-7.8,.015,-3.4);sl.rotation.y=.12;sl.castShadow=false;K.world(sl);const c=[];for(let i=0;i<10;i++)c.push([.12,.12,.9,0xc8c4bc,-7.8+.5,.06,-7.6+i*.95],[.12,.12,.9,0xc8c4bc,-7.8-.5,.06,-7.6+i*.95]);K.scatter(c)}
+ {const c=[];for(let z=-18;z<16;z+=1.6)c.push([.8,.6,1.3,0xe4e0d8,7.2,.3,z]);K.scatter(c)}
+ // the hole blasted through the roof
+ {const h=K.cyl(2.2,2.2,.04,0x08080c,-10,.03,9,14);K.world(h);for(let i=0;i<10;i++){const a=i/10*6.28;const s=K.box(.6,.25,.4,0xc8c4bc,-10+Math.cos(a)*2.35,.12,9+Math.sin(a)*2.35);s.rotation.y=-a;K.world(s)}}
+ {const m=K.group();m.position.set(-50,26,-30);K.world(m);m.add(K.cyl(4,4,.3,0xf4f4e8,0,0,0,24));m.children[0].rotation.x=Math.PI/2;m.add(K.cyl(3.6,3.6,.31,0x06060c,1.6,.8,.05,24));m.children[1].rotation.x=Math.PI/2;m.lookAt(0,0,0)}K.fog(0x14141c,42,95)};
+S3.groundFor=Object.assign(S3.groundFor||{},{'Sosuke Aizen':'fakekarakura','Hollow':'hueco','Ulquiorra':'lasnoches'});
+S3.meta=Object.assign(S3.meta||{},{kyoka:{d:.66,len:1.5},aizen_blade:{d:.36,len:1.3},hogyoku:{d:.55,len:1.6},kurohitsugi:{d:1.2,len:2.0,k:'big'},
+ hollow_claw:{d:.42,len:1.4},hollow_regen:{d:.35,len:1.4,k:'quick'},cero:{d:.9,len:1.6,k:'big'},
+ ulq_cero:{d:.9,len:1.5},ulq_hierro:{d:.57,len:1.3},ulq_lanza:{d:1.4,len:2.0,k:'big'},ulq_regen:{d:1.05,len:1.8}});
+})();

@@ -1,0 +1,478 @@
+// Pixel diorama fight stage (Max 2026-12-09, "Restyle battles as pixel dioramas" thread).
+// Style from x.com/awwbhi2/status/2114406293700321696: a real 3D scene of simple blocks, drawn tiny and blown up with sharp
+// pixels; fixed camera 45 deg around, 30 deg down; one low sun with long shadows; real gravity in metres; big hits freeze
+// for a few frames. Max picked: Stage strip layout, Finer pixels, damage numbers on (player can switch them off), and
+// transformations (first use swaps the model, later uses = power flare).
+// Rules kept: photosensitivity-safe (no full-screen flashes, small shake, translucent glows only), no Japanese text,
+// every card its own move (no recolours), figures and moves match the anime.
+// Needs window.THREE (vendor/three.min.js, three r149). Figures live in stage/figures.js, moves in stage/moves.js.
+(function(){
+'use strict';
+const S3={figs:{},moves:{},grounds:{},fighterFor:{},version:1};window.STAGE3D=S3;
+let st=null;
+const TOON=[80,150,215];
+S3.has=fig=>!!S3.figs[fig];
+S3.active=()=>!!st;
+// ---------- mount / unmount ----------
+S3.mount=function(el,cfg){
+ S3.unmount();const T=window.THREE;if(!T)return false;
+ const cv=document.createElement('canvas');cv.className='s3-cv';cv.setAttribute('aria-hidden','true');el.appendChild(cv);
+ const pops=document.createElement('div');pops.className='s3-pops';el.appendChild(pops);
+ let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'low-power'})}catch(e){cv.remove();pops.remove();return false}
+ R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.setPixelRatio(1);
+ const scene=new T.Scene();
+ const grad=new T.DataTexture(new Uint8Array(TOON),3,1,T.RedFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
+ const mats={},mat=c=>mats[c]||(mats[c]=new T.MeshToonMaterial({color:c,gradientMap:grad}));
+ const cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
+ const camBase=new T.Vector3(),camRight=new T.Vector3(),camUp=new T.Vector3();
+ const sun=new T.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;sun.shadow.normalBias=.09;Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});
+ const hemi=new T.HemisphereLight(0xffffff,0x444444,.5);scene.add(sun,sun.target,hemi);
+ // two coloured lights kept in the scene from the start (intensity 0) so energy moves can light up the stage around them
+ // without adding lights mid-fight (that would recompile every shader and hitch)
+ const lamps=[0,1].map(()=>{const l=new T.PointLight(0xffffff,0,7,1.4);scene.add(l);return {l,until:0}});
+ const world=new T.Group(),fxRoot=new T.Group(),decals=new T.Group();scene.add(world,decals,fxRoot);
+ st={T,el,cv,pops,R,scene,cam,camBase,camRight,camUp,sun,hemi,lamps,world,fxRoot,decals,mat,mats,grad,cfg,
+  t:0,timers:[],FX:[],POPS:[],AMB:[],stop:0,shake:0,run:true,raf:0,last:performance.now(),unit:.02,rm:!!cfg.reducedMotion,fine:cfg.fine!==false,flags:{}};
+ const K=st.K=makeK(st);
+ st.groundId=S3.grounds[cfg.ground]?cfg.ground:"market";(S3.grounds[cfg.ground]||S3.grounds.market)(K);
+ world.updateMatrixWorld(true);world.traverse(o=>{o.matrixAutoUpdate=false});world.matrixWorldAutoUpdate=false; // static scenery: no per-frame matrix work
+ st.f={a:makeFighter(K,'a',cfg.a),b:makeFighter(K,'b',cfg.b)};
+ // a true giant on the stage (UMA Autumn...): the camera pulls back so its whole body fits, keeping real proportions
+ st.gz=Math.max(1,...['a','b'].map(k=>((st.f[k].def&&st.f[k].def.height)||1.8)/5.6));if(st.gz>1)size();
+ // set dressing for each fighter's finisher (a wall to be smashed through, a tree, a pillar...): it stands on the stage
+ // from the start of the fight, so nothing pops into being when the finisher runs (stage/finishers.js S3.finSet)
+ if(S3.finSet)for(const k of ['a','b']){const me=st.f[k],foe=st.f[k==='a'?'b':'a'];const fs=S3.finSet[me.fig]||S3.finSet[String(me.fig).split('_')[0]];if(fs)try{me.finProp=fs(K,me,foe)}catch(e){console.warn('stage finSet',e)}}
+ aimCam(st);dragCam(st);
+ st.ro=new ResizeObserver(()=>size());st.ro.observe(el);size();
+ st.io=new IntersectionObserver(es=>{st&&(st.vis=es[0].isIntersecting,wake())});st.io.observe(el);st.vis=true;
+ st.onVis=()=>wake();document.addEventListener('visibilitychange',st.onVis);
+ st.raf=requestAnimationFrame(frame);return true;
+};
+// ---------- camera: players can drag the stage to turn it (left/right = around, up/down = higher/lower);
+// double-click puts it back. The angle is remembered between fights.
+const VIEW0={yaw:Math.PI/4,pitch:Math.PI/6};
+S3.view=(()=>{try{const v=JSON.parse(localStorage.getItem('ab_s3view')||'null');if(v&&isFinite(v.yaw)&&isFinite(v.pitch))return v}catch(e){}return {...VIEW0}})();
+// shadow speckle ("acne"): rounded shapes (cylinders, cones, lathes, faceted balls) shade themselves in stripes and dots
+// where the low sun grazes them. They still CAST shadows, but never receive them; boxes and the floor keep both.
+const CURVED={CylinderGeometry:1,ConeGeometry:1,LatheGeometry:1,SphereGeometry:1,IcosahedronGeometry:1,DodecahedronGeometry:1,OctahedronGeometry:1,TubeGeometry:1,TorusGeometry:1,CapsuleGeometry:1};
+// thin floor pieces (tiles, planks, cracks, decals) cast a one-pixel shadow line round their edges that the shadow map
+// breaks into dotted dashes: anything flat lying on the ground casts no shadow
+let _av=null,_inv=null;
+function noAcne(scene){scene.traverse(m=>{if(!m.isMesh||m.userData.acne)return;m.userData.acne=1;const g=m.geometry;if(!g)return;if(m.receiveShadow&&(CURVED[g.type]||g.userData&&g.userData.curved))m.receiveShadow=false;
+ // see-through effects (glows, domes, smoke, wind rings) never cast shadows: at this shadow-map resolution a pale
+ // translucent shape throws a hard dotted shadow over whatever is under it (Naruto's jacket under the Rasenshuriken)
+ // characters never take shadows on their own bodies: their limbs' shadows on the small box faces alias into dot
+ // patterns (Max 12-11, Naruto's jacket); anything parented under a fighter counts, props and forms included
+ if(m.receiveShadow){let q=m.parent,n=0;while(q&&n<8){if(q.userData&&q.userData.fighter){m.receiveShadow=false;break}q=q.parent;n++}}
+ {const ms=[].concat(m.material||[]);if(ms.length&&ms.every(x=>x&&x.transparent&&x.opacity<.99))m.castShadow=false}
+ if(m.castShadow&&!m.isInstancedMesh){const p=g.parameters,v=_av||(_av=new THREE.Vector3());if(g.type==='BoxGeometry'&&p){m.getWorldScale(v);const h=p.height*v.y;m.getWorldPosition(v);if(h<.07&&v.y<.2){m.castShadow=false;
+  // and their one-pixel side faces alias into dotted outlines at this resolution: draw only the top face
+  if(h<.045&&!Array.isArray(m.material)){const inv=_inv||(_inv=new THREE.MeshBasicMaterial({visible:false}));m.material=[inv,inv,m.material,inv,inv,inv]}}}else if(g.type==='PlaneGeometry'||g.type==='CircleGeometry'||g.type==='RingGeometry')m.castShadow=false}})}
+function aimCam(s){const v=S3.view,Y=v.yaw,P=v.pitch,CD=30;s.camBase.set(CD*Math.cos(P)*Math.sin(Y),CD*Math.sin(P),CD*Math.cos(P)*Math.cos(Y));s.cam.position.copy(s.camBase);s.cam.lookAt(0,0,0);
+ s.camRight.set(Math.cos(Y),0,-Math.sin(Y));s.camUp.set(0,1,0).applyQuaternion(s.cam.quaternion);s.dirty=1}
+function dragCam(s){const cv=s.cv;cv.style.cursor='grab';cv.style.touchAction='pan-y';let d=null;
+ const save=()=>{try{localStorage.setItem('ab_s3view',JSON.stringify(S3.view))}catch(e){}};
+ cv.addEventListener('pointerdown',e=>{if(e.button!==0||s.finLock)return;d={x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType==='touch'};try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id||st!==s||s.finLock)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;const v=S3.view;
+  v.yaw=Math.max(VIEW0.yaw-1.35,Math.min(VIEW0.yaw+1.35,v.yaw-dx*.008));if(!d.touch)v.pitch=Math.max(.3,Math.min(1.15,v.pitch+dy*.006));aimCam(s)});
+ const end=e=>{if(!d||e.pointerId!==d.id)return;d=null;cv.style.cursor='grab';save()};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ cv.addEventListener('dblclick',()=>{if(st!==s||s.finLock)return;Object.assign(S3.view,VIEW0);aimCam(s);save()})}
+S3.aimCam=()=>{if(st)aimCam(st)};S3.sizeCam=()=>{if(st)size()};S3.VIEW0=VIEW0;
+S3.resetView=()=>{Object.assign(S3.view,VIEW0);try{localStorage.removeItem('ab_s3view')}catch(e){}if(st)aimCam(st)};
+S3.unmount=function(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.raf);s.ro.disconnect();s.io.disconnect();document.removeEventListener('visibilitychange',s.onVis);
+ s.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ML=Array.isArray(o.material)?o.material:[o.material];for(const q of ML)if(!Object.values(s.mats).includes(q))q.dispose()}});
+ for(const m of Object.values(s.mats))m.dispose();s.grad.dispose();s.R.dispose();s.cv.remove();s.pops.remove()};
+function wake(){if(!st)return;const want=st.vis&&!document.hidden;if(want&&!st.run){st.run=true;st.last=performance.now();st.raf=requestAnimationFrame(frame)}else if(!want)st.run=false}
+function size(){if(!st)return;const W=st.el.clientWidth,H=st.el.clientHeight;if(!W||!H)return;const target=st.fine?(H>420?180:150):100;
+ const f=Math.max(1,Math.round(H/target)),fw=Math.ceil(W/f),fh=Math.ceil(H/f);st.R.setSize(fw,fh,false);
+ const gz=st.gz||1;let hh=3.05;const asp=fw/fh;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;const c=st.cam;c.left=-hh*asp;c.right=hh*asp;c.top=hh+1.95*gz;c.bottom=-hh+1.95*gz;c.updateProjectionMatrix();st.unit=2*hh/fh;st.W=W;st.H=H}
+// ---------- frame loop ----------
+function frame(now){if(!st||!st.run)return;const s=st;const real=Math.min(.05,(now-s.last)/1000);s.last=now;
+ const sp=(s.cfg.speed?s.cfg.speed():1)*(s.slow||1);
+ if(sp>0){if(s.stop>0)s.stop-=real;else{const rate=1+Math.min(1,Math.max(0,(S3.backlog()-1)/2)),n=Math.max(1,Math.round(sp*rate)),dt=real*sp*rate/n;for(let i=0;i<n;i++)step(dt)}}
+ s.cam.position.copy(s.camBase);if(s.shake>0&&!s.rm){const a=s.shake*s.unit;s.cam.position.addScaledVector(s.camRight,(Math.random()-.5)*2*a).addScaledVector(s.camUp,(Math.random()-.5)*2*a);s.shake=Math.max(0,s.shake-real*14)}
+ // idle stage (nothing flying, nobody moving) redraws at 30 fps; any action goes back to full rate
+ const idle=!s.FX.length&&!s.POPS.length&&s.shake<=0&&['a','b'].every(k=>{const f=s.f[k];return f.vel.lengthSq()<.01&&f.pos.y<.01});
+ if(!idle||s.dirty||now-(s.lastDraw||0)>30){s.dirty=0;s.lastDraw=now;popDraw();if(now-(s.acneAt||0)>500){s.acneAt=now;noAcne(s.scene)}s.R.render(s.scene,s.cam)}s.raf=requestAnimationFrame(frame)}
+function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
+ if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
+ for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);try{t.fn()}catch(e){console.warn('stage timer',e)}}
+ for(const k of ['a','b'])fighterStep(s.f[k],dt);
+ for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;let keep=false;try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1)}}
+ // a held blade never runs through its holder (stage/sword.js); after the moves' own updaters so it sees the final pose
+ if(window.STAGE3D.bladeGuard)for(const k of ['a','b']){window.STAGE3D.bladeGuard(s.f[k]);window.STAGE3D.hangStep(s.f[k]);if(window.STAGE3D.fistStep)window.STAGE3D.fistStep(s.f[k]);window.STAGE3D.armGround(s.f[k])}
+ // nobody goes through the floor: a finished loser's tumbling/lying body (and any rolled or flipped fighter) is lifted so
+ // its lowest visible point stays on the ground (a move that really sinks someone into a hole sets flags.sinkOK)
+ for(const k of ['a','b']){const f=s.f[k];if(!f.o.visible||f.flags.sinkOK||!(f.flags.fin||f.o.rotation.x||f.o.rotation.z||(f.b&&f.b.body&&Math.abs(f.b.body.rotation.x)>.55)))continue;f.o.updateMatrixWorld(true);GBX.makeEmpty();f.o.traverse(m=>{if(m.isMesh&&m.visible&&m.geometry){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();GB2.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);GBX.union(GB2)}});const lyingFin=f.flags.fin&&f.o.matrixWorld.elements[5]/(f.o.scale.y||1)<.5;if(!lyingFin&&!GBX.isEmpty()&&GBX.min.y<-.03){f.o.position.y+=-.03-GBX.min.y;f.o.updateMatrixWorld(true)}
+  // and a finished body lying still never hovers: once nothing has moved it for .3 s, a small gap under it closes
+  // (gravity), so a pose change on the ground can't leave it floating (Max 12-11: Ed floated after Lust's finish)
+  if(f.flags.fin&&!GBX.isEmpty()&&f.o.matrixWorld.elements[5]/(f.o.scale.y||1)<.5){const P=f.o.position;if(f._rp&&f._rp.distanceToSquared(P)<1e-8)f._rt=(f._rt||0)+dt;else f._rt=0;
+   // the body itself (torso, head, legs) decides where it rests; an arm folded under it doesn't prop it up - the arm is
+   // swung out of the ground instead (forward first, then out to the side), like a limp arm sliding out from under a body
+   let gap=GBX.min.y;const b=f.b;if(b&&b.aL&&b.aR){const arms=new Set([b.aL,b.aR]);GB3.makeEmpty();const walk=o=>{if(arms.has(o))return;if(o.isMesh&&o.visible&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();GB2.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);GB3.union(GB2)}for(const c of o.children)walk(c)};walk(f.o);
+    if(!GB3.isEmpty())gap=GB3.min.y;for(const [A,sg] of [[b.aL,-1],[b.aR,1]]){const fx=A.userData.lfx||(A.userData.lfx={x:0,z:0});
+     // a display-only turn at the shoulder, measured WITH the turn already applied: while the arm (or what it holds) is
+     // in the ground it tries a small extra turn each way (forward, back, out, in) and keeps whichever lifts it most;
+     // once clear it eases back. Undone at the start of the next pose step so the springs never see it
+     const x0=A.rotation.x,z0=A.rotation.z,mn=(x,z)=>{A.rotation.x=x0+x;A.rotation.z=z0+z;A.updateMatrixWorld(true);GB2.makeEmpty().setFromObject(A);return GB2.min.y};
+     const cur=mn(fx.x,fx.z);if(cur<-.02){let bx=0,bz=0,best=cur;for(const [dx,dz] of [[-.08,0],[.08,0],[0,.08*sg],[0,-.08*sg]]){if(Math.abs(fx.x+dx)>2.6||Math.abs(fx.z+dz)>2.6)continue;const m=mn(fx.x+dx,fx.z+dz);if(m>best+.002){best=m;bx=dx;bz=dz}}fx.x+=bx;fx.z+=bz}
+     else if(cur>.08&&(fx.x||fx.z)){const nx=fx.x*.97,nz=fx.z*.97;if(mn(nx,nz)>.02){fx.x=Math.abs(nx)<.005?0:nx;fx.z=Math.abs(nz)<.005?0:nz}}
+     A.rotation.x=x0+fx.x;A.rotation.z=z0+fx.z;A.updateMatrixWorld(true);if(fx.x||fx.z)(f.lfxU||(f.lfxU=[])).push([A,fx.x,fx.z])}}
+   if(gap<-.03){P.y+=-.03-gap;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true);gap=-.03}if(f._rt>.3&&gap>.02&&gap<.4*Math.max(1,f.o.scale.y||1)){const dy=Math.min(gap-.0,Math.max(.004,gap*.25));P.y-=dy;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true)}(f._rp||(f._rp=P.clone())).copy(P)}}
+ // held props tip up out of the floor last, once the body and its arms have settled for this frame (stage/sword.js)
+ if(window.STAGE3D.propFloor)for(const k of ['a','b'])window.STAGE3D.propFloor(s.f[k]);
+ for(let i=s.POPS.length-1;i>=0;i--){const p=s.POPS[i];if(p.wait>0){p.wait-=dt;continue}p.t+=dt;p.vy-=6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.t>1.05){p.el.remove();s.POPS.splice(i,1)}}
+ if(s.tick)s.tick(dt,s.t)}
+function disposeTree(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){const ML=Array.isArray(x.material)?x.material:[x.material];for(const q of ML)if(q.userData.own)q.dispose()}})}
+// ---------- fighters ----------
+const NOREST={};
+function makeFighter(K,key,fig){const T=st.T;const f={key,fig:null,o:null,b:null,pos:new T.Vector3(),vel:new T.Vector3(),home:new T.Vector3(0,0,key==='a'?2.5:-2.5),face:key==='a'?Math.PI:0,hover:0,pose:{},spin:0,flags:{}};
+ // an equipped Collection skin (stage/skins.js): a skin that IS one of the hero's forms starts the fight in that form;
+ // any other skin restyles the base figure each time it is built (also when a temporary form reverts to it)
+ const sk=st.cfg&&st.cfg['skin'+key.toUpperCase()],SD=sk&&S3.skins&&S3.skins[sk];if(SD&&(SD.base===fig||SD.form===fig)){f.skin=sk;if(SD.form&&S3.figs[SD.form])fig=SD.form}
+ setFig(K,f,fig);if(f.def&&f.def.back)f.home.z+=(key==='a'?1:-1)*f.def.back;f.pos.copy(f.home);f.o.position.copy(f.pos);return f}
+// every humanoid gets a neck: where a figure leaves a gap between the top of its torso and the bottom of its head,
+// fill it with a neck in the face's skin colour (skipped when the figure already built a neck or collar there)
+// shoulders: where an arm hangs off the torso with a gap (or its top sits below the torso's shoulder line), a shoulder
+// block in the sleeve's colour joins them, so no arm floats beside the body. It sits on the body at the joint, so a
+// raised arm still turns out of it
+function addShoulders(K,o){const b=o&&o.userData&&o.userData.b;if(!b||!b.body||b.noShoulder||b.shoulders)return;b.shoulders=[];const bbOf=c=>{if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();return c.geometry.boundingBox};
+ for(const a of [b.aL,b.aR]){if(!a||a.parent!==b.body)continue;let arm=null,av=0;for(const c of a.children){if(!c.isMesh||!c.geometry||c.geometry.type!=='BoxGeometry')continue;const bb=bbOf(c);const v=(bb.max.x-bb.min.x)*(bb.max.y-bb.min.y)*(bb.max.z-bb.min.z);if(v>av){av=v;arm=c}}if(!arm)continue;
+  const ab=bbOf(arm),w=(ab.max.x-ab.min.x)*arm.scale.x,d=(ab.max.z-ab.min.z)*arm.scale.z,aTop=a.position.y+arm.position.y+ab.max.y*arm.scale.y,py=a.position.y,sg=Math.sign(a.position.x)||1,ax=Math.abs(a.position.x);
+  let W=0,T=-1e9;for(const c of b.body.children){if(!c.isMesh||c===b.neck||Math.abs(c.rotation.x)>.3||Math.abs(c.rotation.z)>.3||Math.abs(c.position.x)>.06||!c.geometry||c.geometry.type!=='BoxGeometry'||(c.material&&c.material.transparent))continue;const bb=bbOf(c);const y0=c.position.y+bb.min.y*c.scale.y,y1=c.position.y+bb.max.y*c.scale.y;if(y1<py-.12||y0>py+.06)continue;const hw=Math.max(Math.abs(c.position.x+bb.max.x*c.scale.x),Math.abs(c.position.x+bb.min.x*c.scale.x));if(hw<.1)continue;W=Math.max(W,hw);T=Math.max(T,y1)}
+  if(!W)continue;const gap=ax-w/2-W,drop=Math.max(T,py)-aTop;if(gap<-.005&&drop<.015)continue;if(gap>.14)continue;
+  const x0=W-.012,x1=ax+w*.38,y1=Math.max(T,aTop,py)+.004,y0=py-w*.55;const col=arm.material&&arm.material.color?arm.material.color.getHex():0x888888;
+  const sh=K.box(x1-x0,y1-y0,Math.max(d*.92,.08),col,sg*(x0+x1)/2,(y0+y1)/2,a.position.z);if(arm.material&&arm.material.map)sh.material=arm.material;sh.castShadow=true;b.body.add(sh);b.shoulders.push(sh)}}
+S3.addShoulders=addShoulders;
+function addNeck(K,o){addShoulders(K,o);const b=o&&o.userData&&o.userData.b;if(!b||!b.head||!b.body||b.noNeck||b.neck||b.head.parent!==b.body)return;const bbOf=c=>{if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();return c.geometry.boundingBox};
+ let face=null,fv=0;const hs=[];for(const c of b.head.children){if(!c.isMesh)continue;const bb=bbOf(c);const v=(bb.max.x-bb.min.x)*(bb.max.y-bb.min.y)*(bb.max.z-bb.min.z)*c.scale.x*c.scale.y*c.scale.z;hs.push([c,v,c.position.y+bb.min.y*c.scale.y]);if(v>fv)fv=v}
+ // the face: of the big head pieces, the one reaching lowest (a helmet or hair cap sits higher than the face)
+ let lo=1e9;for(const [c,v,y] of hs)if(v>fv*.35&&y<lo-.005){lo=y;face=c}if(!face)return;
+ const fb=bbOf(face),bot=b.head.position.y+face.position.y+fb.min.y*face.scale.y;let top=-1e9;const ms=[];
+ for(const c of b.body.children){if(!c.isMesh||Math.abs(c.rotation.x)>.3||Math.abs(c.rotation.z)>.3)continue;const bb=bbOf(c);ms.push([c,bb]);const w=(bb.max.x-bb.min.x)*c.scale.x;if(w<.2||Math.abs(c.position.x)>.05)continue;top=Math.max(top,c.position.y+bb.max.y*c.scale.y)}
+ const gap=bot-top;if(top<-1e8||gap<.025||gap>.45)return;const mid=top+gap/2;
+ for(const [c,bb] of ms){if(Math.abs(c.position.x)<.06&&c.position.y+bb.min.y*c.scale.y<mid&&c.position.y+bb.max.y*c.scale.y>mid)return}
+ const fw=(fb.max.x-fb.min.x)*face.scale.x,fd=(fb.max.z-fb.min.z)*face.scale.z,nw=Math.min(.16,Math.max(.07,fw*.38)),nd=Math.min(.15,Math.max(.065,fd*.36));
+ const n=K.box(nw,gap+.05,nd,face.material.color.getHex(),b.head.position.x,mid,b.head.position.z+face.position.z-.01);n.castShadow=true;b.body.add(n);b.neck=n}
+S3.addNeck=addNeck;
+function setFig(K,f,fig){const old=f.o;const def=S3.figs[fig]||S3.figs._missing;const o=def.build(K);{const SD=f.skin&&S3.skins&&S3.skins[f.skin];if(SD&&SD.mod&&(SD.on||SD.base)===fig)try{SD.mod(K,o,o.userData.b||{})}catch(e){console.warn('stage skin',f.skin,e)}}addNeck(K,o);o.userData.fighter=1;o.traverse(m=>{if(m.isMesh){m.receiveShadow=false;
+  // only parts big enough to show in the shadow cast one (eyes, buttons, studs, hair tips and trim drew a second time in the
+  // shadow pass for nothing: a detailed fighter has hundreds of them, which is what dropped the frame rate on busy stages)
+  const gm=m.geometry;if(gm&&!gm.boundingSphere)gm.computeBoundingSphere();const sc=Math.max(m.scale.x,m.scale.y,m.scale.z);m.castShadow=!gm||!gm.boundingSphere||gm.boundingSphere.radius*sc>.07}});
+ f.fig=fig;f.def=def;f.o=o;f.b=o.userData.b||{};f.h=def.height||1.8;if(old){o.position.copy(old.position);o.rotation.copy(old.rotation);
+  // a form change keeps the pose it was in (arms, legs, torso, head and their spring speeds), so the new body carries on the
+  // motion instead of snapping to its build pose for a frame
+  const ob=old.userData.b||{};for(const n of ['body','head','aR','aL','aRf','aLf','lL','lR']){const A=ob[n],B=f.b[n];if(!A||!B)continue;B.rotation.x=A.rotation.x;B.rotation.y=A.rotation.y;B.rotation.z=A.rotation.z;for(const k in A.userData)if(k.startsWith('sv_'))B.userData[k]=A.userData[k]}
+  for(const k of ['thS','thV','crS'])if(ob[k]!=null)f.b[k]=ob[k];
+  st.scene.remove(old);disposeTree(old)}else o.rotation.y=f.face;st.scene.add(o)}
+S3.setFig=(key,fig)=>{if(st)setFig(st.K,st.f[key],fig)};
+// story hooks (e.g. Kaido turning into his Hybrid form at half health): S3.hook(name,key) runs S3.hooks[name](K,fighter)
+S3.hooks={};S3.hook=(name,key)=>{if(st&&S3.hooks[name])S3.hooks[name](st.K,st.f[key],st.f[key==='a'?'b':'a'])};
+S3.figOf=key=>st&&st.f[key].fig;
+const PIV=new (window.THREE?THREE.Vector3:Object)();const GBX=window.THREE?new THREE.Box3():null,GB2=window.THREE?new THREE.Box3():null,GB3=window.THREE?new THREE.Box3():null;const K0=s=>s.K;
+function fighterStep(f,dt){const s=st;
+ // knocked out at the end of the fight: flies off the stage tumbling, nothing pulls it back home
+ if(f.flags.gone){if(f.flags.fin){poseStep(f,dt);return}f.vel.y-=5*dt;f.pos.addScaledVector(f.vel,dt);f.o.position.copy(f.pos);f.o.rotation.x+=f.spin*dt;f.o.rotation.z+=dt*4;if(f.pos.length()>40)f.o.visible=false;return}
+ // a quick jump (back to the start spot after a move, Max: never a slow backwards walk): an arc from one spot to another
+ if(f.hop){const h=f.hop;h.t+=dt;const k=Math.min(1,h.t/h.d),e=k*k*(3-2*k);f.pos.lerpVectors(h.from,h.to,e);f.pos.y=Math.sin(k*Math.PI)*h.h;f.vel.set(0,0,0);if(k>=1){f.hop=null;f.pos.y=0;K0(s).pose(f,{crouch:.12},.12)}}
+ else{
+ if(f.hover){f.vel.y+=((f.hover-f.pos.y)*14-f.vel.y*5)*dt}else f.vel.y-=9.8*dt;
+ f.pos.addScaledVector(f.vel,dt);
+ if(f.pos.y<=0){f.pos.y=0;if(f.vel.y<-3)dust(f.pos,3,.18);f.vel.y=0;f.spin=0;f.vel.x*=Math.exp(-7*dt);f.vel.z*=Math.exp(-7*dt);
+  const bz=f.home.z-f.pos.z,bx=f.home.x-f.pos.x,dd=Math.hypot(bx,bz);if(!(f.flags.hold>s.t)){if(f.flags.hold)delete f.flags.hold;
+   // the fight is over: the winner stays where the finisher left them (Max 12-12: no walking back to the start spot
+   // onto the body) - that spot becomes home
+   if(f.won){f.home.set(f.pos.x,0,f.pos.z)}else if(dd>.45&&Math.hypot(f.vel.x,f.vel.z)<1.6)S3.hopTo(f,f.home);else if(dd>.04&&Math.hypot(f.vel.x,f.vel.z)<1.6){const sp=Math.min(4,dd*8);f.vel.z=bz/dd*sp;f.vel.x=bx/dd*sp}}}
+ f.pos.z=Math.max(-6,Math.min(6,f.pos.z));f.pos.x=Math.max(-3.6,Math.min(3.6,f.pos.x));}
+ f.o.position.copy(f.pos);f.o.rotation.x+=f.spin*dt;if(f.pos.y<=0&&!f.hop&&f.o.rotation.x!==0&&!f.flags.flip){f.o.rotation.x*=Math.exp(-12*dt);if(Math.abs(f.o.rotation.x)<.01)f.o.rotation.x=0}
+ // flips, cartwheels and tumbles turn round the middle of the body, not the feet (else he swings down through the ground)
+ if(f.o.rotation.x||f.o.rotation.z){const H=f.h*.5,v=PIV.set(0,H,0).applyQuaternion(f.o.quaternion);f.o.position.x-=v.x;f.o.position.y+=H-v.y;f.o.position.z-=v.z}
+ // between moves, on the ground, the fighter turns back to face the foe (a move that spun or sidestepped him never leaves him facing the wrong way)
+ if(!f.won&&!f.hop&&f.pos.y<=0&&!(f.flags.hold>s.t)&&!((f.busy||0)>s.t)&&!f.flags.flip&&f.face!=null){const dl=((f.face-f.o.rotation.y)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(dl)>.002)f.o.rotation.y+=dl*(1-Math.exp(-8*dt));else f.o.rotation.y=f.face}
+ poseStep(f,dt)}
+// the body's pose (arms, legs, crouch, lean, look) eases toward f.pose; also runs for a finished loser lying where he fell
+function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguard){if(window.STAGE3D.propUnfloor)window.STAGE3D.propUnfloor(f);window.STAGE3D.bladeUnguard(f);window.STAGE3D.armUnground(f)}rxUndo(f);
+ const b=f.b,p=f.pose,k=1-Math.exp(-(f.prate||14)*dt),t=s.t,w=Math.min(60,2.15*(f.prate||14));// w: spring rate with the same settle time as the old exponential ease, capped so even a 'snap' key takes a few frames (no one-frame jumps)
+ const RP=f.def.rest||NOREST;// a figure's own resting arms (def.rest), e.g. a heavy-built giant whose arms hang clear of its flanks
+ for(const a of ['aL','aR'])if(b[a]){spr(b[a],'x',p[a]??RP[a]??0,w,dt);spr(b[a],'z',p[a+'z']??RP[a+'z']??0,w,dt);spr(b[a],'y',p[a+'y']??0,w,dt);const fa=b[a+'f'];if(fa)spr(fa,'x',p[a+'f']??RP[a+'f']??0,w,dt)}
+ const air=f.pos.y>.02&&!f.hover&&!f.flags.fin,walk=Math.min(1,Math.hypot(f.vel.x,f.vel.z)/2);
+ if(b.lL&&!b.lLk){spr(b.lL,'x',p.lL??(air?-.5:Math.sin(t*14)*.5*walk),w,dt);spr(b.lR,'x',p.lR??(air?.3:-Math.sin(t*14)*.5*walk),w,dt)}
+ if(b.lL){spr(b.lL,'z',p.lLz??0,w,dt);spr(b.lR,'z',p.lRz??0,w,dt)}
+ // figures with knees (b.lLk/b.lRk shin groups): the hips drop with the crouch and the knees bend so the feet stay planted
+ // (two equal segments: thigh tips forward by acos(d/H), the knee folds back by twice that, the foot levels out again)
+ // the crouch itself eases at the same rate as the limbs (body, hips and knees all use the one smoothed value), and the
+ // thigh/knee bend is set exactly from it every frame, so the feet stay on the floor even through a fast drop
+ if(b.lLk){if(b.hipY0==null){b.hipY0=b.lL.position.y;
+   // the real leg: thigh = hip to knee, shin = knee to the sole (measured once, standing straight)
+   const L0=b.lL,r0=L0.rotation.x,k0=b.lLk.rotation.x;L0.rotation.x=0;b.lLk.rotation.x=0;f.o.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(L0),hy=L0.getWorldPosition(new THREE.Vector3()).y;L0.rotation.x=r0;b.lLk.rotation.x=k0;
+   // footwear a costume hung on the shin (sandals, soles, toe caps) moves to the foot, so it levels with the foot instead of
+   // tipping its toe into the floor when the knee bends
+   for(const [kk,fk] of [['lLk','lLft'],['lRk','lRft']]){const kn=b[kk],ft=b[fk];if(!kn||!ft)continue;for(const m of kn.children.slice())if(m!==ft&&m.isMesh&&m.position.y<ft.position.y+.07)ft.attach(m)}
+   b.legA=Math.abs(b.lLk.position.y)||b.legH/2;b.legB=Math.max(.1,(hy-bx.min.y)-b.legA)}
+  const H=b.legA+b.legB,A=b.legA,B=b.legB;{// the knee rides a critically damped spring on the thigh angle, and the hip drop follows from it exactly:
+   // smoothing the drop itself snapped the knees (~.8 rad in the first frame of a crouch, since the bend grows like the root of
+   // the drop); this way the knees start bending gently, the hips sink in step and the feet stay planted. Same settle time as the limbs,
+   // but never faster than a body can drop its weight (a snappy arm rate doesn't fling the hips down)
+   const T0=Math.min(H*.6,Math.max(0,(p.crouch||0)+(f.rx&&f.rx.R.kn?f.rx.R.kn*.35*rxEnv(f):0))),D0=H-T0,tt=Math.acos(Math.max(-1,Math.min(1,(A*A+D0*D0-B*B)/(2*A*D0)))),w=Math.min(40,2.15*(f.prate||14)),e=(b.thS??0)-tt,v=b.thV||0,ex=Math.exp(-w*dt),q=v+w*e;
+   b.thS=Math.max(0,tt+(e+q*dt)*ex);b.thV=(v-w*q*dt)*ex;const sn=A*Math.sin(b.thS);b.crS=Math.max(0,H-(A*Math.cos(b.thS)+Math.sqrt(Math.max(0,B*B-sn*sn))))}
+  const c=b.crS,th1=b.thS,th2=Math.asin(Math.max(-1,Math.min(1,A*Math.sin(th1)/B))),th=th1;
+  const tg={lL:p.lL??(air?-.5:Math.sin(t*14)*.5*walk),lR:p.lR??(air?.3:-Math.sin(t*14)*.5*walk)};
+  for(const l of ['lL','lR']){const L=b[l];L.position.y=b.hipY0-c;{const u=L.userData,e=(u.base??0)-tg[l],v=u.baseV||0,ex=Math.exp(-w*dt),q=v+w*e;u.base=tg[l]+(e+q*dt)*ex;u.baseV=(v-w*q*dt)*ex}L.rotation.x=L.userData.base-th;const kn=b[l+'k'];if(p[l+'k']!=null)spr(kn,'x',p[l+'k'],w,dt);else{kn.rotation.x=th1+th2;kn.userData.sv_x=0}const ft=b[l+'ft'];if(ft)ft.rotation.x=-(L.rotation.x+kn.rotation.x)*(air?.6:1)}}
+ if(b.body){spr(b.body,'x',p.lean??0,w,dt);spr(b.body,'y',p.twist??0,w,dt);if(b.body.userData.y0==null)b.body.userData.y0=b.body.position.y;b.body.position.y=b.body.userData.y0+Math.sin(t*3+(f.key==='b'?1:0))*.012+(b.lLk?-(b.crS||0):(p.crouch?-p.crouch:0))}
+ if(b.head&&(p.look!=null||b.head.rotation.x))spr(b.head,'x',p.look??0,w,dt);
+ // badly hurt (last stage of battle damage): shoulders heave, a slight stoop and an occasional sway on his feet
+ if(f.dmg>=3&&b.body&&p.lean==null&&!f.won){b.body.rotation.x+=(.16+Math.sin(t*5.5)*.05-b.body.rotation.x)*k;b.body.position.y-=.03+Math.abs(Math.sin(t*5.5))*.02;b.body.rotation.z=Math.sin(t*1.3)*.04}else if(b.body&&b.body.rotation.z)b.body.rotation.z*=.9;
+ if(f.def.idle)f.def.idle(f,t,dt);
+ if(b.skinIdle)try{b.skinIdle(f,t,dt)}catch(e){b.skinIdle=null}
+ rxApply(f);
+ // coat tails / skirt flaps (b.flaps: {g pivot group, ax 'x' (front/back flap, sg +1 back, -1 front) or 'z' (side flap,
+ // sg = side), len}): they hang plumb whatever the torso does, and spread out over the floor when the hips drop low
+ if(b.flaps&&b.body){f.o.updateMatrixWorld(true);const ln=b.body.rotation.x,tw=b.body.rotation.z||0;
+  // a body lying on the ground: the flaps lie along it (hanging plumb would prop the whole body up on its coat - Max 12-11)
+  const wu=Math.min(1,Math.max(0,(f.o.matrixWorld.elements[5]/(f.o.scale.y||1)-.3)/.4));for(const F of b.flaps){const wy=F.g.getWorldPosition(_fv).y,al=wy-F.len<.04?Math.acos(Math.min(1,Math.max(-1,(wy-.04)/F.len)))+.02:0;
+  if(F.ax==='p')F.g.rotation.x=F.sg*al*wu;else if(F.ax==='x')F.g.rotation.x=(-ln+F.sg*al+Math.sin(t*2+F.sg)*.02)*wu;else{F.g.rotation.x=-ln*wu;F.g.rotation.z=(-tw+F.sg*al)*wu}}}}
+const _fv=new (window.THREE?THREE.Vector3:Object)();
+// hit reaction layer: an impulse response (w t e^(1-w t): rises over ~.1 s, peaks at 1, settles over ~.5 s) added on top of the
+// sprung pose each frame and taken off again at the start of the next, so the springs and the move's own keys never see it
+function rxEnv(f){const r=f.rx;if(!r)return 0;const x=(st.t-r.t0)*r.w;if(x>6){f.rx=null;return 0}return x*Math.exp(1-x)*r.amp}
+function rxApply(f){const r=f.rx,b=f.b;f.rxU=null;const e=rxEnv(f);if(!e)return;const U=f.rxU=[];const R=r.R;
+ const add=(o,ax,D)=>{if(!o||!D)return;const d=D*e;o.rotation[ax]+=d;U.push([o,ax,d])};
+ add(b.head,'x',R.head);add(b.body,'x',R.lean);add(b.body,'y',R.twist&&R.twist*r.sg);add(b.aR,'x',R.aR);add(b.aL,'x',R.aL);add(b.aR,'z',R.aRz);add(b.aL,'z',R.aLz);add(b.aRf,'x',R.aRf);add(b.aLf,'x',R.aLf);add(b.head,'y',R.look&&R.look*r.sg)}
+function rxUndo(f){if(f.lfxU){for(const [A,x,z] of f.lfxU){A.rotation.x-=x;A.rotation.z-=z}f.lfxU=null}if(!f.rxU)return;for(const [o,ax,d] of f.rxU)o.rotation[ax]-=d;f.rxU=null}
+// critically damped spring toward a pose target (exact step): a joint starts moving gently, speeds up and settles without
+// overshoot, instead of the old exponential ease that jumped at full speed in the very first frame of every new pose.
+// The velocity lives in userData.sv_<axis>; anything else that sets the rotation directly just leaves the spring to catch up.
+function spr(o,ax,tg,w,dt){const u=o.userData,kv='sv_'+ax,e=o.rotation[ax]-tg,v=u[kv]||0,ex=Math.exp(-w*dt),q=v+w*e;o.rotation[ax]=tg+(e+q*dt)*ex;u[kv]=(v-w*q*dt)*ex}
+// ---------- context handed to figures, grounds and moves ----------
+function makeK(s){const T=s.T;const K={T,s};
+ K.M=c=>s.mat(c);
+ K.BM=(c,o=1)=>{const m=new T.MeshBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1});m.userData.own=true;return m};
+ K.box=(w,h,d,c,x=0,y=0,z=0)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),K.M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+ K.cone=(r,h,c,x=0,y=0,z=0,seg=4)=>{const m=new T.Mesh(new T.ConeGeometry(r,h,seg),K.M(c));m.position.set(x,y,z);m.castShadow=true;return m};
+ K.cyl=(r1,r2,h,c,x=0,y=0,z=0,seg=6)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,seg),K.M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+ K.ball=(r,c,x=0,y=0,z=0,det=0)=>{const m=new T.Mesh(new T.IcosahedronGeometry(r,det),K.M(c));m.position.set(x,y,z);m.castShadow=true;return m};
+ K.glow=(r,c,o=1)=>new T.Mesh(new T.IcosahedronGeometry(r,1),K.BM(c,o));
+ K.limb=(w,h,d,c,x,y)=>{const g=new T.Group();g.position.set(x,y,0);g.add(K.box(w,h,d,c,0,-h/2,0));return g};
+ K.group=(...a)=>{const g=new T.Group();if(a.length)g.add(...a);return g};
+ K.V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+ K.add=(o,upd)=>{s.fxRoot.add(o);s.FX.push({o,upd,t:0});return o};
+ K.at=(d,fn)=>{s.timers.push({at:s.t+d,fn})};K.hop=(f,to,t0=0,d,h)=>K.at(t0,()=>{if(!f.flags.gone)S3.hopTo(f,to||f.home,d,h)});
+ K.now=()=>s.t;
+ K.impact=(hs,sh)=>{s.stop=Math.max(s.stop,hs);if(!s.rm)s.shake=Math.max(s.shake,sh)};
+ K.f=key=>s.f[key];
+ K.other=f=>f.key==='a'?s.f.b:s.f.a;
+ K.hand=(f,arm='aR',ex=0)=>{f.o.updateMatrixWorld(true);const fa=f.b[arm+'f'];if(fa)return fa.localToWorld(K.V(0,-(fa.userData.len||.35)-ex,0));const a=f.b[arm];if(!a)return f.pos.clone().add(K.V(0,f.h*.6,0));return a.localToWorld(K.V(0,-(a.userData.len||.7)-ex,0))};
+ K.chest=f=>f.pos.clone().add(K.V(0,f.h*.62,0));
+ K.head=f=>f.pos.clone().add(K.V(0,f.h*.92,0));
+ K.toward=f=>Math.sign(K.other(f).pos.z-f.pos.z)||1; // +1 = toward +z
+ K.knock=(f,back,up=0,spin=0)=>{if(f.flags&&f.flags.fin)return;const d=-K.toward(f);f.vel.z+=d*back;f.vel.y+=up;if(spin)f.spin=spin*d};
+ K.pose=(f,p,dur)=>{Object.assign(f.pose,p);if(dur){const keys=Object.keys(p);K.at(dur,()=>{for(const k of keys)if(f.pose[k]===p[k])delete f.pose[k]})}};
+ K.flag=(f,name,dur)=>{f.flags[name]=s.t+dur};
+ K.has=(f,name)=>(f.flags[name]||0)>s.t;
+ K.blocked=f=>K.has(f,'infinity')&&(!s.cfg.shield||s.cfg.shield(f.key)>0);
+ K.dust=dust;K.ring=ring;K.flatRing=flatRing;K.scorch=scorch;K.aura=aura;K.decal=o=>{s.decals.add(o);return o};
+ K.sun=(col,i,pos)=>{s.sun.color.set(col);s.sun.intensity=i;s.sun.position.set(...pos)};
+ K.hemi=(sky,gr,i)=>{s.hemi.color.set(sky);s.hemi.groundColor.set(gr);s.hemi.intensity=i};
+ K.bg=c=>{s.scene.background=new T.Color(c)};
+ // aerial haze: far scenery fades toward the sky colour, so a stage reads as a place that carries on past the fight
+ K.fog=(c,near=36,far=90)=>{s.scene.fog=new T.Fog(c,near,far)};
+ K.world=(...o)=>{o.forEach(x=>s.world.add(x));return o[0]};
+ // the ground's walkable top sits at y (e.g. a grass slab 6 cm thick): the whole static world is lowered by that much so
+ // feet (y=0) stand ON the surface instead of sinking into it
+ K.floor=y=>{s.world.position.y=-y};
+ // ambient scenery motion (rain, drifting clouds, flickering fires): o is added outside the static world, fn(t,dt) runs
+ // every step; it never keeps the stage out of its idle 30 fps mode, and is skipped with reduced motion
+ K.ambient=(o,fn)=>{if(o){o.userData.amb=1;s.scene.add(o)}s.AMB.push(fn);return o};
+ // many small static boxes (grass patches, cobbles) drawn as ONE instanced mesh: one draw call instead of dozens
+ K.scatter=list=>{
+  // flat pieces (tiles, stains, planks under 4.5 cm) are drawn top face only: their thin side faces alias into dotted
+  // outlines at this pixel size
+  const thin=list.filter(q=>q[1]<.045),rest=list.filter(q=>q[1]>=.045);let first=null;
+  for(const [L,top] of [[rest,0],[thin,1]]){if(!L.length)continue;const mt=K.M(0xffffff),inv=new T.MeshBasicMaterial({visible:false});
+   const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),top?[inv,inv,mt,inv,inv,inv]:mt,L.length),o=new T.Object3D(),c=new T.Color();m.userData.acne=1;
+   L.forEach(([w,h,d,col,x,y,z],i)=>{o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(col))});m.receiveShadow=true;m.castShadow=false;s.world.add(m);first=first||m}
+  return first};
+ K.rnd=(seed=>()=>(seed=(seed*16807)%2147483647)/2147483647)(7);
+ K.setFig=(f,fig)=>setFig(K,f,fig);
+ // K.lamp(col,upd): an energy move lights the stage in its colour. upd(e) returns [position, 0..1 strength] each frame
+ // (or false when done). The strength should ramp in and out smoothly (no flicker). The strongest lamp also tints the
+ // whole stage's ambient light toward its colour, so a big beam washes the area in blue/yellow, like the anime.
+ K.lamp=(col,upd,peak=2.2)=>{const L=s.lamps.reduce((a,b)=>a.until<=b.until?a:b);const c=new T.Color(col);L.until=Infinity;L.c=c;L.k=0;
+  K.add(K.group(),(e)=>{const r=upd(e);if(!r){L.l.intensity=0;L.k=0;L.until=s.t;return false}L.l.position.copy(r[0]);L.l.color.copy(c);L.k=Math.max(0,Math.min(1,r[1]));L.l.intensity=peak*L.k;return true})};
+ K.fly=(o,from,to,dur,arc=0,onHit)=>{let hit=false;K.add(o,(e)=>{const k=Math.min(1,e.t/dur);o.position.lerpVectors(from,to,k);o.position.y+=Math.sin(k*Math.PI)*arc;if(k>=1&&!hit){hit=true;onHit&&onHit();return false}return true})};
+ return K}
+// ---------- small reusable bits (each move still builds its own look) ----------
+function dust(p,n=6,sz=.25,col=0xcab79a,spread=.6){const K=st.K,T=st.T;for(let i=0;i<n;i++){const m=new T.Mesh(new T.IcosahedronGeometry(sz*(.6+Math.random()*.6),0),K.M(col));
+ m.position.copy(p).add(K.V((Math.random()-.5)*spread,Math.random()*.2,(Math.random()-.5)*spread));const v=K.V((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2);
+ K.add(m,(e,dt)=>{v.y-=4*dt;m.position.addScaledVector(v,dt);if(m.position.y<.05){m.position.y=.05;v.multiplyScalar(.6)}const k=1-e.t/.9;m.scale.setScalar(Math.max(.01,k*(1+e.t)));return e.t<.9})}}
+function ring(p,c,r1,dur,o=.7){const K=st.K,T=st.T;const m=new T.Mesh(new T.RingGeometry(.8,1,24),K.BM(c,o));m.position.copy(p);m.quaternion.copy(st.cam.quaternion);
+ K.add(m,(e)=>{const k=e.t/dur;m.scale.setScalar(.2+k*r1);m.material.opacity=o*(1-k);return k<1});return m}
+function flatRing(p,c,r1,dur,o=.6){const K=st.K,T=st.T;const m=new T.Mesh(new T.RingGeometry(.8,1,24),K.BM(c,o));m.position.copy(p);m.rotation.x=-Math.PI/2;
+ K.add(m,(e)=>{const k=e.t/dur;m.scale.setScalar(.2+k*r1);m.material.opacity=o*(1-k);return k<1});return m}
+function scorch(p,r,c=0x2a2018,o=.5,life=6){const K=st.K,T=st.T;const m=new T.Mesh(new T.CircleGeometry(r,10),K.BM(c,o));m.rotation.x=-Math.PI/2;m.position.copy(p).setY(.15);
+ K.add(m,(e)=>{if(e.t>life-1)m.material.opacity=o*(life-e.t);return e.t<life});return m}
+// One continuous translucent energy shell around a fighter (Max 2026-12-07: auras are one silhouette, never stacked flames).
+function aura(f,dur,peak,col,rimCol=0xffffff){const K=st.K,T=st.T;const m=new T.Mesh(new T.SphereGeometry(1,14,10),K.BM(col,.001));m.material.side=T.DoubleSide;
+ const rim=new T.Mesh(new T.SphereGeometry(1.06,14,10),K.BM(rimCol,.001));rim.material.side=T.BackSide;m.add(rim);
+ const streaks=[];for(let i=0;i<6;i++){const sk=new T.Mesh(new T.BoxGeometry(.04,.5,.04),K.BM(0xffffff,.001));sk.userData.o=Math.random();sk.userData.a=i/6*6.28;m.add(sk);streaks.push(sk)}
+ K.add(m,(e)=>{const k=e.t/dur,a=k<.25?k/.25:k>.75?(1-k)/.25:1;m.position.copy(f.pos).add(K.V(0,f.h*.47,0));const fl=1+Math.sin(e.t*22)*.04;
+  m.scale.set(.34*f.h*peak*fl,.64*f.h*peak*fl,.34*f.h*peak*fl);m.material.opacity=.3*a;rim.material.opacity=.18*a;
+  streaks.forEach(sk=>{const y=(e.t*1.6+sk.userData.o)%1;sk.position.set(Math.cos(sk.userData.a)*.55,-.6+y*1.3,Math.sin(sk.userData.a)*.55);sk.material.opacity=.5*a*Math.sin(y*Math.PI)});return k<1});return m}
+// ---------- damage numbers (pixel font, hop up and fall away) ----------
+S3.num=function(key,text,cls,delay=0){if(!st)return;const s=st,f=s.f[key];const crit=cls==='crit';const clean=String(text).replace(/[^\d+\-A-Za-z ]/g,'').trim();
+ // hits that land together, or a quick string of small hits on one fighter, merge into one rising total (crits stay apart)
+ const mm=!crit&&/^([+\-]?)(\d+)$/.exec(clean);
+ if(mm){const n=+mm[2];const q=s.POPS.find(p=>p.f===f&&p.cls===(cls||'')&&p.sign===mm[1]&&(p.wait>0?Math.abs(p.wait-delay)<.15:delay<=.05&&p.t<.35));
+  if(q){q.n+=n;q.el.textContent=q.sign+q.n;if(q.wait<=0){q.t=.02;q.vy=Math.max(q.vy,1.6)}return}}
+ const el=document.createElement('div');el.className='s3-pop '+(cls||'');el.innerHTML=crit?esc(clean)+'<small>CRIT</small>':esc(clean);s.pops.appendChild(el);
+ const busy=new Set(s.POPS.filter(p=>p.f===f&&p.t<.6).map(p=>p.slot));let slot=0;while(busy.has(slot)&&slot<8)slot++;const SL=[[0,0],[-52,-4],[52,-4],[-26,-36],[26,-36],[-62,-40],[62,-40],[0,-70],[0,-96]][slot];
+ s.POPS.push({el,f,t:0,wait:delay,slot,cls:cls||'',sign:mm?mm[1]:null,n:mm?+mm[2]:0,ox:SL[0]+(Math.random()-.5)*8,oy:SL[1],x:0,y:f.h+.15,vy:2.4,vx:0});
+ if(cls==='hit'||crit)st.K.at(delay,()=>{if(!st)return;const ff=st.f[key];if(ff.pos.y<.02&&!st.K.has(ff,'braced'))st.K.knock(ff,crit?1.6:.5,crit?1.4:0)})};
+const _v={};function popDraw(){const s=st;if(!s.POPS.length)return;const v=_v.v||(_v.v=new s.T.Vector3());
+ for(const p of s.POPS){if(p.wait>0){p.el.style.opacity=0;continue}v.set(p.f.pos.x+p.x,p.f.pos.y+p.y,p.f.pos.z).project(s.cam);const sc=p.t<.08?.6+p.t*5:1;
+  p.el.style.transform=`translate(${((v.x+1)/2*s.W+p.ox).toFixed(1)}px,${((1-v.y)/2*s.H+p.oy).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;p.el.style.opacity=p.t>.75?String(1-(p.t-.75)/.3):'1'}}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// ---------- playing a card ----------
+// Returns the delay in stage seconds until the move lands (damage numbers wait for it), or -1 when the card has no staged
+// move yet (the game then plays its old card animation).
+// Busy fights (Max 2026-12-09: "it might get cluttered"):
+//  - each fighter acts out ONE body move at a time; a card that fires mid-move waits its turn (S3.meta gives each move's
+//    landing delay d and body time len),
+//  - quick self-cards (meta k:'quick') play straight away as small effects that don't take over the body,
+//  - big moves (k:'big') never overlap another big move, from either side,
+//  - when moves pile up the whole stage plays faster (up to 2x) to catch up; past MAXWAIT a card is not staged at all
+//    (its numbers still pop, with a small flinch), so the stage never falls far behind the fight.
+const MAXWAIT=3;
+S3.hopTo=(f,to,d,h)=>{const from=f.pos.clone().setY(0),dist=from.distanceTo(to);f.hop={from,to:to.clone().setY(0),t:0,d:d||Math.min(.38,.16+dist*.07),h:h||Math.min(.7,.2+dist*.12)};f.vel.set(0,0,0);f.o.rotation.x=0;f.o.rotation.z=0};
+function runMove(mv,me,foe,o,id){
+ // still away from his spot when the next move starts: jump straight back first, then begin (moves measure from home)
+ if(!me.hop&&me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){S3.hopTo(me,me.home,.22);const s=st;st.K.at(.23,()=>{if(st===s)runMove(mv,me,foe,o,id)});return .23+((S3.meta[id]||{}).d||0)}
+ if(me.hop)me.pos.copy(me.hop.to),me.hop=null;
+ try{const d=mv(st.K,me,foe,o);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}}
+S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
+ if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
+ // the same card firing again right away (two copies on the board, multi-shot cards) joins the move already on its way
+ // instead of playing it twice; its numbers land with that move and merge
+ const lu=me.lastUse;if(lu&&lu.id===id&&s.t-lu.at<.6)return Math.max(0,lu.land-s.t);
+ let m=S3.meta[id]||{len:1.4};if(typeof m==='function')m=m(K,me);
+ const busy=Math.max(0,(me.busy||0)-s.t);
+ if(m.k==='quick'){const d=runMove(mv,me,foe,{...o,busy:busy>0},id);me.lastUse={id,at:s.t,land:s.t+d};return d}
+ let start=s.t+busy;if(m.k==='big')start=Math.max(start,s.bigUntil||0);const wait=start-s.t;
+ if(wait>MAXWAIT){K.pose(me,{aR:-1.4},.3);return Math.min(wait,.2)}
+ const len=m.len||1.4;me.busy=start+len;me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
+ if(wait<.02)return runMove(mv,me,foe,o,id);
+ K.at(wait,()=>{if(st===s)runMove(mv,me,foe,o,id)});return wait+(m.d||0)};
+S3.meta={};
+S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=>(s.f[k].busy||0)-s.t),(s.bigUntil||0)-s.t)};
+S3.hasMove=id=>!!S3.moves[id];
+S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null}};
+S3._st=()=>st;
+// ---------- battle damage: the lower a fighter's health, the more beaten up they look ----------
+// three stages (75% / 50% / 25%): 1 dirt and scuffs, 2 + torn clothes (ragged holes showing skin), 3 + bruises and
+// bleeding cuts, and the fighter stoops and pants. Healing above a threshold takes that stage off again. The marks sit
+// 1.2 cm proud of the surface they're on and are parented to that body part, so they move with it.
+function skinOf(f){const h=f.b.head;if(!h)return 0xe8c0a0;for(const m of h.children)if(m.isMesh&&m.material&&m.material.color)return m.material.color.getHex();return 0xe8c0a0}
+// the surfaces a mark can sit on: the bigger visible boxes that make up a body part (not props like Tanjiro's wooden box)
+function surfaces(f,g){const named=new Set(Object.values(f.b));const out=[];for(const m of g.children){if(!m.isMesh||!m.visible||!m.geometry||named.has(m)||m.material.transparent||m.userData.deco)continue;
+  m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,sz=bb.getSize(new st.T.Vector3());if(Math.min(sz.y,Math.max(sz.x,sz.z))<.09)continue;out.push([m,bb,sz.y*(sz.x+sz.z)])}
+ return out}
+function dmgMarks(K,f,stage){const T=st.T,b=f.b;if(f.dmgG)for(const m of f.dmgG)m.parent&&m.parent.remove(m);f.dmgG=[];if(!stage)return;
+ let seed=f.key==='a'?7:13;const r=()=>{seed=(seed*9301+49297)%233280;return seed/233280};const skin=skinOf(f);
+ const parts=[[b.body,8,1.1],[b.aL,2,.8],[b.aR,2,.8],[b.aLf,2,.8],[b.aRf,2,.8],[b.lL,2,.8],[b.lR,2,.8],[b.lLk,1,.8],[b.lRk,1,.8],[b.head,2,.55]];
+ for(const [g,n,sz] of parts){if(!g)continue;const S=surfaces(f,g);if(!S.length)continue;const tot=S.reduce((a,x)=>a+x[2],0);
+  const pick=()=>{let q=r()*tot;for(const x of S){q-=x[2];if(q<=0)return x}return S[0]};
+  // a flat mark on one of the four upright faces of a real surface (0 front, 1 back, 2 right, 3 left), 6 mm proud of it, kept inside the face
+  const put=(w,h,c,face,rz=0,at)=>{const [m,bb]=at||pick();const sx=m.scale.x||1,sy=m.scale.y||1,sz2=m.scale.z||1;const fw=face<2?(bb.max.x-bb.min.x):(bb.max.z-bb.min.z),fh=bb.max.y-bb.min.y;
+   const W=Math.min(w*sz/sx,fw*.8),H=Math.min(h*sz/sy,fh*.8);const mk=new T.Mesh(new T.BoxGeometry(W,H,.012/(face<2?sz2:sx)),K.M(c));
+   const u=(r()-.5)*(fw-W)*.9,y=(bb.min.y+bb.max.y)/2+(r()-.5)*(fh-H)*.9;
+   if(face<2)mk.position.set((bb.min.x+bb.max.x)/2+u,y,face===0?bb.max.z+.006/sz2:bb.min.z-.006/sz2);else{mk.rotation.y=Math.PI/2;mk.position.set(face===2?bb.max.x+.006/sx:bb.min.x-.006/sx,y,(bb.min.z+bb.max.z)/2+u)}
+   mk.rotation.z=rz;m.add(mk);f.dmgG.push(mk);return [mk,[m,bb]]};
+  const head=g===b.head,k=head?(stage>=3?n:0):n;
+  // stage 1: dust and grime, two overlapping blotches so they read as smudges, not tiles
+  for(let i=0;i<k;i++){const fc=i%4,c=r()<.5?0x6e5d48:0x4a3a2a,[mk,at]=put(.08+r()*.05,.05+r()*.04,c,fc,r()*.8-.4);const [m2]=put(.05,.04,c,fc,r()*2,at);m2.position.y=mk.position.y+.02;m2.position.z=fc<2?mk.position.z+(fc===0?.001:-.001):m2.position.z}
+  // stage 2: torn cloth, ragged holes with skin showing through and frayed dark edges
+  if(stage>=2&&!head)for(let i=0;i<Math.ceil(k*.6);i++){const fc=(i+1)%4,[hole,at]=put(.1+r()*.05,.08+r()*.05,skin,fc,r()*.8-.4);
+   for(let j=0;j<3;j++){const [e]=put(.03,.05,0x1a1412,fc,r()*3,at);e.position.copy(hole.position);e.position.y+=(r()-.5)*.08;const d=(r()-.5)*.1,o=.002;if(fc<2){e.position.x+=d;e.position.z+=fc===0?o:-o}else{e.position.z+=d;e.position.x+=fc===2?o:-o}}}
+  // stage 3: purple bruises and bleeding cuts with a drip running down
+  if(stage>=3)for(let i=0;i<Math.max(1,Math.ceil(k*.5));i++){const fc=i%4;put(.09,.07,0x6a3a5a,fc,r());const [c,at]=put(.12,.022,0xb01818,(fc+2)%4,r()*1.2-.6);const [d]=put(.022,.06,0x8a1010,(fc+2)%4,0,at);d.position.copy(c.position);d.position.y-=.035;d.rotation.z=0}}}
+S3.hp=function(key,frac){if(!st)return;const f=st.f[key];if(!f||f.flags.gone)return;if(f.hpF!=null&&frac<f.hpF-.004)hitReact(f,f.hpF-frac);f.hpF=frac;const stage=frac<.25?3:frac<.5?2:frac<.75?1:0;if(stage===f.dmg)return;f.dmg=stage;dmgMarks(st.K,f,stage)};
+// ---------- the end of a fight: the loser is sent flying off the stage and the winner strikes their own pose ----------
+S3.wins={};
+function defaultWin(K,me){K.pose(me,{aR:-2.9,aRf:-.2,look:.15})}
+// S3.finish[fig](K,winner,loser) (stage/finishers.js): the hero's signature finishing blow - it sends the loser flying
+// itself and returns how long it runs before the win pose; without one the loser is simply flung off the stage
+S3.finish={};
+S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;const s=st,K=s.K,me=s.f[key],foe=K.other(me);const wait=Math.min(2,S3.backlog());
+ // a hero beating a Calamity boss gets that hero's own calamity finisher (stage/calamity.js), and a same-show pair its
+ // canon one ('hero>boss'); everyone else plays their usual finisher
+ const mb=String(me.fig).split('_')[0],fb=String(foe.fig).split('_')[0],FC=S3.finCal||{},isCal=S3.calFigs&&S3.calFigs[fb];
+ const fin=(isCal&&(FC[mb+'>'+fb]||FC[mb]))||S3.finish[me.fig]||S3.finish[mb];
+ // the finisher is framed for the standard view: ease the camera back to it and lock dragging until the stage is torn down
+ if(fin){s.finLock=1;{const v=S3.view,y0=v.yaw,p0=v.pitch;K.add(K.group(),e=>{const q=Math.min(1,e.t/.35),k=q*q*(3-2*q);v.yaw=y0+(VIEW0.yaw-y0)*k;v.pitch=p0+(VIEW0.pitch-p0)*k;if(!s.space)aimCam(s);return q<1})}
+  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
+   K.at(len,()=>{if(st!==s||s.space)return;winPose(s,K,me,foe)})});return}
+ K.at(wait+.1,()=>{if(st!==s)return;foe.flags.gone=1;const d=-K.toward(foe);
+  // fling along the screen (camera right) toward the loser's own side, so the flight always reads on screen whatever the view angle
+  const R=new s.T.Vector3(1,0,0).applyQuaternion(s.cam.quaternion).setY(0).normalize(),sd=Math.sign(foe.pos.clone().sub(me.pos).dot(R))||1;foe.vel.copy(R.multiplyScalar(sd*9)).add(new s.T.Vector3(0,8,d*2.5));foe.spin=9*d;K.impact(.2,2.6);K.ring(K.chest(foe),0xffffff,1.6,.3,.4);dust(foe.pos,8,.25);
+  K.at(.35,()=>{if(st!==s)return;winPose(s,K,me,foe)})})};
+function winPose(s,K,me,foe){me.won=true;
+   // the winner turns three-quarters toward the camera so the pose reads (the hero normally has his back to us)
+   {const o0=me.o,r0=o0.rotation.y,cb=s.camView||s.camBase,tgt0=Math.atan2(cb.x,cb.z)+(me.key==='a'?-.3:.3);let dlt=((tgt0-r0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;K.add(K.group(),e=>{if(me.o!==o0)return false;const q=Math.min(1,e.t/.4);o0.rotation.y=r0+dlt*q*q*(3-2*q);return q<1})}
+   me.busy=0;for(const k of Object.keys(me.pose))delete me.pose[k];const fn=S3.wins[me.fig]||S3.wins[String(me.fig).split('_')[0]]||defaultWin;try{fn(K,me,foe)}catch(e){console.warn('stage win',e)}}
+S3._winPose=(key)=>{if(st)winPose(st,st.K,st.f[key],st.f[key==='a'?'b':'a'])};
+S3.figKind=(key)=>st&&st.f[key]?st.f[key].fig:null;
+// ---------- hit reactions (Max 12-11: every character reacts to a hit in its own way, several ways each, never the same
+// one twice in a row). A reaction is a kick to the pose springs (head, torso, arms, knees): the body is knocked out of its
+// pose and the springs bring it back, so it layers over whatever the fighter is doing and never fights a move's own keys.
+// Each style is a set of displacements (rad, + lean = forward); push/hop are m/s away from / up off the attacker.
+const REACT={
+ snap:{head:-.45,lean:-.18,aR:-.25,aL:-.25},                                   // the head snaps back from a blow to the face
+ gut:{lean:.5,head:.25,aR:-.5,aL:-.5,kn:.25,push:.6},                           // doubles over a body blow
+ spin:{twist:.6,head:-.15,aR:.3,aL:-.4,push:.5},                                // twisted round by a blow to the shoulder
+ stagger:{lean:-.3,kn:.3,aR:.35,aL:.35,aRz:.3,aLz:-.3,push:1.4},                // rocked back a step, arms out for balance
+ guard:{aR:-1.1,aL:-1.1,aRz:-.3,aLz:.3,lean:.15,kn:.15,push:.8,head:.15},       // arms snap up and take it on the guard, skids back
+ reel:{lean:-.45,head:-.3,aR:.6,aL:.6,aRz:.5,aLz:-.5,push:1.0,hop:1.2},         // lifted off the feet by a big hit
+ grit:{lean:.15,kn:.35,head:.2,aR:-.2,aL:-.2,push:.3},                          // sets the feet and grits through it
+ knee:{kn:.6,lean:.35,head:.3,aR:.2,aL:-.3},                                    // the legs buckle for a moment
+ shrug:{head:-.12,twist:.08},                                                   // barely notices it
+ tilt:{head:-.08,twist:-.14,lean:-.05},                                         // a small tilt of the head and shoulders, unimpressed
+ glance:{head:.14,twist:.18},                                                   // looks down at where it hit
+ wobble:{roll:.35,lean:-.25,head:-.3,push:.8},                                  // rubbery: the whole body wobbles with it
+ heavy:{lean:-.12,head:-.15,kn:.12,push:.2},                                   // a giant: a slow, heavy sway
+ // signature reactions, each one character's own (look = head turn, aRf/aLf = elbows)
+ kdDrunk:{roll:.22,lean:-.2,head:-.3,twist:.3,look:.25,push:.3},              // Kaido: sways off it like a drunk
+ kdLaugh:{head:-.55,lean:-.22,aRz:.45,aLz:-.45,aR:.2,aL:.2},                  // Kaido: throws his head back and laughs it off
+ skSneer:{head:.14,look:.4,twist:.12},                                        // Sukuna: turns his head and sneers down at it
+ skFlex:{aRf:-.7,aLf:-.7,aRz:.35,aLz:-.35,lean:-.06,head:-.1},                // Sukuna: rolls his shoulders, arms flexing
+ scArm:{aR:-1.3,aRz:-.45,aRf:-.9,lean:.15,kn:.2,push:.6},                     // Scar: the tattooed right arm comes up to block
+ scLow:{twist:.5,kn:.45,lean:.35,head:.2,push:1.0},                           // Scar: rolls with it, staying low like a brawler
+ ktHilt:{aR:-.7,aRz:-.5,aRf:-1.2,kn:.35,lean:.25,push:.5},                    // Katana Man: drops into his draw stance, hand to the hilt
+ ktJolt:{head:.4,look:-.3,lean:-.22,aR:.3,aL:.3,push:.8},                      // Katana Man: the blade-head jerks to the side
+ acGrab:{aR:-1.4,aRz:-.6,aRf:-1.6,head:.15,lean:.05},                         // Accelerator: hand flies to his choker electrode
+ acHunch:{lean:.12,twist:-.22,head:.25,aR:.25,aRz:.2,aL:.25,aLz:-.2},         // Accelerator: hunches, irritated, barely moved
+ nuTwirl:{twist:.9,aL:-.8,aLz:.4,head:-.15,hop:.8,push:.4},                    // Nui: twirls away with her parasol
+ nuPout:{head:.25,look:.3,lean:.1,aR:-.35,aL:-.35,aRf:-.6,aLf:-.6},           // Nui: a sulky pout, fists to her chest
+ arPose:{head:-.2,aR:-1.5,aRz:.3,aRf:-.3,lean:-.15},                          // Arthur: recovers straight into a knightly pose
+ arFlail:{aR:.8,aL:.8,aRz:.9,aLz:-.9,lean:-.4,head:-.3,push:1.2,hop:.6}};     // Arthur: flails, arms windmilling                                   // a giant: a slow, heavy sway
+const REACT_BY={goku:['guard','grit','snap','stagger'],vegeta:['grit','snap','spin'],luffy:['wobble','reel','gut'],gojo:['shrug','tilt','glance'],
+ tanjiro:['guard','stagger','gut','knee'],naruto:['reel','gut','stagger','spin'],edward:['guard','stagger','spin'],frieren:['snap','knee','stagger'],
+ deku:['guard','gut','reel','knee'],ichigo:['guard','grit','stagger'],levi:['spin','snap','guard'],saitama:['shrug','glance','tilt'],jinwoo:['grit','guard','snap'],
+ ainz:['heavy','shrug','tilt'],momon:['grit','heavy'],denji:['reel','gut','spin'],csm:['spin','grit','reel'],maomao:['knee','snap','stagger'],misaka:['guard','spin','stagger'],
+ ryuko:['grit','spin','reel'],jotaro:['shrug','grit','tilt'],andy:['gut','reel','snap'],shinra:['spin','stagger','reel'],
+ frieza1:['shrug','snap','tilt'],aizen:['shrug','tilt','glance'],sukuna:['skSneer','skFlex','shrug'],dio:['snap','grit','spin'],muzan:['shrug','snap','tilt'],madara:['grit','shrug','snap'],
+ igris:['guard','grit'],shalltear:['spin','snap','grit'],nui:['nuTwirl','nuPout','wobble'],katana:['ktHilt','ktJolt','stagger'],boros:['grit','snap'],
+ scar:['scArm','scLow','grit'],akaza:['grit','spin','snap'],ginjo:['guard','stagger','spin'],accel:['acGrab','acHunch','shrug'],suirei:['knee','stagger','snap'],victor:['shrug','snap','glance'],arthur:['arPose','arFlail','reel'],
+ muscular:['grit','heavy'],kaido:['kdDrunk','kdLaugh','heavy'],aura:['snap','stagger']};
+function hitReact(f,drop){const s=st;if(!s||!f.o||f.flags.fin||f.flags.gone||f.won)return;const foe=s.K.other(f),now=s.t;
+ // the reaction lands with the blow: when the other fighter's staged move is still on its way, wait for it to land
+ const land=foe&&foe.lastUse&&foe.lastUse.land>now&&foe.lastUse.land-now<3?foe.lastUse.land-now:0;
+ if(f.reactAt&&f.reactAt>now+land-.3)return;f.reactAt=now+land;
+ s.K.at(land,()=>{if(st!==s||f.flags.fin||f.flags.gone||f.won)return;const base=String(f.fig).split('_')[0];
+  let L=REACT_BY[f.fig]||REACT_BY[base];if(!L)L=(f.h||1.8)>2.6?['heavy','grit']:['snap','gut','stagger','spin'];
+  const pick=L.length>1?L.filter(k=>k!==f.lastReact):L;const kind=pick[Math.floor(Math.random()*pick.length)];f.lastReact=kind;
+  const R=REACT[kind],big=(f.h||1.8)>2.6,amp=Math.min(1.3,.55+drop*6)*(big&&kind!=='heavy'?.5:1)*(f.busy>s.t?.6:1),sg=Math.random()<.5?-1:1;
+  f.rx={t0:s.t,R,amp,sg,w:big||kind==='heavy'?6:9};if(R.roll&&f.b.body)f.b.body.rotation.z+=R.roll*amp*sg;
+  if(f.pos.y<.05&&!f.hop){if(R.push)s.K.knock(f,R.push*amp);if(R.hop)f.vel.y+=R.hop*amp}})}
+// ---------- fallback figure (never shown in the game: the stage only turns on when both fighters have a real figure) ----------
+S3.figs._missing={height:1.7,build:K=>{const g=K.group();const b={};b.body=K.group();b.body.position.y=.8;g.add(b.body);b.body.add(K.box(.4,.8,.3,0x777777,0,.4,0),K.box(.3,.3,.3,0x999999,0,.95,0));g.userData.b=b;return g}};
+})();

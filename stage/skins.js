@@ -1,0 +1,257 @@
+// Collection skins on the pixel stage (Max 2026-12-12: an equipped skin shows on the hero's pixel figure in battle).
+// S3.skins[id] = {base, form?, on?, mod?}: a skin that IS one of the hero's forms (Super Saiyan, Gear 5, Bankai...) starts the
+// fight in that form; any other skin restyles the figure each time it is built (stage3d setFig calls mod(K,o,b) on the fig
+// named by `on`, else `base`). Restyles recolour whole parts (never single pixels: no speckle) and add only chunky,
+// solid pieces (coats, hoods, sashes, ornaments), every coat tail hung as a stage3d flap so it swings plumb and never
+// stabs into the floor.
+(function(){
+'use strict';const S3=window.STAGE3D;if(!S3)return;const SK=S3.skins=S3.skins||{};
+// ---------- helpers ----------
+// recolour: every mesh under the figure (or under the named bones) whose colour is a key of map takes the new colour
+function rc(o,b,map,only){const roots=only?only.map(k=>b[k]).filter(Boolean):[o];const seen=new Set();
+ for(const R of roots)R.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color||seen.has(m))return;seen.add(m);const h=m.material.color.getHex();if(!(h in map))return;
+  const mt=m.material.clone();mt.color.setHex(map[h]);if(mt.userData)mt.userData.own=1;m.material=mt})}
+// local box of a bone's own meshes (not its child bones)
+function lbox(b,k){const T=THREE,bone=b[k],bx=new T.Box3(),tmp=new T.Box3();if(!bone)return null;const bones=new Set(Object.values(b));
+ const walk=(n,M)=>{for(const c of n.children){if(bones.has(c))continue;c.updateMatrix();const MM=M.clone().multiply(c.matrix);if(c.isMesh&&c.geometry){c.geometry.computeBoundingBox();tmp.copy(c.geometry.boundingBox).applyMatrix4(MM);bx.union(tmp)}walk(c,MM)}};
+ walk(bone,new T.Matrix4());return bx.isEmpty()?null:bx}
+const show=(b,k,v)=>{if(b[k])b[k].visible=v};
+// a long coat or cloak: a shell over the torso, short shells over the upper arms, and tails (back + two sides, open
+// front halves) hung from the hips as flaps. col = cloth, trim = edge band colour, hem = function(g,w,len) for a pattern
+function coat(K,b,col,o={}){const bx=o.bx||lbox(b,'body');if(!bx)return;const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
+ const w=s.x+.05,d=s.z+.05,top=bx.max.y+.015,y0=Math.max(bx.min.y,c.y-s.y*.45),h=top-y0,len=o.len||.55,th=.035,trim=o.trim;
+ const g=K.group();b.body.add(g);
+ // the torso: back panel, two sides, two front panels left open down the middle, a collar
+ g.add(K.box(w,h,th,col,c.x,y0+h/2,bx.min.z-.03));
+ // a cape (o.cape): only the back panel and the back tail, held at the shoulders by two short caps and a clasp band
+ if(o.cape){for(const sd of [-1,1])g.add(K.box(w*.3,.06,d*.75,col,c.x+sd*w*.33,top-.02,c.z-.02));g.add(K.box(w*.7,.05,.03,o.trim||col,c.x,top-.06,bx.max.z+.02))}
+ else{g.add(K.box(th,h,d,col,bx.min.x-.03,y0+h/2,c.z),K.box(th,h,d,col,bx.max.x+.03,y0+h/2,c.z));for(const sd of [-1,1])g.add(K.box(w*.3,h,th,col,c.x+sd*w*.36,y0+h/2,bx.max.z+.03))}
+ if(o.collar!==false&&!o.cape)g.add(K.box(w*.8,.07,d*.9,trim||col,c.x,top,c.z));
+ if(trim)for(const sd of [-1,1])g.add(K.box(.03,h,.012,trim,c.x+sd*w*.21,y0+h/2,bx.max.z+.062));
+ // tails
+ b.flaps=b.flaps||[];const tail=(px,pz,ax,sg,ww,dd)=>{const fp=K.group();fp.position.set(px,y0+.02,pz);b.body.add(fp);const p=K.box(ww,len,dd,col,0,-len/2,0);fp.add(p);
+  if(trim)fp.add(K.box(ww+.024,.05,dd+.024,trim,0,-len+.025,0));if(o.hem)o.hem(K,fp,ww,dd,len);b.flaps.push({g:fp,ax,sg,len})};
+ tail(c.x,bx.min.z-.03,'x',1,w,th);if(!o.cape)for(const sd of [-1,1])tail(bx.min.x-.03+(sd>0?s.x+.06:0),c.z,'z',sd,th,d);
+ if(o.front!==false&&!o.cape)for(const sd of [-1,1])tail(c.x+sd*w*.36,bx.max.z+.03,'x',-1,w*.3,th);
+ // sleeves over the upper arms
+ if(o.sleeves!==false)for(const k of ['aR','aL']){const ab=lbox(b,k);if(!ab)continue;const as=ab.getSize(new T.Vector3()),ac=ab.getCenter(new T.Vector3());const L=o.short?as.y*.55:as.y;
+  b[k].add(K.box(as.x+.05,L,as.z+.05,col,ac.x,ab.max.y-L/2,ac.z))}
+ return g}
+// flame tongues along a hem (the Hokage cloak): flat pointed tongues in two shades standing up from the bottom edge
+const flameHem=(cA,cB)=>(K,fp,ww,dd,len)=>{const wide=ww>dd,n=Math.max(2,Math.round(Math.max(ww,dd)/.075));for(const side of [-1,1])for(let i=0;i<n;i++){const t=(i+.5)/n,hh=.13+((i*7)%3)*.05;
+ const x=wide?-ww/2+t*ww:side*(ww/2+.012),z=wide?side*(dd/2+.012):-dd/2+t*dd;const f=K.cone(.04,hh,i%2?cA:cB,x,-len+hh/2+.03,z,4);f.scale.set(wide?1:.12,1,wide?.12:1);f.castShadow=false;fp.add(f)}};
+// a hood: a rounded cowl over the head (up) or hanging behind the neck (down)
+function hood(K,b,col,up=true){const hb=lbox(b,'head');if(!hb)return;const T=THREE,s=hb.getSize(new T.Vector3()),c=hb.getCenter(new T.Vector3());
+ const g=K.group();b.head.add(g);if(up){g.add(K.box(s.x+.08,s.y*.55,s.z+.06,col,c.x,hb.max.y-s.y*.2,c.z-.02),K.box(.04,s.y*.8,s.z+.04,col,hb.min.x-.04,c.y+.02,c.z-.02),K.box(.04,s.y*.8,s.z+.04,col,hb.max.x+.04,c.y+.02,c.z-.02),
+  K.box(s.x+.08,s.y*.9,.04,col,c.x,c.y+.02,hb.min.z-.04),K.box(s.x*.5,.05,.04,col,c.x,hb.max.y+.02,hb.max.z-.01))}
+ return g}
+// ---------- animated ambient effects (Max 2026-12-12: show energy with an animated ambient effect, not static lines) ----------
+// chain a per-frame idle step onto the figure (stage3d calls b.skinIdle(f,t,dt) every frame after the fig's own idle)
+function onIdle(b,fn){const prev=b.skinIdle;b.skinIdle=prev?(f,t,dt)=>{prev(f,t,dt);fn(f,t,dt)}:fn}
+// the figure's standing size (root space)
+function figBox(o){o.updateMatrixWorld(true);const T=THREE,bx=new T.Box3();const inv=new T.Matrix4().copy(o.matrixWorld).invert(),tmp=new T.Box3();
+ o.traverse(m=>{if(!m.isMesh||!m.geometry||(m.material&&m.material.transparent))return;m.geometry.computeBoundingBox();tmp.copy(m.geometry.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));bx.union(tmp)});return bx}
+// a DBZ-style aura: ONE continuous translucent egg round the body whose upper edge keeps flickering up into soft points
+// (two nested shells, never stacked flame cut-outs); the bottom is flattened onto the floor so it never sinks into it
+function flameAura(K,o,b,col,core,opt={}){const T=THREE,bx=figBox(o),h=bx.max.y,cy=h*.5,rx=opt.rx||Math.max(.42,(bx.max.x-bx.min.x)*.62),rz=opt.rz||rx*.8,ry=h*.56,op=(opt.op||.12)*.7,sp=opt.sp||1,pts=opt.pts||7;
+ const g=new T.Group();g.position.y=cy;o.add(g);if(b.halo)b.halo.visible=false;
+ const L=[[1,op,col],[.78,op*1.1,core]].map(([sc,a,c],li)=>{const geo=new T.SphereGeometry(1,20,14);const base=geo.attributes.position.array.slice();
+  const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:c,transparent:true,opacity:a,depthWrite:false,side:T.DoubleSide}));m.castShadow=m.receiveShadow=false;m.renderOrder=5;m.userData.fx=1;g.add(m);return {m,geo,base,sc,a,li}});
+ let last=-1;onIdle(b,(f,t)=>{if(t-last<.033)return;last=t;
+  for(const l of L){const P=l.geo.attributes.position.array,B=l.base;for(let i=0;i<P.length;i+=3){const x=B[i],y=B[i+1],z=B[i+2],a=Math.atan2(z,x),up=Math.max(0,y),tp=y<0?1+y*.4:1;
+    const sp1=Math.pow(.5+.5*Math.sin(a*pts+t*9*sp+l.li*2.1+Math.sin(a*3-t*4*sp)),3),wob=1+.05*Math.sin(t*7*sp+a*5+l.li);
+    let ny=(y+up*up*sp1*.55*(opt.tall||1))*ry*l.sc;ny=Math.max(ny,.03-cy);P[i]=x*rx*l.sc*wob*tp;P[i+1]=ny;P[i+2]=z*rz*l.sc*wob*tp}
+   l.geo.attributes.position.needsUpdate=true;l.m.material.opacity=l.a*(1+.22*Math.sin(t*11*sp+l.li*1.7))}});return g}
+// crackling energy: short jagged 3-segment arcs re-thrown over the named limbs every few frames (Full Cowl, railgun sparks)
+function crackle(K,b,cols,n,parts,opt={}){const T=THREE;parts=parts.filter(k=>b[k]);const box={};for(const k of parts)box[k]=lbox(b,k);const th=opt.th||.022,seg=opt.seg||.06,rate=opt.rate||.07,on=opt.on||.8;
+ const mats=cols.map(c=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:.95,depthWrite:false}));const bolts=[];
+ for(let i=0;i<n;i++){const g=new T.Group();for(let j=0;j<3;j++){const m=new T.Mesh(new T.BoxGeometry(th,seg,th),mats[(i+j)%mats.length]);m.castShadow=m.receiveShadow=false;g.add(m)}g.visible=false;bolts.push(g)}
+ let last=-1;onIdle(b,(f,t)=>{if(t-last<rate)return;last=t;
+  for(const g of bolts){if(Math.random()>on){g.visible=false;continue}const k=parts[Math.floor(Math.random()*parts.length)],bx=box[k];if(!bx)continue;if(g.parent!==b[k])b[k].add(g);
+   const s=bx.getSize(new T.Vector3()),face=Math.floor(Math.random()*4),u=opt.uRange?opt.uRange(k):Math.random();const p=new T.Vector3(bx.min.x+Math.random()*s.x,bx.min.y+u*s.y,bx.min.z+Math.random()*s.z);
+   if(face===0)p.z=bx.max.z+.012;else if(face===1)p.z=bx.min.z-.012;else if(face===2)p.x=bx.max.x+.012;else p.x=bx.min.x-.012;g.position.copy(p);
+   let x=0,y=0;g.children.forEach(m=>{const a=(Math.random()-.5)*2.2;m.rotation.set(face<2?0:a,0,face<2?a:0);const Ln=seg*(1+Math.random()*1.2);m.scale.y=Ln/seg;const dx=Math.sin(a)*Ln*.5,dy=Math.cos(a)*Ln*.5;
+    if(face<2)m.position.set(x+dx*(face===0?-1:1),y+dy,0);else m.position.set(0,y+dy,x+dx);x+=dx*2;y+=dy*2});g.visible=true}});return bolts}
+// rising wisps: long tapered translucent tongues that drift up round the body and fade (shadow smoke, dark reiatsu)
+function wisps(K,o,b,col,n,opt={}){const T=THREE,bx=figBox(o),h=bx.max.y,R=opt.r||Math.max(.3,(bx.max.x-bx.min.x)*.5),op=opt.op||.35;const W=[];
+ for(let i=0;i<n;i++){const m=new T.Mesh(new T.ConeGeometry(opt.w||.06,1,5),new T.MeshBasicMaterial({color:col,transparent:true,opacity:0,depthWrite:false}));m.castShadow=m.receiveShadow=false;m.userData.fx=1;o.add(m);
+  W.push({m,ph:i/n,a:i/n*Math.PI*2+i*.7,sp:.45+((i*7)%5)*.07})}
+ onIdle(b,(f,t)=>{for(const w of W){const u=(t*w.sp+w.ph)%1,hh=(opt.len||.45)*(.6+.4*Math.sin(u*Math.PI)),a=w.a+Math.sin(t*.8+w.ph*6)*.3,r=R*(1-u*.35);
+  w.m.position.set(Math.cos(a)*r,.05+u*h*(opt.top||.95)+hh/2,Math.sin(a)*r*.8);w.m.scale.set(1-u*.5,hh,1-u*.5);w.m.rotation.z=Math.sin(t*2+w.ph*9)*.15;w.m.material.opacity=op*Math.sin(u*Math.PI)}});return W}
+// Gojo without the blindfold: the white hair falls forward over his brow in loose bangs, and the Six Eyes shimmer
+function gojoBangs(K,b,long){const W=0xeef3fa,h=b.head;if(!h)return;h.add(K.box(.34,.06,.05,W,0,.3,.165));for(const [x,bot,w] of [[-.135,.235,.055],[-.075,.245,.05],[0,.2,.035],[.075,.245,.05],[.135,.23,.055]])h.add(K.box(w,.3-bot,.04,W,x,(.3+bot)/2,.17));
+ for(const sd of [-1,1])h.add(K.box(.04,long?.24:.16,.2,W,sd*.18,long?.2:.24,.02));if(long)h.add(K.box(.34,.2,.05,W,0,.24,-.17))}
+function sixEyes(b,lo,hi){if(!b.eyes)return;const ms=[];b.eyes.traverse(m=>{if(m.isMesh){m.material=m.material.clone();ms.push(m.material)}});const A=new THREE.Color(lo),B=new THREE.Color(hi);
+ onIdle(b,(f,t)=>{const k=.5+.5*Math.sin(t*2.3);for(const m of ms)m.color.copy(A).lerp(B,k)})}
+// hanfu sleeves: wide drooping cuffs round the forearms (the hands still show below), and a tied sash bow at the back
+function robeSleeves(K,b,col,trim){for(const k of ['aRf','aLf']){const bx=lbox(b,k);if(!bx)continue;const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());const y0=bx.min.y+s.y*.42;
+  b[k].add(K.box(s.x+.09,s.y*.42,s.z+.11,col,c.x,y0+s.y*.21,c.z-.012),K.box(s.x+.1,.035,s.z+.12,trim,c.x,y0+.012,c.z-.012))}}
+function sashBow(K,b,col){const bx=lbox(b,'body');if(!bx)return;const T=THREE,c=bx.getCenter(new T.Vector3()),y=bx.min.y+(bx.max.y-bx.min.y)*.4;
+ for(const sd of [-1,1]){const l=K.box(.12,.08,.04,col,c.x+sd*.07,y,bx.min.z-.03);l.rotation.z=sd*.3;b.body.add(l)}const tl=K.group();tl.position.set(c.x,y-.02,bx.min.z-.03);b.body.add(tl);tl.add(K.box(.05,.26,.025,col,-.025,-.13,0),K.box(.05,.22,.025,col,.035,-.11,0));(b.flaps=b.flaps||[]).push({g:tl,ax:'x',sg:1,len:.26})}
+const F=(base,form,extra)=>Object.assign({base,form},extra||{});
+// ---------- skins that are forms ----------
+Object.assign(SK,{
+ // the Saiyan forms: the static halo becomes a living aura in the form's own colour (SSJ gold, UI silver-blue, Blue, Ultra Ego violet)
+ goku_ssj:F('goku','goku_ssj',{on:'goku_ssj',mod:(K,o,b)=>flameAura(K,o,b,0xffd23a,0xfff2a8,{op:.11})}),
+ goku_ui:F('goku','goku_ui',{on:'goku_ui',mod:(K,o,b)=>{flameAura(K,o,b,0xa8c4ff,0xffffff,{op:.1,sp:.7,pts:5});
+  /* Ultra Instinct's silver wisps of ki drifting up off his body */wisps(K,o,b,0xe8f0ff,8,{op:.4,w:.03,len:.32})}}),
+ vegeta_blue:F('vegeta','vegeta_blue',{on:'vegeta_blue',mod:(K,o,b)=>flameAura(K,o,b,0x2f74ff,0x9ad4ff,{op:.12})}),
+ vegeta_ego:F('vegeta','vegeta_ego',{on:'vegeta_ego',mod:(K,o,b)=>flameAura(K,o,b,0x8a2ad0,0xf08ae8,{op:.13,sp:.8,tall:1.3})}),
+
+ luffy_gear5:F('luffy','luffy_g5'),naruto_sage:F('naruto','naruto_sage'),naruto_kurama:F('naruto','naruto_kcm',{on:'naruto_kcm',mod:(K,o,b)=>{/* Kurama Link: the chakra cloak as one golden flickering shroud round his whole body (not a flame blob at his feet) */if(b.cloak)b.cloak.visible=false;flameAura(K,o,b,0xffb820,0xfff0a0,{op:.13,sp:1.1,pts:9,tall:1.2})}}),
+ ichigo_bankai:F('ichigo','ichigo_bankai',{on:'ichigo_bankai',mod:(K,o,b)=>{/* Bankai reiatsu: black, red-edged wisps streaming up off him */wisps(K,o,b,0x140a10,8,{op:.5,w:.05,len:.45});wisps(K,o,b,0xc81e2a,5,{op:.35,w:.025,len:.35})}}),ichigo_hollow:F('ichigo','ichigo_vasto'),ichigo_mugetsu:F('ichigo','ichigo_mugetsu',{on:'ichigo_mugetsu',mod:(K,o,b)=>{/* the Final Getsuga: his body IS Getsuga, black reiatsu pouring up off him like smoke */wisps(K,o,b,0x1c1222,16,{op:.72,w:.09,len:.65,top:.95})}}),
+ denji_devil:F('denji','csm'),misaka_level6:F('misaka','misaka_l6',{on:'misaka_l6',mod:(K,o,b)=>{/* the Level 6 shift still crackles with her electricity: pale arcs flicking over the dark body */crackle(K,b,[0xbfe8ff,0xffffff,0x6ab8ff],7,['body','aR','aL','aRf','aLf','head'],{rate:.09,on:.55})}}),ryuko_kamui:F('ryuko','ryuko_kamui'),ryuko_kisaragi:F('ryuko','ryuko_kisaragi'),
+ andy_victor:F('andy','victor'),ainz_momon:F('ainz','momon')});
+// ---------- restyles ----------
+const M=(base,mod,extra)=>Object.assign({base,mod},extra||{});
+// Snakeman: Gear Fourth's leaner speed form - the chest far less inflated than Boundman's, a thick ring of steam lying
+// round his shoulders like a collar, haki-black limbs with the red flame marks
+SK.luffy_snakeman={base:'luffy',form:'luffy_g4',on:'luffy_g4',mod:(K,o,b)=>{const T=THREE;const bx=lbox(b,'body');const BN=Object.values(b),thin=(bone,k)=>{if(!bone)return;for(const c of bone.children){if(BN.includes(c))continue;c.scale.x*=k;c.scale.z*=k;c.position.x*=k;c.position.z*=k}};
+  if(bx){thin(b.body,.72);for(const k of ['aR','aL','aRf','aLf'])thin(b[k],.68);
+  const top=bx.max.y,cz=(bx.min.z+bx.max.z)/2,R=(bx.max.x-bx.min.x)*.36;for(let i=0;i<12;i++){const a=i/12*Math.PI*2,p=K.ball(.11+((i*5)%3)*.025,0xf4f0ea,Math.cos(a)*R,top-.02+((i*3)%2)*.03,cz+Math.sin(a)*R*.8,0);p.castShadow=false;b.body.add(p)}}}};
+Object.assign(SK,{
+ // Super Saiyan God: crimson hair and eyes, a leaner, younger build, and the god ki burning round him in a red-orange aura
+ goku_god:M('goku',(K,o,b)=>{rc(o,b,{0x141418:0xc8182c},['hair']);rc(o,b,{0x16161c:0xa8141e},['head']);
+  for(const k of ['body','aR','aL','aRf','aLf'])if(b[k])for(const c of b[k].children)if(c.isMesh)c.scale.x*=.92;
+  flameAura(K,o,b,0xe83a2a,0xff9a6a,{op:.12,sp:.8})}),
+ // Seventh Hokage: black-and-orange jacket under the white Hokage cloak with red-orange flames round the hem
+ naruto_hokage:M('naruto',(K,o,b)=>{rc(o,b,{0xf07a1e:0x22222a},['body','aR','aL','aRf','aLf']);coat(K,b,0xf2f0ea,{len:.5,short:true,hem:flameHem(0xe8401e,0xf08a1e),front:true})}),
+ // Sun Breathing: the crimson-red Nichirin blade (Akaaka) and the hanafuda earrings swinging
+ tanjiro_sun:M('tanjiro',(K,o,b)=>{rc(o,b,{0x1a1a22:0xb8201c,0xd8dde8:0xffc8a0},['blade']);
+  /* Hinokami Kagura: low flame tongues licking up off the crimson blade, always rising toward the sky whatever the blade's angle */
+  const bl=b.blade,L=b.bladeLen||.74;if(bl){const T=THREE,q=new T.Quaternion(),fl=[];for(let i=0;i<6;i++){const m=new T.Mesh(new T.ConeGeometry(.035,1,5),new T.MeshBasicMaterial({color:i%2?0xffb04a:0xff5a24,transparent:true,opacity:.5,depthWrite:false}));
+   m.castShadow=m.receiveShadow=false;m.userData.fx=1;m.scale.z=.35;m.position.y=-L*(.2+i*.13);bl.add(m);fl.push(m)}
+   onIdle(b,(f,t)=>{bl.getWorldQuaternion(q);q.invert();for(let i=0;i<fl.length;i++){const m=fl[i],hh=.11+.08*(.5+.5*Math.sin(t*13+i*1.9));m.quaternion.copy(q);m.scale.y=hh;m.material.opacity=.5+.2*Math.sin(t*9+i*2.3)}})}}),
+ // Demon Slayer Mark: the flame mark spread across his forehead, eyes gone red
+ tanjiro_mark:M('tanjiro',(K,o,b)=>{if(b.mark){b.mark.visible=true;/* the mark's flame licks further across the brow */b.mark.add(K.box(.05,.05,.022,0xc8282e,.135,.27,.138),K.box(.06,.04,.022,0xc8282e,.015,.25,.138),K.box(.03,.04,.022,0xc8282e,.085,.34,.138))}show(b,'scar',false);rc(o,b,{0x9a2224:0xd02a1e},['head'])}),
+ // Infinite Void: blindfold off, the Six Eyes lit, the uniform gone night-indigo
+ gojo_void:M('gojo',(K,o,b)=>{show(b,'blind',false);show(b,'eyes',true);show(b,'shades',false);rc(o,b,{0x1e2236:0x241a40,0x343a58:0x3a2a66});
+  /* the domain's edge round his feet: a soft violet ring and a dark pool, lying on the floor */
+  const T=THREE;const pool=new T.Mesh(new T.CircleGeometry(.75,20),K.BM(0x120a24,.45));pool.rotation.x=-Math.PI/2;pool.position.y=.045;pool.castShadow=false;o.add(pool);const ring=new T.Mesh(new T.RingGeometry(.72,.8,28),K.BM(0x9a6aff,.4));ring.rotation.x=-Math.PI/2;ring.position.y=.056;ring.castShadow=false;o.add(ring);
+  /* the ring breathes and the pool slowly swirls; bangs down, the Six Eyes shimmering violet-blue */
+  gojoBangs(K,b);sixEyes(b,0x5ab8ff,0xd8c8ff);onIdle(b,(f,t)=>{const k=1+.05*Math.sin(t*1.6);ring.scale.set(k,k,1);ring.rotation.z=t*.3;ring.material.opacity=.32+.12*Math.sin(t*1.6);pool.material.opacity=.4+.06*Math.sin(t*1.1)})}),
+ // Six Eyes Unveiled: blindfold pulled off, bright blue eyes, the plain dark uniform
+ gojo_eyes:M('gojo',(K,o,b)=>{show(b,'blind',false);show(b,'eyes',true);show(b,'shades',false);gojoBangs(K,b);sixEyes(b,0x3ab8ff,0xbff0ff)}),
+ // Hidden Inventory: teenage Gojo, black high-collared school uniform and round dark sunglasses
+ gojo_teen:M('gojo',(K,o,b)=>{show(b,'blind',false);show(b,'eyes',false);show(b,'shades',true);rc(o,b,{0x1e2236:0x15151c,0x343a58:0x24242e});
+  /* his hair longer and loose at seventeen, the tall collar closed by the gold swirl button */gojoBangs(K,b,true);b.body.add(K.box(.4,.12,.35,0x15151c,0,.86,0),K.box(.07,.07,.02,0xd8b040,0,.84,.185))}),
+ // Brotherhood epilogue: Ed travelling in a long brown coat over a white shirt
+ edward_brother:M('edward',(K,o,b)=>{rc(o,b,{0xc0201e:0x7a5a3e,0x8a1414:0x5a4028,0x1c1c24:0x2a2a30},['body','aR','aL','aRf','aLf']);rc(o,b,{0xf4f4f0:0xf4cfa8},['aRf','aLf'])}),
+ // Truth Seeker: at the Gate in his black jacket, the red coat gone
+ edward_gate:M('edward',(K,o,b)=>{rc(o,b,{0xc0201e:0x1c1c24,0x8a1414:0x14141a},['body','aR','aL','aRf','aLf'])}),
+ // Great Mage: a full mage's mantle in lavender-white with gold trim over her robe
+ frieren_great:M('frieren',(K,o,b)=>{coat(K,b,0xd8ccf4,{len:.6,trim:0xc8a040,sleeves:false,cape:true})}),
+ // Ancient Elf: Frieren of a thousand years ago, a teal travelling cloak with its hood down
+ frieren_ancient:M('frieren',(K,o,b)=>{rc(o,b,{0xf2f0ea:0x5a8f88},['body','aR','aL','aRf','aLf']);coat(K,b,0x3e6e68,{len:.5,sleeves:false,cape:true})}),
+ // Full Cowl 45%: green energy lines running over his arms and legs, eyes lit green
+ // Delusional Full Cowl: green lightning crackling over his whole body, never still - short jagged arcs that jump from
+ // limb to limb and flicker, a faint green glow round him, and his eyes lit green
+ deku_cowl:M('deku',(K,o,b)=>{const T=THREE,G=0x8aff9a,G2=0x3ae07a,W=0xeaffee;const parts=['body','aR','aL','aRf','aLf','lL','lR','lLk','lRk'].filter(k=>b[k]);const box={};for(const k of parts)box[k]=lbox(b,k);
+  const mats=[new T.MeshBasicMaterial({color:G,transparent:true,opacity:.95,depthWrite:false}),new T.MeshBasicMaterial({color:W,transparent:true,opacity:.95,depthWrite:false}),new T.MeshBasicMaterial({color:G2,transparent:true,opacity:.9,depthWrite:false})];
+  const bolts=[];for(let i=0;i<14;i++){const g=new T.Group();for(let j=0;j<3;j++){const m=new T.Mesh(new T.BoxGeometry(.026,.07,.026),mats[(i+j)%3]);m.castShadow=false;m.receiveShadow=false;g.add(m)}g.visible=false;bolts.push(g)}
+  // the glow: a soft green shell round the body, breathing
+  const gl=new T.Mesh(new T.SphereGeometry(1,14,10),new T.MeshBasicMaterial({color:G,transparent:true,opacity:.08,depthWrite:false}));gl.castShadow=false;gl.scale.set(.42,.95,.34);gl.position.y=.05;if(b.body)b.body.add(gl);
+  if(b.eyes)b.eyes.traverse?.(m=>{if(m.isMesh&&m.material&&m.material.color){m.material=m.material.clone();m.material.color.setHex(0x7dff9a)}});
+  let last=-1;b.skinIdle=(f,t)=>{gl.material.opacity=.06+.04*Math.sin(t*7)+(Math.random()<.1?.03:0);if(t-last<.07)return;last=t;
+   for(const g of bolts){if(Math.random()<.2){g.visible=false;continue}const k=parts[Math.floor(Math.random()*parts.length)],bx=box[k];if(!bx)continue;const bone=b[k];if(g.parent!==bone)bone.add(g);
+    const s=bx.getSize(new T.Vector3()),face=Math.floor(Math.random()*4),u=k==='body'?Math.random()*.5:Math.random();const p=new T.Vector3(bx.min.x+Math.random()*s.x,bx.min.y+u*s.y,bx.min.z+Math.random()*s.z);
+    if(face===0)p.z=bx.max.z+.012;else if(face===1)p.z=bx.min.z-.012;else if(face===2)p.x=bx.max.x+.012;else p.x=bx.min.x-.012;g.position.copy(p);
+    let x=0,y=0;g.children.forEach((m,j)=>{const a=(Math.random()-.5)*2.2;m.rotation.set(face<2?0:a,0,face<2?a:0);const L=.07+Math.random()*.08;m.scale.y=L/.07;const dx=Math.sin(a)*L*.5,dy=Math.cos(a)*L*.5;if(face<2){m.position.set(x+dx*(face===0?-1:1),y+dy,0)}else{m.position.set(0,y+dy,x+dx)}x+=dx*2;y+=dy*2});g.visible=true}}}),
+ // Vigilante Deku: the worn-dark costume under a ragged grey cloak with the hood up
+ deku_vigilante:M('deku',(K,o,b)=>{/* Dark Deku (anime S6, vigilante arc): the full green mask pulled over his head with its two long
+  ragged ears and black hair bursting out of the top, the steel mouthguard bared like teeth, a torn mustard scarf wound
+  round his neck and flaring off both shoulders, red sleeves and belt, big grey support gauntlets, a yellow backpack, and
+  his shins wrapped in black rags above the red boots */
+  const T=THREE,MG=0x2f5a46,MG2=0x1e3a2e,SC=0xc8a64a,SC2=0xa8863a,RG=0x141618;
+  rc(o,b,{0x7ad0a0:0x1e4a36,0x2e6a4a:0x2a5c44},['body','lL','lR']);rc(o,b,{0x2e6a4a:0x7a2a2e},['aL','aR']);rc(o,b,{0x1c2a22:0x9a2a2a},['body']);rc(o,b,{0xf2f2ee:0xc8c6b8},['aLf','aRf']);
+  b.body.traverse(m=>{if(m.isMesh&&m.material&&m.material.color&&[0xa8acb4,0x6a6e78].includes(m.material.color.getHex()))m.visible=false});
+  for(const k of ['aL','aR']){const ab=lbox(b,k);if(!ab)continue;const as=ab.getSize(new T.Vector3()),ac=ab.getCenter(new T.Vector3());b[k].add(K.box(as.x+.03,as.y*.8,as.z+.03,0x7a2a2e,ac.x,ab.max.y-as.y*.4,ac.z))}
+  // the mask: the head's own pieces hidden, one rounded green shell over it
+  const hb=lbox(b,'head');if(hb){const hs=hb.getSize(new T.Vector3()),hc=hb.getCenter(new T.Vector3()),bones=new Set(Object.values(b));
+   for(const m of b.head.children)if(!bones.has(m)&&m.isMesh)m.visible=false;if(b.hair)b.hair.visible=false;
+   const sh=K.ball(.5,MG,hc.x,hc.y+.01,hc.z,2);sh.scale.set(hs.x*1.08,hs.y*1.08,hs.z*1.08);b.head.add(sh);
+   const fz=hc.z+hs.z*.5,fy=hc.y;
+   // eye holes in shadow with a small pale glint, the brow ridge of the mask pulled low over them
+   for(const sd of [-1,1]){b.head.add(K.box(.075,.04,.02,0x0a120e,sd*.062,fy+.035,fz-.002),K.box(.024,.016,.012,0xe8f0e0,sd*.058,fy+.035,fz+.01));const br=K.box(.09,.025,.03,MG2,sd*.06,fy+.068,fz-.004);br.rotation.z=sd*.22;b.head.add(br)}
+   // the steel mouthguard: a curved plate over the lower face, a dark bite line and teeth ridges
+   const mg=K.ball(.5,0xa4aaae,hc.x,fy-.07,fz-.045,1);mg.scale.set(hs.x*.78,.09,.11);b.head.add(mg);
+   b.head.add(K.box(.15,.014,.02,0x2a2e32,0,fy-.07,fz+.008));for(const x of [-.05,0,.05])b.head.add(K.box(.014,.07,.02,0x6a7076,x,fy-.07,fz+.004));
+   // two long ragged ears rising from the crown and leaning out, each with a notch tooth
+   for(const sd of [-1,1]){const e=K.cone(.055,.38,MG,sd*.075,hb.max.y+.13,hc.z-.02,5);e.rotation.z=-sd*.32;e.rotation.x=-.12;b.head.add(e);
+    const n=K.cone(.03,.13,MG2,sd*.13,hb.max.y+.08,hc.z-.0,4);n.rotation.z=-sd*1.0;b.head.add(n)}
+   // black hair bursting out of the top and back between the ears
+   for(const [x,z,rz,rx,l] of [[0,0,0,-.2,.2],[-.04,-.06,.35,-.5,.18],[.04,-.07,-.35,-.5,.18],[0,-.1,0,-.9,.17],[-.06,.03,.6,.1,.14],[.06,.03,-.6,.1,.14]]){const h=K.cone(.04,l,0x16261e,hc.x+x,hb.max.y+l*.35,hc.z+z,4);h.rotation.set(rx,0,rz);b.head.add(h)}}
+  const bb=lbox(b,'body');if(bb){const bs=bb.getSize(new T.Vector3()),bc=bb.getCenter(new T.Vector3()),top=bb.max.y,fz=bb.max.z,bz=bb.min.z;
+   // the scarf wound thick round the neck
+   const nk=new T.Mesh(new T.TorusGeometry(.13,.065,8,16),K.M(SC));nk.rotation.x=Math.PI/2;nk.position.set(bc.x,top+.04,bc.z);nk.scale.set(1.15,1,1);nk.castShadow=true;b.body.add(nk);
+   const nk2=new T.Mesh(new T.TorusGeometry(.12,.05,8,16),K.M(SC2));nk2.rotation.x=Math.PI/2;nk2.position.set(bc.x,top+.1,bc.z);nk2.castShadow=true;b.body.add(nk2);
+   // flaring off both shoulders in torn points
+   for(const sd of [-1,1]){const w=K.box(.2,.05,.2,SC,bc.x+sd*(bs.x*.5+.03),top-.02,bc.z-.02);w.rotation.z=-sd*.35;b.body.add(w);
+    for(const k of [0,1,2]){const t=K.cone(.045,.16+k*.04,k%2?SC2:SC,bc.x+sd*(bs.x*.5+.1+k*.02),top-.1-k*.03,bc.z-.08+k*.07,4);t.rotation.z=sd*(.35+k*.15);t.rotation.x=Math.PI;b.body.add(t)}}
+   // one torn end hanging down his chest on the left
+   const fe=K.box(.09,.26,.03,SC,bc.x-.08,top-.16,fz+.03);fe.rotation.z=.08;b.body.add(fe);for(const x of [-.025,.025]){const t=K.cone(.03,.09,SC,bc.x-.08+x,top-.33,fz+.03,4);t.rotation.x=Math.PI;b.body.add(t)}
+   // the yellow backpack, then the scarf's long tail hung down his back over it, swinging as a flap
+   b.body.add(K.box(.26,.24,.1,0xb8923a,bc.x,bc.y+.04,bz-.06),K.box(.27,.04,.11,0x8a6a2a,bc.x,bc.y+.14,bz-.06));
+   const fp=K.group();fp.position.set(bc.x,top-.02,bz-.13);b.body.add(fp);const L=.42;fp.add(K.box(.34,L,.03,SC,0,-L/2,0));
+   for(let i=0;i<5;i++){const t=K.cone(.035,.1+(i%2)*.06,i%2?SC2:SC,-.14+i*.07,-L-.04-(i%2)*.03,0,4);t.rotation.x=Math.PI;fp.add(t)}(b.flaps=b.flaps||[]).push({g:fp,ax:'x',sg:1,len:L+.1})}
+  // big grey support gauntlets with steel bands
+  for(const k of ['aLf','aRf']){const f=b[k];if(!f)continue;f.add(K.box(.165,.17,.18,0xc8c6b8,0,-.31,0),K.box(.17,.035,.185,0x7a7e84,0,-.21,0),K.box(.17,.03,.185,0x7a7e84,0,-.29,0))}
+  // shins bound in black rags, torn ends sticking out, over the red boots
+  for(const k of ['lLk','lRk']){const l=b[k];if(!l)continue;const H=b.legH||.7;l.add(K.box(.19,H*.5,.2,RG,0,-H*.12,0));
+   for(const [x,z,ry] of [[-.09,.06,0],[.09,-.05,0],[.0,.1,1.2],[-.05,-.1,2]]){const t=K.cone(.035,.12,RG,x,H*.15,z,4);t.rotation.set(.3,ry,x<0?.5:-.5);l.add(t);const u=K.cone(.03,.1,RG,x*.9,-H*.38,z,4);u.rotation.set(Math.PI-.3,ry,x<0?-.4:.4);l.add(u)}}
+ }),
+ // Captain Levi: off duty in the black suit jacket and white cravat
+ levi_captain:M('levi',(K,o,b)=>{rc(o,b,{0x9c7446:0x18181e,0x7a5632:0x101014},['body','aR','aL','aRf','aLf']);
+  /* off duty: no Survey Corps cloak (its panels, hood and the Wings on its back come off) */for(const c of [...b.body.children]){const col=c.material&&c.material.color&&c.material.color.getHex();if(col===0x37603f||col===0x2a4c32||(c.isGroup&&c.position.z<-.17&&!c.isMesh))c.visible=false}}),
+ // Ackerman Power: after the blast, bandages across his face and the cloak torn dark
+ levi_ackerman:M('levi',(K,o,b)=>{const hb=lbox(b,'head');if(hb){const T=THREE,s=hb.getSize(new T.Vector3()),c=hb.getCenter(new T.Vector3());
+   const bd=K.box(s.x+.02,.07,.04,0xe8e2d4,c.x,c.y+.02,hb.max.z+.005);bd.rotation.z=.35;b.head.add(bd,K.box(s.x+.03,.05,s.z+.03,0xe8e2d4,c.x,hb.max.y-.07,c.z))}
+   rc(o,b,{0x37603f:0x2a3a2c,0x2a4c32:0x1c281e});
+   /* the blast's scars: three healed cuts down the uncovered side of his face, and a torn hem on the cloak */
+   if(hb){const c=hb.getCenter(new THREE.Vector3());for(const [x,y,l,r] of [[-.075,-.02,.13,.3],[-.035,-.03,.11,.3]]){const sc=K.box(.014,l,.012,0x9a3a34,c.x+x,c.y+y,hb.max.z+.008);sc.rotation.z=r;b.head.add(sc)}}}),
+ // Serious Mode: the serious face and a battle-torn cape
+ saitama_serious:M('saitama',(K,o,b)=>{show(b,'ser',true);show(b,'calm',false);if(b.cape)b.cape.scale.y*=.82;
+  /* the cape torn ragged at the hem (strips of uneven length with gaps between), always stirring as if a wind blows past him */
+  const S=b.capeS&&b.capeS[2];if(S){for(const c of S.children)if(c.position.y<-.28)c.visible=false;for(const [x,l] of [[-.2,.1],[-.11,.05],[-.03,.13],[.07,.07],[.16,.11],[.23,.04]])S.add(K.box(.07,l,.022,0xf4f4f0,x,-.3-l/2+.01,0))}
+  onIdle(b,(f,t)=>{f.flags.wind=Math.max(f.flags.wind||0,.25+.1*Math.sin(t*1.3))})}),
+ // Casual Hoodie: his pink hoodie, dark track trousers and trainers, no cape
+ saitama_hoodie:M('saitama',(K,o,b)=>{rc(o,b,{0xf4cc30:0xd24a8a,0xd2a41c:0xb03a74},['body','aR','aL']);rc(o,b,{0xf4cc30:0x34343e,0xd8282a:0xe8e8ec,0xa81c1e:0x34343e},['lL','lR','lLk','lRk','lLft','lRft']);
+   rc(o,b,{0xd8282a:0xf7dcc6},['aRf','aLf']);show(b,'cape',false);rc(o,b,{0x1c1c20:0xd24a8a},['body']);
+   /* the hood lying down behind his neck and the two white drawstrings */const bx=lbox(b,'body');if(bx){const c=bx.getCenter(new THREE.Vector3()),w=bx.max.x-bx.min.x;
+   b.body.add(K.box(w*.62,.13,.1,0xb03a74,c.x,bx.max.y-.04,bx.min.z-.05),K.box(w*.5,.05,.06,0xb03a74,c.x,bx.max.y+.01,bx.min.z-.02));for(const sd of [-1,1])b.body.add(K.box(.018,.16,.014,0xf4f4f0,c.x+sd*.05,bx.max.y-.1,bx.max.z+.014))}}),
+ // Palace Attire: the court lady's red robe and Jinshi's hairpin
+ maomao_palace:M('maomao',(K,o,b)=>{rc(o,b,{0x9ccc98:0xc0392b,0xc8e8c0:0xf0d8c8,0x4e7468:0x8a2a24,0x3e6458:0x6a1e1a,0x2e4a44:0xd8a040});const hb=lbox(b,'head');if(hb)b.head.add(K.box(.04,.04,.24,0xd8b048,hb.max.x-.02,hb.max.y-.06,hb.min.z+.02),K.box(.07,.07,.07,0xe8e0f0,hb.max.x-.02,hb.max.y-.06,hb.min.z-.08));robeSleeves(K,b,0xc0392b,0xd8a040);sashBow(K,b,0xd8a040)}),
+ // Verdigris House: the courtesan's violet robe, red lips and flowers in her hair
+ maomao_verdigris:M('maomao',(K,o,b)=>{rc(o,b,{0x9ccc98:0x6a3a7a,0xc8e8c0:0xd8b8e8,0x4e7468:0x4a2a58,0x3e6458:0x3a2048,0x2e4a44:0xc8a040,0xb87070:0xc8283a});const hb=lbox(b,'head');if(hb)for(const [x,z,c] of [[-.08,-.02,0xf4a0c0],[.06,-.06,0xf0d0e8],[.12,.02,0xd84a8a]])b.head.add(K.box(.08,.06,.08,c,hb.min.x+(hb.max.x-hb.min.x)/2+x,hb.max.y-.01,(hb.min.z+hb.max.z)/2+z));robeSleeves(K,b,0x6a3a7a,0xc8a040);sashBow(K,b,0xd84a8a)}),
+ // Hero of Hell: the Chainsaw Devil gone black and red
+ denji_hell:Object.assign({base:'denji',form:'csm',on:'csm',mod:(K,o,b)=>{const map={};o.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color)return;const c=m.material.color;const l=(c.r+c.g+c.b)/3;if(c.r>c.g*1.6&&c.r>.35)map[c.getHex()]=0x8a0a10;else if(l>.55)map[c.getHex()]=0x2a2a30});rc(o,b,map)}}),
+ // Tokiwadai Uniform: the winter blazer in brown over the white blouse
+ misaka_tokiwadai:M('misaka',(K,o,b)=>{/* the Railgun's static: little blue sparks snapping off her bangs now and then */crackle(K,b,[0x9ad8ff,0xffffff],3,['head'],{rate:.11,on:.35,th:.016,seg:.045,uRange:()=>.55+Math.random()*.4});rc(o,b,{0xf4f4f0:0x7a5a3e,0xd8c49a:0x6a4a30},['body','aR','aL']);rc(o,b,{0xf4f4f0:0x7a5a3e},['aRf','aLf'])}),
+ // Stardust Crusader: the coat in its Stardust Crusaders blue-violet
+ jotaro_crusader:M('jotaro',(K,o,b)=>{rc(o,b,{0x1c2030:0x2c3870,0x2a3046:0x3a4888})}),
+ // Stone Ocean: the coat gone near-black violet with white trim and cuffs
+ jotaro_heaven:M('jotaro',(K,o,b)=>{rc(o,b,{0x1c2030:0x2a2238,0x2a3046:0xe4e0d8},['body','tails','aR','aL','aRf','aLf'])}),
+ // Diamond is Unbreakable: the long white coat with gold emblems, dark green turtleneck and trousers
+ jotaro_diu:M('jotaro',(K,o,b)=>{rc(o,b,{0x1c2030:0xf4f1ea,0x2a3046:0xe8e4dc,0x3c4a4a:0x2a4a3a},['body','tails','aR','aL','aRf','aLf']);rc(o,b,{0x1c2030:0x2a4a3a},['lL','lR','lLk','lRk']);
+  /* the gold emblems: an anchor on the left breast and the heart badge at the collar */const bx=lbox(b,'body');if(bx){const T=THREE,c=bx.getCenter(new T.Vector3()),G=0xd8b040,z=bx.max.z+.045,x=c.x-(bx.max.x-bx.min.x)*.26,y=bx.max.y-.2;
+   b.body.add(K.box(.018,.11,.012,G,x,y,z),K.box(.07,.016,.012,G,x,y+.03,z),K.box(.07,.018,.012,G,x,y-.05,z));for(const sd of [-1,1]){const h=K.box(.04,.04,.012,G,c.x+(bx.max.x-bx.min.x)*.2+sd*.014,bx.max.y-.06,z);h.rotation.z=sd*.6;b.body.add(h)}}}),
+ // Union Uniform: the Union's dark suit jacket over his bare chest
+ andy_union:M('andy',(K,o,b)=>{const T=THREE,full=lbox(b,'body'),xa=Math.abs(b.aR.position.x),top=b.aR.position.y+.03;
+   /* his torso only (Fuuko rides on his shoulders, so the body's own box is far too big): shoulder to shoulder, waist to collar */
+   const bx=new T.Box3(new T.Vector3(-xa+.05,Math.max(full.min.y,top-.62),-.13),new T.Vector3(xa-.05,top,.13));coat(K,b,0x2a2a4a,{bx,len:.22,trim:0xc8202a})}),
+ // Company 8: turnout gear with gold reflective bands
+ shinra_company8:M('shinra',(K,o,b)=>{rc(o,b,{0x8ad8f0:0xf0d040})}),
+ // Adolla Link: the eyes gone red and glowing
+ shinra_adolla:M('shinra',(K,o,b)=>{rc(o,b,{0xffffff:0xff7a4a,0xd8202a:0xffd040},['head']);rc(o,b,{0x8ad8f0:0xff6a3a});
+  /* Adolla Burst: the devil's footprints, flames always licking up from his soles, drawn as flickering tongues that rise skyward */
+  const T=THREE,q=new T.Quaternion(),fl=[];for(const k of ['lLk','lRk']){const bn=b[k],bx=lbox(b,k);if(!bn||!bx)continue;const c=bx.getCenter(new T.Vector3());
+   for(let i=0;i<4;i++){const m=new T.Mesh(new T.ConeGeometry(.07,1,5),new T.MeshBasicMaterial({color:[0xff6a1a,0xffb040,0xff8a2a,0xffd070][i],transparent:true,opacity:.5,depthWrite:false}));m.castShadow=m.receiveShadow=false;m.userData.fx=1;
+    m.position.set(c.x+(i%2-.5)*.08,bx.min.y+.13,c.z+(i>1?-.05:.04));bn.add(m);fl.push([m,bn,i+(k==='lRk'?4:0)])}}
+  onIdle(b,(f,t)=>{for(const [m,bn,i] of fl){bn.getWorldQuaternion(q);q.invert();m.quaternion.copy(q);const hh=.16+.12*(.5+.5*Math.sin(t*12+i*1.7));m.scale.set(1,hh,1);m.position.y=m.position.y;m.material.opacity=.4+.2*Math.sin(t*8+i*2.1)}})}),
+ // Hunter: E-rank Jinwoo in his blue track jacket
+ jinwoo_hunter:M('jinwoo',(K,o,b)=>{rc(o,b,{0x1e1e27:0x415382,0x32323e:0x34446e},['body','aR','aL','aRf','aLf'])}),
+ // Shadow Monarch: black armour with violet seams and violet eyes
+ jinwoo_monarch:M('jinwoo',(K,o,b)=>{rc(o,b,{0x1e1e27:0x14101c,0x32323e:0x2a1a44,0x4a5066:0x3a1a5a});rc(o,b,{0xa8e0ff:0xc8a0ff,0x4aa8ff:0x9a5aff},['eyeG']);show(b,'eyeG',true);
+  /* the Monarch's shadow smoke curling up off him in long dark-violet wisps */wisps(K,o,b,0x5a28a8,12,{op:.55,w:.05,len:.5,top:.8})})
+});
+})();
