@@ -8,7 +8,7 @@
 <meta name="darkreader-lock">
 <meta name="color-scheme" content="dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;700;900&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&family=Kaisei+Decol:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Silkscreen:wght@400;700&family=Nunito:wght@400;700;900&family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&family=Kaisei+Decol:wght@700&display=swap" rel="stylesheet">
 <style>
 /* Lantern-lit night bazaar: wood + brass counters, velvet tent, metallic tier frames */
 :root{
@@ -1155,6 +1155,20 @@ body.anim-off .home-heroes .hero{transform:none!important}
 .stall-text{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .keeper-say{position:relative;margin-top:8px;padding:7px 12px;max-width:520px;border-radius:10px;background:#f6eedd;color:#2a1c14;font-size:13.5px;font-weight:700;line-height:1.3;box-shadow:0 3px 8px #0006}
 .keeper-say::before{content:'';position:absolute;left:-7px;top:12px;border:7px solid transparent;border-left:0;border-right-color:#f6eedd}
+/* STAGE3D-1209: pixel diorama fight stage (Max 2026-12-09). Stage strip replaces the portrait row; small portraits, clock and
+   speed buttons sit over it; damage numbers are pixel-font pop-ups that hop off the fighter. */
+.cstage.s3on{position:relative;display:block;height:var(--s3h,330px);margin:8px 0;border-radius:12px;overflow:hidden;border:1px solid #5c4733;background:#0d0a12}
+.cstage:not(.s3on) .s3box{display:none}.s3on .s3box{position:absolute;inset:0}
+.s3-cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.s3-pops{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.s3-pop{position:absolute;left:0;top:0;opacity:0;font:700 24px Silkscreen,monospace;color:#fff;white-space:nowrap;will-change:transform,opacity;text-shadow:2px 0 #1a0f14,-2px 0 #1a0f14,0 2px #1a0f14,0 -2px #1a0f14,2px 2px #1a0f14,-2px 2px #1a0f14,2px -2px #1a0f14,-2px -2px #1a0f14}
+.s3-pop.crit{font-size:36px;color:#ffd23f}.s3-pop.crit small{display:block;font-size:16px;text-align:center;color:#fff0d4}
+.s3-pop.sh,.s3-pop.shield{color:#8fd3ff}.s3-pop.heal{color:#8dff9e}.s3-pop.burn{color:#ff9a4a}.s3-pop.poison{color:#b6f36a}
+.s3on .cfighter{position:absolute;z-index:4;transform:scale(.5)}.s3on .cfighter.me{left:6px;bottom:4px;transform-origin:left bottom}.s3on .cfighter.foe{right:6px;top:4px;transform-origin:right top}
+.s3on .cfighter .pops{display:none}.s3on .cfighter .fname{display:none}
+.s3on .cmid{position:absolute;z-index:4;left:10px;top:8px;flex-direction:row!important;align-items:center;gap:8px}.s3on .cmid .clock{font-size:22px;min-width:0;text-shadow:0 2px 4px #000}
+.s3on .cbtns{max-width:none!important;flex-wrap:nowrap!important}.s3on .cbtns button{padding:5px 9px;font-size:13px}
+@media (max-width:560px){.cstage.s3on{--s3h:220px}.s3on .cfighter{transform:scale(.4)}.s3on .cmid .clock{font-size:17px}.s3on .cbtns button{padding:4px 7px;font-size:12px}}
 /* CALM-1209 (Claude 2026-12-09, Max): slower ambient card-frame motion, softer shines, calmer UI styles, big Collection inspector */
 /* card frames drift slowly instead of racing round the border */
 [class*="fr-"] .card::after{animation:frmove 18s linear infinite;opacity:.86}
@@ -8103,7 +8117,7 @@ Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],
  jericho:['jericho','#4a5a8a'],wind_scar:['windscar','#f0e0a0',{big:true}]});
 // ---- end #102 sigs ----
 // ================= settings =================
-const SET=Object.assign({detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
+const SET=Object.assign({detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
 SET.animeVoices=SET.animeVoices!==false;
 function applySettings(){
   VFX.setCfg({level:SET.anim,shake:SET.shake,cinematics:SET.cinematics});
@@ -10943,7 +10957,7 @@ const STORY_ARCS={
   afterStory:'Queen crashes through three floors. Above you, thunder rolls over the Skull Dome: Kaido is waiting.',
   rivalForm:'Kaido — Hybrid Dragon',
   mech:{name:'Hybrid Dragon',pct:.1,desc:'Once, when Kaido drops to half health, he transforms: he gains Shield equal to 10% of his max health and his other Weapons (not Thunder Bagua) are Hasted for 4s.',
-   fn(F){const b=F.b;if(!b.dragonDone&&b.hp>0&&b.hp<=b.max*.5){b.dragonDone=true;b.shield+=Math.round(b.max*STORY_ARCS.luffy.mech.pct);for(const i of b.items)if(i.def.tags.includes('Weapon')&&i.def.id!=='kd_bagua')i.haste=Math.max(i.haste||0,4);log(b,'🐉 Hybrid Dragon: Kaido transforms. +Shield, other Weapons Hasted 4s')}}}},
+   fn(F){const b=F.b;if(!b.dragonDone&&b.hp>0&&b.hp<=b.max*.5){b.dragonDone=true;if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('kaido_hybrid',b.key);b.shield+=Math.round(b.max*STORY_ARCS.luffy.mech.pct);for(const i of b.items)if(i.def.tags.includes('Weapon')&&i.def.id!=='kd_bagua')i.haste=Math.max(i.haste||0,4);log(b,'🐉 Hybrid Dragon: Kaido transforms. +Shield, other Weapons Hasted 4s')}}}},
  tanjiro:{title:'Infinity Train',scene:'The Mugen Train cuts through the night with two hundred passengers asleep in its cars. Enmu has fused with the train itself, and somewhere ahead, before dawn, an Upper Moon is coming.',
   approaches:[{id:'guard',label:'Read the scent',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Water Breathing opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'rengoku',label:'Rengoku fights beside you',desc:'The Flame Hashira strikes with you: your Weapons deal +3 damage in both fights.',sk:{weaponDmg:3}}],
   story:{name:'Enmu — Lower Moon One',icon:'🚂',color:'#7a4fa0',series:'Demon Slayer',items:['enmu_hands','enmu_flesh','enmu_slumber','enmu_ticket','enmu_hands'],hpBase:800,hpDay:116,shield:0,lore:'Forced Slumber Freezes your items, the train’s flesh Shields and heals him, and Dream Hands strike twice.'},
@@ -10957,7 +10971,7 @@ const STORY_ARCS={
   afterStory:'The musket line breaks. In the fortress cellar the air smells of herbs and something worse: Suirei has already taken the first dose.',
   rivalForm:'Suirei — The Resurrection Drug',
   mech:{name:'False Death',desc:'Once, when Suirei drops to 20% health, she collapses and all her items are Frozen for 3s. If you don’t finish her in that window, she wakes with 15% health restored.',
-   fn(F){const b=F.b;if(!b.fdDone&&b.hp>0&&b.hp<=b.max*.2){b.fdDone=true;b.fdWake=F.ticks+30;for(const i of b.items)i.freeze=Math.max(i.freeze||0,3);log(b,'💤 False Death: Suirei collapses')}if(b.fdWake&&F.ticks===b.fdWake&&b.hp>0){b.hp=Math.min(b.max,b.hp+Math.round(b.max*.15));b.fdWake=0;log(b,'⚗️ Suirei wakes: +15% health')}}}},
+   fn(F){const b=F.b;if(!b.fdDone&&b.hp>0&&b.hp<=b.max*.2){b.fdDone=true;b.fdWake=F.ticks+30;for(const i of b.items)i.freeze=Math.max(i.freeze||0,3);log(b,'💤 False Death: Suirei collapses');if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('false_death',b.key)}if(b.fdWake&&F.ticks===b.fdWake&&b.hp>0){b.hp=Math.min(b.max,b.hp+Math.round(b.max*.15));b.fdWake=0;log(b,'⚗️ Suirei wakes: +15% health')}}}},
  naruto:{title:'Fourth Great Ninja War',scene:'The Allied Shinobi Forces hold the line against an endless army of White Zetsu. Behind it, Madara Uchiha has returned from the dead, and Kurama can feel him coming.',
   approaches:[{id:'guard',label:'Kurama’s chakra cloak',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Sage Mode opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'vanguard',label:'Shadow Clone vanguard',desc:'Your Clones start both fights Hasted for 3s.',startHaste:{tag:'Clone',d:3}}],
   story:{name:'White Zetsu Army',icon:'🌿',color:'#d8d8c8',series:'Naruto',items:['zetsu_graft','zetsu_clone','zetsu_clone','zetsu_spore','zetsu_clone','zetsu_clone'],hpBase:760,hpDay:110,shield:10,lore:'Wave after wave of small, fast clones. Spores Slow your items and a Hashirama Cell graft heals and Shields the army.'},
@@ -10985,7 +10999,7 @@ const STORY_ARCS={
   afterStory:'The Cart Titan limps away and the Jaw Titan is down. Across the field, Zeke picks up another handful of rocks.',
   rivalForm:'Zeke Yeager — Beast Titan',
   mech:{name:'Beast Titan Scream',slow:2,desc:'Once, at half health, Zeke screams and Slows every item on your board for 2s.',
-   fn(F){const b=F.b,M=STORY_ARCS.levi.mech;if(!b.screamed&&b.hp>0&&b.hp<=b.max*.5){b.screamed=true;for(const i of F.a.items)i.slow=Math.max(i.slow||0,M.slow);log(b,'📣 Beast Titan Scream: your items are Slowed')}}}},
+   fn(F){const b=F.b,M=STORY_ARCS.levi.mech;if(!b.screamed&&b.hp>0&&b.hp<=b.max*.5){b.screamed=true;for(const i of F.a.items)i.slow=Math.max(i.slow||0,M.slow);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('beast_scream',b.key);log(b,'📣 Beast Titan Scream: your items are Slowed')}}}},
  frieren:{title:'Graf Granat',scene:'Aura the Guillotine’s headless army marches on the town of Graf Granat. In five hundred years she has never lost the Scale of Obedience.',
   approaches:[{id:'guard',label:'Hero party guard',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Zoltraak opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'suppress',label:'Suppress your mana',desc:'Charge every Spell 2s at the start of both fights.',startCharge:{tag:'Spell',v:2}}],
   story:{name:'Aura’s Headless Army',icon:'⚔️',color:'#9b7cb6',series:'Frieren',items:['headless_blade','headless_shield','headless_march'],hpBase:800,hpDay:116,shield:20,lore:'Puppeted knights who once served the town. Their Shields hold, their blades never tire and their march Hastes every Weapon.'},
@@ -11006,7 +11020,7 @@ const STORY_ARCS={
   afterStory:'The officers are down and the ship’s hull is open. On the bridge, Boros stands up and finally takes off his armor.',
   rivalForm:'Boros — Meteoric Burst',
   mech:{name:'Meteoric Burst',d:3,desc:'Once, at half health, Boros releases his full power: all his items are Hasted for 3s.',
-   fn(F){const b=F.b,M=STORY_ARCS.saitama.mech;if(!b.burst&&b.hp>0&&b.hp<=b.max*.5){b.burst=true;for(const i of b.items)if(!i.broken)i.haste=Math.max(i.haste||0,M.d);log(b,'☄️ Meteoric Burst: every item Hasted')}}}},
+   fn(F){const b=F.b,M=STORY_ARCS.saitama.mech;if(!b.burst&&b.hp>0&&b.hp<=b.max*.5){b.burst=true;for(const i of b.items)if(!i.broken)i.haste=Math.max(i.haste||0,M.d);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('boros_burst',b.key);log(b,'☄️ Meteoric Burst: every item Hasted')}}}},
  vegeta:{title:'The Cell Games',scene:'The Cell Games. Cell has unleashed seven Cell Juniors on the Z Fighters, and Vegeta’s pride will not let him stand back. Afterwards there is a sparring partner he has wanted to beat for years.',
   approaches:[{id:'guard',label:'Capsule Corp battle armor',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Final Flash charge-up',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'pride',label:'The Prince’s pride',desc:'Your items gain +10% crit chance in both fights.',sk:{crit:.1}}],
   story:{name:'The Cell Juniors',icon:'🟢',color:'#3f8f5a',series:'Dragon Ball',items:['celljr_kame','celljr_beam','celljr_beam','celljr_regen','celljr_beam','celljr_beam'],hpBase:780,hpDay:112,shield:10,lore:'Small, fast and cruel. Ki blasts from every side, a shared Kamehameha and regeneration that keeps them standing.'},
@@ -11027,63 +11041,63 @@ const STORY_ARCS={
   afterStory:'The Snake Devil’s coils go slack. In the rain, Katana Man draws.',
   rivalForm:'Katana Man — Samurai Sword',
   mech:{name:'Iaido',at:.3,desc:'Once, at 30% health, Katana Man’s draw Breaks your smallest item for the rest of the fight. An Apparel next to it blocks the cut.',
-   fn(F){const b=F.b;if(!b.iaido&&b.hp>0&&b.hp<=b.max*STORY_ARCS.denji.mech.at){b.iaido=true;const tg=pickBreakTarget(F.a,false);if(tg)breakItem(F.a,tg,F.b);log(b,'🗡️ Iaido')}}}},
+   fn(F){const b=F.b;if(!b.iaido&&b.hp>0&&b.hp<=b.max*STORY_ARCS.denji.mech.at){b.iaido=true;const tg=pickBreakTarget(F.a,false);if(tg)breakItem(F.a,tg,F.b);log(b,'🗡️ Iaido');if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('iaido',b.key)}}}},
  misaka:{title:'The Sisters',scene:'The Sisters are being killed one by one in the Level 6 Shift experiment. To reach the labs, Misaka has to get past ITEM, and at the end of the rail yard Accelerator is waiting.',
   approaches:[{id:'guard',label:'Judgment backup',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Railgun opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'kuroko',label:'Kuroko teleports in',desc:'Your Weapons start both fights Hasted for 2s.',startHaste:{tag:'Weapon',d:2}}],
   story:{name:'ITEM',icon:'☢️',color:'#7a8a3a',series:'A Certain Scientific Railgun',items:['meltdowner','frenda_bombs','offense_armor','aim_stalker','frenda_bombs'],hpBase:800,hpDay:116,shield:10,lore:'Mugino’s Meltdowner hits hard, Frenda’s bombs Burn you, Kinuhata’s Offense Armor Shields them and Takitsubo’s AIM Stalker Slows your board.'},
   afterStory:'ITEM retreats into the dark. Under the floodlights of the rail yard, Accelerator turns around.',
   rivalForm:'Accelerator — Vector Control',
   mech:{name:'Plasma',at:25,pct:.12,burn:6,desc:'At 25s, Accelerator compresses the air into plasma: 12% of your max health and 6 Burn. Shield absorbs it.',
-   fn(F){const M=STORY_ARCS.misaka.mech;if(F.ticks===Math.round(M.at*10)){damage(F.a,Math.round(F.a.max*M.pct),'hit');F.a.burn+=M.burn;log(F.b,'⚡ Plasma!')}}}},
+   fn(F){const M=STORY_ARCS.misaka.mech;if(F.ticks===Math.round(M.at*10)){damage(F.a,Math.round(F.a.max*M.pct),'hit');F.a.burn+=M.burn;log(F.b,'⚡ Plasma!');if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('plasma',F.b.key)}}}},
  ryuko:{title:'The Naturals Election',scene:'Honnōji Academy, the Naturals Election. The Elite Four stand between Ryuko and the truth about her father, and Nui Harime is laughing somewhere above them.',
   approaches:[{id:'guard',label:'Nudist Beach backup',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Scissor Blade rush',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'senketsu',label:'Senketsu Shippu',desc:'Start both fights with 4 Regeneration.',regen:4}],
   story:{name:'The Elite Four',icon:'🎌',color:'#a03050',series:'Kill la Kill',items:['scourge_regalia','shackle_regalia','symphony_regalia','blade_regalia','symphony_regalia'],hpBase:760,hpDay:110,shield:20,lore:'Gamagori’s Shackle Regalia Shields them, his Scourge Regalia lashes out, Jakuzure’s Symphony Regalia never stops and Sanageyama’s sight Slows your board.'},
   afterStory:'The Elite Four kneel. Above the arena, a pink parasol opens: Nui Harime has been watching the whole time.',
   rivalForm:'Nui Harime — Grand Couturier',
   mech:{name:'Life Fiber Override',at:.35,desc:'Once, at 35% health, Nui snips your largest item: it Breaks for the rest of the fight. An Apparel next to it blocks the snip.',
-   fn(F){const b=F.b;if(!b.snipped&&b.hp>0&&b.hp<=b.max*STORY_ARCS.ryuko.mech.at){b.snipped=true;const tg=pickBreakTarget(F.a,true);if(tg)breakItem(F.a,tg,F.b);log(b,'✂️ Life Fiber Override')}}}},
+   fn(F){const b=F.b;if(!b.snipped&&b.hp>0&&b.hp<=b.max*STORY_ARCS.ryuko.mech.at){b.snipped=true;const tg=pickBreakTarget(F.a,true);if(tg)breakItem(F.a,tg,F.b);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('snip',b.key);log(b,'✂️ Life Fiber Override')}}}},
  andy:{title:'The Autumn Quest',scene:'The Union has a new Quest: defeat UMA Autumn before the season ends and its leaves bury the city. Andy and Fuuko jump in, but Victor is stirring inside Andy.',
   approaches:[{id:'guard',label:'Fuuko’s cover',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Undead charge',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'bodyparts',label:'Body parts as ammunition',desc:'Your Weapons deal +4 damage in both fights.',sk:{weaponDmg:4}}],
   story:{name:'UMA Autumn',icon:'🍁',color:'#c0602a',series:'Undead Unluck',items:['autumn_maple','autumn_gale','autumn_harvest','autumn_leaf','autumn_leaf'],hpBase:800,hpDay:116,shield:10,lore:'A season given a body. Gales that Slow, a harvest that heals and leaves that keep falling.'},
   afterStory:'Autumn falls and the Quest is cleared. Then Andy’s body goes still, and in his inner world Victor is waiting.',
   rivalForm:'Victor — Will Not Die',
   mech:{name:'Will Not Die',at:.4,pct:.06,desc:'Once, at 40% health, Victor regenerates 6% of his max health.',
-   fn(F){const b=F.b,M=STORY_ARCS.andy.mech;if(!b.wnd&&b.hp>0&&b.hp<=b.max*M.at){b.wnd=true;heal(b,Math.round(b.max*M.pct));log(b,'🩸 Will Not Die: Victor regenerates')}}}},
+   fn(F){const b=F.b,M=STORY_ARCS.andy.mech;if(!b.wnd&&b.hp>0&&b.hp<=b.max*M.at){b.wnd=true;heal(b,Math.round(b.max*M.pct));if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('will_not_die',b.key);log(b,'🩸 Will Not Die: Victor regenerates')}}}},
  shinra:{title:'Company 8’s First Infernals',scene:'An Infernal outbreak in the Asakusa district. Company 8 moves in to lay the victims to rest, and afterwards Arthur insists on a sparring match.',
   approaches:[{id:'guard',label:'Fire Soldier gear',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Rapid ignition',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'iris',label:'Sister Iris’s prayer',desc:'Start both fights with 3 Regeneration.',regen:3}],
   story:{name:'The Infernals',icon:'🔥',color:'#b8402a',series:'Fire Force',items:['infernal_claw','infernal_core','infernal_smoke','infernal_flare','infernal_flare'],hpBase:780,hpDay:112,shield:10,lore:'People turned to flame. Their fires spread and their claws grow wild when they are cornered.'},
   afterStory:'“Ramen.” The flames go out. Back at the church, Arthur draws Excalibur and calls himself the Knight King.',
   rivalForm:'Arthur Boyle — Knight King',
   mech:{name:'Knight King Delusion',every:8,v:3,desc:'Every 8s Arthur believes harder: his Weapons gain +3 damage for the fight.',
-   fn(F){const M=STORY_ARCS.shinra.mech;if(F.ticks%Math.round(M.every*10)===0){empowerSide(F.b,'Weapon','dmg',M.v);log(F.b,'👑 Knight King: Weapons +'+M.v)}}}},
+   fn(F){const M=STORY_ARCS.shinra.mech;if(F.ticks%Math.round(M.every*10)===0){empowerSide(F.b,'Weapon','dmg',M.v);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('knight_king',F.b.key);log(F.b,'👑 Knight King: Weapons +'+M.v)}}}},
  jinwoo:{title:'The Job Change Quest',scene:'The System sends Jinwoo into a hidden dungeon for his job change. A castle full of undead knights, and at its heart a knight in blood-red armor.',
   approaches:[{id:'guard',label:'Iron holds the gate',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Knight Killer opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'shadowexchange',label:'Shadow Exchange',desc:'Your Shadows start both fights Hasted for 3s.',startHaste:{tag:'Shadow',d:3}}],
   story:{name:'The Castle Knights',icon:'🏰',color:'#5a4a8a',series:'Solo Leveling',items:['knight_blade','knight_shield','knight_horn','knight_lance'],hpBase:800,hpDay:116,shield:10,lore:'Knights that sharpen with every swing, and a horn that calls in more of them.'},
   afterStory:'The last knight crumbles. Igris the Bloodred lowers his visor and raises his sword.',
   rivalForm:'Igris — the Bloodred Commander',
   mech:{name:'Knight’s Parry',every:10,d:1.5,desc:'Every 10s Igris parries: your leftmost Weapon is Frozen for 1.5s.',
-   fn(F){const M=STORY_ARCS.jinwoo.mech;if(F.ticks%Math.round(M.every*10)===0){const w=F.a.items.filter(i=>!i.broken&&i.def.tags.includes('Weapon')).sort((x,y)=>x.slot-y.slot)[0];if(w){w.freeze=Math.max(w.freeze||0,M.d);log(F.b,'⚔️ Knight’s Parry: '+w.def.name+' Frozen')}}}}},
+   fn(F){const M=STORY_ARCS.jinwoo.mech;if(F.ticks%Math.round(M.every*10)===0){const w=F.a.items.filter(i=>!i.broken&&i.def.tags.includes('Weapon')).sort((x,y)=>x.slot-y.slot)[0];if(w){w.freeze=Math.max(w.freeze||0,M.d);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('knight_parry',F.b.key);log(F.b,'⚔️ Knight’s Parry: '+w.def.name+' Frozen')}}}}},
  ainz:{title:'The Bloody Valkyrie',scene:'Shalltear has gone silent in the forest. The Slane Theocracy’s Black Scripture used a World Item on her, and now she answers to no one, not even Ainz.',
   approaches:[{id:'guard',label:'Nazarick’s ward',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Silent Magic opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'summons',label:'Summons sent ahead',desc:'Charge your Contracts 3s at the start of both fights.',startCharge:{tag:'Contract',v:3}}],
   story:{name:'The Black Scripture',icon:'📜',color:'#3a3a5a',series:'Overlord',items:['scripture_spear','scripture_wall','scripture_world','scripture_cleric','scripture_spear'],hpBase:780,hpDay:112,shield:10,lore:'The Theocracy’s strongest squad. Their World Item swallows one of your items whole.'},
   afterStory:'The Scripture flees. In the clearing, Shalltear opens her eyes, and they are not hers.',
   rivalForm:'Shalltear — Bloody Valkyrie',
   mech:{name:'Bloody Valkyrie',at:.5,pct:.1,v:6,desc:'Once, at half health, Shalltear heals 10% of her max health and her Weapons gain +6 damage for the fight.',
-   fn(F){const b=F.b,M=STORY_ARCS.ainz.mech;if(!b.valk&&b.hp>0&&b.hp<=b.max*M.at){b.valk=true;heal(b,Math.round(b.max*M.pct));empowerSide(b,'Weapon','dmg',M.v);log(b,'🩸 Bloody Valkyrie')}}}},
+   fn(F){const b=F.b,M=STORY_ARCS.ainz.mech;if(!b.valk&&b.hp>0&&b.hp<=b.max*M.at){b.valk=true;heal(b,Math.round(b.max*M.pct));empowerSide(b,'Weapon','dmg',M.v);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('bloody_valkyrie',b.key);log(b,'🩸 Bloody Valkyrie')}}}},
  ichigo:{title:'The Lost Agent',scene:'Ichigo has his powers back, but Xcution has turned on him. Tsukishima has rewritten his friends’ memories, and Ginjo wants Ichigo’s Fullbring for himself.',
   approaches:[{id:'guard',label:'Substitute guard',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Bankai opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'reiatsu',label:'Everyone’s reiatsu',desc:'Your Weapons deal +4 damage in both fights.',sk:{weaponDmg:4}}],
   story:{name:'Xcution',icon:'📖',color:'#7a6a5a',series:'Bleach',items:['xc_book','xc_boots','xc_dollhouse','xc_invaders','xc_boots'],hpBase:800,hpDay:116,shield:10,lore:'Tsukishima’s Book of the End rewrites one of your items out of the fight. Jackie’s boots grow stronger the dirtier they get.'},
   afterStory:'Xcution scatters. On the rooftop, Ginjo’s Fullbring swallows him whole and becomes armor.',
   rivalForm:'Kugo Ginjo — Stolen Bankai',
   mech:{name:'Stolen Bankai',at:.5,pct:.1,d:2,desc:'Once, at half health, Ginjo gains Shield equal to 10% of his max health and his Weapons are Hasted for 2s.',
-   fn(F){const b=F.b,M=STORY_ARCS.ichigo.mech;if(!b.stolen&&b.hp>0&&b.hp<=b.max*M.at){b.stolen=true;b.shield+=Math.round(b.max*M.pct);for(const i of b.items)if(!i.broken&&i.def.tags.includes('Weapon'))i.haste=Math.max(i.haste||0,M.d);log(b,'🗡️ Stolen Bankai')}}}},
+   fn(F){const b=F.b,M=STORY_ARCS.ichigo.mech;if(!b.stolen&&b.hp>0&&b.hp<=b.max*M.at){b.stolen=true;b.shield+=Math.round(b.max*M.pct);for(const i of b.items)if(!i.broken&&i.def.tags.includes('Weapon'))i.haste=Math.max(i.haste||0,M.d);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('ginjo_bankai',b.key);log(b,'🗡️ Stolen Bankai')}}}},
  jotaro:{title:'Stardust Crusaders: Cairo',scene:'Fifty days across Asia to save Holly. In Cairo the Crusaders reach DIO’s mansion, and his last servants are waiting inside.',
   approaches:[{id:'guard',label:'Speedwagon Foundation guard',desc:'Start both fights with 80 extra Shield.'},{id:'opening',label:'Star Finger opening',desc:'Charge your leftmost Weapon 2s at the start of both fights.'},{id:'barrier',label:'Hierophant’s barrier',desc:'Slow the enemy’s two largest items for 3s at the start of both fights.',foeSlow:{n:2,d:3}}],
   story:{name:'DIO’s Mansion Guards',icon:'🏚️',color:'#6a4a8a',series:"JoJo's Bizarre Adventure",items:['vi_cream','vi_loyal','ps_ice','kg_maze','darby_soul','ps_ice'],hpBase:800,hpDay:116,shield:10,lore:'Vanilla Ice’s Cream erases one of your items, Pet Shop’s ice grows sharper, and the mansion itself is a maze.'},
   afterStory:'The mansion is quiet. Out on the night streets of Cairo, DIO stands on a rooftop and says your name.',
   rivalForm:'DIO — ZA WARUDO',
   mech:{name:'ZA WARUDO',every:12,d:1.5,desc:'Every 12s DIO stops time: every item on your board is Frozen for 1.5s.',
-   fn(F){const M=STORY_ARCS.jotaro.mech;if(F.ticks>0&&F.ticks%Math.round(M.every*10)===6){for(const o of F.a.items)if(!o.broken)o.freeze=Math.max(o.freeze||0,M.d);log(F.b,'🟡 ZA WARUDO: time stops')}}}}
+   fn(F){const M=STORY_ARCS.jotaro.mech;if(F.ticks>0&&F.ticks%Math.round(M.every*10)===6){for(const o of F.a.items)if(!o.broken)o.freeze=Math.max(o.freeze||0,M.d);if(STG.on&&window.STAGE3D&&STAGE3D.hook)STAGE3D.hook('zawarudo',F.b.key);log(F.b,'🟡 ZA WARUDO: time stops')}}}}
 };
 const storyArc=()=>S&&S.hero?STORY_ARCS[S.hero.id]||null:null;
 function trialPrepIds(){const a=storyArc();return a?a.approaches.map(x=>x.id):['opening','guard']}
@@ -12494,6 +12508,7 @@ function addScreenNavigation(app){
 }
 
 function render(){
+  if(SCREEN!=='combat'&&STG.on||SCREEN!=='combat'&&window.STAGE3D&&STAGE3D.active())STG.stop();
   hideHeroInspect();if(SCREEN==='run')discoverBoardPairs();
   const app=$('#app');syncShine();applyStyle();ttHide();document.body.classList.toggle('nopanel',!usePanel());
   if(SCREEN==='title')app.innerHTML=titleHTML();
@@ -13215,6 +13230,29 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
   }
   return '';
 }
+
+// ================= STAGE3D-1209: pixel diorama fight stage =================
+// Max 2026-12-09 ("Restyle battles as pixel dioramas"): fights shown as a tiny pixelated 3D diorama where each fighter acts
+// out the card that fires. Engine/figures/moves live in stage/*.js and load only when a fight can use them (three.js is
+// vendor/three.min.js, ~600 KB). The stage turns on only when BOTH fighters have a figure; otherwise the old portrait row
+// and card animations stay. Rollout goes hero by hero (Gojo + Frieza first).
+const STAGE_FIGS={heroes:{gojo:'gojo',goku:'goku',vegeta:'vegeta',luffy:'luffy',tanjiro:'tanjiro',naruto:'naruto',edward:'edward',frieren:'frieren',deku:'deku',ichigo:'ichigo',levi:'levi',saitama:'saitama',jinwoo:'jinwoo',ainz:'ainz',denji:'denji',maomao:'maomao',misaka:'misaka',ryuko:'ryuko',jotaro:'jotaro',andy:'andy',shinra:'shinra'},foes:{'Beerus':'beerus','Meruem':'meruem','Kaguya Ōtsutsuki':'kaguya','Yhwach':'yhwach','Frieza':'frieza1','Kaido':'kaido','Akaza':'akaza','Madara Uchiha':'madara','Scar':'scar','Aura':'aura','Aura the Guillotine':'aura','Muscular':'muscular','Kugo Ginjo':'ginjo','Xcution':'ginjo','Zeke Yeager':'beast','Boros':'boros','Igris':'igris','Shalltear':'shalltear','Shalltear Bloodfallen':'shalltear','Katana Man':'katana','Suirei':'suirei','Accelerator':'accel','Nui Harime':'nui','DIO':'dio','Victor':'victor','Arthur Boyle':'arthur','Ryomen Sukuna':'sukuna','Cursed Spirit':'curse','Mahito':'mahito','Muzan Kibutsuji':'muzan','Hand Demon':'handdemon','Daki':'daki','Father':'father','Chimera Ant':'chimant','Chimera Soldiers':'chimera','Lust':'lust','Garou':'garou','Mystic Beast':'mbeast','Psykos':'psykos','Makima':'makima','Zombie Devil':'zombiedevil','Sosuke Aizen':'aizen','Hollow':'hollow','Ulquiorra':'ulq','Tomura Shigaraki':'shig','Nomu':'nomu','Himiko Toga':'toga','Macht':'macht','Linie':'linie','Saibaman':'saibaman','Ginyu Force':'ginyu','Rogue Ninja':'rogueninja','Kisame Hoshigaki':'kisame','Marine Captain':'marine','Gifters':'gifter','King the Wildfire':'king','Female Titan':'ftitan','UMA Beasts':'umabeast','Billy':'billy','Pure Titan':'ptitan_a'},grounds:{'Beerus':'beerusplanet','Meruem':'gorteau','Kaguya Ōtsutsuki':'kaguyaice','Yhwach':'wahrwelt','Frieza':'namek','Kaido':'onigashima','Akaza':'mugen','Madara Uchiha':'war','Scar':'eastcity','Aura':'granat','Aura the Guillotine':'granat','Muscular':'forestcamp','Kugo Ginjo':'xcution','Xcution':'xcution','Zeke Yeager':'shiganshina','Boros':'acity','Igris':'jobcastle','Shalltear':'valkfield','Shalltear Bloodfallen':'valkfield','Katana Man':'rainstreet','Suirei':'shifort','Accelerator':'railyard','Nui Harime':'honnouji','DIO':'cairo','Victor':'dc1865','Arthur Boyle':'company8','Ryomen Sukuna':'malshrine','Cursed Spirit':'shibuya','Mahito':'shibuya','Muzan Kibutsuji':'infinity','Hand Demon':'fujikasane','Daki':'yoshiwara','Father':'fatherlair','Chimera Ant':'ngl','Chimera Soldiers':'undercentral','Lust':'undercentral','Garou':'mahq','Mystic Beast':'zcity','Psykos':'mahq','Makima':'mshrine','Zombie Devil':'zombietown','Sosuke Aizen':'fakekarakura','Hollow':'hueco','Ulquiorra':'lasnoches','Tomura Shigaraki':'deika','Nomu':'usj','Himiko Toga':'forestcamp','Macht':'weise','Linie':'granat','Saibaman':'namek','Ginyu Force':'namek','Rogue Ninja':'war','Kisame Hoshigaki':'war','Marine Captain':'onigashima','Gifters':'onigashima','King the Wildfire':'onigashima','Female Titan':'shiganshina','UMA Beasts':'dc1865','Billy':'dc1865','Pure Titan':'shiganshina'}};
+const STG={on:false,tick:-1,delay:{},loading:null,
+ figFor(side){if(side.key==='a')return STAGE_FIGS.heroes[side.heroId]||null;const nm=String(side.name||'').split(' — ')[0].replace(/ \(.*\)$/,'');return STAGE_FIGS.foes[nm]||(side.heroId&&STAGE_FIGS.heroes[side.heroId])||null},
+ eligible(){return !!(F&&SET.stage3d!==false&&SET.anim!=='off'&&typeof WebGLRenderingContext!=='undefined'&&STG.figFor(F.a)&&STG.figFor(F.b))},
+ load(){if(window.STAGE3D&&window.STAGE3D.moves&&window.STAGE3D.figs.gojo)return Promise.resolve(true);if(STG.loading)return STG.loading;
+  const one=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  STG.loading=(window.THREE?Promise.resolve():one('vendor/three.min.js')).then(()=>one('stage/stage3d.js')).then(()=>one('stage/exits.js')).then(()=>one('stage/sword.js')).then(()=>one('stage/figures.js')).then(()=>one('stage/moves.js')).then(()=>one('stage/goku.js')).then(()=>one('stage/vegeta.js')).then(()=>one('stage/luffy.js')).then(()=>one('stage/kaido.js')).then(()=>one('stage/tanjiro.js')).then(()=>one('stage/akaza.js')).then(()=>one('stage/naruto.js')).then(()=>one('stage/madara.js')).then(()=>one('stage/edward.js')).then(()=>one('stage/scar.js')).then(()=>one('stage/frieren.js')).then(()=>one('stage/aura.js')).then(()=>one('stage/deku.js')).then(()=>one('stage/muscular.js')).then(()=>one('stage/ichigo.js')).then(()=>one('stage/ginjo.js')).then(()=>one('stage/levi.js')).then(()=>one('stage/zeke.js')).then(()=>one('stage/saitama.js')).then(()=>one('stage/boros.js')).then(()=>one('stage/jinwoo.js')).then(()=>one('stage/igris.js')).then(()=>one('stage/ainz.js')).then(()=>one('stage/nazarick.js')).then(()=>one('stage/shalltear.js')).then(()=>one('stage/denji.js')).then(()=>one('stage/katana.js')).then(()=>one('stage/maomao.js')).then(()=>one('stage/suirei.js')).then(()=>one('stage/misaka.js')).then(()=>one('stage/accel.js')).then(()=>one('stage/ryuko.js')).then(()=>one('stage/nui.js')).then(()=>one('stage/jotaro.js')).then(()=>one('stage/crusaders.js')).then(()=>one('stage/dio.js')).then(()=>one('stage/andy.js')).then(()=>one('stage/victor.js')).then(()=>one('stage/shinra.js')).then(()=>one('stage/arthur.js')).then(()=>one('stage/sukuna.js')).then(()=>one('stage/muzan.js')).then(()=>one('stage/father.js')).then(()=>one('stage/garou.js')).then(()=>one('stage/makima.js')).then(()=>one('stage/aizen.js')).then(()=>one('stage/shigaraki.js')).then(()=>one('stage/macht.js')).then(()=>one('stage/dbmon.js')).then(()=>one('stage/ninja.js')).then(()=>one('stage/opmon.js')).then(()=>one('stage/ftitan.js')).then(()=>one('stage/umamon.js')).then(()=>one('stage/finishers.js')).then(()=>one('stage/skins.js')).then(()=>one('stage/calamity.js')).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
+ start(){STG.stop();if(!STG.eligible())return;const fight=F;STG.load().then(ok=>{if(!ok||F!==fight||SCREEN!=='combat'||F.skipping)return;const row=document.querySelector('.cstage'),box=row&&row.querySelector('.s3box');if(!box)return;
+  const nm=String(F.b.name||'').split(' — ')[0].replace(/ \(.*\)$/,'');
+  const okm=STAGE3D.mount(box,{a:STG.figFor(F.a),b:STG.figFor(F.b),skinA:F.a.skin&&F.a.skin.id,skinB:F.b.skin&&F.b.skin.id,ground:STAGE_FIGS.grounds[nm]||'market',fine:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+   speed:()=>!F||F!==fight?0:F.over?1:F.paused?0:(F.speed||1),shield:k=>F===fight&&F[k]?F[k].shield:0});
+  if(okm){row.classList.add('s3on');STG.on=true}})},
+ stop(){STG.on=false;STG.delay={};if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
+ // play the card on the stage; true = staged (skip the old card animation)
+ play(me,foe,it,crit,light){if(!STG.on||!window.STAGE3D)return false;const d=STAGE3D.use(me.key,it.def.id,{crit,light});if(d<0)return false;STG.tick=F.ticks;STG.delay={a:d,b:d};return true},
+ owns(it){return STG.on&&window.STAGE3D&&STAGE3D.hasMove(it.def.id)},
+ num(side,text,cls){const d=STG.tick===F.ticks?(STG.delay[side.key]||0):0;STAGE3D.num(side.key,String(text).replace(/^(\D*)-/,'$1'),cls,d)}};
 const avEl=side=>$('#av-'+side.key);
 const hpEl=side=>$('#hpbar-'+side.key);
 const cardEl=(side,it)=>$(`#c-${side.key}-${it.idx}`);
@@ -13250,6 +13288,7 @@ const FXQ={MAXWAIT:3,side:{},bigUntil:0,fight:null,
 function itemVfx(me,foe,it,crit,light){return FXQ.use(me,foe,it,crit,light)}
 function itemVfxNow(me,foe,it,crit,light){
   if(F.skipping)return;
+  if(STG.play(me,foe,it,crit,light))return; // STAGE3D-1209: staged card replaces the old card animation
   const hs=HERO_SIGS[it.def.id];if(hs){const [k,col,ho={}]=hs,dst=ho.self?avEl(me):avEl(foe);customAttackSound(it.def,light,it);HFX.play(k,cardEl(me,it),dst,col,{...(light?{...ho,big:false,huge:false,count:Math.min(ho.count||1,2)}:ho),transmute:it.def.id==='exchange'&&exMode(me,it)==='transmute'});if(crit)VFX.crit(dst);return}
   const v=vfxFor(it.def);if(!v)return;
   const [type,color,opt={}]=v,src=cardEl(me,it),dst=avEl(foe);
@@ -13279,7 +13318,7 @@ function useItem(me,foe,it){
   it.castLow=me.hp<=me.max*.4;it.castAfterHeal=(me.healedTotal||0)>(it.healMark||0);it.healMark=me.healedTotal||0;it.castAfterSelf=(me.selfTotal||0)>(it.selfMark||0);it.selfMark=me.selfTotal||0;it.healStart=me.healedTotal||0;
   const prepared=!!it.externallyCharged;it.externallyCharged=false;
   it.patienceReady=!!it.def.patienceCrit&&!prepared;
-  if(!F.skipping&&!vfxFor(it.def)&&CUSTOM_SIGNATURES[it.def.id]){const kind=CUSTOM_SIGNATURES[it.def.id];VFX.signature(kind,cardEl(me,it),avEl(me),heroById(it.def.hero)?.color||'#9ce9ff');customAttackSound(it.def,false,it)}
+  if(!F.skipping&&!vfxFor(it.def)&&CUSTOM_SIGNATURES[it.def.id]&&!STG.owns(it)){const kind=CUSTOM_SIGNATURES[it.def.id];VFX.signature(kind,cardEl(me,it),avEl(me),heroById(it.def.hero)?.color||'#9ce9ff');customAttackSound(it.def,false,it)}
   if(it.def.special==='ult'&&!it.cutDone&&!F.skipping&&SET.cinematics&&SET.anim==='full'&&(F.speed||1)>=2){it.cutDone=true;toast(`${itemIcon(it.def)} ${me.key==='a'?'':'Rival '}${it.def.name}!`)}
   if(it.def.special==='ult'&&!it.cutDone&&!F.skipping&&SET.cinematics&&SET.anim==='full'){
     it.cutDone=true;F.paused=true;const lk=me.key==='a'?myLook(S.hero.id):{color:me.color};
@@ -13389,6 +13428,7 @@ function step(){
 }
 function pop(side,text,cls){
   if(!F||F.skipping||!SET.dmgNumbers)return;
+  if(STG.on){STG.num(side,text,cls);return}
   const box=$('#pops-'+side.key);if(!box)return;
   // numbers in the same moment merge (Claude 2026-12-09, like the pixel stage): a second "-12" of the same kind within
   // .3s adds onto the number already showing instead of stacking another pop (fast fights made dozens per second)
@@ -14589,9 +14629,9 @@ function fighterHTML(s){return `<div class="cfighter ${s.key==='b'?'foe':'me'}">
 function buildCombat(){
   applyStyle();syncShine();
   $('#app').innerHTML=`${arenaHTML(F.arena)}<div class="wrap fightwrap ${SET.combatLog?'':'hide-log'} ${F.arena?'in-arena':''}">${sideHTML(F.b)}
-   <div class="cstage">${fighterHTML(F.a)}<div class="cmid"><div class="clock" id="clock">0.0s</div><div class="cbtns">${[1,2,4].map(v=>`<button data-act="speed" data-arg="${v}" id="sp${v}">${v}×</button>`).join('')}<button data-act="skip">Skip ⏭</button>${soundBtns()}</div></div>${fighterHTML(F.b)}</div>
+   <div class="cstage"><div class="s3box"></div>${fighterHTML(F.a)}<div class="cmid"><div class="clock" id="clock">0.0s</div><div class="cbtns">${[1,2,4].map(v=>`<button data-act="speed" data-arg="${v}" id="sp${v}">${v}×</button>`).join('')}<button data-act="skip">Skip ⏭</button>${soundBtns()}</div></div>${fighterHTML(F.b)}</div>
    ${F.kind==='arc'?'<p id="arc-objective" class="small" style="text-align:center"></p>':''}${F.kind==='heroTrial'?'<p id="hero-trial-objective" class="small" style="text-align:center"></p>':''}${sideHTML(F.a)}<div id="result"></div><details class="logwrap wood" id="logdd" ${SET.logOpen?'open':''}><summary class="lbl"><span>📜 COMBAT LOG</span><span class="small">newest first · tap to ${SET.logOpen?'hide':'show'}</span></summary><div class="log" id="clog"></div></details></div>`;
-  updateCombat();coach();
+  updateCombat();coach();STG.start();
   for(const sd of [F.a,F.b]){const cp=$('#critpop-'+sd.key);if(cp){cp.innerHTML=critSummaryHTML(sd,true);cp.parentElement.addEventListener('pointerenter',()=>{cp.innerHTML=critSummaryHTML(sd,true)})}}
   {const cv=document.querySelector('.ar-cv');if(cv)ARENA_SCENES.start(cv)}
   if(typeof UIUP!=='undefined')try{UIUP.sync()}catch(e){}
@@ -14605,6 +14645,7 @@ function updateCombat(){
 
   const objective=$('#arc-objective');if(objective){const elapsed=F.ticks*TICK;objective.textContent=elapsed<=FULLBRING_LIMIT?`Fullbring objective: win by ${FULLBRING_LIMIT}s · ${Math.max(0,FULLBRING_LIMIT-elapsed).toFixed(1)}s remaining`:'Secret reward timer missed. You can still win gold and XP.'}
   for(const s of [F.a,F.b]){
+    if(STG.on&&window.STAGE3D&&STAGE3D.hp)STAGE3D.hp(s.key,s.hp/s.max); // STAGE3D-1209: battle damage builds up as health drops
     uiSty($('#hpf-'+s.key),'width',Math.max(0,s.hp/s.max*100)+'%');if(typeof UIUP!=='undefined')UIUP.chip(s);
     uiSty($('#hps-'+s.key),'width',Math.min(100,s.shield/s.max*100)+'%');
     {const hp=Math.max(0,Math.round(s.hp)),sh=Math.max(0,Math.round(s.shield)),k=hp+'|'+sh+'|'+s.max,el=$('#hpt-'+s.key);if(el.dataset.k!==k){el.dataset.k=k;el.innerHTML=`<span>${hp} / ${s.max}</span>${sh>0?`<span class="hsh" title="Shield: absorbs damage before health">🛡 ${sh}</span>`:''}`}}
@@ -14666,7 +14707,8 @@ function showResult(){
   const w=F.winner,label=w==='a'?'Victory!':w==='draw'?'Draw':'Defeat';
   log(null,`${label} at ${(F.ticks*TICK).toFixed(1)}s`);
   const box=$('#clog');if(box){box.innerHTML='';[...F.log].reverse().slice(0,120).forEach(e=>box.appendChild(logRow(e)))}
-  sfx(w==='a'?'win':'lose');if(w==='a'&&F.kind!=='pve'&&META.equip.fx)playFx(META.equip.fx);
+  sfx(w==='a'?'win':'lose');if(STG.on&&window.STAGE3D&&STAGE3D.win&&(w==='a'||w==='b'))STAGE3D.win(w); // STAGE3D-1209: loser flies off, winner strikes their pose (replaces the 2D victory effect)
+  else if(w==='a'&&F.kind!=='pve'&&META.equip.fx)playFx(META.equip.fx);
   $('#result').innerHTML=`<div class="result velvet"><h2 class="${w==='a'?'win':'lose'}">${label}</h2>${w==='a'&&META.equip.poses&&POSES[META.equip.poses]?`<div class="vpose" role="status">${esc(POSES[META.equip.poses].line)}</div>`:''}
     <div class="report"><div><div class="lbl" style="margin:0 0 4px">Your top items</div>${reportHTML(F.a,5)}</div><div><div class="lbl" style="margin:0 0 4px">Enemy top items</div>${reportHTML(F.b,3)}</div></div>
     <button class="primary" data-act="combatDone">Continue →</button></div>`;
@@ -14851,7 +14893,7 @@ function settingsHTML(){
    ${chk('cinematics','Ultimate cut-ins and boss intros','The dramatic banners before big moments.')}
    ${chk('shake','Screen shake','Big hits shake the screen.')}
    ${chk('spriteFx','Effect textures','Hand-drawn flames, smoke, lightning and impact flashes layered on attacks.')}
-   ${chk('animeVoices','Japanese move callouts','Short voiced callouts on a few signature moves, once per fight, when the cooldown leaves room.')}${chk('dmgNumbers','Damage numbers','Floating numbers over health bars.')}
+   ${chk('animeVoices','Japanese move callouts','Short voiced callouts on a few signature moves, once per fight, when the cooldown leaves room.')}${chk('dmgNumbers','Damage numbers','Floating numbers over the fighters or health bars.')}${chk('stage3d','Pixel battle stage','Fights play out on a small pixel 3D stage where your hero acts out each card. Only for heroes and enemies that already have a stage figure.')}
    <div class="sethd">Items</div>
    ${chk('rarityTags','Rarity tags on cards','Show Bronze, Silver, Gold, Diamond or Legendary under every card. Off: a small colored gem instead.')}
    ${chk('detailPanel','Item details panel','Click an item to open a panel with its info and buttons (Buy, Sell, Fuse, move). Off: just hover for info and drag to act. Always on for touch screens.')}
