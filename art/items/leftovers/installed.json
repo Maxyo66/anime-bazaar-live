@@ -1,0 +1,62 @@
+[
+ {
+  "card": "railgun",
+  "file": "art/items/leftovers/railgun-lo1212.webp",
+  "source_url": "https://fancaps.net/anime/picture.php?/6457050",
+  "scene": "A Certain Scientific Railgun S ep 6, Mikoto vs Accelerator (Sisters arc), 1280x720",
+  "crop": {
+   "x": 128,
+   "y": 0,
+   "w": 972,
+   "h": 720
+  }
+ },
+ {
+  "card": "accel_reflect",
+  "file": "art/items/leftovers/accel_reflect-lo1212.webp",
+  "source_url": "https://fancaps.net/anime/picture.php?/11832620",
+  "scene": "A Certain Scientific Accelerator (2019) ep 6, vs Kihara Ryuuko / giant rabbit stone arms",
+  "crop": {
+   "x": 308,
+   "y": 0,
+   "w": 972,
+   "h": 720
+  }
+ },
+ {
+  "card": "accel_strike",
+  "file": "art/items/leftovers/accel_strike-lo1212.webp",
+  "source_url": "https://fancaps.net/anime/picture.php?/11833036",
+  "scene": "A Certain Scientific Accelerator (2019) ep 7, vs powered-suit robots",
+  "crop": {
+   "x": 154,
+   "y": 0,
+   "w": 972,
+   "h": 720
+  }
+ },
+ {
+  "card": "stealth",
+  "file": "art/items/leftovers/stealth-lo1212.webp",
+  "source_url": "https://fancaps.net/anime/picture.php?/29785765",
+  "scene": "Solo Leveling S2 ep 17 (S2 ep 5), same Stealth sequence",
+  "crop": {
+   "x": 844,
+   "y": 0,
+   "w": 713,
+   "h": 1080
+  }
+ },
+ {
+  "card": "thermoptic",
+  "file": "art/items/leftovers/thermoptic-lo1212.webp",
+  "source_url": "https://fancaps.net/anime/picture.php?/36665974",
+  "scene": "The Ghost in the Shell (2026) ep 1, next frame of the same camo activation",
+  "crop": {
+   "x": 556,
+   "y": 0,
+   "w": 713,
+   "h": 1080
+  }
+ }
+]

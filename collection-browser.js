@@ -54,11 +54,18 @@
     }
     return result.length ? result : [unlock(e)];
   }
+  // INSPECT-HD-1212: tiles use the right-sized art/small copies; the big Inspect zoom swaps back to the original files so it stays sharp
+  let fullMap = null;
+  function fullRes(html) {
+    if (!window.ART_SMALL) return html;
+    if (!fullMap) { fullMap = new Map(); for (const [orig, v] of Object.entries(window.ART_SMALL)) if (v && v[0]) fullMap.set(v[0], orig); }
+    return html.replace(/art\/small\/[^"'()\s&]+/g, p => fullMap.get(p) || p);
+  }
   function inspectorHTML() {
     const e = state.inspected && find(state.inspected);
     if (!e || e.k !== COL_TAB) return '';
     const s = status(e), requirements = routes(e);
-    return `<section class="cb-inspector" aria-labelledby="cb-inspect-heading"><div class="cb-heading"><h2 id="cb-inspect-heading" tabindex="-1">${esc(e.name)}</h2><button type="button" data-cb-close>Close details</button></div><div class="cb-inspect-body"><div class="cb-zoom" data-cb-zoom tabindex="0" role="img" aria-label="Large preview of ${esc(e.name)}. Hover or tap to magnify."><div class="cb-zoom-in"><div class="cprev">${previews.get(state.inspected) || ''}</div></div><span class="cb-zoom-tip" aria-hidden="true">Hover or tap to magnify</span></div><div><p>${esc(COS_LABEL[e.k])} · ${s.equipped ? 'Equipped' : s.owned ? 'Owned' : 'Not owned'}</p><h3>${s.owned ? 'Unlock routes' : 'How to unlock'}</h3><ul>${requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${requirements.length > 1 ? '<p class="small">These are alternative unlock routes.</p>' : ''}${e.def.excl ? '<p class="small">Reward only.</p>' : ''}</div></div><p class="small">Appearance only. Inspecting does not buy or equip anything.</p></section>`;
+    return `<section class="cb-inspector" aria-labelledby="cb-inspect-heading"><div class="cb-heading"><h2 id="cb-inspect-heading" tabindex="-1">${esc(e.name)}</h2><button type="button" data-cb-close>Close details</button></div><div class="cb-inspect-body"><div class="cb-zoom" data-cb-zoom tabindex="0" role="img" aria-label="Large preview of ${esc(e.name)}. Hover or tap to magnify."><div class="cb-zoom-in"><div class="cprev">${fullRes(previews.get(state.inspected) || '')}</div></div><span class="cb-zoom-tip" aria-hidden="true">Hover or tap to magnify</span></div><div><p>${esc(COS_LABEL[e.k])} · ${s.equipped ? 'Equipped' : s.owned ? 'Owned' : 'Not owned'}</p><h3>${s.owned ? 'Unlock routes' : 'How to unlock'}</h3><ul>${requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${requirements.length > 1 ? '<p class="small">These are alternative unlock routes.</p>' : ''}${e.def.excl ? '<p class="small">Reward only.</p>' : ''}</div></div><p class="small">Appearance only. Inspecting does not buy or equip anything.</p></section>`;
   }
   function updateInspector(focus = false) {
     const panel = document.querySelector('[data-cb-inspector]'); if (!panel) return;
