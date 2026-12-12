@@ -8384,7 +8384,7 @@ I('goku','piccolo','Piccolo: Special Beam Cannon','🌀',2,['Friend','Weapon'],9
 I('goku','gohan','Gohan: Masenko','✨',2,['Friend','Weapon'],6,[{t:'dmg',v:40,when:{c:'low',v:30}}]);
 I('goku','chichi','Chi-Chi\'s Feast','🍱',2,['Food'],8,[{t:'heal',v:50},{t:'empower',tag:'Weapon',stat:'dmg',v:4}]);
 // Vegeta: Pride & Pain / Royal family (Ultra Ego, Final Explosion and Hakai already exist as an ultimate, a fusion and Beerus' Calamity drop, so: Battle-Worn Armor, Final Shine Attack, Forced Spirit Fission)
-I('vegeta','battle_scars','Battle-Worn Armor','🛡️',2,['Apparel'],8,[{t:'shield',v:24,when:{c:'hurt',v:8}}],{onHurt:{tag:'Weapon',stat:'dmg',v:2,cap:24}});
+I('vegeta','battle_scars','Battle-Worn Armor','🛡️',2,['Apparel'],8,[{t:'heal',v:22}],{atLow:{v:.5,fx:[{t:'heal',v:70},{t:'empower',tag:'Weapon',stat:'dmg',v:16}]}}); // Zenkai (Max 2026-12-12: was a near-twin of Saiyan Armor)
 I('vegeta','final_shine','Final Shine Attack','💚',3,['Weapon'],12,[{t:'dmg',v:50}],{atLow:{v:.3,fx:[{t:'dmg',v:120},{t:'selfdmg',v:10}]}});
 I('vegeta','trunks','Future Trunks','🗡️',2,['Friend','Weapon'],6,[{t:'dmg',v:20,when:{c:'has:armor',v:5}}],{multicast:2});
 I('vegeta','ssb_evo','Super Saiyan Blue Evolution','🔷',2,['Tool'],8,[{t:'haste',to:'tag:Weapon',d:2},{t:'wcrit',v:.05,max:.2}]);
@@ -9076,7 +9076,6 @@ for(const [id,f] of Object.entries(TWIST98))if(ITEMS[id])f(ITEMS[id]);
 const BAL98={
  ainz_beryl:{"fx":[{"t":"shield","v":19},{"t":"beryl"}]},
  ashisogi:{"fx":[{"t":"dmg","v":3},{"t":"poison","v":1,"per":{"tag":"Toxin","v":1}}]},
- battle_scars:{"fx":[{"t":"shield","v":18,"when":{"c":"hurt","v":6}}]},
  dart:{"fx":[{"t":"dmg","v":2},{"t":"poison","v":2}]},
  decapitation:{"fx":[{"t":"dmg","v":22}]},
  flowers:{"fx":[{"t":"heal","v":9},{"t":"regen","v":1}]},
@@ -9780,6 +9779,126 @@ const foeOf105=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
  };
  for(const [id,f] of Object.entries(SIZE106)){if(!ITEMS[id])throw new Error('SIZE106 missing '+id);f(ITEMS[id])}
  window.SIZE106=SIZE106;
+}
+// #107 Near-copy pass (Claude 2026-12-12, Max: "battle worn armor and saiyan armor do the same thing" then "can you make sure there arent more copies
+// in the game? i want every card to be unique remember?"). Cards that only differed by a small rider (Head Start, crit, self damage, gold) or were
+// another card plus one extra line now each do their own thing, taken from the show. Approved list: https://claude.ai/artifact/KT25PF1pwAS9pAVDubmpae
+{
+ const fx107=(it,t)=>it&&it.def&&it.def.fx.find(f=>f.t===t);
+ const foeOf107=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
+ const set=(id,f)=>{const d=ITEMS[id];if(!d)throw new Error('UNIQUE107 missing '+id);f(d)};
+ const UNIQUE107={
+  // same shop
+  koichi:d=>{d.fx=[{t:'freezeBig107',n:1,d:1},{t:'dmg',v:6,when:{c:'foeFrozen',v:3}}]},                     // Act 3 Three Freeze: too heavy to move
+  crow:d=>{d.fx=[{t:'chargeSquad107',d:.4,perFriend:.2}]},                              // the crow relays orders to the whole squad                                                             // the crow calls the next mission
+  jericho:d=>{d.fx=[{t:'dmg',v:5},{t:'critChargeSelf107',v:1}];d.crit=.2},                                  // Spike's quick follow-up shots (Head Start, x2 kept)
+  fa_jin:d=>{d.fx=[{t:'dmg',v:20,hasteStore107:{v:4,max:20}}]},                                             // stores kinetic energy while moving fast
+  bokuto:d=>{d.fx=[{t:'dmg',v:7}];d.unbreakable107=true},                                                    // Gintoki's mail-order bokuto never snaps (crit kept)
+  abyss_curse:d=>{d.fx=[{t:'poison',v:3},{t:'selfPoison107',v:1}];delete d.escalate},                       // the curse hits the climber too
+  hourglass:d=>{d.fx=[{t:'freezeAll107',d:.5}];d.cd=8},                                                      // ZA WARUDO: time stops longer each time
+  flowers:d=>{d.onAllyUse={tag:'Friend',fx:[{t:'heal',v:3}]}},                       // the spell Himmel loved; friends bring comfort
+  bento:d=>{d.fx=[{t:'heal',v:34,foodTypes107:6}]},                                                          // Soma builds on every dish he has made
+  giga_drill:d=>{d.escalate={t:'dmg',v:15}},                                                                 // the drill grows bigger every time
+  sandevistan:d=>{d.fx=[{t:'slowAll107',d:1},{t:'selfdmg',v:2}]},                                            // the world slows around David
+  grenade_gauntlet:d=>{d.fx=[{t:'dmg',v:15,firstMult107:3},{t:'break',pick:'small',first:true}]},                                         // Bakugo pulls the pin on a full gauntlet
+  murasame:d=>{d.fx=[{t:'dmg',v:33,when:{c:'foePoison',v:12}},{t:'break',pick:'large',first:true},{t:'critPoison107',v:10}];d.crit=.25},                          // One-Cut Killer: a clean cut spreads curse poison
+  revival_fluid:d=>{d.fx=[{t:'heal',v:14}];d.revive107=.1},                                                  // revives the petrified
+  six_rods:d=>{d.fx=[{t:'freeze',n:1,d:2},{t:'frozenVuln107',v:3}]},                                         // the bind holds them for the strike
+  clow_windy:d=>{d.fx=[{t:'slow',n:2,d:1.5},{t:'haste',to:'right',d:1}];d.tierScale=true;d.tierCd=false},                                    // binds foes, carries Sakura
+  aura_mare:d=>{d.fx=[{t:'contract',v:12,d:6,interval:1.5},{t:'shield',v:14}]},                              // Mare's earth walls
+  nichirin:d=>{d.fx=[{t:'dmg',v:12,when:{c:'foeHealed',v:4}}]},                                               // stops demon regeneration
+  shooting_star:d=>{d.fx=[{t:'seal',v:3},{t:'charge',to:'tag:Spell',v:2}];d.tierScale=true;d.tierCd=false},                                  // Wish Upon a Star (Overload kept)
+  himmel:d=>{d.fx=[{t:'shield',v:12,when:{c:'hurt',v:8}},{t:'charge',to:'tag:Friend',v:.5}]},                  // "what would Himmel do"
+  // across heroes
+  sexy_jutsu:d=>{d.fx=[{t:'freezeBig107',n:1,d:1},{t:'nocrit',n:1}]},                                        // knocks them out cold
+  flesh_barrage:d=>{d.fx=[{t:'dmg',v:7,when:{c:'hurt',v:3}},{t:'selfdmg',v:2}];delete d.lowMulticast},        // fires his own regrown fingers
+  vollzanbel:d=>{d.fx=[{t:'dmg',v:40},{t:'burn',v:7,perAnalysis107:1}];delete d.escalate},                   // studies the foe, then hellfire
+  kamish:d=>{d.fx=[{t:'dmg',v:8,pierce:true,per:{tag:'Shadow',v:1}}]},                                       // fights beside his shadows
+  rope_whip:d=>{d.fx=[{t:'dmg',v:16},{t:'slow',n:1,d:1.5},{t:'charge',to:'tag:Weapon',v:.5},{t:'selfdmg',v:2}]}, // pulling the cord revs everything
+  nami:d=>{d.fx=[{t:'dmg',v:12},{t:'slow',n:1,d:1}];d.escalate={t:'dmg',v:2}},                              // Clima-Tact clouds build up before the strike
+  ling:d=>{d.fx=[{t:'dmg',v:20},{t:'critDodge107',n:1}];d.crit=.25},                                          // reads the foe's qi
+  shippu:d=>{d.fx=[{t:'haste',to:'tag:Weapon',d:2},{t:'nextDouble'},{t:'selfdmg',v:2}]},                     // flight-form dive
+  barrier_break:d=>{d.fx=[{t:'stripShield',v:30},{t:'dmg',v:44},{t:'break',pick:'large',first:true}]},                                            // shatters barriers
+  overcharge:d=>{d.fx=[{t:'dmg',v:72},{t:'slowAll107',d:.5}];delete d.crit},                                  // the shockwave stalls everything
+  shinra_arthur:d=>{d.fx[0].when={c:'shielded',v:6};d.fx[0].v=20},                                            // the self-made knight fights best in his armor
+  mikasa:d=>{d.fx[0].sinceFriend105=5},                                                                       // fights hardest beside her comrades
+  chainsaw_rip:d=>{d.fx=[{t:'stripShield',v:12},{t:'dmg',v:16},{t:'break',pick:'small',first:true},{t:'selfdmg',v:2}]},                       // tears in and drinks the blood
+  ki_barrage:d=>{d.fx.push({t:'critStrip105',v:3})},                                                         // the barrage blasts through guards
+  // found by the stricter test
+  adamantine:d=>{d.fx=[{t:'shield',v:16,per:{tag:'Apparel',v:4}}]},                                           // Erza re-equips armor after armor
+  gojo_shades:d=>{d.fx=[{t:'haste',to:'tag:Spell',d:1},{t:'empower',tag:'Spell',stat:'dmg',v:1}]},            // shades on: Six Eyes rested, quicker casting
+  polnareff:d=>{d.fx=[{t:'dmg',v:6},{t:'critSlow105',d:1}];d.multicast=3;d.crit=.15},                         // Silver Chariot's afterimage thrusts
+  yoruichi:d=>{d.fx=[{t:'dmg',v:7},{t:'haste',to:'tag:Weapon',d:1}]},                                         // Flash Goddess speed
+  flame_snap:d=>{d.fx=[{t:'burn',v:3},{t:'charge',to:'tag:Spell',v:1}]},                                      // each snap primes the next flame
+  talisman:d=>{d.fx=[{t:'freezeBig107',n:1,d:1},{t:'dmg',v:6}]},                                              // Hyorinmaru's ice dragon seizes the biggest threat
+  kenny:d=>{d.fx.push({t:'stripShield',v:4})},                                                                // ODM shotguns blast through cover
+ };
+ for(const [id,f] of Object.entries(UNIQUE107))set(id,f);
+ window.UNIQUE107=UNIQUE107;
+ // ---- combat ----
+ const _applyFx=applyFx;
+ applyFx=function(me,foe,it,fx,m){
+  if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.key==='b'&&F&&F.kind!=='pvp')&&['freezeBig107','freezeAll107','slowAll107','chargeSoonest107','chargeSquad107'].includes(fx.t))fx=tierFx(fx,it.inst.tier);
+  switch(fx.t){
+   case 'critChargeSelf107':case 'critDodge107':case 'frozenVuln107':case 'critPoison107':return '';
+   case 'selfPoison107':{const p=fx.v*VAL_MULT[it.inst.tier];me.poison=(me.poison||0)+p;return `you take ${p} poison`}
+   case 'freezeBig107':{const T=foe.items.filter(o=>!o.broken).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx).slice(0,fx.n);for(const o of T)o.freeze+=fx.d;return T.length?`freeze ${T.map(o=>o.def.name).join(', ')}`:''}
+   case 'freezeAll107':{const d=Math.min(fx.d*4,fx.d*Math.max(1,it.uses||1)),T=foe.items.filter(o=>!o.broken);for(const o of T)o.freeze+=d;return T.length?`time stops for ${+d.toFixed(2)}s`:''}
+   case 'slowAll107':return _applyFx(me,foe,it,{t:'slow',n:foe.items.length,d:fx.d},1);
+   case 'chargeSquad107':{const v=+(fx.d+(fx.perFriend||0)*me.items.filter(o=>o!==it&&!o.broken&&o.def.tags.includes('Friend')).length).toFixed(2),W=me.items.filter(o=>o!==it&&!o.broken&&isW(o));for(const o of W)chargeCombatItem(o,v);return W.length?`Charge ${W.length} Weapon${W.length>1?'s':''} ${v}s`:''}
+   case 'chargeSoonest107':{const w=me.items.filter(o=>o!==it&&!o.broken&&isW(o)&&o.freeze<=0).sort((a,b)=>((a.cd||1)-(a.prog||0))-((b.cd||1)-(b.prog||0))||a.idx-b.idx)[0];if(!w)return '';const v=+(fx.d+(fx.perFriend||0)*me.items.filter(o=>o!==it&&!o.broken&&o.def.tags.includes('Friend')).length).toFixed(2);chargeCombatItem(w,v);return `Charge ${w.def.name} ${v}s`}
+  }
+  const r=_applyFx(me,foe,it,fx,m);
+  if(fx.t==='dmg'&&m>1&&foe&&F){
+   const cc=fx107(it,'critChargeSelf107');if(cc){chargeCombatItem(it,cc.v);log(me,`${itemIcon(it.def)} ${it.def.name}: the crit Charges it ${cc.v}s`)}
+   const cp=fx107(it,'critPoison107');if(cp){const s=_applyFx(me,foe,it,{t:'poison',v:cp.v},1);if(s)log(me,`${itemIcon(it.def)} ${it.def.name}: ${s}`)}
+   const cd=fx107(it,'critDodge107');if(cd){me.dodge=(me.dodge||0)+cd.n;log(me,`${itemIcon(it.def)} ${it.def.name}: the crit lets you dodge the next hit`)}
+  }
+  return r};
+ const _identBonus=identBonus;
+ identBonus=function(me,foe,it,fx){let b=_identBonus(me,foe,it,fx);const T=VAL_MULT[it.inst.tier];
+  if(fx.hasteStore107)b+=Math.min(fx.hasteStore107.max,Math.floor((it.hs107||0)*fx.hasteStore107.v))*T;
+  if(fx.firstMult107&&(it.uses||0)<=1)b+=fx.v*(fx.firstMult107-1)*T;
+  if(fx.foodTypes107&&me.food107)b+=fx.foodTypes107*me.food107.size*T;
+  if(fx.perAnalysis107&&typeof analysisCount==='function')b+=fx.perAnalysis107*analysisCount(me)*T;
+  if(fx.t==='dmg'&&foe&&foe.items&&isW(it)&&foe.items.some(o=>!o.broken&&o.freeze>0))for(const o of me.items){const f=!o.broken&&fx107(o,'frozenVuln107');if(f)b+=f.v*VAL_MULT[o.inst.tier]}
+  return b};
+ const _identText=identText;
+ identText=function(fx,inst){let t=_identText(fx,inst);const T=VAL_MULT[inst.tier];
+  if(fx.hasteStore107)t+=` (+${fx.hasteStore107.v*T} for each second it spent Hasted since its last use, up to +${fx.hasteStore107.max*T})`;
+  if(fx.firstMult107)t+=` (x${fx.firstMult107} on its first use: the gauntlet is full)`;
+  if(fx.foodTypes107)t+=` (+${fx.foodTypes107*T} for each different Food you have used this fight)`;
+  if(fx.perAnalysis107)t+=` (+${fx.perAnalysis107*T} per analyzed enemy item)`;
+  return t};
+ const _fxText=fxText;
+ fxText=function(fx,inst){const it0=ITEMS[inst.id],f=it0&&it0.tierScale?tierFx(fx,inst.tier):fx,T=VAL_MULT[inst.tier];
+  switch(fx.t){
+   case 'freezeBig107':return `${kw('Freeze')} the enemy's ${f.n>1?f.n+' biggest items':'biggest item'} for ${f.d}s`;
+   case 'freezeAll107':return `${kw('Freeze')} ALL enemy items for ${f.d}s; time stops ${f.d}s longer each use (up to ${+(f.d*4).toFixed(2)}s)`;
+   case 'slowAll107':return `${kw('Slow')} ALL enemy items for ${f.d}s`;
+   case 'chargeSquad107':return `${kw('Charge')} your Weapon items by ${f.d}s (+${fx.perFriend}s for each other Friend on your board)`;
+   case 'chargeSoonest107':return `${kw('Charge')} the Weapon closest to firing by ${f.d}s`+(fx.perFriend?` (+${fx.perFriend}s per other Friend on your board)`:'');
+   case 'critChargeSelf107':return `Its crits ${kw('Charge')} this item ${fx.v}s`;
+   case 'critDodge107':return `Its crits let you Dodge the next enemy hit`;
+   case 'critPoison107':return `Its crits apply <b>${fx.v*T}</b> poison`;
+   case 'selfPoison107':return `Apply <b>${fx.v*T}</b> poison to yourself`;
+   case 'frozenVuln107':return `While an enemy item is ${kw('Frozen')}, your Weapons deal <b>+${fx.v*T}</b> damage`;
+  }
+  return _fxText(fx,inst)};
+ const _descLines=descLines;
+ descLines=function(inst){const L=_descLines(inst),d=ITEMS[inst.id];
+  if(d&&d.unbreakable107)L.push(`Can't be Broken`);
+  if(d&&d.revive107)L.push(`Once per fight, when you would fall: revive with ${Math.round(d.revive107*(1+(inst.tier||0)*.25)*100)}% HP`);
+  return L};
+ const _breakItem=breakItem;
+ breakItem=function(owner,victim,breaker){if(victim&&victim.def&&victim.def.unbreakable107)return false;return _breakItem(owner,victim,breaker)};
+ const _useItem=useItem;
+ useItem=function(me,foe,it){const r=_useItem(me,foe,it);it.hs107=0;if(it.def.tags.includes('Food'))(me.food107||(me.food107=new Set())).add(it.def.id);return r};
+ const _deku=dekuInstinct;
+ dekuInstinct=function(s){
+  if(s&&s.items){for(const o of s.items)if(o.haste>0&&!o.broken&&o.def.fx.some(f=>f.hasteStore107))o.hs107=(o.hs107||0)+TICK;
+   if(s.hp<=0&&!s.revive107Done){const o=s.items.find(x=>!x.broken&&x.def.revive107);if(o){s.revive107Done=true;s.hp=Math.max(1,Math.round(s.max*o.def.revive107*(1+(o.inst.tier||0)*.25)));log(s,`${itemIcon(o.def)} ${o.def.name}: revived at ${s.hp} HP!`);if(!F.skipping&&typeof pop==='function')pop(s,'REVIVE','heal')}}}
+  return _deku(s)};
 }
 const ALL_SHOP=Object.values(ITEMS).filter(d=>!d.special&&(d.hero==='fuuko'||!LEGACY_HEROES.some(h=>h.id===d.hero))).map(d=>d.id);
 
