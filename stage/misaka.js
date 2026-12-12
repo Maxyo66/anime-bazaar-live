@@ -62,7 +62,7 @@ MV.railgun=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const c=coin(K)
 
 // Arcade Coin (the card: a coin held up to the camera between her fingers): she digs a game-centre coin out of her
 // pocket and flips it, catches it, flips it again higher - little sparks jumping off it each time - ready to fire
-MV.arcade_coin=(K,me)=>{const o0=me.o;hold(K,me,1.6);const c=coin(K);
+MV.arcade_coin=(K,me)=>{S3.tj.body(K,me,[[.2,{lean:-.05,twist:.15,crouch:.05}],[.4,{lean:.12,twist:-.2,lL:-.15,lR:.12}],[1.2,{lean:.05}],[1.5,{}]]);const o0=me.o;hold(K,me,1.6);const c=coin(K);
  swing(K,me,[[0,REST],[.2,{aR:-.3,aRz:.2,aRf:-.4,look:.2}],[.4,{aR:-.6,aRz:-.3,aRf:-1.1,look:-.15}],[1.2,{aR:-.6,aRz:-.3,aRf:-1.1,look:-.2}],[1.5,REST]],{hold:.05,rate:26});
  K.at(.4,()=>{if(me.o!==o0)return;K.add(c,(e)=>{if(me.o!==o0)return false;const h=K.hand(me,'aR').add(K.V(0,.05,0));const ph=e.t<.4?e.t/.4:e.t<.95?(e.t-.4)/.55:1,hgt=e.t<.4?.5:1.0;c.position.copy(h);if(ph<1)c.position.y+=Math.sin(ph*Math.PI)*hgt;c.rotation.x+=ph<1?.5:0;
   if(ph<1&&Math.random()<.3)zap(K,c.position.clone(),.15,1,EL,.08);return e.t<1.1})});K.at(.8,()=>{if(me.o===o0)sparkle(K,K.hand(me,'aR'),0xffe08a,3,.15,.4)});return .6};
@@ -108,7 +108,7 @@ MV.iron_sand=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.9);S3.dn.runTo&&
 // Electromaster Hacking (the card: Misaka alone before a wall of glowing monitors): she lays her palm on the air and a
 // wall of pale blue panels lights up around her, their grids flickering as current runs through them; out at the
 // enemy, the same blue grid snaps shut around it and drags at its limbs
-MV.hacking=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);hold(K,me,2.0);
+MV.hacking=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:.08,twist:-.2,lL:-.12,lR:.1}],[1.6,{lean:.08,twist:-.2,lL:-.12,lR:.1}],[1.9,{}]]);const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);hold(K,me,2.0);
  swing(K,me,[[0,REST],[.3,{aR:-1.4,aRz:-.1,aRf:-.3,look:.1}],[1.6,{aR:-1.4,aRz:-.1,aRf:-.3,look:.15}],[1.9,REST]],{hold:.05,rate:22});
  const scr=K.group();for(let i=0;i<3;i++)for(let j=0;j<2;j++){const p=K.group();const fr=K.box(.6,.4,.03,0x2a4a6a,0,0,0);const gl=glowBox(K,.54,.34,.02,0x6ac8ff,0,0,.02,.55);p.add(fr,gl);for(let k=0;k<3;k++)p.add(glowBox(K,.4,.02,.025,0xd8f4ff,0,-.1+k*.1,.03,.7));p.position.set((i-1)*.66,.9+j*.46,0);p.rotation.y=(1-i)*.35;scr.add(p)}
  scr.traverse(m=>{if(m.isMesh)m.castShadow=false});scr.position.copy(me.pos).addScaledVector(f,.8);scr.rotation.y=me.o.rotation.y+Math.PI;scr.scale.set(1,.01,1);
@@ -150,14 +150,14 @@ MV.misaka_10032=(K,me,foe)=>{const f=fwd(K,me),ent=beside(K,me,foe,3.4),spot=bes
 
 // Sisters' Goggles (the card: a row of Sisters, their goggles glowing green): Misaka pulls a pair of the Sisters' military
 // goggles down over her eyes; the lenses glow green and a green grid of light washes over her and settles as a shield
-MV.sisters_goggles=(K,me)=>{const o0=me.o;hold(K,me,1.4);const gg=K.group(K.box(.3,.05,.31,0x2a2a2e,0,0,0),K.box(.23,.1,.09,0x3a3a40,0,.02,.12),glowBox(K,.08,.05,.02,0x6aff8a,-.05,.02,.17,.85),glowBox(K,.08,.05,.02,0x6aff8a,.05,.02,.17,.85));gg.traverse(m=>{if(m.isMesh)m.castShadow=false});
+MV.sisters_goggles=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:-.08,crouch:.04}],[.5,{lean:-.05}],[.9,{}]]);const o0=me.o;hold(K,me,1.4);const gg=K.group(K.box(.3,.05,.31,0x2a2a2e,0,0,0),K.box(.23,.1,.09,0x3a3a40,0,.02,.12),glowBox(K,.08,.05,.02,0x6aff8a,-.05,.02,.17,.85),glowBox(K,.08,.05,.02,0x6aff8a,.05,.02,.17,.85));gg.traverse(m=>{if(m.isMesh)m.castShadow=false});
  swing(K,me,[[0,REST],[.25,{aR:-2.6,aRz:-.3,aRf:-.9,aL:-2.6,aLz:.3,aLf:-.9}],[.5,{aR:-2.3,aRz:-.4,aRf:-1.3,aL:-2.3,aLz:.4,aLf:-1.3}],[.75,REST]],{hold:.05,rate:24});
  K.at(.2,()=>{if(me.o!==o0)return;me.b.head.add(gg);gg.position.set(0,.42,0);K.add(K.group(),(e)=>{if(me.o!==o0||!gg.parent)return false;gg.position.y=.42-Math.min(1,e.t/.3)*.26;return e.t<.3});K.at(2.6,()=>{if(gg.parent)gg.parent.remove(gg)})});
  K.at(.55,()=>{if(me.o!==o0)return;const c=K.chest(me);for(let i=0;i<4;i++){const r=new K.T.Mesh(new K.T.TorusGeometry(.5,.02,4,18),K.BM(0x6aff8a,.7));r.castShadow=false;r.rotation.x=Math.PI/2;r.position.copy(me.pos).add(K.V(0,1.6,0));K.add(r,(e)=>{r.position.y=me.pos.y+1.6-clamp01((e.t-i*.08)/.5)*1.55;r.material.opacity=.7*(1-clamp01((e.t-i*.08)/.5));return e.t<.6+i*.08})}K.aura(me,.6,.25,0x6aff8a,0xc8ffd8)});return .55};
 
 // Gekota Strap (the card: the Gekota frog mascot on a green lanyard): she pulls out her Gekota strap and swings it; a big
 // round green Gekota pops up in front of her like a balloon, takes the hit with a squash, and shrinks back onto the strap
-MV.gekota=(K,me)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const G1=0x6ac83a,G2=0x4aa82a;const gk=K.group();
+MV.gekota=(K,me)=>{S3.tj.body(K,me,[[.25,{twist:.15}],[.45,{lean:.08,twist:-.2,lL:-.12,lR:.1}],[1.2,{lean:.08,twist:-.2,lL:-.12,lR:.1}],[1.5,{}]]);const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const G1=0x6ac83a,G2=0x4aa82a;const gk=K.group();
  gk.add(K.box(.7,.55,.5,G1,0,.42,0),K.box(.6,.12,.45,G2,0,.72,0),K.box(.8,.12,.3,0xf4f4ea,0,.33,.2));for(const sd of [-1,1]){gk.add(K.box(.2,.2,.2,G1,sd*.22,.82,.06),K.box(.12,.12,.05,WHITE,sd*.22,.84,.16),K.box(.06,.06,.06,0x101010,sd*.22,.84,.19),K.box(.14,.3,.14,G2,sd*.25,.1,.05))}gk.add(K.box(.2,.05,.03,0xd81a2a,0,.5,.26),K.box(.16,.1,.05,0x2a2a7a,0,.3,.26));
  gk.traverse(m=>{if(m.isMesh)m.castShadow=false});gk.position.copy(me.pos).addScaledVector(f,.95);gk.rotation.y=me.o.rotation.y;gk.scale.setScalar(.01);
  swing(K,me,[[0,REST],[.25,{aR:-1.0,aRz:-.3,aRf:-.6,look:.1}],[.45,{aR:-1.5,aRz:.2,aRf:-.1}],[1.2,{aR:-1.5,aRz:.2,aRf:-.1}],[1.5,REST]],{hold:.05,rate:26});
@@ -172,7 +172,7 @@ F.lastorder={height:1.25,build:K=>{const {g,b}=person(K,{top:0x8ad0f0,pants:SK,s
  H.add(strand(K,HB,[[-.02,.4,.0],[.0,.52,.04],[.06,.58,.06],[.1,.55,.06]],.035,.015));b.hair=H;b.head.add(H);for(const sd of [-1,1])b.head.add(K.box(.04,.02,.012,0xf0a0a0,sd*.08,.12,.14));g.userData.b=b;return g}};
 // Last Order (the card: Last Order's round face, very pleased with herself): she runs in, flings her arms round Misaka's
 // waist and hugs her; a soft blue network of light from all the Sisters spreads round the two of them
-MV.last_order=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),ent=beside(K,me,foe,3.0),spot=beside(K,me,foe,.95);const n=enter(K,'lastorder',ent,spot,0,.45,24);n.full=true;
+MV.last_order=(K,me,foe)=>{S3.tj.body(K,me,[[.47,{lean:.04,twist:.2,lL:.08}],[1.0,{twist:.15}],[1.3,{}]]);const o0=me.o,f=fwd(K,me),ent=beside(K,me,foe,3.0),spot=beside(K,me,foe,.95);const n=enter(K,'lastorder',ent,spot,0,.45,24);n.full=true;
  K.at(.47,()=>{face(n,K.chest(me));n.pose={aR:-1.2,aRz:.2,aRf:-.3,aL:-2.6,aLz:-.3,aLf:-.2,lean:.1,look:-.1}});K.at(.5,()=>{if(me.o===o0)K.pose(me,{look:.2,aL:-.4,aLz:-.3},1.0)});K.at(.75,()=>{if(n.o.parent)n.pose={aR:-1.2,aRz:.2,aRf:-.3,aL:-2.3,aLz:-.5,aLf:-.4,lean:.05,crouch:.08}});
  K.at(.6,()=>{if(me.o!==o0)return;for(let i=0;i<10;i++){const a=i/10*6.28;const p=me.pos.clone().add(K.V(Math.cos(a)*.8,.9,Math.sin(a)*.8));K.at(i*.03,()=>{const q=me.pos.clone().add(K.V(Math.cos(a+.63)*.8,.9,Math.sin(a+.63)*.8));strike(K,p,q,0x9ad8ff,.03,.3,0)})}K.aura(me,.6,.25,0x9ad8ff,0xe8f6ff)});
  S3.ex(K,n,me,1.5,'run',{pre:'wave',speed:6,lean:.15,tick:(n,t)=>{n.o.position.y=Math.abs(Math.sin(t*9))*.18}});return .6};

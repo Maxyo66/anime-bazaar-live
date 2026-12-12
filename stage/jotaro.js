@@ -114,7 +114,7 @@ MV.star_finger=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);swing(K,me,
 
 // Jotaro's Cap (the card: Jotaro tugging the peak of his cap down): he lowers his head and pulls the peak down over his
 // eyes with two fingers - "yare yare" - and Star Platinum's arms flicker up crossed in front of him as a guard
-MV.jotaro_cap=(K,me,foe)=>{const o0=me.o;hold(K,me,1.5);swing(K,me,[[0,REST],[.25,{aR:-2.1,aRz:-.4,aRf:-2.35,look:.35,lean:.04}],[.55,{aR:-2.0,aRz:-.4,aRf:-2.45,look:.42}],[1.1,{aR:-2.0,aRz:-.4,aRf:-2.45,look:.38,...{aL:.2,aLz:-.15,aLf:-.55}}],[1.4,REST]],{hold:.05,rate:22});
+MV.jotaro_cap=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:.05,crouch:.04,twist:.15}],[.6,{lean:.08,twist:.1}],[1.0,{}]]);const o0=me.o;hold(K,me,1.5);swing(K,me,[[0,REST],[.25,{aR:-2.1,aRz:-.4,aRf:-2.35,look:.35,lean:.04}],[.55,{aR:-2.0,aRz:-.4,aRf:-2.45,look:.42}],[1.1,{aR:-2.0,aRz:-.4,aRf:-2.45,look:.38,...{aL:.2,aLz:-.15,aLf:-.55}}],[1.4,REST]],{hold:.05,rate:22});
  const n=standOut(K,me,'starplat',foe,{fwd:.55,side:.05,y:.1,d:.22});K.at(.4,()=>{n.pose={aR:-1.4,aRz:-.75,aRf:-1.55,aL:-1.4,aLz:.75,aLf:-1.55,lean:.05,look:.1}});standGlow(K,n,0xb8a0ff,1.1);
  K.at(.55,()=>{if(me.o!==o0)return;K.aura(me,.6,.3,0x9a8ad8,0xe8e0ff);K.ring(K.chest(me).addScaledVector(fwd(K,me),.7),0xd8ccff,.7,.3,.6)});standIn(K,n,me,1.05,.25);return .55};
 

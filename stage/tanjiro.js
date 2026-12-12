@@ -200,6 +200,8 @@ function bladeFire(K,me,dur,col){const bl=me.b.blade;if(!bl)return;const L=me.b.
  const rb=ribbon(K,pts,{kind:'fire',r:.075,seg:12});rb.grow(0,1);bl.add(rb);const o0=me.o;K.add(K.group(),(e)=>{const j=1+Math.sin(e.t*31)*.12;rb.scale.set(j,1,j);if(e.t>=dur||me.o!==o0){bl.remove(rb);rb.traverse(m=>{if(m.geometry)m.geometry.dispose()});return false}return true})}
 // keyframed sword work (Max: swings must flow, not snap between held poses): keys [[t,pose],...] from now; every
 // pose value glides from key to key on an S-curve and the body follows tightly (prate), so a cut reads as one motion
+const EXG={aR:1,aL:1,lean:.6,twist:.8};
+const backIO=x=>{const c2=1.7*1.525;return x<.5?(Math.pow(2*x,2)*((c2+1)*2*x-c2))/2:(Math.pow(2*x-2,2)*((c2+1)*(x*2-2)+c2)+2)/2};
 function swing(K,me,keys,o={}){
  // punches built with punchKeys() carry a marker: their fist goes to the arm rig, so drop that arm's joint keys here
  {const pks=keys.map(k=>k[1]&&k[1]._pk).filter(Boolean);if(pks.length&&S3.sword&&S3.sword.punch&&me.b&&me.b[pks[0].arm+'f']){
@@ -207,7 +209,12 @@ function swing(K,me,keys,o={}){
   for(const pk of pks)S3.sword.punch(K,me,pk)}}
  const o0=me.o,names=new Set();for(const [,p] of keys)for(const k in p)names.add(k);const T0=keys[0][0],T1=keys[keys.length-1][0];
  K.add(K.group(),(e)=>{if(me.o!==o0)return false;const t=e.t;me.prate=o.rate||28;let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;const [ta,pa]=keys[i],[tb,pb]=keys[Math.min(i+1,keys.length-1)];
-  let k=tb>ta?clamp01((t-ta)/(tb-ta)):1;const ez=keys[Math.min(i+1,keys.length-1)][2];k=ez==='in'?k*k*k:ez==='out'?1-(1-k)*(1-k)*(1-k):k*k*k*(k*(k*6-15)+10);for(const n of names){const va=pa[n]??pb[n],vb=pb[n]??pa[n];if(va==null)continue;me.pose[n]=va+(vb-va)*k}
+  let k=tb>ta?clamp01((t-ta)/(tb-ta)):1;const ez=keys[Math.min(i+1,keys.length-1)][2],k0=k;k=ez==='in'?k*k*k:ez==='out'?1-(1-k)*(1-k)*(1-k):k*k*k*(k*(k*6-15)+10);
+  // exaggeration (Max 12-12): a big swing of an arm, the lean or the twist between two keys draws back a little first
+  // (anticipation) and carries a little past the key before settling (follow-through) - an in-out "back" curve whose
+  // strength grows with the size of the swing; small adjustments and authored in/out eases stay as they were
+  const kb=EXG&&!ez&&tb-ta>=.06?backIO(k0):null;
+  for(const n of names){const va=pa[n]??pb[n],vb=pb[n]??pa[n];if(va==null)continue;const d=vb-va;let kk=k;if(kb!=null&&EXG[n]&&Math.abs(d)>.6){const g=Math.min(1,(Math.abs(d)-.6)/1.2)*EXG[n];kk=k+(kb-k)*g}me.pose[n]=va+d*kk}
   if(t>=T1+(o.hold??.15)){me.prate=0;if(o.release!==false)for(const n of names)delete me.pose[n];return false}return true})}
 // the water / fire left by the blade itself: samples a point near the tip every frame from t0 to t1 and grows a
 // ribbon through them, so the trail is exactly where the sword went; then the tail runs off the end and it's gone
@@ -298,7 +305,7 @@ MV.nezuko=(K,me,foe)=>{const tw=K.toward(me);me.o.updateMatrixWorld(true);const 
  K.lamp(0xff6ab0,(e)=>e.t<2&&[foe.pos.clone().add(K.V(0,.8,0)),e.t<.82?0:Math.max(0,.9-(e.t-.82))],1.8);return .82};
 // Wisteria Charm (demons can't stand wisteria): he holds the little wisteria sachet out, and long clusters of purple
 // wisteria blossom hang down out of the air around the demon, shedding petals and a faint purple haze over it.
-MV.wisteria=(K,me,foe)=>{hold(K,me,{aL:-1.5,aLz:.1,aLf:-.4,look:.05},1.3);const sc=K.group(K.box(.09,.11,.06,0xa86ad0),K.box(.03,.05,.03,0xf2e8c8,0,.08,0));K.add(sc,(e)=>{sc.position.copy(K.hand(me,'aL',.04));return e.t<1.3});
+MV.wisteria=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:.08}],[.8,{lean:.1,crouch:.05}],[1.2,{}]]);hold(K,me,{aL:-1.5,aLz:.1,aLf:-.4,look:.05},1.3);const sc=K.group(K.box(.09,.11,.06,0xa86ad0),K.box(.03,.05,.03,0xf2e8c8,0,.08,0));K.add(sc,(e)=>{sc.position.copy(K.hand(me,'aL',.04));return e.t<1.3});
  const p=foe.pos.clone(),cl=K.group();const racs=[];for(let i=0;i<9;i++){const a=i/9*Math.PI*2,R=.5+(i%2)*.3;const r=K.group();for(let j=0;j<10;j++){const s=1-j/12;for(const [dx,dz] of [[.05,0],[-.05,.04],[0,-.05]]){const c=K.box(.13*s,.09,.13*s,(j+(dx>0?1:0))%2?0xb48ae0:0x8a5ac8,dx*s,-j*.1,dz*s);c.castShadow=false;r.add(c)}}
   r.add(K.box(.26,.05,.26,0x3a6a3a,0,.06,0));r.position.set(Math.cos(a)*R,2.6,Math.sin(a)*R);r.userData.a=a;cl.add(r);racs.push(r)}for(let i=0;i<4;i++){const v=K.box(1.8,.06,.06,0x4a6a3a,0,2.68,0);v.rotation.y=i*.8;cl.add(v)}cl.position.copy(p);
  K.add(cl,(e)=>{racs.forEach((r,i)=>{const k=clamp01((e.t-.2-i*.05)/.35);r.scale.set(1,Math.max(.01,k),1);r.rotation.z=Math.sin(e.t*2+i)*.06});if(e.t>1.3)cl.position.y=(e.t-1.3)*1.5;return e.t<1.6});
@@ -306,13 +313,13 @@ MV.wisteria=(K,me,foe)=>{hold(K,me,{aL:-1.5,aLz:.1,aLf:-.4,look:.05},1.3);const 
  K.at(.8,()=>{const h=K.glow(.7,0xa070d8,.001);h.scale.set(1,1.5,1);h.castShadow=false;K.add(h,(e)=>{h.position.copy(K.chest(foe));h.material.opacity=.3*Math.sin(Math.min(1,e.t/.8)*Math.PI);return e.t<.8});K.knock(foe,.3,0);K.pose(foe,{lean:-.2,look:.2},.5)});return .8};
 // Urokodaki's Fox Mask (the warding mask he wore through Final Selection): he lifts the mask to his face and settles it
 // on; a warm glow comes over him while he breathes, then he slides it aside and it fades.
-MV.onigiri=(K,me)=>{hold(K,me,{aL:-2.35,aLz:-.25,aLf:-1.75,look:.05},1.35);const m=foxMask(K);m.scale.setScalar(.01);m.userData.s=1.25;const hd=me.b.head,o0=me.o;
+MV.onigiri=(K,me)=>{S3.tj.body(K,me,[[.4,{lean:-.05}],[.6,{lean:.1,crouch:.05}],[1.4,{lean:.06}],[2.0,{}]]);hold(K,me,{aL:-2.35,aLz:-.25,aLf:-1.75,look:.05},1.35);const m=foxMask(K);m.scale.setScalar(.01);m.userData.s=1.25;const hd=me.b.head,o0=me.o;
  K.add(m,(e)=>{if(me.o!==o0||!me.b.head)return false;me.o.updateMatrixWorld(true);const onFace=me.b.head.localToWorld(K.V(0,.15,.17)),q=me.b.head.getWorldQuaternion(new K.T.Quaternion());
   const k=clamp01((e.t-.15)/.35);m.scale.setScalar(1.25*Math.max(.01,Math.min(1,e.t/.15)));m.position.copy(K.hand(me,'aL',.05)).lerp(onFace,k);m.quaternion.copy(q);if(e.t>1.3){m.position.copy(me.b.head.localToWorld(K.V(.17,.2,.02)));m.rotateY(1.2);m.scale.setScalar(Math.max(.01,1-(e.t-1.3)/.3))}return e.t<1.6});
  K.at(.55,()=>{const gl=K.glow(.75,0xfff0c0,.001);gl.scale.set(.75,1.25,.75);gl.castShadow=false;K.add(gl,(e)=>{gl.position.copy(K.chest(me));gl.material.opacity=.2*Math.sin(Math.min(1,e.t/.8)*Math.PI);return e.t<.8})});return 0};
 // Kasugai Crow: his crow swoops down out of the sky, circles over him cawing its orders, skims past his ear - and a
 // gleam runs down his blade as he readies it - then beats back up into the sky.
-MV.crow=(K,me)=>{const n=spawn(K,'crow',me.pos.clone().add(K.V(3,4,0)),1);const b=n.b;n.o.scale.setScalar(1.7);
+MV.crow=(K,me)=>{S3.tj.body(K,me,[[1.2,{lean:-.08}],[1.35,{lean:-.12,twist:.15}],[1.9,{}]]);const n=spawn(K,'crow',me.pos.clone().add(K.V(3,4,0)),1);const b=n.b;n.o.scale.setScalar(1.7);
  K.add(K.group(),(e)=>{const t=e.t,c=me.pos.clone().add(K.V(0,2.1,0));let p;if(t<.4)p=me.pos.clone().add(K.V(3,4,0)).lerp(c.clone().add(K.V(.9,0,0)),t/.4);else if(t<1.3){const a=(t-.4)/.9*Math.PI*2;p=c.clone().add(K.V(Math.cos(a)*.9,Math.sin(a*2)*.1,Math.sin(a)*.9))}
   else if(t<1.5)p=c.clone().add(K.V(.9,0,0)).lerp(K.head(me).add(K.V(.35,.1,0)),(t-1.3)/.2);else p=K.head(me).add(K.V(.35,.1,0)).lerp(me.pos.clone().add(K.V(-2,5,-1)),(t-1.5)/.5);
   const prev=n.o.position.clone();n.o.position.copy(p);if(p.distanceTo(prev)>1e-4)n.o.rotation.y=Math.atan2(p.x-prev.x,p.z-prev.z);const fl=Math.sin(t*26)*.7;b.wL.rotation.z=fl;b.wR.rotation.z=-fl;
@@ -528,7 +535,12 @@ MV.selfless_state=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.
  trail(K,me,.86,1.0,{kind:'calm',r:.06,life:.3,at:.95});
  K.at(.93,()=>{K.impact(.12,1.8);K.knock(foe,1.0,.3)});K.hop(me,home,1.35);return .93};
 // shared with later heroes (keyframed swings, blade trails, water/fire, friends that walk on and off)
-Object.assign(S3.tj,{swing,trail,ribbon,stroke,flameBody,spray,splash,embers,arc,dash,spotBy,hold,bolt,enterRun,face,bye,spawn,legsWalk,fxBox});
+// hand-tuned body motion (Max 12-12 "do the hand tuned pass"): body-only keys (lean, twist, crouch, legs) laid over a
+// move whose arms are already keyed, so the whole body works - weight drops back onto the rear leg in the wind-up,
+// the hips turn and the front foot steps into the release, the torso follows through and settles. Every key starts
+// from neutral, so anything a key leaves out goes back to standing
+function body(K,me,keys,o={}){const Z={lean:0,twist:0,crouch:0,lL:0,lR:0},A=o.amp??1.35,S=p=>{const q={};for(const k in p)q[k]=p[k]*(k==='crouch'?Math.min(A,1.2):A);return q};swing(K,me,[[0,{...Z}],...keys.map(([t,p,ez])=>[t,{...Z,...S(p)},ez])],{hold:o.hold??.1,rate:o.rate})}
+Object.assign(S3.tj,{body,swing,trail,ribbon,stroke,flameBody,spray,splash,embers,arc,dash,spotBy,hold,bolt,enterRun,face,bye,spawn,legsWalk,fxBox});
 Object.assign(S3.meta,{nichirin:{d:.47,len:1.3},water_breath:{d:0,len:1.4},hinokami:{k:'big',d:.72,len:1.95},nezuko:{d:.82,len:2.5},wisteria:{d:.8,len:1.6},onigiri:{d:0,len:1.6},crow:{k:'quick',d:0,len:2},
  zenitsu:{d:1.05,len:1.3},inosuke:{d:.95,len:1.3},sun_halo:{k:'big',d:.5,len:2.1},thirteenth:{d:.52,len:1.3},severing:{d:.83,len:1.8},constant_flux:{k:'big',d:1.15,len:2},slayer_mark:{d:0,len:1.2},
  giyu:{d:1.25,len:1.6},rengoku:{k:'big',d:1.32,len:1.9},kanao:{d:.85,len:1.2},fire_wheel:{k:'big',d:.8,len:2.0},water_wheel:{d:.58,len:1.4},striking_tide:{d:.26,len:1.5},selfless_state:{d:.93,len:1.7}});

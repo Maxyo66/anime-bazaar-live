@@ -217,8 +217,16 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
  // body passes over it (planted feet), and faster runs take longer, higher strides (Max 12-12: natural, exaggerated motion)
  if(!f._lp)f._lp=f.pos.clone();const mv=Math.hypot(f.pos.x-f._lp.x,f.pos.z-f._lp.z);f._lp.copy(f.pos);const spd=dt>0&&mv<1.5?Math.max(Math.hypot(f.vel.x,f.vel.z),mv/dt):0;
  f._gs=(f._gs||0)+(spd-(f._gs||0))*Math.min(1,dt*10);const walk=Math.min(1,f._gs/1.6),SL=.42*(f.h||1.8)/1.8;f._gp=((f._gp||0)+Math.min(16,f._gs/SL*Math.PI)*dt)%(Math.PI*2);const gA=(.45+.3*Math.min(1,f._gs/5))*walk,gS=Math.sin(f._gp);
+ // anticipation + weight shift (Max 12-12, "exaggerated natural ranges of motion"): when a move snaps an arm to a new key
+ // far from the old one (a punch thrown, a staff raised), the arm first draws back a little against the swing - the
+ // wind-up (only when the move hasn't already drawn it back itself) - before the spring carries it through and past the key; the torso turns into the blow and leans after it,
+ // so the weight visibly goes behind the arm instead of the arm swinging on a still body
+ if(!f._at){f._at={};f._wu={}}for(const a of ['aL','aR'])if(b[a]){const tg=p[a]??null,o=f._at[a];if(tg!=null&&o!=null&&!f.flags.fin&&!s.rm){const d=tg-o;if(Math.abs(d)>.9&&-Math.sign(d)*o<.5){const ws=Math.min(1,(Math.abs(d)-.9)/1.2+.4);f._wu[a]={until:t+.045,tg:b[a].rotation.x-Math.sign(d)*.45*ws};
+   if(b.body&&p.twist==null){const bu=b.body.userData;bu.sv_y=(bu.sv_y||0)+(a==='aR'?-1:1)*Math.sign(-d)*w*.09*ws}if(b.body&&p.lean==null&&d<0){const bu=b.body.userData;bu.sv_x=(bu.sv_x||0)+w*.06*ws}}}f._at[a]=tg;if(f._wu[a]&&(t>=f._wu[a].until||tg==null))f._wu[a]=null}
+ // landing: a body coming down hard soaks it up in the knees (the hips dip and come back), instead of stopping dead
+ if(b.lLk){const wasAir=f._wa;f._wa=air;if(wasAir&&!air&&(f._vy||0)<-2.5&&!f.flags.fin){b.thV=(b.thV||0)+Math.min(9,-(f._vy)*1.3)}f._vy=f.vel.y}
  // arms swing against the legs while running (only when the move doesn't place them)
- for(const a of ['aL','aR'])if(b[a]){sprO(b[a],'x',p[a]??((RP[a]??0)+(air?0:(a==='aL'?1:-1)*gS*gA*.8)),w,dt);sprO(b[a],'z',p[a+'z']??RP[a+'z']??0,w,dt);spr(b[a],'y',p[a+'y']??0,w,dt);const fa=b[a+'f'];if(fa)sprO(fa,'x',p[a+'f']??RP[a+'f']??0,w,dt)}
+ for(const a of ['aL','aR'])if(b[a]){sprO(b[a],'x',f._wu[a]?f._wu[a].tg:p[a]??((RP[a]??0)+(air?0:(a==='aL'?1:-1)*gS*gA*.8)),w,dt);sprO(b[a],'z',p[a+'z']??RP[a+'z']??0,w,dt);spr(b[a],'y',p[a+'y']??0,w,dt);const fa=b[a+'f'];if(fa)sprO(fa,'x',p[a+'f']??RP[a+'f']??0,w,dt)}
 
  if(b.lL&&!b.lLk){spr(b.lL,'x',p.lL??(air?-.5:gS*gA),w,dt);spr(b.lR,'x',p.lR??(air?.3:-gS*gA),w,dt)}
  if(b.lL){spr(b.lL,'z',p.lLz??0,w,dt);spr(b.lR,'z',p.lRz??0,w,dt)}

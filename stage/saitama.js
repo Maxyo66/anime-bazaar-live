@@ -140,7 +140,7 @@ MV.serious_headbutt=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.6
 // Bargain Sale Flyer (the card: a supermarket flyer, the hot-pot ingredients marked down): he unfolds the flyer in
 // both hands and reads it, the printed side toward him - then his face goes serious (a sale!), he lowers it and clenches
 // a fist; gold sparkles pop round him and he feels better
-MV.flyer=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.9;const T=K.T;
+MV.flyer=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.12,crouch:.05}],[.95,{lean:.14,crouch:.05}],[1.2,{lean:-.05}],[1.6,{}]]);const o0=me.o;me.flags.hold=K.now()+1.9;const T=K.T;
  const fl=K.group();const pg=K.box(.34,.44,.014,0xf6f4ec);fl.add(pg,K.box(.34,.09,.02,0xd8302a,0,.17,0),K.box(.12,.1,.02,0x7ac04a,-.08,.04,0),K.box(.12,.1,.02,0xf0c040,.08,.04,0),K.box(.12,.1,.02,0xe88a6a,-.08,-.1,0),K.box(.12,.1,.02,0xd84a3a,.08,-.1,0),K.box(.1,.05,.02,0xf0d020,.1,-.19,0));
  fl.scale.setScalar(.01);swing(K,me,[[0,REST],[.3,{aR:-1.25,aRz:-.4,aRf:-1.0,aL:-1.25,aLz:.4,aLf:-1.0,look:.15,lean:.05}],[.95,{aR:-1.25,aRz:-.4,aRf:-1.0,aL:-1.25,aLz:.4,aLf:-1.0,look:.18}],
   [1.15,{aR:-2.4,aRz:-.2,aRf:-1.3,aL:-.4,aLz:.2,aLf:-.6,look:0,lean:-.05}],[1.6,{aR:-2.4,aRz:-.2,aRf:-1.3}],[1.85,REST]],{hold:.05,rate:24});
@@ -150,7 +150,7 @@ MV.flyer=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.9;const T=K.T;
  healGlow(K,me,0xb8f0a0,1.1,.8,.3);K.at(1.8,()=>serious(me,false));return 0};
 // Hero License (the card: his C-class Hero License card): he takes out his license and looks at it, pleased with
 // himself, the card held toward his own face; it glints and a gold sheen settles over him like a guard
-MV.license=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.6;const c=K.group();c.add(K.box(.2,.13,.014,0xf4f4ee),K.box(.2,.03,.018,0x2a5aa8,0,.05,0),K.box(.06,.07,.018,0xe8c8a8,-.06,-.012,0),K.box(.08,.014,.018,0x8a8a92,.04,-.005,0),K.box(.08,.014,.018,0x8a8a92,.04,-.035,0));
+MV.license=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.1,twist:-.15,lL:-.1,lR:.08}],[1.2,{lean:.1,twist:-.15,lL:-.1,lR:.08}],[1.5,{}]]);const o0=me.o;me.flags.hold=K.now()+1.6;const c=K.group();c.add(K.box(.2,.13,.014,0xf4f4ee),K.box(.2,.03,.018,0x2a5aa8,0,.05,0),K.box(.06,.07,.018,0xe8c8a8,-.06,-.012,0),K.box(.08,.014,.018,0x8a8a92,.04,-.005,0),K.box(.08,.014,.018,0x8a8a92,.04,-.035,0));
  swing(K,me,[[0,REST],[.3,{aR:-1.35,aRz:-.3,aRf:-1.35,look:.2,aL:-.15,aLz:.15}],[1.2,{aR:-1.35,aRz:-.3,aRf:-1.35,look:.22}],[1.5,REST]],{hold:.05,rate:24});
  K.at(.2,()=>K.add(c,(e)=>{if(me.o!==o0)return false;c.position.copy(K.hand(me,'aR',.06));c.lookAt(K.head(me));c.scale.setScalar(e.t<.15?Math.max(.01,e.t/.15):e.t>1.05?Math.max(.01,1-(e.t-1.05)/.15):1);return e.t<1.2}));
  K.at(.6,()=>{if(me.o!==o0)return;sparkle(K,K.hand(me,'aR',.06),0xffffff,4,.1,.4);K.aura(me,.9,1.0,0xfff0a0,0xffffff);K.flatRing(me.pos.clone().setY(.06),0xffe070,1.2,.4,.5)});return 0};

@@ -163,7 +163,7 @@ function setForm(K,me,fig){if(me.fig===fig)return false;K.setFig?K.setFig(me,fig
 // Shadow Clone Jutsu (wiki: the clone seal, index and middle fingers of both hands crossed; each clone is solid and
 // vanishes in a puff when hit): he makes the seal, two clones pop out of smoke at his sides, rush the enemy and hit it
 // with the Uzumaki combo (one kicks it up from below, the other drops on it from above), then burst into smoke
-MV.shadow_clone=(K,me,foe)=>{const tw=K.toward(me);swing(K,me,[[0,SIGN],[.4,SIGN],[.55,{aR:-.3,aRz:0,aRf:-.4,aL:-.3,aLz:0,aLf:-.4,look:0}]],{hold:.05,rate:20});
+MV.shadow_clone=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.18,lean:.1,lL:-.15,lR:.15}],[.4,{crouch:.18,lean:.1,lL:-.15,lR:.15}],[.65,{}]]);const tw=K.toward(me);swing(K,me,[[0,SIGN],[.4,SIGN],[.55,{aR:-.3,aRz:0,aRf:-.4,aL:-.3,aLz:0,aLf:-.4,look:0}]],{hold:.05,rate:20});
  // the clone throw: two clones grab a third by the arms, swing it back, then hurl it fist-first at the enemy
  const dir=foe.pos.clone().sub(me.pos).setY(0).normalize(),perp=K.V(dir.z,0,-dir.x),base=me.pos.clone().addScaledVector(dir,.95),yaw=Math.atan2(dir.x,dir.z);
  for(const s of [1,-1]){const st=base.clone().addScaledVector(perp,s*.42);clone(K,me,st,.28,.6,(n)=>{n.o.rotation.y=yaw;n.rate=24;n.pose={aR:-2.4,aL:-2.4,aRz:s*.3,aLz:s*.3,lean:-.15,crouch:.15};
@@ -187,7 +187,7 @@ MV.rasengan=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,.95),tw=
  dash(K,me,home,spot,.74,.2);K.at(.95,()=>{K.impact(.12,2);K.knock(foe,1.8,.6,7);K.ring(K.chest(foe),CHAKRA2,1.6,.35,.6);for(let i=0;i<10;i++)spray(K,K.chest(foe),i%2?CHAKRA:CHAKRA2,1)});K.hop(me,home,1.25);return .95};
 // Ichiraku Ramen: a big bowl of miso ramen (noodles, chashu, a naruto fishcake swirl, green onion); he slurps it down
 // with his chopsticks, steam curling up, then pats his full belly
-MV.ramen=(K,me)=>{const o0=me.o;const bowl=K.group(K.cyl(.17,.11,.12,0xf4f0e6,0,0,0,10),K.cyl(.175,.175,.02,0xc8281e,0,.055,0,10),K.cyl(.155,.155,.02,0xe8b84a,0,.05,0,10),K.box(.08,.02,.06,0xc87a5a,.05,.065,.03),K.cyl(.035,.035,.025,0xfff0f4,-.05,.065,.02,8),K.box(.05,.015,.05,0x5ab84a,-.02,.066,-.06));
+MV.ramen=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.15,crouch:.06}],[1.4,{lean:.15,crouch:.06}],[1.7,{}]]);const o0=me.o;const bowl=K.group(K.cyl(.17,.11,.12,0xf4f0e6,0,0,0,10),K.cyl(.175,.175,.02,0xc8281e,0,.055,0,10),K.cyl(.155,.155,.02,0xe8b84a,0,.05,0,10),K.box(.08,.02,.06,0xc87a5a,.05,.065,.03),K.cyl(.035,.035,.025,0xfff0f4,-.05,.065,.02,8),K.box(.05,.015,.05,0x5ab84a,-.02,.066,-.06));
  bowl.children.forEach(m=>m.castShadow=false);const sticks=K.group(K.box(.012,.3,.012,0xd8b878,-.01,-.12,0),K.box(.012,.3,.012,0xd8b878,.01,-.12,0));
  K.add(bowl,(e)=>{if(me.o!==o0)return false;bowl.position.copy(K.hand(me,'aL',.05)).add(K.V(0,.06,0));return e.t<1.5});K.add(sticks,(e)=>{if(me.o!==o0)return false;sticks.position.copy(K.hand(me,'aR',.05));sticks.rotation.x=-.8*K.toward(me);return e.t<1.3});
  swing(K,me,[[0,{aL:-1.25,aLz:.25,aLf:-1.3,aR:-1.1,aRz:-.3,aRf:-1.5,look:-.25}],[.3,{aR:-1.1,aRf:-1.5,look:-.25}],[.42,{aR:-1.35,aRf:-2.0,look:-.05}],[.55,{aR:-1.1,aRf:-1.5,look:-.25}],[.67,{aR:-1.35,aRf:-2.0,look:-.05}],[.8,{aR:-1.1,aRf:-1.5,look:-.25}],[.92,{aR:-1.35,aRf:-2.0,look:-.05}],
@@ -217,7 +217,7 @@ MV.kurama=(K,me,foe)=>{const tw=K.toward(me),o0=me.o;K.aura(me,1.6,1.5,0xf08a1a,
  K.at(.85,()=>{K.impact(.12,2);K.knock(foe,1.4,.4);embers(K,K.chest(foe),12)});return .85};
 // Multiple Shadow Clone Jutsu: the seal, then smoke all over the field and a crowd of clones; they charge in from every
 // side and pile onto the enemy in one heap, then the whole pile goes up in smoke
-MV.clone_squad=(K,me,foe)=>{swing(K,me,[[0,SIGN],[.5,SIGN],[.7,{aR:-2.6,aRz:.2,aRf:-.3,aL:-.3,aLz:0,aLf:-.3,look:.1}],[1.1,{aR:-.4,aRz:0,aRf:-.3,look:0}]],{hold:.05,rate:20});
+MV.clone_squad=(K,me,foe)=>{S3.tj.body(K,me,[[.5,{crouch:.15,lean:.1}],[.7,{lean:-.15,lL:-.12,lR:.12}],[1.1,{lean:-.05}],[1.4,{}]]);swing(K,me,[[0,SIGN],[.5,SIGN],[.7,{aR:-2.6,aRz:.2,aRf:-.3,aL:-.3,aLz:0,aLf:-.3,look:.1}],[1.1,{aR:-.4,aRz:0,aRf:-.3,look:0}]],{hold:.05,rate:20});
  const fc=foe.pos.clone();const N=8;for(let i=0;i<N;i++){const a=i/N*Math.PI*2+.3,st=fc.clone().add(K.V(Math.cos(a)*2.6,0,Math.sin(a)*2.6*.9));st.x=Math.max(-3.4,Math.min(3.4,st.x));
   clone(K,me,st,.3+i*.03,.95-i*.02,(n)=>{n.o.rotation.y=Math.atan2(fc.x-st.x,fc.z-st.z);const tgt=fc.clone().add(K.V(Math.cos(a)*.45,0,Math.sin(a)*.45));
    K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=Math.min(1,Math.max(0,e.t-.15)/.35);n.o.position.lerpVectors(st,tgt,ease(k));n.o.position.y=Math.sin(k*Math.PI)*(.6+i%3*.3)+(k>=1?(i%3)*.35:0);legs(n.b,e.t,k<1?1:0);n.pose.aR=-2.2;n.pose.aL=-2.0;return e.t<.8})})}
@@ -225,7 +225,7 @@ MV.clone_squad=(K,me,foe)=>{swing(K,me,[[0,SIGN],[.5,SIGN],[.7,{aR:-2.6,aRz:.2,a
 // Sexy Jutsu (Naruto's prank transformation): the seal, a big puff of smoke, and in his place a giggling blonde girl with
 // long pigtails wrapped to the shoulders in clouds of smoke; she blows a kiss, hearts float over and the enemy reels;
 // another puff and he's back, grinning
-MV.sexy_jutsu=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,SIGN],[.3,SIGN]],{hold:.02});
+MV.sexy_jutsu=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.15,lean:.1}],[.35,{lean:-.1,twist:.2}],[.95,{lean:-.1,twist:.15}],[1.3,{}]]);const o0=me.o;swing(K,me,[[0,SIGN],[.3,SIGN]],{hold:.02});
  K.at(.3,()=>{poof(K,me.pos.clone(),1.3,0xffd8e8);if(me.o!==o0)return;me.o.visible=false;const n=spawn(K,'naruko',me.pos.clone(),K.toward(me));n.o.rotation.y=me.o.rotation.y;n.pose.aR=-2.4;n.pose.aRz=-.6;n.pose.aRf=-1.6;n.pose.aL=-.5;n.pose.aLz=.4;
   K.add(K.group(),(e)=>{n.b.cloud.children.forEach((c,i)=>{c.position.x+=Math.sin(e.t*3+i)*.002;c.scale.setScalar(1+Math.sin(e.t*4+i)*.06)});n.b.body.rotation.z=Math.sin(e.t*5)*.06;if(e.t>.35)n.pose.aR=-1.4;return e.t<1.05});
   K.at(1.05,()=>{poof(K,me.pos.clone(),1.1,0xffd8e8);n.o.parent&&n.o.parent.remove(n.o);if(me.o===o0)me.o.visible=true;K.pose(me,{aR:-2.6,aRf:-.2,look:.15},.5)})});

@@ -31,7 +31,7 @@ const fingers=(K,me,mode,dur)=>{const f=me.b.fR;if(!f)return;f.visible=true;cons
 const SEAL={aR:-1.45,aRz:.1,aRf:-1.6,aL:.1,look:.05,twist:.5};
 // Lapse: Blue: a blue sphere of attraction swells over Gojo's raised hand, pulling rubble into an orbit, and is thrown at
 // the enemy, dragging them toward it before it implodes.
-MV.blue=(K,me,foe)=>{K.pose(me,{aR:-2.6,aRf:-.2},1.1);fingers(K,me,'point',1.1);const o=K.glow(.05,0x2f6dff),core=K.glow(.03,0x0b1a55);o.add(core);let st=0,from;
+MV.blue=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:-.08,twist:.3,lL:.18,lR:-.12}],[.85,{lean:-.12,twist:.4,crouch:.05,lL:.22,lR:-.15}],[1.0,{lean:.14,twist:-.2,crouch:.08,lL:-.12,lR:.2}],[1.45,{lean:.05,twist:-.05}],[1.8,{}]]);K.pose(me,{aR:-2.6,aRf:-.2},1.1);fingers(K,me,'point',1.1);const o=K.glow(.05,0x2f6dff),core=K.glow(.03,0x0b1a55);o.add(core);let st=0,from;
  const rocks=[];for(let i=0;i<10;i++){const r=K.box(.1+Math.random()*.1,.1,.12,0x8a7d62);r.userData.a=Math.random()*6.28;r.userData.d=1.2+Math.random();K.s.fxRoot.add(r);rocks.push(r)}
  K.add(o,(e,dt)=>{if(st===0){o.position.copy(K.hand(me)).add(K.V(0,.4,0));o.scale.setScalar(Math.min(8.5,1+e.t*13));core.scale.setScalar(.6);
    rocks.forEach(k=>{k.userData.a+=dt*5;k.userData.d=Math.max(.3,k.userData.d-dt*1.3);k.position.set(o.position.x+Math.cos(k.userData.a)*k.userData.d,o.position.y+Math.sin(k.userData.a*1.3)*.2,o.position.z+Math.sin(k.userData.a)*k.userData.d);k.rotation.x+=dt*8});
@@ -42,7 +42,7 @@ MV.blue=(K,me,foe)=>{K.pose(me,{aR:-2.6,aRf:-.2},1.1);fingers(K,me,'point',1.1);
   else{o.scale.multiplyScalar(.82);rocks.forEach(r=>{r.position.lerp(o.position,.3);r.scale.multiplyScalar(.85)});if(e.t-e.t0>.35){rocks.forEach(r=>{K.s.fxRoot.remove(r);r.geometry.dispose()});return false}}return true});
  return 1.4};
 // Reversal: Red: a red sphere of repulsion pulses at Gojo's fingertips and blasts the enemy backwards across the ground.
-MV.red=(K,me,foe)=>{K.pose(me,{aR:-1.5,aRz:-.15,aRf:-.15,aL:.15,twist:-.2},.9);fingers(K,me,'point',.9);const o=K.glow(.06,0xe0242b),core=K.glow(.04,0xffb0a0);o.add(core);let st=0,from;
+MV.red=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:-.1,twist:.4,crouch:.08,lL:.22,lR:-.1}],[.45,{lean:.24,twist:-.5,crouch:.14,lL:-.38,lR:.28}],[.8,{lean:.12,twist:-.28,crouch:.06,lL:-.22,lR:.16}],[1.15,{}]]);K.pose(me,{aR:-1.5,aRz:-.15,aRf:-.15,aL:.15,twist:-.2},.9);fingers(K,me,'point',.9);const o=K.glow(.06,0xe0242b),core=K.glow(.04,0xffb0a0);o.add(core);let st=0,from;
  K.add(o,(e)=>{if(st===0){o.position.copy(K.hand(me)).add(K.V(0,0,K.toward(me)*.25));o.scale.setScalar(Math.min(5.5,1+e.t*12)*(1+Math.sin(e.t*30)*.08));if(e.t>.45){st=1;e.t0=e.t;from=o.position.clone()}}
   else if(st===1){const k=clamp01((e.t-e.t0)/.25);o.position.lerpVectors(from,K.chest(foe),k);
    if(k>=1){st=2;e.t0=e.t;K.knock(foe,7.5,2.4);K.impact(.11,2.2);K.flatRing(foe.pos.clone().setY(.16),0xe0242b,2.2,.5);K.dust(foe.pos,8,.28)}}
@@ -51,7 +51,7 @@ MV.red=(K,me,foe)=>{K.pose(me,{aR:-1.5,aRz:-.15,aRf:-.15,aL:.15,twist:-.2},.9);f
 // Hollow Purple: Gojo holds his arms apart, Blue in his left hand and Red in his right, and brings them together in
 // front of him; they merge into an imaginary purple mass that is fired
 // straight ahead, erasing a trench in the ground and launching the enemy.
-MV.purple=(K,me,foe,o={})=>{K.pose(me,{aL:-1.4,aR:-1.4,aLz:-.9,aRz:.9,aLf:-.15,aRf:-.15},2);K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.9));me.pose.aLz=-.9+k*.75;me.pose.aRz=.9-k*.75;return e.t<.9});K.at(1.25,()=>{K.pose(me,{aR:-1.5,aRz:-.1,aRf:0,aL:.2,aLz:0,twist:-.15},.8);fingers(K,me,'point',.8)});const b=K.glow(.3,0x2f6dff),r=K.glow(.3,0xe0242b);K.s.fxRoot.add(r);let st=0,P,from,trench,edge;
+MV.purple=(K,me,foe,o={})=>{S3.tj.body(K,me,[[.9,{crouch:.18,lean:-.06,twist:.32,lL:.26,lR:-.2}],[1.2,{crouch:.22,lean:-.12,twist:.48,lL:.3,lR:-.22}],[1.35,{crouch:.14,lean:.26,twist:-.38,lL:-.42,lR:.32}],[2.0,{crouch:.06,lean:.1,twist:-.16,lL:-.2,lR:.15}],[2.4,{}]]);K.pose(me,{aL:-1.4,aR:-1.4,aLz:-.9,aRz:.9,aLf:-.15,aRf:-.15},2);K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.9));me.pose.aLz=-.9+k*.75;me.pose.aRz=.9-k*.75;return e.t<.9});K.at(1.25,()=>{K.pose(me,{aR:-1.5,aRz:-.1,aRf:0,aL:.2,aLz:0,twist:-.15},.8);fingers(K,me,'point',.8)});const b=K.glow(.3,0x2f6dff),r=K.glow(.3,0xe0242b);K.s.fxRoot.add(r);let st=0,P,from,trench,edge;
  K.add(b,(e)=>{const c=K.chest(me).add(K.V(0,.1,K.toward(me)*.8));
   if(st===0){const k=clamp01(e.t/.9);b.position.copy(K.hand(me,'aL')).lerp(c,k*k);r.position.copy(K.hand(me,'aR')).lerp(c,k*k);
    if(k>=1){st=1;e.t0=e.t;K.s.fxRoot.remove(r);r.geometry.dispose();b.visible=false;P=K.glow(.5,0x8a3cff);P.add(K.glow(.32,0x2a0a55));P.position.copy(c);K.s.fxRoot.add(P);from=c.clone();K.impact(.06,0)}}
@@ -91,13 +91,13 @@ MV.unlimited_void=(K,me,foe)=>{const T=K.T;K.pose(me,SEAL,2.4);fingers(K,me,'cro
  return 1.6};
 // Blindfold: Gojo hooks the blindfold down, uncovering the two Six Eyes, bright blue and crackling with information;
 // they narrow and the cloth goes back up.
-MV.blindfold=(K,me)=>{const b=me.b;if(!b.blind)return 0;K.pose(me,{aR:-2.9},.5);
+MV.blindfold=(K,me)=>{S3.tj.body(K,me,[[.08,{lean:-.05}],[.35,{lean:-.18,crouch:.05}],[.9,{lean:-.08}],[1.4,{}]]);const b=me.b;if(!b.blind)return 0;K.pose(me,{aR:-2.9},.5);
  K.at(.35,()=>{b.blind.position.y=.1;b.blind.scale.y=.6;b.eyes.visible=true});
  const crack=K.group();K.add(crack,(e)=>{crack.position.copy(K.head(me)).add(K.V(0,.02,K.toward(me)*.16));if(e.t>.4&&e.t<1.5&&Math.random()<.5){const a=Math.random()*6.28;const l=jag(K,K.V(0,0,0),K.V(Math.cos(a)*.22,Math.sin(a)*.12,0),0x8fe0ff,.015);crack.add(l);K.at(.08,()=>{crack.remove(l);l.geometry.dispose()})}return e.t<1.6});
  K.at(1.5,()=>{b.eyes.visible=false;b.blind.position.y=.2;b.blind.scale.y=1});return 0};
 // Kikufuku: a wooden sweets box appears at Gojo's feet, the lid slides off on four pale-green mochi, he lifts one and eats
 // it in two bites, a little sugar sparkle, and the box sinks away.
-MV.kikufuku=(K,me)=>{const box=K.group(K.box(.5,.16,.32,0x9b6b3f,0,.08,0));box.scale.setScalar(1.7);const lid=K.box(.52,.04,.34,0xb5834f,0,.18,0);box.add(lid);const mochi=[];for(let i=0;i<4;i++){const m=K.ball(.07,0xc8e6a0,-.18+i*.12,.2,0,1);m.scale.y=.75;box.add(m);mochi.push(m)}
+MV.kikufuku=(K,me)=>{S3.tj.body(K,me,[[.2,{crouch:.1}],[.4,{lean:-.12,lL:-.1,lR:.1}],[1.2,{lean:-.1}],[1.5,{}]]);const box=K.group(K.box(.5,.16,.32,0x9b6b3f,0,.08,0));box.scale.setScalar(1.7);const lid=K.box(.52,.04,.34,0xb5834f,0,.18,0);box.add(lid);const mochi=[];for(let i=0;i<4;i++){const m=K.ball(.07,0xc8e6a0,-.18+i*.12,.2,0,1);m.scale.y=.75;box.add(m);mochi.push(m)}
  box.position.copy(fwd(K,me,.7));box.position.x+=.45;box.position.y=-.3;let eaten=null;
  K.add(box,(e,dt)=>{box.position.y=e.t<.3?lerp(-.3,0,e.t/.3):e.t>2.4?lerp(0,-.4,(e.t-2.4)/.4):0;if(e.t>.35)lid.position.x=Math.min(.6,(e.t-.35)*2);
   if(e.t>.7&&!eaten){eaten=mochi[0];K.pose(me,{aR:-.4},.2);K.at(.2,()=>K.pose(me,{aR:-2.2},1))}
@@ -172,7 +172,7 @@ MV.panda=(K,me,foe)=>{const start=side(K,me,1.7,-.2),at=side(K,foe,.3,-.85);cons
  return .68};
 // Maximum Output: Blue: a huge Blue swells over the enemy, space bending in toward it, and tears great slabs of ground up
 // that spiral in and are crushed into it before it collapses shut.
-MV.max_blue=(K,me,foe)=>{K.pose(me,{aR:-2.0,aRf:-.2},1.4);fingers(K,me,'point',1.4);const o=K.glow(.1,0x2f6dff,.92);o.add(K.glow(.06,0x061238));const slabs=[];
+MV.max_blue=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:-.15,twist:.3,crouch:.1,lL:.2,lR:-.15}],[1.12,{lean:-.2,twist:.42,crouch:.16,lL:.26,lR:-.18}],[1.28,{lean:.22,twist:-.32,crouch:.1,lL:-.32,lR:.26}],[1.85,{}]]);K.pose(me,{aR:-2.0,aRf:-.2},1.4);fingers(K,me,'point',1.4);const o=K.glow(.1,0x2f6dff,.92);o.add(K.glow(.06,0x061238));const slabs=[];
  for(let i=0;i<7;i++){const s=K.box(.5+Math.random()*.3,.14,.4+Math.random()*.3,0x6d5a44);const a=i/7*6.28;s.userData.a=a;s.userData.r=1.6+Math.random()*.5;s.position.copy(foe.pos).add(K.V(Math.cos(a)*s.userData.r,.05,Math.sin(a)*s.userData.r));K.s.fxRoot.add(s);slabs.push(s)}
  K.add(o,(e,dt)=>{const c=foe.pos.clone().add(K.V(0,2.1,0));o.position.copy(c);o.scale.setScalar(e.t<.5?1+e.t*14:e.t<1.2?8:Math.max(.01,8*(1-(e.t-1.2)/.25)));
   slabs.forEach((s,i)=>{const k=clamp01((e.t-.3-i*.05)/.8);s.userData.a+=dt*3*k;const r=s.userData.r*(1-k*.85);s.position.set(c.x+Math.cos(s.userData.a)*r,lerp(.05,c.y,k),c.z+Math.sin(s.userData.a)*r);s.rotation.x+=dt*4*k;s.scale.setScalar(Math.max(.01,1-k*.7))});
@@ -181,7 +181,7 @@ MV.max_blue=(K,me,foe)=>{K.pose(me,{aR:-2.0,aRf:-.2},1.4);fingers(K,me,'point',1
  return 1.15};
 // Gojo's Sunglasses: Gojo swaps the blindfold for his small round dark glasses, pushes them down with one finger, and
 // blue light spills out of the Six Eyes in soft rippling rings.
-MV.gojo_shades=(K,me)=>{const b=me.b;if(!b.shades)return 0;K.pose(me,{aR:-2.7},.9);K.at(.3,()=>{b.blind.visible=false;b.shades.visible=true;b.eyes.visible=true});
+MV.gojo_shades=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:-.08}],[.7,{lean:-.12,twist:.1}],[1.1,{}]]);const b=me.b;if(!b.shades)return 0;K.pose(me,{aR:-2.7},.9);K.at(.3,()=>{b.blind.visible=false;b.shades.visible=true;b.eyes.visible=true});
  K.at(.7,()=>{b.shades.position.y=-.05;for(let i=0;i<3;i++)K.at(i*.18,()=>K.ring(K.head(me).add(K.V(0,.04,K.toward(me)*.2)),0x5ec4ff,.9,.5,.5))});
  K.at(2,()=>{b.shades.position.y=0;b.shades.visible=false;b.eyes.visible=false;b.blind.visible=true});return 0};
 // Yuji: Divergent Fist: Yuji's punch lands with just a dent ripple; a beat passes, then his lagging cursed energy catches
@@ -204,7 +204,7 @@ MV.inumaki=(K,me,foe)=>{const p=side(K,me,1.2,.2);const n=summon(K,'inumaki',p.c
  return .9};
 // Domain Amplification: a clear pale-blue shell closes around the enemy; the sparks of their technique inside it go out
 // one by one, and the shell holds them still, then shrinks away.
-MV.domain_amp=(K,me,foe)=>{const T=K.T;const sh=new T.Mesh(new T.SphereGeometry(1,14,10),K.BM(0xbfe6ff,.22));sh.material.side=T.DoubleSide;const sparks=[];
+MV.domain_amp=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.12,lean:.05,lL:-.12,lR:.12}],[.6,{crouch:.1,lean:.05,lL:-.12,lR:.12}],[.9,{}]]);const T=K.T;const sh=new T.Mesh(new T.SphereGeometry(1,14,10),K.BM(0xbfe6ff,.22));sh.material.side=T.DoubleSide;const sparks=[];
  for(let i=0;i<6;i++){const s=K.glow(.05,0xffc86b);sh.add(s);sparks.push(s);s.position.set(Math.cos(i)*.4,Math.sin(i*2)*.4,Math.sin(i)*.4)}
  K.pose(me,{aL:-1.4},.6);foe.flags.hold=K.now()+1.6;
  K.add(sh,(e)=>{sh.position.copy(K.chest(foe));const k=e.t<.3?e.t/.3:e.t>1.5?Math.max(.01,1-(e.t-1.5)/.3):1;sh.scale.set(.75*k,1.05*k,.75*k);

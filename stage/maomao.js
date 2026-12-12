@@ -124,7 +124,7 @@ MV.oleander=(K,me,foe)=>{const o0=me.o;mmHold(K,me,1.9);const br=K.group(K.box(.
 // Apothecary Kit (the card: Maomao before the apothecary's wall of drawers, holding a sliver into a flame that burns
 // pink): the drawer cabinet stands up behind her; she holds a sliver into a small flame and it burns pink, then violet -
 // she nods, satisfied, and her toxins are ready
-MV.apothecary_kit=(K,me)=>{const o0=me.o,f=fwd(K,me);mmHold(K,me,2.0);const cab=K.group();cab.add(K.box(1.3,1.5,.4,0x8a6034,0,.75,0));for(let i=0;i<4;i++)for(let j=0;j<5;j++)cab.add(K.box(.22,.3,.02,0xa87440,-.52+j*.26,.22+i*.35,.21),K.box(.05,.03,.02,0xd8b060,-.52+j*.26,.22+i*.35,.225));
+MV.apothecary_kit=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.15,crouch:.08}],[1.4,{lean:.15,crouch:.08}],[1.7,{}]]);const o0=me.o,f=fwd(K,me);mmHold(K,me,2.0);const cab=K.group();cab.add(K.box(1.3,1.5,.4,0x8a6034,0,.75,0));for(let i=0;i<4;i++)for(let j=0;j<5;j++)cab.add(K.box(.22,.3,.02,0xa87440,-.52+j*.26,.22+i*.35,.21),K.box(.05,.03,.02,0xd8b060,-.52+j*.26,.22+i*.35,.225));
  cab.traverse(m=>{if(m.isMesh)m.castShadow=false});const at=me.pos.clone().addScaledVector(f,-.7).add(K.V(-.3,0,0));cab.position.copy(at);cab.rotation.y=me.o.rotation.y;cab.scale.set(1,.01,1);
  K.add(cab,(e)=>{if(me.o!==o0)return false;cab.scale.y=Math.max(.01,e.t<.3?ease(e.t/.3):e.t>1.6?Math.max(.01,1-(e.t-1.6)/.3):1);return e.t<1.95});
  swing(K,me,[[0,REST],[.3,{aR:-.6,aRz:-.3,aRf:-1.0,aL:-.45,aLz:.3,aLf:-1.2,look:.2}],[1.4,{aR:-.6,aRz:-.3,aRf:-1.05,aL:-.45,aLz:.3,aLf:-1.2,look:.22}],[1.55,{look:.4}],[1.85,REST]],{hold:.05,rate:24});
@@ -142,7 +142,7 @@ MV.snake_wine=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);mmHold(K,me,2.0);const fpos
 
 // Caterpillar Fungus (the card: a lacquered box held out, a cordyceps glittering inside): she opens a small gold-trimmed
 // box; the golden fungus inside glows, and a slow drift of golden spores floats off it and settles on the enemy
-MV.cordyceps=(K,me,foe)=>{const o0=me.o;mmHold(K,me,2.0);const bx=K.group();const base=K.group(K.box(.24,.08,.18,0x6a1a1a,0,0,0),K.box(.2,.02,.14,0x8a1a2a,0,.04,0));for(let i=0;i<3;i++){const c=K.box(.02,.02,.1,0xe8b84a,-.05+i*.05,.06,0);c.rotation.y=i-.5;base.add(c)}
+MV.cordyceps=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:.12,crouch:.06}],[1.6,{lean:.12,crouch:.06}],[1.9,{}]]);const o0=me.o;mmHold(K,me,2.0);const bx=K.group();const base=K.group(K.box(.24,.08,.18,0x6a1a1a,0,0,0),K.box(.2,.02,.14,0x8a1a2a,0,.04,0));for(let i=0;i<3;i++){const c=K.box(.02,.02,.1,0xe8b84a,-.05+i*.05,.06,0);c.rotation.y=i-.5;base.add(c)}
  const lid=K.group(K.box(.25,.03,.19,0xc8a040,0,.015,.095));lid.position.set(0,.04,-.095);bx.add(base,lid);bx.traverse(m=>{if(m.isMesh)m.castShadow=false});
  swing(K,me,[[0,REST],[.3,{aR:-.55,aRz:-.4,aRf:-1.05,aL:-.55,aLz:.4,aLf:-1.05,look:.25}],[1.6,{aR:-.55,aRz:-.4,aRf:-1.05,aL:-.55,aLz:.4,aLf:-1.05,look:.25}],[1.9,REST]],{hold:.05,rate:22});
  K.at(.2,()=>{K.add(bx,(e)=>{if(me.o!==o0)return false;bx.position.copy(K.hand(me,'aR').lerp(K.hand(me,'aL'),.5)).add(K.V(0,.04,0));bx.rotation.y=me.o.rotation.y;lid.rotation.x=-Math.min(1.9,Math.max(0,(e.t-.3)*4));return e.t<1.5})});
@@ -151,7 +151,7 @@ MV.cordyceps=(K,me,foe)=>{const o0=me.o;mmHold(K,me,2.0);const bx=K.group();cons
 
 // Apothecary's Notes (the card: a tall stack of bound notebooks on a desk): she opens one of her notebooks, writes fast
 // with a brush, and the notes she makes glow and drift down onto her vials and brews, which brighten
-MV.poison_notes=(K,me)=>{const o0=me.o;mmHold(K,me,1.9);const bk=K.group(K.box(.26,.03,.2,0x4a4a52,0,0,0),K.box(.24,.035,.18,0xf4f0e4,0,.02,0));bk.traverse(m=>{if(m.isMesh)m.castShadow=false});
+MV.poison_notes=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.15,crouch:.05}],[1.4,{lean:.15,crouch:.05}],[1.7,{}]]);const o0=me.o;mmHold(K,me,1.9);const bk=K.group(K.box(.26,.03,.2,0x4a4a52,0,0,0),K.box(.24,.035,.18,0xf4f0e4,0,.02,0));bk.traverse(m=>{if(m.isMesh)m.castShadow=false});
  const br=K.group(K.box(.012,.012,.16,0x3a2a1a,0,0,0),K.box(.02,.02,.04,0x101010,0,0,.09));br.traverse(m=>{if(m.isMesh)m.castShadow=false});
  swing(K,me,[[0,REST],[.3,{aL:-.45,aLz:.35,aLf:-1.15,aR:-.5,aRz:-.35,aRf:-1.2,look:.35}],[1.4,{aL:-.45,aLz:.35,aLf:-1.15,aR:-.5,aRz:-.35,aRf:-1.2,look:.35}],[1.8,REST]],{hold:.05,rate:22});
  held(K,me,bk,'aL',K.V(0,.03,0),.25,1.25);K.at(.25,()=>{K.add(br,(e)=>{if(me.o!==o0)return false;const h=K.hand(me,'aR');br.position.copy(h).add(K.V(Math.sin(e.t*22)*.03,.03,0));br.rotation.set(-.8,me.o.rotation.y,0);return e.t<1.2})});
@@ -179,7 +179,7 @@ F.xiaolan={height:1.52,build:K=>{const H=0x8a5a3a,H2=0x7a4a2e;const {g,b}=person
  b.hair=HR;b.head.add(HR);return g}};
 // Xiaolan (the card: Xiaolan bright-eyed, full of gossip): she trots in with a basket of steamed buns on her arm, presses
 // a bun into Maomao's hands, chattering, and bounces off again
-MV.xiaolan=(K,me,foe)=>{const o0=me.o,spot=beside(K,me,foe,.95),ent=beside(K,me,foe,3.2);const n=enter(K,'xiaolan',ent,spot,0,.5,20);n.full=true;
+MV.xiaolan=(K,me,foe)=>{S3.tj.body(K,me,[[.5,{lean:.06,twist:.15}],[1.0,{lean:.04}],[1.3,{}]]);const o0=me.o,spot=beside(K,me,foe,.95),ent=beside(K,me,foe,3.2);const n=enter(K,'xiaolan',ent,spot,0,.5,20);n.full=true;
  const bk=K.group(K.cyl(.16,.12,.14,0xc8a060,0,0,0,10),K.cyl(.13,.13,.02,0xf4f0e8,0,.06,0,10));for(let i=0;i<3;i++)bk.add(K.ball(.05,0xf8f4ec,-.06+i*.06,.08,0,1));bk.traverse(m=>{if(m.isMesh)m.castShadow=false});
  K.add(bk,(e)=>{if(!n.o.parent)return false;n.o.updateMatrixWorld(true);bk.position.copy(n.b.aLf.localToWorld(K.V(0,-.2,.1)));return e.t<1.7});
  K.at(.5,()=>{face(n,K.chest(me));n.pose={aL:-.6,aLz:.5,aLf:-1.5,aR:-1.3,aRz:-.3,aRf:-.4,look:.15,lean:.1}});K.at(.55,()=>K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.position.y=Math.abs(Math.sin(e.t*12))*.05;return e.t<.8}));
@@ -231,7 +231,7 @@ F.luomen={height:1.66,build:K=>{const H=0xe8e8e4,H2=0xc8c8c4;const {g,b}=person(
  const HR=K.group(cap(K,H,1.03,.27));for(let i=0;i<6;i++){const x=-.1+i*.04;HR.add(strand(K,i%2?H:H2,[[x,.35,.08],[x,.36,-.05],[x*.6,.28,-.16]],.04,.02))}for(const sd of [-1,1])HR.add(strand(K,H,[[sd*.15,.25,.04],[sd*.17,.05,.06],[sd*.16,-.2,.05]],.04,.02));HR.add(strand(K,H2,[[0,.3,-.16],[0,.15,-.22],[0,-.2,-.2]],.06,.03));b.hair=HR;b.head.add(HR);return g}};
 // Uncle Luomen (the card: Luomen's kind, tired face): he shuffles up, takes Maomao's wrist to feel her pulse, nods, and
 // presses a small paper packet of medicine into her hand; a soft green warmth spreads through her
-MV.luomen=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),spot=beside(K,me,foe,.7),ent=beside(K,me,foe,3.0);const n=enter(K,'luomen',ent,spot,0,.7,16);n.full=true;
+MV.luomen=(K,me,foe)=>{S3.tj.body(K,me,[[.7,{lean:.05,twist:-.15}],[1.15,{}]]);const o0=me.o,f=fwd(K,me),spot=beside(K,me,foe,.7),ent=beside(K,me,foe,3.0);const n=enter(K,'luomen',ent,spot,0,.7,16);n.full=true;
  K.at(.7,()=>{face(n,K.chest(me));n.pose={aR:-1.1,aRz:-.3,aRf:-.9,aL:-1.0,aLz:.3,aLf:-1.1,lean:.15,look:.2}});K.at(.75,()=>{if(me.o===o0)K.pose(me,{aR:-1.0,aRz:.3,aRf:-.6,look:.1},.9)});
  K.at(1.15,()=>{if(me.o!==o0)return;const pk=K.box(.08,.02,.08,0xf4ecd8);pk.castShadow=false;held(K,me,pk,'aR',K.V(0,.03,0),0,.6);healGlow(K,me,GRN,0,.7,.3);sparkle(K,K.chest(me),0xc8f0c0,6,.4,.6)});S3.ex(K,n,me,1.8,'walk',{pre:'bow',speed:1.9,bob:.04,rate:7,legs:.5});return 1.2};
 
@@ -277,7 +277,7 @@ F.lihua={height:1.7,build:K=>{const H=0x2a2238,H2=0x3a304a;const {g,b}=person(K,
  HR.add(K.ball(.13,H,0,.46,-.06,1),K.box(.08,.06,.06,0xf4f0f8,.1,.5,.04),K.box(.06,.05,.05,0xe8e0f0,-.1,.48,.05),K.box(.22,.025,.025,0xe8c050,0,.52,.0));for(const sd of [-1,1])HR.add(strand(K,H,[[sd*.15,.25,.03],[sd*.17,.05,.04],[sd*.16,-.2,.03]],.045,.025));b.hair=HR;b.head.add(HR);return g}};
 // Consort Lihua (the card): she walks up and offers Maomao a steaming cup of medicinal tea with both hands, inclining her
 // head in thanks; Maomao drinks and the steam curls round her as she heals
-MV.consort_lihua=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),spot=beside(K,me,foe,.75),ent=beside(K,me,foe,3.0);const n=enter(K,'lihua',ent,spot,0,.6,18);n.full=true;
+MV.consort_lihua=(K,me,foe)=>{S3.tj.body(K,me,[[.6,{lean:.08,crouch:.04}],[1.0,{lean:.06}],[1.3,{}]]);const o0=me.o,f=fwd(K,me),spot=beside(K,me,foe,.75),ent=beside(K,me,foe,3.0);const n=enter(K,'lihua',ent,spot,0,.6,18);n.full=true;
  K.at(.6,()=>{face(n,K.chest(me));n.pose={aR:-1.2,aRz:-.4,aRf:-1.0,aL:-1.2,aLz:.4,aLf:-1.0,look:.25,lean:.1}});const cup=K.group(K.cyl(.06,.045,.08,0xf4f0e8,0,0,0,8),K.cyl(.055,.055,.01,0x8ab070,0,.035,0,8));cup.traverse(m=>{if(m.isMesh)m.castShadow=false});
  K.at(.6,()=>{K.add(cup,(e)=>{if(!n.o.parent||me.o!==o0)return false;cup.position.copy(e.t<.4?K.hand(n,'aR').lerp(K.hand(n,'aL'),.5):K.hand(me,'aR')).add(K.V(0,.04,0));if(Math.random()<.3)puff(K,cup.position.clone().add(K.V(0,.06,0)),0xf4f4f0,.05);return e.t<1.1})});
  K.at(1.0,()=>{if(me.o===o0)K.pose(me,{aR:-.5,aRz:-.45,aRf:-2.0,look:-.15},.7)});healGlow(K,me,0xc8f0c0,1.1,.6,.3);S3.ex(K,n,me,1.75,'walk',{pre:'bow',speed:2.5});return 1.1};

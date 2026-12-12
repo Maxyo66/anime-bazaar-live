@@ -197,7 +197,7 @@ MV.pandoras_actor=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.8,-1.0),spot=FR(K
 // ---------- Ring of Shooting Star ----------
 // (the card: the silver ring with three blue diamonds on Ainz's finger) he raises his right hand; the ring's three blue
 // stones light one by one, shooting stars streak down out of the sky round him, and a blue shell of starlight settles
-MV.shooting_star=(K,me,foe)=>{const o0=me.o;me.flags.hold=K.now()+2.0;glowEyes(me,true);
+MV.shooting_star=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:-.12,crouch:.1}],[1.6,{lean:-.2,crouch:.08,lL:-.1,lR:.1}],[2.0,{}]]);const o0=me.o;me.flags.hold=K.now()+2.0;glowEyes(me,true);
  swing(K,me,[[0,REST],[.3,{aR:-2.3,aRz:.2,aRf:-.5,look:-.2}],[1.6,{aR:-2.3,aRz:.2,aRf:-.5}],[1.9,REST]],{hold:.05,rate:20});curl(me,'R',.6);K.at(1.9,()=>curl(me,'R',0));
  for(let i=0;i<3;i++)K.at(.4+i*.18,()=>{if(me.o!==o0)return;const p=K.hand(me,'aR',.02);const s=K.glow(.07,0x5ae0ff,.95);s.position.copy(p);K.add(s,(e)=>{if(me.o!==o0)return false;s.position.copy(K.hand(me,'aR',.02)).add(K.V((i-1)*.06,.05,0));s.scale.setScalar(1+Math.sin(e.t*20)*.15);return e.t<1.3-i*.18});K.ring(p,0x8ae8ff,.25,.2,.8)});
  for(let i=0;i<7;i++)K.at(.8+i*.1,()=>{if(me.o!==o0)return;const a=Math.random()*6.28,r=.8+Math.random()*1.6;const end=me.pos.clone().add(K.V(Math.cos(a)*r,0,Math.sin(a)*r)),st=end.clone().add(K.V(-2,7,1));const s=K.group(fxBox(K,.08,.08,.8,0xe8fbff,.95),fxBox(K,.16,.16,.16,0x8ae8ff,.9));s.children[0].position.z=-.4;s.position.copy(st);s.lookAt(end);

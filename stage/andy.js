@@ -125,7 +125,7 @@ MV.flesh_barrage=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);swing(K,m
 
 // Remember (the card: Andy's face in the dark, the card in his forehead catching the light): he presses two fingers to the
 // card in his forehead; it gleams, and a calm red shell settles round him - he remembers who he is
-MV.union_card=(K,me)=>{const o0=me.o;hold(K,me,1.4);swing(K,me,[[0,REST],[.25,{aR:-2.3,aRz:-.3,aRf:-2.3,look:.15}],[.9,{aR:-2.3,aRz:-.3,aRf:-2.35,look:.2}],[1.2,REST]],{hold:.05,rate:22});
+MV.union_card=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:-.05,twist:.1}],[.9,{lean:-.08,twist:.1}],[1.2,{}]]);const o0=me.o;hold(K,me,1.4);swing(K,me,[[0,REST],[.25,{aR:-2.3,aRz:-.3,aRf:-2.3,look:.15}],[.9,{aR:-2.3,aRz:-.3,aRf:-2.35,look:.2}],[1.2,REST]],{hold:.05,rate:22});
  K.at(.4,()=>{if(me.o!==o0)return;me.o.updateMatrixWorld(true);const p=me.b.head.localToWorld(K.V(.03,.25,.16));const gl=glowBox(K,.1,.14,.02,WHITE,0,0,0,.9);gl.position.copy(p);gl.quaternion.copy(me.o.quaternion);K.add(gl,(e)=>{gl.material.opacity=.9*Math.sin(clamp01(e.t/.5)*Math.PI);gl.scale.setScalar(1+e.t);return e.t<.5});sparkle(K,p,0xfff4d8,4,.15,.4)});
  K.at(.6,()=>{if(me.o===o0)K.aura(me,.6,.3,0xc81e2a,0xffd0d8)});return .6};
 

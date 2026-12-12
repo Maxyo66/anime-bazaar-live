@@ -111,7 +111,7 @@ MV.scissor_blade=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.95);
 
 // Mystery Croquettes (the card: a mountain of croquettes on a plate at the Mankanshoku table): she pulls a croquette
 // from a paper bag and wolfs it down - two bites - then a second one whole, cheeks puffed, warmth spreading
-MV.croquettes=(K,me)=>{const o0=me.o;hold(K,me,1.7);const cq=K.group(K.box(.13,.08,.09,0xc88a3a,0,0,0),K.box(.11,.06,.1,0xe0a84a,0,.01,0),K.box(.06,.03,.05,0xf0c060,.02,.045,.01));cq.traverse(m=>{if(m.isMesh)m.castShadow=false});cq.scale.setScalar(1.4);
+MV.croquettes=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:-.05}],[.45,{lean:.12,crouch:.05}],[.8,{lean:.05}],[1.1,{}]]);const o0=me.o;hold(K,me,1.7);const cq=K.group(K.box(.13,.08,.09,0xc88a3a,0,0,0),K.box(.11,.06,.1,0xe0a84a,0,.01,0),K.box(.06,.03,.05,0xf0c060,.02,.045,.01));cq.traverse(m=>{if(m.isMesh)m.castShadow=false});cq.scale.setScalar(1.4);
  swing(K,me,[[0,{aL:-.6,aLz:-.2,aLf:-1.0,look:.1}],[.25,{aL:-.8,aLz:-.3,aLf:-1.9,look:.05}],[.45,{aL:-.6,aLz:-.3,aLf:-1.6,look:.1}],[.6,{aL:-.85,aLz:-.3,aLf:-2.0,look:0}],[.85,{aL:-.5,aLf:-1.2,look:.1}],[1.05,{aL:-.9,aLz:-.3,aLf:-2.05,look:-.05,lean:-.05}],[1.45,STANCE.ryuko]],{hold:.05,rate:26});
  K.add(cq,(e)=>{if(me.o!==o0)return false;me.o.updateMatrixWorld(true);cq.position.copy(me.b.aLf.localToWorld(K.V(0,-.42,.06)));const bites=(e.t>.3)+(e.t>.65);cq.scale.setScalar(1.4*(bites===0?1:bites===1?.7:.4));if(e.t>1.1)cq.visible=false;return e.t<1.3});
  for(const t of [.3,.65,1.1])K.at(t,()=>{if(me.o!==o0)return;const h=K.head(me);for(let i=0;i<3;i++)puff(K,h.clone().add(K.V(0,-.08,0)),0xe0a84a,.05)});healGlow(K,me,0xffc870,.9,.8);return .9};
@@ -405,7 +405,7 @@ MV.tsumugu=(K,me,foe)=>{const f=fwd(K,me),spot=beside(K,me,foe,1.3),ent=beside(K
 // Junketsu (the card: Ryuko clad in Junketsu, sitting on the rubble): white light wraps her - Junketsu closes over her
 // body, the white fins rising off her shoulders - she stands tall behind a shimmering white barrier, sharpened, and
 // after a moment it peels away and Senketsu is back
-MV.junketsu=(K,me)=>{let o0=me.o;hold(K,me,2.6);let back=null;
+MV.junketsu=(K,me)=>{S3.tj.body(K,me,[[.5,{crouch:.15,lean:.12,twist:-.2,lL:-.2,lR:.18}],[1.6,{crouch:.15,lean:.12,twist:-.2,lL:-.2,lR:.18}],[2.0,{}]]);let o0=me.o;hold(K,me,2.6);let back=null;
  K.at(.1,()=>{if(me.o!==o0)return;ribbons(K,me,JW,6,.45);K.lamp(0xc8d8ff,(e)=>e.t<2.2&&[K.chest(me),e.t<.3?e.t:Math.max(0,.3-(e.t-1.6)*.5)],.5)});
  K.at(.5,()=>{if(me.o!==o0)return;back=tempForm(K,me,'ryuko_junketsu');o0=me.o;K.ring(K.chest(me),JB,.9,.3,.7);
   const sh=new K.T.Mesh(new K.T.IcosahedronGeometry(1.05,1),K.BM(0xe8f0ff,.2));sh.material.flatShading=true;sh.material.depthWrite=false;sh.castShadow=false;K.add(sh,(e)=>{if(me.o!==o0&&!back)return false;sh.position.copy(me.pos).add(K.V(0,.85,0));sh.scale.set(.8,1.1,.8);sh.material.opacity=.2*Math.min(1,e.t*4,(1.9-e.t)*3)+Math.sin(e.t*12)*.03;return e.t<1.9})});

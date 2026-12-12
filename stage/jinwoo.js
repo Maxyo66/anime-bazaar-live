@@ -392,7 +392,7 @@ MV.dragons_fear=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6
 // The System (the card: the blue STATUS window - level, HP and MP bars, stats): a status window blinks open in front of
 // him; he reads it and taps it, the HP bar fills from the left, light-blue motes rise round him as he recovers, and the
 // window folds shut
-MV.jinwoo_system=(K,me)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=K.now()+2.1;const win=sysWin(K,1.0,.8,3);const wp=K.head(me).addScaledVector(f,.7).addScaledVector(sd,.25).add(K.V(0,-.1,0));
+MV.jinwoo_system=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:.03}],[.7,{lean:.08,twist:-.12,lL:-.08}],[1.1,{}]]);const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=K.now()+2.1;const win=sysWin(K,1.0,.8,3);const wp=K.head(me).addScaledVector(f,.7).addScaledVector(sd,.25).add(K.V(0,-.1,0));
  const hp=glowBox(K,.01,.05,.016,0x5aff9a,-.42,.13,.012,.95);hp.geometry.translate(.5,0,0);win.add(hp);openWin(K,win,wp,1.8,null,K.head(me));
  swing(K,me,[[0,J0],[.25,{look:.05,aR:-.3,aRz:-.1,aRf:-.3,aL:-.2,aLz:-.1}],[.7,{aR:-1.2,aRz:-.3,aRf:-.5,look:.05,lean:.05}],[.8,{aR:-1.35,aRz:-.3,aRf:-.3}],[1.1,{aR:-.3,aRz:-.1,aRf:-.4}],[1.9,J0]],{hold:.05,rate:24});
  K.at(.8,()=>{sparkle(K,wp,BLU2,5,.25,.4);K.add(K.group(),(e)=>{hp.scale.x=Math.max(.01,ease(clamp01(e.t/.7))*70);return e.t<.8})});healGlow(K,me,0x9ad8ff,.85,1.0,.3);return 0};
@@ -406,7 +406,7 @@ MV.daily_quest=(K,me)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=
 // Arise (the card: Jinwoo, purple shadow streaming up round him): eyes blazing, he lifts his hand and gives the word;
 // black-violet smoke boils up from the ground, pools of shadow open all round him, and his soldiers rise out of them
 // one after another - knights and spearmen, eyes lighting blue - and go down on one knee to their king
-MV.arise=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=K.now()+3.0;eyesFor(K,me,o0,2.9);
+MV.arise=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.12,lean:.05}],[.6,{lean:-.15,lL:-.1,lR:.1}],[1.2,{lean:-.12}],[1.6,{}]]);const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=K.now()+3.0;eyesFor(K,me,o0,2.9);
  swing(K,me,[[0,J0],[.3,{aR:-1.0,aRz:-.3,aRf:-1.4,look:-.05,lean:-.05}],[.6,{aR:-2.0,aRz:-.4,aRf:-.6,look:-.15,lean:-.1},'in'],[1.0,{aR:-1.3,aRz:.4,aRf:-.2,look:.05,lean:0}],[2.6,{aR:-1.2,aRz:.4,aRf:-.2}],[2.9,J0]],{hold:.05,rate:22});
  K.at(.1,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;for(let j=0;j<2;j++){const a=Math.random()*6.28,r=.4+Math.random()*1.8,p=me.pos.clone().add(K.V(Math.cos(a)*r,.05,Math.sin(a)*r));const s=fxBox(K,.1,.25,.1,Math.random()<.5?0x2a1a4a:0x6a3ac8,.75);s.position.copy(p);
   const w=Math.random()*6;K.add(s,(e2,dt)=>{s.position.y+=dt*1.6;s.position.x+=Math.sin(e2.t*5+w)*dt*.6;s.scale.set(1+e2.t,1+e2.t*2,1+e2.t);s.material.opacity=.75*(1-e2.t/.9);return e2.t<.9})}return e.t<2.2}));

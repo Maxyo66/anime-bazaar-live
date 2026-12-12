@@ -188,7 +188,7 @@ MV.cloak=(K,me)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.5;const T=K.
  K.at(.55,()=>{K.ring(K.chest(me),0xa8d8b0,1,.3,.5);K.impact(.03,.8)});K.lamp(0x9ad8a8,(e)=>e.t<1.4&&[K.chest(me),e.t<.4?0:e.t<1?.28:Math.max(0,.28-(e.t-1)*.7)],.3);return 0};
 // Black Tea (the card: his cup and saucer): he puts the blades away and lifts the cup the way he always does - fingers
 // round the RIM from above, not by the handle - takes a slow sip, steam curling off it, and lowers it
-MV.black_tea=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.9;const b=me.b;
+MV.black_tea=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:-.05,twist:.1,lL:-.08,lR:.06}],[1.0,{lean:-.1,twist:.1,lL:-.08,lR:.06}],[1.85,{lean:-.04}],[2.1,{}]]);const o0=me.o;me.flags.hold=K.now()+1.9;const b=me.b;
  const cup=K.group(K.cyl(.06,.045,.08,0xf4f2ec,0,-.02,0,10),K.cyl(.054,.054,.012,0x6a3a1a,0,.018,0,10),K.box(.02,.04,.03,0xf4f2ec,.065,-.02,0));cup.position.set(0,-.43,.06);
  const sauc=K.cyl(.09,.08,.015,0xf4f2ec,0,-.4,.05,10);
  K.at(.15,()=>{if(me.o!==o0)return;hideBlades(me,false);b.aRf.add(cup);b.aLf.add(sauc)});
@@ -395,7 +395,7 @@ MV.kenny=(K,me,foe)=>{const f=fwd(K,me),spot=FR(K,me,1.8,-.5),ent=spot.clone().a
 // Hange (the card: Hange in the field, glasses on): Hange runs up to Levi bursting with excitement, slaps a fresh
 // thunder spear into his hand (it glows as it charges), then lobs one of the lab's glass vials at the enemy - it
 // shatters in a sickly green cloud that clings to it
-MV.hange=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.6,-1.6),spot=FR(K,me,1.05,-.1);const n=enter(K,'hange',ent,spot,0,.45,22);n.full=true;
+MV.hange=(K,me,foe)=>{S3.tj.body(K,me,[[.45,{twist:.15,lean:.05}],[.95,{twist:.1}],[1.3,{}]]);const f=fwd(K,me),ent=FR(K,me,2.6,-1.6),spot=FR(K,me,1.05,-.1);const n=enter(K,'hange',ent,spot,0,.45,22);n.full=true;
  K.at(.45,()=>{face(n,me.pos);n.pose={aR:-1.3,aRz:-.3,aRf:-.6,aL:-.4,aLz:-.2,aLf:-.6,lean:.15,look:.05}});
  const sp=K.group(K.cyl(.04,.04,.5,0x6a6e78,0,0,0,6),K.cone(.055,.14,0xb8bcc4,0,.31,0,6));sp.position.set(0,-.42,.05);sp.rotation.x=Math.PI/2;
  K.at(.5,()=>{if(n.o.parent)n.b.aRf.add(sp);K.pose(me,{aL:-1.1,aLz:.2,aLf:-.6},.6)});

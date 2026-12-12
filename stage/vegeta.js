@@ -132,7 +132,7 @@ MV.galick=(K,me,foe)=>{const tw=K.toward(me);galickCharge(K,me,1.05);K.at(.25,()
  return 1.25};
 // Big Bang Attack: Vegeta thrusts one arm straight out with the palm open; a small blue-white sphere forms at the palm
 // in a ring of light, then launches as a big sphere that bursts on the enemy into a wide, slow dome.
-MV.big_bang=(K,me,foe)=>{const tw=K.toward(me);K.pose(me,{aL:-1.57,aLf:0,aLz:.1,aR:.3,aRz:.3,lLz:-.25,lRz:.25,crouch:.06},1.4);let bp=null;
+MV.big_bang=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:-.1,twist:.35,crouch:.14,lL:.25,lR:-.2}],[.75,{lean:-.12,twist:.4,crouch:.18}],[.9,{lean:.2,twist:-.3,crouch:.16,lL:-.35,lR:.3}],[1.4,{lean:.1,twist:-.15,crouch:.08,lL:-.2,lR:.15}],[1.75,{}]]);const tw=K.toward(me);K.pose(me,{aL:-1.57,aLf:0,aLz:.1,aR:.3,aRz:.3,lLz:-.25,lRz:.25,crouch:.06},1.4);let bp=null;
  K.lamp(0x3a6aff,(e)=>e.t<2.2&&[bp||K.chest(me),e.t<.55?e.t*.9:e.t<1.6?1:Math.max(0,1-(e.t-1.6)/.6)],2.6);
  const s=kiBall(K,.08,0x5a96ff,0xffffff);const ring=new K.T.Mesh(new K.T.RingGeometry(.25,.3,20),K.BM(0xdff0ff,.8));let from;
  K.add(s,(e)=>{const t=e.t;if(t<.55){const h=K.hand(me,'aL',.12);s.position.copy(h);bp=h;s.scale.setScalar(1+t/.55*2.5);ring.position.copy(h);ring.lookAt(K.chest(foe));ring.scale.setScalar(1+t*3);ring.material.opacity=.8*(1-t/.55)}
@@ -148,7 +148,7 @@ MV.armor=(K,me)=>{K.pose(me,{aL:-.3,aR:-.3,aLz:-.6,aRz:.6},1);const tw=K.toward(
  return 0};
 // Saiyan Pride: Vegeta folds his arms, lifts his chin and stares the enemy down; a thin gold aura flickers up around
 // him and the dust at his feet is pushed away in a ring.
-MV.pride=(K,me)=>{K.pose(me,{aL:-1.2,aR:-1.2,aLz:1,aRz:-1,aLf:-1.5,aRf:-1.5,lean:-.12},1.4);K.at(.2,()=>{K.aura(me,1,1.05,0xffe27a,0xfff4c0);K.flatRing(me.pos.clone().setY(.17),0xd8c8a0,1.8,.5,.45)});
+MV.pride=(K,me)=>{S3.tj.body(K,me,[[.2,{lean:-.2,crouch:.12}],[.9,{lean:-.25,crouch:.16}],[1.4,{lean:-.05}],[1.7,{}]]);K.pose(me,{aL:-1.2,aR:-1.2,aLz:1,aRz:-1,aLf:-1.5,aRf:-1.5,lean:-.12},1.4);K.at(.2,()=>{K.aura(me,1,1.05,0xffe27a,0xfff4c0);K.flatRing(me.pos.clone().setY(.17),0xd8c8a0,1.8,.5,.45)});
  K.at(.35,()=>{const gl=fxBox(K,.05,.05,.01,0xffffff,1);K.add(gl,(e)=>{gl.position.copy(K.head(me)).add(K.V(.07,-.02,K.toward(me)*.16));gl.scale.setScalar(1+Math.sin(Math.min(1,e.t/.3)*Math.PI)*3);return e.t<.3})});return 0};
 // Final Flash: Vegeta flings both arms wide to the sides with palms open while yellow energy gathers in both hands, then
 // slaps his palms together in front of him and releases a colossal yellow beam, the thickest of all his attacks, that
@@ -168,7 +168,7 @@ MV.gravity=(K,me)=>{const col=new K.T.Mesh(new K.T.CylinderGeometry(.8,.8,3.2,12
  K.at(.9,()=>{K.pose(me,{crouch:0,aL:-.2,aR:-.2,aLz:-.5,aRz:.5,aLf:-1.2,aRf:-1.2},.5)});return 0};
 // Scouter: Vegeta clicks his green scouter over his left eye and taps it; a green targeting frame closes in around the
 // enemy, locks on and pins them for a moment, then he pulls the scouter off.
-MV.scouter=(K,me,foe)=>{const b=me.b;K.pose(me,{aL:-2.4,aLz:.55,aLf:-1.6},1);K.at(.2,()=>{if(b.scouter)b.scouter.visible=true});K.at(1.6,()=>{if(me.b.scouter)me.b.scouter.visible=false});
+MV.scouter=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{lean:-.05,twist:-.15,lL:.1,lR:-.06}],[1.0,{lean:-.05,twist:-.15,lL:.1,lR:-.06}],[1.3,{}]]);const b=me.b;K.pose(me,{aL:-2.4,aLz:.55,aLf:-1.6},1);K.at(.2,()=>{if(b.scouter)b.scouter.visible=true});K.at(1.6,()=>{if(me.b.scouter)me.b.scouter.visible=false});
  K.at(.4,()=>{const fr=K.group();for(const [x,y] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const h=fxBox(K,.3,.07,.04,0x3cff7a,.95),v=fxBox(K,.07,.3,.04,0x3cff7a,.95);h.position.set(x*.5-x*.15,y*.7,0);v.position.set(x*.5,y*.7-y*.15,0);fr.add(h,v)}
   const dot=fxBox(K,.12,.12,.04,0xff3a3a,.95);fr.add(dot);K.add(fr,(e)=>{fr.position.copy(K.chest(foe));fr.quaternion.copy(K.s.cam.quaternion);const k=Math.max(0,1-e.t/.35);fr.scale.setScalar(1+k*1.8);dot.visible=e.t>.35&&Math.floor(e.t*8)%2===0;
    if(e.t>.35&&!e.lock){e.lock=1;K.pose(foe,{aL:.3,aR:.3,lean:-.1},.8);K.flatRing(foe.pos.clone().setY(.17),0x3cff7a,1.4,.4,.5)}return e.t<1.1})});return 0};

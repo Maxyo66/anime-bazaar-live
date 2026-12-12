@@ -225,7 +225,7 @@ MV.stone=(K,me)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRz:-.2,aRf:-.7,look:-.1
 // Equivalent Exchange (the first law of alchemy: to obtain, something of equal value must be lost): Ed spreads his
 // hands; on his left a heap of rubble comes apart into blue motes, they stream over him, and on his right they build
 // into a neat stone column of exactly the same bulk
-MV.exchange=(K,me)=>{const o0=me.o,f=fwd(K,me),r=K.V(1,0,0);swing(K,me,[[0,{aR:-.9,aRz:1.1,aRf:-.3,aL:-.9,aLz:-1.1,aLf:-.3,look:.05}],[1.2,{aR:-.9,aRz:1.1,aL:-.9,aLz:-1.1}],[1.4,UP]],{hold:.05,rate:12});
+MV.exchange=(K,me)=>{S3.tj.body(K,me,[[.3,{crouch:.2,lean:.2,lL:-.12,lR:.12}],[1.2,{crouch:.2,lean:.2,lL:-.12,lR:.12}],[1.6,{}]]);const o0=me.o,f=fwd(K,me),r=K.V(1,0,0);swing(K,me,[[0,{aR:-.9,aRz:1.1,aRf:-.3,aL:-.9,aLz:-1.1,aLf:-.3,look:.05}],[1.2,{aR:-.9,aRz:1.1,aL:-.9,aLz:-1.1}],[1.4,UP]],{hold:.05,rate:12});
  const L=me.pos.clone().addScaledVector(r,-.75).addScaledVector(f,.55),R=me.pos.clone().addScaledVector(r,.95).addScaledVector(f,.1);
  const heap=K.group();for(let i=0;i<9;i++){const c=K.box(.13+Math.random()*.08,.1+Math.random()*.08,.13,i%2?STONE:STONED,(Math.random()-.5)*.35,.05+(i%3)*.08,(Math.random()-.5)*.3);c.rotation.y=Math.random()*3;heap.add(c)}heap.position.copy(L).setY(0);heap.scale.setScalar(1.7);
  const col=K.group();const N=6;for(let i=0;i<N;i++){const b=K.box(.24,.1,.24,i%2?STONE:STONED,0,.05+i*.1,0);b.visible=false;col.add(b)}col.position.copy(R).setY(0);col.scale.setScalar(1.7);
@@ -238,7 +238,7 @@ MV.exchange=(K,me)=>{const o0=me.o,f=fwd(K,me),r=K.V(1,0,0);swing(K,me,[[0,{aR:-
 // State Alchemist Watch (Brotherhood: the silver pocket watch with the Amestris dragon on the lid, an amplifier and
 // proof of rank): he draws the watch from his belt on its chain, flips the lid open with his thumb; a glint, and a
 // clock face of light spins up round his feet, its hand sweeping round fast
-MV.watch=(K,me)=>{const o0=me.o;swing(K,me,[[0,{aR:-.3,aRz:-.2,aRf:-1.2}],[.2,{aR:-.9,aRz:-.3,aRf:-1.5,look:-.2}],[1.1,{aR:-.9,aRf:-1.5,look:-.2}],[1.3,UP]],{hold:.05,rate:16});
+MV.watch=(K,me)=>{S3.tj.body(K,me,[[.2,{lean:.1,crouch:.03}],[1.1,{lean:.1,crouch:.03}],[1.4,{}]]);const o0=me.o;swing(K,me,[[0,{aR:-.3,aRz:-.2,aRf:-1.2}],[.2,{aR:-.9,aRz:-.3,aRf:-1.5,look:-.2}],[1.1,{aR:-.9,aRf:-1.5,look:-.2}],[1.3,UP]],{hold:.05,rate:16});
  const w=K.group();const disc=K.cyl(.13,.13,.05,0xdfe4ec,0,0,0,14);disc.rotation.x=Math.PI/2;const lid=K.group();const ld=K.cyl(.13,.13,.025,0xc8ccd4,0,.13,0,14);ld.rotation.x=Math.PI/2;lid.add(ld);lid.position.y=0;w.add(disc,lid);
  const face=K.cyl(.11,.11,.012,0xf6f4ea,0,0,.022,14);face.rotation.x=Math.PI/2;w.add(face);w.children.forEach(m=>m.castShadow=false);
  K.at(.12,()=>K.add(w,(e)=>{if(me.o!==o0)return false;w.position.copy(K.hand(me,'aR',.05));w.lookAt(K.s.cam.position);lid.rotation.x=-ease(clamp01((e.t-.25)/.15))*1.9;return e.t<1.15}));
@@ -330,7 +330,7 @@ MV.izumi=(K,me)=>{const f=fwd(K,me),r=K.V(1,0,0),spot=me.pos.clone().addScaledVe
 // Winry's Wrench (Brotherhood: Winry, Ed's automail mechanic, never without her big wrench): she hurries in, sets the
 // wrench to the bolt at Ed's automail shoulder and cranks it round, sparks and a fresh shine; Ed rolls the arm, good
 // as new
-MV.winry=(K,me)=>{const f=fwd(K,me),r=K.V(1,0,0),spot=me.pos.clone().addScaledVector(r,.55).addScaledVector(f,-.15),ent=spot.clone().add(K.V(2.4,0,0));const n=spawn(K,'winry',ent,K.toward(me));enterRun(K,n,ent,spot,0,.38);
+MV.winry=(K,me)=>{S3.tj.body(K,me,[[1.05,{lean:-.1,twist:.35,lL:.2,lR:-.1}],[1.2,{lean:.2,twist:-.35,lL:-.3,lR:.25}],[1.5,{lean:.08}],[1.8,{}]]);const f=fwd(K,me),r=K.V(1,0,0),spot=me.pos.clone().addScaledVector(r,.55).addScaledVector(f,-.15),ent=spot.clone().add(K.V(2.4,0,0));const n=spawn(K,'winry',ent,K.toward(me));enterRun(K,n,ent,spot,0,.38);
  K.at(.4,()=>{face(n,me.pos);n.rate=20});for(let i=0;i<3;i++){K.at(.45+i*.2,()=>{n.pose={aR:-1.9,aRz:-.4,aRf:-.6,aL:-1.2,aLz:.2,aLf:-.8}});K.at(.55+i*.2,()=>{n.pose={aR:-1.3,aRz:.3,aRf:-1.2,aL:-1.2,aLz:.2,aLf:-.8};const p=K.hand(me,'aR').lerp(K.chest(me),.5).add(K.V(0,.25,0));for(let j=0;j<3;j++)spray(K,p.clone(),0xffe080,.5)})}
  K.at(.5,()=>heal(K,K.chest(me),10));
  swing(K,me,[[0,{}],[1.05,{aR:-.4,aRf:-1.6,aRz:.3}],[1.2,{aR:-1.6,aRf:-.2,aRz:-.2}],[1.35,{aR:-.4,aRf:-1.6}],[1.5,UP]],{hold:.05,rate:20});

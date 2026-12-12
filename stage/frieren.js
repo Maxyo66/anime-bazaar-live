@@ -43,13 +43,20 @@ function frBuild(K){const {g,b}=shinobi(K,{top:WH,pants:BLK,sleeve:WH,cuff:WH,sh
   b.hair.add(strand(K,HAIR,[[s*.13,.26,-.17],[s*.18,.19,-.21],[s*.205,.04,-.22],[s*.215,-.22,-.21],[s*.2,-.52,-.19],[s*.18,-.8,-.16],[s*.165,-1.0,-.14]],.068,.014,8));
   b.hair.add(strand(K,HAIRD,[[s*.15,.24,-.16],[s*.21,.14,-.19],[s*.24,-.05,-.19],[s*.245,-.35,-.18],[s*.225,-.62,-.16]],.035,.008))}
  b.head.add(b.hair);
- // the staff, gripped in the right hand: shaft, gold crescent head round a red orb
- const st=K.group(K.cyl(.03,.03,1.3,WOOD,0,.1,0,6),K.box(.06,.06,.06,GOLD,0,-.5,0));const hd=K.group();hd.position.y=.78;
- {const cr=new K.T.Mesh(new K.T.TorusGeometry(.12,.03,4,12,Math.PI*1.4),K.M(GOLD));cr.rotation.z=-Math.PI*.2;hd.add(cr);hd.add(K.ball(.07,0xd8201a,0,.0,0,1))}
- st.add(hd);st.userData.head=hd;st.position.y=-.36;b.aRf.add(st);b.staff=st;g.userData.b=b;return {g,b}}
-F.frieren={height:1.6,build:K=>frBuild(K).g};
+ // the staff (anime, Max 12-12 "the way she holds her staff doesn't look right"): about as tall as she is, a dark
+ // crimson shaft with gold bands and a gold butt cap, the head a big open gold crescent round a red orb. She grips it
+ // a third of the way up in a closed right fist (sword.js builds the fist round the shaft: b.gripR), the forearm
+ // brought forward so the staff stands slightly out in front of her, its foot by her right boot and the head up beside
+ // her face, leaning a little forward, clear of her face.
+ // st = the grip (its rotation.x is what staffAim flips to level it); tl = the resting tilt, eased out while she aims
+ const SH=0x6a1a22,st=K.group(),tl=K.group();st.add(tl);
+ tl.add(K.cyl(.024,.024,1.52,SH,0,.17,0,6),K.cyl(.034,.03,.07,GOLD,0,-.6,0,6),K.cyl(.032,.032,.035,GOLD,0,-.13,0,6),K.cyl(.032,.032,.035,GOLD,0,.13,0,6),K.cyl(.034,.03,.06,GOLD,0,.88,0,6));
+ const hd=K.group();hd.position.y=1.05;
+ {const cr=new K.T.Mesh(new K.T.TorusGeometry(.13,.028,5,14,Math.PI*1.45),K.M(GOLD));cr.rotation.z=-Math.PI*.22;hd.add(cr);hd.add(K.ball(.068,0xd8201a,0,.0,0,1));hd.add(K.cyl(.02,.03,.1,GOLD,0,-.13,0,6))}
+ tl.add(hd);st.userData.head=hd;st.userData.tilt=tl;st.userData.hilt=.1;st.position.y=-.36;tl.rotation.set(.5,0,-.06);b.aRf.add(st);b.staff=st;b.gripR=st;g.userData.b=b;return {g,b}}
+F.frieren={height:1.6,rest:{aR:-.12,aRz:.14,aRf:-.55},build:K=>frBuild(K).g};
 // the staff flips forward to point along the arm when she casts, then back upright
-function staffAim(K,me,t0,t1){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0||!me.b.staff)return false;const k=e.t<.12?ease(e.t/.12):e.t>t1-t0?1-ease(clamp01((e.t-(t1-t0))/.15)):1;me.b.staff.rotation.x=k*Math.PI;return e.t<t1-t0+.15}))}
+function staffAim(K,me,t0,t1){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0||!me.b.staff)return false;const k=e.t<.12?ease(e.t/.12):e.t>t1-t0?1-ease(clamp01((e.t-(t1-t0))/.15)):1;me.b.staff.rotation.x=k*Math.PI;const tl=me.b.staff.userData.tilt;if(tl){tl.position.y=.34*k;tl.rotation.x=.5*(1-k);tl.rotation.z=-.06*(1-k)}return e.t<t1-t0+.15}))}
 const tipOf=(K,f)=>{f.o.updateMatrixWorld(true);return f.b.staff.userData.head.getWorldPosition(K.V())};
 // a vertical magic circle standing in the air, facing along dir
 function vcircle(K,p,dir,r,col=MAG){const g=K.group(),c=tcircle(K,r,col);c.rotation.x=Math.PI/2;g.add(c);const inner=tcircle(K,r*.55,col);inner.rotation.x=Math.PI/2;g.add(inner);g.position.copy(p);g.lookAt(p.clone().add(dir));g.userData.op=o=>{c.userData.op(o);inner.userData.op(o)};g.userData.spin=t=>{c.rotation.y=t*1.5;inner.rotation.y=-t*2.2};return g}
@@ -99,7 +106,7 @@ function axeTo(K,n,to,d=.12){const ax=n.b.axe;if(!ax)return;const a=ax.rotation.
 // ---------- moves ----------
 // Zoltraak (anime: Frieren levels her staff, a great ornate white magic circle opens in front of the head, and a white
 // beam with a pale blue glow fires through it): she aims, the circle blooms and spins, the beam fires and strikes
-MV.zoltraak=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,aL:-.5,look:0}],[.2,AIM],[.75,AIM],[.95,REST]],{hold:.05,rate:20});staffAim(K,me,.05,.75);
+MV.zoltraak=(K,me,foe)=>{S3.tj.body(K,me,[[.18,{lean:-.06,twist:.25,crouch:.06,lL:.15,lR:-.1}],[.3,{lean:.12,twist:-.2,crouch:.1,lL:-.25,lR:.2}],[.75,{lean:.08,twist:-.15,crouch:.06,lL:-.2,lR:.15}],[1.05,{}]]);const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,aL:-.5,look:0}],[.2,AIM],[.75,AIM],[.95,REST]],{hold:.05,rate:20});staffAim(K,me,.05,.75);
  let vc;K.at(.22,()=>{if(me.o!==o0)return;const t=tipOf(K,me),d=K.chest(foe).sub(t).normalize();vc=vcircle(K,t.addScaledVector(d,.3),d,.6);K.add(vc,(e)=>{vc.userData.spin(e.t);const s=e.t<.12?e.t/.12:1;vc.scale.setScalar(.2+s*.8);vc.userData.op(.9*(e.t>.5?Math.max(0,1-(e.t-.5)/.2):1));return e.t<.7})});
  K.at(.45,()=>{if(me.o!==o0)return;const a=tipOf(K,me);beam(K,a,K.chest(foe),.06,MAG2,.3)});
  K.at(.47,()=>{K.impact(.06,1.4);K.knock(foe,.4,0);K.ring(K.chest(foe),MAG,.9,.2,.6);spray(K,K.chest(foe),0xffffff,1)});
@@ -107,7 +114,7 @@ MV.zoltraak=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,aL:-.5,lo
 // Ordinary Offensive Magic (anime: the mass-produced Zoltraak; against Aura's army Frieren fires a storm of beams from a
 // ring of circles round her): she raises her staff and a ring of white circles opens in the air round and behind her;
 // two volleys of beams rake the enemy
-MV.grand_zoltraak=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);swing(K,me,[[0,{aR:-2.3,aRf:-.2,aL:-.6,aLz:-.5,look:.15}],[1.2,{aR:-2.3,aRf:-.2,aL:-.6,aLz:-.5,look:.15}],[1.4,REST]],{hold:.05,rate:16});
+MV.grand_zoltraak=(K,me,foe)=>{S3.tj.body(K,me,[[.5,{lean:-.12,twist:.2,crouch:.12,lL:.2,lR:-.15}],[1.15,{lean:-.15,twist:.25,crouch:.16,lL:.22,lR:-.16}],[1.3,{lean:.2,twist:-.25,crouch:.14,lL:-.35,lR:.28}],[1.75,{}]]);const o0=me.o,f=fwd(K,me);swing(K,me,[[0,{aR:-2.3,aRf:-.2,aL:-.6,aLz:-.5,look:.15}],[1.2,{aR:-2.3,aRf:-.2,aL:-.6,aLz:-.5,look:.15}],[1.4,REST]],{hold:.05,rate:16});
  const cs=[];K.at(.2,()=>{if(me.o!==o0)return;for(let i=0;i<6;i++){const a=(i/5-.5)*2.4,p=me.pos.clone().add(K.V(0,1.4+Math.cos(a*1.3)*.6,0)).addScaledVector(K.V(f.z,0,-f.x),Math.sin(a)*1.3).addScaledVector(f,-.2);
   const d=K.chest(foe).sub(p).normalize();const c=vcircle(K,p,d,.24);cs.push(c);K.at(i*.04,()=>K.add(c,(e)=>{c.userData.spin(e.t);c.scale.setScalar(Math.min(1,e.t/.12));c.userData.op(.9*(e.t>.95?Math.max(0,1-(e.t-.95)/.2):1));return e.t<1.15}))}});
  for(const [v,t0] of [[0,.55],[1,.85]])cs.length,K.at(t0,()=>{cs.forEach((c,i)=>K.at(i*.03,()=>{if(!c.parent)return;const a=c.position.clone(),b=K.chest(foe).add(K.V((Math.random()-.5)*.3,(Math.random()-.5)*.4,0));beam(K,a,b,.045,MAG2,.2)}))});
@@ -116,7 +123,7 @@ MV.grand_zoltraak=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);swing(K,me,[[0,{aR:-2.3
 // Barrier-Breaking Zoltraak (anime: a vast dome barrier, banded in rainbow light, pierced from above by a single beam):
 // a great banded dome closes over the enemy; Frieren points her staff skyward, a circle opens high above, and one
 // focused beam drives straight down through the dome, which cracks and bursts apart
-MV.barrier_break=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-2.9,aRf:-.1,aL:-.5,look:.3}],[1.1,{aR:-2.9,aRf:-.1,look:.3}],[1.3,REST]],{hold:.05,rate:16});
+MV.barrier_break=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:-.15,crouch:.04,lL:.12,lR:-.08}],[1.05,{lean:-.2,crouch:.08,lL:.16,lR:-.1}],[1.2,{lean:.18,crouch:.16,lL:-.25,lR:.2}],[1.6,{}]]);const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-2.9,aRf:-.1,aL:-.5,look:.3}],[1.1,{aR:-2.9,aRf:-.1,look:.3}],[1.3,REST]],{hold:.05,rate:16});
  const dome=K.group();const bands=[0x8ad8a0,0xe8e0a0,0xd88ab0,0x8ab8e8,0xd8f0ff];for(let i=0;i<5;i++){const m=new T.Mesh(new T.SphereGeometry(1.3,20,10,0,Math.PI*2,i/5*Math.PI/2,Math.PI/10),K.BM(bands[i],.4));m.material.side=T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;dome.add(m)}
  K.at(.05,()=>K.add(dome,(e)=>{dome.position.copy(foe.pos);const s=e.t<.25?ease(e.t/.25):1;dome.scale.setScalar(s);if(e.t>=.95){dome.parent&&dome.parent.remove(dome);return false}return true}));
  const top=()=>foe.pos.clone().add(K.V(0,4.2,0));let vc;K.at(.45,()=>{vc=vcircle(K,top(),K.V(0,-1,0),.55);K.add(vc,(e)=>{vc.userData.spin(e.t);vc.scale.setScalar(Math.min(1,e.t/.15));vc.userData.op(.9*(e.t>.6?Math.max(0,1-(e.t-.6)/.2):1));return e.t<.8});
@@ -128,7 +135,7 @@ MV.barrier_break=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-2.9,aRf:-.
  K.lamp(MAG2,(e)=>e.t<1.5&&[foe.pos.clone().add(K.V(0,1.5,0)),e.t<.8?0:Math.max(0,1.1-(e.t-.8)*1.6)],1.3);return .95};
 // Defensive Magic (anime: a clear bubble of pale blue light closes round Frieren and those she protects): a sphere of
 // light grows round her from the staff, its surface rippling, and holds, then fades
-MV.def_magic=(K,me)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.0,aRf:-.6,aL:-.8,aLz:.4,aLf:-.5}],[1.1,{aR:-1.0,aRf:-.6,aL:-.8,aLz:.4}],[1.3,REST]],{hold:.05,rate:16});
+MV.def_magic=(K,me)=>{S3.tj.body(K,me,[[.15,{crouch:.14,lean:.1,lL:-.15,lR:.15}],[1.1,{crouch:.14,lean:.1,lL:-.15,lR:.15}],[1.4,{}]]);const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.0,aRf:-.6,aL:-.8,aLz:.4,aLf:-.5}],[1.1,{aR:-1.0,aRf:-.6,aL:-.8,aLz:.4}],[1.3,REST]],{hold:.05,rate:16});
  const sh=K.group();const s1=new T.Mesh(new T.SphereGeometry(1,18,12),K.BM(0x9ad0ff,.22));s1.material.depthWrite=false;s1.castShadow=false;const s2=new T.Mesh(new T.SphereGeometry(1.01,18,12),K.BM(0xdff2ff,.35));s2.material.wireframe=true;s2.castShadow=false;sh.add(s1,s2);
  K.at(.15,()=>K.add(sh,(e)=>{if(me.o!==o0)return false;sh.position.copy(me.pos).add(K.V(0,.7,0));const s=e.t<.25?ease(e.t/.25):1;sh.scale.set(s*.95,s*1.0,s*.95);s2.rotation.y=e.t*.6;const f=e.t>1.0?Math.max(0,1-(e.t-1.0)/.3):1;s1.material.opacity=.22*f*(1+Math.sin(e.t*6)*.15);s2.material.opacity=.35*f;return e.t<1.3}));
  K.at(.4,()=>K.flatRing(me.pos.clone().setY(.1),MAG2,1.1,.3,.5));return 0};
@@ -170,7 +177,7 @@ MV.vollzanbel=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,crouch:
 // Sorganeil (anime: the paralysis spell; golden rings of light wrap the target, which can't move while Frieren looks
 // at it): she fixes the enemy with her eyes and points her staff; three golden rings spin up round it at angles and lock
 // it rigid in place, then break
-MV.sorganeil=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.2,aRf:-.4,look:.05}],[.25,AIM],[1.3,AIM],[1.5,REST]],{hold:.05,rate:18});staffAim(K,me,.1,1.3);
+MV.sorganeil=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:.08,twist:-.15,crouch:.05,lL:-.18,lR:.12}],[1.3,{lean:.1,twist:-.18,crouch:.06,lL:-.2,lR:.14}],[1.6,{}]]);const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.2,aRf:-.4,look:.05}],[.25,AIM],[1.3,AIM],[1.5,REST]],{hold:.05,rate:18});staffAim(K,me,.1,1.3);
  const rs=[];for(let i=0;i<3;i++){const r=new T.Mesh(new T.TorusGeometry(.62,.03,4,28),K.BM(0xffe070,.95));r.castShadow=false;rs.push(r)}
  K.at(.35,()=>{if(me.o!==o0)return;beam(K,tipOf(K,me),K.chest(foe),.015,0xffe070,.15,0xfff4c0)});
  K.at(.42,()=>{rs.forEach((r,i)=>K.add(r,(e)=>{r.position.copy(K.chest(foe));r.rotation.set(Math.PI/2+(i-1)*.35+Math.sin(e.t*2+i)*.08,0,e.t*(i%2?1:-1)*1.2);r.position.y+=(i-1)*.32;const s=e.t<.18?1.8-ease(e.t/.18)*.8:1;r.scale.setScalar(s);r.material.opacity=.95*(e.t>1.0?Math.max(0,1-(e.t-1.0)/.15):1);return e.t<1.15}));
@@ -206,7 +213,7 @@ MV.mimic=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.9;const 
 // flame, so huge it fills the sky over the battlefield): she lowers her staff and opens her eyes; the aura bursts up
 // round her in one continuous shape, its edge rippling and streaming upward, wisps of light racing up through it, and
 // its weight presses the enemy down
-MV.mana_suppress=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{look:-.15,aR:-.3,aL:-.2}],[.3,{look:.1,aR:-.4,aL:-.4,aLz:-.4,aRz:.3}],[1.6,{look:.1}],[1.8,REST]],{hold:.05,rate:10});
+MV.mana_suppress=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.06,lean:-.05}],[1.6,{crouch:.06,lean:-.05}],[1.85,{}]]);const o0=me.o,T=K.T;swing(K,me,[[0,{look:-.15,aR:-.3,aL:-.2}],[.3,{look:.1,aR:-.4,aL:-.4,aLz:-.4,aRz:.3}],[1.6,{look:.1}],[1.8,REST]],{hold:.05,rate:10});
  // one aura shell: a lathe outline wide at the base, tapering into a tall flickering crown; vertices ripple upward
  const shell=(R,H,col,op)=>{const pts=[];for(let i=0;i<=14;i++){const t=i/14;pts.push(new T.Vector2(Math.max(.02,R*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.15+.08)),.7)*(1-t*.55)),t*H))}
   const geo=new T.LatheGeometry(pts,24),m=new T.Mesh(geo,K.BM(col,op));m.material.side=T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;const base=geo.attributes.position.array.slice();m.userData.base=base;return m};
@@ -238,7 +245,7 @@ MV.thousand_years=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),T=K.T;swing(K,me,[[0,{l
  K.lamp(0xdff0ff,(e)=>e.t<1.9&&[mid.clone().add(K.V(0,1.5,0)),e.t<.2?0:e.t<1.4?.7:Math.max(0,.7-(e.t-1.4)*1.6)],1);return .95};
 // Grimoire (anime: Frieren collects grimoires of ordinary spells; she reads with the book held open in both hands): a
 // dark book opens in her hands, pages riffle, and lines of glowing runes lift off the pages and flow into her staff's orb
-MV.grimoire=(K,me)=>{const o0=me.o;const st=me.b.staff;
+MV.grimoire=(K,me)=>{S3.tj.body(K,me,[[.18,{lean:.12,crouch:.04}],[1.2,{lean:.12,crouch:.04}],[1.5,{}]]);const o0=me.o;const st=me.b.staff;
  if(st)K.add(K.group(),(e)=>{if(me.o!==o0){st.scale.setScalar(1);st.visible=true;return false}const k=e.t<.15?1-e.t/.15:e.t>1.2?clamp01((e.t-1.2)/.15):0;st.scale.setScalar(Math.max(.01,k));st.visible=k>.02;
   if((e.t<.15||e.t>1.2)&&Math.random()<.5){me.o.updateMatrixWorld(true);const p=K.hand(me,'aR');const s=fxBox(K,.04,.04,.04,MAG,.9);s.position.copy(p).add(K.V((Math.random()-.5)*.3,Math.random()*.6,(Math.random()-.5)*.3));K.add(s,(e2)=>{s.position.y+=.01;s.material.opacity=.9*(1-e2.t/.4);return e2.t<.4})}
   if(e.t>=1.35){st.scale.setScalar(1);st.visible=true;return false}return true});swing(K,me,[[0,{aR:-.4,aRf:-.4}],[.18,{aR:-1.0,aRz:-.35,aRf:-1.1,aL:-1.0,aLz:.35,aLf:-1.1,look:-.3}],[1.2,{aR:-1.0,aRz:-.35,aRf:-1.1,aL:-1.0,aLz:.35,aLf:-1.1,look:-.3}],[1.4,REST]],{hold:.05,rate:16});

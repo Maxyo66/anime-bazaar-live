@@ -202,7 +202,7 @@ function vine(K,col=0x8a4ac0,N=10){const g=K.group();for(let i=0;i<N;i++){const 
 // Joseph: Hermit Purple (the card: purple vines streaming from Joseph's hand): Joseph thrusts out his gloved hand and
 // purple thorny vines pour out of it, snake across to Jotaro and coil up his arm, crackling with Joseph's golden Hamon -
 // Jotaro's fists charge up
-MV.joseph=(K,me,foe)=>{const ent=beside(K,me,foe,3.4),spot=beside(K,me,foe,1.2);const n=enter(K,'joseph',ent,spot,0,.5,20);n.full=true;
+MV.joseph=(K,me,foe)=>{S3.tj.body(K,me,[[.5,{twist:.2,lean:.05}],[.9,{twist:.2}],[1.3,{}]]);const ent=beside(K,me,foe,3.4),spot=beside(K,me,foe,1.2);const n=enter(K,'joseph',ent,spot,0,.5,20);n.full=true;
  K.at(.5,()=>{face(n,K.chest(me));n.pose={aR:-1.57,aRz:-.05,aRf:0,aL:-.4,aLz:.3,aLf:-.6,lean:.05}});const vs=[];
  K.at(.6,()=>{for(let i=0;i<3;i++){const v=vine(K);vs.push(v);K.add(v,(e)=>{if(!n.o.parent)return false;const a=hand(K,n,'aR'),b2=K.hand(me,'aR').add(K.V(0,i*.15,0));const k=e.t<.3?ease(e.t/.3):e.t>1.2?Math.max(.01,1-(e.t-1.2)/.25):1;v.userData.set(a,b2,k,e.t+i,.12);return e.t<1.45})}});
  // the vines coil round Jotaro's arm: rings of purple and golden ripples of Hamon running up them

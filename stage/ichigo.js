@@ -352,7 +352,7 @@ MV.flash_step=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x),home=me.
 // Substitute Badge (anime: the wooden Soul Reaper badge with the skull; it pulls his soul out of his body and, held
 // up, glows red with reiatsu, ep. 348): he holds the badge up in his left hand, it glows red, and a band of red
 // reiatsu sweeps out round him as a guard
-MV.badge=(K,me)=>{const o0=me.o;const bd=K.group(K.box(.16,.18,.03,0x8a5a2a,0,0,0),K.box(.1,.1,.035,0xe8e0d0,0,.01,0),K.box(.03,.03,.037,0x101010,-.025,.02,0),K.box(.03,.03,.037,0x101010,.025,.02,0),K.box(.04,.015,.037,0x101010,0,-.025,0));
+MV.badge=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:-.12,twist:-.2,lL:.1,lR:-.08}],[1.2,{lean:-.12,twist:-.2,lL:.1,lR:-.08}],[1.5,{}]]);const o0=me.o;const bd=K.group(K.box(.16,.18,.03,0x8a5a2a,0,0,0),K.box(.1,.1,.035,0xe8e0d0,0,.01,0),K.box(.03,.03,.037,0x101010,-.025,.02,0),K.box(.03,.03,.037,0x101010,.025,.02,0),K.box(.04,.015,.037,0x101010,0,-.025,0));
  swing(K,me,[[0,{...G0}],[.3,{aL:-1.9,aLz:.0,aLf:-1.0,look:.08}],[1.2,{aL:-1.9,aLz:0,aLf:-1.0}],[1.45,G0]],{hold:.1,rate:20});bd.position.copy(K.hand(me,'aL'));
  K.at(.2,()=>K.add(bd,(e)=>{if(me.o!==o0)return false;bd.position.copy(K.hand(me,'aL',.06));bd.lookAt(K.head(me).lerp(K.s.cam.position,.0).add(fwd(K,me).multiplyScalar(-2)));const g=Math.min(1,e.t/.3);bd.children[0].material.color.setHex(e.t>.3?0xd8402a:0x8a5a2a);return e.t<1.15}));
  K.at(.5,()=>{K.flatRing(me.pos.clone().setY(.1),RED,1.2,.4,.6);K.aura(me,.7,.9,0x8a1a1a,0xff6a4a)});
@@ -421,7 +421,7 @@ MV.mugetsu=(K,me,foe)=>{const back=tempForm(K,me,'ichigo_mugetsu');const o0=me.o
 // Complete Fullbring (anime: the Substitute badge becomes his Fullbring - white armour striped in black over him and
 // the blade at his hand, ep. 343-348): he holds out the badge, light pours out of it and wraps him, and he stands in
 // the white Fullbring armour; it lasts a few seconds and falls away to his uniform
-MV.complete_fullbring=(K,me)=>{let back=null;me.flags.hold=K.now()+1.2;const o0=me.o;
+MV.complete_fullbring=(K,me)=>{S3.tj.body(K,me,[[.3,{crouch:.15,lean:.1,twist:-.15}],[.7,{crouch:.12,lean:.08}],[1.0,{}]]);let back=null;me.flags.hold=K.now()+1.2;const o0=me.o;
  swing(K,me,[[0,{...G0}],[.3,{aL:-1.6,aLz:.1,aLf:-.4,look:.1}],[.7,{aL:-1.6,aLz:.1,aLf:-.4}],[.9,G0]],{hold:.05,rate:22});
  K.at(.3,()=>{if(me.o!==o0)return;const p=K.hand(me,'aL',.05);for(let i=0;i<18;i++)K.at(i*.02,()=>{const a=Math.random()*Math.PI*2,r=.6+Math.random()*.4,y=Math.random()*1.7;const s=fxBox(K,.04,.25,.04,i%3?0xf0f4ff:0x6ad0a0,.85);s.position.copy(me.pos).add(K.V(Math.cos(a)*r,y,Math.sin(a)*r));const to=me.pos.clone().add(K.V(0,y,0));K.add(s,(e)=>{const k=clamp01(e.t/.3);s.position.lerp(to,k*.25);s.material.opacity=.85*(1-k);return k<1})})});
  K.at(.72,()=>{back=tempForm(K,me,'ichigo_fullbring');K.ring(K.chest(me),0xf0f4ff,1.1,.25,.6);K.flatRing(me.pos.clone().setY(.1),0xf0f4ff,1.2,.3,.5)});

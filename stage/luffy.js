@@ -232,7 +232,7 @@ MV.gear4=(K,me,foe)=>{const prev=me.fig==='luffy_g4'?'luffy':(me.fig==='luffy_g2
 
 // Meat on the Bone: a huge drumstick appears in Luffy's hands; he chomps it down in three big bites (it shrinks each
 // time), his belly balloons out round like the anime gag, then it pops back as he pats it.
-MV.meat=(K,me)=>{const meat=K.group(K.box(.08,.8,.08,0xf2ead8,0,0,0),K.box(.16,.1,.16,0xf2ead8,0,.42,0),K.box(.16,.1,.16,0xf2ead8,0,-.42,0));const chunk=K.ball(.3,0xa0522d,0,.02,0,1);chunk.scale.set(1,1.4,1);meat.add(chunk);meat.rotation.z=1.2;
+MV.meat=(K,me)=>{S3.tj.body(K,me,[[.9,{lean:-.05}],[1.25,{lean:.15,crouch:.08}],[1.8,{lean:.05}],[2.2,{}]]);const meat=K.group(K.box(.08,.8,.08,0xf2ead8,0,0,0),K.box(.16,.1,.16,0xf2ead8,0,.42,0),K.box(.16,.1,.16,0xf2ead8,0,-.42,0));const chunk=K.ball(.3,0xa0522d,0,.02,0,1);chunk.scale.set(1,1.4,1);meat.add(chunk);meat.rotation.z=1.2;
  hold(K,me,{aL:-1.1,aR:-1.1,aLz:.35,aRz:-.35,aLf:-1.1,aRf:-1.1,lean:-.05},1.3);let bites=0;
  K.add(meat,(e)=>{meat.position.copy(K.head(me)).add(K.V(0,-.2,K.toward(me)*.3));const nb=Math.min(3,Math.floor(e.t/.35));if(nb>bites){bites=nb;chunk.scale.multiplyScalar(.7);K.impact(.02,.4);me.pose.look=.15}else if(e.t%.35>.15)me.pose.look=-.1;return e.t<1.25});
  K.at(1.25,()=>{hold(K,me,{look:-.15,aL:.1,aR:-.6,aRz:-.3,aRf:-.6,lean:-.15},.9);balloon(K,me,.75,t=>t<.15?t/.15:t<.6?1:Math.max(0,1-(t-.6)/.15),1.05);
@@ -275,14 +275,14 @@ MV.sunny=(K,me,foe)=>{const tw=K.toward(me);const ship=K.group();const HULL=0xc8
   if(t>.6&&!e.sh){e.sh=1;K.impact(.04,.8);K.dust(spot,8,.25);const gl=fxBox(K,2.4,.12,1,0xfff6c8,.6);K.add(gl,(e2)=>{gl.position.copy(ship.position).add(K.V(-1.2+e2.t*3,.35,0));gl.scale.x=.3;gl.material.opacity=.6*(1-e2.t/.8);return e2.t<.8})}return t<2.4});return 0};
 // Chopper: Chopper scampers in with his backpack, pulls out a roll of bandages and wraps Luffy's arm while a soft green
 // medical glow spreads over him, then gives a little salute and runs off.
-MV.chopper=(K,me)=>{const spot=side(K,me,.85,.3);friend(K,me,'chopper',spot,1.4,(n,t)=>{n.b.aR.rotation.x=-1.4+Math.sin(t*14)*.4;n.b.aL.rotation.x=-1.2;if(t>1.15)n.b.aR.rotation.x=-2.8});
+MV.chopper=(K,me)=>{S3.tj.body(K,me,[[.1,{lean:.06,twist:.15}],[.5,{lean:.08}],[1.0,{}]]);const spot=side(K,me,.85,.3);friend(K,me,'chopper',spot,1.4,(n,t)=>{n.b.aR.rotation.x=-1.4+Math.sin(t*14)*.4;n.b.aL.rotation.x=-1.2;if(t>1.15)n.b.aR.rotation.x=-2.8});
  K.at(.5,()=>{const bd=fxBox(K,.18,.05,.18,0xffffff,.95);bd.castShadow=false;K.add(bd,(e)=>{bd.position.copy(K.hand(me,'aL')).add(K.V(0,.1+Math.sin(e.t*16)*.05,0));bd.rotation.y=e.t*14;return e.t<.9});
   const gl=K.glow(.55,0x7aff9a,.2);gl.scale.set(.8,1.5,.8);gl.castShadow=false;K.add(gl,(e)=>{gl.position.copy(K.chest(me));gl.material.opacity=.24*Math.min(1,e.t/.2)*(1-e.t/1.1);return e.t<1.1});
   for(let i=0;i<6;i++)K.at(.1+i*.12,()=>{const c=K.group(fxBox(K,.16,.05,.05,0x9affb0,.9),fxBox(K,.05,.16,.05,0x9affb0,.9));const p=K.chest(me).add(K.V((Math.random()-.5)*.6,(Math.random()-.5)*.5,(Math.random()-.5)*.4));c.position.copy(p);K.add(c,(e)=>{c.position.y+=.012;c.quaternion.copy(K.s.cam.quaternion);return e.t<.6})})});
  hold(K,me,{aL:-1.2,aLz:.3},1.4);return 0};
 // Straw Hat Rally: a pole shoots up behind Luffy and the Straw Hat Jolly Roger unfurls on it, flapping, while he thrusts
 // a fist into the air.
-MV.crew_rally=(K,me)=>{const tw=K.toward(me);const pole=K.group(K.box(.07,2.2,.07,0x6a4a2a,0,1.1,0));const flag=K.group(K.box(1,.66,.03,0x141418,.5,0,0),K.ball(.13,0xf4f2ea,.5,.04,.03,0),K.box(.08,.06,.02,0x141418,.46,.04,.12),K.box(.08,.06,.02,0x141418,.56,.04,.12),
+MV.crew_rally=(K,me)=>{S3.tj.body(K,me,[[.2,{crouch:.15,lean:.1}],[.4,{lean:-.2,lL:-.15,lR:.1}],[1.2,{lean:-.15,lL:-.12,lR:.08}],[1.6,{}]]);const tw=K.toward(me);const pole=K.group(K.box(.07,2.2,.07,0x6a4a2a,0,1.1,0));const flag=K.group(K.box(1,.66,.03,0x141418,.5,0,0),K.ball(.13,0xf4f2ea,.5,.04,.03,0),K.box(.08,.06,.02,0x141418,.46,.04,.12),K.box(.08,.06,.02,0x141418,.56,.04,.12),
   K.cyl(.2,.2,.025,STRAW,.5,.16,.03,10),K.cyl(.1,.11,.06,STRAW,.5,.2,.03,10),K.cyl(.105,.105,.03,BAND,.5,.18,.03,10));
  for(const r of [.6,-.6]){const bn=K.box(.5,.05,.03,0xf4f2ea,.5,-.12,.02);bn.rotation.z=r;flag.add(bn)}flag.children.forEach(c=>{if(c.geometry.type==='CylinderGeometry'){c.rotation.x=Math.PI/2}});flag.position.y=1.9;flag.scale.setScalar(1.45);pole.scale.x=1.3;pole.add(flag);
  const at=me.pos.clone().add(K.V(-.55,0,-tw*.5));pole.position.copy(at);

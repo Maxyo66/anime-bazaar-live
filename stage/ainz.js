@@ -174,7 +174,7 @@ MV.ainz_grasp=(K,me,foe)=>{const o0=me.o;me.flags.hold=K.now()+1.9;glowEyes(me,t
 // hand at the ground; black sludge wells up into a pool and a pillar of it rises and takes shape as the Death Knight,
 // who throws its head back in a howl, raises its tower shield and charges, smashing the shield into the enemy; then it
 // stands guard and sinks back into the dark
-MV.ainz_knight=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;const at=FR(K,me,1.35,.5);
+MV.ainz_knight=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:.05,twist:.2,lL:.1}],[1.0,{lean:.05,twist:.2,lL:.1}],[1.3,{}]]);const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;const at=FR(K,me,1.35,.5);
  swing(K,me,[[0,REST],[.25,{aL:-1.0,aLz:-.35,aLf:-.25,look:.1,lean:.05}],[1.0,{aL:-1.0,aLz:-.35,aLf:-.25}],[1.35,REST]],{hold:.05,rate:20});curl(me,'L',-.2);K.at(1.3,()=>curl(me,'L',0));
  pool(K,at.clone().setY(0),.9,2.6,0x3a0a12);K.at(.15,()=>mist(K,at,6,0x140a10,.4,1));
  const n=spawn(K,'deathknight',at,1);n.rate=16;n.full=true;n.h=2.3;n.o.rotation.y=Math.atan2(foe.pos.x-at.x,foe.pos.z-at.z);n.o.position.y=-2.5;
@@ -188,7 +188,7 @@ MV.ainz_knight=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;
 // Summon Undead: Elemental Skull (the card: a giant glowing skull beside Ainz): a summoning circle opens beside him and
 // the great skull rises out of it in a storm of green motes, hovers, and its jaw drops - it spits three elemental bolts
 // one after another (fire, frost, lightning), then fades into motes
-MV.ainz_skull=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+.9;const at=FR(K,me,1.6,-.2);
+MV.ainz_skull=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{lean:-.12,crouch:.08}],[.7,{lean:-.15,crouch:.1,lL:-.12,lR:.1}],[1.0,{}]]);const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+.9;const at=FR(K,me,1.6,-.2);
  swing(K,me,[[0,REST],[.2,{aR:-2.4,aRz:.4,aRf:-.3,look:.1}],[.7,{aR:-2.4,aRz:.4,aRf:-.3}],[.95,REST]],{hold:.05,rate:20});
  const fc=flatC(K,at.clone().setY(.06),1.0,0x6affc8,{runes:18,star:5,op:.7});showCircle(K,fc,0,1.0,1.5);
  const n=spawn(K,'eskull',at,1);n.o.rotation.y=Math.atan2(foe.pos.x-at.x,foe.pos.z-at.z);n.o.scale.setScalar(.01);
@@ -218,7 +218,7 @@ MV.ainz_negative=(K,me,foe)=>{const o0=me.o,T=K.T;me.flags.hold=K.now()+1.8;glow
 // Delay Magic (the card: golden magic circles hanging in the air in front of the Death Knights, waiting): Ainz traces a
 // circle in the air with one finger; three golden circles open around him one by one and hang there, turning slowly,
 // held; then they fold small and slip into his palm, stored for later - a thin gold shell closes round him
-MV.ainz_delay=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=K.now()+1.8;
+MV.ainz_delay=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:.05,twist:-.2}],[.62,{lean:.12,twist:-.25,lL:-.15,lR:.12}],[1.1,{lean:.05}],[1.4,{}]]);const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=K.now()+1.8;
  K.add(K.group(),(e)=>{if(me.o!==o0)return false;const a=e.t*7;if(e.t<.6)me.pose={...me.pose,aR:-1.35+Math.sin(a)*.25,aRz:.3+Math.cos(a)*.25,aRf:-.3};return e.t<.62});K.at(.62,()=>swing(K,me,[[0,{aR:-1.35,aRz:.3,aRf:-.3}],[.25,{aR:-.9,aRz:0,aRf:-1.3,look:.1}],[.8,{aR:-.9,aRf:-1.3}],[1.1,REST]],{hold:.05,rate:20}));
  const spots=[[.95,1.5,.0],[-.2,1.1,.75],[-.2,1.1,-.75]];const cs=[];
  spots.forEach(([df,y,dx],i)=>{const c=mcircle(K,.42,GLD,{runes:16,star:i===0?6:5,op:.85});const p=me.pos.clone().addScaledVector(f,df).addScaledVector(sd,dx).setY(y);c.position.copy(p);c.lookAt(p.clone().addScaledVector(f,1).addScaledVector(sd,dx*.7));c.scale.setScalar(.01);cs.push(c);
@@ -230,7 +230,7 @@ MV.ainz_delay=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.ho
 // Staff of Ainz Ooal Gown (the card: Ainz with the guild staff, the seven serpents and their gems at its head): the staff
 // gathers in his hand out of gold light, he raises it high, and one by one the seven gems light; a dark red aura of
 // wailing shapes spirals up round the staff, then he lowers it and it fades back into his inventory
-MV.ainz_staff=(K,me,foe)=>{const o0=me.o;me.flags.hold=K.now()+2.2;staffOn(K,me,true);glowEyes(me,true);
+MV.ainz_staff=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{crouch:.12,lean:.05}],[.75,{lean:-.15}],[1.2,{crouch:.15,lean:.15,lL:-.15,lR:.12}],[2.0,{lean:.05}],[2.3,{}]]);const o0=me.o;me.flags.hold=K.now()+2.2;staffOn(K,me,true);glowEyes(me,true);
  swing(K,me,[[0,{aR:-.3,aRz:.1,aRf:-1.25,gx:0}],[.4,{aR:-.35,aRz:.15,aRf:-1.25,gx:0}],[.75,{aR:-2.1,aRz:.25,aRf:-.5,gx:-.9,look:-.15,lean:-.06},'out'],[1.6,{aR:-2.1,aRz:.25,aRf:-.5,gx:-.9}],[1.95,{aR:-.3,aRz:.1,aRf:-1.25,gx:0}]],{hold:.1,rate:20});
  const gems=me.b.staff?me.b.staff.gems:[];K.add(K.group(),(e)=>{if(me.o!==o0)return false;gems.forEach((g,i)=>{const on=e.t>.75+i*.09&&e.t<1.9;g.scale.setScalar(on?1.6+Math.sin(e.t*12+i)*.2:1)});return e.t<1.95});
  const top=()=>{me.o.updateMatrixWorld(true);return me.b.staff.localToWorld(K.V(0,0,1.35))};
@@ -245,7 +245,7 @@ MV.ainz_staff=(K,me,foe)=>{const o0=me.o;me.flags.hold=K.now()+2.2;staffOn(K,me,
 // up his bones from the feet to the skull until his whole frame glows like beryl; a faceted emerald shell flickers round
 // him and turns the next blows aside
 function berylOverlay(K,me){const o=ghostMesh(K,me.o,.55,.0);o.material=K.BM(0x4aff8a,.4);o.material.depthWrite=false;o.renderOrder=5;return o}
-MV.ainz_beryl=(K,me,foe)=>{const o0=me.o,T=K.T;me.flags.hold=K.now()+1.8;glowEyes(me,true);
+MV.ainz_beryl=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.4,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.7,{}]]);const o0=me.o,T=K.T;me.flags.hold=K.now()+1.8;glowEyes(me,true);
  swing(K,me,[[0,REST],[.25,{aR:-.6,aRz:.6,aRf:-.6,aL:-.6,aLz:-.6,aLf:-.6,look:-.1,lean:-.05}],[1.4,{aR:-.6,aRz:.6,aRf:-.6,aL:-.6,aLz:-.6,aLf:-.6}],[1.7,REST]],{hold:.05,rate:16});
  let ov=null;K.at(.1,()=>{if(me.o!==o0)return;ov=berylOverlay(K,me);const y0=me.pos.y;ov.material.clippingPlanes=null;K.add(ov,(e)=>{if(me.o!==o0)return false;ov.position.copy(me.o.position);ov.rotation.copy(me.o.rotation);const k=clamp01(e.t/.4);ov.scale.set(1,Math.max(.01,k),1);ov.material.opacity=(.25+Math.sin(e.t*9)*.08)*(e.t>1.35?Math.max(0,1-(e.t-1.35)/.3):1);return e.t<1.65})});
  K.at(.35,()=>{if(me.o!==o0)return;const sh=new T.Mesh(new T.IcosahedronGeometry(1,0),K.BM(0x3aff8a,.12));sh.material.depthWrite=false;sh.castShadow=false;sh.scale.set(.75,1.15,.75);K.add(sh,(e)=>{if(me.o!==o0)return false;sh.position.copy(me.pos).add(K.V(0,1.05,0));sh.rotation.y+=.01;sh.material.opacity=(.1+((e.t*7)%1<.12?.12:0))*(e.t>1.2?Math.max(0,1-(e.t-1.2)/.3):1);return e.t<1.5})});
@@ -255,7 +255,7 @@ MV.ainz_beryl=(K,me,foe)=>{const o0=me.o,T=K.T;me.flags.hold=K.now()+1.8;glowEye
 // Greater Lethal (the card: Ainz inside rings of blue rune-circles): a blue circle opens under his feet and another above
 // his head; cold blue light (negative energy, which mends the undead) climbs between them and his bones knit; the
 // circles turn the opposite ways and close
-MV.ainz_lethal=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.9;
+MV.ainz_lethal=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:-.1,crouch:.1,lL:.12,lR:-.1}],[1.4,{lean:-.1,crouch:.1,lL:.12,lR:-.1}],[1.7,{}]]);const o0=me.o;me.flags.hold=K.now()+1.9;
  swing(K,me,[[0,REST],[.3,{aR:-.4,aRz:.9,aRf:-.3,aL:-.4,aLz:-.9,aLf:-.3,look:-.25,lean:-.08}],[1.4,{aR:-.4,aRz:.9,aRf:-.3,aL:-.4,aLz:-.9,aLf:-.3}],[1.75,REST]],{hold:.05,rate:16});
  const lo=flatC(K,me.pos.clone().setY(.07),1.1,0x5aa8ff,{runes:24,star:6,op:.75}),hi=flatC(K,me.pos.clone().setY(2.6),.8,0x8ac8ff,{runes:18,star:5,op:.6});
  showCircle(K,lo.inner,0,1.7,1.2);showCircle(K,hi.inner,.15,1.5,-1.6);K.add(lo,(e)=>e.t<1.75);K.add(hi,(e)=>e.t<1.75);
@@ -265,7 +265,7 @@ MV.ainz_lethal=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.9;
 // Time Stop (the card: Ainz beside his Death Knights in a frozen, grey world): Ainz lifts his hand, fingers spread; a
 // slow grey-blue ripple passes over the field, colour drains to grey, motes of dust hang frozen in the air and the enemy
 // stops dead in a grey shell; then a soft tick, the colour flows back and time runs on
-MV.ainz_time=(K,me,foe)=>{const o0=me.o,T=K.T;me.flags.hold=K.now()+2.2;glowEyes(me,true);
+MV.ainz_time=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:-.1,crouch:.06}],[1.9,{lean:-.15,crouch:.08}],[2.1,{lean:.1,crouch:.12,lL:-.15,lR:.12}],[2.5,{}]]);const o0=me.o,T=K.T;me.flags.hold=K.now()+2.2;glowEyes(me,true);
  swing(K,me,[[0,REST],[.3,{aR:-2.2,aRz:.3,aRf:-.15,look:-.05}],[.55,{aR:-2.0,aRz:.25,aRf:-.2}],[1.9,{aR:-2.0,aRz:.25,aRf:-.2}],[2.15,REST]],{hold:.05,rate:22});curl(me,'R',-.3);K.at(2.1,()=>curl(me,'R',0));
  const c=flatC(K,me.pos.clone().setY(.07),.9,0xc8d0e0,{runes:12,star:0,op:.7});showCircle(K,c.inner,.25,1.9,.0);K.add(c,(e)=>e.t<2.2);
  // the clock hand on the circle ticks round in jerks
@@ -309,7 +309,7 @@ MV.ainz_goal=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),T=K.T;me.flags.hold=K.now()+
 // it): super-tier casting - huge blue-white circles open round Ainz on the ground and wheel up round him like a sphere;
 // over the enemy a ring of light forms in the sky, and a pillar of white-blue fire drives straight down through it onto
 // the enemy, a halo ringing it at waist height, the ground glowing; then it thins to nothing and leaves a black scar
-MV.fallen_down=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),T=K.T;me.flags.hold=K.now()+3.2;glowEyes(me,true);
+MV.fallen_down=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{crouch:.15,lean:-.05}],[1.6,{crouch:.05,lean:-.22,lL:-.1,lR:.1}],[1.95,{crouch:.2,lean:.15,lL:-.2,lR:.2}],[2.6,{}]]);const o0=me.o,f=fwd(K,me),T=K.T;me.flags.hold=K.now()+3.2;glowEyes(me,true);
  swing(K,me,[[0,REST],[.4,{aR:-2.5,aRz:.6,aRf:-.2,aL:-2.5,aLz:-.6,aLf:-.2,look:-.25,lean:-.08}],[1.6,{aR:-2.6,aRz:.5,aRf:-.2,aL:-2.6,aLz:-.5,aLf:-.2}],[1.95,{aR:-1.6,aRz:.1,aRf:-.1,aL:-.4,aLz:-.2,look:0,lean:.05},'out'],[2.9,{aR:-1.5,aRz:.1,aRf:-.1}],[3.15,REST]],{hold:.05,rate:18});
  const big=flatC(K,me.pos.clone().setY(.07),2.2,CYAN,{runes:40,star:8,op:.7});showCircle(K,big.inner,.1,2.1,.5);K.add(big,(e)=>e.t<2.3);
  for(let i=0;i<3;i++){const c=mcircle(K,1.25-i*.15,0xc8f4ff,{runes:24,star:6,op:.55});c.position.copy(me.pos).add(K.V(0,1.1,0));c.rotation.set(Math.PI/2,0,0);K.at(.25+i*.15,()=>{c.scale.setScalar(.01);K.add(c,(e)=>{if(me.o!==o0)return false;const k=e.t<.35?ease(e.t/.35):e.t>1.5-i*.15?Math.max(.01,1-(e.t-1.5+i*.15)/.25):1;c.scale.setScalar(Math.max(.01,k));c.rotation.y+=.02*(i+1);c.rotation.x=Math.PI/2+i*.6+e.t*.4;return e.t<1.75-i*.15})})}

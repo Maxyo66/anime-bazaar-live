@@ -119,7 +119,7 @@ MV.senzu=(K,me)=>{const bean=K.ball(.09,0x8ad04a,0,0,0,1);bean.scale.set(.8,1.1,
  K.at(.75,()=>{me.vel.y+=2.2});return 0};
 // Power Pole: Goku swings the red Power Pole level with both hands and it shoots out to full length, ramming the enemy in
 // the chest, then snaps back to staff size.
-MV.power_pole=(K,me,foe)=>{const tw=K.toward(me);K.pose(me,{aR:-1.45,aL:-1.3,lean:.08},1);const T=K.T;const geo=new T.CylinderGeometry(.075,.075,1,6);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
+MV.power_pole=(K,me,foe)=>{S3.tj.body(K,me,[[.15,{lean:-.12,twist:.35,crouch:.1,lL:.22,lR:-.16}],[.35,{lean:.25,twist:-.35,crouch:.14,lL:-.4,lR:.3}],[.85,{lean:.12,twist:-.18,crouch:.06,lL:-.2,lR:.15}],[1.2,{}]]);const tw=K.toward(me);K.pose(me,{aR:-1.45,aL:-1.3,lean:.08},1);const T=K.T;const geo=new T.CylinderGeometry(.075,.075,1,6);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
  const pole=new T.Mesh(geo,K.M(0xc8262e));const cap1=K.box(.17,.17,.1,0xd8a63a),cap2=K.box(.17,.17,.1,0xd8a63a);pole.add(cap1,cap2);const base=K.V();
  let L=1.1;K.add(pole,(e)=>{base.copy(K.hand(me,'aR'));pole.position.copy(base).add(K.V(0,0,-tw*.5));const tgt=K.chest(foe);const full=pole.position.distanceTo(tgt);
   if(e.t<.3)L=1.1;else if(e.t<.45)L=lerp(1.1,full,ease((e.t-.3)/.15));else if(e.t<.7)L=full;else L=lerp(full,1.1,clamp01((e.t-.7)/.18));
@@ -280,7 +280,7 @@ MV.master_roshi=(K,me)=>{const spot=me.pos.clone().add(K.V(.9,0,K.toward(me)*.9)
  return 0};
 // Solar Flare: Goku spreads his fingers on either side of his face and his head gives off a burst of white light (only a
 // glow around him, never the whole screen); the enemy reels back shielding their eyes and stays dazed for a moment.
-MV.solar_flare=(K,me,foe)=>{K.pose(me,{aL:-2.7,aR:-2.7,aLz:.55,aRz:-.55},.9);
+MV.solar_flare=(K,me,foe)=>{S3.tj.body(K,me,[[.15,{lean:-.12,crouch:.08,lL:.1,lR:-.1}],[.35,{lean:-.22,crouch:.14,lL:.15,lR:-.15}],[.9,{lean:-.1,crouch:.06}],[1.2,{}]]);K.pose(me,{aL:-2.7,aR:-2.7,aLz:.55,aRz:-.55},.9);
  K.at(.35,()=>{const g=K.glow(.3,0xfff8d8,.001);K.add(g,(e)=>{g.position.copy(K.head(me));const k=e.t<.12?e.t/.12:Math.max(0,1-(e.t-.12)/.6);g.scale.setScalar(1+e.t*6);g.material.opacity=.45*k;return e.t<.72});
   for(let i=0;i<10;i++){const r=K.box(.03,.03,1.3,0xfff4c0);r.material=K.BM(0xfff4c0,.6);r.castShadow=false;const a=i/10*Math.PI*2;K.add(r,(e)=>{r.position.copy(K.head(me));r.rotation.set(Math.cos(a),a,0);r.translateZ(.4+e.t*2.2);r.material.opacity=.6*(1-e.t/.5);return e.t<.5})}
   K.at(.15,()=>{K.pose(foe,{aL:-2.6,aR:-2.6,aLz:.3,aRz:-.3,lean:-.25},1.2);K.knock(foe,.5);
