@@ -256,7 +256,7 @@ MV.zeke_scream=(K,me)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.8;
 // Disaster Roar (the card: a monstrous face roaring): he leans right down at the enemy, mouth wide, and roars - a cone
 // of shock rolls along the ground and pins the enemy where it stands, dust and grass torn up in its path; his fur
 // bristles up as he does
-MV.beast_roar=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;
+MV.zeke_roar=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;
  swing(K,me,[[0,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,look:0,jaw:0,lean:0}],[.3,{aR:.3,aRz:.5,aRf:-.3,aL:.3,aLz:-.5,aLf:-.3,lean:.45,crouch:.2,look:.2,jaw:.1}],[.5,{jaw:.8,lean:.55,look:.15}],[1.2,{jaw:.8,lean:.55}],[1.5,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,look:0,jaw:0,lean:0,crouch:0}]],{hold:.1,rate:20});
  K.at(.5,()=>{if(me.o!==o0)return;const p=K.head(me).addScaledVector(f,.4);windCone(K,p,K.chest(foe).sub(p).normalize(),7,0xf4ecd8,K.chest(foe).distanceTo(p)+.6,.4,1.6);K.impact(.06,1.6)});
  K.at(.7,()=>{K.knock(foe,.5,0);K.pose(foe,{crouch:.3,lean:-.2,aR:-1.5,aRz:-.6,aRf:-1.6,aL:-1.5,aLz:.6,aLf:-1.6,look:.1},.9);K.dust(foe.pos,12,.35,0xa89a7a,1.5);streaks(K,K.chest(foe),f,10,0xf4ecd8);

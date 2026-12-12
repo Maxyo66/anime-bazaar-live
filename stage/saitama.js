@@ -225,7 +225,7 @@ F.mumen={height:1.72,build:K=>{const BK=0x1c1c20,AR=0xa8784a,AR2=0x8a5e38,GH=0x3
  g.userData.bike=bike;return g}};
 // King: tall and lean, slicked-back blond hair to the nape, three scars over his left eye, a casual dark top and jeans;
 // when the "King Engine" starts (his heart pounding with fear) his eyes seem to glow
-F.king={height:1.86,build:K=>{const BL=0xe8cc70,BL2=0xc8a850;const {g,b}=person(K,{top:0x2a2a30,pants:0x3a4a6a,sleeve:0x2a2a30,cuff:0x2a2a30,hand:0xf2d4bc,skin:0xf2d4bc,shoe:0x2a2a2e,hip:.86,legH:.82,neck:.7,eye:0x3a5a8a,eh:.032,brow:BL2,browTilt:.25,mouth:0x8a5a4a});
+F.king_opm={height:1.86,build:K=>{const BL=0xe8cc70,BL2=0xc8a850;const {g,b}=person(K,{top:0x2a2a30,pants:0x3a4a6a,sleeve:0x2a2a30,cuff:0x2a2a30,hand:0xf2d4bc,skin:0xf2d4bc,shoe:0x2a2a2e,hip:.86,legH:.82,neck:.7,eye:0x3a5a8a,eh:.032,brow:BL2,browTilt:.25,mouth:0x8a5a4a});
  for(let i=0;i<3;i++)b.head.add(K.box(.01,.09,.012,0xb06a5a,.04+i*.018,.17,.15));const H=K.group(cap(K,BL));for(let i=0;i<7;i++){const x=-.13+i*.043;H.add(strand(K,i%2?BL:BL2,[[x,.33,.06],[x*1.1,.32,-.08],[x*1.15,.2,-.16],[x*1.1,.06,-.17]],.045,.02))}b.hair=H;b.head.add(H);
  b.eyes=[];for(const sd of [-1,1]){const e=K.box(.06,.03,.012,0xff2a2a);e.material=K.BM(0xff3a2a,1);e.position.set(sd*.065,.165,.15);e.visible=false;b.head.add(e);b.eyes.push(e)}return g}};
 // Atomic Samurai: long dark hair tied back, stubble, a black samurai jacket over grey hakama, his katana sheathed at
@@ -319,7 +319,7 @@ MV.mumen=(K,me,foe)=>{const f=fwd(K,me),sd=sideOf(K,me),ent=me.pos.clone().add(K
 // King (the card: King in shadow, eyes burning red, fire behind him): King walks up and simply stands there, staring;
 // then the King Engine starts - his heart pounding so hard everyone can hear it, the beats going out in red pulses -
 // and the enemy hesitates, pinned by a menace that isn't there (King, under it all, is sweating)
-MV.king=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.6,-1.4),spot=FR(K,me,1.45,0);const n=enter(K,'king',ent,spot,0,.7,16);n.full=true;
+MV.king=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.6,-1.4),spot=FR(K,me,1.45,0);const n=enter(K,'king_opm',ent,spot,0,.7,16);n.full=true;
  K.at(.7,()=>{face(n,K.chest(foe));n.pose={aR:-.05,aRz:-.12,aL:-.05,aLz:.12,look:.12}});K.at(.85,()=>{for(const e of n.b.eyes)e.visible=true});
  K.lamp(0xff3020,(e)=>e.t<2.3&&n.o.parent&&[n.o.position.clone().add(K.V(0,1.6,0)),e.t<.85?0:.22+Math.max(0,Math.sin((e.t-.85)*14))*.12],.35);
  for(let i=0;i<4;i++)for(const dt of [0,.16])K.at(.95+i*.32+dt,()=>{if(!n.o.parent)return;const c=n.o.position.clone().add(K.V(0,1.25,0));K.ring(c,0xff3a2a,dt?.9:1.2,.22,.45);K.flatRing(n.o.position.clone().setY(.05),0xb81a1a,dt?.8:1.1,.3,.45);if(!dt){K.impact(.02,.6);K.pose(foe,{crouch:.18,lean:-.2,aR:-.6,aRz:.3,aRf:-1.2,aL:-.6,aLz:-.3,aLf:-1.2},.3)}});

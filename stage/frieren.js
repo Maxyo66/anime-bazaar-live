@@ -147,20 +147,23 @@ MV.judradjim=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-2.6,aRf:-.2,aL:-.6,a
 MV.vollzanbel=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,crouch:.1}],[.25,{aR:-1.45,aRz:-.05,aRf:0,aL:-1.35,aLz:.45,aLf:-.35,look:-.05,lean:.15,crouch:.2,twist:.15}],[1.35,{aR:-1.45,aRf:0,aL:-1.35,aLz:.45,lean:.15,crouch:.2}],[1.55,REST]],{hold:.05,rate:18});staffAim(K,me,.15,1.35);
  const T=K.T,geo=new T.IcosahedronGeometry(1,1),cg=new T.ConeGeometry(1,1,5);cg.translate(0,.5,0);
  // black outer skin, deep crimson, red, a hot orange-red core
- const LAY=[[1,0x120406,.6],[.82,0x4a0608,.75],[.62,0xa00c10,.88],[.38,0xe8301a,.95]];
- const billow=(org,dir,S=1)=>{const g=K.group(),ms=[];for(const [k,c,o] of LAY){const m=new T.Mesh(geo,K.BM(c,o));m.castShadow=false;m.material.depthWrite=k<.6;m.scale.set(k*(.8+Math.random()*.4),k*(.8+Math.random()*.4),k*(.8+Math.random()*.4));m.rotation.set(Math.random()*3,Math.random()*3,0);if(k<1)m.position.set((Math.random()-.5)*.3,(Math.random()-.5)*.3,(Math.random()-.5)*.3);g.add(m);ms.push(m)}
-  for(let i=0;i<2;i++){const t=new T.Mesh(cg,K.BM(i?0x2a0606:0x8a0a0a,.85));t.castShadow=false;t.position.set((Math.random()-.5)*.8,.5,(Math.random()-.5)*.8);t.rotation.z=(Math.random()-.5)*.6;g.add(t);ms.push(t)}
+ const LAY=[[1,0x120406,.45],[.82,0x4a0608,.6],[.62,0xa00c10,.88],[.38,0xe8301a,.95]];
+ // the two inner layers are OPAQUE and share one material each: only the outer smoke skins blend, so a whole stream of
+ // billows is a few dozen translucent layers instead of ~100 big overlapping ones (the fill-rate cost behind the frame drop)
+ const SOLID=[new T.MeshBasicMaterial({color:0xa00c10}),new T.MeshBasicMaterial({color:0xe8301a})];
+ const billow=(org,dir,S=1)=>{const g=K.group(),ms=[];for(const [k,c,o] of LAY){const m=new T.Mesh(geo,k<.7?SOLID[k<.5?1:0]:K.BM(c,o));m.castShadow=false;if(k>=.7)m.material.depthWrite=false;m.scale.set(k*(.8+Math.random()*.4),k*(.8+Math.random()*.4),k*(.8+Math.random()*.4));m.rotation.set(Math.random()*3,Math.random()*3,0);if(k<1)m.position.set((Math.random()-.5)*.3,(Math.random()-.5)*.3,(Math.random()-.5)*.3);g.add(m);ms.push(m)}
+  for(let i=0;i<1;i++){const t=new T.Mesh(cg,K.BM(i?0x2a0606:0x8a0a0a,.85));t.castShadow=false;t.position.set((Math.random()-.5)*.8,.5,(Math.random()-.5)*.8);t.rotation.z=(Math.random()-.5)*.6;g.add(t);ms.push(t)}
   g.position.copy(org);g.scale.setScalar(.05);const v=dir.clone().multiplyScalar(9+Math.random()*1.5);v.x+=(Math.random()-.5)*1.2;v.y+=(Math.random()-.3)*1.2;const ph=Math.random()*6,len=1.0;
   K.add(g,(e,dt)=>{g.position.addScaledVector(v,dt);v.multiplyScalar(Math.pow(.42,dt));if(g.position.y<.9)g.position.y+=dt*1.2;
    const k=Math.min(1,e.t/len),r=(.2+k*1.9)*S;g.scale.set(r*(1+Math.sin(e.t*19+ph)*.08),r*(.9+Math.sin(e.t*23+ph)*.1),r*(1+Math.cos(e.t*17+ph)*.08));g.rotation.y+=dt*2.5;
    ms.slice(4).forEach((t,i)=>{t.scale.set(.2,.5+Math.abs(Math.sin(e.t*13+i*2+ph))*.6,.2)});
-   const f=e.t>len-.35?Math.max(0,(len-e.t)/.35):1;ms[0].material.opacity=.7*f;ms[1].material.opacity=.85*f;ms[2].material.opacity=.92*f*f;ms[3].material.opacity=f*f*f;ms.slice(4).forEach(t=>t.material.opacity=.85*f*f);
-   if(e.t>.35&&Math.random()<dt*3){const sm=new T.Mesh(geo,K.BM(0x1a0a0a,.55));sm.castShadow=false;sm.material.depthWrite=false;sm.position.copy(g.position).add(K.V(0,r*.8,0));sm.scale.setScalar(r*.45);K.add(sm,(e2,dt2)=>{sm.position.y+=dt2*1.5;sm.scale.multiplyScalar(1+dt2*.9);sm.material.opacity=.55*(1-e2.t/1.0);return e2.t<1.0})}
+   const f=e.t>len-.35?Math.max(0,(len-e.t)/.35):1;ms[0].material.opacity=.45*f;ms[1].material.opacity=.6*f;const cs=Math.max(.01,f*f);for(const q of [ms[2],ms[3]]){if(!q.userData.s0)q.userData.s0=q.scale.clone();q.scale.copy(q.userData.s0).multiplyScalar(cs)}ms.slice(4).forEach(t=>t.material.opacity=.85*f*f);
+   if(e.t>.35&&Math.random()<dt*1.5){const sm=new T.Mesh(geo,K.BM(0x1a0a0a,.55));sm.castShadow=false;sm.material.depthWrite=false;sm.position.copy(g.position).add(K.V(0,r*.8,0));sm.scale.setScalar(r*.45);K.add(sm,(e2,dt2)=>{sm.position.y+=dt2*1.5;sm.scale.multiplyScalar(1+dt2*.9);sm.material.opacity=.55*(1-e2.t/1.0);return e2.t<1.0})}
    return e.t<len})};
  // emission is timed (one billow pair every 45 ms), not per frame, so the stream costs the same at any frame rate or fight
  // speed (it used to spawn every update step: ~500 translucent meshes at once at 4x, a visible frame drop)
  K.at(.35,()=>{if(me.o!==o0)return;let nx=0,ne=0;K.add(K.group(),(e)=>{if(me.o!==o0)return false;const a=tipOf(K,me),d=K.chest(foe).sub(a);d.y=0;d.normalize();a.addScaledVector(d,.2);
-   while(e.t<.85&&e.t>=nx){nx+=.045;billow(a,d.clone().add(K.V(0,-.04,0)),1.18);if(Math.random()<.55)billow(a,d.clone().add(K.V(0,.02,0)),1.18)}while(e.t>=ne){ne+=.06;embers(K,a.clone().addScaledVector(d,1+Math.random()*3.5).add(K.V(0,Math.random()*1.5,0)),1)}return e.t<.9})});
+   while(e.t<.85&&e.t>=nx){nx+=.06;billow(a,d.clone().add(K.V(0,-.04,0)),1.3);if(Math.random()<.3)billow(a,d.clone().add(K.V(0,.02,0)),1.3)}while(e.t>=ne){ne+=.06;embers(K,a.clone().addScaledVector(d,1+Math.random()*3.5).add(K.V(0,Math.random()*1.5,0)),1)}return e.t<.9})});
  for(let i=0;i<4;i++)K.at(.62+i*.16,()=>{K.impact(i===3?.14:.05,i===3?2.4:1.2);K.knock(foe,i===3?.9:.2,i===3?.3:0)});
  K.at(1.15,()=>{K.scorch(foe.pos,1.4,0x1a0808,.6,8);K.flatRing(foe.pos.clone().setY(.1),0x8a0a0a,1.8,.3,.6)});
  K.lamp(0xc8140c,(e)=>e.t<1.9&&[K.chest(me).lerp(K.chest(foe),.6),e.t<.35?0:e.t<.55?(e.t-.35)*5:e.t<1.3?1.0:Math.max(0,1.0-(e.t-1.3)*1.8)],1.3);return .62};

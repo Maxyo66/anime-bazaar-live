@@ -440,9 +440,10 @@ function defaultWin(K,me){K.pose(me,{aR:-2.9,aRf:-.2,look:.15})}
 S3.finish={};
 S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;const s=st,K=s.K,me=s.f[key],foe=K.other(me);const wait=Math.min(2,S3.backlog());
  // a hero beating a Calamity boss gets that hero's own calamity finisher (stage/calamity.js), and a same-show pair its
- // canon one ('hero>boss'); everyone else plays their usual finisher
+ // canon one ('hero>boss'); a same-show canon pair of normal fights may have one too (S3.finish['frieren>aura']);
+ // everyone else plays their usual finisher
  const mb=String(me.fig).split('_')[0],fb=String(foe.fig).split('_')[0],FC=S3.finCal||{},isCal=S3.calFigs&&S3.calFigs[fb];
- const fin=(isCal&&(FC[mb+'>'+fb]||FC[mb]))||S3.finish[me.fig]||S3.finish[mb];
+ const fin=(isCal&&(FC[mb+'>'+fb]||FC[mb]))||S3.finish[mb+'>'+fb]||S3.finish[me.fig]||S3.finish[mb];
  // the finisher is framed for the standard view: ease the camera back to it and lock dragging until the stage is torn down
  if(fin){s.finLock=1;{const v=S3.view,y0=v.yaw,p0=v.pitch;K.add(K.group(),e=>{const q=Math.min(1,e.t/.35),k=q*q*(3-2*q);v.yaw=y0+(VIEW0.yaw-y0)*k;v.pitch=p0+(VIEW0.pitch-p0)*k;if(!s.space)aimCam(s);return q<1})}
   K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}

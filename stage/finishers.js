@@ -519,11 +519,11 @@ FIN.naruto=(K,me,foe)=>{const f=fwd(K,me),R=rocks();const d=MV.rasenshuriken?MV.
  if(W)for(const [t,y] of [[.25,1.6],[.55,.9],[.85,2.3],[1.15,.5]])K.at(d+t,()=>W.hit(W.at(0,y,-.4),K.V(0,0,0).addScaledVector(W.dir,2.5).add(K.V((Math.random()-.5)*2,1,(Math.random()-.5)*2)),.42,{shake:.04,amp:.8,pebbles:8,cracks:3}));
  K.at(d+1.5,()=>{crater(K,P,2.5,0x2a2622,R);cracks(K,P,12,5);chunks(K,P.clone().add(K.V(0,.2,0)),14,R,4,.26);K.impact(.12,2.2)});
  fly(K,foe,d+1.5,.35,k=>P.clone().setY(.9*(1-k*k)+.12*k),{lie:1,land:()=>K.dust(P.clone().setY(.1),10,.4)});return d+2.6};
-// Frieren: the end of the Aura fight. Aura holds up her Scale of Obedience; Frieren lets her mana go, the soul she lays
+// Frieren vs Aura only (canon pair, 'frieren>aura'): the end of the Aura fight. Aura holds up her Scale of Obedience; Frieren lets her mana go, the soul she lays
 // on the scale dwarfs Aura's and the beam crashes down on Frieren's side. "Aura, kill yourself." Aura's hands obey her
 // against her will: trembling, she draws her sword out to the side, brings it in to her own neck - the head falls -
 // the body drops to its knees, and head and body come apart into motes of mana
-FIN.frieren=(K,me,foe)=>{const f=fwd(K,me),AU=S3.au;foe.flags.fin=1;me.flags.hold=K.now()+5.5;
+FIN['frieren>aura']=(K,me,foe)=>{const f=fwd(K,me),AU=S3.au;foe.flags.fin=1;me.flags.hold=K.now()+5.5;
  K.aura&&K.at(.1,()=>K.aura(me,1.6,1.6,0xdff0ff,0xf4f8ff));K.pose(me,{aR:-.6,aRz:.1,aRf:-.6,look:.1},4);
  K.pose(foe,{aL:-2.6,aLz:0,aLf:-.2,aR:-.4,aRz:.2,look:.2,lean:-.1},5);
  const SC=4.2;const big=AU&&AU.scale?AU.scale(K,SC):K.group();const mid=me.pos.clone().lerp(foe.pos,.5).add(K.V(0,3.6,0));big.position.copy(mid);big.rotation.y=Math.atan2(f.x,f.z)+Math.PI/2;big.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true}});
@@ -555,6 +555,89 @@ FIN.frieren=(K,me,foe)=>{const f=fwd(K,me),AU=S3.au;foe.flags.fin=1;me.flags.hol
   return true});
  K.at(2.75,()=>{K.pose(foe,{crouch:.55,lean:.3,aR:-.2,aRz:.2,aRf:-.2,aL:-.2,look:0},3)});K.at(3.3,()=>{foe.flags.gone=1});
  dissolve(K,foe,2.9,[0xf0e0a0,0xe8f0ff,0xc8d8f8],1.8,70);return 5.0};
+// Frieren: the stone golem (from Frieren vs her Spiegel replica, ep. 25-26, where Frieren raises a giant golem of
+// stone). A magic circle spreads under her feet, the ground splits and a golem tears up out of the earth beneath her,
+// lifting her on its shoulder; it strides at the enemy while she stands up there and calls Judradjim - purple
+// lightning cracking down from her staff - then the golem's lightning-charged fist hammers the ground in front of the
+// enemy and the blast throws them across the stage. The golem kneels, she steps down, and it falls apart into rubble.
+FIN.frieren=(K,me,foe)=>{const T=K.T,TJ=S3.tj||{},FR=S3.fr||{},PURP=0xb07aff,HOT=0xd8b0ff;foe.flags.fin=1;me.flags.hold=K.now()+7.4;
+ const H=me.pos.clone().setY(0),A=foe.pos.clone().setY(0),dh=A.clone().sub(H).setY(0).normalize(),lat=K.V(dh.z,0,-dh.x);
+ const tip=()=>FR.tipOf?FR.tipOf(K,me):K.hand(me,'aR').add(K.V(0,.6,0));
+ const bolt=(a,b,col,n,w)=>TJ.bolt?TJ.bolt(K,a,b,col,n,w):K.group();
+ // ---- the golem: rough stacked stone, moss on its shoulders, two pale slits of mana for eyes ----
+ const ST1=0x7c766a,ST2=0x635e54,ST3=0x8e887a,MOSS=0x5d7a3c;const g=K.group(),up=K.group(),parts=[];up.position.y=1.5;g.add(up);
+ const blk=(par,w,h,d,c,x,y,z,rx=0,rz=0)=>{const m=K.box(w,h,d,c,x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=true;par.add(m);parts.push(m);return m};
+ const legs=[-1,1].map(s=>{const L=K.group();L.position.set(s*.45,1.5,0);g.add(L);blk(L,.62,1.25,.62,ST2,0,-.62,0);blk(L,.7,.28,.95,ST1,0,-1.36,.1);blk(L,.5,.3,.5,ST3,0,-.15,0);return L});
+ blk(g,1.3,.5,.85,ST2,0,1.62,0);
+ blk(up,1.85,1.45,1.1,ST1,0,1.05,0);blk(up,1.2,.7,.2,ST2,0,1.15,.6,0,.05);blk(up,.7,.35,.12,ST3,-.35,.55,.58,0,-.1);blk(up,1.5,.6,.9,ST2,0,.2,0);
+ blk(up,.72,.62,.7,ST2,0,2.05,.15);for(const s of [-1,1]){const e=K.box(.17,.06,.04,0xcfe8ff,s*.16,2.08,.51);e.castShadow=false;up.add(e);parts.push(e)}
+ const arms=[-1,1].map(s=>{blk(up,.85,.8,.85,ST3,s*1.2,1.6,0,0,s*.1);blk(up,.6,.1,.6,MOSS,s*1.2,2.03,0);const P=K.group();P.position.set(s*1.25,1.55,0);up.add(P);
+  blk(P,.56,1.0,.56,ST2,0,-.6,0);const F=K.group();F.position.y=-1.15;P.add(F);blk(F,.62,.9,.62,ST1,0,-.42,0);blk(F,.78,.72,.8,ST3,0,-1.0,.03);return [P,F]});
+ // weathered detail: every block a little askew and its own shade, smaller stones bulging out of the body, dark cracks,
+ // moss on the tops and head
+ {const R=(i)=>{const x=Math.sin(i*91.7)*43758.5;return x-Math.floor(x)};let n=0;for(const m of parts.slice()){if(m.geometry&&m.geometry.parameters&&m.geometry.parameters.width>.3&&m.material.color&&m.material.color.getHex()!==MOSS){m.material=m.material.clone();m.material.color.offsetHSL(0,0,(R(n)-.5)*.06);m.rotation.y+=(R(n+7)-.5)*.12;m.rotation.z+=(R(n+3)-.5)*.08}n++}
+  for(const [par,x,y,z,w] of [[up,.62,1.3,.5,.34],[up,-.55,.85,.52,.3],[up,.2,.45,.48,.26],[up,-.75,1.55,.3,.3],[up,.85,.9,-.4,.3],[up,0,1.55,-.52,.36],[legs[0],.2,-.5,.3,.22],[legs[1],-.2,-.9,.3,.22]])blk(par,w,w*.8,w*.7,[ST3,ST2,0x6e695e][Math.floor(Math.abs(x*10))%3],x,y,z,.2,.3);
+  for(const [x,y,l,r] of [[-.3,1.25,.5,.6],[.35,.7,.4,-.4],[.05,1.45,.35,.1],[-.6,.5,.3,-.8]]){const c=K.box(.035,l,.02,0x2a2620,x,y,.56);c.rotation.z=r;c.castShadow=false;up.add(c);parts.push(c)}
+  blk(up,.5,.12,.4,MOSS,-.05,2.4,.1);blk(up,.9,.1,.5,MOSS,.3,1.79,-.25);blk(up,.25,.3,.08,0x4e6a32,.8,1.4,.56);for(const L of legs)blk(L,.3,.2,.1,MOSS,.1,-1.2,.38)}
+ const riderPt=()=>{up.updateMatrixWorld(true);return up.localToWorld(K.V(1.22,2.09,0))};
+ // the golem stands up beside her (her under its right shoulder) and faces the enemy itself, so it walks straight at them
+ let G0=H.clone().addScaledVector(lat,-1.22),dg=dh.clone();for(let i=0;i<2;i++){dg=A.clone().sub(G0).setY(0).normalize();G0=H.clone().addScaledVector(K.V(dg.z,0,-dg.x),-1.22)}
+ const gap=Math.max(0,G0.distanceTo(A)-2.7),G1=G0.clone().addScaledVector(dg,Math.min(1.8,gap)),latg=K.V(dg.z,0,-dg.x);
+ g.position.copy(G0).setY(-4.3);g.rotation.y=Math.atan2(dg.x,dg.z);g.visible=false;
+ // ---- the spell: Frieren raises her staff, a pale magic circle opens round her feet ----
+ K.pose(me,{aR:-2.5,aRz:.15,aRf:-.2,aL:-.5,aLz:-.4,look:.1},1.4);camZoom(K,.2,1.4,.9,.64);
+ {const c=K.group();const r1=new T.Mesh(new T.RingGeometry(1.1,1.2,40),K.BM(0xcfe8ff,.75)),r2=new T.Mesh(new T.RingGeometry(.7,.76,6),K.BM(0xcfe8ff,.65)),r3=new T.Mesh(new T.RingGeometry(1.5,1.54,48),K.BM(0xa8d0ff,.5));
+  for(const r of [r1,r2,r3]){r.rotation.x=-Math.PI/2;r.material.depthWrite=false;r.castShadow=false;c.add(r)}c.position.copy(G0).setY(.04);c.scale.setScalar(.02);
+  K.add(c,(e,dt)=>{c.scale.setScalar(Math.max(.02,easeOut(clamp01(e.t/.35))*1.3));r2.rotation.z+=(dt||.016)*1.5;r3.rotation.z-=(dt||.016)*.8;const o=e.t>1.4?Math.max(0,1-(e.t-1.4)/.4):1;r1.material.opacity=.75*o;r2.material.opacity=.65*o;r3.material.opacity=.5*o;return e.t<1.8})}
+ // ---- the golem tears up out of the ground under her, lifting her on its shoulder ----
+ K.at(.55,()=>{g.visible=true;cracks(K,G0,10,3.2);K.impact(.1,1.8);crater(K,G0,1.7,0x3e3830,[0x6a6058,0x5a5048,0x7a7064],1,.5);chunks(K,G0.clone().add(K.V(0,.3,0)),12,[ST1,ST2,0x5a5048],4,.24)});
+ let phase=0;const rideT0=.55;
+ K.add(g,(e,dt)=>{const t=e.t;dt=Math.min(dt||.016,.05);
+  if(t>=.55&&t<1.75){const k=easeOut(clamp01((t-.55)/1.1));g.position.y=lerp(-4.3,0,k);up.rotation.x=lerp(.35,0,k);if(Math.random()<.5)K.dust(G0.clone().add(K.V((Math.random()-.5)*2,.05,(Math.random()-.5)*2)),1,.3,0x8a8070,.9)}
+  if(t>=1.75)g.position.y=0;
+  // two heavy strides toward the enemy, the arms swinging against the legs
+  if(t>=1.95&&t<3.0){const k=clamp01((t-1.95)/1.05);g.position.x=lerp(G0.x,G1.x,ease(k));g.position.z=lerp(G0.z,G1.z,ease(k));const sw=Math.sin(k*Math.PI*2)*.38*(gap>.2?1:0);
+   legs[0].rotation.x=sw;legs[1].rotation.x=-sw;arms[0][0].rotation.x=-sw*.6;arms[1][0].rotation.x=sw*.3;up.rotation.z=Math.sin(k*Math.PI*2)*.04;
+   const ph=Math.floor(k*2);if(gap>.2&&ph!==phase&&k<.99){phase=ph;K.impact(.06,1.2);K.dust(g.position.clone().addScaledVector(latg,phase%2?.45:-.45).setY(.05),4,.35,0x8a8070,.9)}}
+  if(t>=3.0&&t<3.1){legs[0].rotation.x=legs[1].rotation.x=0;arms[0][0].rotation.x=arms[1][0].rotation.x=0;up.rotation.z=0}
+  // the hammer: the left arm swings up overhead (body leaning back), then the whole upper body drives it down
+  if(t>=4.0&&t<4.38){const k=ease(clamp01((t-4.0)/.38));arms[0][0].rotation.x=lerp(0,-2.75,k);arms[0][1].rotation.x=lerp(0,-.4,k);up.rotation.x=lerp(0,-.18,k)}
+  if(t>=4.38&&t<4.56){const k=clamp01((t-4.38)/.18);const kk=k*k;arms[0][0].rotation.x=lerp(-2.75,-.65,kk);arms[0][1].rotation.x=lerp(-.4,0,kk);up.rotation.x=lerp(-.18,.45,kk);g.position.y=-.2*kk;legs[0].rotation.x=-.35*kk;legs[1].rotation.x=.25*kk}
+  if(t>=4.56&&t<5.2){arms[0][0].rotation.x=-.65;up.rotation.x=.45}
+  // straightens up, then kneels to let her down
+  if(t>=5.2&&t<5.7){const k=ease(clamp01((t-5.2)/.5));up.rotation.x=lerp(.45,.3,k);arms[0][0].rotation.x=lerp(-.65,-.2,k);g.position.y=lerp(-.2,-.4,k);legs[0].rotation.x=lerp(-.35,-.55,k);legs[1].rotation.x=lerp(.25,.4,k)}
+  // stays solid until the crumble takes its stones
+  return !g.userData.gone});
+ // Frieren rides the shoulder from the moment it rises until she steps down
+ K.at(rideT0,()=>{me.vel.set(0,0,0);K.add(K.group(),()=>{const p=riderPt();p.y=Math.max(0,p.y);me.pos.copy(p);me.o.position.copy(p);me.vel.set(0,0,0);return !g.userData.off})});
+ K.at(1.2,()=>K.pose(me,{aR:-.9,aRz:.1,aRf:-.5,aL:-.25,aLz:-.2,crouch:.15,look:-.2},1.6));
+ // ---- Judradjim from the shoulder: four great bolts of purple lightning crack down into the enemy ----
+ K.at(2.9,()=>K.pose(me,{aR:-2.4,aRz:-.1,aRf:-.15,aL:-.4,aLz:-.5,look:-.15},.7));K.at(3.55,()=>K.pose(me,{aR:-1.5,aRz:-.05,aRf:-.1,aL:-.3,aLz:-.3,look:-.25},2.0));
+ for(let i=0;i<6;i++)K.at(2.95+i*.08,()=>{const a=tip(),b=a.clone().add(K.V((Math.random()-.5)*2.4,Math.random()*1.4,(Math.random()-.5)*2.4));const bl=bolt(a,b,PURP,6,.08);K.add(bl,(e)=>{bl.visible=Math.sin(e.t*70)>-.3;return e.t<.12})});
+ for(let i=0;i<4;i++)K.at(3.5+i*.15,()=>{const a=tip().add(K.V(0,.35,0)),c=K.chest(foe).add(K.V((Math.random()-.5)*.3,(Math.random()-.5)*.3,0));const bl=bolt(a,c,HOT,10,.26),bc=bolt(a,c,0xffffff,10,.09);K.add(bl,(e)=>{bl.visible=Math.sin(e.t*60)>-.2;return e.t<.2});K.add(bc,(e)=>{bc.visible=bl.visible;return e.t<.2});
+  K.impact(.08,1.6);K.ring(K.chest(foe),PURP,.9,.2,.6);K.scorch(A.clone().addScaledVector(lat,(Math.random()-.5)*.6).setY(.03),.45,0x1c1626,.7);
+  K.pose(foe,i%2?{lean:-.35,aR:-.6,aRz:.9,aL:-.6,aLz:-.9,crouch:.2,look:.3}:{lean:-.2,aR:-1.2,aRz:.3,aL:-.3,aLz:-.6,crouch:.3,look:.35},.3);
+  // the charge runs down into the golem's raised arm as well
+  const f0=arms[0][1].localToWorld(K.V(0,-1,0));const b2=bolt(a,f0,PURP,6,.07);K.add(b2,(e)=>{b2.visible=Math.sin(e.t*70)>-.3;return e.t<.12})});
+ K.at(3.45,()=>K.lamp(PURP,(e)=>e.t<1.6&&[K.chest(foe),e.t<.1?0:e.t<1.1?.9:Math.max(0,.9-(e.t-1.1)*2)],1.1));
+ // lightning crawling over the stone fist while it is held overhead
+ K.at(4.0,()=>K.add(K.group(),(e)=>{if(e.t<.55&&Math.random()<.6){arms[0][1].updateMatrixWorld(true);const c=arms[0][1].localToWorld(K.V(0,-1,0)),a=c.clone().add(K.V((Math.random()-.5)*1.2,(Math.random()-.5)*1.2,(Math.random()-.5)*1.2));const bl=bolt(a,c,HOT,4,.06);K.add(bl,(e2)=>e2.t<.07)}return e.t<.6}));
+ // ---- the hammer lands in front of the enemy: crater, lightning bursting out along the cracks, enemy blown away ----
+ K.at(4.56,()=>{arms[0][1].updateMatrixWorld(true);const P=arms[0][1].localToWorld(K.V(0,-1,0)).setY(0);K.impact(.18,2.6);crater(K,P,1.9,0x2e2a26,[0x6a6058,0x5a5048,0x7a7064],1.2,.25);cracks(K,P,14,4.2);
+  chunks(K,P.clone().add(K.V(0,.2,0)),16,[0x6a6058,0x5a5048,0x7a7064],5,.26);K.dust(P.clone().setY(.1),14,.5,0x8a8070,1.4);K.ring(P.clone().setY(.15),PURP,1.6,.3,.5);
+  for(let i=0;i<7;i++){const a=i/7*6.28+Math.random()*.4,b=P.clone().add(K.V(Math.cos(a)*(1.6+Math.random()*1.2),.05,Math.sin(a)*(1.6+Math.random()*1.2)));const bl=bolt(P.clone().setY(.08),b,HOT,6,.08);K.add(bl,(e)=>{bl.visible=Math.sin(e.t*60)>-.2;return e.t<.22})}
+  const away=A.clone().sub(P).setY(0);if(away.lengthSq()<.01)away.copy(dg);away.normalize();const E=A.clone().addScaledVector(away,2.6).setY(.12);
+  fly(K,foe,0,.7,k=>A.clone().lerp(E,k).setY(.12+Math.sin(k*Math.PI)*1.1),{spin:-1.2,lie:1,land:p=>{K.dust(p.clone().setY(.08),8,.35,0x8a8070);K.impact(.07,1.3)}})});
+ // ---- she steps down from the kneeling golem ----
+ K.at(5.75,()=>{g.userData.off=1;const p0=me.pos.clone(),p1=G1.clone().addScaledVector(latg,2.8).addScaledVector(dg,-.4).setY(0);K.pose(me,{crouch:.2,aR:-.6,aRz:.2,aL:-.3,aLz:-.3},.4);
+  carry(K,me,0,.45,k=>{const p=p0.clone().lerp(p1,k);p.y=lerp(p0.y,0,k*k)+Math.sin(k*Math.PI)*.35;return p});K.at(.45,()=>{K.dust(p1.clone().setY(.05),3,.25,0x8a8070,.8);K.pose(me,{aR:-.3,aRz:.1,aRf:-.4,look:.1},3)})});
+ // ---- the golem falls apart: every stone drops and settles as rubble ----
+ K.at(6.35,()=>{g.updateMatrixWorld(true);const C=g.position.clone();for(const m of parts){if(!m.parent)continue;K.s.fxRoot.attach(m);const out=m.position.clone().sub(C).setY(0);if(out.lengthSq()<.01)out.set(Math.random()-.5,0,Math.random()-.5);out.normalize();
+   // never toward Frieren standing beside it: stones on her side fall back in, away from her
+   const tw=out.dot(latg);if(tw>0)out.addScaledVector(latg,-1.6*tw).normalize();
+   const sz=new T.Box3().setFromObject(m).getSize(K.V());debris(K,m,out.multiplyScalar(.6+Math.random()*1.1).add(K.V(0,.6+Math.random()*1.2,0)),K.V((Math.random()-.5)*4,(Math.random()-.5)*2,(Math.random()-.5)*4),{half:Math.min(sz.x,sz.y,sz.z)/2})}
+  g.userData.gone=1;K.impact(.08,1.5);K.dust(C.clone().setY(.1),12,.6,0x8a8070,1.5)});
+ return 7.2};
 // Ichigo: Mugetsu (vs Aizen, ep. 309). He becomes Final Getsuga Tensho, raises the lengthened black blade and cuts
 // down once; the darkness that leaves the blade swallows HALF THE SCREEN - a wall of black with a ragged, licking edge
 // standing right at his blade, faint violet threads drifting in it - and holds there. When it breaks up into black
