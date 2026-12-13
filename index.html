@@ -11668,7 +11668,7 @@ function heroPickOpts(n,verb,extra=[]){const ids=shuffle(heroPool(S.hero.id).fil
 function questPay(q){const out=[];if(q.reward){S.gold+=q.reward;out.push(`+${q.reward} gold`)}if(q.xp){gainXp(q.xp);out.push(`+${q.xp} XP`)}
   if(q.item){const id=pick(heroPool(S.hero.id)),t=Math.min(MAX_TIER,q.itemTier??2);out.push(evGive(id,t))}
   for(let k=0;k<(q.items||0);k++){const id=pick(ALL_SHOP.filter(x=>!ITEMS[x].hero||heroOwnsItem(S.hero.id,ITEMS[x])));out.push(evGive(id,Math.min(MAX_TIER,rollTier(S.day)+1)))}
-  if(q.ench){const c=S.board.filter(i=>!i.ench);if(c.length){const it=pick(c),k=pick(ENCH_POOL());it.ench=k;out.push(`${ITEMS[it.id].name} gained ${ENCH[k].name}`)}}
+  if(q.ench){const c=S.board.filter(i=>!i.ench);if(c.length){const it=pick(c),k=fitEnch(ENCH_POOL(),it.id);it.ench=k;out.push(`${ITEMS[it.id].name} gained ${ENCH[k].name}`)}}
   S.quest=null;setTimeout(()=>toast(`${q.title||'Quest'} complete! ${out.join(' · ')}`),1400)}
 function questWin(kind,hard){const q=S.quest;if(!q)return;
   if(q.kind===kind&&(kind!=='elite'||hard))return questPay(q);
@@ -12011,7 +12011,7 @@ const EVENTS=[
    {label:'Eat a giant bowl: +40 max HP',act:()=>{S.skills.maxHp=(S.skills.maxHp||0)+40;return '+40 max HP for the rest of this run.'}},
    {label:'Work a shift: +8 gold',act:()=>{S.gold+=8;return '+8 gold.'}}]},
  {title:'Scroll of Seals',icon:'📜',text:'A forbidden scroll lies unguarded. Its techniques can imbue one of your board items with power.',opts:()=>shuffle(Object.keys(ENCH)).slice(0,3).map(k=>({
-   label:`${ENCH[k].icon} ${ENCH[k].name}: ${ENCH[k].desc}`,act:()=>{const c=S.board.filter(i=>!i.ench);if(!c.length){S.gold+=5;return 'No item could take the enchantment. You sell the scroll for 5 gold.'}const it=pick(c);it.ench=k;return `${ITEMS[it.id].name} became ${ENCH[k].name}!`}}))},
+   label:`${ENCH[k].icon} ${ENCH[k].name}: ${ENCH[k].desc}`,act:()=>{const c=S.board.filter(i=>!i.ench&&enchFits(k,i.id));if(!c.length){S.gold+=5;return 'No item could take the enchantment. You sell the scroll for 5 gold.'}const it=pick(c);it.ench=k;return `${ITEMS[it.id].name} became ${ENCH[k].name}!`}}))},
  {title:'Tsunade\'s Table',icon:'🎲',text:'The Legendary Sucker invites you to a game of chance. Her luck is famously terrible... usually.',opts:()=>[
    {label:'Bet half your gold (50/50 to double it)',act:()=>{const b=Math.floor(S.gold/2);if(b<1)return 'You have nothing to bet.';if(R()<.5){S.gold+=b;return `You won ${b} gold!`}S.gold-=b;return `You lost ${b} gold...`}},
    {label:'Walk away',act:()=>'You keep your gold.'}]},
@@ -12084,7 +12084,7 @@ const EVENTS=[
  {title:'Abandoned Dojo',icon:'⛩️',minDay:2,maxDay:8,text:'Dust covers the training mats. Scrolls of forgotten techniques line the walls.',opts:()=>[
    {label:'Spar with the training post: upgrade your lowest-tier item',act:()=>{const c=S.board.filter(i=>i.tier<MAX_TIER&&S.day>=TIER_DAY[i.tier+1]);if(!c.length){gainXp(2);return 'Nothing can go higher today. +2 XP instead.'}const lo=Math.min(...c.map(i=>i.tier)),it=pick(c.filter(i=>i.tier===lo));it.tier++;return `${ITEMS[it.id].name} is now ${TIERS[it.tier]}!`}},
    {label:'Loot the storeroom: a random item',act:()=>{const id=pick(neutralPoolFor(S.hero.id));return evGive(id,rollTier(S.day+1))}},
-   ...(hasTag('Spell')?[{label:'✨ (Spell) Decipher the sealed scroll: enchant a Spell',act:()=>{const c=S.board.filter(i=>!i.ench&&ITEMS[i.id].tags.includes('Spell'));if(!c.length){gainXp(2);return 'Every Spell is already enchanted. +2 XP.'}const it=pick(c),k=pick(ENCH_POOL());it.ench=k;return `${ITEMS[it.id].name} gained ${ENCH[k].name}.`}}]:[])]},
+   ...(hasTag('Spell')?[{label:'✨ (Spell) Decipher the sealed scroll: enchant a Spell',act:()=>{const c=S.board.filter(i=>!i.ench&&ITEMS[i.id].tags.includes('Spell'));if(!c.length){gainXp(2);return 'Every Spell is already enchanted. +2 XP.'}const it=pick(c),k=fitEnch(ENCH_POOL(),it.id);it.ench=k;return `${ITEMS[it.id].name} gained ${ENCH[k].name}.`}}]:[])]},
  {title:'Arena Betting',icon:'🏟️',minDay:3,text:'The underground arena is taking bets on tonight\'s fight. Yours.',opts:()=>{const b=Math.min(S.gold,6+S.day*2);return [
    {label:`Hedge ${b} gold against yourself: if you lose tonight's rival fight, get ${b*2} back`,act:()=>{if(b<1)return 'You have nothing to bet.';S.gold-=b;S.quest={kind:'hedge',reward:b*2,day:S.day,title:'🏟️ Arena hedge: pays if you lose tonight'};return `Hedge placed. Lose tonight and collect ${b*2} gold; win and the bookie keeps it.`}},
    {label:'Just watch: +1 XP',act:()=>{gainXp(1);return '+1 XP.'}}]}},
@@ -12216,7 +12216,7 @@ const iv=b=>b+Math.floor(S.day/3);
 const pickUp=(n,f=()=>true,tail=()=>'',none)=>()=>{const step=(left,got)=>{const c=S.board.filter(i=>canUp(i)&&f(i)&&!got.includes(i));
    if(!left||!c.length){if(!got.length){if(none)return none();gainXp(dXp(2));return `Nothing can go up a tier today. +${dXp(2)} XP instead.`+tail()}return `Upgraded ${got.map(lbl).join(', ')}.`+tail()}
    return {text:`Choose an item to upgrade${n>1?` (${n-left+1} of ${n})`:''}.`,pick:c.map(i=>({label:`${lbl(i)} → ${TIERS[i.tier+1]}`,act:()=>{i.tier++;sfx('merge');return step(left-1,[...got,i])}}))}};return step(n,[])};
-const pickEnch=(k,f=()=>true)=>()=>{const c=S.board.filter(f);if(!c.length){S.gold+=dGold(3);return `Nothing could take it. +${dGold(3)} gold.`}
+const pickEnch=(k,f=()=>true)=>()=>{const c=S.board.filter(i=>f(i)&&enchFits(k,i.id));if(!c.length){S.gold+=dGold(3);return `Nothing could take it. +${dGold(3)} gold.`}
   return {text:`Choose the item that gains ${ENCH[k].name} (${ENCH[k].desc}).`,pick:c.map(i=>({label:lbl(i)+(i.ench?` (replaces ${ENCH[i.ench].name})`:''),act:()=>{i.ench=k;sfx('merge');return `${ITEMS[i.id].name} gained ${ENCH[k].name}: ${ENCH[k].desc}.`}}))}};
 const pickEvEnch=(n,f=()=>true)=>()=>({text:'Choose a power. Only events grant these.',pick:shuffle(EV_ENCH109.slice()).slice(0,n).map(k=>({label:`${ENCH[k].name}: ${ENCH[k].desc}`,act:pickEnch(k,f)}))});
 const pickItem=(ids,tierOf,verb)=>ids.map(id=>{const t=tierOf(id);return {label:`${verb}: ${TIERS[t]} ${ITEMS[id].name}`,act:()=>evGive(id,t)}});
@@ -12243,7 +12243,7 @@ E('Kingdom of Science',{opts:()=>[{label:'Transmute: choose an item to become a 
 {const e=EV('Hunter Exam'),o=e.opts;e.opts=()=>{const L=o();if(L[0]){const a=L[0].act;L[0]={label:L[0].label.replace('(lose it','and a Hunter License (lose it'),act:()=>{const r=a();if(S.quest&&S.quest.kind==='pvp'&&S.quest.day===S.day)S.quest.lic109=true;return r+' Pass and you also get a Hunter License.'}}}
   if(L[1])L[1]={label:`Sell exam tips: +${dGold(3)} gold`,act:()=>{S.gold+=dGold(3);return `+${dGold(3)} gold.`}};if(S.lic109)L.splice(1,0,{label:'(Hunter License) Proctor the exam instead: +'+dGold(10)+' gold',act:()=>{S.gold+=dGold(10);return `Netero pays well. +${dGold(10)} gold.`}});return L}}
 {const e=EV('Bounty Board'),o=e.opts;e.opts=()=>{const L=o();if(S.lic109&&L[0])L.push({label:`(Hunter License) Take the Blacklist bounty: beat an Elite today for +${dGold(24)} gold and an event-only power`,act:()=>{S.quest={kind:'elite',reward:dGold(24),day:S.day,ench109:true,title:'Blacklist bounty'};return 'Blacklist bounty accepted. Beat an Elite today.'}});return L}}
-{const _qp=questPay;questPay=function(q){if(q&&q.ench109){const c=S.board.filter(i=>!i.ench);if(c.length){const it=pick(c),k=pick(EV_ENCH109);it.ench=k;setTimeout(()=>toast(`${ITEMS[it.id].name} gained ${ENCH[k].name}`),2000)}}return _qp(q)}}
+{const _qp=questPay;questPay=function(q){if(q&&q.ench109){const c=S.board.filter(i=>!i.ench);if(c.length){const it=pick(c),k=fitEnch(EV_ENCH109,it.id);it.ench=k;setTimeout(()=>toast(`${ITEMS[it.id].name} gained ${ENCH[k].name}`),2000)}}return _qp(q)}}
 {const e=EV('Yorknew Auction'),o=e.opts;e.opts=()=>{const L=o();if(S.lic109){const ids=shuffle(heroPool(S.hero.id).filter(id=>ownedTier(id)<MAX_TIER)).slice(0,3),c=4+S.day*2;
    L.splice(L.length-1,0,{label:`(Hunter License) Private room: pay ${c} gold and choose one of three Gold hero items`,act:()=>{if(S.gold<c)return 'The dealer laughs at your empty purse.';S.gold-=c;return {text:'Choose your lot.',pick:pickItem(ids,()=>Math.min(MAX_TIER,2),'Win the bid')}}})}return L}}
 E('Shinigami Eyes',{opts:()=>[{label:'Make the deal: Shinigami Eyes on an item you choose (+35% crit), lose 3 prestige',act:()=>{if(S.prestige<=3)return 'Ryuk laughs. "You don\'t have enough left to pay me."';S.prestige-=3;return pickEnch('ev_eyes')()}},
@@ -12675,7 +12675,7 @@ Object.assign(SPECIALTY,{
 window.MERCHANTS110=['rengoku','eisen','iida','hange','albedo','nami'];
 // stock changes per merchant (after every roll and reroll)
 window.fix110=m=>{if(!m||m.kind!=='special')return;const sp=SPECIALTY[m.theme];if(!sp||!sp.mod110)return;
-  if(sp.mod110==='ench')for(const it of m.items){if(!it.ench)it.ench=pick(ENCH_POOL());it.price110=Math.round(price(it.id,it.tier)*1.25)}
+  if(sp.mod110==='ench')for(const it of m.items){if(!it.ench)it.ench=fitEnch(ENCH_POOL(),it.id);it.price110=Math.round(price(it.id,it.tier)*1.25)}
   if(sp.mod110==='gold')for(const it of m.items){it.tier=Math.min(MAX_TIER,Math.max(it.tier,2))}
   if(sp.mod110==='buyer'&&!m.buySize110)m.buySize110=pick([1,2,3])};
 window.shopPrice110=it=>it.price110||price(it.id,it.tier);
@@ -13584,8 +13584,14 @@ function advancePreparedMagic(me,foe){
 // counted without being spent, so the portrait and tooltips can show the number. The attack itself calls it with peek=false.
 function critChanceOf(me,it,prepared,peek){const P=me.pas||{},flanked=it.flankLeft>0,now=typeof F!=='undefined'&&F?F.ticks*TICK:0;
   return (flanked?it.flankCrit||0:0)+(it.def.crit||0)+(me.sk.crit||0)+((it.inst.ench&&ENCH[it.inst.ench].crit)||0)+(P.crit||0)+(peek?(it.prideCrit||0):vegetaCritBonus(it,prepared))+(me.res&&me.res.sage_art&&isW(it)?.1:0)+(isW(it)?(me.scoutCrit||0)+(peek?(me.shatterCrit||0):rwShatter(me)):0)+(me.res&&me.res.first_years&&it.def.id==='yuji'?.15:0)+(me.heroId==='levi'&&me.sk.surveyDiscipline===1?.1:0)+(me.heroId==='vegeta'&&me.sk.royalPride===1?.12:0)+resLook(me.resCrit,it.def,true)+(it.odmCrit||0)+(me.teaCritUntil>now?me.teaCrit||0:0)+(it.def.lowCrit&&me.hp<=me.max*.5?it.def.lowCrit:0)+(isW(it)?(me.wCrit||0):0)+(it.def.adjFriendCrit?it.def.adjFriendCrit*targets(me,it,'adj').filter(o=>!o.broken&&o.def.tags.includes('Friend')).length:0)}
-const CRIT_FX=['dmg','shield','heal','burn','poison'];
-function canCrit(it){return !!it.def.crit||it.def.fx.some(f=>CRIT_FX.includes(f.t))}
+// Every effect whose number a crit multiplies (Claude 2026-12-13: checked each item in-game; regen, drain, exchange, convert and Thousand Years also double).
+const CRIT_FX=['dmg','shield','heal','burn','poison','regen','drain','exchange','thousandYears','convert'];
+const critFxOf=list=>(list||[]).some(f=>CRIT_FX.includes(f.t));
+function critDef(d){return !!d.crit||critFxOf(d.fx)||!!(d.atLow&&critFxOf(d.atLow.fx))}
+function canCrit(it){const e=it.inst&&it.inst.ench&&ENCH[it.inst.ench];return critDef(it.def)||!!(e&&critFxOf(e.fx))}
+// Enchant fit (Max 2026-12-13): a crit enchant only goes on an item with numbers a crit can double, and Busoshoku Haki only on an item that deals damage.
+function enchFits(k,id){const e=ENCH[k],d=ITEMS[id];if(!e||!d)return true;if(e.crit&&!critFxOf(e.fx)&&!critDef(d))return false;if(e.pierce109&&!d.fx.some(f=>f.t==='dmg'))return false;return true}
+function fitEnch(pool,id){const p=pool.filter(k=>enchFits(k,id));return p.length?pick(p):null}
 const critPct=v=>Math.round(Math.min(1,Math.max(0,v))*100);
 // A read-only copy of the player's board as it would start a fight, used outside combat to show crit chances.
 function critPreviewSide(){if(typeof S==='undefined'||!S||!S.hero||!S.board)return null;
