@@ -378,7 +378,8 @@ function fighterStep(f,dt){const s=st;
   const bz=f.home.z-f.pos.z,bx=f.home.x-f.pos.x,dd=Math.hypot(bx,bz);if(!(f.flags.hold>s.t)){if(f.flags.hold)delete f.flags.hold;
    // the fight is over: the winner stays where the finisher left them (Max 12-12: no walking back to the start spot
    // onto the body) - that spot becomes home
-   if(f.won){f.home.set(f.pos.x,0,f.pos.z)}else if(dd>.45&&Math.hypot(f.vel.x,f.vel.z)<1.6)S3.hopTo(f,f.home);else if(dd>.04&&Math.hypot(f.vel.x,f.vel.z)<1.6){const sp=Math.min(4,dd*8);f.vel.z=bz/dd*sp;f.vel.x=bx/dd*sp}}}
+   // and a fighter whose next queued move is another close attack stays up close (no hop back just to rush in again)
+   if(f.won){f.home.set(f.pos.x,0,f.pos.z)}else if(chainHere(f)){}else if(dd>.45&&Math.hypot(f.vel.x,f.vel.z)<1.6)S3.hopTo(f,f.home);else if(dd>.04&&Math.hypot(f.vel.x,f.vel.z)<1.6){const sp=Math.min(4,dd*8);f.vel.z=bz/dd*sp;f.vel.x=bx/dd*sp}}}
  f.pos.z=Math.max(-6,Math.min(6,f.pos.z));f.pos.x=Math.max(-3.6,Math.min(3.6,f.pos.x));}
  f.o.position.copy(f.pos);f.o.rotation.x+=f.spin*dt;if(f.pos.y<=0&&!f.hop&&f.o.rotation.x!==0&&!f.flags.flip){f.o.rotation.x*=Math.exp(-12*dt);if(Math.abs(f.o.rotation.x)<.01)f.o.rotation.x=0}
  // flips, cartwheels and tumbles turn round the middle of the body, not the feet (else he swings down through the ground)
@@ -584,11 +585,32 @@ function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 //  - when moves pile up the whole stage plays faster (up to 2x) to catch up; past MAXWAIT a card is not staged at all
 //    (its numbers still pop, with a small flinch), so the stage never falls far behind the fight.
 const MAXWAIT=2;
-S3.hopTo=(f,to,d,h)=>{const from=f.pos.clone().setY(0),dist=from.distanceTo(to);f.hop={from,to:to.clone().setY(0),t:0,d:d||Math.min(.38,.16+dist*.07),h:h||Math.min(.7,.2+dist*.12)};f.vel.set(0,0,0);f.o.rotation.x=0;f.o.rotation.z=0};
-function runMove(mv,me,foe,o,id){
- // still away from his spot when the next move starts: jump straight back first, then begin (moves measure from home)
- if(!me.hop&&me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){S3.hopTo(me,me.home,.22);const s=st;st.K.at(.23,()=>{if(st===s)runMove(mv,me,foe,o,id)});return .23+((S3.meta[id]||{}).d||0)}
- if(me.hop)me.pos.copy(me.hop.to),me.hop=null;
+// Chained close attacks (Max 12-13: "it almost seems redundant for the character to jump backwards when they have
+// another attack queued that makes them jump forwards again"): S3.close lists the moves that rush in to the foe
+// (stage/chain.js, measured by tools/stage_close_probe.cjs). When a fighter's next queued move is one of them, every
+// hop back toward the start spot is skipped and the next move starts from where he stands, so one attack flows into the
+// next. Ranged, summoning and self moves still go back first (they're laid out from the start spot, and shooters keep
+// their distance), and so does anyone left on the far side of the foe, or with nothing queued.
+S3.close={};
+// he's on his own side of the foe, within a lunge of him, and on (or near) the ground
+function onSide(f){const s=st;if(!s)return false;const o=f.key==='a'?s.f.b:s.f.a;if(!o||o.flags.gone)return false;const dz=f.pos.z-o.pos.z,hz=f.home.z-o.home.z;
+ return Math.sign(dz)===Math.sign(hz)&&Math.abs(dz)>.45&&Math.hypot(f.pos.x-o.pos.x,dz)<3.4&&f.pos.y<.9}
+function chainHere(f){const n=f.next,s=st;return !!(s&&n&&n.close&&n.at>=s.t-.05&&n.at-s.t<1.8&&!f.won&&!f.flags.gone&&onSide(f))}
+S3.chainHere=f=>chainHere(f);
+S3.hopTo=(f,to,d,h)=>{
+ // a hop back that a chained close attack makes needless: stay put (any hop that closes in still happens)
+ if(f.key&&st&&f.next&&chainHere(f)){const o=f.key==='a'?st.f.b:st.f.a;const dn=Math.hypot(f.pos.x-o.pos.x,f.pos.z-o.pos.z),dt=Math.hypot(to.x-o.pos.x,to.z-o.pos.z);if(dt>dn+.25)return}
+ const from=f.pos.clone().setY(0),dist=from.distanceTo(to);f.hop={from,to:to.clone().setY(0),t:0,d:d||Math.min(.38,.16+dist*.07),h:h||Math.min(.7,.2+dist*.12)};f.vel.set(0,0,0);f.o.rotation.x=0;f.o.rotation.z=0};
+function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
+ if(me.next&&me.next.id===id)me.next=null;
+ // a close attack starts from wherever he is (right after another one, or part way through a hop back: the hop just
+ // stops there and he goes straight in); its own run-in measures from that spot
+ const close=!!S3.close[id]&&onSide(me);
+ if(close){if(me.hop){me.hop=null;me.vel.set(0,0,0)}}
+ // anything else: still away from his spot when the move starts: jump straight back first, then begin (those moves
+ // measure from home); already hopping back: let the hop land first instead of snapping to its end
+ else if(me.hop){const r=me.hop.d-me.hop.t;if(r>.03){s.K.at(r+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return r+.01+md}me.pos.copy(me.hop.to);me.hop=null}
+ else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){S3.hopTo(me,me.home,.22);s.K.at(.23,()=>{if(st===s)runMove(mv,me,foe,o,id)});return .23+md}
  try{const d=mv(st.K,me,foe,o);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}}
 S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
  if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
@@ -602,7 +624,7 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
  // two cards waiting on one fighter: only one of them is staged (Max 12-12: "if two skills queue then only one plays",
  // less clutter); the extra card's numbers still pop with a small flinch
  if(wait>MAXWAIT||(wait>.02&&(me.pend||0)>s.t)){K.pose(me,{aR:-1.4},.3);return Math.min(wait,.2)}
- if(wait>.02)me.pend=start;
+ if(wait>.02){me.pend=start;me.next={id,at:start,close:!!S3.close[id]}}
  const len=m.len||1.4;me.busy=start+len;
  // big and long moves: the camera leans toward where the move is headed while it plays (LOOK-1213)
  if((m.k==='big'||len>=1.9)&&s.look){s.look.from=start;s.look.until=start+len;s.look.to=foe.pos.clone().sub(me.pos)}
@@ -612,7 +634,7 @@ me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
 S3.meta={};
 S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=>(s.f[k].busy||0)-s.t),(s.bigUntil||0)-s.t)};
 S3.hasMove=id=>!!S3.moves[id];
-S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null}};
+S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null;st.f[k].next=null}};
 S3._st=()=>st;
 S3._step=dt=>{if(st)step(dt)}; // tests step the stage clock by hand (tests/stage_finisher_matrix.cjs)
 // ---------- battle damage: the lower a fighter's health, the more beaten up they look ----------
