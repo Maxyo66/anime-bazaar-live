@@ -1319,6 +1319,9 @@ button .gi,.stat .gi{margin-right:.1em}
 .vfx-boss .ic .boss-art img{width:100%;height:100%;object-fit:cover}.vfx-boss .ic .boss-art .art-crop{position:absolute;inset:0;display:block;overflow:hidden}
 .ui-manga .cart{filter:grayscale(.2) contrast(1.15) drop-shadow(3px 3px 0 #c9564b)}
 @media (prefers-reduced-motion:reduce){.cart.poster .sheet{transform:none}}
+/* NOSELECT-1213 (Max 2026-12-13): the game page can't be highlighted (whole screen turning blue broke drag & drop); real text boxes stay selectable */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]:not([contenteditable="false"]),.selectable,.selectable *{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -1328,6 +1331,16 @@ button .gi,.stat .gi{margin-right:.1em}
 <div id="toast"></div>
 <script>/* LOADSPEED-1209: sound bank loads after the first screen (or earlier if a sound needs it) */
 window.AB_BANK=new Promise(r=>{let s=null;window.AB_BANK_GO=()=>{if(s)return;if(window.CUSTOM_AUDIO_BANK)return r();s=document.createElement("script");s.src="audio/bank.js";s.onload=s.onerror=()=>r();document.head.appendChild(s)};addEventListener("load",()=>setTimeout(window.AB_BANK_GO,200))});</script>
+<script>/* NOSELECT-1213: block page highlighting (drag-select, double/triple-click, Ctrl+A) and native drags of
+   text/images, so a stray selection can never hijack drag & drop. Text boxes keep normal selecting, typing and Ctrl+A. */
+(()=>{const editable=t=>!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),.selectable'));
+ const clear=()=>{const s=window.getSelection&&window.getSelection();if(s&&s.rangeCount&&!editable(document.activeElement))s.removeAllRanges()};
+ document.addEventListener('selectstart',e=>{if(!editable(e.target.nodeType===1?e.target:e.target.parentElement))e.preventDefault()},true);
+ document.addEventListener('dragstart',e=>{if(!editable(e.target.nodeType===1?e.target:e.target.parentElement))e.preventDefault()},true);
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&(e.key==='a'||e.key==='A')&&!editable(e.target)){e.preventDefault();clear()}},true);
+ document.addEventListener('pointerdown',e=>{if(!editable(e.target))clear()},true);
+ document.addEventListener('dblclick',e=>{if(!editable(e.target))clear()},true);
+})();</script>
 <script src="save-code.js"></script>
 <script src="data/art.js?v=dabe452dcad4"></script>
 <script src="data/art-small.js"></script>
