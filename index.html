@@ -380,6 +380,21 @@ i.fxp.shade{width:22px;height:40px;background:linear-gradient(var(--c),#000);opa
 .ttl.pl-stained_glass_plate{background:conic-gradient(from 30deg,#c8202a,#e8a020,#2a8a4a,#2a5ac8,#8a2ac8,#c8202a);color:#fff;border:2px solid #1a1a1a;text-shadow:0 1px 2px #000,0 0 3px #000}
 .ttl.pl-hollow_mask_plate{background:linear-gradient(#ffffff,#e8e4dc);color:#1a1a1a;border:1px solid #c8c0b0;box-shadow:inset 6px 0 0 -2px #c81e2a,inset -6px 0 0 -2px #c81e2a}
 i.fxp.lantern{width:12px;height:16px;border-radius:40% 40% 30% 30%;background:radial-gradient(ellipse at 50% 60%,#fff6c8 10%,var(--c) 55%,#8a2a0a);box-shadow:0 0 8px var(--c);opacity:.92}
+.board.th-circle_board{background:linear-gradient(#0a081266,#0a0812a6),radial-gradient(circle at 50% 45%,#c8c8ff33,transparent 40%),linear-gradient(#3a2450,#5a3a78 55%,#2a1a3a);background-size:cover;background-position:center;border-color:#b8b0ff}
+.board.th-control_board{background:linear-gradient(#0a081266,#0a0812a6),radial-gradient(circle at 50% 20%,#ffd23f44,transparent 22%),linear-gradient(#0c0406,#3e130f 60%,#0a0305);background-size:cover;background-position:center;border-color:#e8b040}
+.board.th-decay_board{background:linear-gradient(#0a081266,#0a0812a6),linear-gradient(#2a6ad8,#a8c8e8 50%,#8a8c94);background-size:cover;background-position:center;border-color:#d8dce4}
+.board.th-gorteau_board{background:linear-gradient(#0a081266,#0a0812a6),radial-gradient(ellipse at 50% 70%,#3ac87a33,transparent 40%),linear-gradient(#0a1410,#142a20 55%,#0a140e);background-size:cover;background-position:center;border-color:#6ad89a}
+/* PASS-S4-1213 frames: slow, no fast flicker (photosensitivity-safe) */
+.fr-water_breathing .card::after{animation:frmove 16s linear infinite}
+.fr-railgun_arc .card::after{animation:frmove 12s linear infinite,frbreath 9s ease-in-out infinite}
+.fr-zoltraak .card::after{background-size:100% 300%;animation:frrise 15s linear infinite,frbreath 8s ease-in-out infinite}
+.ttl.pl-transmutation_plate{background:radial-gradient(circle at 50% 50%,transparent 38%,#c8202a 39% 41%,transparent 42% 56%,#c8202a 57% 59%,transparent 60%),linear-gradient(#f4ecd8,#e0d4b8);color:#2a1414;border:1px solid #8a1a1a}
+.ttl.pl-gungi_plate{background:repeating-linear-gradient(90deg,transparent 0 13px,#3a2410 13px 14px),repeating-linear-gradient(0deg,transparent 0 13px,#3a2410 13px 14px),linear-gradient(#e8c88a,#c8a060);color:#1a0e04;border:2px solid #5a3a1a}
+.ttl.pl-starry_plate{background:radial-gradient(circle at 12% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 34% 70%,#fff 0 1px,transparent 2px),radial-gradient(circle at 58% 25%,#fff 0 1px,transparent 2px),radial-gradient(circle at 81% 62%,#fff 0 1px,transparent 2px),radial-gradient(circle at 92% 20%,#e6dcff 0 1px,transparent 2px),linear-gradient(#0a1030,#2a2a6a);color:#f4f0ff;border:1px solid #8a8ac8}
+i.fxp.meteor{width:4px;height:46px;border-radius:2px;background:linear-gradient(transparent,var(--c) 70%,#fff);box-shadow:0 0 6px var(--c)}
+.fxbox i.fxp.meteor{animation-name:fxmeteor;animation-timing-function:linear}
+@keyframes fxmeteor{from{transform:rotate(-30deg) translate(0,0)}to{transform:rotate(-30deg) translate(0,130vh);opacity:.6}}
+i.fxp.flower{width:14px;height:14px;background:radial-gradient(circle,#ffd23f 0 22%,transparent 24%),radial-gradient(circle at 50% 12%,var(--c) 0 26%,transparent 28%),radial-gradient(circle at 88% 50%,var(--c) 0 26%,transparent 28%),radial-gradient(circle at 50% 88%,var(--c) 0 26%,transparent 28%),radial-gradient(circle at 12% 50%,var(--c) 0 26%,transparent 28%);opacity:.95}
 .ttl.pl-shadow_plate{background:linear-gradient(#2a1a4a,#120a24);color:#d4b8ff;border:1px solid #8a5aff;box-shadow:0 0 8px #8a5aff77}
 .has-banner{position:relative;isolation:isolate}
 .has-banner>:not(.pbanner){position:relative;z-index:1}
@@ -10471,6 +10486,10 @@ const PASS_SKIN_LIST=[
  ['saitama','salaryman','Salaryman Saitama','#2a2e3a','👊','#c8d0e0',3],['edward','briggs','Briggs Winter Coat','#3a2a20','❄','#cfe6ff',3],
  ['luffy','luffytaro','Luffytaro','#c8a43a','👘','#ffd23f',3],['levi','cleaning','Cleaning Duty','#e8e4dc','🧹','#f4f1ea',3],
  ['ryuko','junketsu','Junketsu','#f4f4f8','🤍','#9cb8ff',3],['vegeta','majin','Majin Vegeta','#1a2a6a','👑','#ffd23f',3],
+ // PASS-S4-1213: Season 4 "Hidden Power"
+ ['deku','quirkless','Quirkless Izuku','#1a1e2a','🎓','#7dff9a',4],['misaka','daihasei','Daihasei Festival','#f4f4f8','⚡','#7fd0ff',4],
+ ['tanjiro','sumiko','Sumiko','#c8506a','🌸','#ffb7d5',4],['jinwoo','erank','The Weakest Hunter','#5a5a62','🗡','#9dc7ff',4],
+ ['frieren','young','Flamme\'s Apprentice','#3a3448','📖','#e6dcff',4],['goku','ssj4','Super Saiyan 4','#b8202a','🦍','#ffb43b',4],
 ];
 PASS_SKIN_LIST.forEach(([hero,k,name,color,emblem,aura,season])=>{SKINS[hero+'_'+k]={id:hero+'_'+k,hero,name,color,emblem,aura,slot:2,pass:season,excl:true}});
 const skinArt=s=>s&&typeof ART!=='undefined'&&ART.skins&&ART.skins[s.id]||undefined;
@@ -10486,6 +10505,8 @@ const FRAMES={
  shadow_extraction:{name:'Shadow Extraction',g:'#0a0614,#5a2aff,#b285ff,#0a0614',c:'#9a6aff',pass:2},
  life_fibers:{name:'Life Fibers',g:'#1a0408,#e0182a,#ff6a7a,#e0182a,#1a0408',c:'#ff3a4a',pass:3},majin_aura:{name:'Majin Aura',g:'#1a1a4a,#ffd23f,#2a3a9a,#fff0a0,#1a1a4a',c:'#ffd23f',pass:3},
  thunder_spear:{name:'Thunder Spear',g:'#2a2420,#c8c0b0,#ff8a2a,#6a6258,#2a2420',c:'#e8a060',pass:3},
+ water_breathing:{name:'Water Breathing',g:'#0a2a5a,#3a8aff,#e8f8ff,#3a8aff,#0a2a5a',c:'#6ab8ff',pass:4},railgun_arc:{name:'Railgun',g:'#1a1a2a,#ff8a2a,#fff0c8,#3a8aff,#1a1a2a',c:'#ffa84a',pass:4},
+ zoltraak:{name:'Zoltraak',g:'#1a0a2a,#8a4aff,#f4ecff,#8a4aff,#1a0a2a',c:'#c8a8ff',pass:4},
 };
 (()=>{const st=document.createElement('style');st.textContent=Object.entries(FRAMES).map(([id,f])=>`.fr-${id}{--fg:linear-gradient(${f.dir||'90deg'},${f.g},${f.g});--fc:${f.c||f.g.split(',')[0]}}`).join('\n');document.head.appendChild(st)})();
 const THEMES={
@@ -10496,11 +10517,13 @@ const THEMES={
  beerus_planet:{name:'Planet of the God of Destruction (arena)',pass:2,arena:'beerus',pos:'50% 40%'},wahrwelt_board:{name:'Wahrwelt (arena)',pass:2,arena:'wahrwelt',pos:'50% 50%'},
  nochies_board:{name:'Las Noches (arena)',pass:3,arena:'nochies',pos:'50% 30%'},tsukuyomi_board:{name:'Infinite Tsukuyomi (arena)',pass:3,arena:'tsukuyomi',pos:'50% 18%'},
  weisse_board:{name:'Golden Weisse (arena)',pass:3,arena:'weisse',pos:'50% 22%'},jupiter_board:{name:'Jupiter, Cosmic Fear (arena)',pass:3,arena:'cosmic',pos:'50% 45%'},
+ circle_board:{name:'Nationwide Transmutation Circle (arena)',pass:4,arena:'circle',pos:'50% 45%'},control_board:{name:"Control Devil's Domain (arena)",pass:4,arena:'control',pos:'50% 22%'},
+ decay_board:{name:'Jaku City Ruins (arena)',pass:4,arena:'decay',pos:'50% 68%'},gorteau_board:{name:'Palace of East Gorteau (arena)',pass:4,arena:'gorteau',pos:'50% 62%'},
 };
 const TITLES={genin:'Genin',chunin:'Chunin',hashira:'Hashira',alchemist:'State Alchemist',prohero:'Pro Hero',devil_hunter:'Devil Hunter',special_grade:'Special Grade',
  s_class:'S-Class Hero',captain:'Gotei 13 Captain',survey:'Survey Corps',great_mage:'Great Mage',apothecary:'Court Apothecary',twilight:'Agent Twilight',prince:'Prince of Saiyans',
  hokage:'Hokage',pirate_king:'Pirate King',champion:'Champion',multiverse:'Multiverse Master',pacifist:'Pacifist',one_punch:'One Punch',merchant:'Merchant Prince',
- veteran:'Veteran',grandmaster:'Grandmaster',elite:'Elite',monster_hunter:'Monster Hunter',bazaar_legend:'Bazaar Legend',awakened:'Awakened',turning_point:'Turning Point'};
+ veteran:'Veteran',grandmaster:'Grandmaster',elite:'Elite',monster_hunter:'Monster Hunter',bazaar_legend:'Bazaar Legend',awakened:'Awakened',turning_point:'Turning Point',hidden_power:'Hidden Power'};
 const TITLE_DEFS={};for(const [k,v] of Object.entries(TITLES))TITLE_DEFS[k]={name:v,price:120,excl:['pirate_king','champion','multiverse','pacifist','one_punch','merchant','veteran','grandmaster','elite','hokage','monster_hunter'].includes(k)};
 for(const h of [...HEROES,...LEGACY_HEROES])TITLE_DEFS[h.id+'_master']={name:h.short+' Master',excl:true};
 const FXS={confetti:{name:'Confetti',shape:'confetti',colors:['#ff5a5a','#ffd23f','#5ad47a','#4aa8ff','#b07cff'],price:150},
@@ -10514,23 +10537,28 @@ const FXS={confetti:{name:'Confetti',shape:'confetti',colors:['#ff5a5a','#ffd23f
  snowfall:{name:'Falling Snow',shape:'snow',colors:['#ffffff','#eef6ff','#d6e8ff'],count:56,dur:3.2,pass:2},
  shadow_army:{name:'Shadow Army',shape:'shade',colors:['#2a1450','#3a1a6a','#1a0a34'],count:14,rise:true,dur:3,pass:2},
  rising_lanterns:{name:'Rising Lanterns',shape:'lantern',colors:['#ffb43b','#ff8a2a','#ffd27a'],count:16,rise:true,dur:3.6,pass:3},
- drifting_embers:{name:'Drifting Embers',shape:'ember',colors:['#ff8a2a','#ffb43b','#ff5a1a'],count:30,rise:true,dur:3.4,pass:3}};
+ drifting_embers:{name:'Drifting Embers',shape:'ember',colors:['#ff8a2a','#ffb43b','#ff5a1a'],count:30,rise:true,dur:3.4,pass:3},
+ falling_meteors:{name:'Falling Meteors',shape:'meteor',colors:['#e8f4ff','#c8dcff','#fff6e0'],count:14,dur:3.4,pass:4},
+ flower_field:{name:'Field of Flowers',shape:'flower',colors:['#f4f4ff','#ffd6e8','#fff0a0','#c8d8ff'],count:26,rise:true,dur:3.8,pass:4}};
 const STYLES={ramen:{name:'Ichiraku Ramen',price:400},manga:{name:'Shonen Manga',price:400},neon:{name:'Neon Cyber',price:400}};
 const BANNERS={leaf:{name:'Hidden Leaf',hero:'naruto',pass:1},straw_hat:{name:'Straw Hat Crew',hero:'luffy',pass:1},soul_reaper:{name:'Substitute Soul Reaper',hero:'ichigo',pass:1},
  sorcerer:{name:'Strongest Sorcerer',hero:'gojo',pass:1},monarch:{name:'Shadow Monarch',hero:'jinwoo',pass:1},
  public_safety:{name:'Public Safety Devil Hunters',hero:'denji',pass:2},class_1a:{name:'Class 1-A',hero:'deku',pass:2},hero_party:{name:'The Hero Party',hero:'frieren',pass:2},forger_family:{name:'The Forger Family',hero:'anya',pass:2},
  hero_association:{name:'Hero Association',hero:'saitama',pass:3},nazarick:{name:'Great Tomb of Nazarick',hero:'ainz',pass:3},honnouji:{name:'Honnouji Academy',hero:'ryuko',pass:3},company8:{name:'Special Fire Force Company 8',hero:'shinra',pass:3},
+ hashira:{name:'The Hashira',hero:'tanjiro',pass:4},judgment:{name:'Judgment',hero:'misaka',pass:4},stardust_crusaders:{name:'Stardust Crusaders',hero:'jotaro',pass:4},elric_brothers:{name:'The Elric Brothers',hero:'edward',pass:4},
  saiyan:{name:'Saiyan Pride',hero:'goku',price:300},slayer:{name:'Demon Slayer Corps',hero:'tanjiro',price:300},survey:{name:'Survey Corps',hero:'levi',price:300}};
 const PLATES={gold_leaf_plate:{name:'Gold Leaf',price:200},sakura_plate:{name:'Sakura',pass:1},manga_ink:{name:'Manga Ink',pass:1},neon_plate:{name:'Neon',pass:1},shadow_plate:{name:'Shadow',pass:1},
  frost_plate:{name:'Frost',pass:2},black_flash_plate:{name:'Black Flash',pass:2},holo_plate:{name:'Holo',pass:2},
- ukiyoe_plate:{name:'Ukiyo-e',pass:3},stained_glass_plate:{name:'Stained Glass',pass:3},hollow_mask_plate:{name:'Hollow Mask',pass:3}};
+ ukiyoe_plate:{name:'Ukiyo-e',pass:3},stained_glass_plate:{name:'Stained Glass',pass:3},hollow_mask_plate:{name:'Hollow Mask',pass:3},
+ transmutation_plate:{name:'Transmutation Circle',pass:4},gungi_plate:{name:'Gungi Board',pass:4},starry_plate:{name:'Starry Night',pass:4}};
 const POSES={believe:{name:'Never Give Up',line:'I never give up!',price:150},next:{name:"Who's Next?",line:"Who's next?",pass:1},too_easy:{name:'Too Easy',line:'Too easy.',pass:1},
  smirk:{name:'Smirk',line:'Hmph. Predictable.',pass:1},bow:{name:'Respectful Bow',line:'Thank you for the match.',pass:1},
  yare_yare:{name:'Yare Yare Daze',line:'Yare yare daze.',pass:2},plus_ultra:{name:'Plus Ultra',line:'Plus Ultra!',pass:2},arise:{name:'Arise',line:'Arise.',pass:2},
- ok:{name:'OK.',line:'OK.',pass:3},kakarot:{name:'Kakarot!',line:'Kakarot!',pass:3},dedicate:{name:'Dedicate Your Hearts',line:'Dedicate your hearts!',pass:3}};
+ ok:{name:'OK.',line:'OK.',pass:3},kakarot:{name:'Kakarot!',line:'Kakarot!',pass:3},dedicate:{name:'Dedicate Your Hearts',line:'Dedicate your hearts!',pass:3},
+ ablaze:{name:'Set Your Heart Ablaze',line:'Set your heart ablaze!',pass:4},over_9000:{name:"It's Over 9000!",line:"It's over 9000!",pass:4},domain_expansion:{name:'Domain Expansion',line:'Domain Expansion.',pass:4}};
 const COS={skins:SKINS,frames:FRAMES,banners:BANNERS,themes:THEMES,titles:TITLE_DEFS,plates:PLATES,fx:FXS,poses:POSES,styles:STYLES};
 const COS_LABEL={skins:'Avatar style',frames:'Card frame',banners:'Profile banner',themes:'Board theme',titles:'Title',plates:'Nameplate',fx:'Victory effect',poses:'Victory pose',styles:'UI style'};
-const TITLE_PASS={bazaar_legend:1,awakened:2,turning_point:3};for(const [id,s] of Object.entries(TITLE_PASS))TITLE_DEFS[id].pass=s;
+const TITLE_PASS={bazaar_legend:1,awakened:2,turning_point:3,hidden_power:4};for(const [id,s] of Object.entries(TITLE_PASS))TITLE_DEFS[id].pass=s;
 const bannerArt=id=>{const ab=ART.banners&&ART.banners[id];if(ab&&ab.src)return {src:ab.src,pos:ab.focus||'50% 50%'};const b=BANNERS[id],a=b&&artInfo(ART.heroes[b.hero]);if(!a)return null;const c=a.crop;return {src:a.src,pos:c?`${((c.x+c.w/2)/c.imageWidth*100).toFixed(0)}% ${((c.y+c.h/2)/c.imageHeight*100).toFixed(0)}%`:(a.focus||'50% 35%')}};
 const bannerHTML=eq=>{const a=eq&&eq.banners&&bannerArt(eq.banners);return a?`<div class="pbanner" aria-hidden="true"><img src="${esc(a.src)}" alt="" style="object-position:${a.pos}" loading="lazy" decoding="async" onerror="this.remove()"></div>`:''};
 const plateCls=eq=>eq&&eq.plates&&PLATES[eq.plates]?' pl-'+eq.plates:'';
@@ -10649,6 +10677,13 @@ const PASS_SEASONS={
   {k:'frames',id:'thunder_spear'},{k:'themes',id:'tsukuyomi_board'},{k:'banners',id:'honnouji'},{k:'poses',id:'dedicate'},{k:'skins',id:'levi_cleaning'},
   {ryo:350},{k:'frames',id:'majin_aura'},{k:'plates',id:'hollow_mask_plate'},{k:'themes',id:'weisse_board'},{k:'skins',id:'ryuko_junketsu'},
   {k:'banners',id:'company8'},{k:'fx',id:'drifting_embers'},{ryo:500},{k:'themes',id:'jupiter_board'},[{k:'skins',id:'vegeta_majin'},{k:'titles',id:'turning_point'}]]},
+ // PASS-S4-1213: Season 4 "Hidden Power" (Apr 6 - May 18 2027). A skin every 5 tiers, real arena boards, Ryo on only 5 tiers.
+ 4:{name:'Hidden Power',tiers:[{ryo:200},{k:'banners',id:'hashira'},{k:'poses',id:'ablaze'},{k:'plates',id:'transmutation_plate'},{k:'skins',id:'deku_quirkless'},
+  {k:'frames',id:'water_breathing'},{ryo:250},{k:'themes',id:'circle_board'},{k:'fx',id:'falling_meteors'},{k:'skins',id:'misaka_daihasei'},
+  {k:'banners',id:'judgment'},{k:'poses',id:'over_9000'},{k:'plates',id:'gungi_plate'},{ryo:300},{k:'skins',id:'tanjiro_sumiko'},
+  {k:'frames',id:'railgun_arc'},{k:'themes',id:'control_board'},{k:'banners',id:'stardust_crusaders'},{k:'poses',id:'domain_expansion'},{k:'skins',id:'jinwoo_erank'},
+  {ryo:350},{k:'frames',id:'zoltraak'},{k:'plates',id:'starry_plate'},{k:'themes',id:'decay_board'},{k:'skins',id:'frieren_young'},
+  {k:'banners',id:'elric_brothers'},{k:'fx',id:'flower_field'},{ryo:500},{k:'themes',id:'gorteau_board'},[{k:'skins',id:'goku_ssj4'},{k:'titles',id:'hidden_power'}]]},
 };
 const PASS_CH=[
  {id:'wins',name:'Win 10 PvP fights',goal:10,add:r=>r.wins},

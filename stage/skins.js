@@ -284,6 +284,67 @@ Object.assign(SK,{
    const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3()),W=0xf4f4f0,W2=0xdedcd4;
     b.head.add(K.box(s.x+.07,.1,s.z+.07,W,c.x,hd.max.y+.03,c.z),K.box(s.x+.07,s.y*.4,.05,W,c.x,hd.max.y-s.y*.18,hd.min.z-.03),K.box(.05,s.y*.3,s.z*.85,W2,hd.min.x-.03,hd.max.y-s.y*.12,c.z-.02),K.box(.05,s.y*.3,s.z*.85,W2,hd.max.x+.03,hd.max.y-s.y*.12,c.z-.02),
      /* the knot at the back */K.box(.08,.06,.05,W2,c.x,hd.max.y-s.y*.35,hd.min.z-.06),
-     /* the mask over nose and mouth */K.box(s.x+.03,s.y*.3,.04,W,c.x,hd.min.y+s.y*.22,hd.max.z+.01))}})
+     /* the mask over nose and mouth */K.box(s.x+.03,s.y*.3,.04,W,c.x,hd.min.y+s.y*.22,hd.max.z+.01))}}),
+ // ---------- PASS-S4-1213: Bazaar Pass Season 4 "Hidden Power" ----------
+ // Quirkless Izuku (MHA S1 ep 1): the black Aldera Junior High gakuran with gold buttons, bare hands, his red sneakers
+ // and the big yellow backpack on his back
+ deku_quirkless:M('deku',(K,o,b)=>{const GK=0x1c1e26,GD=0x14151b;rc(o,b,{0x2e6a4a:GK,0x7ad0a0:GK,0x1c2a22:GD,0xb88a3a:GD,0xa8acb4:GD,0x6a6e78:GD,0x24563c:GD,0xc8ccd4:GD},['body','aR','aL','lL','lR','lLk','lRk']);
+   rc(o,b,{0x2e6a4a:GK,0x1c2a22:GD,0xf2f2ee:0xf6d8bc,0xd8282a:GK},['aRf','aLf']);rc(o,b,{0xf2f2ee:GK},['lLk','lRk']);
+   const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),z=bx.max.z+.008;
+    /* stand-up collar, five gold buttons down the front */b.body.add(K.box(s.x*.55,.06,s.z+.03,GD,c.x,bx.max.y-.01,c.z));for(let i=0;i<5;i++)b.body.add(K.box(.028,.028,.016,0xd8b048,c.x,bx.max.y-.08-i*s.y*.17,z));
+    /* the yellow backpack with its flap and two straps over the shoulders */const bp=K.group(K.box(s.x*.8,s.y*.62,.16,0xf2c41e,0,0,0),K.box(s.x*.82,s.y*.2,.17,0xd8a816,0,s.y*.22,0),K.box(s.x*.4,s.y*.14,.02,0xd8a816,0,-s.y*.12,.09));
+    bp.position.set(c.x,c.y+s.y*.05,bx.min.z-.1);b.body.add(bp);for(const sd of [-1,1])b.body.add(K.box(.04,s.y*.55,.02,0xd8a816,c.x+sd*s.x*.26,bx.max.y-s.y*.27,z))}}),
+ // Daihasei Festival (Railgun T ep 2-3): Tokiwadai's sports kit - a white sleeveless top with a maroon collar and arm
+ // trim, dark maroon shorts and white socks; no skirt, no sweater vest, her flower hairpin stays
+ misaka_daihasei:M('misaka',(K,o,b)=>{const MR=0x8a2438,MS=0x5a1a28;show(b,'skirt',false);rc(o,b,{0xd8c49a:0xf6f6f2,0xd8b84a:MR},['body']);rc(o,b,{0xf4f4f0:0xf8e2d2},['aR','aL','aRf','aLf']);
+   const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
+    /* the maroon V collar and armhole trim */b.body.add(K.box(s.x*.5,.035,s.z+.02,MR,c.x,bx.max.y-.005,c.z));for(const sd of [-1,1]){const v=K.box(.03,.1,.012,MR,c.x+sd*.035,bx.max.y-.05,bx.max.z+.008);v.rotation.z=sd*.5;b.body.add(v);b.body.add(K.box(.025,s.y*.3,s.z+.02,MR,c.x+sd*(s.x/2+.006),bx.max.y-s.y*.15,c.z))}
+    /* the shorts' waistband */b.body.add(K.box(s.x+.02,s.y*.2,s.z+.02,MS,c.x,bx.min.y+s.y*.08,c.z))}
+   for(const k of ['lL','lR']){const lb=lbox(b,k);if(!lb)continue;const T=THREE,s=lb.getSize(new T.Vector3()),c=lb.getCenter(new T.Vector3());b[k].add(K.box(s.x+.03,Math.min(.16,s.y*.5),s.z+.03,MS,c.x,lb.max.y-Math.min(.08,s.y*.25),c.z))}}),
+ // Sumiko (Demon Slayer, Entertainment District): Tanjiro dressed as a girl for the Tokito house - a full-length kimono
+ // in his own green-and-black check with a white under-collar, a wide red obi, a red bow in his hair, round rouge
+ // on the cheeks and red lips; no sword, no Nezuko box
+ tanjiro_sumiko:M('tanjiro',(K,o,b)=>{const OB=0xc8202a,OD=0x9a1820;
+   rc(o,b,{0xeeeeea:0x1d1d26,0xc8c8c0:0x1d1d26,0xc9a24a:0x1d1d26,0x6a4a2a:0x1d1d26},['body']);rc(o,b,{0xeeeeea:0x1d1d26,0xcfcfc6:0x1d1d26},['lL','lR','lLk','lRk']);
+   show(b,'box',false);show(b,'scar',false);if(b.mark)b.mark.visible=false;for(const k of ['blade','grip'])show(b,k,false);
+   for(const c of [...b.body.children]){if(c.isGroup&&!c.isMesh&&Math.abs(c.rotation.x-1.15)<.01)c.visible=false;const col=c.material&&c.material.color&&c.material.color.getHex();if(col===0x6a4a2a)c.visible=false}
+   {const T=THREE,bx=new T.Box3(new T.Vector3(-.19,0,-.12),new T.Vector3(.19,.68,.12)),s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),z=bx.max.z+.07;
+    /* the wide red obi with its knot at the back, the white under-collar crossing at the throat */
+    b.body.add(K.box(s.x+.1,s.y*.18,s.z+.16,OB,c.x,bx.min.y+s.y*.3,c.z-.01),K.box(.16,.1,.06,OD,c.x,bx.min.y+s.y*.3,bx.min.z-.1));
+    /* the kimono itself: the check closes over the chest and falls to the ankles (the haori's own checked cloth) */
+    let ck=null;b.body.traverse(m=>{if(!ck&&m.isMesh&&m.material&&m.material.map)ck=m.material});
+    if(ck){const box=(w,h,d,x,y,zz)=>{const m=K.box(w,h,d,0xffffff,x,y,zz);m.material=ck;return m};b.body.add(box(s.x*.7,s.y*.8,.02,c.x,bx.max.y-s.y*.42,bx.max.z+.05),box(s.x+.08,.16,s.z+.12,c.x,bx.min.y+.01,c.z-.01));
+     /* below the hips the cloth wraps each leg (it moves with the leg, so a stride never pokes through it) */
+     for(const k of ['lL','lR','lLk','lRk']){const lb=lbox(b,k);if(!lb)continue;const ls=lb.getSize(new T.Vector3()),lc=lb.getCenter(new T.Vector3());b[k].add(box(ls.x+.07,ls.y,ls.z+.07,lc.x,lc.y,lc.z))}}
+    for(const sd of [-1,1]){const l=K.box(.04,s.y*.3,.012,0xf4f0e8,c.x+sd*.04,bx.max.y-s.y*.15,z);l.rotation.z=sd*.4;b.body.add(l)}}
+   const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3()),zf=hd.max.z+.004;
+    b.head.add(K.box(.06,.012,.012,0xd81e2a,c.x,hd.min.y+s.y*.22,zf),K.box(.05,.04,.01,0xf08a8a,c.x-.09,c.y-s.y*.08,zf),K.box(.05,.04,.01,0xf08a8a,c.x+.09,c.y-s.y*.08,zf),
+     /* the red bow on top */K.box(.05,.04,.04,OB,c.x,hd.max.y+.06,c.z),K.box(.07,.07,.03,OB,c.x-.06,hd.max.y+.07,c.z),K.box(.07,.07,.03,OB,c.x+.06,hd.max.y+.07,c.z))}}),
+ // The Weakest Hunter (Solo Leveling ep 1): E-rank Jinwoo before the Double Dungeon - a blue hoodie (hood down) over an
+ // orange tee, the green straps of his backpack, a plaster on his cheek, dark jeans and trainers; no coat, no glow
+ jinwoo_erank:M('jinwoo',(K,o,b)=>{const HO=0x2a5a9a,HD=0x22487e,JE=0x2a2e3a;show(b,'eyeG',false);rc(o,b,{0x1e1e27:HO,0x32323e:HD,0x4a5066:0xe0862a,0x3a3c48:0xe0862a,0x101014:HD},['body','aR','aL','aRf','aLf']);
+   rc(o,b,{0x23232c:JE},['lL','lR','lLk','lRk']);rc(o,b,{0x111115:0xe8e8e4},['lLft','lRft']);
+   /* a hoodie stops at the hips: the coat skirts go */if(b.tails)for(const [segs] of b.tails)segs[0].parent.visible=false;
+   const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),z=bx.max.z+.01;
+    /* hood lying behind the neck, white drawstrings, the green backpack straps and the pack itself */b.body.add(K.box(s.x*.7,.1,.12,HD,c.x,bx.max.y+.01,bx.min.z-.02),K.box(.015,.14,.012,0xe8e8e4,c.x-.05,bx.max.y-.08,z),K.box(.015,.14,.012,0xe8e8e4,c.x+.05,bx.max.y-.08,z));
+    for(const sd of [-1,1])b.body.add(K.box(.045,s.y*.6,.02,0x3a8a4a,c.x+sd*s.x*.3,bx.max.y-s.y*.3,z+.004));b.body.add(K.box(s.x*.7,s.y*.5,.12,0x2e6a3e,c.x,c.y+s.y*.08,bx.min.z-.08))}
+   const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3());b.head.add(K.box(.06,.035,.01,0xf4eadc,c.x+.085,c.y-s.y*.05,hd.max.z+.004))}}),
+ // Flamme's Apprentice (Frieren ep 10 flashback): Frieren as the girl Flamme took in - a plain white sleeveless shift
+ // gathered at the waist, falling below the knee, bare arms, her hair loose; no cape, no gold trim
+ frieren_young:M('frieren',(K,o,b)=>{const WD=0xf4f2ec,SK=0xf8e2d0;rc(o,b,{0xc8a040:WD,0x1c1c24:0xd8d4cc},['body']);rc(o,b,{0xf2f0ea:SK,0xc8a040:SK},['aR','aL','aRf','aLf']);rc(o,b,{0x1c1c24:SK},['lL','lR','lLk','lRk']);
+   const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
+    /* gathered waist tie, and the skirt of the shift hanging over the thighs */b.body.add(K.box(s.x+.03,.04,s.z+.03,0xd8d4cc,c.x,bx.min.y+s.y*.35,c.z),K.box(s.x+.06,.08,s.z+.06,WD,c.x,bx.min.y+.01,c.z))}
+   /* the shift's skirt wraps each thigh down past the knee, so it moves with the stride and never clips */for(const k of ['lL','lR']){const lb=lbox(b,k);if(!lb)continue;const T=THREE,ls=lb.getSize(new T.Vector3()),lc=lb.getCenter(new T.Vector3());b[k].add(K.box(ls.x+.06,ls.y,ls.z+.06,WD,lc.x,lc.y,lc.z))}}),
+ // Super Saiyan 4 (Dragon Ball DAIMA ep 19-20): crimson-pink fur over his arms and the sides of his chest, bare chest
+ // and abs down the middle, a long mane of crimson spikes, red-rimmed eyes, blue wristbands, his gold-orange trousers,
+ // a red tail and a red-gold aura
+ goku_ssj4:M('goku',(K,o,b)=>{const FU=0xc0284e,HR=0xa8203e;rc(o,b,{0xf0862a:FU,0x22408f:FU},['body']);rc(o,b,{0xf1d1b4:FU,0x22408f:FU},['aR','aL']);rc(o,b,{0xf1d1b4:FU},['aRf','aLf']);rc(o,b,{0x141418:HR},['hair']);
+   const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
+    /* the bare chest and abs down the front */b.body.add(K.box(s.x*.5,s.y*.72,.012,0xf1d1b4,c.x,bx.max.y-s.y*.4,bx.max.z+.006));
+    /* the tail curling out from the small of his back */const tl=K.group(K.box(.06,.06,.3,FU,0,0,-.15),K.box(.06,.22,.06,FU,0,.11,-.3));tl.position.set(c.x,bx.min.y+s.y*.1,bx.min.z);tl.rotation.x=-.3;b.body.add(tl)}
+   const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3());
+    /* red rims round the eyes */for(const sd of [-1,1])b.head.add(K.box(.07,.012,.012,0xc8202a,c.x+sd*.065,c.y+s.y*.12,hd.max.z+.004));
+    /* the long mane of spikes down his back */for(let i=0;i<4;i++){const sp=K.cone(.09,.42,HR,c.x+(i-1.5)*.07,hd.min.y-.05,hd.min.z-.06,4);sp.rotation.x=Math.PI-.25;b.head.add(sp)}}
+   flameAura(K,o,b,0xd8302a,0xffc040,{op:.11,sp:.9})})
 });
 })();
