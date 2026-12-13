@@ -19,7 +19,9 @@ function dustKick(K,p,col=0xcfc4b0,n=6,s=1){for(let i=0;i<n;i++){const a=Math.ra
 // a fading copy of the friend left on the spot (afterimage), via Saitama's ghostMesh when it is loaded
 function ghost(K,n,life=.35,op=.45){if(!S3.sai||!S3.sai.ghostMesh||!n.o.parent)return;const m=S3.sai.ghostMesh(K,n.o,op,.2);K.add(m,(e)=>{m.material.opacity=op*(1-e.t/life);return e.t<life})}
 // fade every material of the friend (cloned first so shared materials elsewhere stay solid)
-function fadeTo(n,k){n.o.traverse(m=>{if(!m.isMesh||!m.material)return;if(!m.userData.exM){m.material=m.material.clone();m.userData.exM=1;m.userData.op0=m.material.opacity;m.material.transparent=true;m.castShadow=false}m.material.opacity=m.userData.op0*(1-k)})}
+// (multi-material meshes - Pandora's Actor's coat - fade every material; a throw here used to strand the friend on stage)
+function fadeTo(n,k){n.o.traverse(m=>{if(!m.isMesh||!m.material)return;const arr=Array.isArray(m.material);if(!m.userData.exM){m.material=arr?m.material.map(x=>x.clone()):m.material.clone();m.userData.exM=1;m.userData.op0=arr?m.material.map(x=>x.opacity):m.material.opacity;for(const x of arr?m.material:[m.material])x.transparent=true;m.castShadow=false}
+ if(arr)m.material.forEach((x,i)=>x.opacity=m.userData.op0[i]*(1-k));else m.material.opacity=m.userData.op0*(1-k)})}
 function streak(K,a,b,col,w=.06,life=.3){const T=K.T,d=b.clone().sub(a),L=d.length();if(L<.05)return;const m=new T.Mesh(new T.BoxGeometry(w,w,L),K.BM(col,.6));m.castShadow=false;m.position.copy(a).addScaledVector(d,.5);m.lookAt(b);K.add(m,(e)=>{const k=e.t/life;m.material.opacity=.6*(1-k);m.scale.x=m.scale.y=1-k*.7;return k<1})}
 
 // ----- gestures before leaving -----
@@ -122,6 +124,9 @@ const KIND={
    K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/dur);n.o.position.copy(a).addScaledVector(d,D*k);const q=n.o.position.clone().setY(.5+Math.random()*.6);streak(K,prev,q,col,.06,.45);prev=q;if(k>=1)gone(n);return k<1})})},
 };
 S3.ex=function(K,n,me,t0,kind,o={}){K.at(t0,()=>{if(!n||!n.o||!n.o.parent||n.gone)return;let t=0;if(o.pre)t=pre(K,n,0,o.pre);if(o.say)o.say(n);
- K.at(t,()=>{if(!n.o.parent||n.gone)return;(KIND[kind]||KIND.walk)(K,n,me,o)})})};
+ // a friend always leaves (Max 12-13: Pandora's Actor's double stayed forever): if the exit throws, or something keeps
+ // the figure on stage, it is taken off 6 s later
+ K.at(t,()=>{if(!n.o.parent||n.gone)return;try{(KIND[kind]||KIND.walk)(K,n,me,o)}catch(e){console.warn('stage exit',e);n.o.parent&&n.o.parent.remove(n.o);return}
+  K.at(6,()=>{if(n.o.parent&&!n.stay){console.warn('stage exit backstop',n.fig);K.dust(n.o.position.clone(),2,.15,0xcfcfd8,.3);n.o.parent.remove(n.o)}})})})};
 S3.ex.kinds=KIND;S3.ex.puff=puff;S3.ex.dust=dustKick;S3.ex.ghost=ghost;S3.ex.fadeTo=fadeTo;S3.ex.streak=streak;S3.ex.pre=PRE;
 })();

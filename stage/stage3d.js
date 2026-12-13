@@ -97,16 +97,28 @@ function frame(now){if(!st||!st.run)return;const s=st;const real=Math.min(.05,(n
  // idle stage (nothing flying, nobody moving) redraws at 30 fps; any action goes back to full rate
  const idle=!s.FX.length&&!s.POPS.length&&s.shake<=0&&['a','b'].every(k=>{const f=s.f[k];return f.vel.lengthSq()<.01&&f.pos.y<.01});
  if(!idle||s.dirty||now-(s.lastDraw||0)>30){s.dirty=0;s.lastDraw=now;popDraw();if(now-(s.acneAt||0)>500){s.acneAt=now;noAcne(s.scene)}s.R.render(s.scene,s.cam)}s.raf=requestAnimationFrame(frame)}
+const _tsA={v:null},_tsB={v:null},_tsN={v:null};
+// a figure's torso centre in world space (the body group's chest, so leans and lunges count)
+function torsoW(o,b,h,c){if(!b||!b.body||!o.visible)return null;const T=window.THREE;if(!c.v)c.v=new T.Vector3();o.updateMatrixWorld(true);return b.body.localToWorld(c.v.set(0,.19*(h||1.8),0))}
 function sepStep(s){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const free=f=>f.o.visible&&!(f.flags.fin||f.flags.gone||f.won||(f.flags.touch&&f.flags.touch>s.t));
  const ok=free(A)&&free(B);const ha=A.h||1.8,hb=B.h||1.8;if(ok&&Math.abs(A.pos.y-B.pos.y)<Math.min(ha,hb)*.7){const dx=B.pos.x-A.pos.x,dz=B.pos.z-A.pos.z,d=Math.hypot(dx,dz),R=.3*(ha+hb)/1.8;
   if(d<R){const ma=A._sp?Math.hypot(A.pos.x-A._sp.x,A.pos.z-A._sp.z):0,mb=B._sp?Math.hypot(B.pos.x-B._sp.x,B.pos.z-B._sp.z):0;let ux=dx,uz=dz;if(d<1e-4){const m=ma>=mb?A:B,o=m.o.rotation.y;ux=Math.sin(o)*(m===A?1:-1);uz=Math.cos(o)*(m===A?1:-1)}const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
    if(ma>=mb){A.pos.x=B.pos.x-ux*R;A.pos.z=B.pos.z-uz*R;A.o.position.x=A.pos.x;A.o.position.z=A.pos.z}else{B.pos.x=A.pos.x+ux*R;B.pos.z=A.pos.z+uz*R;B.o.position.x=B.pos.x;B.o.position.z=B.pos.z}}}
+ // torsos too (Max 12-12 clip pass): a lunge or a deep lean carries the chest well past the feet, so two bodies can
+ // overlap with their roots a body-width apart; keep the chests apart, moving whoever moved last
+ if(ok&&Math.abs(A.pos.y-B.pos.y)<Math.min(ha,hb)*.7){const ta=torsoW(A.o,A.b,ha,_tsA),tb=torsoW(B.o,B.b,hb,_tsB);if(ta&&tb){const dx=tb.x-ta.x,dz=tb.z-ta.z,d=Math.hypot(dx,dz),Rt=.4*(ha+hb)/3.6;
+  if(d<Rt&&d>1e-4){const ma=A._sp?Math.hypot(A.pos.x-A._sp.x,A.pos.z-A._sp.z):0,mb=B._sp?Math.hypot(B.pos.x-B._sp.x,B.pos.z-B._sp.z):0,k=(Rt-d)/d;
+   if(ma>=mb){A.pos.x-=dx*k;A.pos.z-=dz*k;A.o.position.x=A.pos.x;A.o.position.z=A.pos.z}else{B.pos.x+=dx*k;B.pos.z+=dz*k;B.o.position.x=B.pos.x;B.o.position.z=B.pos.z}}}}
  for(const f of [A,B]){if(!f._sp)f._sp=f.pos.clone();else f._sp.copy(f.pos)}
  // summoned friends and creatures (figures added as effects) are kept out of both fighters' bodies too; Stands, riders
  // and anything that really holds someone set userData.noSep. Finishers stage their own contact, so they're left alone
  if(A.flags.fin||B.flags.fin||!s.fxRoot)return;for(const n of s.fxRoot.children){const u=n.userData;if(!u||!u.fighter||u.noSep||!n.visible)continue;const hn=u.h||1.8;
   for(const F of [A,B]){if(!F.o.visible||F.flags.gone||(F.flags.touch&&F.flags.touch>s.t))continue;const hf=F.h||1.8;if(Math.abs(n.position.y-F.pos.y)>Math.min(hn,hf)*.7)continue;const dx=n.position.x-F.pos.x,dz=n.position.z-F.pos.z,d=Math.hypot(dx,dz),R=.28*(hn+hf)/1.8;
-   if(d<R&&d>.12){n.position.x=F.pos.x+dx/d*R;n.position.z=F.pos.z+dz/d*R}}}}
+   if(d<R&&d>.12){n.position.x=F.pos.x+dx/d*R;n.position.z=F.pos.z+dz/d*R}
+   const tn=torsoW(n,u.b,hn,_tsN),tf=torsoW(F.o,F.b,hf,_tsA);if(tn&&tf){const ex=tn.x-tf.x,ez=tn.z-tf.z,e=Math.hypot(ex,ez),Rt=.38*(hn+hf)/3.6;if(e<Rt&&e>1e-4){n.position.x+=ex*(Rt-e)/e;n.position.z+=ez*(Rt-e)/e}}}}
+ // Stands punch from up close but never stand inside a body either
+ for(const n of s.fxRoot.children){const u=n.userData;if(!u||!u.stand||!n.visible)continue;const hn=u.h||1.8;for(const F of [A,B]){if(!F.o.visible||F.flags.gone||(F.flags.touch&&F.flags.touch>s.t))continue;const hf=F.h||1.8;
+  const tn=torsoW(n,u.b,hn,_tsN),tf=torsoW(F.o,F.b,hf,_tsA);if(tn&&tf){const ex=tn.x-tf.x,ez=tn.z-tf.z,e=Math.hypot(ex,ez),Rt=.34*(hn+hf)/3.6;if(e<Rt&&e>1e-4){n.position.x+=ex*(Rt-e)/e;n.position.z+=ez*(Rt-e)/e}}}}}
 function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
  for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);try{t.fn()}catch(e){console.warn('stage timer',e)}}

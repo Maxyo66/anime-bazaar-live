@@ -67,7 +67,7 @@ F.starplat={height:2.05,build:spBuild};
 // a Stand rises out of its user: it fades in through the user's body and slides to its spot (o.at: in front, toward the
 // foe, offset a little to the screen side so both read), floating, facing the target; n.float keeps it bobbing
 function standOut(K,user,fig,foe,o={}){const f=o.f||fwd(K,user),sd=K.V(f.z,0,-f.x),Y=(S3.view&&S3.view.yaw!=null)?S3.view.yaw:Math.PI/4,r=K.V(Math.cos(Y),0,-Math.sin(Y));if(sd.dot(r)<0)sd.negate();
- const from=(user.pos||user.o.position).clone(),to=o.to||from.clone().addScaledVector(f,o.fwd??.75).addScaledVector(sd,o.side??.35);const n=spawn(K,fig,from.clone(),1);n.o.userData.noSep=1;n.full=true;n.rate=o.rate||26;n.float=o.y??.18;
+ const from=(user.pos||user.o.position).clone(),to=o.to||from.clone().addScaledVector(f,o.fwd??.75).addScaledVector(sd,o.side??.35);const n=spawn(K,fig,from.clone(),1);n.o.userData.noSep=1;n.o.userData.stand=1;n.full=true;n.rate=o.rate||26;n.float=o.y??.18;
  S3.ex.fadeTo(n,1);n.o.rotation.y=Math.atan2(f.x,f.z);const d=o.d||.28;
  K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=ease(clamp01(e.t/d));if(!n.pinned){n.o.position.lerpVectors(from,to,k);n.o.position.y=n.float*k+Math.sin(e.t*2.4)*.035}S3.ex.fadeTo(n,1-Math.min(1,e.t/d)*.92);if(foe&&!n.noFace)face(n,K.chest(foe));return !n.gone});
  const H=n.b&&n.b.hair;if(H&&o.wind!==false)K.add(K.group(),(e)=>{if(!n.o.parent)return false;H.rotation.x=Math.sin(e.t*5)*.05-.04;return true});return n}
