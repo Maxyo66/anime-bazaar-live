@@ -206,8 +206,10 @@ MV.rampage=(K,me,foe)=>{toKamui(K,me);const o0=me.o,f=fwd(K,me);hold(K,me,3.0);c
 // Decapitation Mode (the card: the blade thrown open into a colossal red cleaver): she flicks the handle and the blade
 // swings open at a right angle and grows to three times its length; she spins once and sweeps it flat through the
 // enemy at neck height, the huge smear trailing; then it folds shut again
-MV.decapitation=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,1.6);hold(K,me,2.0);runTo(K,me,sp,.02,.22,1.8);const bl=me.b.blade;
- K.add(K.group(),(e)=>{if(me.o!==o0||!bl)return false;const t=e.t,k=t<.3?0:t<.55?ease((t-.3)/.25):t>1.45?Math.max(0,1-(t-1.45)/.2):1;bl.scale.set(1+k*.6,1+k*2.4,1+k*1.2);return t<1.7||(bl.scale.set(1,1,1),false)});
+// the blade flicks open only as the sweep comes round to the neck and folds shut straight after, so the giant blade is
+// never lying across the enemy before or after the cut (Max 12-13: clipping)
+MV.decapitation=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,2.05);hold(K,me,2.0);runTo(K,me,sp,.02,.22,1.8);const bl=me.b.blade;
+ K.add(K.group(),(e)=>{if(me.o!==o0||!bl)return false;const t=e.t,k=t<.68?0:t<.76?ease((t-.68)/.08):t>.84?Math.max(0,1-(t-.84)/.14):1;bl.scale.set(1+k*.6,1+k*2.4,1+k*1.2);return t<1.7||(bl.scale.set(1,1,1),false)});
  K.at(.3,()=>{if(me.o!==o0)return;sparkle(K,K.hand(me,'aR'),0xffd0d8,4,.2,.3);K.ring(K.hand(me,'aR'),RED,.4,.2,.7)});
  {const SW=S3.sword;SW.cut(K,me,SW.CUTS.yoko(.25,1.38,{two:1}))}
  smear(K,me,.64,.86,0xff3a4a,.3,.9,.35);smear(K,me,.66,.86,0xffc0c8,.12,.6,.25);

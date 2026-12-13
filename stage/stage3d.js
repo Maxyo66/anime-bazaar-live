@@ -178,7 +178,7 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
  const U=s.LU;U.abCloud.value=s.look.cloud;
  const sp=s.sun.position;U.abSunXZ.value.set(sp.x/Math.max(.5,sp.y),sp.z/Math.max(.5,sp.y));
  // rim colour: the sun's colour lifted toward white, a touch of the sky; stronger in dark arenas so fighters read
- if(on){const c=s.sun.color.clone().lerp(new T.Color(1,1,1),.35).lerp(s.hemi.color,.25);const bgL=s.scene.background?(s.scene.background.r+s.scene.background.g+s.scene.background.b)/3:.3;c.multiplyScalar(bgL<.2?.55:.45);U.abRimCol.value.copy(c)}else U.abRimCol.value.setRGB(0,0,0);
+ if(on){const c=s.sun.color.clone().lerp(new T.Color(1,1,1),.35).lerp(s.hemi.color,.25);const bgL=s.scene.background?(s.scene.background.r+s.scene.background.g+s.scene.background.b)/3:.3;c.multiplyScalar(bgL<.2?.3:.22);U.abRimCol.value.copy(c)}else U.abRimCol.value.setRGB(0,0,0);
  if(!on)return;
  // sky bounce (colour bleeding): the light from below takes on some of the floor's own colour
  {let best=null,ba=0;const bb=new T.Box3(),v=new T.Vector3();s.world.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.geometry||!m.material||!m.material.color)return;bb.setFromObject(m);if(bb.max.y>.25||bb.min.y<-.6)return;bb.getSize(v);const a=v.x*v.z;if(a>ba){ba=a;best=m}});
@@ -285,7 +285,10 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(window.STAGE3D.bladeGuard)for(const k of ['a','b']){window.STAGE3D.bladeGuard(s.f[k]);window.STAGE3D.hangStep(s.f[k]);if(window.STAGE3D.fistStep)window.STAGE3D.fistStep(s.f[k]);window.STAGE3D.armGround(s.f[k])}
  // nobody goes through the floor: a finished loser's tumbling/lying body (and any rolled or flipped fighter) is lifted so
  // its lowest visible point stays on the ground (a move that really sinks someone into a hole sets flags.sinkOK)
- for(const k of ['a','b']){const f=s.f[k];if(!f.o.visible||f.flags.sinkOK||!(f.flags.fin||f.o.rotation.x||f.o.rotation.z||(f.b&&f.b.body&&Math.abs(f.b.body.rotation.x)>.55)))continue;f.o.updateMatrixWorld(true);GBX.makeEmpty();f.o.traverse(m=>{if(m.isMesh&&m.visible&&m.geometry){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();GB2.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);GBX.union(GB2)}});const lyingFin=f.flags.fin&&f.o.matrixWorld.elements[5]/(f.o.scale.y||1)<.5;if(!lyingFin&&!GBX.isEmpty()&&GBX.min.y<-.03){f.o.position.y+=-.03-GBX.min.y;f.o.updateMatrixWorld(true)}
+ for(const k of ['a','b']){const f=s.f[k];if(!f.o.visible||f.flags.sinkOK||!(f.flags.fin||f.o.rotation.x||f.o.rotation.z||(f.b&&f.b.body&&Math.abs(f.b.body.rotation.x)>.55)))continue;f.o.updateMatrixWorld(true);GBX.makeEmpty();
+  // the arms (and the blade or prop in the hand) never lift the whole body: armGround/propFloor swing them out of the floor
+  // instead (Max 12-13 audit: a kneeling swordsman beaten by Levi was hoisted a metre up by his own blade tip)
+  {const ab=f.b,skipA=ab?[ab.aL,ab.aR].filter(Boolean):[];const walk=o=>{if(!o.visible||skipA.includes(o))return;if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();GB2.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);GBX.union(GB2)}for(const c of o.children)walk(c)};walk(f.o)}const lyingFin=f.flags.fin&&f.o.matrixWorld.elements[5]/(f.o.scale.y||1)<.5;if(!lyingFin&&!GBX.isEmpty()&&GBX.min.y<-.03){f.o.position.y+=-.03-GBX.min.y;f.o.updateMatrixWorld(true)}
   // and a finished body lying still never hovers: once nothing has moved it for .3 s, a small gap under it closes
   // (gravity), so a pose change on the ground can't leave it floating (Max 12-11: Ed floated after Lust's finish)
   if(f.flags.fin&&!GBX.isEmpty()&&f.o.matrixWorld.elements[5]/(f.o.scale.y||1)<.5){const P=f.o.position;if(f._rp&&f._rp.distanceToSquared(P)<1e-8)f._rt=(f._rt||0)+dt;else f._rt=0;
@@ -300,7 +303,10 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
      const cur=mn(fx.x,fx.z);if(cur<-.02){let bx=0,bz=0,best=cur;for(const [dx,dz] of [[-.08,0],[.08,0],[0,.08*sg],[0,-.08*sg]]){if(Math.abs(fx.x+dx)>2.6||Math.abs(fx.z+dz)>2.6)continue;const m=mn(fx.x+dx,fx.z+dz);if(m>best+.002){best=m;bx=dx;bz=dz}}fx.x+=bx;fx.z+=bz}
      else if(cur>.08&&(fx.x||fx.z)){const nx=fx.x*.97,nz=fx.z*.97;if(mn(nx,nz)>.02){fx.x=Math.abs(nx)<.005?0:nx;fx.z=Math.abs(nz)<.005?0:nz}}
      A.rotation.x=x0+fx.x;A.rotation.z=z0+fx.z;A.updateMatrixWorld(true);if(fx.x||fx.z)(f.lfxU||(f.lfxU=[])).push([A,fx.x,fx.z])}}
-   if(gap<-.03){P.y+=-.03-gap;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true);gap=-.03}if(f._rt>.3&&gap>.02&&gap<.4*Math.max(1,f.o.scale.y||1)){const dy=Math.min(gap-.0,Math.max(.004,gap*.25));P.y-=dy;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true)}(f._rp||(f._rp=P.clone())).copy(P)}}
+   if(gap<-.03){f._lift=(f._lift||0)+(-.03-gap);P.y+=-.03-gap;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true);gap=-.03}
+   // a gap the engine made itself by lifting the body clear (a pose that folded a leg through the floor as it landed,
+   // then relaxed) always closes again, however big; other gaps (a body laid on a car or a roof) only when small
+   if(f._rt>.3&&gap>.02&&(gap<.4*Math.max(1,f.o.scale.y||1)||(f._lift||0)>.02)){const dy=Math.min(gap-.0,Math.max(.004,gap*.25),gap<.4*Math.max(1,f.o.scale.y||1)?9:f._lift);f._lift=Math.max(0,(f._lift||0)-dy);P.y-=dy;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true)}(f._rp||(f._rp=P.clone())).copy(P)}}
  // held props tip up out of the floor last, once the body and its arms have settled for this frame (stage/sword.js)
  if(window.STAGE3D.propBody)for(const k of ['a','b'])window.STAGE3D.propBody(s.f[k]);if(window.STAGE3D.propFloor)for(const k of ['a','b'])window.STAGE3D.propFloor(s.f[k]);
  for(let i=s.POPS.length-1;i>=0;i--){const p=s.POPS[i];if(p.wait>0){p.wait-=dt;continue}p.t+=dt;p.vy-=6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.t>1.05){p.el.remove();s.POPS.splice(i,1)}}
@@ -608,6 +614,7 @@ S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=
 S3.hasMove=id=>!!S3.moves[id];
 S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null}};
 S3._st=()=>st;
+S3._step=dt=>{if(st)step(dt)}; // tests step the stage clock by hand (tests/stage_finisher_matrix.cjs)
 // ---------- battle damage: the lower a fighter's health, the more beaten up they look ----------
 // three stages (75% / 50% / 25%): 1 dirt and scuffs, 2 + torn clothes (ragged holes showing skin), 3 + bruises and
 // bleeding cuts, and the fighter stoops and pants. Healing above a threshold takes that stage off again. The marks sit

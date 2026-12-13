@@ -8537,7 +8537,7 @@ I('ainz','shooting_star','Ring of Shooting Star','💍',1,['Relic'],6,[{t:'seal'
 I('denji','himeno','Himeno: Ghost Devil','👻',1,['Friend'],7,[{t:'slow',n:2,d:1.5,biggest:true}],{tierScale:true,tierCd:false});
 I('denji','kishibe','Kishibe','🔪',2,['Friend','Weapon'],7,[{t:'dmg',v:22,pierce:true}]);
 I('denji','angel_devil','Angel Devil','😇',1,['Friend'],7,[{t:'drain',v:8}]);
-I('denji','beam','Beam (Shark Devil)','🦈',2,['Friend','Weapon'],6,[{t:'dmg',v:17},{t:'chargeId',id:'chainsaw',v:1}]);
+I('denji','beam','Beam (Shark Devil)','🦈',2,['Friend','Weapon'],6,[{t:'dmg',v:17},{t:'chargeId',id:'chainsaw',ids:['chainsaw','head_chainsaw','chainsaw_rip','chainsaw_man'],label:'chainsaws',v:1}]);
 I('denji','rope_whip','Starter Rope Whip','🪢',2,['Weapon'],6,[{t:'dmg',v:15,when:{c:'foeSlowed',v:5}},{t:'slow',n:1,d:1.5},{t:'selfdmg',v:2}]);
 I('denji','head_chainsaw','Head Chainsaw','🪚',1,['Weapon'],6,[{t:'dmg',v:3},{t:'selfdmg',v:1}],{multicast:2});
 // Maomao: Jade Pavilion / apothecary chemistry
@@ -10323,7 +10323,7 @@ function baseFxText(fx,inst){
     case 'odmCrit':return `the Weapons it Hastes get +${Math.round(fx.v*100)}% crit chance until they fire`;
     case 'sharpen':return `adjacent Weapons deal +${fx.v} damage for the rest of the fight (up to +${fx.max})`;
     case 'teaCrit':return `your items have +${Math.round(fx.v*100)}% crit chance for the first ${fx.d}s`;
-    case 'chargeId':return `${kw('Charge')} your ${ITEMS[fx.id]?ITEMS[fx.id].name:fx.id} ${fx.v}s`;
+    case 'chargeId':if(fx.ids)return `${kw('Charge')} each of your ${fx.label||'items'} ${fx.v}s (${fx.ids.map(i=>ITEMS[i]?ITEMS[i].name:i).join(', ')})`;return `${kw('Charge')} your ${ITEMS[fx.id]?ITEMS[fx.id].name:fx.id} ${fx.v}s`;
     case 'powerLoss':return `Once per fight. Afterwards Ichigo has lost his powers: your other Weapons deal ${Math.round(fx.v*100)}% less`;
     case 'cowlRamp':return `Your Weapons deal +${fx.v*T} damage for the rest of the fight (up to +${fx.max*T})`;
     case 'nextDouble':return `your next Weapon hits twice`;
@@ -13779,7 +13779,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
     case 'thousandYears':{me.analysisMax=true;const n=analysisCount(me);const d0=Math.round(fx.v*m+foe.max*fx.pct*n);const r=applyFx(me,foe,it,{t:'dmg',v:d0/(m||1)},m);return `Analysis ${n}: ${r}`}
     case 'cowlRamp':{const cap=fx.max*VAL_MULT[it.inst.tier],n=Math.min(cap,(me.cowlRamp||0)+fx.v*VAL_MULT[it.inst.tier]);if(n===(me.cowlRamp||0))return '';me.cowlRamp=n;return `Weapons +${n}`}
     case 'nextDouble':{me.nextWDouble=true;return 'next Weapon hits twice'}
-    case 'chargeId':{let n=0;for(const o of me.items)if(o.def.id===fx.id&&o!==it&&!o.broken){chargeCombatItem(o,fx.v);n++}return n?`${ITEMS[fx.id].name} charge ${fx.v}s`:''}
+    case 'chargeId':{let n=0;const ids=fx.ids||[fx.id];for(const o of me.items)if(ids.includes(o.def.id)&&o!==it&&!o.broken){chargeCombatItem(o,fx.v);n++}return n?`${fx.ids?(fx.label||'items').replace(/^./,c=>c.toUpperCase()):ITEMS[fx.id].name} charge ${fx.v}s`:''}
     case 'powerLoss':{it.cd=1e6;me.powerLost=fx.v;return `power lost: other Weapons -${Math.round(fx.v*100)}%`}
     case 'odmCrit':{const W=targets(me,it,'adj').filter(isW);for(const w of W)w.odmCrit=fx.v;return W.length?`+${Math.round(fx.v*100)}% crit`:''}
     case 'sharpen':{const T=1,W=targets(me,it,'adj').filter(isW);let n=0;for(const w of W){const nv=Math.min(fx.max*T,(w.sharpen||0)+fx.v*T);if(nv>(w.sharpen||0)){w.sharpen=nv;n++}}return n?`sharpened +${fx.v*T}`:''}

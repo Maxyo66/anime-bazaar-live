@@ -379,7 +379,7 @@ FIN.vegeta=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const R0=r
     if(hit&&!C){foe.pos.copy(head).sub(K.V(0,(foe.h||1.8)*.6,0));foe.o.position.copy(foe.pos);foe.o.rotation.x-=dt*4;
      // as the view pulls out, a stand-in of the enemy takes over at the beam head (same pose, same spin) and keeps his
      // true size, so he shrinks on screen the further out the beam carries him (Max 12-11)
-     if(H>4){foe.flags.hidden=1;foe.o.visible=false;s0=foe.o.scale.x;C=foe.o.clone(true);s.scene.add(C)}}
+     if(H>4){foe.flags.hidden=1;foe.o.visible=false;s0=foe.o.scale.x;C=safeClone(foe.o);s.scene.add(C)}}
     if(C){const sc=s0;C.scale.setScalar(sc);C.position.copy(head).addScaledVector(dir,1.05*rk).sub(K.V(0,(foe.h||1.8)*.5*sc,0));C.rotation.x-=dt*3;C.visible=fade>.3}
     if(e.t>=8.4){bm.parent&&bm.parent.remove(bm);if(C&&C.parent)C.parent.remove(C);return false}return true})});
  // the ground under him and in front tears up as the beam leaves
@@ -524,6 +524,8 @@ function seriousWave(K,A,f,d,o={}){const s=ST(),T=K.T,sd=K.V(f.z,0,-f.x),SP=26,W
 FIN.saitama=(K,me,foe)=>{const f=fwd(K,me);const d=MV.serious_punch?MV.serious_punch(K,me,foe):.9;const A=foe.pos.clone().setY(0);me.flags.hold=K.now()+d+5;
   // the enemy goes up the line and out through the clouds
   fly(K,foe,d,1.3,line(foe.pos.clone().setY(.9),A.clone().addScaledVector(f,8).setY(23)),{spin:-7,ease:k=>k*k*.35+k*.65});
+  // gone through the clouds: the body never hangs in the sky afterwards (a giant stayed in view up there - 12-13 audit)
+  K.at(d+1.3,()=>{foe.o.visible=false});
   seriousWave(K,me.pos.clone().setY(0).addScaledVector(f,.7),f,d);
   return d+4.6};
 // Saitama vs Boros, the canon end of their fight (One-Punch Man S1 ep. 12, manga ch. 36): Boros, in his Meteoric
@@ -656,10 +658,32 @@ function topple(K,f,t0,dir,d=.6,o={}){K.at(t0,()=>{f.flags.fin=1;f.flags.gone=1;
 function brace(K,f,t0,d,pose,hold=.6){K.at(Math.max(0,t0),()=>{f.flags.hold=Math.max(f.flags.hold||0,K.now()+d+hold);const p0={...f.pose};K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/d)),tr=e.t>d?Math.sin(e.t*31)*.025:0;
  for(const key in pose)f.pose[key]=lerp(p0[key]||0,pose[key],k)+((key==='lean'||key==='aR'||key==='aL')?tr:0);return e.t<d+hold})})}
 function hold(K,f,t0,dur,pose){K.at(t0,()=>{f.flags.hold=Math.max(f.flags.hold||0,K.now()+dur);K.add(K.group(),(e)=>{Object.assign(f.pose,pose);return e.t<dur})})}
+// ---------- when the canon set piece isn't on this stage (Max 12-13: Denji's finisher just flung Gojo away because the
+// car it is built around only stands on Katana Man's street). A finisher written round a real piece of scenery (the
+// car, the fort gate, the rope line, the cliff, the end building) plays its own full version on any other stage with
+// the ground itself: the body is driven back on its feet with its heels ploughing furrows, or thrown down onto its back
+// so hard the ground craters - nothing is spawned, and nobody is just flung off the stage ----------
+// driven back along the ground on its own feet (from -> to over d s), heels gouging two dark furrows, dust kicked up
+function driveBack(K,foe,t0,d,to,o={}){K.at(t0,()=>{foe.flags.fin=1;foe.flags.gone=1;foe.vel.set(0,0,0);const a=foe.pos.clone().setY(0),b=to.clone().setY(0),u=b.clone().sub(a).setY(0).normalize(),sd=K.V(u.z,0,-u.x),w=(foe.h||1.8)*.07;let last=a.clone();
+ K.add(K.group(),(e)=>{const k=easeOut(clamp01(e.t/d));foe.pos.copy(a).lerp(b,k);foe.o.position.copy(foe.pos);if(o.tick)o.tick(k,e.t);
+  if(foe.pos.distanceTo(last)>.09&&k<.97){for(const sg of [-1,1]){const q=last.clone().lerp(foe.pos,.5).addScaledVector(sd,sg*w);const m=K.box(.09,.02,foe.pos.distanceTo(last)+.04,o.furrow||0x1e1812);m.castShadow=false;m.position.copy(q).setY(.013);m.rotation.y=Math.atan2(u.x,u.z);K.decal(m)}
+   last.copy(foe.pos);if(Math.random()<.5)K.dust(foe.pos.clone().setY(.06),1,.16,o.dcol||0x7a6a58,.6)}return k<1})})}
+// thrown down flat onto the back at `land`: the body tips over as it flies (so it never snaps flat), slams in, the
+// ground craters and cracks under it, and it lies there
+function slamDown(K,foe,t0,d,from,land,o={}){const R=o.rock||rocks(),f=land.clone().sub(from).setY(0).normalize();
+ fly(K,foe,t0,d,k=>from.clone().lerp(land.clone().setY(.12),o.ease?o.ease(k):k).add(K.V(0,Math.sin(k*Math.PI)*(o.h??.9),0)),{tick:(k)=>{foe.o.rotation.y=Math.atan2(-f.x,-f.z);foe.o.rotation.x=-Math.PI/2*Math.pow(k,1.6);foe.o.rotation.z=0;Object.assign(foe.pose,o.pose||{aR:-.7,aL:-.7,aRz:1.25,aLz:-1.25,aRf:-.2,aLf:-.2,lean:-.25,look:-.2,lL:.15,lR:.3,crouch:0})},lie:1,
+  land:(p)=>{K.impact(o.shake??.14,o.amp??2.4);crater(K,p.clone().setY(0),o.r||1.1,0x3a332c,R,.8,.2);cracks(K,p.clone().setY(0),o.cracks||7,o.len||2.2);pebbles(K,p.clone().setY(.15),12,R,K.V(0,1,0),2.2);K.dust(p.clone().setY(.08),8,.35,o.dcol||0x8a8070,1.1);if(o.land)o.land(p)}});
+ hold(K,foe,t0+d,30,o.rest||{crouch:0,lean:0,look:-.2,aR:-.35,aRz:1.15,aRf:-.1,aL:-.2,aLz:-.95,aLf:-.1,lL:.1,lR:.25})}
 // Deku: Detroit Smash 1,000,000% (the Muscular fight): the blow drives Muscular flat back through the air, heels
 // ploughing two furrows, straight into the rock face below Kota's hideout; he punches a crater into it and stays there,
 // pinned in the broken rock, the cracked slabs over him sliding down a beat later
 FIN.deku=(K,me,foe)=>{const f=fwd(K,me),R=rocks();const d=MV.ofa100?MV.ofa100(K,me,foe)||.7:.7;const W=propOf(K,me,foe,'deku');
+ // no cliff on this stage: the wind pressure drives the enemy flat back, heels ploughing, and smashes them down on their
+ // back into a crater with cracks racing out of it
+ if(!W){const A=foe.pos.clone();K.at(d,()=>{K.pose(foe,{aR:-.4,aL:-.4,aRz:1.3,aLz:-1.3,lean:-.4,look:-.3,lL:-.2,lR:-.2},30)});
+  driveBack(K,foe,d,.3,A.clone().addScaledVector(f,1.2),{furrow:0x2a221c,dcol:0x6a5a48});
+  slamDown(K,foe,d+.3,.42,A.clone().addScaledVector(f,1.2).setY(.9),A.clone().addScaledVector(f,2.5),{h:.5,r:1.4,cracks:9,len:2.8,shake:.18,amp:2.6,rock:R,dcol:0x6a5a48});
+  return d+2.4}
  const A=foe.pos.clone(),wp=W?W.at(W.lx||0,1.35):A.clone().addScaledVector(f,3.3).setY(1.35),stop=wp.clone().addScaledVector(f,-(.3+(foe.h||1.8)*.1));let hit=0;
  K.at(d,()=>{K.pose(foe,{aR:-.4,aL:-.4,aRz:1.3,aLz:-1.3,lean:-.4,look:-.3,lL:-.2,lR:-.2},30)});
  fly(K,foe,d,.42,k=>A.clone().lerp(stop,easeOut(k)).setY(lerp(.9,stop.y-.85,easeOut(k))),{tick:(k)=>{if(k<.5&&Math.random()<.7){const p=foe.pos.clone().setY(.05);K.dust(p,1,.16,0x6a5a48,.6);const s=K.box(.12,.02,.12,0x2a221c);s.position.copy(p).setY(.012);s.castShadow=false;K.add(s,()=>true)}
@@ -876,7 +900,8 @@ function sliceTower(K,S0,f){const w=ST().world,Bs=[];w.traverse(o=>{if(o.isMesh&
 // he comes over the shoulders and takes the nape. The Titan's legs go and it crashes down on its side, pouring steam.
 FIN.levi=(K,me,foe)=>{const f=fwd(K,me),LV=S3.lev,home=me.pos.clone(),C=foe.pos.clone().setY(0),H=(foe.h||3.4);me.flags.hold=K.now()+4.4;const sd=K.V(f.z,0,-f.x);
  const R=1.7,T0=.2,TL=1.5;foe.flags.fin=1;
- K.at(T0,()=>K.add(K.group(),(e)=>{const k=clamp01(e.t/TL);const R0=Math.hypot(home.x-C.x,home.z-C.z),kb=Math.min(1,k/.2),eb=kb*kb*(3-2*kb),a=Math.atan2(home.x-C.x,home.z-C.z)+k*Math.PI*4,r=R0+(R*(1-.35*k)-R0)*eb;// the gear pulls him in from where he stood onto the orbit (no jump onto it)me.pos.set(C.x+Math.sin(a)*r,H*.86*easeOut(k),C.z+Math.cos(a)*r);me.o.position.copy(me.pos);me.vel.set(0,0,0);
+ K.at(T0,()=>K.add(K.group(),(e)=>{const k=clamp01(e.t/TL);const R0=Math.hypot(home.x-C.x,home.z-C.z),kb=Math.min(1,k/.2),eb=kb*kb*(3-2*kb),a=Math.atan2(home.x-C.x,home.z-C.z)+k*Math.PI*4,r=R0+(R*(1-.35*k)-R0)*eb;// the gear pulls him in from where he stood onto the orbit (no jump onto it)
+   me.pos.set(C.x+Math.sin(a)*r,H*.86*easeOut(k),C.z+Math.cos(a)*r);me.o.position.copy(me.pos);me.vel.set(0,0,0);
    {let dy=a+Math.PI/2-me.face;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const kt=Math.min(1,k/.12);me.o.rotation.y=me.face+dy*kt*kt*(3-2*kt)}me.pose.lean=.5;me.pose.crouch=.3;me.pose.aR=-1.2;me.pose.aRz=1.2;me.pose.aL=-1.2;me.pose.aLz=-1.2;
    if(Math.floor(e.t*7)!==Math.floor((e.t-.016)*7)){const p=foe.pos.clone().add(K.V(Math.sin(a)*R*.4,me.pos.y,Math.cos(a)*R*.4));if(LV&&LV.steam)LV.steam(K,p,6,.22);K.impact(.02,.6);
      // every pass leaves a cut on him: a long red gash across the fur where the blades went by, steaming, all the way up
@@ -1000,7 +1025,18 @@ FIN.denji=(K,me,foe)=>{const f=fwd(K,me);const d=MV.chainsaw_rip?MV.chainsaw_rip
  // carries straight through both upper arms at the shoulder - his arms come off, blades and all, and fly apart (Max 12-11)
  hold(K,foe,.5,.74,{aR:-1.45,aRz:-.55,aRf:-1.1,aL:-1.45,aLz:.55,aLf:-1.1,lean:-.12,crouch:.12,look:.1});
  K.at(d+.03,()=>sever(K,foe,['aR','aL'],f));
- if(!car){fly(K,foe,d,.6,arc(A.clone().setY(.9),A.clone().addScaledVector(f,4).setY(.12),.8),{spin:-5*Math.sign(f.z),lie:1});return d+2}
+ if(!car){
+  // no car here: the saw keeps ripping up through him and the revving blades shove him back across the ground, heels
+  // ploughing, blood spraying from the stumps; the saw tears out, his knees give and he keels over sideways in his
+  // blood and stays down
+  const B=A.clone().addScaledVector(f,1.7).setY(0),sdv=K.V(f.z,0,-f.x),S=S3.dn;
+  hold(K,foe,d+.05,.65,{crouch:.18,lean:-.4,look:-.55,aR:.2,aRz:.9,aL:.2,aLz:-.9,lL:-.3,lR:.25});
+  driveBack(K,foe,d+.05,.65,B,{furrow:0x2a1416,tick:(k)=>{if(S&&S.bloodBurst&&Math.random()<.25)S.bloodBurst(K,K.chest(foe),.6)}});
+  K.at(d+.15,()=>{if(S&&S.sawSparks)S.sawSparks(K,K.chest(foe),6)});
+  K.at(d+.72,()=>{K.impact(.1,1.8);cracks(K,B,5,1.3,0x2a0c0e);if(S&&S.bloodBurst)S.bloodBurst(K,K.chest(foe),1)});
+  kneelFall(K,foe,d+.78,sdv,{kneel:.4,wait:.35,fall:.5,dcol:0x3a3a46,keep:30,pose:{crouch:.6,lean:.5,look:-.55,aR:-.05,aRz:.12,aRf:0,aL:-.05,aLz:-.12,aLf:0,lL:-1.05,lR:.45}});
+  K.at(d+2.1,()=>{const pool=new K.T.Mesh(new K.T.CircleGeometry(.5,14),K.M(0x6a0a12));pool.castShadow=false;pool.rotation.x=-Math.PI/2;pool.position.copy(foe.pos).addScaledVector(sdv,.7).setY(.011);pool.scale.setScalar(.05);K.add(pool,(e)=>{pool.scale.setScalar(.05+.95*easeOut(clamp01(e.t/1.4)));return true})});
+  return d+2.6}
  const c0=car.position.clone(),ax=K.V(0,0,1).applyQuaternion(car.quaternion).setY(0).normalize();
  // the car's nose is the end that faces the fight
  const nose=A.clone().sub(c0).dot(ax)>0?ax.clone():ax.clone().negate();const bump=c0.clone().addScaledVector(nose,2.15+.45).setY(.05);
@@ -1038,7 +1074,16 @@ FIN.denji=(K,me,foe)=>{const f=fwd(K,me);const d=MV.chainsaw_rip?MV.chainsaw_rip
 // burst inward off their hinges into boards, and she ends up sprawled in the broken gateway (the stone wall round it is
 // far too thick for a body to break, so the gate is the one thing that gives)
 FIN.maomao=(K,me,foe)=>{const f=fwd(K,me);const d=MV.dust_explosion?MV.dust_explosion(K,me,foe)||1.6:1.6;const A=foe.pos.clone(),gate=sceneTag('gate');
- if(!gate){toss(K,foe,d,.85,()=>[A.clone().setY(.9),A.clone().addScaledVector(f,1.6).setY(1.6),A.clone().addScaledVector(f,3.4).setY(.12)],{roll:-5.5*Math.sign(f.z),lie:1});return d+1.9}
+ if(!gate){
+  // no gate here: the swell of the blast lifts her off her feet and slams her down on her back in the scorched ground,
+  // she skids on through the dirt and lies there, smoke curling off her
+  K.at(d,()=>K.scorch(A.clone().setY(.02),1.4,0x2a1e14,.8,60));
+  const L1=A.clone().addScaledVector(f,1.8),L2=A.clone().addScaledVector(f,2.5);
+  slamDown(K,foe,d,.6,A.clone().setY(.9),L1,{h:1.1,r:.8,cracks:5,len:1.4,shake:.1,amp:1.8,dcol:0x9a8a74});
+  K.at(d+.62,()=>{const a=foe.pos.clone(),b=L2.clone().setY(.12),u=b.clone().sub(a).setY(0).normalize();let last=a.clone();K.add(K.group(),(e)=>{const k=easeOut(clamp01(e.t/.45));foe.pos.copy(a).lerp(b,k);foe.o.position.copy(foe.pos);
+   if(foe.pos.distanceTo(last)>.1){const m=K.box(.5,.02,foe.pos.distanceTo(last)+.05,0x2a2218);m.castShadow=false;m.position.copy(last).lerp(foe.pos,.5).setY(.013);m.rotation.y=Math.atan2(u.x,u.z);K.decal(m);last.copy(foe.pos);K.dust(foe.pos.clone().setY(.06),1,.2,0x9a8a74,.6)}return k<1})});
+  for(let i=0;i<10;i++)K.at(d+1.1+i*.22,()=>K.dust(K.chest(foe).add(K.V(0,.1,0)),1,.18,0x4a4440,.5));
+  return d+2.4}
  gate.updateMatrixWorld(true);const G=gate.position.clone(),gn=K.V(0,0,1).applyQuaternion(gate.quaternion).setY(0).normalize();const into=A.clone().sub(G).dot(gn)>0?gn.clone().negate():gn.clone();
  const face=G.clone().addScaledVector(into,-.06).setY(1.0),rest=G.clone().addScaledVector(into,.3).setY(.12);const u=face.clone().sub(A).setY(0).normalize();
  camZoom(K,d,1.3,.7,.9);let hit=0;fly(K,foe,d,.62,k=>{const p=A.clone().setY(.9).lerp(face,k);p.y+=Math.sin(k*Math.PI)*.9;return p},{tick:(k)=>{foe.o.rotation.y=Math.atan2(-u.x,-u.z);foe.o.rotation.x=-.5*k;Object.assign(foe.pose,{aR:.5,aL:.5,aRz:1.3,aLz:-1.3,lean:-.4,look:-.3,lL:-.5,lR:.2});
@@ -1089,7 +1134,15 @@ function clothesBurst(K,foe,SK=0xf2d2b8){const T=K.T,b=foe.b||foe.o.userData.b;i
 FIN.ryuko=(K,me,foe)=>{const fw=fwd(K,me),T=K.T;const d=MV.decapitation?MV.decapitation(K,me,foe)||.76:.76;K.at(d+.02,()=>clothesBurst(K,foe));const A=foe.pos.clone();
  // the sweep ends out on her far side: the throw follows it (forward and across), to the rope line that way
  const sd=K.V(fw.z,0,-fw.x);const w=ST().world;let rope=null,posts=[],stu=[];w.traverse(o=>{if(!o.isMesh)return;const P=o.geometry.parameters||{};if(o.geometry.type==='BoxGeometry'&&P.width>9&&P.height<.05&&o.material.color.getHex()===0xc8202a)(rope=rope&&Math.abs(rope.position.z-A.z)<Math.abs(o.position.z-A.z)?rope:o);});
- if(!rope){toss(K,foe,d,1.0,()=>[A.clone().setY(.9),A.clone().addScaledVector(fw,2).setY(2.4),A.clone().addScaledVector(fw,4).setY(.12)],{spin:-6,lie:1});return d+2.1}
+ if(!rope){
+  // no rope line here: the sweep spins the enemy round with it - stripped bare by the burst - staggering across the
+  // ground the way the blade went, the knees go and the body pitches over in the swing's direction and stays down
+  const B=A.clone().addScaledVector(sd,.6).addScaledVector(fw,1.2).setY(0),r0=foe.o.rotation.y;
+  driveBack(K,foe,d+.04,.7,B,{tick:(k)=>{foe.o.rotation.y=r0+Math.sign(sd.x+sd.z||1)*2.6*easeOut(k)}});
+  hold(K,foe,d+.04,.7,{crouch:.2,lean:-.2,look:-.3,aR:.6,aRz:1.1,aL:-.3,aLz:-.9,lL:-.2,lR:.3});
+  kneelFall(K,foe,d+.8,sd,{kneel:.35,wait:.3,fall:.5,keep:30,pose:{crouch:.55,lean:.45,look:-.5,aR:-.1,aRz:.3,aL:-.1,aLz:-.3,lL:-1,lR:.45}});
+  K.at(d+.9,()=>{if(S3.nui&&S3.nui.cheer)w.traverse(o=>{if(o.isInstancedMesh&&o.userData.crowd)S3.nui.cheer(K,o,null,0)})});
+  return d+2.3}
  w.traverse(o=>{if(o.isMesh&&o.geometry.type==='CylinderGeometry'&&Math.abs(o.position.z-rope.position.z)<.05&&o.material.color.getHex()===0xb8a060)posts.push(o);if(o.isInstancedMesh)stu.push(o)});
  const across=K.V(Math.sign(sd.x)||1,0,0);const hx=Math.max(-4.8,Math.min(3.8,A.x+across.x*2.2)),zr=rope.position.z,hit=K.V(hx,.82,zr),toward=Math.sign(zr-A.z),land=K.V(hx+across.x*.3,.12,zr-toward*.55);
  camZoom(K,d,1.25,.8,.8);
@@ -1262,6 +1315,9 @@ FIN.edward=(K,me,foe)=>{const f=fwd(K,me),R=rocks(),ED=S3.ed,ALC=0x6ab8ff;me.fla
   // the paving it tore through lies broken round the wrist
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2,c=K.box(.32,.12,.28,R[i%3]);c.position.copy(base).add(K.V(Math.cos(a)*.62,.1,Math.sin(a)*.62)).setY(.06);c.rotation.set(Math.random()*.5,a,.3+Math.random()*.4);K.add(c,()=>true)}
   K.add(K.group(),(e)=>{const k=easeOut(clamp01(e.t/.24));lay(.45+.75*k);return e.t<.24})});
+ // no end building on this stage: the stone fist hurls him up and back and he comes down flat on the cobbles, which
+ // crater under him (the fist stays standing, the street round its wrist broken)
+ if(!W){slamDown(K,foe,1.1,.75,A.clone().setY(.9),A.clone().addScaledVector(f,2.5),{h:1.5,r:1.2,cracks:8,len:2.4,shake:.16,amp:2.8,rock:R,dcol:0x9a8e7c});K.at(1.17,()=>{K.impact(.16,2.8);K.ring(K.chest(foe),0xf0e8d8,.9,.25,.6)});return 3.3}
  // the blow: up off his feet and back, flat into the bricks
  let hit=0;fly(K,foe,1.1,.4,k=>{const p0=A.clone().setY(.9);return p0.lerp(stop,easeOut(k)).add(K.V(0,Math.sin(k*Math.PI)*.45,0))},{tick:(k)=>{foe.o.rotation.x=-.45*Math.sign(f.z)*Math.sin(k*Math.PI);Object.assign(foe.pose,{aR:.4,aL:.4,aRz:1.2,aLz:-1.2,lean:-.5,look:-.4,lL:-.4,lR:-.2});
    if(!hit&&k>.8&&W){hit=1;W.hit(wp,f.clone().multiplyScalar(5),.68,{cracks:9,pebbles:24,amp:3,shake:.18})}}});

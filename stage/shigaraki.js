@@ -209,7 +209,7 @@ MV.toga_drain=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const to=spo
 MV.toga_transform=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.0);
  let copy=null;const sludge=(p,up)=>{for(let i=0;i<14;i++){const s=fxBox(K,.12,.12,.12,i%2?0xb8b0a0:0xd8a890,1);s.castShadow=false;const a=Math.random()*6.28;s.position.copy(p).add(K.V(Math.cos(a)*.25,up?Math.random()*.4:1.6*Math.random(),Math.sin(a)*.25));const v=K.V(0,up?2.4:-1.6,0);K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt);s.scale.setScalar(Math.max(.01,1-e.t/.5));return e.t<.5})}};
  K.at(.1,()=>{if(me.o!==o0)return;sludge(me.pos,true)});
- K.at(.4,()=>{if(me.o!==o0)return;foe.o.updateMatrixWorld(true);copy=foe.o.clone(true);copy.traverse(m=>{if(m.isMesh){m.material=m.material.clone()}});copy.position.copy(me.pos);me.o.visible=false;const a=me.pos.clone(),to=spotBy(K,me,foe,.7);me.flags.hold=K.now()+1.6;
+ K.at(.4,()=>{if(me.o!==o0)return;foe.o.updateMatrixWorld(true);{const sv=[];foe.o.traverse(m=>{sv.push([m,m.userData]);m.userData={}});try{copy=foe.o.clone(true)}finally{sv.forEach(([m,u])=>m.userData=u)}}copy.traverse(m=>{if(m.isMesh){m.material=m.material.clone()}});copy.position.copy(me.pos);me.o.visible=false;const a=me.pos.clone(),to=spotBy(K,me,foe,.7);me.flags.hold=K.now()+1.6;
   K.add(copy,(e)=>{if(me.o!==o0){return false}const k=ease(clamp01((e.t-.1)/.4));copy.position.lerpVectors(a,to,k);const d=foe.pos.clone().sub(copy.position);copy.rotation.set(0,Math.atan2(d.x,d.z),0);
    if(e.t>1.0){const m=clamp01((e.t-1.0)/.3);copy.scale.set(1,Math.max(.01,1-m),1)}if(e.t>1.3){me.o.visible=true;return false}return true});
   K.at(.5,()=>{K.flag(foe,'hold',.8);K.pose(foe,{look:.1,aR:-.2,aRz:.1,lean:-.05},.8)})});
