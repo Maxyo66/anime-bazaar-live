@@ -12347,13 +12347,13 @@ function tone(freq,dur,type='sine',vol=.15,slide=0,delay=0,dest){
   const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);
   if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq*slide),t+dur);
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g);g.connect(dest||AUDIO.sfxGain||AUDIO.master);o.start(t);o.stop(t+dur+.03);
+  o.connect(g);g.connect(dest||sfxDest());o.start(t);o.stop(t+dur+.03);
 }
 function noiseBuf(){const c=AUDIO.ctx;if(!AUDIO.nbuf){AUDIO.nbuf=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=AUDIO.nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return AUDIO.nbuf}
 function noise(dur,vol=.2,cut=1500,delay=0,type='lowpass',dest){
   const c=AUDIO.ctx;if(!c)return;const t=c.currentTime+delay;
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=noiseBuf();f.type=type;f.frequency.value=cut;
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dest||AUDIO.sfxGain||AUDIO.master);s.start(t);s.stop(t+dur+.02);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dest||sfxDest());s.start(t);s.stop(t+dur+.02);
 }
 const SFX={
   hit:()=>{noise(.07,.22,1800);tone(170,.08,'square',.05,.5)},
@@ -12373,9 +12373,15 @@ const SFX={
   lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.3,'sawtooth',.06,1,i*.16)),
   storm:()=>noise(.6,.12,500),
 };
-function sfx(n){
+// SFX-PAN-1213 (spatial audio, Max's rendering list 12-13): a sound can be panned left/right to where it happens on the
+// pixel stage. One stereo panner per pan step (9 of them, made once) sits in front of the sound-effects volume
+function sfxDest(){const base=AUDIO.sfxGain||AUDIO.master,p=AUDIO.curPan||0;if(!p||!AUDIO.ctx||!AUDIO.ctx.createStereoPanner)return base;const k=Math.round(p*4);if(!k)return base;
+  const P=AUDIO.pans||(AUDIO.pans={});if(!P[k]){P[k]=AUDIO.ctx.createStereoPanner();P[k].pan.value=k/4;P[k].connect(base)}return P[k]}
+// where a fighter stands on the pixel stage, as a pan: -.6 (left) .. .6 (right); 0 when the stage isn't up
+function sidePan(side){try{if(side&&STG.on&&window.STAGE3D&&STAGE3D.screenX){const x=STAGE3D.screenX(side.key);if(x!=null)return Math.max(-.6,Math.min(.6,x*.75))}}catch(e){}return 0}
+function sfx(n,pan=0){
   if(!AUDIO.sfxOn||!AUDIO.ctx||!SFX[n])return;
-  const now=performance.now();if(now-(AUDIO.last[n]||0)<45)return;AUDIO.last[n]=now;SFX[n]();
+  const now=performance.now();if(now-(AUDIO.last[n]||0)<45)return;AUDIO.last[n]=now;AUDIO.curPan=pan;try{SFX[n]()}finally{AUDIO.curPan=0}
 }
 // Procedural pentatonic loop: calmer in the bazaar, faster with hi-hats during fights
 const MUS={timer:null,next:0,step:0,prog:[57,53,55,52],scale:[0,3,5,7,10,12]};
@@ -13488,7 +13494,7 @@ function damage(side,v,kind,crit,bypassShield=false){
   if(left>0&&side.hp>0&&F&&F.a&&F.b)rwAtLow(side);
   if(!F.skipping){
     pop(side,(crit?'💥':'')+'-'+v,crit?'crit':kind==='burn'?'burn':kind==='poison'?'poison':'hit');
-    sfx(crit?'crit':kind==='burn'?'burn':kind==='poison'?'poison':'hit');
+    sfx(crit?'crit':kind==='burn'?'burn':kind==='poison'?'poison':'hit',sidePan(side));
     if(!STG.on&&SET.anim!=='off'&&document.body.classList.contains('ui-manga')&&(crit||v>=side.max*0.06))mangaFx(side,kind,crit);
     if(!STG.on&&SET.anim==='full'&&SET.shake&&(crit||v>=side.max*0.08)){const el=$('#side-'+side.key);if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}}
   }
@@ -13519,7 +13525,7 @@ function ryukoSync(s){
  let sh=0;if(s.sk.senketsuResolve===1){sh=Math.round(15*(1+(s.sk.shieldMult||0)));s.shield+=sh;heal(s,Math.round(10*(1+(s.sk.healMult||0))))}
  log(s,`🧵 <b>Synchronization ${s.syncs}/${s.sk.senketsuResolve===1?4:2}</b>: Weapons Hasted 2s, Scissor Blades +15 for 3s${healed?`, Senketsu heals ${healed}`:''}${sh?`, Senketsu Resolve +${sh} Shield`:''}`);
 }
-function heal(side,v){if(F&&F.a&&F.b&&v>0){const o=side===F.a?F.b:F.a;const cut=o.items&&o.items.find(i=>i.def.healCut&&!i.broken);if(cut)v=Math.round(v*(1-cut.def.healCut))}side.healCast=(side.healCast||0)+Math.max(0,v);const hb=side.hp;side.hp=Math.min(side.max,side.hp+v);side.healedTotal=(side.healedTotal||0)+Math.max(0,side.hp-hb);if(!F.skipping){pop(side,'+'+v,'heal');sfx('heal')}}
+function heal(side,v){if(F&&F.a&&F.b&&v>0){const o=side===F.a?F.b:F.a;const cut=o.items&&o.items.find(i=>i.def.healCut&&!i.broken);if(cut)v=Math.round(v*(1-cut.def.healCut))}side.healCast=(side.healCast||0)+Math.max(0,v);const hb=side.hp;side.hp=Math.min(side.max,side.hp+v);side.healedTotal=(side.healedTotal||0)+Math.max(0,side.hp-hb);if(!F.skipping){pop(side,'+'+v,'heal');sfx('heal',sidePan(side))}}
 function targets(me,it,to){
   const L=me.items,lt=L.find(o=>o.slot+o.def.size===it.slot),rt=L.find(o=>o.slot===it.slot+it.def.size);
   if(to==='adjSpell')return [lt,rt].filter(o=>o&&o.def.tags.includes('Spell'));
@@ -13754,7 +13760,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
       return `${d} dmg; ${tm?`${spent} Shield spent`:`Protect: ${Math.round(fx.v*VAL_MULT[it.inst.tier]*(1+(me.sk.shieldMult||0)))} Shield`}`;
     }
     case 'stripShield':{const removed=Math.min(Math.max(0,foe.shield),fx.v*VAL_MULT[it.inst.tier]);foe.shield-=removed;return `${removed} enemy Shield removed`}
-    case 'shield':{if(fx.armorMark)me.armorUp=true;if(it.syncShield){me.shield+=Math.round(it.syncShield*(1+(me.sk.shieldMult||0)))}if(me.heroId==='edward'&&me.sk.equivalentRebound===1){const eh=Math.round(fxVal(fx,it.inst,me.tagCount,me)*.4);if(eh>0)heal(me,eh)}const bonus=fx.emptyBonus&&it.castOpening&&it.startedWithoutShield?fx.emptyBonus*VAL_MULT[it.inst.tier]:0;const s=Math.round((v+bonus)*m*(1+(me.sk.shieldMult||0)));me.shield+=s;if(me.res&&me.res.elric_brothers&&(pairIs(it.def,'automail')||it.def.id==='alphonse')){const other=me.items.find(o=>!o.broken&&o!==it&&pairIs(o.def,it.def.id==='alphonse'?'automail':'alphonse'));if(other)chargeCombatItem(other,.5)}if(me.pas&&me.pas.onShield)me.pas.onShield(me,foe,s);if(!F.skipping){pop(me,'🛡+'+s,'sh');sfx('shield');if(fx2d())VFX.shield(avEl(me))}return `+${s} shield`}
+    case 'shield':{if(fx.armorMark)me.armorUp=true;if(it.syncShield){me.shield+=Math.round(it.syncShield*(1+(me.sk.shieldMult||0)))}if(me.heroId==='edward'&&me.sk.equivalentRebound===1){const eh=Math.round(fxVal(fx,it.inst,me.tagCount,me)*.4);if(eh>0)heal(me,eh)}const bonus=fx.emptyBonus&&it.castOpening&&it.startedWithoutShield?fx.emptyBonus*VAL_MULT[it.inst.tier]:0;const s=Math.round((v+bonus)*m*(1+(me.sk.shieldMult||0)));me.shield+=s;if(me.res&&me.res.elric_brothers&&(pairIs(it.def,'automail')||it.def.id==='alphonse')){const other=me.items.find(o=>!o.broken&&o!==it&&pairIs(o.def,it.def.id==='alphonse'?'automail':'alphonse'));if(other)chargeCombatItem(other,.5)}if(me.pas&&me.pas.onShield)me.pas.onShield(me,foe,s);if(!F.skipping){pop(me,'🛡+'+s,'sh');sfx('shield',sidePan(me));if(fx2d())VFX.shield(avEl(me))}return `+${s} shield`}
     case 'heal':{if(it.def.id==='meat'&&me.res&&me.res.second_helping)for(const o of me.items)if(isW(o))o.slow=0;if(fx.repairFirst){const br=me.items.find(o=>o.broken);if(br){br.broken=false;br.prog=0;return `repaired ${br.def.name}`}}const h=Math.round(v*(it.foodMult||1)*resLook(me.resHeal,it.def)*(it.def.id==='meat'&&me.res&&me.res.second_helping?1.5:1)*(it.def.id==='flowers'&&me.res&&me.res.hero_party?1.5:1)*m*(1+(me.sk.healMult||0))),room=Math.max(0,me.max-me.hp);heal(me,h);if(fx.overflow&&h>room){const o=Math.round((h-room)*(1+(me.sk.shieldMult||0)));me.shield+=o;if(!F.skipping)pop(me,'🛡+'+o,'sh')}const cl=(me.poison>0?1:0)+(me.burn>0?1:0);if(me.poison>0)me.poison--;if(me.burn>0)me.burn--;if(fx2d())VFX.heal(hpEl(me));return `+${h} heal`+(cl?` (cleansed ${cl})`:'')}
     case 'regen':{const r=Math.round(v*m);me.regen+=r;return `+${r} regen`}
     case 'burn':{const b=Math.round((v+(me.sk.burnBonus||0))*m);foe.burn+=b;if(!F.skipping){pop(foe,'🔥+'+b,'burn');if(fx2d())VFX.burn(avEl(foe))}it.dealt+=b*2;return `${b} burn`}
