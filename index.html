@@ -10084,6 +10084,30 @@ const foeOf105=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
  for(const [id,f] of Object.entries(BAL113)){if(!ITEMS[id])throw new Error('BAL113 missing '+id);f(ITEMS[id])}
  window.BAL113=BAL113;
 }
+// #113b Re-checked hero pass (Claude 2026-12-13, Max chose "Ship without Goku/Gojo buffs": Edward, Ryuko and Misaka were the weakest
+// heroes in isolated bot runs, 80 per hero: 14-16% champion rate vs ~27% average). Values only.
+{
+ const fxOf=(d,t)=>d.fx.find(f=>f.t===t);
+ const BAL113B={
+  olivier:d=>{fxOf(d,'dmg').v=44},
+  armstrong:d=>{fxOf(d,'dmg').v=42},
+  alch_cannon:d=>{fxOf(d,'dmg').v=58},
+  ling:d=>{fxOf(d,'dmg').v=23},
+  kiyama:d=>{fxOf(d,'dmg').v=14},
+  riza:d=>{fxOf(d,'dmg').v=12},
+  flame_snap:d=>{fxOf(d,'burn').v=4},
+  may_chang:d=>{fxOf(d,'heal').v=11},
+  guts:d=>{fxOf(d,'heal').v=10},
+  barazo:d=>{fxOf(d,'regen').v=2},
+  mataro:d=>{fxOf(d,'stealShield104').v=14},
+  junketsu:d=>{fxOf(d,'shield').v=34},
+  last_order:d=>{fxOf(d,'shield').v=16},
+  sisters_goggles:d=>{fxOf(d,'shield').v=18},
+  wall_run:d=>{fxOf(d,'haste').d=2},
+ };
+ for(const [id,f] of Object.entries(BAL113B)){if(!ITEMS[id])throw new Error('BAL113B missing '+id);f(ITEMS[id])}
+ window.BAL113B=BAL113B;
+}
 const ALL_SHOP=Object.values(ITEMS).filter(d=>!d.special&&(d.hero==='fuuko'||!LEGACY_HEROES.some(h=>h.id===d.hero))).map(d=>d.id);
 
 // fusion recipes: [hero, a, b, result, tierBonus]
