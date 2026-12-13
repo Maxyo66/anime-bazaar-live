@@ -101,7 +101,9 @@ Object.assign(SK,{
  luffy_gear5:F('luffy','luffy_g5'),naruto_sage:F('naruto','naruto_sage'),naruto_kurama:F('naruto','naruto_kcm',{on:'naruto_kcm',mod:(K,o,b)=>{/* Kurama Link: the chakra cloak as one golden flickering shroud round his whole body (not a flame blob at his feet) */if(b.cloak)b.cloak.visible=false;flameAura(K,o,b,0xffb820,0xfff0a0,{op:.13,sp:1.1,pts:9,tall:1.2})}}),
  ichigo_bankai:F('ichigo','ichigo_bankai',{on:'ichigo_bankai',mod:(K,o,b)=>{/* Bankai reiatsu: black, red-edged wisps streaming up off him */wisps(K,o,b,0x140a10,8,{op:.5,w:.05,len:.45});wisps(K,o,b,0xc81e2a,5,{op:.35,w:.025,len:.35})}}),ichigo_hollow:F('ichigo','ichigo_vasto'),ichigo_mugetsu:F('ichigo','ichigo_mugetsu',{on:'ichigo_mugetsu',mod:(K,o,b)=>{/* the Final Getsuga: his body IS Getsuga, black reiatsu pouring up off him like smoke */wisps(K,o,b,0x1c1222,16,{op:.72,w:.09,len:.65,top:.95})}}),
  denji_devil:F('denji','csm'),misaka_level6:F('misaka','misaka_l6',{on:'misaka_l6',mod:(K,o,b)=>{/* the Level 6 shift still crackles with her electricity: pale arcs flicking over the dark body */crackle(K,b,[0xbfe8ff,0xffffff,0x6ab8ff],7,['body','aR','aL','aRf','aLf','head'],{rate:.09,on:.55})}}),ryuko_kamui:F('ryuko','ryuko_kamui'),ryuko_kisaragi:F('ryuko','ryuko_kisaragi'),
- andy_victor:F('andy','victor'),ainz_momon:F('ainz','momon')});
+ andy_victor:F('andy','victor'),ainz_momon:F('ainz','momon'),
+ // PASS-S3-1213: Majin Vegeta (Buu saga) and Junketsu Ryuko (Kill la Kill ep 21-22) are figures the stage already has
+ vegeta_majin:F('vegeta','vegeta_majin'),ryuko_junketsu:F('ryuko','ryuko_junketsu')});
 // ---------- restyles ----------
 const M=(base,mod,extra)=>Object.assign({base,mod},extra||{});
 // Snakeman: Gear Fourth's leaner speed form - the chest far less inflated than Boundman's, a thick ring of steam lying
@@ -252,6 +254,36 @@ Object.assign(SK,{
  jinwoo_hunter:M('jinwoo',(K,o,b)=>{rc(o,b,{0x1e1e27:0x415382,0x32323e:0x34446e},['body','aR','aL','aRf','aLf'])}),
  // Shadow Monarch: black armour with violet seams and violet eyes
  jinwoo_monarch:M('jinwoo',(K,o,b)=>{rc(o,b,{0x1e1e27:0x14101c,0x32323e:0x2a1a44,0x4a5066:0x3a1a5a});rc(o,b,{0xa8e0ff:0xc8a0ff,0x4aa8ff:0x9a5aff},['eyeG']);show(b,'eyeG',true);
-  /* the Monarch's shadow smoke curling up off him in long dark-violet wisps */wisps(K,o,b,0x5a28a8,12,{op:.55,w:.05,len:.5,top:.8})})
+  /* the Monarch's shadow smoke curling up off him in long dark-violet wisps */wisps(K,o,b,0x5a28a8,12,{op:.55,w:.05,len:.5,top:.8})}),
+ // ---------- PASS-S3-1213: Bazaar Pass Season 3 "Turning Points" ----------
+ // Salaryman Saitama (anime ep 1 flashback): before he was a hero, with a full head of black hair, in a dark business
+ // suit, white shirt and a dark tie; no cape, no gloves, black shoes
+ saitama_salaryman:M('saitama',(K,o,b)=>{const SU=0x2a2e3a,SD=0x22252f;show(b,'cape',false);
+   rc(o,b,{0xf4cc30:SU,0xd2a41c:SD,0xf8f8f4:SU,0xc4c8d0:SD},['body','aR','aL']);rc(o,b,{0xf4cc30:SU,0xd8282a:SU,0xa81c1e:SD},['lL','lR','lLk','lRk']);rc(o,b,{0xd8282a:0x141418},['lLft','lRft']);
+   rc(o,b,{0xd8282a:SU},['aRf','aLf']);for(const k of ['aRf','aLf']){const hb=lbox(b,k);if(!hb)continue;const T=THREE,s=hb.getSize(new T.Vector3()),c=hb.getCenter(new T.Vector3());b[k].add(K.box(s.x+.012,.09,s.z+.012,0xf7dcc6,c.x,hb.min.y+.04,c.z))}
+   const bx=lbox(b,'body');if(bx){const T=THREE,c=bx.getCenter(new T.Vector3()),h=bx.max.y-bx.min.y,z=bx.max.z+.008;
+    b.body.add(K.box(.13,h*.42,.012,0xf4f4f0,c.x,bx.max.y-h*.21,z),K.box(.045,h*.36,.016,0x1c2440,c.x,bx.max.y-h*.22,z+.006),K.box(.06,.04,.018,0x1c2440,c.x,bx.max.y-.03,z+.008))}
+   const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3()),HC=0x16161a;
+    /* short black hair: a cap over the crown, a fringe swept to one side, sides above the ears and the back of the head */
+    b.head.add(K.box(s.x+.03,.05,s.z+.03,HC,c.x,hd.max.y+.012,c.z),K.box(s.x+.04,.045,.05,HC,c.x+.01,hd.max.y-.005,hd.max.z),K.box(s.x*.4,.03,.04,HC,c.x-s.x*.25,hd.max.y-.035,hd.max.z+.005),
+     K.box(.03,s.y*.28,s.z*.55,HC,hd.min.x-.01,hd.max.y-s.y*.14,c.z-.04),K.box(.03,s.y*.28,s.z*.55,HC,hd.max.x+.01,hd.max.y-s.y*.14,c.z-.04),K.box(s.x+.03,s.y*.55,.035,HC,c.x,hd.max.y-s.y*.27,hd.min.z-.01))}}),
+ // Briggs Winter Coat (Brotherhood ep 33-34): a deep red-maroon winter parka with thick white fur on the collar and cuffs
+ edward_briggs:M('edward',(K,o,b)=>{rc(o,b,{0xc0201e:0x8a2a3a,0x8a1414:0x5e1a28},['body','aR','aL','aRf','aLf']);
+   const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),FU=0xf4f2ec,y=bx.max.y+.01;
+    b.body.add(K.box(s.x+.12,.09,s.z+.12,FU,c.x,y,c.z),K.box(s.x*.5,.12,.06,FU,c.x,y+.04,bx.min.z-.04));for(const sd of [-1,1])b.body.add(K.box(.07,s.y*.7,.03,FU,c.x+sd*.07,bx.max.y-s.y*.35,bx.max.z+.035))}
+   for(const k of ['aRf','aLf']){const hb=lbox(b,k);if(!hb)continue;const T=THREE,s=hb.getSize(new T.Vector3()),c=hb.getCenter(new T.Vector3());b[k].add(K.box(s.x+.05,.05,s.z+.05,0xf4f2ec,c.x,hb.min.y+s.y*.4,c.z))}}),
+ // Luffytaro (Wano, Okobore Town): a red kimono tied with a white cord at the neck, a light-blue patterned under-layer
+ // showing at the sleeves, straw hat on
+ luffy_luffytaro:M('luffy',(K,o,b)=>{const KI=0xc41e2a,KD=0x8e1620,SA=0x6ab0d8;rc(o,b,{0xc8232c:KI,0xf0c234:SA,0xf2e6b8:KI,0xb87a66:KD},['body','aR','aL','aRf','aLf']);rc(o,b,{0x3d5fa8:KI,0x6d8cc8:KD},['lL','lR']);
+   robeSleeves(K,b,SA,0x3a7ab0);const bx=lbox(b,'body');if(bx){const T=THREE,c=bx.getCenter(new T.Vector3()),h=bx.max.y-bx.min.y,z=bx.max.z+.01;
+    /* the crossed kimono collar: two dark bands meeting low on his chest */b.body.add(K.box(.12,.02,.014,0xf4f2ea,c.x,bx.max.y-.05,z+.004));for(const sd of [-1,1]){const l=K.box(.05,h*.55,.012,KD,c.x+sd*.05,bx.max.y-h*.27,z);l.rotation.z=sd*.35;b.body.add(l)}}}),
+ // Cleaning Duty (Attack on Titan S1 ep 15): Levi without his cloak and jacket, in a grey shirt and his gear straps, a
+ // white kerchief tied over his hair and a white cloth tied over his nose and mouth
+ levi_cleaning:M('levi',(K,o,b)=>{rc(o,b,{0x9c7446:0xb8bab8,0x7a5632:0x9a9c9a},['body','aR','aL','aRf','aLf']);
+   for(const c of [...b.body.children]){const col=c.material&&c.material.color&&c.material.color.getHex();if(col===0x37603f||col===0x2a4c32||(c.isGroup&&c.position.z<-.17&&!c.isMesh))c.visible=false}
+   const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3()),W=0xf4f4f0,W2=0xdedcd4;
+    b.head.add(K.box(s.x+.07,.1,s.z+.07,W,c.x,hd.max.y+.03,c.z),K.box(s.x+.07,s.y*.4,.05,W,c.x,hd.max.y-s.y*.18,hd.min.z-.03),K.box(.05,s.y*.3,s.z*.85,W2,hd.min.x-.03,hd.max.y-s.y*.12,c.z-.02),K.box(.05,s.y*.3,s.z*.85,W2,hd.max.x+.03,hd.max.y-s.y*.12,c.z-.02),
+     /* the knot at the back */K.box(.08,.06,.05,W2,c.x,hd.max.y-s.y*.35,hd.min.z-.06),
+     /* the mask over nose and mouth */K.box(s.x+.03,s.y*.3,.04,W,c.x,hd.min.y+s.y*.22,hd.max.z+.01))}})
 });
 })();
