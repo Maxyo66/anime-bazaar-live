@@ -137,7 +137,7 @@ MV.nimbus=(K,me)=>{const cl=K.group();for(const [x,y,z,r] of [[0,0,0,.32],[.3,.0
 // Spirit Bomb: Goku raises both arms high and specks of energy stream in from every edge of the stage into a pale blue
 // sphere above him that swells to several times his size; he hurls it and it sinks onto the enemy, pressing them into
 // the ground until it bursts into a wide, slow dome of light.
-MV.spirit_bomb=(K,me,foe)=>{
+MV.spirit_bomb=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lL:-.15,lR:.15,crouch:.06}],[1.9,{lL:-.18,lR:.18,crouch:.08}],[2.15,{lL:-.3,lR:.22,twist:-.2}],[2.6,{lL:-.25,lR:.18}],[2.9,{}]],{own:true});
  let sbPos=null;K.lamp(0x9fd8ff,(e)=>e.t<3.8&&[sbPos||K.head(me),e.t<1.9?e.t/1.9*.8:e.t<3.1?.8+(e.t-1.9)*.17:Math.max(0,1-(e.t-3.1)/.7)],2.6);K.pose(me,{aL:-3,aR:-3,aLz:.25,aRz:-.25},2.3);const core=K.glow(.5,0xdff4ff,.9),sh=K.glow(1,0x8fd0ff,.5);sh.add(core);core.scale.setScalar(.75);
  const top=()=>K.head(me).add(K.V(0,.35+sh.scale.x*1,0));
  for(let i=0;i<26;i++){K.at(i*.06,()=>{const m=K.glow(.09,0xc8ecff,.9);const a=Math.random()*6.28,from=me.pos.clone().add(K.V(Math.cos(a)*6,2+Math.random()*3,Math.sin(a)*6));K.add(m,(e)=>{const k=clamp01(e.t/.6);m.position.lerpVectors(from,top(),k*k);return k<1})})}
@@ -148,7 +148,7 @@ MV.spirit_bomb=(K,me,foe)=>{
  return 2.6};
 // Weighted Gi: Goku pulls off his heavy weighted undershirt and wristbands and drops them; they hit the ground with a
 // thud that dents it and throws up dust, and he rolls his shoulders, lighter.
-MV.weighted_gi=(K,me)=>{K.pose(me,{aL:-2.9,aR:-2.9,aLz:.3,aRz:-.3},.5);const tw=K.toward(me);
+MV.weighted_gi=(K,me)=>{S3.tj.body(K,me,[[.2,{crouch:.18,lL:-.15,lR:.15}],[.5,{crouch:.05,lean:-.1}],[.9,{}]],{own:true});K.pose(me,{aL:-2.9,aR:-2.9,aLz:.3,aRz:-.3},.5);const tw=K.toward(me);
  // his own gi top, as he wears it: orange with the dark blue undershirt at the collar and the blue obi, short sleeves
  const top=K.group(K.box(.5,.5,.26,OR,0,0,0),K.box(.16,.2,.02,BLU,0,.13,.14),K.box(.52,.08,.28,BLU,0,-.22,0),K.box(.09,.14,.04,BLU,.13,-.3,.15),K.box(.18,.17,.2,OR,-.32,.14,0),K.box(.18,.17,.2,OR,.32,.14,0));
  const bands=[K.box(.16,.1,.17,BLU),K.box(.16,.1,.17,BLU)],boots=[K.group(K.box(.2,.26,.23,BOOT,0,0,0),K.box(.21,.04,.24,YEL,0,.13,0)),K.group(K.box(.2,.26,.23,BOOT,0,0,0),K.box(.21,.04,.24,YEL,0,.13,0))];
@@ -250,7 +250,7 @@ MV.gohan=(K,me,foe)=>{const spot=side(K,me,1.1,.35);
  return 1.5};
 // Chi-Chi's Feast: Chi-Chi marches in carrying a low table loaded with a mountain of food; Goku wolfs it down, the plates
 // stacking up empty one after another, and a warm glow runs over him.
-MV.chichi=(K,me)=>{const tw=K.toward(me);const spot=me.home.clone().add(K.V(.35,0,tw*.75));
+MV.chichi=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.1,twist:.15}],[1.9,{lean:.05,twist:.1}],[2.4,{}]],{own:true});const tw=K.toward(me);const spot=me.home.clone().add(K.V(.35,0,tw*.75));
  const table=K.group(K.box(.9,.06,.5,0x8a5a2b,0,.34,0),K.box(.06,.32,.06,0x6b4223,-.38,.16,-.18),K.box(.06,.32,.06,0x6b4223,.38,.16,-.18),K.box(.06,.32,.06,0x6b4223,-.38,.16,.18),K.box(.06,.32,.06,0x6b4223,.38,.16,.18));
  const food=[];const FOOD=[[0xf4efe2,.13],[0xb8642a,.12],[0xe2c06a,.11],[0x6aa84a,.1],[0xc8452a,.11],[0xf2d8a0,.12]];FOOD.forEach(([c,r],i)=>{const plate=K.cyl(.14,.12,.03,0xe8eef2,-.3+(i%3)*.3,.39,(i<3?-.1:.12),10);const d=K.ball(r*.8,c,0,.07,0,1);d.scale.y=.6;plate.add(d);table.add(plate);food.push(d)});
  const n=friend(K,me,'chichi',spot.clone().add(K.V(.95,0,-tw*.2)),1.9,(n,t)=>{n.b.aL.rotation.x=n.b.aR.rotation.x=t<.25?-1.4:-.2});

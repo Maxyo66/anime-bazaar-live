@@ -75,7 +75,7 @@ MV.electro_bolt=(K,me,foe)=>{const o0=me.o;hold(K,me,1.0);swing(K,me,[[0,REST],[
 // One Billion Volts (the card: Misaka in profile, lightning pouring off her in walls): she spreads her arms, the air
 // around her fills with crackling sheets of lightning, then she sweeps her hand down and a huge forked bolt drops out
 // of the sky onto the enemy, splitting into a crown of branches as it hits
-MV.billion_volts=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);
+MV.billion_volts=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.12,lean:-.05,lL:-.15,lR:.15}],[1.3,{crouch:.14,lean:.1,lL:-.25,lR:.2}],[1.7,{lean:.05}],[2.0,{}]],{own:true});const o0=me.o;hold(K,me,2.0);
  swing(K,me,[[0,REST],[.35,{aR:-.5,aRz:1.0,aRf:-.2,aL:-.5,aLz:-1.0,aLf:-.2,look:-.2,lean:-.08}],[1.0,{aR:-.6,aRz:1.1,aRf:-.2,aL:-.6,aLz:-1.1,aLf:-.2,look:-.25,lean:-.1}],[1.15,{aR:-2.8,aRz:.2,aRf:-.1,aL:-.4,aLz:-.6,look:-.3}],[1.3,{aR:-1.2,aRz:-.1,aRf:-.1,lean:.15,look:0},'out'],[1.8,REST]],{hold:.05,rate:26});
  K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.8){const a=me.pos.clone().add(K.V((Math.random()-.5)*2.4,Math.random()*2.6,(Math.random()-.5)*2.4));strike(K,K.chest(me),a,Math.random()<.5?EL:WHITE,.08,.12,1)}return e.t<.95}));
  K.lamp(0x8ac8ff,(e)=>e.t<2&&[K.chest(me),e.t<.3?0:e.t<1.2?Math.min(.4,(e.t-.3)*.6):Math.max(0,.4-(e.t-1.2)*.5)],.45);

@@ -159,7 +159,7 @@ MV.transfusion=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.75;swing(K,me,[[0,
 // Bread & Jam (the card: Denji's eyes going wide over a slice of toast): he pulls out a slice of toast thick with jam,
 // stares at it, and wolfs it down in three big bites - his head dipping into each bite and his jaw working - crumbs
 // flying, then bounces on his heels, beaming
-MV.toast=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.85;swing(K,me,[[0,REST],[.22,{aR:-1.25,aRz:-.45,aRf:-1.6,aL:-1.25,aLz:.45,aLf:-1.6,look:.3}],[.32,{look:.32,lean:.05}],
+MV.toast=(K,me)=>{S3.tj.body(K,me,[[.22,{lean:-.08,crouch:.04}],[.5,{lean:-.05}],[.9,{}]],{own:true});const o0=me.o;me.flags.hold=K.now()+1.85;swing(K,me,[[0,REST],[.22,{aR:-1.25,aRz:-.45,aRf:-1.6,aL:-1.25,aLz:.45,aLf:-1.6,look:.3}],[.32,{look:.32,lean:.05}],
   [.4,{look:.05,lean:.12}],[.52,{look:.22,lean:.02}],[.75,{look:.05,lean:.12}],[.87,{look:.22,lean:.02}],[1.1,{look:.05,lean:.12}],[1.22,{look:.15,lean:0}],[1.4,{aR:-1.25,aRz:-.45,aRf:-1.6,aL:-1.25,aLz:.45,aLf:-1.6,look:-.1,lean:-.08}],[1.75,REST]],{hold:.05,rate:22});
  const tst=K.group(K.box(.34,.07,.3,0xe8b868),K.box(.31,.02,.27,0xc81a2a,0,.045,0),K.box(.35,.075,.04,0xa86a2a,0,0,.15),K.box(.35,.075,.04,0xa86a2a,0,0,-.15));tst.traverse(m=>{if(m.isMesh)m.castShadow=false});
  K.at(.2,()=>{if(me.o!==o0)return;tst.position.copy(K.head(me));K.add(tst,(e)=>{if(me.o!==o0)return false;const m=me.b.head.localToWorld(K.V(0,.06,.26));tst.position.copy(m).add(K.V(0,-.04,0));tst.lookAt(K.head(me));tst.rotateX(Math.PI/2);const bites=Math.min(3,Math.floor((e.t+.05)/.35));tst.scale.set(1,1,Math.max(.05,1-bites*.33));return e.t<1.15});

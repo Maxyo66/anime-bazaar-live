@@ -271,7 +271,7 @@ MV.beast_takedown=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x),H=fo
 // Flare Gun (the card: a scout firing a signal flare from horseback): Erwin's charge - the scouts fired their flares
 // straight at the Beast Titan's face to spoil its aim. He draws the wide-barrelled flare pistol, levels it at the
 // enemy's head and fires: a red flare streaks over trailing thick red smoke and bursts over its face in a red cloud
-MV.flare_gun=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;const b=me.b;
+MV.flare_gun=(K,me,foe)=>{S3.tj.body(K,me,[[.12,{lean:-.1,twist:.15,lL:.12,lR:-.08}],[.55,{lean:-.18,twist:.2,lL:.14,lR:-.1}],[.88,{lean:-.12,lL:.1}],[1.3,{lean:-.06}],[1.6,{}]],{own:true});const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;const b=me.b;
  const gun=K.group(K.box(.06,.12,.06,0x3a2a1e,0,-.02,0),K.box(.07,.07,.2,0x2a2a2e,0,.04,.08),K.cyl(.045,.045,.06,0x2a2a2e,0,.04,.2,8),K.box(.02,.04,.02,0x8a8e98,0,-.02,.04));gun.children[2].rotation.x=Math.PI/2;gun.position.set(0,-.4,.02);
  K.at(.12,()=>{if(me.o!==o0)return;b.gripR.visible=false;b.aRf.add(gun)});
  swing(K,me,[[0,{...L0}],[.25,{aR:-1.75,aRz:.05,aRf:-.05,look:.05,twist:-.15,aL:-.3,aLz:-.2,aLf:-.6}],[.55,{aR:-1.8}],[.62,{aR:-2.15,aRf:-.2},'out'],[.9,{aR:-1.8,aRf:-.05}],[1.4,L0]],{hold:.1,rate:26});

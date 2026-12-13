@@ -65,7 +65,7 @@ MV.purple=(K,me,foe,o={})=>{S3.tj.body(K,me,[[.9,{crouch:.18,lean:-.06,twist:.32
  return 1.65};
 // Domain Expansion: Gojo raises his right hand in front of his face in his crossed-finger seal; a black void opens over the enemy and spreads into a dark dome of stars with galaxy rings turning
 // inside, thin streams of light pour into the enemy, then the dome closes back to a point. Dark, never a bright wash.
-MV.domain=(K,me,foe)=>{const T=K.T;K.pose(me,SEAL,1.6);fingers(K,me,'cross',1.6);const g=K.group();const dome=new T.Mesh(new T.SphereGeometry(1,16,12,0,Math.PI*2,0,Math.PI/2),K.BM(0x0a0a1e,.8));dome.material.side=T.DoubleSide;g.add(dome);
+MV.domain=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.1,lL:-.12,lR:.12}],[1.6,{crouch:.1,lL:-.12,lR:.12}],[1.9,{}]],{own:true});const T=K.T;K.pose(me,SEAL,1.6);fingers(K,me,'cross',1.6);const g=K.group();const dome=new T.Mesh(new T.SphereGeometry(1,16,12,0,Math.PI*2,0,Math.PI/2),K.BM(0x0a0a1e,.8));dome.material.side=T.DoubleSide;g.add(dome);
  const stars=[];for(let i=0;i<40;i++){const s=new T.Mesh(new T.BoxGeometry(.05,.05,.05),K.BM(i%5?0xdfe8ff:0x9fc3ff));const a=Math.random()*6.28,el=Math.random()*1.4;s.position.set(Math.cos(a)*Math.cos(el)*.95,Math.sin(el)*.95,Math.sin(a)*Math.cos(el)*.95);g.add(s);stars.push(s)}
  const rings=[0,1].map(i=>{const r=new T.Mesh(new T.TorusGeometry(.5+i*.2,.015,4,32),K.BM(i?0x8a7dff:0x6fb8ff,.8));r.rotation.x=Math.PI/2+.3*i;r.position.y=.6;g.add(r);return r});
  g.position.copy(foe.pos);

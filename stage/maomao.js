@@ -85,7 +85,7 @@ MV.pufferfish=(K,me,foe)=>{const o0=me.o;mmHold(K,me,1.8);const bw=bowl(K,0xe8d8
 
 // White Face Powder (the card: Maomao whispering to a pale consort about her lead face powder): she tips a little of the
 // white powder into her palm and blows it at the enemy; the chalky cloud settles over its face and its skin greys
-MV.face_powder=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);mmHold(K,me,1.6);const pot=K.group(K.cyl(.06,.06,.05,0xe8e4f0,0,0,0,8),K.cyl(.062,.062,.012,0xc8a8d8,0,.03,0,8));pot.traverse(m=>{if(m.isMesh)m.castShadow=false});
+MV.face_powder=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:.06,twist:.1}],[.75,{lean:.15,twist:-.15,lL:-.15,lR:.12}],[1.15,{lean:.1,lL:-.12,lR:.1}],[1.5,{}]],{own:true});const o0=me.o,f=fwd(K,me);mmHold(K,me,1.6);const pot=K.group(K.cyl(.06,.06,.05,0xe8e4f0,0,0,0,8),K.cyl(.062,.062,.012,0xc8a8d8,0,.03,0,8));pot.traverse(m=>{if(m.isMesh)m.castShadow=false});
  swing(K,me,[[0,REST],[.3,{aL:-.45,aLz:.35,aLf:-1.15,aR:-.45,aRz:-.4,aRf:-1.15,look:.2}],[.6,{aL:-.55,aLz:.1,aLf:-1.75,aR:-.3,aRf:-.3,look:0}],[.75,{aL:-.9,aLz:.05,aLf:-.8,lean:.25,look:.1},'out'],[1.4,REST]],{hold:.05,rate:24});
  held(K,me,pot,'aR',K.V(0,.03,0),.2,.4);K.at(.75,()=>{if(me.o!==o0)return;const a=K.hand(me,'aL').add(K.V(0,.05,0));for(let i=0;i<14;i++){const s=fxBox(K,.1,.1,.1,0xf4f2ee,.75);const tg=K.head(foe).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.4,(Math.random()-.5)*.5));
   K.add(s,(e)=>{const k=clamp01((e.t-i*.02)/.45);s.position.lerpVectors(a,tg,k);s.scale.setScalar(.6+k*2.4);s.material.opacity=.75*(1-Math.max(0,(e.t-.5)/.5));return e.t<1.0})}});

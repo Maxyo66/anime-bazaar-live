@@ -143,7 +143,7 @@ MV.delaware=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-.9,aRz:.1,aRf:-1.5,aL
 // Air Force (anime: the finger flick refined, without the injury; he flicks again and again, each flick a compressed
 // bullet of air): he steps back and flicks with one hand then the other, three air bullets streaking at the enemy,
 // each one a tight spinning ring
-MV.air_force=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.4,aRz:-.3,aRf:-.9,aL:-.6,aLf:-1.2,twist:.2}],[.22,{aR:-1.55,aRf:0,twist:-.1}],[.32,{aR:-.6,aRf:-1.2,aL:-1.55,aLz:.1,aLf:0,twist:.2}],[.44,{aL:-.6,aLf:-1.2,aR:-1.55,aRf:0,twist:-.1}],[.7,{aR:-1.4}],[.9,REST]],{hold:.05,rate:30});
+MV.air_force=(K,me,foe)=>{S3.tj.body(K,me,[[.15,{crouch:.12,twist:.2,lL:.12,lR:-.1}],[.25,{lean:.18,twist:-.15,lL:-.25,lR:.2}],[.36,{lean:.15,twist:.18,lL:-.22,lR:.18}],[.48,{lean:.2,twist:-.15,lL:-.28,lR:.22}],[.9,{}]],{own:true});const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.4,aRz:-.3,aRf:-.9,aL:-.6,aLf:-1.2,twist:.2}],[.22,{aR:-1.55,aRf:0,twist:-.1}],[.32,{aR:-.6,aRf:-1.2,aL:-1.55,aLz:.1,aLf:0,twist:.2}],[.44,{aL:-.6,aLf:-1.2,aR:-1.55,aRf:0,twist:-.1}],[.7,{aR:-1.4}],[.9,REST]],{hold:.05,rate:30});
  cowl(K,me,0,.7,GREEN,.4);
  [[.22,'aR'],[.32,'aL'],[.44,'aR']].forEach(([t,arm],i)=>K.at(t,()=>{if(me.o!==o0)return;const a=K.hand(me,arm,.05),b=K.chest(foe).add(K.V(0,(i-1)*.12,0));const r=new T.Mesh(new T.TorusGeometry(.13,.04,4,16),K.BM(0xeaf6ff,.9));r.castShadow=false;r.position.copy(a);r.lookAt(b);
   const c=K.glow(.07,0xffffff,.9);c.castShadow=false;c.position.copy(a);K.add(c,(e)=>{c.position.lerpVectors(a,b,Math.min(1,e.t/.14));return e.t<.14});

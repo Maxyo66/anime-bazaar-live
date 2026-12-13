@@ -186,7 +186,7 @@ MV.gear2=(K,me)=>{const P={crouch:.48,lean:.5,look:-.45,aR:.25,aRz:-.25,aRf:0,aL
 // Jet Gatling (wiki: he stands still, bends forward, and drives his fists out so fast they can't be seen, leaving jet
 // streams of steam behind): in Gear Second, Luffy plants a wide stance, leans in, and a blur of pink-steaming fists
 // hammers the enemy from every angle while ghost fists flicker between them.
-MV.jet_gatling=(K,me,foe)=>{gear2On(K,me,2.4);hold(K,me,{crouch:.2,lean:.25,lLz:-.3,lRz:.3,aL:-1.3,aR:-1.3,aLf:-.3,aRf:-.3,twist:0},1.35);
+MV.jet_gatling=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{lL:-.25,lR:.2}],[1.2,{lL:-.25,lR:.2}],[1.5,{lL:-.15,lR:.1}],[1.9,{}]],{own:true});gear2On(K,me,2.4);hold(K,me,{crouch:.2,lean:.25,lLz:-.3,lRz:.3,aL:-1.3,aR:-1.3,aLf:-.3,aRf:-.3,twist:0},1.35);
  for(let i=0;i<16;i++)K.at(.1+i*.065,()=>{const arm=i%2?'aR':'aL';const off=K.V((Math.random()-.5)*.8,(Math.random()-.5)*.7,0);
   rubber(K,me,arm,{keys:[[0,'rest'],[.05,()=>K.chest(foe).add(off)],[.07,()=>K.chest(foe).add(off)],[.12,'rest']],lin:true,hit:.05,onHit:p=>{K.impact(.01,.45);K.ring(p,0xffffff,.45,.16,.55)}});
   const tr=fxBox(K,.05,.05,1,0xffe8e8,.55);K.add(tr,(e)=>{const a=K.chest(me).add(K.V(0,.05,0)),b=K.chest(foe).add(off);tr.position.lerpVectors(a,b,.5);tr.lookAt(b);tr.scale.z=a.distanceTo(b)*(1-e.t/.14);tr.material.opacity=.55*(1-e.t/.14);return e.t<.14});

@@ -539,7 +539,7 @@ MV.selfless_state=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.
 // move whose arms are already keyed, so the whole body works - weight drops back onto the rear leg in the wind-up,
 // the hips turn and the front foot steps into the release, the torso follows through and settles. Every key starts
 // from neutral, so anything a key leaves out goes back to standing
-function body(K,me,keys,o={}){const Z={lean:0,twist:0,crouch:0,lL:0,lR:0},A=o.amp??1.35,S=p=>{const q={};for(const k in p)q[k]=p[k]*(k==='crouch'?Math.min(A,1.2):A);return q};swing(K,me,[[0,{...Z}],...keys.map(([t,p,ez])=>[t,{...Z,...S(p)},ez])],{hold:o.hold??.1,rate:o.rate})}
+function body(K,me,keys,o={}){const Z=o.own?Object.fromEntries([...new Set(keys.flatMap(k=>Object.keys(k[1])))].map(k=>[k,0])):{lean:0,twist:0,crouch:0,lL:0,lR:0},A=o.amp??1.35,S=p=>{const q={};for(const k in p)q[k]=p[k]*(k==='crouch'?Math.min(A,1.2):A);return q};swing(K,me,[[0,{...Z}],...keys.map(([t,p,ez])=>[t,{...Z,...S(p)},ez])],{hold:o.hold??.1,rate:o.rate})}
 Object.assign(S3.tj,{body,swing,trail,ribbon,stroke,flameBody,spray,splash,embers,arc,dash,spotBy,hold,bolt,enterRun,face,bye,spawn,legsWalk,fxBox});
 Object.assign(S3.meta,{nichirin:{d:.47,len:1.3},water_breath:{d:0,len:1.4},hinokami:{k:'big',d:.72,len:1.95},nezuko:{d:.82,len:2.5},wisteria:{d:.8,len:1.6},onigiri:{d:0,len:1.6},crow:{k:'quick',d:0,len:2},
  zenitsu:{d:1.05,len:1.3},inosuke:{d:.95,len:1.3},sun_halo:{k:'big',d:.5,len:2.1},thirteenth:{d:.52,len:1.3},severing:{d:.83,len:1.8},constant_flux:{k:'big',d:1.15,len:2},slayer_mark:{d:0,len:1.2},

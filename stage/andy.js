@@ -166,7 +166,7 @@ MV.undead_rush=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K
 
 // Dead Line (the card: Andy, arm outstretched, red lines shooting off his fingertips through everything): he points two
 // fingers; his blood shoots out in long taut red threads that slice through the enemy and hold it, slowing it
-MV.blood_mist=(K,me,foe)=>{const o0=me.o;hold(K,me,1.4);swing(K,me,[[0,REST],[.25,{aR:-1.57,aRz:.3,aRf:0,twist:-.4,look:0}],[.5,{aR:-1.57,aRz:-.4,aRf:0,twist:.1}],[1.0,{aR:-1.57,aRz:-.4,aRf:0}],[1.25,REST]],{hold:.05,rate:24});
+MV.blood_mist=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{twist:-.15,lL:.1,lR:-.08}],[.5,{lean:.1,lL:-.2,lR:.16}],[1.0,{lean:.08,lL:-.18,lR:.14}],[1.3,{}]],{own:true});const o0=me.o;hold(K,me,1.4);swing(K,me,[[0,REST],[.25,{aR:-1.57,aRz:.3,aRf:0,twist:-.4,look:0}],[.5,{aR:-1.57,aRz:-.4,aRf:0,twist:.1}],[1.0,{aR:-1.57,aRz:-.4,aRf:0}],[1.25,REST]],{hold:.05,rate:24});
  K.at(.3,()=>{if(me.o!==o0)return;threads(K,K.hand(me,'aR'),K.chest(foe),7,.7,.045);K.at(.12,()=>{const p=K.chest(foe);K.impact(.08,1.6);K.knock(foe,.4,.05);blood(K,p,8,.6);K.flag(foe,'hold',.6);foe.vel.set(0,0,0);K.pose(foe,{lean:.1,crouch:.1},.6)})});return .42};
 
 // Crimson Bullet (the card: a red ball of light blazing in front of Andy's hand): he gathers his blood into one dense

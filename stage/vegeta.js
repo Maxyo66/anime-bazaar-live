@@ -72,7 +72,7 @@ function transform(K,me,fig,col,rim,flare){if(me.fig!==fig){K.pose(me,{aL:.3,aR:
  flare();return false}
 // Battle-Worn Armor: Vegeta takes the hit standing, arms crossed in a guard; chips of his white armor crack off and
 // tumble to the ground while a pale shimmer hardens over him.
-MV.battle_scars=(K,me)=>{K.pose(me,{aL:-1.3,aR:-1.3,aLz:.9,aRz:-.9,aLf:-1.1,aRf:-1.1,crouch:.1,lean:.1},1);
+MV.battle_scars=(K,me)=>{S3.tj.body(K,me,[[.2,{lL:-.15,lR:.15}],[1.0,{lL:-.15,lR:.15}],[1.3,{}]],{own:true});K.pose(me,{aL:-1.3,aR:-1.3,aLz:.9,aRz:-.9,aLf:-1.1,aRf:-1.1,crouch:.1,lean:.1},1);
  for(let i=0;i<7;i++){const c=K.box(.13+Math.random()*.07,.1,.07,i%3?WH:0xc9c9c2);const p0=K.chest(me).add(K.V((Math.random()-.5)*.4,(Math.random()-.3)*.4,K.toward(me)*.18));c.position.copy(p0);const v=K.V((Math.random()-.5)*2.4,1+Math.random()*1.6,K.toward(me)*(.6+Math.random()));
   K.add(c,(e,dt)=>{if(e.t<.1)return true;v.y-=9.8*dt;c.position.addScaledVector(v,dt);c.rotation.x+=dt*8;if(c.position.y<.05){c.position.y=.05;v.set(0,0,0)}return e.t<1.8})}
  const sh=K.glow(.6,0xe8f0ff,.001);sh.scale.set(.75,1.45,.75);K.add(sh,(e)=>{sh.position.copy(K.chest(me)).add(K.V(0,-.15,0));sh.material.opacity=.32*Math.min(1,e.t/.2)*Math.max(0,1-(e.t-.6)/.4);return e.t<1});K.impact(.05,.8);return 0};
@@ -102,7 +102,7 @@ MV.ssb_evo=(K,me)=>{const sparks=(n,d)=>{for(let i=0;i<n;i++)K.at(d+i*.08,()=>{c
  sparks(12,.1);transform(K,me,'vegeta_blue',0x3a7aff,0xbfe0ff,()=>{K.pose(me,{aL:.2,aR:.2,aLz:-.45,aRz:.45,crouch:.08},.7);K.aura(me,.9,1.3,0x3a7aff,0xbfe0ff);K.at(.15,()=>{K.flatRing(me.pos.clone().setY(.17),0x6aa0ff,2.2,.5,.5)})});return 0};
 // Continuous Energy Bullet: Vegeta fires a storm of yellow ki blasts from alternating palms, standing his ground, and the
 // impacts pile up into a growing cloud of smoke that hides the enemy, then thins away.
-MV.ki_barrage=(K,me,foe)=>{const N=12;K.lamp(0xffd24a,(e)=>e.t<2&&[K.chest(me).lerp(K.chest(foe),.5),e.t<.2?e.t*4:e.t<1.3?.8:Math.max(0,.8-(e.t-1.3))],1.8);
+MV.ki_barrage=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{lL:-.25,lR:.22}],[.25,{twist:.18,lL:-.25,lR:.22}],[.45,{twist:-.18,lL:-.25,lR:.22}],[.65,{twist:.18,lL:-.25,lR:.22}],[.85,{twist:-.18,lL:-.25,lR:.22}],[1.05,{twist:.15,lL:-.25,lR:.22}],[1.3,{lL:-.2,lR:.16}],[1.8,{}]],{own:true});const N=12;K.lamp(0xffd24a,(e)=>e.t<2&&[K.chest(me).lerp(K.chest(foe),.5),e.t<.2?e.t*4:e.t<1.3?.8:Math.max(0,.8-(e.t-1.3))],1.8);
  for(let i=0;i<N;i++)K.at(i*.09,()=>{const arm=i%2?'aR':'aL';K.pose(me,{[arm]:-1.55,[arm+'f']:0,[arm==='aL'?'aR':'aL']:-.6,[arm==='aL'?'aRf':'aLf']:-1.2,lean:.08},.12);const from=K.hand(me,arm),to=K.chest(foe).add(K.V((Math.random()-.5)*.6,(Math.random()-.5)*.6,0));const b=kiBall(K,.09,0xffd24a,0xffffff);
   K.fly(b,from,to,.22,0,()=>{K.impact(.01,.5);const smoke=K.ball(.25+Math.random()*.15,0x8a8478,0,0,0,1);smoke.castShadow=false;smoke.position.copy(to);const v=K.V((Math.random()-.5)*.6,.3+Math.random()*.3,(Math.random()-.5)*.6);
    K.add(smoke,(e,dt)=>{smoke.position.addScaledVector(v,dt);smoke.scale.setScalar((1+e.t*1.4)*(e.t<1?1:Math.max(.01,1-(e.t-1)/.4)));return e.t<1.4})})});
@@ -183,7 +183,7 @@ MV.bulma=(K,me)=>{const spot=side(K,me,1.25,.35);const crateAt=side(K,me,.55,1.1
 // Majin Vegeta: the first time, a dark aura with blood-red veins boils up around Vegeta, his hair flares gold and the
 // Majin M burns onto his forehead (model change). Then (and on every later use) he snarls, throws one arm out and the
 // ground under the enemy erupts in a gold explosion.
-MV.majin=(K,me,foe)=>{let d=0;if(me.fig!=='vegeta_majin'){d=.95;K.pose(me,{aL:.3,aR:.3,aLz:-.7,aRz:.7,aLf:-.5,aRf:-.5,crouch:.18,lean:-.2},1.1);K.aura(me,1.2,1.35,0x2a0a14,0xd8202a);
+MV.majin=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{lL:-.18,lR:.18}],[1.1,{lL:-.2,lR:.2}],[1.4,{}]],{own:true});let d=0;if(me.fig!=='vegeta_majin'){d=.95;K.pose(me,{aL:.3,aR:.3,aLz:-.7,aRz:.7,aLf:-.5,aRf:-.5,crouch:.18,lean:-.2},1.1);K.aura(me,1.2,1.35,0x2a0a14,0xd8202a);
   for(let i=0;i<8;i++)K.at(.1+i*.08,()=>{const v=fxBox(K,.03,.35,.03,0xd8202a,.9);v.position.copy(K.chest(me)).add(K.V((Math.random()-.5)*.6,(Math.random()-.3)*.8,(Math.random()-.5)*.6));v.rotation.z=(Math.random()-.5)*2;K.add(v,(e)=>e.t<.15)});
   K.at(.7,()=>{K.setFig(me,'vegeta_majin');K.impact(.1,1.6);K.dust(me.pos,8,.24)})}
  K.at(d,()=>{K.pose(me,{aR:-1.57,aRf:0,aL:.2,lean:.1},.7);const p=foe.pos.clone();K.lamp(0xffc83a,(e)=>e.t<1.1&&[p.clone().add(K.V(0,.8,0)),e.t<.2?e.t*5:Math.max(0,1-(e.t-.2)/.9)],2.4);
@@ -202,7 +202,7 @@ MV.final_explosion=(K,me,foe)=>{K.pose(me,{aL:.4,aR:.4,aLz:-.5,aRz:.5,aLf:-1.4,a
 // Ultra Ego: the first time, Vegeta's aura burns a deep violet and his hair turns magenta-purple as his body bulks up
 // (model change). Later uses: the violet aura swells once with every hit he has taken, a heavy pulse that cracks the
 // ground under him.
-MV.ultra_ego=(K,me,foe)=>{transform(K,me,'vegeta_ego',0x7a2ab8,0xd890ff,()=>{K.pose(me,{aL:.1,aR:.1,aLz:-.5,aRz:.5,aLf:-.8,aRf:-.8,crouch:.1},.8);K.aura(me,1,1.45,0x7a2ab8,0xd890ff);
+MV.ultra_ego=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{lL:-.15,lR:.15}],[.8,{lL:-.18,lR:.18}],[1.1,{}]],{own:true});transform(K,me,'vegeta_ego',0x7a2ab8,0xd890ff,()=>{K.pose(me,{aL:.1,aR:.1,aLz:-.5,aRz:.5,aLf:-.8,aRf:-.8,crouch:.1},.8);K.aura(me,1,1.45,0x7a2ab8,0xd890ff);
   K.at(.2,()=>{K.flatRing(me.pos.clone().setY(.17),0xb46aff,2.4,.5,.5);K.scorch(me.pos,.8,0x2a1a30,.45,4);K.impact(.06,1)})});
  K.at(.9,()=>{const p=K.chest(foe);K.pose(me,{aR:-1.57,aRf:0,aL:.3,lean:.1},.6);const s=kiBall(K,.1,0x9b3fd0,0xf0d8ff);s.scale.setScalar(2.6);let sp=K.hand(me,'aR');K.lamp(0x8a2ae0,(e)=>e.t<1&&[sp,e.t<.3?1:Math.max(0,1-(e.t-.3)/.7)],2.2);K.add(K.group(),(e)=>{sp=s.position;return e.t<.3});K.fly(s,K.hand(me,'aR'),p,.3,0,()=>{K.impact(.1,1.8);K.knock(foe,1.4,.3);K.ring(p,0xc890ff,1.8,.4,.6)})});return 1.2};
 // Prince's Breakthrough: the enemy throws up a guard, Vegeta rockets in with a gold streak and smashes clean through it;

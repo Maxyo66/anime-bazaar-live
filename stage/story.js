@@ -1711,7 +1711,7 @@ FIN.jogo=(K,me,foe)=>{me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'hold',
 // Combo get their own: Goku reads the attack, crosses his forearms and a blue ki shell flares round him; and a
 // close-range DBZ flurry: jab, jab, knee, spinning back kick that knocks the enemy back.
 if(MV.kamehameha&&!MV.gk_kame)MV.gk_kame=MV.kamehameha;if(MV.kaioken&&!MV.gk_kaioken)MV.gk_kaioken=MV.kaioken;
-MV.gk_guard=(K,me,foe)=>{hold(K,me,1.4);K.pose(me,{aR:-1.6,aRz:-.7,aRf:-1.9,aL:-1.6,aLz:.7,aLf:-1.9,crouch:.25,lean:.1,look:.1},1.0);
+MV.gk_guard=(K,me,foe)=>{S3.tj.body(K,me,[[.15,{lL:.18,lR:-.15,twist:.1}],[1.0,{lL:.18,lR:-.15,twist:.1}],[1.3,{}]],{own:true});hold(K,me,1.4);K.pose(me,{aR:-1.6,aRz:-.7,aRf:-1.9,aL:-1.6,aLz:.7,aLf:-1.9,crouch:.25,lean:.1,look:.1},1.0);
  const sh=new K.T.Mesh(new K.T.SphereGeometry(1,24,16),K.BM(0x8ad0ff,0));sh.material.depthWrite=false;sh.castShadow=false;
  K.add(sh,(e)=>{sh.position.copy(me.pos).setY(1.0);const k=ease(clamp01(e.t/.2));sh.scale.set(.85*k,1.15*k,.85*k);sh.material.opacity=.32*Math.sin(Math.PI*clamp01(e.t/1.2))+.1*Math.sin(e.t*30)*(e.t<1.1?1:0);return e.t<1.2});
  K.at(.1,()=>{K.flatRing(me.pos.clone().setY(.04),0x8ad0ff,1.4,.3,.4);K.dust(me.pos.clone().setY(0),8,.5,0x9a8a70,.8)});K.at(1.1,()=>K.pose(me,REST,.3));return 0};
