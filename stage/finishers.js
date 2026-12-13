@@ -231,7 +231,11 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
  // everything already on the stage (craters, rubble, scorch, effects) is stage-sized: hidden with the stage once we are out in
  // space, or it shows as a dark hole punched in the middle of the planet
  const pre=s.fxRoot.children.slice();
- P.root.visible=false;K.add(P.root,(e,dt)=>{P.root.rotation.y+=(dt||.016)*(o.turn||.02);return true});
+ P.root.visible=false;K.add(P.root,(e,dt)=>{if(!o.face)P.root.rotation.y+=(dt||.016)*(o.turn??.02);return true});
+ // o.face (a point on the stage): as the globe comes clear, the planet turns that spot toward the viewer (o.faceK of
+ // the way), so a mark left along the attack's line lies across the planet's face in the same screen direction the
+ // attack went, instead of running off over the horizon (Max 12-13: zoom-outs must line up with the attack)
+ if(o.face){const sn=o.face.clone().sub(Pc).normalize();P.faceAx=sn.clone().cross(dir).normalize();P.faceTh=Math.acos(Math.max(-1,Math.min(1,sn.dot(dir))))*(o.faceK??.8);P.faceQ=new T.Quaternion()}
  const veil=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:o.veilCol??(kind==='namek'?0xe8f4ee:0xeef2f8),transparent:true,opacity:0,depthTest:false,depthWrite:false}));veil.renderOrder=999;veil.castShadow=false;veil.visible=false;K.add(veil,(e)=>e.t<(dur+.2)||(veil.visible=false));
  // the stage does not linger as a flat block of buildings over the globe (Max 12-12): as the view pulls out, every
  // building, rock and tree of the stage wraps round the curve of the planet (each piece carried to the same arc
@@ -254,6 +258,7 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
   // the stage does not linger as a little block on the globe (Max 12-12): as the planet comes in, every building,
   // tree and rock of the stage settles flat into the surface (world squashed to nothing) and is gone before the veil clears
   {const x=Math.log(H/(R*.3))/.42,op=(o.veil??.9)*Math.exp(-x*x/2);veil.visible=op>.01;veil.material.opacity=op;veil.position.copy(s.camBase).addScaledVector(dir,-2);veil.quaternion.copy(s.cam.quaternion);veil.scale.set(H*asp*2.2,H*2.2,1)}P.stars.visible=H>R*.25;const showStage=H<R*.6;s.world.visible=s.decals.visible=showStage;bendStage(H);if(P.clouds)P.clouds.visible=!showStage;pre.forEach(c=>{if(c!==P.root&&c!==P.stars&&!c.userData.inSpace)c.visible=showStage});s.scene.children.forEach(c=>{if(c.userData.amb&&!c.userData.inSpace)c.visible=showStage});if(!showStage)s.fxRoot.children.forEach(c=>{if(c!==P.root&&c!==P.stars&&c!==veil&&!c.userData.inSpace&&c.visible&&!pre.includes(c))c.visible=false});['a','b'].forEach(k=>{if(s.f[k].o)s.f[k].o.visible=H<R*.35&&!s.f[k].flags.hidden});
+  if(o.face&&P.faceAx.lengthSq()>.5){P.faceQ.setFromAxisAngle(P.faceAx,P.faceTh*smooth01((H-R*.25)/(R*1.1)));P.root.quaternion.copy(P.faceQ)}
   if(o.tick)o.tick(u,e.t,H);return e.t<dur});
  // a blast at the stage spot: a dome of light swelling over the surface, then a pressure band racing round the globe
  P.blast=(r=R*.4,col=0xffc878,life=3)=>{const g=K.group();g.position.set(0,0,0);const d=new T.Mesh(new T.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2),K.BM(col,.85));const core=new T.Mesh(new T.SphereGeometry(.6,20,10,0,Math.PI*2,0,Math.PI/2),K.BM(0xfff4dc,.9));g.add(d,core);d.castShadow=core.castShadow=false;
@@ -264,9 +269,11 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
  // P.split: the planet is cut along the plane square to the screen's right. The two halves are the SAME planet (copies
  // of its own surface and clouds, each clipped at the cut), so it reads as one world coming apart: first a glowing seam
  // along the cut, then the gap opens and the molten cut faces (crust, mantle, core) show as the halves drift apart
- P.split=(life=4)=>{const s2=ST();if(s2.R)s2.R.localClippingEnabled=true;const right=new T.Vector3().crossVectors(up,dir).normalize();
+ P.split=(life=4,nrm=null)=>{const s2=ST();if(s2.R)s2.R.localClippingEnabled=true;const right=nrm?nrm.clone().normalize():new T.Vector3().crossVectors(up,dir).normalize();
+  // the halves open about the cut's own line as seen from the camera (screen-up for the default vertical cut)
+  const hinge=nrm?new T.Vector3().crossVectors(dir,right).normalize():up;
   P.root.updateMatrixWorld(true);const qi=P.root.getWorldQuaternion(new T.Quaternion()).invert(),rL=right.clone().applyQuaternion(qi);
-  const halves=[];P.body.visible=false;if(P.clouds)P.clouds.visible=false;P.root.children.forEach(c=>{if(c.material&&c.material.side===T.BackSide)c.visible=false});const upL=up.clone().applyQuaternion(qi);
+  const halves=[];P.body.visible=false;if(P.clouds)P.clouds.visible=false;P.root.children.forEach(c=>{if(c.material&&c.material.side===T.BackSide)c.visible=false});const upL=hinge.clone().applyQuaternion(qi);
   for(const sd of [-1,1]){const h=new T.Group();P.root.add(h);const plane=new T.Plane(right.clone().multiplyScalar(sd),0);
    const bm=P.body.material.clone();bm.clippingPlanes=[plane];bm.clipShadows=true;const b=new T.Mesh(P.body.geometry,bm);b.position.copy(P.body.position);b.quaternion.copy(P.body.quaternion);h.add(b);
    if(P.clouds){const cm=P.clouds.material.clone();cm.clippingPlanes=[plane];const c=new T.InstancedMesh(P.clouds.geometry,cm,P.clouds.count);c.instanceMatrix.copy(P.clouds.instanceMatrix);c.castShadow=false;h.add(c)}
@@ -274,14 +281,14 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
    const face=new T.Group();[[.995,0x4a3426],[.93,0xb83a18],[.72,0xe8642a],[.45,0xff9a3a],[.22,0xffd27a]].forEach(([k,c],i)=>{const d=new T.Mesh(new T.CircleGeometry(R*k,48),K.BM(c));d.position.z=.002*R*i;d.material.side=T.DoubleSide;face.add(d)});
    face.quaternion.setFromUnitVectors(K.V(0,0,1),rL.clone().multiplyScalar(-sd));h.add(face);
    // each half also turns a little toward the camera as it drifts, like a book opening, so the cut faces can be seen
-   const th=(right.clone().multiplyScalar(-sd).applyAxisAngle(up,.1).dot(dir)>0?1:-1);halves.push({h,sd,plane,face,th})}
+   const th=(right.clone().multiplyScalar(-sd).applyAxisAngle(hinge,.1).dot(dir)>0?1:-1);halves.push({h,sd,plane,face,th})}
   // the seam: a thin bright line round the planet where the cut went in, glowing hot, before the halves move
   const seam=new T.Mesh(new T.TorusGeometry(R*1.004,R*.012,6,96),K.BM(0xffe6c0,.95));seam.quaternion.setFromUnitVectors(K.V(0,0,1),rL);P.root.add(seam);
   const glow=new T.Mesh(new T.TorusGeometry(R*1.01,R*.04,6,96),K.BM(0xff8a3a,.45));glow.material.depthWrite=false;glow.quaternion.copy(seam.quaternion);P.root.add(glow);
   const wp=K.V();
   K.add(K.group(),(e,dt)=>{const t=e.t,k0=clamp01(t/.7),k=clamp01((t-.55)/life);const dd=R*(.004*k0+.6*easeOut(k))+Math.max(0,t-.55-life)*R*.01;
    seam.material.opacity=.95*(1-clamp01((t-.5)/.4));seam.visible=seam.material.opacity>.01;glow.material.opacity=.45*(t<.5?k0:1-clamp01((t-.5)/1.2));glow.visible=glow.material.opacity>.01;
-   P.root.updateMatrixWorld(true);const ang=.55*easeOut(k);halves.forEach(({h,sd,plane,th})=>{h.position.copy(rL).multiplyScalar(sd*dd);h.quaternion.setFromAxisAngle(upL,th*ang);h.updateMatrixWorld(true);h.getWorldPosition(wp);plane.normal.copy(right).multiplyScalar(sd).applyAxisAngle(up,th*ang);plane.constant=-plane.normal.dot(wp)});return true});
+   P.root.updateMatrixWorld(true);const ang=.55*easeOut(k);halves.forEach(({h,sd,plane,th})=>{h.position.copy(rL).multiplyScalar(sd*dd);h.quaternion.setFromAxisAngle(upL,th*ang);h.updateMatrixWorld(true);h.getWorldPosition(wp);plane.normal.copy(right).multiplyScalar(sd).applyAxisAngle(hinge,th*ang);plane.constant=-plane.normal.dot(wp)});return true});
   for(let i=0;i<40;i++){const c=K.box(1,1,1,i%3?0x6a5a4a:0xe8642a);const s2=R*(.02+Math.random()*.05);c.scale.setScalar(s2);c.position.copy(Pc).add(K.V((Math.random()-.5)*R*.2,(Math.random()-.5)*R*1.6,(Math.random()-.5)*R*.2));const v=right.clone().multiplyScalar((Math.random()-.5)*R*.5).add(K.V((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(R*.25));
    K.add(c,(e,dt)=>{c.position.addScaledVector(v,(dt||.016)*(e.t<1?1:.3));c.rotation.x+=(dt||.016)*.6;return true})}};
  return P}
@@ -348,7 +355,9 @@ FIN.goku=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const sd=me.
    return e.t<2.45})});
  // the explosion is already swelling over the land as the view lifts off (it went off the moment the beam hit), so from
  // space it is there from the first frame and the trench under it is swallowed by it
- K.at(3.0,()=>{const P=space(K,{planet:s.cfg.ground==='namek'?'namek':'earth',dur:2.6,R:60});TRN.forEach(m=>m.visible=false);K.at(1.0,()=>planetBoom(K,P,spotN(K,P,far),{r:P.R*.85,life:4.6,scar:.4,t0:.7}))});
+ // the planet turns the stage toward the viewer, so the blast lands off the stage spot in the same screen
+ // direction the Kamehameha was fired (Max 12-13)
+ K.at(3.0,()=>{const P=space(K,{planet:s.cfg.ground==='namek'?'namek':'earth',dur:2.6,R:60,face:me.pos.clone().setY(0)});TRN.forEach(m=>m.visible=false);K.at(1.0,()=>planetBoom(K,P,spotN(K,P,far),{r:P.R*.85,life:4.6,scar:.4,t0:.7}))});
  return 4.6};
 // Vegeta: Final Flash (against Cell). Arms flung wide, a gold ball of ki in each palm; he brings the heels of his
 // hands together and the beam erupts, aimed up over the enemy so it takes them off their feet and carries them up
@@ -379,7 +388,10 @@ FIN.vegeta=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const R0=r
   crater(K,me.pos.clone().addScaledVector(f,1.6),1.1,0x2a2418,R0,1,.4);chunks(K,me.pos.clone().addScaledVector(f,1.5),14,R0,6,.3,f)});
  K.at(2.4,()=>{const P=space(K,{planet:s.cfg.ground==='namek'?'namek':'earth',dur:3.2,R:60,veil:.45,lift:.8});
   // where the beam bursts out of the atmosphere: a flare on the limb, then a ring of shock round the exit point
-  K.at(1.6,()=>{const n=spotN(K,P,K.V(0,0,0));const T=K.T;const fl=K.glow(1,0xfff0a0,.8);fl.castShadow=false;fl.position.copy(P.Pc).addScaledVector(n,P.R*1.06);K.add(fl,(e)=>{fl.scale.setScalar(P.R*(.05+.1*easeOut(clamp01(e.t/1.2))));fl.material.opacity=.8*(1-clamp01((e.t-1.5)/2));return e.t<3.5});
+  // the flare sits where the beam's own line leaves the atmosphere, along the way it was fired (not straight over
+  // the stage), so it lines up with the beam still pouring out of the spot (Max 12-13)
+  K.at(1.6,()=>{const T=K.T,o0=K.chest(me).addScaledVector(f,.6).add(K.V(0,.25,0)),bd=f.clone().add(K.V(0,.42,0)).normalize(),oc=o0.clone().sub(P.Pc),Rr=P.R*1.06,bq=oc.dot(bd),tq=-bq+Math.sqrt(Math.max(0,bq*bq-oc.lengthSq()+Rr*Rr)),ex=o0.clone().addScaledVector(bd,tq),n=ex.clone().sub(P.Pc).normalize();
+   const fl=K.glow(1,0xfff0a0,.8);fl.castShadow=false;fl.position.copy(ex);K.add(fl,(e)=>{fl.scale.setScalar(P.R*(.05+.1*easeOut(clamp01(e.t/1.2))));fl.material.opacity=.8*(1-clamp01((e.t-1.5)/2));return e.t<3.5});
    const rg=new T.Mesh(new T.TorusGeometry(1,.02,4,48),K.BM(0xfff0c0,.6));rg.castShadow=false;rg.position.copy(fl.position);rg.quaternion.setFromUnitVectors(K.V(0,0,1),n);K.add(rg,(e)=>{rg.scale.setScalar(P.R*(.05+e.t*.25));rg.material.opacity=.6*(1-e.t/2.4);return e.t<2.4})})});
  return 8.6};
 // a standing structure hit by a blast wave is torn apart, not carried off whole: every big block of it breaks into a
@@ -407,8 +419,46 @@ function tearApart(K,o,f,A){const T=K.T;o.updateMatrixWorld(true);const ms=[];o.
 // out), and the enemy is carried up along it and through the cloud deck. The camera pulls back and up to show the
 // whole swath of destruction and the clouds above blown open in a huge hole along the punch's line, clear blue sky
 // pouring in where the overcast was.
-FIN.saitama=(K,me,foe)=>{const f=fwd(K,me);const d=MV.serious_punch?MV.serious_punch(K,me,foe):.9;const s=ST(),T=K.T;const A=foe.pos.clone().setY(0),sd=K.V(f.z,0,-f.x);me.flags.hold=K.now()+d+5;
-  const CY=15,inFan=(p,pad=0)=>{const q=p.clone().sub(A);const al=q.dot(f),la=Math.abs(q.dot(sd));return al>-.6&&la<1.4+al*.32+pad?al:-1};
+// one merged mesh (vertex-coloured, one draw call) from a list of boxes {w,h,d,col,p:[x,y,z],r:[x,y,z]} and flat
+// triangles {tri:[[x,y,z]x3],col}, all in the group's local frame
+function mergedRubble(K,boxes,tris){const T=K.T,s=ST(),pos=[],nor=[],col=[],c=new T.Color(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),N3=new T.Matrix3(),v=new T.Vector3();
+ const bg=mergedRubble.bg||(mergedRubble.bg=new T.BoxGeometry(1,1,1).toNonIndexed()),bp=bg.attributes.position,bn=bg.attributes.normal;
+ for(const b of boxes){E.set(...(b.r||[0,0,0]));Q.setFromEuler(E);M.compose(v.set(...b.p),Q,new T.Vector3(b.w,b.h,b.d));N3.getNormalMatrix(M);c.setHex(b.col);
+  for(let i=0;i<bp.count;i++){const p=new T.Vector3(bp.getX(i),bp.getY(i),bp.getZ(i)).applyMatrix4(M),n=new T.Vector3(bn.getX(i),bn.getY(i),bn.getZ(i)).applyMatrix3(N3).normalize();pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);col.push(c.r,c.g,c.b)}}
+ for(const t of (tris||[])){c.setHex(t.col);for(const p of t.tri){pos.push(...p);nor.push(0,1,0);col.push(c.r,c.g,c.b)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+ const m=new T.Mesh(g,mergedRubble.mat&&mergedRubble.mat.userData.grad===s.grad?mergedRubble.mat:(mergedRubble.mat=Object.assign(new T.MeshToonMaterial({vertexColors:true,gradientMap:s.grad}),{userData:{grad:s.grad}})));m.castShadow=true;m.receiveShadow=false;return m}
+// the Serious Punch's swath (Max 12-13: "the ground is only halfway destroyed when saitama wins"): the wind pressure
+// rips the street down the line to bedrock as ONE continuous gouge with no gaps or pits - widening fast from the fist,
+// jagged broken edges, gouge streaks scored along the line, and the torn-up paving shoved up in heaped, broken lips
+// along both sides, cracks running out past them. It opens segment by segment as the wave passes (dust and flying
+// chunks at the front), the lips rising out of the ground as they are shoved up. It stays as scenery for good.
+function punchSwath(K,A,f,t0,o={}){const s=ST(),SP=o.speed||26,SEG=.8,L=o.len||30,N=Math.ceil(L/SEG),W=al=>(o.w0||1.3)+Math.max(0,al)*(o.wk||.55),yaw=Math.atan2(f.x,f.z),sd=K.V(f.z,0,-f.x);
+ const FL=o.floor||[0x2c2824,0x35302a,0x28241f],DEEP=0x1a1714,LIP=o.lip||[0x8a867e,0x6a665e,0x9a968c,0x7a756c,0x5e5a54],gy=o.y??.11,R=Math.random;
+ const jit=[...Array(N+1)].map(()=>[.82+R()*.36,.82+R()*.36]);
+ for(let i=0;i<N;i++){const a0=i*SEG,a1=a0+SEG;K.at(t0+a0/SP,()=>{const l0=W(a0)*jit[i][0],r0=W(a0)*jit[i][1],l1=W(a1)*jit[i+1][0],r1=W(a1)*jit[i+1][1];
+   const P=(al,x,y=gy)=>[x,y,al];const tris=[{tri:[P(a0,-l0),P(a1,-l1),P(a0,r0)],col:FL[i%3]},{tri:[P(a0,r0),P(a1,-l1),P(a1,r1)],col:FL[i%3]}],bx=[];
+   // a darker scoured core and long gouge streaks scored along the line
+   const cw=Math.min(l0,r0)*.4;tris.push({tri:[P(a0,-cw,gy+.004),P(a1,-cw*1.05,gy+.004),P(a0,cw,gy+.004)],col:DEEP},{tri:[P(a0,cw,gy+.004),P(a1,-cw*1.05,gy+.004),P(a1,cw*1.05,gy+.004)],col:DEEP});
+   for(let j=0;j<3;j++){const x=(R()-.5)*1.6*Math.min(l0,r0);bx.push({w:.05+R()*.06,h:.012,d:SEG*(.7+R()*.6),col:j%2?0x46403a:0x141210,p:[x,gy+.008,a0+SEG/2],r:[0,(R()-.5)*.08,0]})}
+   // the heaped lips: a sloped bank of torn paving along each edge, broken slabs standing up out of it at odd angles,
+   // and the odd boulder rolled out past it
+   for(const sg of [-1,1]){const e0=sg<0?l0:r0,e1=sg<0?l1:r1,em=(e0+e1)/2,sl=Math.atan2(e1-e0,SEG)*sg;
+    bx.push({w:.7+R()*.4,h:.14,d:SEG+.12,col:LIP[(i+(sg>0))%5],p:[sg*(em+.22),gy+.05,a0+SEG/2],r:[0,sl,-sg*.4]});
+    const n=2+((i*7+(sg>0?3:0))%3);for(let j=0;j<n;j++){const h=.16+R()*.3,q=.14+R()*.2;bx.push({w:q*1.6,h,d:q,col:LIP[(i+j+2)%5],p:[sg*(em+.15+R()*.5),gy+h*.35,a0+R()*SEG],r:[(R()-.5)*.8,R()*3,sg*(.3+R()*.5)]})}
+    if(R()<.45){const q=.2+R()*.2;bx.push({w:q,h:q*.8,d:q,col:LIP[(i+4)%5],p:[sg*(em+.8+R()*.7),q*.35,a0+R()*SEG],r:[R(),R()*3,R()]})}}
+   const m=mergedRubble(K,bx,tris);m.rotation.y=yaw;m.position.copy(A).setY(0);m.scale.y=.05;m.userData.swath=1;m.matrixAutoUpdate=false;m.updateMatrix();K.world(m);
+   K.add(K.group(),(e)=>{m.scale.y=Math.max(.05,easeOut(clamp01(e.t/.22)));m.updateMatrix();return e.t<.22});
+   const mid=A.clone().addScaledVector(f,a0+SEG/2);if(i%2===0)K.dust(mid.clone().setY(.2),3,W(a0)*.5,0x8a867e,1.4);
+   chunks(K,mid.clone().setY(.25),i<10?3:2,LIP,6,.24,f.clone().add(K.V(0,.7,0)),false);
+   // cracks run out past the lips into the untouched ground on both sides
+   if(i%4===1&&a0<16)for(const sg of [-1,1])cracks(K,mid.clone().addScaledVector(sd,sg*(W(a0)+.5)),3,1.4+a0*.08)})}}
+// the Serious Punch's wind going off down the line from hit time d: the overcast deck high over the city, the pressure
+// cone, the swath scoured to bedrock, everything standing in the fan (buildings, cars, lamps, paving, kerbs, fires and
+// their smoke) torn loose and blown away nearest first, the camera pulling back over the whole swath, and the clouds
+// above blown open along the punch's line with clear blue sky pouring in. A = where the wave starts; returns {CL,E}
+function seriousWave(K,A,f,d,o={}){const s=ST(),T=K.T,sd=K.V(f.z,0,-f.x),SP=26,W=al=>1.3+Math.max(0,al)*.55;
+  const CY=15,inFan=(p,pad=0)=>{const q=p.clone().sub(A);const al=q.dot(f),la=Math.abs(q.dot(sd));return al>-.6&&la<W(al)+.4+pad?al:-1};
   // the overcast: a deck of flattened cloud puffs high over the city, in place before the punch
   const N=420,cm=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:0xe4e2ea}),N),ob=new T.Object3D(),CL=[];
   // keep only puffs that sit off the top of the view now and fill the top of the pulled-back view (screen-space test)
@@ -417,34 +467,154 @@ FIN.saitama=(K,me,foe)=>{const f=fwd(K,me);const d=MV.serious_punch?MV.serious_p
    CL.push({p0:p.clone(),p,s:1.8+Math.random()*2.6,k:1,d:Math.hypot((xf-Ef.x)*1.8,yf-Ef.y)})}
   const cUpd=()=>{CL.forEach((c,i)=>{ob.position.copy(c.p);ob.scale.set(c.s*1.5*c.k,c.s*.42*c.k,c.s*1.2*c.k);ob.rotation.y=i;ob.updateMatrix();cm.setMatrixAt(i,ob.matrix)});cm.instanceMatrix.needsUpdate=true};cUpd();cm.castShadow=false;cm.frustumCulled=false;K.add(cm,()=>true);
   // the punch's wind: streaks and a pressure cone racing down the line from his fist
-  K.at(d+.02,()=>{const p=K.chest(foe);K.impact(.18,3.2);K.ring(p,0xf8f4ec,1.4,.3,.7);if(S3.dk&&S3.dk.streaks)S3.dk.streaks(K,p,f,18,0xf4f0e8,3);
+  K.at(d+.02,()=>{const p=A.clone().setY(1);K.impact(o.hs??.18,3.2);K.ring(p,0xf8f4ec,1.4,.3,.7);if(S3.dk&&S3.dk.streaks)S3.dk.streaks(K,p,f,18,0xf4f0e8,3);
    const cone=new T.Mesh(new T.CylinderGeometry(1,.25,1,20,1,true),K.BM(0xf4f2ee,.32));cone.material.side=T.DoubleSide;cone.material.depthWrite=false;cone.castShadow=false;cone.quaternion.setFromUnitVectors(K.V(0,-1,0),f);
-   K.add(cone,(e)=>{const k=easeOut(clamp01(e.t/.9)),L=1+k*30;cone.scale.set(1.2+L*.3,L,1.2+L*.3);cone.position.copy(p).addScaledVector(f,L/2);cone.material.opacity=.32*(1-k);return e.t<.9})});
-  // the enemy goes up the line and out through the clouds
-  fly(K,foe,d,1.3,line(foe.pos.clone().setY(.9),A.clone().addScaledVector(f,8).setY(CY+8)),{spin:-7,ease:k=>k*k*.35+k*.65});
-  // the road is scoured down the fan, segment by segment as the wave passes
-  K.at(d+.05,()=>{for(let i=0;i<16;i++){const al=.6+i*.9,w=1.4+al*.32;K.at(al/26,()=>{const q=A.clone().addScaledVector(f,al);const m=K.box(w*1.7,.012,.95,0x2e2a26);m.position.copy(q).setY(al<6.5?.075:-.27);m.rotation.y=Math.atan2(f.x,f.z);m.castShadow=false;m.receiveShadow=false;K.add(m,()=>true);
-    for(const sg of [-1,1]){const r=K.box(.5+Math.random()*.6,.25+Math.random()*.3,.5+Math.random()*.5,[0x8a867e,0x6a665e,0x9a968c][i%3]);r.position.copy(q).addScaledVector(sd,sg*w*.9).setY(al<6.5?.15:-.15);r.rotation.set(Math.random(),Math.random()*3,Math.random());K.add(r,()=>true)}
-    chunks(K,q.clone().setY(.2),3,[0x8a867e,0x6a665e,0x5e5a56],5,.24,f.clone().add(K.V(0,.6,0)),true)})}});
-  // everything standing in the fan is torn loose and blown down the line, nearest first; window batches lose theirs
-  K.at(d+.08,()=>{const box=new T.Box3(),c=K.V(),sz=K.V();for(const o of [...s.world.children]){if(o.isInstancedMesh){const M=new T.Matrix4(),P=K.V(),Q=new T.Quaternion(),S=K.V();let hit=0;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(P,Q,S);if(S.y<.05&&S.x>.3)continue;const al=inFan(P,.5);if(al>1.5){K.at(al/26,()=>{S.setScalar(0);M.compose(P,Q,S);o.setMatrixAt(i,M);o.instanceMatrix.needsUpdate=true});hit++}}continue}
-    box.setFromObject(o);box.getCenter(c);box.getSize(sz);if(((sz.x>9||sz.z>9)&&sz.y<3)||sz.x>30||sz.z>30||box.max.y<.1)continue;const al=inFan(c.clone().setY(0),Math.max(sz.x,sz.z)*.4);if(al<1.5)continue;
-    const ob=box.clone().expandByScalar(.35);K.at(al/26,()=>{K.dust(c.clone().setY(.3),4,.4,0x8a867e,.9);tearApart(K,o,f,A);
+   K.add(cone,(e)=>{const k=easeOut(clamp01(e.t/.9)),L=1+k*30;cone.scale.set(1.2+L*.4,L,1.2+L*.4);cone.position.copy(p).addScaledVector(f,L/2);cone.material.opacity=.32*(1-k);return e.t<.9})});
+  // the street is scoured to bedrock down the whole fan as the wave passes
+  punchSwath(K,A,f,d+.05,{speed:SP});
+  // everything standing in the fan is torn loose and blown down the line, nearest first; window batches lose theirs.
+  // Flat pieces lying in the fan (paving slabs, kerbs, road markings, crossings) are ripped up and go with it too -
+  // only the ground sheets themselves stay, under the scoured floor
+  K.at(d+.08,()=>{const box=new T.Box3(),c=K.V(),sz=K.V();for(const o of [...s.world.children]){if(!o.visible||o.userData.swath)continue;if(o.isInstancedMesh){const M=new T.Matrix4(),P=K.V(),Q=new T.Quaternion(),S=K.V();for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(P,Q,S);if(S.x===0&&S.y===0)continue;
+     // a long piece (a kerb, a tactile strip, a run of lane line) that crosses the fan is cut where it crosses: the parts
+     // outside stay, the part inside goes with the wave
+     if(Math.max(S.x,S.z)>4){const lx=S.x>=S.z,ax=K.V(lx?1:0,0,lx?0:1).applyQuaternion(Q),Lh=(lx?S.x:S.z)/2;let a0=null,a1=null,al=-1;for(let k=0;k<=80;k++){const u=-Lh+2*Lh*k/80,a=inFan(P.clone().addScaledVector(ax,u),.1);if(a>.3){if(a0===null)a0=u;a1=u;if(al<0||a<al)al=a}}
+      if(a0===null)continue;const P2=P.clone(),Q2=Q.clone(),S2=S.clone(),idx=i,col=new T.Color();if(o.instanceColor)o.getColorAt(i,col);else col.setHex(0x888888);
+      K.at(al/SP,()=>{const piece=(u0,u1)=>{const c=P2.clone().addScaledVector(ax,(u0+u1)/2),sc=S2.clone();if(lx)sc.x=u1-u0;else sc.z=u1-u0;return [c,sc]};
+       const A1=a0-.15>-Lh?piece(-Lh,a0-.15):null,B1=a1+.15<Lh?piece(a1+.15,Lh):null;const first=A1||B1;if(first)M.compose(first[0],Q2,first[1]);else M.compose(P2,Q2,K.V(0,0,0));o.setMatrixAt(idx,M);o.instanceMatrix.needsUpdate=true;
+       if(A1&&B1){const m=new T.Mesh(o.geometry,o.material);m.matrixAutoUpdate=false;m.matrix.compose(B1[0],Q2,B1[1]);m.castShadow=false;m.receiveShadow=true;if(!Array.isArray(o.material)){m.material=o.material.clone();m.material.color=col}else{m.material=o.material.map(x=>x.visible===false?x:Object.assign(x.clone(),{color:col}))}m.userData.swath=1;K.world(m)}});continue}
+     const al=inFan(P,.5);if(al>.3){const P2=P.clone(),Q2=Q.clone();K.at(al/SP,()=>{M.compose(P2,Q2,K.V(0,0,0));o.setMatrixAt(i,M);o.instanceMatrix.needsUpdate=true})}}continue}
+    box.setFromObject(o);if(box.isEmpty())continue;box.getCenter(c);box.getSize(sz);const flat=sz.y<.5&&box.max.y<.6;if(flat&&(sz.x>9||sz.z>9)){if(Math.min(sz.x,sz.z)<4&&box.max.y>.02)clipStrip(o);continue}if(sz.x>30||sz.z>30)continue;if(!flat&&(sz.x>9||sz.z>9)&&sz.y<3)continue;
+    // anything reaching into the fan counts (a lamp post lying across the street is hit where it crosses it)
+    let al=-1;for(const [x,z] of [[c.x,c.z],[box.min.x,box.min.z],[box.min.x,box.max.z],[box.max.x,box.min.z],[box.max.x,box.max.z]]){const a=inFan(K.V(x,0,z),flat?0:.3);if(a>.3&&(al<0||a<al))al=a}if(al<.3)continue;
+    const ob=box.clone().expandByScalar(.35);K.at(al/SP,()=>{if(!flat)K.dust(c.clone().setY(.3),4,.4,0x8a867e,.9);tearApart(K,o,f,A);
      // the windows of this building are batched elsewhere: every one inside its walls goes with it
-     for(const w of s.world.children){if(!w.isInstancedMesh)continue;const M=new T.Matrix4(),P=K.V(),Q=new T.Quaternion(),S=K.V();let ch=0;for(let i=0;i<w.count;i++){w.getMatrixAt(i,M);M.decompose(P,Q,S);if(S.x===0&&S.y===0)continue;if(ob.containsPoint(P)){S.setScalar(0);M.compose(P,Q,S);w.setMatrixAt(i,M);ch=1}}if(ch)w.instanceMatrix.needsUpdate=true}})}});
+     if(!flat)for(const w of s.world.children){if(!w.isInstancedMesh)continue;const M=new T.Matrix4(),P=K.V(),Q=new T.Quaternion(),S=K.V();let ch=0;for(let i=0;i<w.count;i++){w.getMatrixAt(i,M);M.decompose(P,Q,S);if(S.x===0&&S.y===0)continue;if(ob.containsPoint(P)){S.setScalar(0);M.compose(P,Q,S);w.setMatrixAt(i,M);ch=1}}if(ch)w.instanceMatrix.needsUpdate=true}})}});
+  // long flat strips crossing the fan (road markings, kerbs, sidewalks running the length of the street) can't be
+  // thrown whole: they are cut away inside the fan instead, the cut following the wave front down the line, so they
+  // stop at the swath's edges and never lie across the scoured floor
+  function clipStrip(o){if(s.R)s.R.localClippingEnabled=true;const al0=-1.3/.55,ap=A.clone().addScaledVector(f,al0),dL=f.clone().addScaledVector(sd,-.55*.95).normalize(),dR=f.clone().addScaledVector(sd,.55*.95).normalize(),up=K.V(0,1,0);
+   const pl=[new T.Plane().setFromNormalAndCoplanarPoint(dL.clone().cross(up),ap),new T.Plane().setFromNormalAndCoplanarPoint(dR.clone().cross(up).negate(),ap),new T.Plane().setFromNormalAndCoplanarPoint(f.clone().negate(),A.clone().addScaledVector(f,-.3)),new T.Plane(f.clone(),0)];
+   const front=k=>pl[3].setFromNormalAndCoplanarPoint(f,A.clone().addScaledVector(f,k));front(-1);
+   // normals point out of the wedge, so a fragment is cut only when it is inside the wedge AND behind the wave front
+   o.traverse(m=>{if(m.isMesh){const cm=x=>{x=safeMat(x);x.clippingPlanes=pl;x.clipIntersection=true;return x};m.material=Array.isArray(m.material)?m.material.map(cm):cm(m.material)}});
+   K.add(K.group(),(e)=>{front(-.6+(e.t+.05)*SP);return e.t<2})}
   // fires standing in the fan are blown out by the wind: the flames are stripped off downwind as sparks and the smoke
   // goes with them (a fire on a wall that is torn away goes with the wall)
-  K.at(d+.08,()=>{for(const F of (s.fires||[])){const p=K.V(F.x,0,F.z);const al=inFan(p,.6);if(al<0)continue;K.at(Math.max(0,al)/26,()=>{F.ms.forEach(m=>{m.visible=false;m.scale.setScalar(0)});if(F.gl)F.gl.visible=false;F.out=1;
+  K.at(d+.08,()=>{for(const F of (s.fires||[])){const p=K.V(F.x,0,F.z);const al=inFan(p,.6);if(al<0)continue;K.at(Math.max(0,al)/SP,()=>{F.ms.forEach(m=>{m.visible=false;m.scale.setScalar(0)});if(F.gl)F.gl.visible=false;F.out=1;
    for(let i=0;i<10;i++){const e=K.box(.06,.06,.06,i%2?0xffc050:0xff7a2a);e.material=K.BM(i%2?0xffc050:0xff7a2a,.95);e.castShadow=false;e.position.set(F.x,F.y+.3+Math.random()*F.s,F.z);const v=f.clone().multiplyScalar(10+Math.random()*8).add(K.V((Math.random()-.5)*2,1+Math.random()*2,(Math.random()-.5)*2));K.add(e,(q,dt)=>{e.position.addScaledVector(v,dt||.016);e.material.opacity=.95*Math.max(0,1-q.t/.8);return q.t<.8})}})}});
   // the standing smoke columns over the fan are torn off their fires and carried away down the line
-  K.at(d+.08,()=>{for(const sp of (s.smokeCols||[])){const al=inFan(K.V(sp[0],0,sp[1]),6);if(al<0)continue;K.at(Math.max(0,al)/26,()=>{sp.f=f.clone();sp.out=.01})}});
+  K.at(d+.08,()=>{for(const sp of (s.smokeCols||[])){const al=inFan(K.V(sp[0],0,sp[1]),6);if(al<0)continue;K.at(Math.max(0,al)/SP,()=>{sp.f=f.clone();sp.out=.01})}});
   // the camera pulls back and up over the whole swath
-  camZoom(K,d+.45,3.4,2.2,.82);
+  camZoom(K,d+(o.zoomAt??.45),3.4,2.2,.82);
   // the clouds blow open along the punch's line as the enemy goes through, and the hole keeps spreading; the sky clears
   K.at(d+.6,()=>{const bg0=s.scene.background&&s.scene.background.isColor?s.scene.background.clone():null,bg1=new T.Color(0x86bdf0);
-   K.add(K.group(),(e)=>{const k=easeOut(clamp01(e.t/2.2));CL.forEach(c=>{const R=k*1.7,dd=c.d;if(dd<R){const push=(R-dd)/R;const out=c.p0.clone().sub(E).setY(0).normalize();c.p=c.p0.clone().addScaledVector(out,push*9).add(K.V(0,push*2,0));c.k=Math.max(0,1-push*1.5)}else{c.p=c.p0;c.k=1}});cUpd();if(bg0)s.scene.background.copy(bg0).lerp(bg1,k*.85);return e.t<2.6});
+   // the opening is the swath's own fan as seen from the camera (same apex, same edges, carried on up the sky), racing
+   // out along the line: every puff inside it is shoved sideways (along the street's cross axis) until it sits just
+   // past the fan's edge, heaped there, so the clear sky is exactly as wide as the destruction below it (Max 12-13)
+   const VM=s.cam.matrixWorldInverse.clone(),sc2=p=>{const q=p.clone().applyMatrix4(VM);return [q.x,q.y]},a0=sc2(A),L1=sc2(A.clone().addScaledVector(f,20).addScaledVector(sd,-W(20))),L2=sc2(A.clone().addScaledVector(f,20).addScaledVector(sd,W(20)));
+   const e1=[L1[0]-a0[0],L1[1]-a0[1]],e2=[L2[0]-a0[0],L2[1]-a0[1]],o0=sc2(K.V(0,0,0)),u1=sc2(sd.clone()),u=[u1[0]-o0[0],u1[1]-o0[1]],ax=[e1[0]+e2[0],e1[1]+e2[1]],axL=Math.hypot(...ax);ax[0]/=axL;ax[1]/=axL;
+   const cr=(a,b)=>a[0]*b[1]-a[1]*b[0],s1=Math.sign(cr(e1,e2));
+   CL.forEach(c=>{const q=sc2(c.p0),r=[q[0]-a0[0],q[1]-a0[1]],in1=Math.sign(cr(e1,r))===s1,in2=Math.sign(cr(r,e2))===s1;c.alS=r[0]*ax[0]+r[1]*ax[1];c.push=null;
+    if(in1&&in2&&c.alS>0){const t1=-cr(e1,r)/cr(e1,u),t2=-cr(e2,r)/cr(e2,u),tt=Math.abs(t1)<Math.abs(t2)?t1:t2;c.push=tt+Math.sign(tt)*(1.2+Math.random()*1.5)}});
+   const maxS=Math.max(1,...CL.map(c=>c.alS||0));
+   K.add(K.group(),(e)=>{if(s.space)return false;const k=easeOut(clamp01(e.t/2.2)),front=k*maxS*1.1;CL.forEach(c=>{if(c.push!==null&&c.alS<front){const kk=easeOut(clamp01((front-c.alS)/(maxS*.15)));c.p=c.p0.clone().addScaledVector(sd,c.push*kk).add(K.V(0,kk*.8,0));c.k=1+.2*kk}else{c.p=c.p0;c.k=1}});cUpd();if(bg0)s.scene.background.copy(bg0).lerp(bg1,k*.85);return e.t<2.6});
    for(let i=0;i<10;i++){const m=K.box(.6,.25,.6,0xf0eef4);m.material=K.BM(0xf0eef4,.7);m.castShadow=false;const p=E.clone();m.position.copy(p);const v=K.V(Math.random()-.5,.2,Math.random()-.5).normalize().multiplyScalar(5);K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt||.016);m.material.opacity=.7*(1-e.t/1.5);return e.t<1.5})}});
+  return {CL,E,cm}}
+FIN.saitama=(K,me,foe)=>{const f=fwd(K,me);const d=MV.serious_punch?MV.serious_punch(K,me,foe):.9;const A=foe.pos.clone().setY(0);me.flags.hold=K.now()+d+5;
+  // the enemy goes up the line and out through the clouds
+  fly(K,foe,d,1.3,line(foe.pos.clone().setY(.9),A.clone().addScaledVector(f,8).setY(23)),{spin:-7,ease:k=>k*k*.35+k*.65});
+  seriousWave(K,me.pos.clone().setY(0).addScaledVector(f,.7),f,d);
   return d+4.6};
+// Saitama vs Boros, the canon end of their fight (One-Punch Man S1 ep. 12, manga ch. 36): Boros, in his Meteoric
+// Burst form, throws everything into the Collapsing Star Roaring Cannon, the beam meant to wipe out a planet's surface.
+// Saitama answers with "Killer Move: Serious Series - Serious Punch": his fist meets the beam head-on and the punch's
+// pressure drives the beam straight back down its own path, shredding it apart, and hits Boros with it. Boros's body
+// is blown to pieces - all that is left is his head and the top of his chest, thrown back down the line, landing on
+// its back on the broken street (where, in the show, he tells Saitama he really was strong). The wave goes on: the
+// street is scoured to bedrock, everything in the fan is torn away, the overcast is blown open and the camera pulls
+// out to space, where the punch has split the cloud cover of the whole planet along one line, out over the ocean.
+FIN['saitama>boros']=(K,me,foe)=>{const s=ST(),T=K.T,f=fwd(K,me),sd=K.V(f.z,0,-f.x),{kiBall}=S3.fx;foe.flags.fin=1;foe.flags.hold=K.now()+30;me.flags.hold=K.now()+9;
+ if(foe.fig!=='boros_burst'&&S3.figs.boros_burst)K.setFig(foe,'boros_burst');
+ const mouth=()=>{foe.o.updateMatrixWorld(true);return foe.b.head?foe.b.head.localToWorld(K.V(0,.07,.2)):K.head(foe)},PS=.4,HIT=PS+1.08;
+ // Boros gathers it: crouched, head thrown back, arms flung wide, a blue-white sun swelling in front of his mouth and
+ // streams of energy pulled into it from all round him
+ hold(K,foe,0,HIT,{crouch:.28,lean:-.25,look:-.5,aR:-.2,aRz:1.1,aRf:-.4,aL:-.2,aLz:-1.1,aLf:-.4,jaw:5,lL:-.2,lR:.15});
+ K.lamp(0xbfe0ff,(e)=>e.t<HIT+.5&&[mouth(),Math.min(.9,e.t*.6)],.6);
+ const orb=kiBall(K,.1,0x8ac8ff,0xfff4d0);K.add(orb,(e)=>{orb.position.copy(mouth()).addScaledVector(f,-.15);orb.scale.setScalar(.5+Math.min(3.2,e.t*2.6)+Math.sin(e.t*30)*.12);return e.t<HIT-.02});
+ K.add(K.group(),(e)=>{if(Math.random()<.8){const a=Math.random()*6.28,r=1.5+Math.random()*1.5,p=foe.pos.clone().add(K.V(Math.cos(a)*r,.2+Math.random()*2.8,Math.sin(a)*r)),q=K.box(.06,.06,.36,Math.random()<.5?0xffe8a0:0x9ad0ff);q.material=K.BM(Math.random()<.5?0xffe8a0:0x9ad0ff,.85);q.castShadow=false;q.position.copy(p);
+   K.add(q,(e2)=>{const to=mouth(),k=clamp01(e2.t/.35);q.position.lerpVectors(p,to,k*k);q.lookAt(to);q.material.opacity=.85*(1-k*.6);return k<1})}if(Math.random()<.12)K.dust(foe.pos.clone().setY(.05),2,.6,0x8a8680,.9);return e.t<HIT-.1});
+ // Saitama doesn't flinch: he waits, then goes serious - the punch lands at the instant the beam reaches him
+ hold(K,me,0,PS,{look:-.05});K.at(PS,()=>{MV.serious_punch(K,me,foe)});
+ // the beam: it leaves Boros's mouth and meets the fist; the punch drives its front straight back to him, the beam
+ // tearing apart at the front into shards that spray off sideways; it is gone the instant it reaches his mouth
+ let fr=null;K.at(HIT,()=>{const m0=mouth(),fist=()=>K.hand(me,'aR',.1),bm=kiBeam(K,m0,f.clone().negate(),{r:.55,col:0x6ab8ff,core:0xfff2c8});K.impact(.12,2.8);
+  K.add(bm,(e)=>{const t=e.t,m=mouth(),F=fist();let front;if(t<.1)front=m.clone().lerp(F,t/.1);else{const k=clamp01((t-.14)/.26);front=F.clone().lerp(m,k*k*.4+k*.6)}fr=front;
+   bm.position.copy(m);bm.lookAt(front);bm.setLen(Math.max(.05,m.distanceTo(front)));bm.setR(1.15+Math.sin(t*37)*.08);
+   if(t>.1){for(let i=0;i<3;i++){const q=K.box(.05,.05,.4,i%2?0xfff2c8:0x8ac8ff);q.material=K.BM(i%2?0xfff2c8:0x8ac8ff,.9);q.castShadow=false;q.position.copy(front);const a=Math.random()*6.28,v=sd.clone().multiplyScalar(Math.cos(a)).add(K.V(0,Math.sin(a),0)).multiplyScalar(6+Math.random()*5).addScaledVector(f,3);q.lookAt(front.clone().add(v));
+     K.add(q,(e2,dt)=>{q.position.addScaledVector(v,dt||.016);q.material.opacity=.9*(1-e2.t/.35);return e2.t<.35})}}
+   return t<.4});
+  K.at(.1,()=>{K.impact(.04,4.6);K.ring(fist(),0xffffff,2.2,.25,.6);bloom(K,fist(),.5,0xffffff,.3,.8)})});
+ // it reaches him: Boros is blown to pieces from the legs up into the wind. Only his head and the top of his chest are
+ // left, thrown back down the line; they come down on their back on the scoured street and lie there
+ const BLOW=HIT+.3;K.at(BLOW,()=>{const o=foe.o;o.updateMatrixWorld(true);const ch=K.chest(foe),cutY=ch.y+(foe.h||2.3)*.04,P0=foe.pos.clone();
+  // the colours of his body, for the pieces
+  const cols=[];o.traverse(m=>{if(m.isMesh&&m.visible&&m.material&&m.material.color&&cols.length<12)cols.push(m.material.color.getHex())});if(!cols.length)cols.push(0x3a4a8a);
+  // the head and chest: a copy of him with his legs, arms and energy shell gone (the same parts of the copy as the
+  // original's bones, matched by tree order), the torn ends capped dark
+  const pv=K.group(),C=ch.clone();pv.userData.remains=1;pv.position.copy(C);const cl=safeClone(o);pv.add(cl);cl.position.copy(o.position).sub(C);cl.quaternion.copy(o.quaternion);cl.scale.copy(o.scale);
+  {const A0=[],B0=[];o.traverse(x=>A0.push(x));cl.traverse(x=>B0.push(x));const b=foe.b||{};const drop=new Set([b.lL,b.lR,b.aL,b.aR,b.aura].filter(Boolean));
+   A0.forEach((x,i)=>{const y=B0[i];if(!y)return;y.matrixAutoUpdate=true;if(drop.has(x))y.visible=false;else if(y.isMesh&&y.material&&!Array.isArray(y.material)&&y.material.transparent&&y.material.opacity<.5)y.visible=false});
+   for(const k of ['aL','aR','lL','lR']){const x=b[k];if(!x)continue;const i=A0.indexOf(x),y=B0[i];if(!y||!y.parent)continue;const cap=new T.Mesh(new T.SphereGeometry(.075,8,6),K.BM(0x2a2a5a));cap.position.copy(y.position);cap.scale.y=.6;y.parent.add(cap)}}
+  o.visible=false;foe.flags.hidden=1;foe.flags.gone=1;
+  // thrown back down the line, tumbling, and landing on its back, propped a little on the rubble; it holds that
+  const land=P0.clone().addScaledVector(f,3.6).setY(.2),yaw=Math.atan2(-f.x,-f.z);let rest=0;
+  K.add(pv,(e)=>{const k=clamp01(e.t/1.05);if(k<1){const p=C.clone().lerp(land,k);p.y=C.y+(land.y-C.y)*k+Math.sin(k*Math.PI)*1.1;pv.position.copy(p);pv.rotation.order='YXZ';pv.rotation.y=yaw;pv.rotation.x=-(Math.PI*2+1.3)*easeOut(k);pv.rotation.z=Math.sin(k*9)*.2*(1-k)}
+   else if(!rest){rest=1;pv.position.copy(land);pv.rotation.set(-1.3,yaw,.2);K.impact(.04,1.4);K.dust(land.clone().addScaledVector(f,.5).setY(.05),2,.25,0x6a6a72,.6)}
+   return true});
+  // the rest of him goes to pieces in the wind: chunks of his body and armour, blown down the line and away
+  for(let i=0;i<70;i++){const q=.06+Math.random()*.16,b=K.box(q,q*.8,q*1.2,cols[i%cols.length]);b.castShadow=false;b.position.copy(P0).add(K.V((Math.random()-.5)*.6,Math.random()*(cutY-P0.y),(Math.random()-.5)*.6)).addScaledVector(sd,(Math.random()-.5)*.9);
+   const v=f.clone().multiplyScalar(12+Math.random()*14).add(K.V((Math.random()-.5)*5,1+Math.random()*5,(Math.random()-.5)*5)),w=K.V(Math.random()*9,Math.random()*9,Math.random()*9);
+   K.add(b,(e,dt)=>{dt=Math.min(dt||.016,.05);v.y-=6*dt;b.position.addScaledVector(v,dt);b.rotation.x+=w.x*dt;b.rotation.y+=w.y*dt;return e.t<3&&b.position.y>-20})}
+  // his energy bleeds off him as he comes apart: blue-white wisps torn away with the pieces
+  for(let i=0;i<16;i++){const m=K.glow(.12+Math.random()*.14,i%2?0x9ad0ff:0xeaf6ff,.7);m.castShadow=false;m.material.depthWrite=false;m.position.copy(P0).add(K.V(0,.4+Math.random()*1.8,0));const v=f.clone().multiplyScalar(9+Math.random()*8).add(K.V((Math.random()-.5)*3,Math.random()*3,(Math.random()-.5)*3));
+   K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt||.016);m.material.opacity=.7*(1-e.t/.9);return e.t<.9})}
+  K.impact(.06,5);K.ring(ch,0xeaf6ff,1.6,.3,.7);bloom(K,ch,.6,0xffffff,.3,.8)});
+ // the punch's wind goes on past him down the line: the street scoured, the city in the fan torn away, the sky opened
+ const W=seriousWave(K,me.pos.clone().setY(0).addScaledVector(f,.7),f,HIT,{zoomAt:.9,hs:0});
+ // out to space: the whole planet's cloud cover is split along the punch's line. First the stage-sized overcast thins
+ // away and anything still flying through the air is left behind, so nothing from the street hangs over the globe
+ K.at(HIT+3.0,()=>{const cm=W.cm;cm.material.transparent=true;cm.material.needsUpdate=true;K.add(K.group(),(e)=>{cm.material.opacity=1-clamp01(e.t/.4);if(e.t>=.4)cm.visible=false;return e.t<.4})});
+ K.at(HIT+3.4,()=>{const M0=me.pos.clone().setY(0);s.fxRoot.children.forEach(c=>{if(c.userData.inSpace)return;if(c.position.y>.8||Math.hypot(c.position.x-M0.x,c.position.z-M0.z)>9)c.visible=false});
+  // the rest of the street (the buildings outside the swath, the fires and their smoke) goes out under the veil at
+  // its peak instead of wrapping round the globe, so no block of city is left hanging over the planet
+  let P=null;const gone=(H)=>{if(!P||H<P.R*.27)return;s.world.visible=s.decals.visible=false;s.scene.children.forEach(c=>{if(c.userData.amb||(c.isGroup&&c!==s.fxRoot&&!c.userData.inSpace&&c.children.some(m=>m.isMesh)))c.visible=false});
+   s.fxRoot.children.forEach(c=>{if(c===P.root||c===P.stars||c.userData.inSpace||c.renderOrder===999)return;c.visible=false})};
+  // the camera hangs over the punch's line: as the globe comes clear it turns the stage spot toward the viewer, so the
+  // split (which runs on from the spot the way the punch went) lies across the face of the planet in the same screen
+  // direction the punch flew, instead of running off over the horizon
+  P=space(K,{dur:2.8,R:60,veilCol:0xeaf2fa,veil:.9,lift:.45,face:me.pos.clone().setY(0),faceK:.95,tick:(u,t,H)=>gone(H)});const R=P.R;
+  const nL=spotN(K,P,me.pos.clone().setY(0)),fL=f.clone().addScaledVector(nL,-f.dot(nL)).normalize();
+  // the split: the great circle through the stage spot along the punch's line (f), opening outward from the spot
+  const cut=nL.clone().cross(fL).normalize(),tL=fL;
+  // a dense cloud deck of its own (the planet's default puffs are too sparse to show a cut through them), packed
+  // thickest along the line so the channel reads as a clean, wide gash through solid overcast
+  const NC=3200,cm=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),K.BM(0xf6f8fc,.97),NC),ob=new T.Object3D(),pts=[];cm.castShadow=false;cm.userData.inSpace=1;
+  for(let i=0;i<NC;i++){let v=new T.Vector3().randomDirection();if(i<900){const r=Math.random()*1.6,b=(Math.random()-.5)*1.6;v=nL.clone().multiplyScalar(Math.cos(r)).addScaledVector(fL.clone().multiplyScalar(Math.cos(b)).addScaledVector(cut,Math.sin(b)),Math.sin(r))}pts.push({v,s:R*(.026+Math.random()*.03),a:Math.atan2(v.dot(tL),v.dot(nL))})}
+  if(P.clouds)P.clouds.visible=false;P.clouds=null;P.root.add(cm);
+  // clouds inside the channel are shoved out to its edges and heaped there (bigger, piled puffs) as the front passes
+  // the opening fans out from the spot at the same spread as the swath on the ground (half-angle atan .55), racing
+  // round the globe along the punch's line: every puff inside the fan is turned about the spot to the fan's edge and
+  // heaped there, leaving a clean wedge of clear sky (Max 12-13)
+  const HA=Math.atan(.55)+.06,sdL=cut,upd=(prog)=>{pts.forEach((c,i)=>{let v=c.v,sc=1;const r=Math.acos(Math.max(-1,Math.min(1,v.dot(nL))));
+    if(r>.004&&r<prog){const x=v.dot(tL),y=v.dot(sdL),b=Math.atan2(y,x),edge=HA*easeOut(Math.min(1,(prog-r)/.5))+Math.min(.25,.05/Math.max(r,.05));
+     if(Math.abs(b)<edge){const nb=(b<0?-1:1)*(edge+.02+(edge-Math.abs(b))*.25);v=nL.clone().multiplyScalar(Math.cos(r)).addScaledVector(tL.clone().multiplyScalar(Math.cos(nb)).addScaledVector(sdL,Math.sin(nb)),Math.sin(r));sc=1.3}}
+    ob.position.copy(v).multiplyScalar(R*1.022);ob.lookAt(0,0,0);ob.scale.set(c.s*1.7*sc,c.s*sc,c.s*.35);ob.updateMatrix();cm.setMatrixAt(i,ob.matrix)});cm.instanceMatrix.needsUpdate=true};upd(-1);
+  // the wind's front: a bright streak racing along the line ahead of the opening
+  const fr=K.glow(1,0xffffff,.85);fr.castShadow=false;fr.material.depthWrite=false;fr.userData.inSpace=1;P.root.add(fr);
+  K.add(K.group(),(e)=>{const prog=Math.min(Math.PI*.95,e.t*1.05-.05);upd(prog);const a=Math.max(0,prog),v=nL.clone().multiplyScalar(Math.cos(a)).addScaledVector(tL,Math.sin(a));
+   fr.position.copy(v).multiplyScalar(R*1.03);fr.lookAt(0,0,0);fr.scale.set(R*.05,R*.05,R*.015);fr.material.opacity=.85*(1-clamp01((e.t-2.6)/.8));fr.visible=fr.material.opacity>.01;return e.t<4})});
+ return HIT+7.2};
 // Gojo: Hollow Purple - the imaginary mass erases everything in its path: a trench gouged through the ground to the
 // horizon, the enemy carried off inside it
 // Gojo: Hollow Purple (the Shibuya / Sukuna-fight shot). Red and Blue merge into the purple orb, it tears straight down
@@ -1910,11 +2080,15 @@ FIN.arthur=(K,me,foe)=>{const T=K.T,s=ST(),f=fwd(K,me),A=foe.pos.clone().setY(0)
   [sheet,core].forEach((m,i)=>{m.renderOrder=5;K.add(m,(e)=>{m.material.opacity=(i?.3:.18)*Math.max(0,1-e.t/(i?.25:1.4));return e.t<1.5})})});
  camZoom(K,1.7,1.6,.9,.6);
  // to space: the violet line crosses the planet and it splits in two along it
- K.at(3.0,()=>{const P=space(K,{dur:2.6,R:60,veilCol:0xe4d8ff});
-  K.at(2.9,()=>{const cam=s.cam,dir=s.camBase.clone().normalize(),R=60,c=K.V(0,-R,0).addScaledVector(dir,R*1.2);const ln=K.box(R*.04,1,R*.04,0xffffff);ln.castShadow=false;ln.userData.inSpace=1;ln.material=K.BM(0xe8d8ff,.95);ln.material.depthTest=false;ln.renderOrder=995;
+ // The planet turns the stage spot to face the viewer, so the line crosses the globe at the same angle the cut ran
+ // over the ground (Max 12-13: zoom-outs must line up with the direction of the attack), and it splits along that line
+ K.at(3.0,()=>{const P=space(K,{dur:2.6,R:60,veilCol:0xe4d8ff,face:A.clone().lerp(M,.5),faceK:1});
+  K.at(2.9,()=>{const cam=s.cam,dir=s.camBase.clone().normalize(),R=60,c=K.V(0,-R,0).addScaledVector(dir,R*1.2);
+   const q=P.root.quaternion,gW=g.clone().applyQuaternion(q),nW=sd.clone().applyQuaternion(q),cr=K.V(1,0,0).applyQuaternion(cam.quaternion),cu=K.V(0,1,0).applyQuaternion(cam.quaternion);
+   const qz=cam.quaternion.clone().multiply(new T.Quaternion().setFromAxisAngle(K.V(0,0,1),Math.atan2(-gW.dot(cr),gW.dot(cu))));const ln=K.box(R*.04,1,R*.04,0xffffff);ln.castShadow=false;ln.userData.inSpace=1;ln.material=K.BM(0xe8d8ff,.95);ln.material.depthTest=false;ln.renderOrder=995;
    const gl2=K.box(R*.14,1,R*.04,VI);gl2.castShadow=false;gl2.userData.inSpace=1;gl2.material=K.BM(VI,.5);gl2.material.depthTest=false;gl2.renderOrder=994;
-   [ln,gl2].forEach(m=>K.add(m,(e)=>{m.position.copy(c);m.quaternion.copy(cam.quaternion);m.scale.y=Math.max(.01,R*2.6*easeOut(clamp01(e.t/.3)));m.material.opacity=(m===ln?.95:.5)*(e.t<.7?1:Math.max(0,1-(e.t-.7)/.5));return e.t<1.3}));
-   K.at(.55,()=>{K.impact(.2,2);P.split(5)})})});
+   [ln,gl2].forEach(m=>K.add(m,(e)=>{m.position.copy(c);m.quaternion.copy(qz);m.scale.y=Math.max(.01,R*2.6*easeOut(clamp01(e.t/.3)));m.material.opacity=(m===ln?.95:.5)*(e.t<.7?1:Math.max(0,1-(e.t-.7)/.5));return e.t<1.3}));
+   K.at(.55,()=>{K.impact(.2,2);P.split(5,nW)})})});
  return 9.6};
 // ================= ENEMY / MONSTER KO FINISHERS =================
 // Every enemy and monster gets its own KO finisher when it wins: a canon super move or combo, not one of its card
