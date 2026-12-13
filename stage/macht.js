@@ -147,7 +147,7 @@ MV.macht_blade=(K,me,foe)=>{const o0=me.o,b=me.b,f=fwd(K,me);hold(K,me,2.4);cons
 // hold, glinting, and sink back down
 MV.golden_city=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K,me,2.4);
  swing(K,me,[[0,{}],[.3,{aL:-1.0,aLz:-.9,aLf:-.2,coatZ:-.5,coatX:.3,look:.05,lean:-.03},'out'],[1.8,{aL:-.95,aLz:-.85,aLf:-.2,coatZ:-.45,coatX:.25}],[2.3,{aL:MST.aL,aLz:MST.aLz,aLf:MST.aLf,coatZ:0,coatX:0,look:0,lean:0}]],{rate:9});
- K.at(.3,()=>{if(me.o!==o0)return;const c=me.pos.clone().addScaledVector(f,1.25);const W=K.group();W.position.copy(c);W.position.y=-3;W.rotation.y=Math.atan2(f.x,f.z);K.add(W,()=>true);
+ K.at(.3,()=>{if(me.o!==o0)return;const c=me.pos.clone().addScaledVector(f,1.25);const W=K.group();W.position.copy(c);W.position.y=-3;W.rotation.y=Math.atan2(f.x,f.z);K.add(W,()=>!!W.parent);
   const mat=goldMat(K,GOLD),mat2=goldMat(K,GOLDD);const box=(w,h,d,x,y,z,m=mat)=>{const s=new K.T.Mesh(new K.T.BoxGeometry(w,h,d),m);s.position.set(x,y,z);s.castShadow=true;W.add(s);return s};
   for(let i=-2;i<=2;i++){if(i===0)continue;const x=i*.7,z=-Math.abs(i)*.22;box(.68,1.3,.3,x,.65,z);for(let j=0;j<3;j++)box(.14,.18,.32,x-.24+j*.24,1.39,z);box(.1,.35,.02,x,.85,z+.16,mat2)}
   box(.62,1.9,.5,0,.95,.05);box(.7,.1,.58,0,1.92,.05,mat2);for(let j=0;j<3;j++)box(.14,.2,.5,-.22+j*.22,2.07,.05);box(.3,.7,.04,0,.35,.31,mat2);

@@ -67,10 +67,10 @@ G.eastcity=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x3a4250);K.sun(0xd8e0f0,.7
 // Deconstruction (Brotherhood: Scar grabs his target with his right hand, the tattoo lights and with a crackle of
 // alchemy whatever he holds bursts apart): he closes in two strides, clamps his right hand on the enemy, the tattoo
 // burns red, lightning crawls over the enemy, and its guard bursts into fragments
-MV.scar_deconstruct=(K,me,foe)=>{me.flags.hold=K.now()+1.0;const o0=me.o,f=fwd(K,me);const a0=K.V();const sp=spotBy(K,me,foe,.85);
+MV.scar_deconstruct=(K,me,foe)=>{me.flags.hold=K.now()+1.0;const o0=me.o,f=fwd(K,me);const a0=K.V();const sp=spotBy(K,me,foe,.62);K.flag(me,'touch',1.2);
  K.at(.05,()=>{a0.copy(me.pos);K.add(K.group(),(e)=>{if(me.o!==o0)return false;me.pos.lerpVectors(a0,sp,ease(clamp01(e.t/.3)));me.vel.set(0,0,0);return e.t<.3})});
  swing(K,me,[[0,{lean:.3,crouch:.15,aR:.5,aRf:-.4,aL:-.6,aLf:-.8,twist:.3}],[.3,{lean:.3,crouch:.15,aR:.5,twist:.3}],[.42,{lean:.25,crouch:.1,aR:-1.6,aRz:-.1,aRf:-.15,aL:-.3,twist:-.3,look:.05}],[1.0,{aR:-1.6,aRf:-.15}],[1.2,{}]],{hold:.05,rate:26});
- const glow=[];K.at(.42,()=>{if(me.o!==o0)return;me.b.aR.traverse(m=>{if(m.isMesh&&m.material.color&&m.material.color.getHex()===TAT){glow.push([m,m.material]);m.material=K.BM(RED,1)}})});
+ const glow=[];K.at(.36,()=>{if(me.o!==o0)return;S3.reach(me,'aR',()=>{if(!foe.b||!foe.b.head)return null;foe.o.updateMatrixWorld(true);return foe.b.head.localToWorld(K.V(0,.12,.08))},.66)});K.at(.42,()=>{if(me.o!==o0)return;me.b.aR.traverse(m=>{if(m.isMesh&&m.material.color&&m.material.color.getHex()===TAT){glow.push([m,m.material]);m.material=K.BM(RED,1)}})});
  K.at(1.05,()=>{for(const [m,mt] of glow)m.material=mt});
  for(let i=0;i<8;i++)K.at(.45+i*.06,()=>{const c=K.chest(foe);const a=c.clone().add(K.V((Math.random()-.5)*.6,(Math.random()-.3)*.9,(Math.random()-.5)*.4)),b=c.clone().add(K.V((Math.random()-.5)*.6,(Math.random()-.3)*.9,(Math.random()-.5)*.4));const g=bolt(K,a,b,i%2?ALC:0xff5a4a,4,.04);K.add(g,(e)=>{g.visible=Math.sin(e.t*80)>-.2;return e.t<.12})});
  K.at(.6,()=>{K.impact(.14,2.2);K.knock(foe,1.0,.2);const c=K.chest(foe);for(let i=0;i<16;i++){const s=fxBox(K,.08+Math.random()*.06,.08,.04,i%3?0x9a948a:0xbfe4ff,.95);s.position.copy(c);const v=K.V((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4);

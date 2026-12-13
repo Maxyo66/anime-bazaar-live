@@ -218,10 +218,11 @@ function swing(K,me,keys,o={}){
   if(t>=T1+(o.hold??.15)){me.prate=0;if(o.release!==false)for(const n of names)delete me.pose[n];return false}return true})}
 // the water / fire left by the blade itself: samples a point near the tip every frame from t0 to t1 and grows a
 // ribbon through them, so the trail is exactly where the sword went; then the tail runs off the end and it's gone
-function trail(K,me,t0,t1,o={}){const o0=me.o,pts=[],life=o.life||.45,r=o.r||.15,fire=o.kind==='fire';let rb=null,done=0,alive=1;const tsx=[];const at=o.at??.8;const holder=K.group();K.add(holder,()=>{if(o.follow&&!done)holder.position.copy(me.pos);return alive});
+function trail(K,me,t0,t1,o={}){const o0=me.o,pts=[],life=o.life||.45,r=o.r||.15,fire=o.kind==='fire';let rb=null,done=0,alive=1;const tsx=[];const at=o.at??.8;const holder=K.group();let hT=0,seen=-1;// the holder ends with the trail, and on its own if the trail never starts or stops ticking (it returned 0, which the fx loop keeps: only false ends an updater)
+ K.add(holder,(e)=>{hT=e.t;if(o.follow&&!done)holder.position.copy(me.pos);if(seen<0?e.t>t0+1.5:e.t-seen>.5)alive=0;return !!alive});
  const build=()=>{if(pts.length<2)return;if(rb){rb.parent&&rb.parent.remove(rb);rb.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material&&m.material.dispose)m.material.dispose()})}
   const P=pts.length<4?[pts[0],pts[0].clone().lerp(pts[pts.length-1],.5),pts[pts.length-1]]:pts;rb=ribbon(K,P,{...o,seg:Math.min(64,P.length*3)});rb.grow(0,1);holder.add(rb)};
- K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0&&!done){done=1}const rec=e.t<=t1-t0&&!done;
+ K.at(t0,()=>K.add(K.group(),(e)=>{seen=hT;if(me.o!==o0&&!done){done=1}const rec=e.t<=t1-t0&&!done;
   if(rec){const p=me.b.blade?me.b.blade.localToWorld(K.V(0,-(me.b.bladeLen||.74)*at,0)):K.hand(me,'aR');if(o.follow){p.sub(me.pos);holder.position.copy(me.pos)}if(!pts.length||p.distanceTo(pts[pts.length-1])>.05){pts.push(p);tsx.push(e.t);build();
     const pw=o.follow?p.clone().add(me.pos):p;if(rb&&Math.random()<.8)spray(K,pw,fire?(Math.random()<.5?0xffb040:0xff6a1a):(Math.random()<.5?FOAM:WATER2),fire?.5:1);if(fire&&rb&&Math.random()<.6)embers(K,pw,1)}}
   if(rec&&rb&&o.keep){let i=0;while(i<tsx.length-2&&tsx[i]<e.t-o.keep)i++;rb.grow(i/tsx.length,1)}

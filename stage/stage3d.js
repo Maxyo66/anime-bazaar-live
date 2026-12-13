@@ -198,6 +198,14 @@ S3.setFig=(key,fig)=>{if(st)setFig(st.K,st.f[key],fig)};
 // story hooks (e.g. Kaido turning into his Hybrid form at half health): S3.hook(name,key) runs S3.hooks[name](K,fighter)
 S3.hooks={};S3.hook=(name,key)=>{if(st&&S3.hooks[name])S3.hooks[name](st.K,st.f[key],st.f[key==='a'?'b':'a'])};
 S3.figOf=key=>st&&st.f[key].fig;
+S3.reach=(f,arm,fn,dur)=>{if(!f||!st)return;(f._rch||(f._rch={}))[arm]={fn,until:st.t+dur}};
+// a point on the other body for a reach: 'head' (brow/face), 'shoulder' / 'elbow' / 'wrist' (the side nearer the
+// grabber's reaching shoulder when arm is given), 'chest', 'waist' (belt). Returns a function, so the hand follows the body as it moves.
+S3.grabAt=(me,foe,part,off,arm)=>()=>{const b=foe&&foe.b;if(!b||foe.flags&&foe.flags.gone&&!foe.flags.fin||!foe.o.visible)return null;const T=window.THREE;foe.o.updateMatrixWorld(true);
+ if(part==='head'&&b.head)return b.head.localToWorld(new T.Vector3(0,.1,.1));
+ if(part==='chest'||part==='waist'||!b.aL||!b.aR){const h=foe.h||1.8;const q=foe.o.localToWorld(new T.Vector3(0,h*(part==='waist'?.5:.68),.12));if(off)q.add(off);return q}
+ const pa=b.aL.getWorldPosition(new T.Vector3()),pb=b.aR.getWorldPosition(new T.Vector3());const rf=arm&&me.b&&me.b[arm]?me.b[arm].getWorldPosition(new T.Vector3()):me.pos;const a=pa.distanceToSquared(rf)<pb.distanceToSquared(rf)?'aL':'aR';
+ const q=part==='shoulder'?b[a].localToWorld(new T.Vector3(0,.04,0)):part==='wrist'&&b[a+'f']?b[a+'f'].localToWorld(new T.Vector3(0,-.22,0)):(b[a+'f']||b[a]).getWorldPosition(new T.Vector3());if(off)q.add(off);return q};
 const PIV=new (window.THREE?THREE.Vector3:Object)();const GBX=window.THREE?new THREE.Box3():null,GB2=window.THREE?new THREE.Box3():null,GB3=window.THREE?new THREE.Box3():null;const K0=s=>s.K;
 function fighterStep(f,dt){const s=st;
  // knocked out at the end of the fight: flies off the stage tumbling, nothing pulls it back home
@@ -220,6 +228,18 @@ function fighterStep(f,dt){const s=st;
  if(!f.won&&!f.hop&&f.pos.y<=0&&!(f.flags.hold>s.t)&&!((f.busy||0)>s.t)&&!f.flags.flip&&f.face!=null){const dl=((f.face-f.o.rotation.y)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(dl)>.002)f.o.rotation.y+=dl*(1-Math.exp(-8*dt));else f.o.rotation.y=f.face}
  poseStep(f,dt)}
 // the body's pose (arms, legs, crouch, lean, look) eases toward f.pose; also runs for a finished loser lying where he fell
+// two-bone arm solve in the figure's own frame: returns [pitch, abduction, elbow] putting the hand at world point P
+const _ik={};function solveArm(f,a,P){const b=f.b,S=b[a],E=b[a+'f'];if(!S||!E)return null;const T=window.THREE;if(!_ik.v){_ik.v=new T.Vector3();_ik.w=new T.Vector3();_ik.m=new T.Matrix4();_ik.bx=new T.Box3()}
+ f.o.updateMatrixWorld(true);if(!S.userData.ikL){const ex=S.rotation.x,ez=S.rotation.z,fx=E.rotation.x;S.rotation.set(0,S.rotation.y,0);E.rotation.x=0;f.o.updateMatrixWorld(true);const sh=S.getWorldPosition(new T.Vector3()),el=E.getWorldPosition(new T.Vector3());
+  const bx=new T.Box3().setFromObject(E);S.userData.ikL=[sh.distanceTo(el),Math.max(.12,el.y-bx.min.y-.03)];S.rotation.x=ex;S.rotation.z=ez;E.rotation.x=fx;f.o.updateMatrixWorld(true)}
+ const [A,B]=S.userData.ikL;const sh=S.getWorldPosition(_ik.v);_ik.m.copy(f.o.matrixWorld).invert();const d=_ik.w.copy(P).applyMatrix4(_ik.m).sub(sh.clone().applyMatrix4(_ik.m));const sc=f.o.scale.x||1;d.divideScalar(sc);
+ let L=d.length();if(L<1e-3)return null;const Lc=Math.min(A+B-1e-3,Math.max(Math.abs(A-B)+1e-3,L));const u=d.clone().divideScalar(L);
+ const el=Math.PI-Math.acos(Math.max(-1,Math.min(1,(A*A+B*B-Lc*Lc)/(2*A*B)))),be=Math.acos(Math.max(-1,Math.min(1,(A*A+Lc*Lc-B*B)/(2*A*Lc))));
+ const tz=Math.asin(Math.max(-1,Math.min(1,u.x))),tx=Math.atan2(-u.z,-u.y);return [tx+be,tz,-el]}
+S3.solveArm=solveArm;
+// the same for a summoned figure (a friend, a Stand, a zombie: anything with o, b and pose): its hand goes to fn()'s point
+S3.reachN=(K,n,arm,fn,dur)=>{if(!n||!n.o||!n.b)return;K.add(K.group(),(e)=>{if(!n.o.parent||n.gone)return false;let P=null;try{P=fn()}catch(err){}
+ if(P){const ik=solveArm(n,arm,P);if(ik){n.pose=n.pose===REST_N?{}:n.pose||{};n.pose[arm]=ik[0];n.pose[arm+'z']=ik[1];n.pose[arm+'f']=ik[2]}}return e.t<dur})};const REST_N={};
 function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguard){if(window.STAGE3D.propUnfloor)window.STAGE3D.propUnfloor(f);if(window.STAGE3D.propUnbody)window.STAGE3D.propUnbody(f);window.STAGE3D.bladeUnguard(f);window.STAGE3D.armUnground(f)}rxUndo(f);
  const b=f.b,p=f.pose,k=1-Math.exp(-(f.prate||14)*dt),t=s.t,w=Math.min(60,2.15*(f.prate||14));// w: spring rate with the same settle time as the old exponential ease, capped so even a 'snap' key takes a few frames (no one-frame jumps)
  const RP=f.def.rest||NOREST;// a figure's own resting arms (def.rest), e.g. a heavy-built giant whose arms hang clear of its flanks
@@ -228,7 +248,11 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
  // left the legs still and the feet skating): the stride phase advances with distance, so each foot is down while the
  // body passes over it (planted feet), and faster runs take longer, higher strides (Max 12-12: natural, exaggerated motion)
  if(!f._lp)f._lp=f.pos.clone();const mv=Math.hypot(f.pos.x-f._lp.x,f.pos.z-f._lp.z);f._lp.copy(f.pos);const spd=dt>0&&mv<1.5?Math.max(Math.hypot(f.vel.x,f.vel.z),mv/dt):0;
- f._gs=(f._gs||0)+(spd-(f._gs||0))*Math.min(1,dt*10);const walk=Math.min(1,f._gs/1.6),SL=.42*(f.h||1.8)/1.8;f._gp=((f._gp||0)+Math.min(16,f._gs/SL*Math.PI)*dt)%(Math.PI*2);const gA=(.45+.3*Math.min(1,f._gs/5))*walk,gS=Math.sin(f._gp);
+ f._gs=(f._gs||0)+(spd-(f._gs||0))*Math.min(1,dt*10);const walk=Math.min(1,f._gs/1.6),SL=.42*(f.h||1.8)/1.8;f._gp=((f._gp||0)+Math.min(24,f._gs/SL*Math.PI)*dt)%(Math.PI*2);const gA=(.45+.3*Math.min(1,f._gs/5))*walk,gS=Math.sin(f._gp);
+ // foot planting (Max 12-13): past the speed a stride can keep up with, a lunge or dash stops cycling the legs (the feet
+ // would skate) and goes into a dash: lead leg forward, back leg trailing, body pitched into it and carried a hand's
+ // width off the floor, so no foot is on the ground while the body flies forward; it settles back as the dash slows
+ const dsT=(air||f.flags.fin||f.hover)?0:Math.max(0,Math.min(1,(f._gs-4)/3));f._ds=(f._ds||0)+(dsT-(f._ds||0))*Math.min(1,dt*(dsT>(f._ds||0)?30:9));const ds=f._ds,gK=1-ds;
  // anticipation + weight shift (Max 12-12, "exaggerated natural ranges of motion"): when a move snaps an arm to a new key
  // far from the old one (a punch thrown, a staff raised), the arm first draws back a little against the swing - the
  // wind-up (only when the move hasn't already drawn it back itself) - before the spring carries it through and past the key; the torso turns into the blow and leans after it,
@@ -238,9 +262,13 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
  // landing: a body coming down hard soaks it up in the knees (the hips dip and come back), instead of stopping dead
  if(b.lLk){const wasAir=f._wa;f._wa=air;if(wasAir&&!air&&(f._vy||0)<-2.5&&!f.flags.fin){b.thV=(b.thV||0)+Math.min(9,-(f._vy)*1.3)}f._vy=f.vel.y}
  // arms swing against the legs while running (only when the move doesn't place them)
+ // hand-target IK (Max 12-13: grabs and grips must land on what they hold): S3.reach(f,arm,fn,dur) makes that arm's hand
+ // go to the world point fn() returns: a two-bone solve (shoulder pitch/abduction + elbow bend) whose result replaces
+ // the move's keys for that arm, so the arm still eases there on the same springs
+ const RCH=f._rch;if(RCH)for(const a of ['aL','aR']){const r=RCH[a];if(!r)continue;if(s.t>r.until||f.flags.gone){if(r.set){delete p[a];delete p[a+'z'];delete p[a+'f']}delete RCH[a];continue}let P=null;try{P=r.fn()}catch(e){}if(!P)continue;const ik=solveArm(f,a,P);if(ik){p[a]=ik[0];p[a+'z']=ik[1];p[a+'f']=ik[2];r.set=1}}
  for(const a of ['aL','aR'])if(b[a]){sprO(b[a],'x',f._wu[a]?f._wu[a].tg:p[a]??((RP[a]??0)+(air?0:(a==='aL'?1:-1)*gS*gA*.8)),w,dt);sprO(b[a],'z',p[a+'z']??RP[a+'z']??0,w,dt);spr(b[a],'y',p[a+'y']??0,w,dt);const fa=b[a+'f'];if(fa)sprO(fa,'x',p[a+'f']??RP[a+'f']??0,w,dt)}
 
- if(b.lL&&!b.lLk){spr(b.lL,'x',p.lL??(air?-.5:gS*gA),w,dt);spr(b.lR,'x',p.lR??(air?.3:-gS*gA),w,dt)}
+ if(b.lL&&!b.lLk){spr(b.lL,'x',p.lL??(air?-.5:gS*gA*gK-.95*ds),w,dt);spr(b.lR,'x',p.lR??(air?.3:-gS*gA*gK+.75*ds),w,dt)}
  if(b.lL){spr(b.lL,'z',p.lLz??0,w,dt);spr(b.lR,'z',p.lRz??0,w,dt)}
  // figures with knees (b.lLk/b.lRk shin groups): the hips drop with the crouch and the knees bend so the feet stay planted
  // (two equal segments: thigh tips forward by acos(d/H), the knee folds back by twice that, the foot levels out again)
@@ -260,9 +288,10 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
    const T0=Math.min(H*.6,Math.max(0,(p.crouch||0)+(f.rx&&f.rx.R.kn?f.rx.R.kn*.35*rxEnv(f):0))),D0=H-T0,tt=Math.acos(Math.max(-1,Math.min(1,(A*A+D0*D0-B*B)/(2*A*D0)))),w=Math.min(40,2.15*(f.prate||14)),e=(b.thS??0)-tt,v=b.thV||0,ex=Math.exp(-w*dt),q=v+w*e;
    b.thS=Math.max(0,tt+(e+q*dt)*ex);b.thV=(v-w*q*dt)*ex;const sn=A*Math.sin(b.thS);b.crS=Math.max(0,H-(A*Math.cos(b.thS)+Math.sqrt(Math.max(0,B*B-sn*sn))))}
   const c=b.crS,th1=b.thS,th2=Math.asin(Math.max(-1,Math.min(1,A*Math.sin(th1)/B))),th=th1;
-  const tg={lL:p.lL??(air?-.5:gS*gA),lR:p.lR??(air?.3:-gS*gA)};
+  const tg={lL:p.lL??(air?-.5:gS*gA*gK-.95*ds),lR:p.lR??(air?.3:-gS*gA*gK+.75*ds)};
   for(const l of ['lL','lR']){const L=b[l];L.position.y=b.hipY0-c;{const u=L.userData,e=(u.base??0)-tg[l],v=u.baseV||0,ex=Math.exp(-w*dt),q=v+w*e;u.base=tg[l]+(e+q*dt)*ex;u.baseV=(v-w*q*dt)*ex}L.rotation.x=L.userData.base-th;const kn=b[l+'k'];if(p[l+'k']!=null)spr(kn,'x',p[l+'k'],w,dt);else{kn.rotation.x=th1+th2;kn.userData.sv_x=0}const ft=b[l+'ft'];if(ft)ft.rotation.x=-(L.rotation.x+kn.rotation.x)*(air?.6:1)}}
- if(b.body){sprO(b.body,'x',p.lean??0,w,dt,.7);sprO(b.body,'y',p.twist??0,w,dt,.7);if(b.body.userData.y0==null)b.body.userData.y0=b.body.position.y;b.body.position.y=b.body.userData.y0+Math.sin(t*3+(f.key==='b'?1:0))*.012+(b.lLk?-(b.crS||0):(p.crouch?-p.crouch:0))}
+ if(ds>.01)f.o.position.y+=.12*ds*(f.h||1.8)/1.8;
+ if(b.body){sprO(b.body,'x',p.lean??(.35*ds),w,dt,.7);sprO(b.body,'y',p.twist??0,w,dt,.7);if(b.body.userData.y0==null)b.body.userData.y0=b.body.position.y;b.body.position.y=b.body.userData.y0+Math.sin(t*3+(f.key==='b'?1:0))*.012+(b.lLk?-(b.crS||0):(p.crouch?-p.crouch:0))}
  if(b.head&&(p.look!=null||b.head.rotation.x))spr(b.head,'x',p.look??0,w,dt);
  // badly hurt (last stage of battle damage): shoulders heave, a slight stoop and an occasional sway on his feet
  if(f.dmg>=3&&b.body&&p.lean==null&&!f.won){b.body.rotation.x+=(.16+Math.sin(t*5.5)*.05-b.body.rotation.x)*k;b.body.position.y-=.03+Math.abs(Math.sin(t*5.5))*.02;b.body.rotation.z=Math.sin(t*1.3)*.04}else if(b.body&&b.body.rotation.z)b.body.rotation.z*=.9;

@@ -117,7 +117,9 @@ MV.league=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K,me,
  K.at(.6,()=>{if(me.o===o0)K.aura(me,.9,.18,0x3a0a14,0xd04050)});return .6};
 // Crumbling Touch (the card: his hand on an arm, the flesh crumbling under his fingers): he darts in and closes his
 // hand on the enemy's arm, all five fingers; cracks spread from his grip and what guards them flakes away to dust
-MV.shig_crumble=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const to=spotBy(K,me,foe,1.0);runTo(K,me,to,.05,.25,1.6);
+MV.shig_crumble=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const to=spotBy(K,me,foe,.6);K.flag(me,'touch',1.4);runTo(K,me,to,.05,.25,1.6);
+ // all five fingers close on the enemy's arm (hand IK onto the nearer elbow, following it as they flinch)
+ K.at(.3,()=>{if(me.o===o0)S3.reach(me,'aR',S3.grabAt(me,foe,'elbow',null,'aR'),.75)});
  swing(K,me,[[0,REST],[.2,{aR:-.9,aRz:.3,aRf:-.6,lean:.25,crouch:.15,lL:-.4,lR:.3}],[.36,{aR:-1.35,aRz:-.15,aRf:-.3,lean:.3,crouch:.18},'snap'],[1.0,{aR:-1.35,aRz:-.15,aRf:-.3,lean:.25,crouch:.15}],[1.3,REST]],{hold:.05,rate:24});
  K.at(.38,()=>{K.flag(foe,'hold',.8);K.pose(foe,{aR:-.6,aRz:.3,aL:-.2,look:.2,lean:-.1,crouch:.1},.8);const p=K.chest(foe);
   // the guard flaking off: a pale shell round them cracking into flakes that drift down to dust

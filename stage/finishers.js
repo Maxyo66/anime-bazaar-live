@@ -20,7 +20,8 @@ const line=(a,b)=>k=>a.clone().lerp(b,k);
 // chunks that fly, fall, bounce once and settle - and stay (persist) as rubble
 function chunks(K,p,n,col,spd=4,size=.22,dir=null,keep=true){for(let i=0;i<n;i++){const s=size*(.5+Math.random());const m=K.box(s,s*.8,s*1.1,Array.isArray(col)?col[i%col.length]:col);m.castShadow=true;m.position.copy(p).add(K.V((Math.random()-.5)*.4,Math.random()*.4,(Math.random()-.5)*.4));
  const v=K.V((Math.random()-.5)*spd,spd*(.5+Math.random()*.8),(Math.random()-.5)*spd);if(dir)v.addScaledVector(dir,spd*.8);const w=K.V(Math.random()*8,Math.random()*8,0);let rest=false;
- K.add(m,(e,dt)=>{dt=dt||.016;if(!rest){v.y-=9.8*dt;m.position.addScaledVector(v,dt);m.rotation.x+=w.x*dt;m.rotation.y+=w.y*dt;if(m.position.y<s*.4){m.position.y=s*.4;if(v.y<-2){v.y*=-.3;v.x*=.5;v.z*=.5;w.multiplyScalar(.4)}else{rest=true;m.rotation.x=Math.round(m.rotation.x/(Math.PI/2))*(Math.PI/2);m.rotation.z=0;restOn(K,m)}}}return keep||e.t<2.5})}}
+ // kept rubble lives in the world and its updater ends once it settles (it used to tick for the rest of the fight)
+ if(keep)K.world(m);K.add(keep?K.group():m,(e,dt)=>{dt=dt||.016;if(!rest){v.y-=9.8*dt;m.position.addScaledVector(v,dt);m.rotation.x+=w.x*dt;m.rotation.y+=w.y*dt;if(m.position.y<s*.4){m.position.y=s*.4;if(v.y<-2){v.y*=-.3;v.x*=.5;v.z*=.5;w.multiplyScalar(.4)}else{rest=true;m.rotation.x=Math.round(m.rotation.x/(Math.PI/2))*(Math.PI/2);m.rotation.z=0;restOn(K,m)}}}return keep?!rest&&e.t<8:e.t<2.5})}}
 // ---------- breakable structures (Max 2026-12-11) ----------
 // A wall, fence, pillar or cliff face is built from separate pieces (bricks, blocks, planks, panels, rock slabs) and
 // stands on the stage from the start of the fight (S3.finSet places it where that finisher will need it). hit() breaks
@@ -137,9 +138,10 @@ let _gb=null,_gbT=-1,_gbW=null;function groundBoxes(K){const s=ST();if(_gb&&_gbW
  _gb=out;_gbT=s.t;_gbW=s.world;return out}
 function onGround(K,p){const s=ST();if(!s||!s.world)return true;const b=groundBoxes(K);for(let i=0;i<b.length;i+=5){const y=b[i+4];if(y>.35||y<=-.25)continue;if(p.x>=b[i]&&p.x<=b[i+1]&&p.z>=b[i+2]&&p.z<=b[i+3])return true}return false}
 function crater(K,p,r=1.4,col=0x4a4038,rock=[0x6a6058,0x5a5048,0x7a7064],sz=1,grow=.3){const c=p.clone().setY(.02);K.scorch(c,r,0x1a1612,.85,60);
- // the bowl opens out and the rim is shoved up over 'grow' seconds (it forms with the blast, it doesn't pop in)
- const disc=new K.T.Mesh(new K.T.CircleGeometry(r*.8,20),K.BM(col,.9));disc.rotation.x=-Math.PI/2;disc.position.copy(c).setY(.025);disc.scale.setScalar(.02);K.add(disc,(e)=>{disc.scale.setScalar(Math.max(.02,easeOut(clamp01(e.t/grow))));return true});
- for(let i=0;i<14;i++){const a=i/14*Math.PI*2+Math.random()*.2,s=(.18+Math.random()*.22)*sz,q=K.V(c.x+Math.cos(a)*r,0,c.z+Math.sin(a)*r);if(!onGround(K,q))continue;const m=K.box(s*1.4,s,s,rock[i%rock.length],q.x,-s,q.z);m.rotation.set(Math.random()*.6,a,Math.random()*.6);const d0=Math.random()*.3;K.add(m,(e)=>{m.position.y=-s+s*1.35*easeOut(clamp01((e.t-d0*grow)/grow));return true})}
+ // the bowl opens out and the rim is shoved up over 'grow' seconds (it forms with the blast, it doesn't pop in); the
+ // pieces then stay as scenery (world), so their updaters stop instead of running for the rest of the fight
+ const disc=new K.T.Mesh(new K.T.CircleGeometry(r*.8,20),K.BM(col,.9));disc.rotation.x=-Math.PI/2;disc.position.copy(c).setY(.025);disc.scale.setScalar(.02);K.world(disc);K.add(K.group(),(e)=>{disc.scale.setScalar(Math.max(.02,easeOut(clamp01(e.t/grow))));return e.t<grow});
+ for(let i=0;i<14;i++){const a=i/14*Math.PI*2+Math.random()*.2,s=(.18+Math.random()*.22)*sz,q=K.V(c.x+Math.cos(a)*r,0,c.z+Math.sin(a)*r);if(!onGround(K,q))continue;const m=K.box(s*1.4,s,s,rock[i%rock.length],q.x,-s,q.z);m.rotation.set(Math.random()*.6,a,Math.random()*.6);const d0=Math.random()*.3;K.world(m);K.add(K.group(),(e)=>{m.position.y=-s+s*1.35*easeOut(clamp01((e.t-d0*grow)/grow));return e.t<grow*(1+d0)})}
  K.dust(c,10,.4,0x9a9080,1.4);K.flatRing(c.clone().setY(.06),0xe0d8c8,r*1.6,.4,.6)}
 // cracks running out across the ground from a point
 // ground cracks from an impact at p: a spider-web of fractures like real broken ground or paving. n main cracks run out
@@ -2198,6 +2200,7 @@ FIN.mahito=(K,me,foe)=>{const T=K.T,f=fwd(K,me),sd=K.V(f.z,0,-f.x),A=foe.pos.clo
  const S=A.clone().addScaledVector(sd,-.78).addScaledVector(A.clone().sub(M0).setY(0).normalize(),-.15);// from the side, so both stay in view
  K.at(1.5,()=>{const p0=me.pos.clone();carry(K,me,0,.55,k=>p0.clone().lerp(S,ease(k)))});
  K.at(1.5,()=>TJswing(K,me,[[0,{}],[.15,{lL:-.5,lR:.35}],[.3,{lL:.35,lR:-.5}],[.45,{lL:-.3,lR:.2}],[.62,{lL:0,lR:0,aR:-1.5,aRz:.05,aRf:-.15,lean:.12,look:.05},'snap'],[1.8,{aR:-1.5,aRz:.05,aRf:-.15,lean:.12}],[2.2,{aR:-.3,lean:0}]],{hold:2.3,rate:16}));
+ K.at(2.02,()=>S3.reach(me,'aR',S3.grabAt(me,foe,'chest'),1.25));// the palm lands flat on the chest and stays on it
  K.at(2.12,()=>{K.impact(.1,1.8);const p=K.chest(foe);K.ring(p,0x9ab0d0,.35,.25,.7);for(let i=0;i<6;i++){const g2=K.glow(.08,0xa8c0e8,.7);g2.castShadow=false;g2.position.copy(p);const v=K.V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(1.2);K.add(g2,(e,dt)=>{g2.position.addScaledVector(v,dt||.016);g2.material.opacity=.7*(1-e.t/.5);return e.t<.5})}});
  // Idle Transfiguration: the body bloats and warps, then crumples
  K.at(2.2,()=>{const b=foe.b,sv={};['aR','aL','head','body','lL','lR'].forEach(k=>{if(b[k])sv[k]=b[k].scale.clone()});foe.flags.hold=K.now()+30;

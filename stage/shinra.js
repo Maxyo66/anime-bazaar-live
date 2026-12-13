@@ -42,7 +42,7 @@ F.shinra={height:1.72,build:K=>{const {g,b}=body(K,{top:COAT,pants:COAT,eye:0xd8
 // AWAY from the way he is moving (straight down when he hovers, trailing back and down when he flies), so the fire
 // always looks like it is pushing him, whatever his legs are doing
 function feet(K,who,t0,dur,o={}){K.at(t0,()=>{const b=who.b;if(!b)return;const legH=b.legH||.7;const fs=[],UP=K.V(0,1,0);
- for(const k of [b.lLk,b.lRk]){if(!k)continue;const g=K.group();for(let i=0;i<5;i++){const m=flame(K,(o.s||.9)*(.75+i*.1),o.col);m.position.set((i%2-.5)*.07,0,((i>>1)-1)*.05);g.add(m)}g.userData.k=k;g.position.set(0,-50,0);K.add(g,()=>true);fs.push(g)}
+ for(const k of [b.lLk,b.lRk]){if(!k)continue;const g=K.group();for(let i=0;i<5;i++){const m=flame(K,(o.s||.9)*(.75+i*.1),o.col);m.position.set((i%2-.5)*.07,0,((i>>1)-1)*.05);g.add(m)}g.userData.k=k;g.position.set(0,-50,0);K.add(g,()=>!!g.parent);fs.push(g)}
  const o0=who.o;let last=who.pos?who.pos.clone():null;const v=K.V(),dir=K.V(0,-1,0),tgt=K.V();
  K.add(K.group(),(e,dt)=>{const live=who.o===o0&&o0.parent;if(!live||e.t>dur){fs.forEach(g=>g.parent&&g.parent.remove(g));return false}
   if(who.pos&&last&&dt){v.copy(who.pos).sub(last).divideScalar(Math.max(dt,.001));last.copy(who.pos)}const sp=v.length();
@@ -341,7 +341,7 @@ MV.shinra_arthur=(K,me,foe)=>{const n=fIn(K,me,foe,'arthur',1.1);const ex=S3.art
 // cups the heat round Shinra as a guard
 function sprite(K){const g=K.group();const c=new K.T.Mesh(new K.T.IcosahedronGeometry(.17,1),K.BM(0xffa030,.95));g.add(c);for(const sd of [-1,1])g.add(K.box(.035,.05,.02,0x3a1a0a,sd*.05,.03,.16));g.add(K.box(.06,.02,.02,0x3a1a0a,0,-.04,.165));for(let i=0;i<3;i++){const m=flame(K,.35);m.position.set((i-1)*.07,.08,0);g.add(m)}g.traverse(m=>{if(m.isMesh)m.castShadow=false});return g}
 MV.shinra_maki=(K,me,foe)=>{const n=fIn(K,me,foe,'maki',1.05);const sp=[sprite(K),sprite(K)];sp.forEach(x=>x.scale.setScalar(2));
- K.at(.5,()=>{face(n,K.chest(foe));P(n,{aR:-1.2,aRz:-.5,aRf:-.6,aL:-1.2,aLz:.5,aLf:-.6,look:.1});sp.forEach((s,i)=>{s.position.copy(nChest(K,n));K.add(s,(e)=>{if(s.userData.go)return true;const a=e.t*4+i*Math.PI;s.position.copy(nChest(K,n)).add(K.V(Math.cos(a)*.6,.2+Math.abs(Math.sin(e.t*7+i))*.25,Math.sin(a)*.6));s.lookAt(K.s.cam.position);return e.t<3})})});
+ K.at(.5,()=>{face(n,K.chest(foe));P(n,{aR:-1.2,aRz:-.5,aRf:-.6,aL:-1.2,aLz:.5,aLf:-.6,look:.1});sp.forEach((s,i)=>{s.position.copy(nChest(K,n));K.add(s,(e)=>{if(s.userData.go)return !!s.parent;const a=e.t*4+i*Math.PI;s.position.copy(nChest(K,n)).add(K.V(Math.cos(a)*.6,.2+Math.abs(Math.sin(e.t*7+i))*.25,Math.sin(a)*.6));s.lookAt(K.s.cam.position);return e.t<3})})});
  K.at(1.2,()=>sp.forEach((s,i)=>K.at(i*.18,()=>{s.userData.go=1;const a=s.position.clone(),tg=K.chest(foe);K.add(K.group(),(e)=>{const k=clamp01(e.t/.4);s.position.lerpVectors(a,tg,k);s.position.y+=Math.sin(k*Math.PI*2)*.35*(1-k);if(k>=1){s.parent&&s.parent.remove(s);blast(K,tg,.5);K.impact(.06,1.4);K.knock(foe,.5,.1);return false}return true})})));
  K.at(1.8,()=>{P(n,{aR:-.8,aRz:-.4,aRf:-1.0,aL:-.8,aLz:.4,aLf:-1.0});K.aura(me,.5,.3,0xffa040,0xffe8c0)});K.at(2.2,()=>P(n,{}));S3.ex(K,n,me,2.3,'walk',{pre:'thumb',speed:2.8});return 1.62};
 

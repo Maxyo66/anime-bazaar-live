@@ -210,7 +210,7 @@ MV.kisame_sharks=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hol
  swing(K,me,[[0,REST],[.3,{aR:-1.3,aRz:-.6,aRf:-1.1,aL:-1.3,aLz:.6,aLf:-1.1,crouch:.15,look:-.05}],[.55,{aR:-2.6,aRz:.3,aRf:-.2,aL:-2.6,aLz:-.3,aLf:-.2,lean:-.12,look:.1},'io'],[.85,{aR:-1.5,aRz:.1,aRf:-.1,aL:-1.5,aLz:-.1,aLf:-.1,lean:.12},'snap'],[2.1,{aR:-1.45,aL:-1.45,lean:.1}],[2.5,REST]],{rate:12});
  // the wall of water behind him: one continuous heaving sheet (not blocks) - deep blue at the foot, lighter as it thins
  // toward the top, a churning white crest, the face rippling as it rises; spray and drops shed off the crest
- K.at(.4,()=>{if(me.o!==o0)return;const T=K.T,c=me.pos.clone().addScaledVector(f,-1.4);const W=K.group();W.position.copy(c);W.rotation.y=Math.atan2(f.x,f.z);K.add(W,()=>true);
+ K.at(.4,()=>{if(me.o!==o0)return;const T=K.T,c=me.pos.clone().addScaledVector(f,-1.4);const W=K.group();W.position.copy(c);W.rotation.y=Math.atan2(f.x,f.z);K.add(W,()=>!!W.parent);
   const NX=36,NY=10,geo=new T.PlaneGeometry(6,1,NX,NY);const pos=geo.attributes.position,col=new Float32Array(pos.count*3);geo.setAttribute('color',new T.BufferAttribute(col,3));
   const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.82,side:T.DoubleSide,depthWrite:false});mat.userData.own=true;const sheet=new T.Mesh(geo,mat);sheet.castShadow=false;W.add(sheet);
   const back=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x1a4a8a,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false}));back.material.userData.own=true;back.position.z=-.25;back.castShadow=false;W.add(back);

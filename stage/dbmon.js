@@ -139,8 +139,8 @@ MV.ginyu_pose=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K
 // out of it into the enemy
 MV.ginyu_recoome=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.4);const spot=beside(K,me,foe,1.1).addScaledVector(f,.2);let R=null;
  member(K,me,foe,'recoome',spot,0,1.5,(g,b,t)=>{R=g;b.mouth.visible=t>.3&&t<1.3;b.body.rotation.x=t<.3?.15*t/.3:t<1.3?.15:0;b.head.rotation.x=t>.3&&t<1.3?-.2:0;b.aR.rotation.x=b.aL.rotation.x=-.3;b.aR.rotation.z=.4;b.aL.rotation.z=-.4;if(t<1.3){b.lL.rotation.x=-.4;b.lR.rotation.x=.4}});
- K.at(.8,()=>{if(!R)return;const rb=R.userData.b;const L=K.group();K.add(L,()=>true);let bm=null;
-  K.add(K.group(),(e)=>{R.updateMatrixWorld(true);const from=rb.head.localToWorld(K.V(0,.07,.2)),to=K.chest(foe);if(!bm){bm=beam(K,.22,0xf05aa8,0xffe0f0);bm.castShadow=false;K.add(bm,()=>true)}aimAt(bm,from,to);const Lz=from.distanceTo(to);const k=Math.min(1,e.t/.12);bm.setLen(Lz*k);bm.setR(1+Math.sin(e.t*40)*.06);
+ K.at(.8,()=>{if(!R)return;const rb=R.userData.b;const L=K.group();K.add(L,()=>!!L.parent);let bm=null;
+  K.add(K.group(),(e)=>{R.updateMatrixWorld(true);const from=rb.head.localToWorld(K.V(0,.07,.2)),to=K.chest(foe);if(!bm){bm=beam(K,.22,0xf05aa8,0xffe0f0);bm.castShadow=false;K.add(bm,()=>!!bm.parent)}aimAt(bm,from,to);const Lz=from.distanceTo(to);const k=Math.min(1,e.t/.12);bm.setLen(Lz*k);bm.setR(1+Math.sin(e.t*40)*.06);
    if(e.t>.12&&Math.random()<.4)K.knock(foe,.05,0);if(e.t>=.75){bm.parent&&bm.parent.remove(bm);L.parent&&L.parent.remove(L);return false}return true});
   K.at(.12,()=>{K.impact(.1,2.6);K.knock(foe,.5,.08);K.pose(foe,{lean:-.3,crouch:.2,aR:-.6,aL:-.6},.7)})});
  K.lamp(0xff70b0,(e)=>e.t<1.6&&e.t>.75&&[K.chest(foe),.35],.45);return .92};
@@ -149,7 +149,7 @@ MV.ginyu_recoome=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.4);const spo
 // souls pass each other in the light, and the enemy is left reeling, stiff, not sure whose body they are in
 MV.ginyu_change=(K,me,foe)=>{const o0=me.o;hold(K,me,2.3);
  swing(K,me,[[0,REST],[.4,{aR:-1.4,aRz:1.3,aL:-1.4,aLz:-1.3,lean:-.25,look:.4,crouch:.15},'io'],[.55,{aR:-1.5,aRz:1.45,aL:-1.5,aLz:-1.45,lean:-.3,look:.45}],[1.6,{aR:-1.5,aRz:1.45,aL:-1.5,aLz:-1.45,lean:-.3,look:.45}],[2.1,REST]],{rate:12});
- K.at(.55,()=>{if(me.o!==o0)return;let bm=null;K.add(K.group(),(e)=>{if(me.o!==o0){bm&&bm.parent&&bm.parent.remove(bm);return false}const from=K.chest(me).addScaledVector(fwd(K,me),.2),to=K.chest(foe);if(!bm){bm=beam(K,.3,0xf0d040,0xfffbe0);bm.castShadow=false;K.add(bm,()=>true)}aimAt(bm,from,to);
+ K.at(.55,()=>{if(me.o!==o0)return;let bm=null;K.add(K.group(),(e)=>{if(me.o!==o0){bm&&bm.parent&&bm.parent.remove(bm);return false}const from=K.chest(me).addScaledVector(fwd(K,me),.2),to=K.chest(foe);if(!bm){bm=beam(K,.3,0xf0d040,0xfffbe0);bm.castShadow=false;K.add(bm,()=>!!bm.parent)}aimAt(bm,from,to);
    bm.setLen(from.distanceTo(to)*Math.min(1,e.t/.15));bm.setR(1+Math.sin(e.t*30)*.08);if(e.t>=1.0){bm.parent&&bm.parent.remove(bm);return false}return true})});
  // the two souls: pale copies of each fighter drifting along the beam past each other
  K.at(.75,()=>{if(me.o!==o0)return;const a=me.o,b2=foe.o;const ga=ghostMesh(K,a,.45,.6),gb=ghostMesh(K,b2,.45,.6);const pa=me.pos.clone(),pb=foe.pos.clone();ga.scale.multiplyScalar(.6);gb.scale.multiplyScalar(.6);
