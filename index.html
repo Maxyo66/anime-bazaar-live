@@ -10042,6 +10042,48 @@ const foeOf105=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
   if(side&&side.items&&side.items.some(o=>!o.broken&&o.def.overShield108)){const over=Math.round(((side.healCast||0)-hc)-(side.hp-hb));if(over>0){side.shield=(side.shield||0)+over;if(F&&!F.skipping)pop(side,'+'+over,'shield')}}};
 }
 
+// #113 Balance from live stats + sims (Claude 2026-12-13, Max picked "All 4 steps" on https://claude.ai/artifact/TAB3qKQtFmwqLBEsP1p7Q7):
+// make the Workshop / Relic Hoard / Wardrobe neutral builds playable, lift the weakest neutrals, trim Jericho 941 + Great Fireball,
+// and buff Frieren and Denji (weak in isolated bot runs; Goku/Gojo buffs dropped after re-check). Values only; every effect keeps its kind.
+{
+ const fxOf=(d,t)=>d.fx.find(f=>f.t===t);
+ const BAL113={
+  dragon_balls:d=>{fxOf(d,'shield').v=44;d.cd=7;d.wish108.heal=.4;d.wish108.charge=3},
+  purgatory_armor:d=>{fxOf(d,'shield').v=30;d.cd=8;fxOf(d,'shieldStrike108').k=45},
+  gate_babylon:d=>{fxOf(d,'dmg').v=16;d.cd=9},
+  eva01:d=>{fxOf(d,'dmg').v=72;d.cd=12;d.onAllyUse.fx[0].v=1.5},
+  predator:d=>{d.cd=12},
+  adamantine:d=>{const f=fxOf(d,'shield');f.v=22;f.per.v=5},
+  fire_rat_robe:d=>{fxOf(d,'shield').v=28},
+  drum:d=>{fxOf(d,'shield').v=12},
+  typhoon_coat:d=>{fxOf(d,'shield').v=28},
+  subaru_tracksuit:d=>{fxOf(d,'shield').v=8},
+  chain_jail:d=>{fxOf(d,'shield').v=20},
+  gravity_room:d=>{fxOf(d,'charge').v=2.5},
+  umbilical:d=>{fxOf(d,'charge').v=1.5},
+  five_leaf:d=>{fxOf(d,'charge').v=1.5},
+  fire_fist:d=>{fxOf(d,'convert').v=5},
+  ifrit_ember:d=>{fxOf(d,'empower').v=2},
+  mana_crystal:d=>{fxOf(d,'empower').v=5},
+  full_counter:d=>{fxOf(d,'convert').v=70},
+  berserker_armor:d=>{fxOf(d,'convert').v=30},
+  jericho:d=>{fxOf(d,'dmg').v=3;fxOf(d,'critChargeSelf107').v=.5},
+  great_fireball:d=>{fxOf(d,'dmg').v=12;fxOf(d,'burn').v=3},
+  // heroes (step 4)
+  judradjim:d=>{fxOf(d,'dmg').v=30},
+  mimic:d=>{fxOf(d,'dmg').v=34},
+  barrier_break:d=>{fxOf(d,'dmg').v=56;d.cd=12},
+  eisen:d=>{fxOf(d,'dmg').v=42},
+  head_chainsaw:d=>{fxOf(d,'dmg').v=5},
+  chainsaw_rip:d=>{fxOf(d,'dmg').v=22},
+  kishibe:d=>{fxOf(d,'dmg').v=20},
+  beam:d=>{fxOf(d,'dmg').v=20},
+  angel_devil:d=>{fxOf(d,'drain').v=11},
+  blood_hammer:d=>{fxOf(d,'dmg').v=30},
+ };
+ for(const [id,f] of Object.entries(BAL113)){if(!ITEMS[id])throw new Error('BAL113 missing '+id);f(ITEMS[id])}
+ window.BAL113=BAL113;
+}
 const ALL_SHOP=Object.values(ITEMS).filter(d=>!d.special&&(d.hero==='fuuko'||!LEGACY_HEROES.some(h=>h.id===d.hero))).map(d=>d.id);
 
 // fusion recipes: [hero, a, b, result, tierBonus]
