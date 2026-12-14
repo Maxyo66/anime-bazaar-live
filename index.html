@@ -8191,7 +8191,7 @@ Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],
  jericho:['jericho','#4a5a8a'],wind_scar:['windscar','#f0e0a0',{big:true}]});
 // ---- end #102 sigs ----
 // ================= settings =================
-const SET=Object.assign({detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
+const SET=Object.assign({detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,ambience:true,haptics:false,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
 SET.animeVoices=SET.animeVoices!==false;
 function applySettings(){
   VFX.setCfg({level:SET.anim,shake:SET.shake,cinematics:SET.cinematics});
@@ -12388,6 +12388,7 @@ function sidePan(side){try{if(side&&STG.on&&window.STAGE3D&&STAGE3D.screenX){con
 function sfx(n,pan=0){
   if(!AUDIO.sfxOn||!AUDIO.ctx||!SFX[n])return;
   const now=performance.now();if(now-(AUDIO.last[n]||0)<45)return;AUDIO.last[n]=now;AUDIO.curPan=pan;try{SFX[n]()}finally{AUDIO.curPan=0}
+  if(n==='crit'){stageDuck(.45);buzz(30)}else if(n==='win'||n==='lose')buzz([30,50,70]);
 }
 // Procedural pentatonic loop: calmer in the bazaar, faster with hi-hats during fights
 const MUS={timer:null,next:0,step:0,prog:[57,53,55,52],scale:[0,3,5,7,10,12]};
@@ -12426,6 +12427,42 @@ function primeCustomAudio(){
  const limiter=c.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.16;limiter.connect(AUDIO.sfxGain);state.bus=limiter;
  if(window.AB_BANK_GO)AB_BANK_GO();state.ready=(window.AB_BANK||Promise.resolve()).then(()=>Promise.all(Object.entries(window.CUSTOM_AUDIO_BANK||{}).map(async([key,encoded])=>{try{const raw=atob(encoded),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);state.buffers[key]=await c.decodeAudioData(u.buffer)}catch(e){console.warn('Custom sound unavailable:',key)}})));return state.ready;
 }
+// STAGE-AUDIO-1214 (Max's rendering list, second batch 12-14): while the pixel stage is up, each arena gets
+//  - a little room echo: a reverb send off the sound-effects bus, sized by the arena (open field, street, hall, cave),
+//  - a quiet ambience bed (wind, rain, fire crackle, night crickets, city hum, market murmur, low drone, cave drips),
+//  - landing thuds that sound like the floor (grass, stone, wood, sand, metal, ice), panned to where the fighter lands,
+//  - ducking: the ambience and the echo dip for a moment under crits and attack sounds, so big hits stay clear.
+// All synthesised (no files), all under the sound-effects volume, off with Settings > Arena ambience.
+// buzz(): opt-in phone vibration on crits and knockouts (Settings > Vibrate on big hits; off by default).
+const STAU={};
+function buzz(p){try{if(SET.haptics&&STG.on&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function stageAudioStop(){const c=AUDIO.ctx;clearInterval(STAU.timer);STAU.timer=0;const a=STAU.ag,cv=STAU.cv,src=STAU.src||[];STAU.ag=STAU.cv=null;STAU.src=[];if(!c||!a)return;
+  const t=c.currentTime;try{a.gain.cancelScheduledValues(t);a.gain.setValueAtTime(a.gain.value,t);a.gain.linearRampToValueAtTime(0,t+.4);if(STAU.wg){STAU.wg.gain.setTargetAtTime(0,t,.2)}}catch(e){}
+  setTimeout(()=>{for(const s of src)try{s.stop()}catch(e){}try{a.disconnect()}catch(e){}if(cv)try{AUDIO.sfxGain.disconnect(cv);cv.disconnect()}catch(e){}},700)}
+function stageAudioStart(){stageAudioStop();const c=AUDIO.ctx;if(!c||!AUDIO.sfxOn||SET.ambience===false||!window.STAGE3D||!STAGE3D.arena||!AUDIO.sfxGain)return;const A=STAGE3D.arena();if(!A)return;STAU.arena=A;
+  // room echo: decaying stereo noise as the impulse response
+  const len={open:.35,street:.7,hall:1.5,cave:2.2}[A.room]||.4,wet={open:.06,street:.12,hall:.2,cave:.24}[A.room]||.08,n=Math.floor(c.sampleRate*len),ir=c.createBuffer(2,n,c.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,A.room==='cave'?2.2:3)}
+  const cv=c.createConvolver();cv.buffer=ir;const wg=c.createGain();wg.gain.value=wet;cv.connect(wg);wg.connect(AUDIO.master);AUDIO.sfxGain.connect(cv);STAU.cv=cv;STAU.wg=wg;STAU.wet=wet;
+  // ambience bed: one looped noise buffer (3 s, so the loop isn't heard) through a filter per kind
+  const ag=c.createGain();ag.gain.value=0;ag.connect(AUDIO.sfxGain);STAU.ag=ag;STAU.src=[];
+  if(!AUDIO.nbuf3){AUDIO.nbuf3=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const d=AUDIO.nbuf3.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const bed=(type,f,q,vol,lfo=0)=>{const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=AUDIO.nbuf3;s.loop=true;s.loopStart=Math.random()*2;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(ag);s.start();STAU.src.push(s);
+   if(lfo){const o=c.createOscillator(),og=c.createGain();o.frequency.value=lfo;og.gain.value=vol*.6;o.connect(og);og.connect(g.gain);o.start();STAU.src.push(o)}};
+  const drone=(f,vol)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(ag);o.start();STAU.src.push(o)};
+  const tick=(fn,ms)=>{STAU.timer=setInterval(()=>{if(!STG.on||!STAU.ag||F&&F.paused)return;fn()},ms)};
+  ({wind:()=>bed('lowpass',480,.7,.05,.11),rain:()=>{bed('bandpass',3200,.5,.05);bed('lowpass',300,.7,.02)},fire:()=>{bed('lowpass',260,.7,.04,.2);tick(()=>{if(Math.random()<.5)noise(.03,.03+Math.random()*.03,2400,Math.random()*.3,'highpass',ag)},400)},
+    night:()=>{bed('lowpass',400,.7,.018,.07);tick(()=>{if(Math.random()<.6)for(let i=0;i<3;i++)tone(4300+Math.random()*300,.04,'sine',.006,0,i*.09,ag)},1100)},
+    city:()=>bed('lowpass',220,.7,.045,.05),market:()=>bed('bandpass',520,.8,.04,.23),drone:()=>{drone(55,.03);drone(82.4,.014);bed('lowpass',180,.7,.02)},
+    drip:()=>{bed('lowpass',380,.7,.015);tick(()=>{if(Math.random()<.45)tone(1100+Math.random()*500,.12,'sine',.02,.55,0,ag)},900)}}[A.amb]||(()=>bed('lowpass',480,.7,.04,.11)))();
+  ag.gain.linearRampToValueAtTime(1,c.currentTime+1.5)}
+// big sounds push the ambience and the echo down for a moment
+function stageDuck(k){const c=AUDIO.ctx;if(!c||!STAU.ag)return;const t=c.currentTime;for(const [g,v] of [[STAU.ag.gain,1],[STAU.wg&&STAU.wg.gain,STAU.wet]]){if(!g)continue;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v*.35,t+.04);g.linearRampToValueAtTime(v,t+.04+k)}catch(e){}}}
+// a fighter lands: a soft thud that sounds like the arena's floor
+const LAND={grass:()=>noise(.09,.07,380),stone:()=>{noise(.06,.08,900);tone(95,.07,'sine',.05,.7)},wood:()=>{tone(150,.08,'triangle',.06,.7);noise(.04,.04,1400)},sand:()=>noise(.12,.07,600),
+  metal:()=>{tone(330,.1,'square',.018,.7);noise(.04,.05,2000)},ice:()=>{noise(.05,.05,2600,0,'highpass');tone(950,.05,'sine',.012,.8)}};
+function stageLand(key,v){if(!STG.on||!AUDIO.sfxOn||!AUDIO.ctx||!F||F.skipping||v<1.5)return;const now=performance.now();if(now-(STAU.landAt||0)<160)return;STAU.landAt=now;
+  const fn=LAND[(STAU.arena&&STAU.arena.surf)||'stone']||LAND.stone;AUDIO.curPan=sidePan({key});try{fn()}finally{AUDIO.curPan=0}}
 function stopCustomSounds(){CUSTOM_SOUND_STATE.epoch++;for(const v of CUSTOM_SOUND_STATE.voices){try{v.source.stop()}catch(e){}}CUSTOM_SOUND_STATE.voices=[];if(AUDIO.music)AUDIO.music.gain.value=SET.musicVol/100}
 async function customSound(key,{preview=false,light=false,budget=Infinity}={}){
  const state=CUSTOM_SOUND_STATE,epoch=state.epoch;
@@ -12440,6 +12477,7 @@ async function customSound(key,{preview=false,light=false,budget=Infinity}={}){
  const voice={source,gain,isVoice,key};state.voices.push(voice);if(isVoice){if(!preview)state.spoken.add(key);if(AUDIO.music)AUDIO.music.gain.setTargetAtTime(SET.musicVol/100*.35,now,.04)}
  source.onended=()=>{source.disconnect();gain.disconnect();state.voices=state.voices.filter(v=>v!==voice);if(isVoice&&AUDIO.music&&!state.voices.some(v=>v.isVoice))AUDIO.music.gain.setTargetAtTime(SET.musicVol/100,c.currentTime,.12)};
  if(!isVoice&&!preview&&Number.isFinite(budget)){const duration=Math.max(.04,Math.min(buffer.duration||budget,budget));gain.gain.setValueAtTime(gain.gain.value,now);gain.gain.setValueAtTime(gain.gain.value,now+Math.max(0,duration-.035));gain.gain.linearRampToValueAtTime(0,now+duration);source.start();source.stop(now+duration)}else source.start();
+ if(!preview&&!light)stageDuck(Math.min(.8,buffer.duration||.5));
  return true;
 }
 function attackSoundBudget(def,it){
@@ -13860,8 +13898,8 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
   const nm=String(F.b.name||'').split(' — ')[0].replace(/ \(.*\)$/,'');
   const okm=STAGE3D.mount(box,{a:STG.figFor(F.a),b:STG.figFor(F.b),skinA:F.a.skin&&F.a.skin.id,skinB:F.b.skin&&F.b.skin.id,ground:STAGE_FIGS.grounds[nm]||'market',fine:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
    speed:()=>!F||F!==fight?0:F.over?1:F.paused?0:(F.speed||1),shield:k=>F===fight&&F[k]?F[k].shield:0});
-  if(okm){row.classList.add('s3on');STG.on=true}done()}).catch(done)},
- stop(){STG.on=false;STG.delay={};STG.wait=false;STG.pend=[];if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
+  if(okm){row.classList.add('s3on');STG.on=true;STAGE3D.onLand=stageLand;try{stageAudioStart()}catch(e){}}done()}).catch(done)},
+ stop(){STG.on=false;STG.delay={};STG.wait=false;STG.pend=[];try{stageAudioStop()}catch(e){}if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
  // play the card on the stage; true = staged (skip the old card animation)
  play(me,foe,it,crit,light){if(!STG.on||!window.STAGE3D)return false;const d=STAGE3D.use(me.key,it.def.id,{crit,light});if(d<0)return false;STG.tick=F.ticks;STG.delay={a:d,b:d};return true},
  owns(it){return STG.on&&window.STAGE3D&&STAGE3D.hasMove(it.def.id)},
@@ -15429,7 +15467,7 @@ const ACT={
   labBack:()=>{stopCustomSounds();SCREEN='title'},
   labStop:()=>{stopCustomSounds();return 'norender'},
   labPlay:kind=>{playLab(kind);return 'norender'},
-  toggleSfx:()=>{AUDIO.sfxOn=!AUDIO.sfxOn;if(!AUDIO.sfxOn)stopCustomSounds();store.set('abSfx',AUDIO.sfxOn);ac();sfx('click');document.querySelectorAll('[data-act=toggleSfx]').forEach(b=>b.textContent=AUDIO.sfxOn?'🔊':'🔇');return 'norender'},
+  toggleSfx:()=>{AUDIO.sfxOn=!AUDIO.sfxOn;if(!AUDIO.sfxOn){stopCustomSounds();stageAudioStop()}else if(STG.on)stageAudioStart();store.set('abSfx',AUDIO.sfxOn);ac();sfx('click');document.querySelectorAll('[data-act=toggleSfx]').forEach(b=>b.textContent=AUDIO.sfxOn?'🔊':'🔇');return 'norender'},
   toggleMusic:()=>{AUDIO.musicOn=!AUDIO.musicOn;store.set('abMusic',AUDIO.musicOn);if(AUDIO.musicOn){ac();startMusic()}else stopMusic();document.querySelectorAll('[data-act=toggleMusic]').forEach(b=>b.style.opacity=AUDIO.musicOn?'':'.5');return 'norender'},
   choose:i=>{
     SCOUT=null;const c=S.choices[+i];S.sel=null;sfx('click');
@@ -15538,6 +15576,8 @@ function settingsHTML(){
    ${chk('combatLog','Combat log','Show the play-by-play under fights.')}
    <div class="sethd">Audio</div>
    ${rng('sfxVol','Sound effects volume')}${rng('musicVol','Music volume')}
+   ${chk('ambience','Arena ambience','Quiet wind, rain, fire or city sounds under fights, a little room echo, and footfalls that match the floor.')}
+   ${chk('haptics','Vibrate on big hits','Phones only: a short buzz on critical hits and knockouts.')}
    <div class="sethd">Privacy</div>
    ${chk('shareStats','Share anonymous run stats','When a run ends, its hero, difficulty, result, final board and fight results are sent without your name or profile, to help balance the game.')}
    <div class="setrow"><label>Your player profile<span class="small">To keep friends and the rival pool up to date, your player name and records (what an invite link already shows) are stored online. The game's developer can see them too, for example to see who plays the most.</span></label></div>
@@ -15548,7 +15588,7 @@ function settingsHTML(){
 }
 function openSettings(){let m=$('#settings');if(!m){m=document.createElement('div');m.id='settings';m.className='modal';document.body.appendChild(m)}m.innerHTML=settingsHTML()}
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.opt;if(!k)return;
-  SET[k]=e.target.type==='checkbox'?e.target.checked:+e.target.value;applySettings();if(e.target.type==='checkbox')openSettings();if(SCREEN==='combat'&&k==='combatLog')$('#app .wrap').classList.toggle('hide-log',!SET.combatLog)});
+  SET[k]=e.target.type==='checkbox'?e.target.checked:+e.target.value;applySettings();if(k==='ambience'){try{if(SET.ambience&&STG.on)stageAudioStart();else stageAudioStop()}catch(_){}}if(e.target.type==='checkbox')openSettings();if(SCREEN==='combat'&&k==='combatLog')$('#app .wrap').classList.toggle('hide-log',!SET.combatLog)});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.opt;if(!k||e.target.type!=='range')return;
   SET[k]=+e.target.value;applySettings();const s=e.target.parentElement.querySelector('.small');if(s)s.textContent=SET[k]+'%'});
 // ================= first-time tutorial: coach tips that appear once each during your first runs =================

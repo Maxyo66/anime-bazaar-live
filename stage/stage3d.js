@@ -23,7 +23,10 @@ S3.mount=function(el,cfg){
  R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.setPixelRatio(1);
  const scene=new T.Scene();
  const grad=new T.DataTexture(new Uint8Array(TOON),3,1,T.RedFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
- const LU={abT:{value:0},abCloud:{value:0},abCS:{value:.11},abCO:{value:new T.Vector2(3.1,7.7)},abSunXZ:{value:new T.Vector2()},abRimDir:{value:new T.Vector2(-.7,.7)},abRimCol:{value:new T.Color(0,0,0)},abWind:{value:new T.Vector2()}};
+ const LU={abT:{value:0},abCloud:{value:0},abCS:{value:.11},abCO:{value:new T.Vector2(3.1,7.7)},abSunXZ:{value:new T.Vector2()},abRimDir:{value:new T.Vector2(-.7,.7)},abRimCol:{value:new T.Color(0,0,0)},abWind:{value:new T.Vector2()},
+  // LOOK2-1214: fighters' feet (grass bends away), practical lights from the arena's own lamps and fires, ground-contact
+  // shade on props, leaf backlight
+  abFP:{value:[new T.Vector4(0,0,0,0),new T.Vector4(0,0,0,0)]},abPL:{value:[new T.Vector4(0,-99,0,1),new T.Vector4(0,-99,0,1)]},abPC:{value:[new T.Color(0,0,0),new T.Color(0,0,0)]},abAO:{value:0},abBack:{value:0}};
  const mats={},mkT=(c,v)=>{const m=new T.MeshToonMaterial({color:c,gradientMap:grad});m.userData.abKey=c;return lookMat({LU},m,v)},mat=c=>mats[c]||(mats[c]=mkT(c)),matV=(c,v)=>mats[v+':'+c]||(mats[v+':'+c]=mkT(c,v));
  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
  const camBase=new T.Vector3(),camRight=new T.Vector3(),camUp=new T.Vector3();
@@ -40,6 +43,7 @@ S3.mount=function(el,cfg){
  world.updateMatrixWorld(true);world.traverse(o=>{o.matrixAutoUpdate=false});world.matrixWorldAutoUpdate=false; // static scenery: no per-frame matrix work
  st.f={a:makeFighter(K,'a',cfg.a),b:makeFighter(K,'b',cfg.b)};
  try{lookSetup(st);rimSweep(st);lookAim(st)}catch(e){console.warn('stage look',e)}
+ try{warmUp(st)}catch(e){console.warn('stage warm-up',e)}
  // a true giant on the stage (UMA Autumn...): the camera pulls back so its whole body fits, keeping real proportions
  st.gz=Math.max(1,...['a','b'].map(k=>((st.f[k].def&&st.f[k].def.height)||1.8)/5.6));if(st.gz>1)size();
  // set dressing for each fighter's finisher (a wall to be smashed through, a tree, a pillar...): it stands on the stage
@@ -84,7 +88,7 @@ S3.aimCam=()=>{if(st)aimCam(st)};S3.sizeCam=()=>{if(st)size()};S3.VIEW0=VIEW0;
 S3.resetView=()=>{Object.assign(S3.view,VIEW0);try{localStorage.removeItem('ab_s3view')}catch(e){}if(st)aimCam(st)};
 S3.unmount=function(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.raf);s.ro.disconnect();s.io.disconnect();document.removeEventListener('visibilitychange',s.onVis);
  s.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ML=Array.isArray(o.material)?o.material:[o.material];for(const q of ML)if(!Object.values(s.mats).includes(q))q.dispose()}});
- for(const m of Object.values(s.mats))m.dispose();s.grad.dispose();if(s.post){s.post.rt.dispose();s.post.q.geometry.dispose();s.post.q.material.dispose()}s.R.dispose();s.cv.remove();s.pops.remove()};
+ for(const m of Object.values(s.mats))m.dispose();for(const m of s.warm||[])m.dispose();s.grad.dispose();if(s.post){s.post.rt.dispose();s.post.q.geometry.dispose();s.post.q.material.dispose()}s.R.dispose();s.cv.remove();s.pops.remove()};
 function wake(){if(!st)return;const want=st.vis&&!document.hidden;if(want&&!st.run){st.run=true;st.last=performance.now();st.raf=requestAnimationFrame(frame)}else if(!want)st.run=false}
 function size(){if(!st)return;const W=st.el.clientWidth,H=st.el.clientHeight;if(!W||!H)return;const target=st.fine?(H>420?180:150):100;
  const f=Math.max(1,Math.round(H/target)),fw=Math.ceil(W/f),fh=Math.ceil(H/f);st.R.setSize(fw,fh,false);if(st.post){st.post.rt.setSize(fw,fh);st.post.q.material.uniforms.tx.value.set(1/fw,1/fh)}
@@ -122,13 +126,13 @@ const LOOK={
  fatherlair:{grade:{tint:[1,.98,1],sat:.95,con:1.06,lift:[.02,.01,.02]},cloud:0},
  forestcamp:{grade:{tint:[.96,.99,1.06],sat:1,con:1.05,lift:[0,.02,.05]},cloud:0,rays:{c:0xb8d0ff,n:4,o:.07},wind:[]},
  fujikasane:{grade:{tint:[1,.99,1.03],sat:1.04,con:1.05,lift:[.02,.01,.03]},cloud:0,rays:{c:0xd8c8ff,n:4,o:.07}},
- gorteau:{grade:{tint:[1.05,1,.94],sat:1,con:1.05,lift:[.03,.02,0]},cloud:0,rays:{c:0xffe0b0,n:3,o:.07}},
+ gorteau:{grade:{tint:[1.05,1,.94],sat:1,con:1.05,lift:[.03,.02,0]},cloud:0,water:false,rays:{c:0xffe0b0,n:3,o:.07}},
  granat:{grade:{tint:[1.02,1.01,.98],sat:1.05,con:1.04,lift:[.01,.02,.01]},cloud:.3,rays:{c:0xfff0d0,n:3,o:.08}},
  honnouji:{grade:{tint:[.98,.98,1.05],sat:1.03,con:1.06,lift:[.02,.01,.05]},cloud:0},
  hueco:{grade:{tint:[.96,.98,1.05],sat:.9,con:1.06,lift:[.01,.02,.05]},cloud:0},
  infinity:{grade:{tint:[1.05,.98,.94],sat:1.04,con:1.05,lift:[.04,.01,0]},cloud:0},
  jobcastle:{grade:{tint:[.98,.98,1.05],sat:1,con:1.05,lift:[.01,.01,.04]},cloud:0,rays:{c:0xd0dcff,n:4,o:.08}},
- kaguyaice:{grade:{tint:[.97,1,1.05],sat:1.02,con:1.04,lift:[.01,.03,.05]},cloud:.2},
+ kaguyaice:{grade:{tint:[.97,1,1.05],sat:1.02,con:1.04,lift:[.01,.03,.05]},cloud:.2,water:false},
  lasnoches:{grade:{tint:[.96,.98,1.05],sat:.9,con:1.07,lift:[.01,.02,.05]},cloud:0},
  mahq:{grade:{tint:[1,.97,1.05],sat:1.02,con:1.06,lift:[.03,.01,.05]},cloud:0},
  malshrine:{grade:{tint:[1.06,.96,.95],sat:1.04,con:1.06,lift:[.05,0,0]},cloud:0},
@@ -139,7 +143,7 @@ const LOOK={
  railyard:{grade:{tint:[1,.99,1.03],sat:1,con:1.05,lift:[.02,.02,.04]},cloud:0},
  rainstreet:{grade:{tint:[.97,.99,1.05],sat:.96,con:1.05,lift:[.01,.02,.05]},cloud:0},
  shibuya:{grade:{tint:[.98,.98,1.05],sat:1,con:1.06,lift:[.02,.01,.05]},cloud:0},
- shifort:{grade:{tint:[.99,1,1.03],sat:1.02,con:1.04,lift:[.01,.02,.03]},cloud:.25},
+ shifort:{grade:{tint:[.99,1,1.03],sat:1.02,con:1.04,lift:[.01,.02,.03]},cloud:.25,water:false},
  shiganshina:{grade:{tint:[1.03,1.01,.97],sat:1.02,con:1.04,lift:[.02,.01,0]},cloud:.3,rays:{c:0xfff0d8,n:3,o:.07}},
  undercentral:{grade:{tint:[1.04,1,.95],sat:.96,con:1.06,lift:[.03,.02,0]},cloud:0,rays:{c:0xffe8c8,n:3,o:.06}},
  usj:{grade:{tint:[1.01,1,.99],sat:1.05,con:1.04,lift:[.01,.01,.02]},cloud:.3},
@@ -152,27 +156,39 @@ const LOOK={
  zcity:{grade:{tint:[1.01,1,.99],sat:1.04,con:1.04,lift:[.01,.01,.02]},cloud:.3},
  zombietown:{grade:{tint:[.97,.99,1.04],sat:.94,con:1.05,lift:[.01,.02,.04]},cloud:0}};
 S3.LOOK=LOOK;
-const LOOK_VS_HEAD='#include <common>\nuniform float abT;uniform vec2 abWind;varying vec3 vAbW;';
-const LOOK_FS_HEAD='#include <common>\nuniform float abCloud,abCS;uniform vec2 abCO,abSunXZ,abRimDir;uniform vec3 abRimCol;varying vec3 vAbW;\n'+
+const LOOK_VS_HEAD='#include <common>\nuniform float abT;uniform vec2 abWind;uniform vec4 abFP[2];varying vec3 vAbW;varying vec3 vAbN;';
+const LOOK_FS_HEAD='#include <common>\nuniform float abCloud,abCS,abT,abAO,abBack;uniform vec2 abCO,abSunXZ,abRimDir;uniform vec3 abRimCol;uniform vec4 abPL[2];uniform vec3 abPC[2];varying vec3 vAbW;varying vec3 vAbN;\n'+
  'float abH(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float abN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(abH(i),abH(i+vec2(1,0)),f.x),mix(abH(i+vec2(0,1)),abH(i+vec2(1,1)),f.x),f.y);}\n'+
  'float abCloudK(){if(abCloud<=0.)return 1.;vec2 p=(vAbW.xz-abSunXZ*vAbW.y)*abCS+abCO;float n=abN(p)*.65+abN(p*2.03+5.3-abCO*1.5)*.35;return 1.-abCloud*step(.585,n);}';
+// LOOK2-1214 colour additions, just before the colour is written:
+//  - practical light (fighters only): the arena's own lanterns, fires and lava light the side of a fighter facing them,
+//    in two toon steps (lit / half lit), fading out over a few metres; steady, never flickering
+//  - ground-contact shade (props only): the walls of crates, rocks and buildings darken a little where they meet the
+//    ground, like ambient occlusion baked into the scenery; flat tops and the floor itself are untouched
+//  - leaf backlight: when the camera looks toward the sun, leaves glow a little, as if the light shines through them
+//  - water: soft bright patches drift over pools and lakes (caustics), broad and slow so they never sparkle
+const LOOK_OUT='#ifdef AB_RIM\nfor(int i=0;i<2;i++){vec3 d=abPL[i].xyz-vAbW;float r=length(d);float a=pow(clamp(1.-r/abPL[i].w,0.,1.),1.2);float nl=dot(normalize(vAbN),d/max(r,1e-3));outgoingLight+=abPC[i]*a*(nl>.25?1.:nl>-.2?.45:0.)*diffuseColor.rgb;}\n#else\n'+
+ 'if(abAO>0.){float side=1.-abs(normalize(vAbN).y);outgoingLight*=1.-abAO*side*(1.-smoothstep(.0,.5,vAbW.y));}\n#endif\n'+
+ '#ifdef AB_WIND\noutgoingLight+=diffuseColor.rgb*abBack;\n#endif\n'+
+ '#ifdef AB_WATER\n{vec2 p=vAbW.xz*.9;float c=abN(p+vec2(abT*.13,abT*.07))+abN(p*1.7-vec2(abT*.09,-abT*.11)+3.1);outgoingLight+=diffuseColor.rgb*.22*step(1.12,c)*step(c,1.3);}\n#endif\n';
 // project_vertex, with the world position kept for the fragment shader and the foliage sway added in world space
 // (non-swaying parts keep three's own modelViewMatrix maths: going through world space changes the rounding just enough
 // for near-coplanar floor tiles to z-fight in stripes)
 const LOOK_PROJ='vec4 mvPosition=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nmvPosition=instanceMatrix*mvPosition;\n#endif\nvec4 abWP=modelMatrix*mvPosition;\n'+
- '#ifdef AB_WIND\n{float h=max(abWP.y,0.);float w=sin(abT*1.5+abWP.x*.55+abWP.z*.35)+.45*sin(abT*2.9+abWP.z*1.2+abWP.x*.3);abWP.xz+=abWind*w*pow(h,.8);}\nmvPosition=viewMatrix*abWP;\n#else\nmvPosition=modelViewMatrix*mvPosition;\n#endif\n'+
- 'vAbW=abWP.xyz;gl_Position=projectionMatrix*mvPosition;';
+ '#ifdef AB_WIND\n{float h=max(abWP.y,0.);float w=sin(abT*1.5+abWP.x*.55+abWP.z*.35)+.45*sin(abT*2.9+abWP.z*1.2+abWP.x*.3);abWP.xz+=abWind*w*pow(h,.8);\n#ifndef AB_DEPTH\nfor(int i=0;i<2;i++){vec2 d=abWP.xz-abFP[i].xy;float r=length(d);float k=abFP[i].w*max(0.,1.-r/abFP[i].z)*(1.-smoothstep(.35,1.5,h));if(r>.01)abWP.xz+=d/r*k*.22*pow(h,.8);}\n#endif\n}\nmvPosition=viewMatrix*abWP;\n#else\nmvPosition=modelViewMatrix*mvPosition;\n#endif\n'+
+ 'vAbW=abWP.xyz;gl_Position=projectionMatrix*mvPosition;\n#ifndef AB_DEPTH\nvAbN=normalize((vec4(transformedNormal,0.)*viewMatrix).xyz);\n#endif';
 function lookMat(s,m,variant){const U=s.LU;m.userData.abVar=variant||'';
- if(variant==='rim')m.defines={AB_RIM:''};else if(variant==='wind')m.defines={AB_WIND:''};
+ if(variant==='rim')m.defines={AB_RIM:''};else if(variant==='wind')m.defines={AB_WIND:''};else if(variant==='water')m.defines={AB_WATER:''};
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
   sh.vertexShader=sh.vertexShader.replace('#include <common>',LOOK_VS_HEAD).replace('#include <project_vertex>',LOOK_PROJ);
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>',LOOK_FS_HEAD)
    .replace('vec3 outgoingLight = reflectedLight.directDiffuse','reflectedLight.directDiffuse*=abCloudK();\n\tvec3 outgoingLight = reflectedLight.directDiffuse')
+   .replace('#include <output_fragment>',LOOK_OUT+'#include <output_fragment>')
    .replace('#include <dithering_fragment>','#include <dithering_fragment>\n#ifdef AB_RIM\ngl_FragColor.a=.5;\n#endif')};
  m.customProgramCacheKey=()=>'ablook'+(variant||'');return m}
 // swaying leaves cast their shadow from where they are this frame (else the moved leaf shades itself in stripes)
-function windDepth(s){if(s.windDepth)return s.windDepth;const T=s.T,m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.defines={AB_WIND:''};
+function windDepth(s){if(s.windDepth)return s.windDepth;const T=s.T,m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});m.defines={AB_WIND:'',AB_DEPTH:''};
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,s.LU);sh.vertexShader=sh.vertexShader.replace('#include <common>',LOOK_VS_HEAD).replace('#include <project_vertex>',LOOK_PROJ)};m.customProgramCacheKey=()=>'ablookdepth';m.userData.own=true;return s.windDepth=m}
 function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookOff;s.look={cfg,on,grade:on?(cfg.grade||D.grade):null,cloud:on?(cfg.cloud||0):0,shad:[],rays:[],ox:0,oy:0,lk:0};
  const U=s.LU;U.abCloud.value=s.look.cloud;
@@ -182,7 +198,7 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
  if(!on)return;
  // sky bounce (colour bleeding): the light from below takes on some of the floor's own colour
  {let best=null,ba=0;const bb=new T.Box3(),v=new T.Vector3();s.world.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.geometry||!m.material||!m.material.color)return;bb.setFromObject(m);if(bb.max.y>.25||bb.min.y<-.6)return;bb.getSize(v);const a=v.x*v.z;if(a>ba){ba=a;best=m}});
-  if(best&&ba>20){const lum=c=>.299*c.r+.587*c.g+.114*c.b,g=s.hemi.groundColor,fc=best.material.color.clone(),lf=lum(fc);
+  if(best&&ba>20){s.look.floor=best;const lum=c=>.299*c.r+.587*c.g+.114*c.b,g=s.hemi.groundColor,fc=best.material.color.clone(),lf=lum(fc);
   // only the floor's hue bleeds in, at the arena's own bounce brightness (a dark floor must not darken the fighters)
   if(lf>.01){fc.multiplyScalar(lum(g)/lf);g.lerp(fc,.35)}}}
  // foliage: green parts (and an arena's own leaf colours) above the floor that aren't big hills or cliffs sway in the wind
@@ -190,6 +206,7 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
   s.world.traverse(m=>{if(!m.isMesh||!m.material||m.material.isMeshToonMaterial!==true||m.material.userData.abVar)return;const c=m.material.color;c.getHSL(hsl);const hex=c.getHex();
    const leafy=extra.has(hex)||(hsl.h>.16&&hsl.h<.47&&hsl.s>.22&&hsl.l>.12);if(!leafy)return;bb.setFromObject(m);bb.getSize(v);if(bb.max.y<.3||Math.max(v.x,v.z)>2.6&&!m.isInstancedMesh)return;m.material=s.matV(hex,'wind');m.customDepthMaterial=windDepth(s)});
   const a=(S3.view.yaw||0)+.6;U.abWind.value.set(Math.cos(a)*.022,Math.sin(a)*.022)}
+ try{look2Setup(s,cfg)}catch(e){console.warn('stage look2',e)}
  // contact shadows: two soft discs under each fighter (outer pale, inner a bit darker), drawn over the floor
  for(const k of ['a','b']){const g=new T.Group();for(const [r,o] of [[.36,.13],[.22,.15]]){const m=new T.Mesh(new T.CircleGeometry(r,14),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.rotation.x=-Math.PI/2;m.castShadow=m.receiveShadow=false;m.userData.acne=1;m.renderOrder=1;g.add(m)}g.userData.amb=1;s.scene.add(g);s.look.shad.push([k,g])}
  // god rays: tall soft shafts behind the fight, slanted along the sun, fading out toward the floor
@@ -200,9 +217,9 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
    m.rotation.y=Y;m.rotation.z=tilt;m.userData.amb=1;s.scene.add(m);s.look.rays.push({m,o:R.o,ph:i*1.7})}}
  // colour grade: the low-res frame is drawn into a texture and copied to the screen through a small colour curve
  if(s.look.grade){const G=s.look.grade;const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,stencilBuffer:true}); // with a stencil the depth is 24-bit (a plain depth buffer here is 16-bit: floor tiles z-fight in stripes)
-  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{tex:{value:rt.texture},tx:{value:new T.Vector2(.01,.01)},cutOn:{value:0},cutT:{value:0},cutP:{value:new T.Vector2()},cutD:{value:new T.Vector2(1,0)},cutA:{value:new T.Vector4()},rd:s.LU.abRimDir,rimCol:s.LU.abRimCol,tint:{value:new T.Vector3(...G.tint)},sat:{value:G.sat},con:{value:G.con},lift:{value:new T.Vector3(...G.lift)}},depthTest:false,depthWrite:false,
+  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{tex:{value:rt.texture},tx:{value:new T.Vector2(.01,.01)},cutOn:{value:0},cutT:{value:0},cutP:{value:new T.Vector2()},cutD:{value:new T.Vector2(1,0)},cutA:{value:new T.Vector4()},rd:s.LU.abRimDir,rimCol:s.LU.abRimCol,tint:{value:new T.Vector3(...G.tint)},sat:{value:G.sat},con:{value:G.con},lift:{value:new T.Vector3(...G.lift)},bloomK:{value:cfg.bloom!=null?cfg.bloom:.1},vig:{value:0}},depthTest:false,depthWrite:false,
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:'uniform sampler2D tex;uniform vec2 tx,rd;uniform vec3 tint,lift,rimCol;uniform float sat,con;uniform float cutOn,cutT;uniform vec2 cutP,cutD;uniform vec4 cutA;varying vec2 vUv;void main(){vec2 uv=vUv;float band=-1.,rimK=0.,ca=0.,cs=0.,cw=0.;'+
+   fragmentShader:'uniform sampler2D tex;uniform vec2 tx,rd;uniform vec3 tint,lift,rimCol;uniform float sat,con,bloomK,vig;uniform float cutOn,cutT;uniform vec2 cutP,cutD;uniform vec4 cutA;varying vec2 vUv;void main(){vec2 uv=vUv;float band=-1.,rimK=0.,ca=0.,cs=0.,cw=0.;'+
    // a world-splitting cut (Ichigo's Mugetsu, S3.cut): a ragged black blade of darkness along a line across the frame; the two
    // halves of the picture are pushed apart on either side of it, so the stage reads as cut in two (no light, no flashing)
    'if(cutOn>0.||cutA.w>0.){float asp=tx.y/tx.x;vec2 q=(vUv-cutP)*vec2(asp,1.);vec2 nn=vec2(-cutD.y,cutD.x);cs=dot(q,nn);ca=dot(q,cutD);float sd=cs<0.?-1.:1.;'+
@@ -220,6 +237,13 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
    'if(cutA.w>0.&&band>=0.&&cutOn<1.){float asp=tx.y/tx.x;vec2 nn=vec2(-cutD.y,cutD.x),ia=vec2(asp,1.);float sd=cs<0.?-1.:1.,e=abs(cs)/max(band,1e-4);'+
    'vec2 ue=vUv+nn/ia*sd*(e+.006-abs(cs))-nn/ia*sd*cw*cutA.w;vec3 w=texture2D(tex,ue).rgb*tint;float dp=1.-band;'+
    'vec3 ch=mix(w*(.62+.1*sin(dp*55.+ca*7.)),vec3(.012,.01,.018),smoothstep(.05,.55,dp));c=mix(ch,c,cutOn);}'+
+   // LOOK2-1214 glow: very bright pixels (beams, auras, lanterns) spill a soft 1-2 pixel halo onto darker neighbours,
+   // capped low so it can never brighten the frame enough to flash. Fighters' own pixels neither glow nor take the glow
+   // (their outlines stay exactly as they were: no new speckle along bright hair or clothes)
+   'if(bloomK>0.&&s0.a>.75){vec3 bl=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 o=vec2(cos(a),sin(a));vec4 q1=texture2D(tex,uv+o*tx),q2=texture2D(tex,uv+o*tx*2.);vec3 n1=q1.rgb*step(.75,q1.a),n2=q2.rgb*step(.75,q2.a);'+
+   'float m1=max(n1.r,max(n1.g,n1.b)),m2=max(n2.r,max(n2.g,n2.b));bl+=n1*max(0.,m1-.78)*smoothstep(.2,.4,m1-min(n1.r,min(n1.g,n1.b)))+n2*max(0.,m2-.78)*smoothstep(.2,.4,m2-min(n2.r,min(n2.g,n2.b)))*.5;}c+=min(bl*bloomK*tint,vec3(.16))*(1.-c*.6);}'+
+   // finisher vignette: the frame's edges darken softly while a finisher plays, eased in and out (S3 look2Step)
+   'if(vig>0.){vec2 q=(vUv-.5)*vec2(tx.y/tx.x,1.);c*=1.-vig*.36*smoothstep(.45,1.05,length(q));}'+
    'gl_FragColor=vec4(clamp(c,0.,1.),1.);}'}));
   q.frustumCulled=false;const ps=new T.Scene();ps.add(q);s.post={rt,ps,pc:new T.OrthographicCamera(-1,1,1,-1,0,1),q}}}
 // per step: cloud drift, wind clock, contact shadows follow the fighters, the rays breathe (8 s cycle, +-25%)
@@ -227,12 +251,77 @@ function lookStep(s,dt){const U=s.LU;U.abT.value=s.t;if(!s.look||!s.look.on)retu
  if(s.look.cloud){const o=U.abCO.value;o.x+=dt*.03;o.y+=dt*.02}
  for(const [k,g] of s.look.shad){const f=s.f[k];const vis=f&&f.o&&f.o.visible&&!f.flags.gone&&!(f.flags.fin&&f.o.matrixWorld.elements[5]<.5);g.visible=!!vis;if(!vis)continue;const y=Math.max(0,f.pos.y),sc=(f.h||1.8)/1.8*(1+y*.25),k2=1/(1+y*1.6);g.position.set(f.pos.x,.012,f.pos.z);g.scale.setScalar(sc);g.children[0].material.opacity=.13*k2;g.children[1].material.opacity=.15*k2}
  for(const r of s.look.rays)r.m.material.opacity=r.o*(1+.25*Math.sin(s.t*.78+r.ph));
- for(const k of ['a','b'])sqStep(s,s.f[k],dt)}
+ for(const k of ['a','b'])sqStep(s,s.f[k],dt);look2Step(s,dt)}
+// ---------- look, second batch (LOOK2-1214, Max 12-14 "work on them all": the rest of his rendering list that fits a
+// pixel stage). Everything here is steady or slow (photosensitivity), draws nothing thinner than a stage pixel (no
+// speckle), never warps the picture, and costs a few shader lines, one tiny glow in the existing colour pass and a
+// handful of ripple quads in rain arenas:
+//  - practical lights: the arena's own lanterns, fires, lava and neon (unlit glowing props near the fight) light the side
+//    of a fighter that faces them (LOOK_OUT; up to two per arena, picked by brightness, size and nearness),
+//  - ground-contact shade on scenery walls (cheap baked-AO look), leaf backlight, grass bending away from fighters' feet,
+//  - water caustics on pools and lakes, rain ripples on wet ground in rain arenas,
+//  - a soft 1-2 pixel glow round the brightest pixels, and a vignette while a finisher plays,
+//  - shader warm-up: the effect materials most moves use are compiled when the stage mounts, not on first use (hitch),
+//  - S3.onLand (landing thuds) and S3.arena() (the arena's sound: surface, room size, ambience) for index.html audio.
+// Per-arena overrides in LOOK[id]: prac (light strength, 0 = none), ao, bloom, water:false (blue floors that aren't
+// water: ice), ripples (per second). Left out on purpose: heat shimmer, lens distortion and chromatic aberration (they
+// warp the picture, and at this size the wobble reads as speckle), lens flare and depth of field (blur/flash), ragdoll
+// KOs (finishers must always play in full), a generic speed smear (moves already have their own afterimages).
+const RAIN_ARENAS={rainstreet:7,onigashima:6,eastcity:5};
+function look2Setup(s,cfg){const T=s.T,U=s.LU,L=s.look;L.vig=0;
+ U.abAO.value=cfg.ao!=null?cfg.ao:.24;
+ // water: flat blue/teal surfaces at ground level that aren't the arena floor
+ if(cfg.water!==false){const hsl={},bb=new T.Box3(),v=new T.Vector3();s.world.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m===L.floor||!m.material||m.material.isMeshToonMaterial!==true||m.material.userData.abVar)return;const c=m.material.color;c.getHSL(hsl);
+  if(!(hsl.h>.47&&hsl.h<.7&&hsl.s>.25&&hsl.l>.15&&hsl.l<.62))return;bb.setFromObject(m);bb.getSize(v);if(v.y>.3||bb.max.y>.5||v.x*v.z<1.5)return;m.material=s.matV(c.getHex(),'water');L.water=(L.water||0)+1})}
+ // practical lights: the brightest glowing props near the fight (unlit materials: lantern paper, fire, lava, neon)
+ // rain ripples: little rings opening and fading on the wet ground, in a pool of ten reused quads
+ const rate=cfg.ripples!=null?cfg.ripples:RAIN_ARENAS[s.groundId]||0;
+ if(rate>0){const g=new T.Group(),Q=[],geo=new T.RingGeometry(.7,1,18);for(let i=0;i<10;i++){const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:0xc8d4ec,transparent:true,opacity:0,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;m.position.y=.016;m.userData.acne=1;m.castShadow=m.receiveShadow=false;m.visible=false;m.renderOrder=1;g.add(m);Q.push({m,t:9})}
+  let acc=0;const r=(seed=>()=>(seed=(seed*16807)%2147483647)/2147483647)(11);L.ripples=Q;
+  s.K.ambient(g,(t,dt)=>{acc+=dt*rate;for(const q of Q){if(!q.m.visible)continue;q.t+=dt;const k=q.t/.75;if(k<1){const sc=.12+k*.26;q.m.scale.set(sc,sc*.85,1);q.m.material.opacity=.3*(1-k)}else q.m.visible=false}
+   while(acc>=1){acc-=1;const q=Q.find(q=>!q.m.visible);if(!q)break;q.t=0;q.m.visible=true;q.m.material.opacity=0;q.m.position.x=(r()-.5)*11;q.m.position.z=(r()-.5)*8}})}
+ L.pracP=cfg.prac!=null?cfg.prac:.6;L.prac=[];}
+// picked once the arena's animated pieces have taken their places (half a second in), so a fire that starts at the
+// origin and moves to its brazier is seen where it burns
+function pickPractical(s){const T=s.T,U=s.LU,L=s.look,P=L.pracP;L.pracDone=1;
+ if(P>0){const cand=[],bb=new T.Box3(),c0=new T.Vector3(),sz=new T.Vector3();
+  // (the static world plus the arena's animated pieces, where fires and torches usually live)
+  const scan=m=>{if(!m.isMesh||!m.material||Array.isArray(m.material)||!m.material.isMeshBasicMaterial||m.material.visible===false||m.material.opacity<.5||!m.visible)return;const c=m.material.color;const l=.299*c.r+.587*c.g+.114*c.b,mx=Math.max(c.r,c.g,c.b),chroma=mx>0?(mx-Math.min(c.r,c.g,c.b))/mx:0;
+   if(l<.3||chroma<.35)return;bb.setFromObject(m);bb.getCenter(c0);bb.getSize(sz);const d=Math.hypot(c0.x,c0.z),area=sz.x*sz.y+sz.y*sz.z+sz.x*sz.z;if(d>8.5||c0.y>5||c0.y<-.6||area>30)return;
+   if(sz.y<.06&&c0.y<.15&&area>1)return; // floor markings and glowing lines (Xcution's grid) aren't light sources
+   if(d<1.6&&c0.y<.4)return; // nor is anything glowing right under the fighters (it would light them from their own feet)
+   cand.push({p:c0.clone(),c:c.clone(),w:Math.sqrt(Math.max(.02,area))*l*(.5+chroma)/(1+d*.35),a:area})};
+  s.world.traverse(scan);for(const o of s.scene.children)if(o.userData&&o.userData.amb&&o!==s.world)o.traverse(scan);
+  cand.sort((a,b)=>b.w-a.w);for(const q of cand){if(L.prac.length>=2)break;if(q.w<.05)break;if(L.prac.some(o=>o.p.distanceTo(q.p)<2.5))continue;L.prac.push(q)}
+  L.prac.forEach((q,i)=>{U.abPL.value[i].set(q.p.x,Math.max(.3,q.p.y),q.p.z,5.5+Math.min(1.5,Math.sqrt(q.a)));U.abPC.value[i].copy(q.c).multiplyScalar(P)})}
+}
+// per step: grass knows where the fighters' feet are; the finisher vignette eases in and out
+function look2Step(s,dt){const U=s.LU,L=s.look;if(!L||!L.on)return;const FP=U.abFP.value;if(!L.pracDone&&s.t>.5)try{pickPractical(s)}catch(e){L.pracDone=1;console.warn('stage practical',e)}
+ for(let i=0;i<2;i++){const f=s.f[i?'b':'a'];const on=f&&f.o&&f.o.visible&&!f.flags.gone&&f.pos.y<.6&&!s.rm;FP[i].set(f?f.pos.x:0,f?f.pos.z:0,.5*((f&&f.h)||1.8)/1.8+.3,on?1:0)}
+ const tgt=s.finLock?1:0;L.vig+=(tgt-L.vig)*Math.min(1,dt*2.5);if(s.post)s.post.q.material.uniforms.vig.value=L.vig<.01?0:L.vig}
+// shader warm-up: compile the material kinds effects use (plain, see-through, additive vertex-coloured, no-fog, points,
+// lines) while the stage mounts, so the first big move doesn't stall a frame compiling them. The materials are kept
+// until the stage unmounts (a disposed material frees its compiled program)
+function warmUp(s){const T=s.T,g=new T.Group(),geo=new T.PlaneGeometry(.01,.01);const M=[new T.MeshBasicMaterial({color:0xffffff}),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}),
+  new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,fog:false,depthWrite:false}),new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true}),
+  new T.MeshLambertMaterial({color:0xffffff}),new T.MeshToonMaterial({color:0xffffff,gradientMap:s.grad,transparent:true,opacity:.6})];
+ for(const m of M)g.add(new T.Mesh(geo,m));const pm=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true}),lm=new T.LineBasicMaterial({color:0xffffff,transparent:true});g.add(new T.Points(geo,pm),new T.Line(geo,lm));M.push(pm,lm);
+ g.position.set(0,-40,0);s.scene.add(g);s.R.compile(s.scene,s.cam);s.scene.remove(g);geo.dispose();s.warm=M}
+// the arena's sound for index.html: floor surface (landing thuds), room size (reverb) and ambience
+const ARENA_SND={namek:'grass open wind',market:'stone street market',acity:'stone open fire',beerusplanet:'grass open wind',cairo:'sand open night',cellgames:'stone open wind',
+ company8:'stone street city',dc1865:'stone street night',deika:'stone open wind',eastcity:'stone street rain',fakekarakura:'stone open wind',fatherlair:'stone cave drone',
+ forestcamp:'grass open night',fujikasane:'grass open night',gorteau:'ice open wind',granat:'grass open wind',honnouji:'stone open wind',hueco:'sand open wind',
+ infinity:'wood hall drone',jobcastle:'stone hall fire',kaguyaice:'ice open wind',lasnoches:'sand open wind',mahq:'stone hall drone',malshrine:'stone cave drone',
+ mshrine:'stone open wind',mugen:'metal open wind',ngl:'grass open wind',onigashima:'wood open rain',railyard:'metal street night',rainstreet:'stone street rain',
+ shibuya:'stone street city',shifort:'ice open wind',shiganshina:'stone open fire',undercentral:'stone cave drip',usj:'stone open wind',valkfield:'grass open wind',
+ wahrwelt:'stone open wind',war:'sand open wind',weise:'stone open wind',xcution:'wood hall drone',yoshiwara:'wood street market',zcity:'stone street wind',zombietown:'stone street night'};
+S3.ARENA_SND=ARENA_SND;
+S3.arena=()=>{if(!st)return null;const w=(ARENA_SND[st.groundId]||'stone open wind').split(' ');return {id:st.groundId,surf:w[0],room:w[1],amb:w[2]}};
 // squash & stretch: a spring on the fighter's whole-body scale. Landing from a jump or taking a knock squashes the body
 // (wider, shorter), and the spring's overshoot stretches it a little past normal before it settles (~.3 s). Moves that
 // set their own scale (growing, shrinking) keep it: the squash multiplies whatever scale the move last set
 function sqStep(s,f,dt){if(!f||!f.o)return;const o=f.o;if(f._sqO!==o){f._sqO=o;f._sqW=null;f.sq=0;f.sqv=0}
- const air=f.pos.y>.04||!!f.hop;if(f._air&&!air&&!f.flags.gone&&!f.flags.fin)f.sqv=(f.sqv||0)+Math.min(5,Math.max(2.2,-(f._vy||0)*.55));f._air=air;f._vy=f.vel.y;
+ const air=f.pos.y>.04||!!f.hop;if(f._air&&!air&&!f.flags.gone&&!f.flags.fin){f.sqv=(f.sqv||0)+Math.min(5,Math.max(2.2,-(f._vy||0)*.55));if(S3.onLand)try{S3.onLand(f.key,Math.max(0,-(f._vy||0)))}catch(e){}}f._air=air;f._vy=f.vel.y;
  if(s.rm||S3.lookOff||f.flags.fin||f.flags.gone){if(f._sqW)restoreSq(f);return}
  if(!f.sq&&!f.sqv&&!f._sqW)return;
  {const w=17,z=.42;const n=Math.max(1,Math.ceil(w*dt/.3)),h=dt/n;let x=f.sq||0,v=f.sqv||0;for(let i=0;i<n;i++){v+=(-w*w*x-2*z*w*v)*h;x+=v*h}x=Math.max(-.1,Math.min(.16,x));f.sq=x;f.sqv=v;if(Math.abs(x)<.002&&Math.abs(v)<.03){f.sq=0;f.sqv=0}}
@@ -252,7 +341,9 @@ function lookRender(s){if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);
 // where a fighter stands across the screen, -1 (left edge) .. 1 (right edge): hit sounds are panned to it
 S3.screenX=key=>{if(!st||!st.f[key])return null;const f=st.f[key];const v=(_v.sx||(_v.sx=new st.T.Vector3())).set(f.pos.x,f.pos.y+(f.h||1.8)*.5,f.pos.z).project(st.cam);return Math.max(-1,Math.min(1,v.x))};
 // the rim sits on each fighter's shadow side: the side facing away from the sun, as the camera sees it
-function lookAim(s){if(!s.LU||!s.sun)return;s.cam.updateMatrixWorld(true);const T=s.T,d=new T.Vector3().copy(s.sun.position).normalize().transformDirection(s.cam.matrixWorldInverse);const L=Math.hypot(d.x,d.y);if(L<.15)s.LU.abRimDir.value.set(-.7,.7);else s.LU.abRimDir.value.set(-d.x/L,-d.y/L)}
+function lookAim(s){if(!s.LU||!s.sun)return;s.cam.updateMatrixWorld(true);const T=s.T;
+ {const sp=s.sun.position,c=s.camBase,L2=Math.hypot(sp.x,sp.z)||1,F2=Math.hypot(c.x,c.z)||1;s.LU.abBack.value=s.look&&s.look.on?Math.max(0,-(c.x*sp.x+c.z*sp.z)/(L2*F2))*.12:0} // leaf backlight: the camera looking toward the sun
+ const d=new T.Vector3().copy(s.sun.position).normalize().transformDirection(s.cam.matrixWorldInverse);const L=Math.hypot(d.x,d.y);if(L<.15)s.LU.abRimDir.value.set(-.7,.7);else s.LU.abRimDir.value.set(-d.x/L,-d.y/L)}
 // ---------- frame loop ----------
 function frame(now){if(!st||!st.run)return;const s=st;const real=Math.min(.05,(now-s.last)/1000);s.last=now;
  // fast fights (2x/4x) take a few bigger sub-steps instead of one full step per speed unit, so a frame costs about the
