@@ -146,8 +146,145 @@ function hlIdle(f,t,dt){const b=f.b,p=f.pose;const k=1-Math.exp(-10*dt);if(b.jaw
 F.hollow={height:2.6,idle:hlIdle,build:K=>hollowBuild(K)};
 // Hollow Claws (the card: the Hollow crouched on its legs, claws spread): it rears, scuttles in and rakes with one
 // claw and then the other; three torn gashes open on the ground
-MV.hollow_claw=(K,me,foe)=>{const f=fwd(K,me);hold(K,me,1.4);const to=spotBy(K,me,foe,1.6);S3.dn.runTo(K,me,to,.05,.3,1.4);
+// Combo cue only. This displays already-earned Cero charge, never an early firing.
+const hollowPrime=new WeakMap();
+function clearHollowPrime(me){const old=hollowPrime.get(me);if(old)old.visible=false;hollowPrime.delete(me);}
+function hollowPrimeCue(K,me,foe,source,target){
+ if(me.o!==source||foe.o!==target||(!me.b.jaw&&!me.b.head&&!me.b.body)||!source.visible||!target.visible||
+   me.flags.gone||foe.flags.gone||!source.parent||!target.parent)return;
+ clearHollowPrime(me);
+ const T=K.T,g=K.group(),color=(val,opacity=1)=>{const m=new T.MeshBasicMaterial({color:val,transparent:opacity<1,opacity,depthWrite:opacity===1});m.userData.own=true;return m;};
+ const body=new T.Mesh(new T.IcosahedronGeometry(.245,2),color(0xef343c,.83));
+ const inner=new T.Mesh(new T.IcosahedronGeometry(.126,1),color(0xffd1ab));
+ const shell=new T.Mesh(new T.TorusGeometry(.257,.013,4,22,Math.PI*1.45),color(0xfa7058,.83));
+ body.add(inner);shell.rotation.set(.27,.31,.3);g.add(body,shell);
+ const motes=[],geo=new T.ConeGeometry(.018,.17,5),hot=color(0xff735a,.86),dim=color(0xf13e49,.74);
+ for(let i=0;i<8;i++){const q=new T.Mesh(geo,i%3?hot:dim);q.castShadow=false;g.add(q);motes.push(q);}
+ [body,inner,shell].forEach(m=>{m.castShadow=false;});g.userData.clawsCero=true;g.userData.clawsCeroOwner=source.uuid;
+ const forward=K.V(),base=K.V(),ax=K.V(0,1,0),zero=K.V();
+ function attach(){
+  const jaw=me.b.jaw, anchor=jaw||me.b.head||me.b.body;anchor.updateWorldMatrix(true,false);anchor.getWorldPosition(base);if(!jaw)base.y+=me.b.head?-.135:.42;
+  forward.copy(foe.pos).sub(me.pos).setY(0);if(forward.lengthSq()<.001)forward.set(0,0,K.toward(me));else forward.normalize();
+  g.position.copy(base).addScaledVector(forward,jaw?.49:.43).add(K.V(0,jaw?.035:-.042,0));g.quaternion.setFromAxisAngle(ax,Math.atan2(forward.x,forward.z));
+ }
+ attach();g.scale.setScalar(.21);hollowPrime.set(me,g);
+ K.add(g,e=>{
+  if(hollowPrime.get(me)!==g||me.o!==source||foe.o!==target||!source.visible||!target.visible||
+   !source.parent||!target.parent||me.flags.gone||foe.flags.gone||e.t>=.88){if(hollowPrime.get(me)===g)clearHollowPrime(me);return false;}
+  attach();const t=e.t,inward=ease(clamp01(t/.32)),fade=1-ease(clamp01((t-.63)/.25));
+  g.scale.setScalar(.19+.81*inward);body.scale.setScalar(1+.08*Math.sin(t*32));body.rotation.y=t*1.65;
+  shell.rotation.z=.30+t*2.2;body.material.opacity=.83*fade;inner.material.transparent=fade<1;inner.material.opacity=fade;shell.material.opacity=.77*fade;
+  motes.forEach((o,i)=>{const a=i*Math.PI/4+t*2.8+(.7-inward)*.72,off=i*.028;const s=clamp01((t-off)/.39),r=.28+(1-ease(s))*.52;
+   o.position.set(Math.cos(a)*r,Math.sin(a)*r*.74,(i%3-1)*(.28-.22*s));
+   o.quaternion.setFromUnitVectors(ax,zero.copy(o.position).negate().normalize());o.visible=t>=off&&s<.995;
+   o.scale.setScalar(Math.min(.95,1-s*.48));});
+  return true;
+ });
+}
+// Hollow Claws animates a pair of bone extensions from behind the user's shoulders.
+// These are stage props only; precisely the stock callbacks below own both hits.
+function hollowClawPair(K,me,foe,fallback){
+ if(!me.o?.parent||!foe?.o?.parent||!me.o.visible||!foe.o.visible||me.flags.gone||foe.flags.gone)return;
+ const source=me.o,target=foe.o,T=K.T,g=K.group(),mark=me.fig==='hollow',bone=new T.MeshBasicMaterial({color:HM,transparent:true,depthWrite:true}),rim=new T.MeshBasicMaterial({color:HG2,transparent:true,depthWrite:true}),
+ plate=new T.MeshBasicMaterial({color:HG3,transparent:true,depthWrite:true}),skin=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:true});
+ for(const m of [bone,rim,plate,skin])m.userData.own=true;
+ const mesh=(geom,mat,holder=g)=>{const o=new T.Mesh(geom,mat);o.castShadow=false;holder.add(o);return o;};
+ const ball=(r,mat,host=g)=>mesh(new T.IcosahedronGeometry(r,1),mat,host);
+ const NR=21,NC=9,gray=new T.Color(HG2),shell=new T.Color(HG3),ridge=new T.Color(HM2);
+ const tube=()=>{
+  const geo=new T.BufferGeometry(),p=new T.Float32BufferAttribute(new Float32Array(NR*NC*3),3),c=[],ix=[];
+  p.setUsage(T.DynamicDrawUsage);geo.setAttribute('position',p);
+  for(let i=0;i<NR;i++)for(let j=0;j<NC;j++){
+   const u=i/(NR-1),crest=j===0||j===1||j===NC-1,k=.89+.10*Math.cos(j/NC*Math.PI*2);
+   const tint=gray.clone().lerp(shell,Math.min(1,u*3.1));if(crest)tint.lerp(ridge,u>.34&&u<.91?.38:.19);tint.multiplyScalar(k);c.push(tint.r,tint.g,tint.b);
+   if(i<NR-1){const A=i*NC+j,B=i*NC+(j+1)%NC;ix.push(A,A+NC,B,B,A+NC,B+NC);}
+  }
+  for(let j=1;j<NC-1;j++){ix.push(0,j+1,j);const n=(NR-1)*NC;ix.push(n,n+j,n+j+1);}
+  geo.setAttribute('color',new T.Float32BufferAttribute(c,3));geo.setIndex(ix);
+  const o=mesh(geo,skin);o.frustumCulled=false;o.userData.hollowSleeve=true;return o;
+ };
+ const UP=K.V(0,1,0),tangent=K.V(),uAxis=K.V(),vAxis=K.V(),P=K.V();
+ function setTube(o,path,w){
+  const attr=o.geometry.attributes.position;
+  for(let i=0;i<NR;i++){
+   const k=i/(NR-1),center=path.getPoint(k),rad=(k<.18?(.12+.077*k/.18):(.197-.073*(k-.18)/.82))*.96*w;
+   tangent.copy(path.getTangent(k));uAxis.crossVectors(UP,tangent);
+   if(uAxis.lengthSq()<.02)uAxis.crossVectors(K.V(0,0,1),tangent);uAxis.normalize();vAxis.crossVectors(tangent,uAxis).normalize();
+   for(let j=0;j<NC;j++){const a=j/NC*Math.PI*2;
+    P.copy(center).addScaledVector(uAxis,rad*Math.sin(a)*(1+.10*Math.cos(a*3)))
+     .addScaledVector(vAxis,rad*Math.cos(a)*.81);
+    attr.setXYZ(i*NC+j,P.x,P.y,P.z);}
+  }
+  attr.needsUpdate=true;
+ }
+ const members=[];
+ for(const side of [-1,1]){
+  const chain=tube(),root=ball(.18,rim),collar=ball(.175,plate);
+  const plates=[ball(.127,plate),ball(.113,plate),ball(.102,plate)];
+  const wrist=K.group();g.add(wrist);
+  const palm=ball(.150,rim,wrist);palm.scale.set(1.39,.74,1.20);
+  const knuckle=ball(.128,plate,wrist);knuckle.scale.set(1.44,.52,.87);knuckle.position.set(0,.052,.027);
+  const talons=[];
+  for(const i of [-1,0,1]){
+   // Each curved digit has a stout proximal hook and a tapered ivory tip.
+   const digit=K.group();digit.position.set(i*.163,-.025,.085);digit.rotation.y=i*.25;wrist.add(digit);
+   const d1=mesh(new T.CylinderGeometry(.063,.086,.262,6),bone,digit);d1.rotation.x=-Math.PI/2;d1.position.z=.115;d1.material=plate;
+   const d2=mesh(new T.ConeGeometry(.071,.31,6),bone,digit);d2.rotation.x=Math.PI*.81;d2.position.set(0,-.102,.321);
+   talons.push(digit);
+  }
+  members.push({side,chain,root,collar,plates,wrist,talons});
+ }
+ const dir=K.V(),across=K.V(),body=K.V(),chest=K.V(),end=K.V(),elbow=K.V(),origin=K.V(),aim=K.V(),anchor=K.V(),lip=K.V();
+ const lo=mark?-.08:.35;g.userData.hollowClawPair=true;g.userData.hollowClawOwner=source.uuid;
+ function draw(t){
+  if(me.o!==source||foe.o!==target||!source.visible||!target.visible||!source.parent||!target.parent||me.flags.gone||foe.flags.gone||t>=1.18)return false;
+  const inK=ease(clamp01(t/.13)),out=1-ease(clamp01((t-.94)/.24)),w=Math.max(.06,inK*out)*(mark?1.20:1.0);
+  dir.copy(foe.pos).sub(me.pos).setY(0);if(dir.lengthSq()<.002)dir.copy(fallback);else dir.normalize();across.set(dir.z,0,-dir.x);
+  const trunk=me.b.body||source;trunk.updateWorldMatrix(true,false);trunk.getWorldPosition(body);body.y+=lo;
+  chest.copy(K.chest(foe));
+  for(const m of members){
+   const s=m.side,contact=s===1?.42:.68,phase=clamp01((t-(contact-.19))/.19);
+   const load=ease(clamp01((t-(contact-.32))/.13)),pull=ease(clamp01((t-contact)/.25)),
+     reach=ease(phase)*(1-pull),sweep=(1-phase)*.63-phase*.24;
+   origin.copy(body).addScaledVector(dir,mark?-.61:-.28).addScaledVector(across,s*(mark?.66:.36));
+   const folded=origin.clone().addScaledVector(across,s*(.57+.36*load)).addScaledVector(dir,-.28+.47*inK);folded.y+=.52+.59*load;
+   const strike=chest.clone().addScaledVector(across,s*sweep).addScaledVector(dir,-.37);strike.y+=.34*(1-phase)-.14;
+   end.copy(folded).lerp(strike,reach);end.lerp(origin,1-out);
+   elbow.copy(origin).lerp(end,.48).addScaledVector(across,s*(.15+.28*load-.08*reach));elbow.y+=.42+.22*load-.08*reach;
+   // Start inside the old rig and emerge out through its back, not through a screen-space point.
+   const start=mark?[s*.43,.11,-.47]:[s*.135,.487,-.072],outside=mark?[s*.48,.15,-.68]:[s*.18,.50,-.187];
+   anchor.copy(trunk.localToWorld(K.V(...start)));lip.copy(trunk.localToWorld(K.V(...outside)));
+   const path=new T.CatmullRomCurve3([anchor.clone(),lip.clone(),origin.clone(),elbow.clone(),end.clone()]);
+   setTube(m.chain,path,w);
+   m.chain.userData.rootLocal=start;m.chain.userData.jointCount=NR;
+   m.root.position.copy(anchor).lerp(lip,.58);m.root.scale.set(w*1.05,w*.78,w*.96);
+   m.collar.position.copy(lip);m.collar.scale.set(w*1.10,w*.87,w*.91);
+   m.plates.forEach((o,i)=>{const n=.31+i*.115;o.position.copy(path.getPoint(n));o.position.y+=w*(.076-i*.009);
+    o.scale.set(w*1.16,w*.63,w*.92);});
+   m.wrist.position.copy(end);m.wrist.scale.setScalar(w);
+   aim.copy(chest).addScaledVector(across,s*(.16-.30*phase));aim.y-=.18*phase;
+   if(reach<.22)aim.copy(end).addScaledVector(dir,.57).add(K.V(0,-.42,0));m.wrist.lookAt(aim);m.wrist.rotateY(s*(.46-.10*reach));m.wrist.rotateZ(s*.23);
+   m.talons.forEach((q,i)=>{q.rotation.x=.11+(1-reach)*.29;q.rotation.y=(i-1)*(.21+.18*(1-phase));});
+   m.wrist.userData.clawReach=reach;
+  }
+  bone.opacity=out*inK;rim.opacity=out*inK;plate.opacity=out*inK;skin.opacity=out*inK;
+  return true;
+ }
+ // The oversized Zangetsu blade obscured the claws on a borrowed move. Temporarily blank
+ // only the trusted blade mesh's render layers. Leave visibility, pose, IK and item data alone.
+ const sword=me.b.grip?.userData.blade,masks=[];
+ if(/^ichigo(?:_|$)/.test(me.fig)&&sword&&sword===me.b.blade&&sword.parent){
+  sword.traverse(o=>{if(o.isMesh&&o.layers.mask!==0){masks.push([o,o.layers.mask]);o.layers.mask=0;}});
+  const sentinel=members[0].root.geometry;
+  const restore=()=>{for(const [mesh,mask] of masks)if(mesh.layers.mask===0)mesh.layers.mask=mask;masks.length=0;
+   source.removeEventListener('removed',restore);g.removeEventListener('removed',restore);sentinel.removeEventListener('dispose',restore);};
+  source.addEventListener('removed',restore);g.addEventListener('removed',restore);sentinel.addEventListener('dispose',restore);
+ }
+ draw(0);K.add(g,e=>draw(e.t));
+}
+MV.hollow_claw=(K,me,foe,o={})=>{const f=fwd(K,me);hold(K,me,1.4);hollowClawPair(K,me,foe,f);const to=spotBy(K,me,foe,1.6);S3.dn.runTo(K,me,to,.05,.3,1.4);
  swing(K,me,[[0,REST],[.2,{aR:-2.2,aRz:.5,aRf:-.4,aL:-.5,aLz:-.2,aLf:-.6,jaw:.3,lean:-.1}],[.42,{aR:-.3,aRz:-.3,aRf:-.2,aL:-.5,aLz:-.2,aLf:-.6,lean:.15},'out'],[.5,{aR:-.3,aRz:-.3,aRf:-.2,aL:-2.2,aLz:-.5,aLf:-.4}],[.68,{aL:-.3,aLz:.3,aLf:-.2,aR:-.5,aRz:.25,aRf:-.9,lean:.15},'out'],[1.1,{aR:-.5,aRz:.25,aRf:-.9,aL:-.5,aLz:-.25,aLf:-.9,lean:0,jaw:0}]],{hold:.05,rate:24});
+ if(o.comboKind==='clawsCero'&&foe?.o){const source=me.o,target=foe.o;K.at(.42,()=>hollowPrimeCue(K,me,foe,source,target));}
  for(const t of [.42,.68])K.at(t,()=>{const p=K.chest(foe);spray(K,p,0x9a1020,.9);K.impact(.08,2.2);K.knock(foe,t>.6?.8:.2,.05,0);const side=K.V(-f.z,0,f.x).multiplyScalar(t>.6?-1:1);
   for(let i=-1;i<=1;i++){const a=foe.pos.clone().addScaledVector(side,.6).addScaledVector(f,i*.15),bb=foe.pos.clone().addScaledVector(side,-.6).addScaledVector(f,i*.15+.2);S3.ich.gouge(K,a,bb)}});return .42};
 // High-Speed Regeneration (the card: a wound swallowed by white bone foaming over it): a torn red wound opens on its
@@ -158,18 +295,100 @@ MV.hollow_regen=(K,me)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.4);swing(K,me,[[0
   K.add(K.group(),(e)=>{if(me.o!==o0){W.parent&&W.parent.remove(W);return false}crust.forEach((c,i)=>{const k=clamp01((e.t-.3-i*.05)/.2);c.scale.setScalar(Math.max(.01,ease(k)*1.1))});if(e.t>1.1)W.scale.setScalar(Math.max(.01,1-(e.t-1.1)/.25));if(e.t>1.35){W.parent&&W.parent.remove(W);return false}return true});
   for(let i=0;i<8;i++)K.at(.35+i*.07,()=>{if(me.o!==o0)return;const s=glowBox(K,.12,.12,.12,0xe8e8e0,0,0,0,.5);s.castShadow=false;W.updateMatrixWorld(true);s.position.setFromMatrixPosition(W.matrixWorld);K.add(s,(e)=>{s.position.y+=.012;s.scale.setScalar(1+e.t*3);s.material.opacity=.5*(1-e.t/.6);return e.t<.6})})});
  healGlow(K,me,0xf0ece0,.5,.6);return .35};
+// Exact local mouth surfaces from the current player rigs, never body/hand guesses.
+// A shared face family has a real lip mesh; bespoke rigs use the center of sculpted lips.
+// For an unverified or sealed face the existing target burst is the safe visual fallback.
+const CERO_MOUTH={
+ goku:[.070,.165],goku_ssj:[.070,.165],goku_ui:[.070,.165],
+ vegeta:[.070,.155],vegeta_super:[.070,.155],vegeta_blue:[.070,.155],vegeta_majin:[.070,.155],vegeta_ego:[.070,.155],
+ luffy:[.070,.146],luffy_g2:[.070,.146],luffy_g4:[.070,.146],luffy_g5:[.070,.146],
+ tanjiro:[.070,.145],deku:[.070,.145],frieren:[.070,.145],
+ edward:[.058,.111],levi:[.072,.145],saitama:[.082,.146],jinwoo:[.075,.140],
+ denji:[.070,.151],csm:[.100,.165],maomao:[.072,.147],misaka:[.066,.122],
+ ryuko:[.072,.147],ryuko_kamui:[.072,.147],ryuko_kisaragi:[.072,.147],ryuko_junketsu:[.072,.147],
+ jotaro:[.072,.147],andy:[.072,.147],fuuko:[.072,.147],shinra:[.061,.137],
+};
+function ceroMouth(K,me,front,lower){
+ const {head,jaw,mask}=me.b,fig=me.fig;if(!head)return null;
+ if(fig==='hollow'&&jaw){
+  jaw.localToWorld(lower.set(0,-.035,.088));head.worldToLocal(lower);
+  return head.localToWorld(front.set(0,(-.100+lower.y)*.5,.090));
+ }
+ if(fig==='ainz'&&jaw){
+  head.localToWorld(front.set(0,.043,.152));jaw.localToWorld(lower.set(0,.008,.130));
+  return front.lerp(lower,.5);
+ }
+ if(fig==='misaka_l6')return head.localToWorld(front.set(0,.066,.122));
+ if(fig==='ichigo_mugetsu'&&!mask?.visible)return head.localToWorld(front.set(0,.070,.149));
+ if(/^ichigo(?:_|$)/.test(fig)&&mask?.visible&&mask.scale.y>.15)return mask.localToWorld(front.set(0,.075,.174));
+ // Gojo has no stock lip decal; only the Cero windup will temporarily reveal its tiny, fitted opening.
+ if(fig==='gojo')return head.localToWorld(front.set(0,.078,.157));
+ const fit=CERO_MOUTH[fig];
+ if(fit && !(fig==='tanjiro'&&me.b.tanFace))return head.localToWorld(front.set(0,fit[0],fit[1]+.002));
+ // Same stock lip geometry from S3.nar.faceOn, including Naruto variants and borrowed opponent mesh builds.
+ const lip=head.children.find(m=>m.visible&&m.geometry?.type==='BoxGeometry'&&
+  m.position.x===0&&m.position.y===.07&&m.position.z===.135&&m.geometry.parameters?.height===.02&&
+  m.geometry.parameters?.depth===.02&&[.06,.09].includes(m.geometry.parameters?.width));
+ return lip?lip.localToWorld(front.set(0,0,.012)):null;
+}
+
 // Cero (the card: a Hollow firing a red beam from its mouth): its jaw drops, red light gathers into a ball in front
 // of its mouth, swelling, and a thick red beam fires across the stage into the enemy and bursts
-MV.cero=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);
+MV.cero=(K,me,foe)=>{clearHollowPrime(me);const o0=me.o;hold(K,me,1.6);
  swing(K,me,[[0,REST],[.2,{jaw:.7,lean:-.15,aR:-.9,aL:-.9}],[.7,{jaw:.8,lean:-.12,aR:-.9,aL:-.9}],[.78,{jaw:.8,lean:.08},'out'],[1.2,{jaw:.6,lean:.05}],[1.45,REST]],{hold:.05,rate:16});
- const mouth=()=>{me.b.jaw.updateMatrixWorld(true);return K.V().setFromMatrixPosition(me.b.jaw.matrixWorld).addScaledVector(f,.6)};
- const orb=new K.T.Mesh(new K.T.IcosahedronGeometry(.3,1),new K.T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.9}));const core=new K.T.Mesh(new K.T.IcosahedronGeometry(.17,1),new K.T.MeshBasicMaterial({color:0xffd0c8}));orb.add(core);orb.visible=false;
- K.at(.2,()=>{if(me.o!==o0)return;orb.position.copy(mouth());orb.visible=true;K.add(orb,(e)=>{if(me.o!==o0)return false;orb.position.copy(mouth());const k=e.t<.55?ease(e.t/.55):1;orb.scale.setScalar(.2+k*(1+.08*Math.sin(e.t*30)));return e.t<.62});
-  K.lamp(0xff3030,(e)=>e.t<1.3&&[mouth(),.4*Math.min(1,e.t/.4)*(1-clamp01((e.t-1.0)/.3))],.45);
-  for(let i=0;i<14;i++)K.at(i*.035,()=>{if(me.o!==o0)return;const s=glowBox(K,.07,.07,.07,0xff6040,0,0,0,.9);s.castShadow=false;const m0=mouth(),st=m0.clone().add(K.V((Math.random()-.5)*1.6,(Math.random()-.5)*1.2,(Math.random()-.5)*1.6));s.position.copy(st);K.add(s,(e)=>{s.position.lerpVectors(st,mouth(),ease(clamp01(e.t/.25)));return e.t<.25})})});
- K.at(.8,()=>{if(me.o!==o0)return;const a=mouth(),c=K.chest(foe),L=a.distanceTo(c)+.3;const beam=K.group();const outer=new K.T.Mesh(new K.T.CylinderGeometry(.32,.32,1,12,1,true),new K.T.MeshBasicMaterial({color:0xff2020,transparent:true,opacity:.8,depthWrite:false}));const inner=new K.T.Mesh(new K.T.CylinderGeometry(.14,.14,1,10),new K.T.MeshBasicMaterial({color:0xffd8d0}));
-  beam.add(outer,inner);outer.rotation.x=inner.rotation.x=Math.PI/2;beam.position.copy(a);beam.lookAt(c);
-  K.add(beam,(e)=>{const k=clamp01(e.t/.1),w=e.t>.45?Math.max(.02,1-(e.t-.45)/.2):1;const l=L*k;outer.scale.set(w,l,w);inner.scale.set(w,l,w);outer.position.z=inner.position.z=l/2;outer.material.opacity=.8*w;return e.t<.65})});
+ const T=K.T,front=K.V(),lower=K.V(),victim=foe.o;
+ const valid=()=>me.o===o0&&foe.o===victim&&o0.visible&&victim.visible&&o0.parent&&victim.parent&&!me.flags.gone&&!foe.flags.gone;
+ const mouth=()=>valid()?ceroMouth(K,me,front,lower):null;
+ const mat=opts=>{const m=new T.MeshBasicMaterial(opts);m.userData.own=true;return m;};
+ K.at(.2,()=>{
+  if(!mouth())return;
+  const orb=new T.Mesh(new T.IcosahedronGeometry(.3,1),mat({color:0xff2a2a,transparent:true,opacity:.9}));
+  const core=new T.Mesh(new T.IcosahedronGeometry(.17,1),mat({color:0xffd0c8}));orb.add(core);
+  orb.userData.ceroPhase='charge';
+  const next=K.V();let chargeTime=0;
+  function track(){const p=mouth();orb.visible=!!p;if(p){
+   next.copy(K.chest(foe)).sub(p).normalize();orb.position.copy(p).addScaledVector(next,.025+.19*ease(clamp01(chargeTime/.55)));
+  }}
+  orb.userData.regularCeroTrack=track;track();
+  K.add(orb,e=>{chargeTime=e.t;track();const k=e.t<.55?ease(e.t/.55):1;orb.scale.setScalar(.2+k*(1+.08*Math.sin(e.t*30)));return orb.visible&&e.t<.62});
+  // Put the cast light in this move's own effect group so a stage clear removes it immediately.
+  const lightRig=K.group(),light=new T.PointLight(0xff3030,0,3,2);lightRig.add(light);
+  const followLight=()=>{const p=mouth();lightRig.visible=!!p;if(p)lightRig.position.copy(p);};
+  lightRig.userData.regularCeroTrack=followLight;
+  K.add(lightRig,e=>{followLight();light.intensity=.18*Math.min(1,e.t/.4)*(1-clamp01((e.t-1)/.3));return lightRig.visible&&e.t<1.3});
+  for(let i=0;i<14;i++)K.at(i*.035,()=>{
+   const m0=mouth();if(!m0)return;
+   const s=glowBox(K,.07,.07,.07,0xff6040,0,0,0,.9);s.castShadow=false;
+   const st=m0.clone().add(K.V((Math.random()-.5)*1.6,(Math.random()-.5)*1.2,(Math.random()-.5)*1.6));s.position.copy(st);
+   K.add(s,e=>{const p=mouth();if(!p)return false;s.position.lerpVectors(st,p,ease(clamp01(e.t/.25)));return e.t<.25});
+  });
+ });
+ K.at(.8,()=>{
+  if(!mouth())return;
+  const beam=K.group(),V2=T.Vector2,c=K.V();let firingTime=0;
+  // Small root at the lips, then the original strong body of the beam. Origin stays exactly at mouth.
+  const profile=(r0,r)=>new T.LatheGeometry([new V2(0,0),new V2(r0,0),new V2(r,.12),new V2(r,.94),new V2(.7*r,1),new V2(0,1)],14);
+  const outer=new T.Mesh(profile(.026,.32),mat({color:0xff2020,transparent:true,opacity:.8,depthWrite:false}));
+  const inner=new T.Mesh(profile(.012,.14),mat({color:0xffd8d0}));
+  beam.add(outer,inner);outer.rotation.x=inner.rotation.x=Math.PI/2;beam.userData.ceroPhase='beam';
+  function track(){
+   const p=mouth();beam.visible=!!p;if(!p)return;
+   c.copy(K.chest(foe));let L=p.distanceTo(c)+.3;
+   beam.position.copy(p);beam.lookAt(c);
+   const k=clamp01(firingTime/.1),w=firingTime>.45?Math.max(.02,1-(firingTime-.45)/.2):1;
+   const l=L*k;outer.scale.set(w,l,w);inner.scale.set(w,l,w);outer.material.opacity=.8*w;
+  }
+  beam.userData.regularCeroTrack=track;track();
+  K.add(beam,e=>{firingTime=e.t;track();return beam.visible&&e.t<.65});
+ });
+ if(['gojo','misaka_l6','ichigo_mugetsu'].includes(me.fig))K.at(.18,()=>{
+  if(!mouth())return;
+  const lip=new T.Mesh(new T.SphereGeometry(1,16,12),mat({color:0x552f34}));
+  lip.name='regularCeroMouth';lip.scale.set(.026,.009,.005);if(me.fig!=='gojo')lip.material.color.setHex(0xb62532);
+  const track=()=>{const p=mouth();lip.visible=!!p;if(p){lip.position.copy(p);me.b.head.getWorldQuaternion(lip.quaternion);}};
+  lip.userData.regularCeroTrack=track;track();
+  K.add(lip,e=>{track();return lip.visible&&e.t<1.22});
+ });
  K.at(.9,()=>{const c=K.chest(foe);K.impact(.2,4);K.knock(foe,1.3,.3,.2);K.ring(c,0xff3a30,1.6,.4,.7);K.dust(foe.pos,10,.4,0x6a3a30,1.3);for(let i=0;i<10;i++)spray(K,c,0x9a1020,1.1)});return .9};
 
 // ---------------- Ulquiorra ----------------

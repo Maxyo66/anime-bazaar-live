@@ -14083,7 +14083,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
   // STAGE-PRELOAD-1212 (Max: the stage should show up sooner): all the stage scripts download in parallel and still run
   // in order (async=false), instead of one round trip after another
   const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/exits.js','stage/sword.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js','stage/story.js','stage/neutral.js','stage/neutral108.js','stage/chain.js']);
-  const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src==='stage/levi.js'?src+'?v=levi-recovery-20261214':src==='stage/stage3d.js'?src+'?v=levi-facing-20261214':src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src==='stage/levi.js'?src+'?v=levi-recovery-20261214':src==='stage/stage3d.js'?src+'?v=levi-facing-20261214&cero=mouth-stow-20261214':src==='stage/aizen.js'?src+'?v=cero-mouth-20261214':src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   STG.loading=Promise.all(all.map(ordered)).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
  // fetch the stage in the background as soon as the game is idle, so the first fight opens with it already loaded
  preload(){if(STG.loading||SET.stage3d===false||SET.anim==='off'||typeof WebGLRenderingContext==='undefined')return;const go=()=>{try{STG.load()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:4000});else setTimeout(go,1500)},
@@ -14100,7 +14100,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
   if(okm){row.classList.add('s3on');STG.on=true;STAGE3D.onLand=stageLand;try{stageAudioStart()}catch(e){}}done()}).catch(done)},
  stop(){STG.on=false;STG.delay={};STG.wait=false;STG.pend=[];try{stageAudioStop()}catch(e){}if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
  // play the card on the stage; true = staged (skip the old card animation)
- play(me,foe,it,crit,light){if(!STG.on||!window.STAGE3D)return false;const d=STAGE3D.use(me.key,it.def.id,{crit,light});if(d<0)return false;STG.tick=F.ticks;STG.delay={a:d,b:d};return true},
+ play(me,foe,it,crit,light,comboKind){if(!STG.on||!window.STAGE3D)return false;const d=STAGE3D.use(me.key,it.def.id,comboKind?{crit,light,comboKind}:{crit,light});if(d<0)return false;STG.tick=F.ticks;STG.delay={a:d,b:d};return true},
  owns(it){return STG.on&&window.STAGE3D&&STAGE3D.hasMove(it.def.id)},
  num(side,text,cls){const d=STG.tick===F.ticks?(STG.delay[side.key]||0):0;STAGE3D.num(side.key,String(text).replace(/^(\D*)-/,'$1'),cls,d)}};
 // While the pixel stage is up it is the only place the fight is drawn (Max 2026-12-12: the old visual-style effects
@@ -14136,23 +14136,23 @@ const FXQ={MAXWAIT:3,side:{},bigUntil:0,fight:null,
  rate(){return 1+Math.min(1,this.backlog()/this.MAXWAIT)},
  kind(it,light){const hs=HERO_SIGS[it.def.id];const o=hs?hs[2]||{}:((vfxFor(it.def)||[])[2]||{});
   if(hs&&o.self)return {k:'quick',len:.5};if(light)return {k:'quick',len:.4};if(o.big||o.huge)return {k:'big',len:1.3};return {k:'',len:.9}},
- use(me,foe,it,crit,light){
+ use(me,foe,it,crit,light,comboKind){
   if(!F||F.skipping)return;if(this.fight!==F)this.reset();
   const n=this.now(),key=me.key,sd=this.side[key]||(this.side[key]={busy:0,last:null}),id=it.def.id,pace=this.pace()*this.rate();
   const lu=sd.last;if(lu&&lu.id===id&&n-lu.at<.6/pace)return;
   const m=this.kind(it,light);
-  if(m.k==='quick'){sd.last={id,at:n};return itemVfxNow(me,foe,it,crit,light)}
+  if(m.k==='quick'){sd.last={id,at:n};return itemVfxNow(me,foe,it,crit,light,comboKind)}
   let start=Math.max(n,sd.busy);if(m.k==='big')start=Math.max(start,this.bigUntil);const wait=start-n;
   if(wait*pace>this.MAXWAIT)return;
   const len=m.len/pace;sd.busy=start+len;sd.last={id,at:n};if(m.k==='big')this.bigUntil=start+len;
-  if(wait<.02)return itemVfxNow(me,foe,it,crit,light);
-  const f=F;setTimeout(()=>{if(F===f&&!F.over&&!F.skipping)itemVfxNow(me,foe,it,crit,light)},wait*1000)}
+  if(wait<.02)return itemVfxNow(me,foe,it,crit,light,comboKind);
+  const f=F;setTimeout(()=>{if(F===f&&!F.over&&!F.skipping)itemVfxNow(me,foe,it,crit,light,comboKind)},wait*1000)}
 };
-function itemVfx(me,foe,it,crit,light){return FXQ.use(me,foe,it,crit,light)}
-function itemVfxNow(me,foe,it,crit,light){
+function itemVfx(me,foe,it,crit,light,comboKind){return FXQ.use(me,foe,it,crit,light,comboKind)}
+function itemVfxNow(me,foe,it,crit,light,comboKind){
   if(F.skipping)return;
-  if(STG.wait){STG.pend.push(()=>itemVfxNow(me,foe,it,crit,light));return} // STAGE-EARLYFX-1212
-  if(STG.play(me,foe,it,crit,light))return; // STAGE3D-1209: staged card replaces the old card animation
+  if(STG.wait){STG.pend.push(()=>itemVfxNow(me,foe,it,crit,light,comboKind));return} // STAGE-EARLYFX-1212
+  if(STG.play(me,foe,it,crit,light,comboKind))return; // STAGE3D-1209: staged card replaces the old card animation
   if(STG.on){customAttackSound(it.def,light,it);return} // no staged move for this card: no old 2D animation over the stage either
   const hs=HERO_SIGS[it.def.id];if(hs){const [k,col,ho={}]=hs,dst=ho.self?avEl(me):avEl(foe);customAttackSound(it.def,light,it);HFX.play(k,cardEl(me,it),dst,col,{...(light?{...ho,big:false,huge:false,count:Math.min(ho.count||1,2)}:ho),transmute:it.def.id==='exchange'&&exMode(me,it)==='transmute'});if(crit)VFX.crit(dst);return}
   const v=vfxFor(it.def);if(!v)return;
@@ -14167,6 +14167,12 @@ function itemVfxNow(me,foe,it,crit,light){
   else if(type==='punch')VFX.punch(dst,color,o);
   else if(type==='lightning')VFX.lightning(src,dst,color);
   if(crit)VFX.crit(dst);
+}
+// Cosmetic opts latched per activation for the real 3D move queue. Does not alter applyFx.
+function stageComboKind(me,it){
+  if(!F||F.skipping||SET.anim==='off'||it.def.id!=='hollow_claw')return '';
+  const hasCero=me.items.some(o=>o!==it&&!o.broken&&o.def.id==='cero');
+  return hasCero&&allFx(it.inst).some(f=>f.v>0&&!(f.intent&&F.kind==='heroTrial')&&f.t==='chargeId'&&(f.ids||[f.id]).includes('cero'))?'clawsCero':'';
 }
 function useItem(me,foe,it){
   readTransparentWorld(foe,it);
@@ -14224,7 +14230,7 @@ function useItem(me,foe,it){
       if(m>1)me.unluck=0;
       else if(me.heroId==='andy')me.unluck=Math.min(50,(me.unluck||0)+10);
     }
-    if(c===0)itemVfx(me,foe,it,m>1,false);else if(!F.skipping){const cc=c,mm=m;setTimeout(()=>F&&!F.over&&itemVfx(me,foe,it,mm>1,true),cc*110/Math.max(1,F.speed))}
+    if(c===0)itemVfx(me,foe,it,m>1,false,stageComboKind(me,it));else if(!F.skipping){const cc=c,mm=m;setTimeout(()=>F&&!F.over&&itemVfx(me,foe,it,mm>1,true),cc*110/Math.max(1,F.speed))}
     if(m>1&&!F.skipping&&SET.anim==='full'&&F.speed<=2){F.paused=true;setTimeout(()=>{if(F)F.paused=false},70)}
     for(const fx of allFx(it.inst)){const t=applyFx(me,foe,it,fx,m);if(t)parts.push(t)}
     if(m>1&&P.onCrit)P.onCrit(me,foe,it);

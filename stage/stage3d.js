@@ -347,7 +347,50 @@ function rimSweep(s){if(!s.look||!s.look.on)return;const sw=o=>o.traverse(m=>{if
 function lookCam(s,real){if(!s.look||!s.look.on||s.rm){s.look&&(s.look.lk=0);return}const L=s.look;let tx=0,ty=0;
  if(L.to&&s.t>=L.from&&s.t<L.until&&!s.finLock&&!s.space){tx=Math.max(-.45,Math.min(.45,L.to.dot(s.camRight)*.12));ty=Math.max(-.12,Math.min(.12,L.to.dot(s.camUp)*.08))}
  const k=1-Math.exp(-real*5);L.ox+=(tx-L.ox)*k;L.oy+=(ty-L.oy)*k;if(Math.abs(L.ox)>.002||Math.abs(L.oy)>.002){s.cam.position.addScaledVector(s.camRight,L.ox).addScaledVector(s.camUp,L.oy);L.moving=1}else if(L.moving){L.moving=0;s.dirty=1}}
-function lookRender(s){if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)}
+// Presentation-only weapon visibility. Keep actual choreography, weapon objects and authored
+// visibility unchanged; only audited slots may be suppressed, and only at render time.
+const WPN_LOOSE=new Set('rukia byakuya kenpachi gamabunta'.split(' '));
+const WPN_NAMED={momon:['gsR','gsL'],deathknight:['grip'],igris:['sword'],sigris:['sword'],ssoldier:['grip'],himmel:['sword'],aura:['sword'],yhwach:['sword'],satsuki:['grip'],tsukishima:['blade'],kaido:['club'],kaido_hybrid:['club'],cocytus:['grip'],jinwoo:['dR','dL'],stark:['axe'],eisen:['axe'],shalltear:['lance'],albedo:['weapon'],atomic:['katana'],arthur:['excal'],trunks:['blade'],cknight:['sword'],cknight_s:['sword'],cknight_l:['lance'],ikkaku:['wR','wL','center']};
+// These actions were checked for the attacker's own blade, not inferred from a Weapon/Tool/Spell tag.
+// Supporting guests and newly spawned props own their own swords and are not in this policy.
+const WPN_FREE=new Set(('cero hollow_claw hollow_regen umbilical eva01 orihime kon chad uryu '+
+ 'hogyoku kurohitsugi croquettes mako mako_fight_club barazo mataro guts black_tea cleaning flare_gun '+
+ 'ginjo_pressure xc_boots xc_dollhouse xc_invaders jinwoo_system daily_quest shadow_iron shadow_tank '+
+ 'aura_scale golden_city king_armor ainz_knight wisteria onigiri crow nezuko').split(' '));
+function stageWeapons(f){
+ if(!f?.b||!f.o)return [];
+ const b=f.b,out=new Set(),put=o=>{if(!o?.traverse)return;for(let x=o.parent;x;x=x.parent)if(x===f.o){out.add(o);return}};
+ for(const [g,blade] of [[b.grip,b.blade],[b.gripR,b.blade],[b.gripL,b.bladeL]])
+  if(g&&blade&&g.userData?.blade===blade)put(g);
+ if(WPN_LOOSE.has(f.fig))put(b.blade);
+ for(const p of WPN_NAMED[f.fig]||[])put(b[p]);
+ return [...out];
+}
+function startStageWeaponView(s,f,id,meta){
+ const n=(s.weaponViews||(s.weaponViews={a:[],b:[]}))[f.key];if(!n)return;
+ const live=n.filter(m=>m.until>s.t&&(m.keep||m.source===f.o));n.length=0;n.push(...live);
+ n.push({source:f.o,until:s.t+(meta?.len||1.4),keep:!WPN_FREE.has(id)});
+}
+function withoutIdleWeapons(s,draw){
+ if(s.finLock||!s.f)return draw();
+ const saved=new Map();
+ for(const side of ['a','b']){
+  const f=s.f[side];if(!f?.o?.visible||f.flags?.fin||f.flags?.gone||f.won)continue;
+  const active=s.weaponViews?.[side];
+  if(active){
+   const current=active.filter(m=>m.until>s.t&&(m.keep||m.source===f.o));active.length=0;active.push(...current);
+   if(active.some(m=>m.keep))continue; // unknown/weapon and overlaps keep authored visibility
+  }
+  for(const group of stageWeapons(f))group.traverse(o=>{
+   if(!o.isMesh||!o.layers||o.layers.mask===0||saved.has(o))return;
+   // Sword-fist meshes belong to the performer, not the prop.
+   for(const F of f.b._fists||[])for(let p=o;p&&p!==group;p=p.parent)if(p===F.fist||p===F.f2)return;
+   saved.set(o,o.layers.mask);o.layers.mask=0;
+  });
+ }
+ try{return draw()}finally{for(const [mesh,mask] of saved)mesh.layers.mask=mask;}
+}
+function lookRender(s){for(const g of s.fxRoot.children)g.userData.regularCeroTrack?.();return withoutIdleWeapons(s,()=>{if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)})}
 // where a fighter stands across the screen, -1 (left edge) .. 1 (right edge): hit sounds are panned to it
 S3.screenX=key=>{if(!st||!st.f[key])return null;const f=st.f[key];const v=(_v.sx||(_v.sx=new st.T.Vector3())).set(f.pos.x,f.pos.y+(f.h||1.8)*.5,f.pos.z).project(st.cam);return Math.max(-1,Math.min(1,v.x))};
 // the rim sits on each fighter's shadow side: the side facing away from the sun, as the camera sees it
@@ -806,7 +849,7 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  // (the hop takes longer the further it goes: a flat .22 s hop carried a fighter left behind the foe by a dash 6 m home
  // in a few frames, which read as teleporting back and forth - Max 12-14, Shinra vs Ichigo)
  else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
- try{const d=mv(st.K,me,foe,o);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}}
+ try{const d=mv(st.K,me,foe,o),def=S3.meta[id];startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}}
 S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
  if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
  // the same card firing again right away (two copies on the board, multi-shot cards) joins the move already on its way
@@ -833,7 +876,7 @@ me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
 S3.meta={};
 S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=>(s.f[k].busy||0)-s.t),(s.bigUntil||0)-s.t)};
 S3.hasMove=id=>!!S3.moves[id];
-S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null;st.f[k].next=null}};
+S3.clear=function(){if(!st)return;st.weaponViews=null;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null;st.f[k].next=null}};
 S3._st=()=>st;
 // a world-splitting cut drawn in the frame pass (see the colour grade shader). o={on,a,b,a0,front,w,shift,t}: a,b = world
 // points the cut line runs through (re-projected every frame, so it stays on the ground when the camera moves); t =

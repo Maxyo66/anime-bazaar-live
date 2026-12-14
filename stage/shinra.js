@@ -186,20 +186,70 @@ function shinraFace(K,b){
   shape([[s*.032,.190,.137],[s*.100,.210,.113],[s*.103,.194,.121],[s*.034,.175,.138]],ink);
  }
  shaded(h,[[.154,.012,.014,.118],[.123,.019,.022,.132],[.108,.017,.018,.137],[.101,.012,.009,.133]],0xc8937c,10);
- // Tight, asymmetric grin with a broad tooth shape rather than flickering tooth pixels.
- shape([[-.062,.083,.137],[-.036,.068,.145],[.031,.070,.144],[.065,.092,.136],
-   [.054,.053,.133],[.004,.042,.139],[-.048,.053,.137]],0x60352e);
- shape([[-.051,.078,.140],[-.031,.067,.149],[.030,.068,.148],[.055,.086,.139],
-   [.044,.061,.139],[.005,.053,.145],[-.037,.059,.144]],0xece1d2,.005);
+ // A single subdued lip seam on the actual cheek surface, without separate teeth plates.
+ const lips=new K.T.BufferGeometry(),lp=[],li=[];const mouthMat=new K.T.MeshBasicMaterial({color:0x8d6352,side:K.T.DoubleSide});
+ mouthMat.userData.own=1;
+ const lipProbe=new K.T.Mesh(face.geometry,new K.T.MeshBasicMaterial({side:K.T.DoubleSide}));
+ for(let i=0;i<=18;i++){
+  const u=i/9-1,x=.049*u,y=.065+.0045*u*u+.0015*u;
+  const w=.0005+.0046*Math.pow(Math.max(0,1-u*u),.72);
+  for(const yy of [y-w,y+w]){
+   ray.set(K.V(x,yy,.54),inward);
+   const pt=ray.intersectObject(lipProbe,false)[0];
+   if(!pt)throw new Error('Shinra lip seam lies outside the cheek surface');
+   lp.push(x,yy,pt.point.z+.0039);
+  }
+  if(i){const a=(i-1)*2;li.push(a,a+2,a+1,a+1,a+2,a+3);}
+ }
+ lipProbe.material.dispose();
+ lips.setAttribute('position',new K.T.Float32BufferAttribute(lp,3));lips.setIndex(li);
+ const seam=new K.T.Mesh(lips,mouthMat);seam.castShadow=false;seam.userData.speckOK=true;h.add(seam);
 }
 
 // ---------------- Shinra ----------------
 F.shinra={height:1.72,build:K=>{const {g,b}=body(K,{top:COAT,pants:COAT,eye:0xd8202a,eh:.04,browTilt:-.22,mouth:0xf4f0e8,mw:.085,bw:.38});shinraBunker(K,b);
  shinraFace(K,b);
- // spiky black hair: short sharp spikes all over, a jagged fringe
- const lower=cap(K,BLK,1.05,.27);if(lower.children[1]){lower.children[1].scale.multiplyScalar(.79);lower.children[1].position.y+=.06;}const H=K.group(lower);for(let i=0;i<8;i++){const x=-.12+i*.034;H.add(strand(K,i%2?BLK:0x24242c,[[x,.32,.1],[x*1.2,.3,.17],[x*1.3+(i%2?.02:-.02),.2,.18]],.05,.012))}
- for(let i=0;i<14;i++){const a=-1.9+i/13*3.8;H.add(strand(K,i%2?BLK:0x22222a,[[Math.sin(a)*.12,.33,-Math.cos(a)*.08],[Math.sin(a)*.22,.44,-Math.cos(a)*.18],[Math.sin(a)*.27,.42+((i%3)-1)*.04,-Math.cos(a)*.27]],.06,.012))}
- for(let i=0;i<5;i++){const a=i/5*6.28;H.add(strand(K,BLK,[[Math.cos(a)*.06,.38,Math.sin(a)*.06],[Math.cos(a)*.14,.52,Math.sin(a)*.1-.04]],.05,.012))}b.hair=H;b.head.add(H);g.userData.b=b;return g}};
+ // Connected charcoal crop with lifted crown, jagged forehead edge and over-ear temples.
+ const H=K.group(),n=32,pos=[],ix=[],geo=new K.T.BufferGeometry();
+ const fringe=[.251,.236,.267,.239,.268,.261,.274,.233,.264,.249,.272,.249,.265,.252,.267,.227,.246];
+ for(let layer=0;layer<5;layer++)for(let i=0;i<n;i++){
+   const a=i/n*Math.PI*2,c=Math.cos(a),x=Math.sin(a),f=(c+1)*.5;
+   const fi=Math.max(0,Math.min(16,Math.round(x*8+8)));
+   const edge=c>.45?fringe[fi]-.035*Math.max(0,Math.abs(x)-.60):c>-.36?.155+.025*Math.max(0,c):.143+.012*Math.abs(x);
+   const rows=[[edge,.139,.132,-.010],[.274+.023*f,.150,.151,-.019],[.347+.017*f,.157,.158,-.035],[.399+.020*f,.118,.123,-.043],[.431,.057,.054,-.045]];
+   const [y,rx,rz,z]=rows[layer],part=(layer===3||layer===4)?((i%5)-2)*.0035:0;
+   pos.push(x*rx+.009*layer/4,y+part,c*rz+z);
+ }
+ for(let j=0;j<4;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n;ix.push(a,b,a+n,b,b+n,a+n);}
+ for(let i=1;i<n-1;i++)ix.push(0,i+1,i,4*n,4*n+i,4*n+i+1);
+ geo.setAttribute('position',new K.T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();
+ const color=new Float32Array(pos.length);
+ for(let j=0;j<5;j++)for(let i=0;i<n;i++){const v=(j*n+i)*3,a=i/n*Math.PI*2,l=.55+j*.095+.14*Math.cos(a-.72)+.07*Math.cos(a*5+j*.71);color[v]=l*.89;color[v+1]=l*.94;color[v+2]=l;}
+ geo.setAttribute('color',new K.T.BufferAttribute(color,3));
+ const mat=new K.T.MeshBasicMaterial({color:0x262a34,vertexColors:true,side:K.T.DoubleSide});mat.userData.own=1;
+ const shell=new K.T.Mesh(geo,mat);shell.castShadow=true;H.add(shell);
+ // Roots begin inside the hair mass; only short angular tips break the silhouette.
+ function lock(p,q,t,w,z,tone=0x21242c){
+  const [px,py,pz]=p,[qx,qy,qz]=q,[tx,ty,tz]=t;
+  const g=new K.T.BufferGeometry(),a=[px-w,py,pz,px+w,py,pz,qx-w*.76,qy,qz,qx+w*.76,qy,qz,qx,qy-.012,qz+z,tx,ty,tz];
+  g.setAttribute('position',new K.T.Float32BufferAttribute(a,3));g.setIndex([0,1,4,0,4,2,1,3,4,2,4,5,4,3,5,0,2,5,1,5,3,0,5,1]);g.computeVertexNormals();
+  const m=new K.T.MeshBasicMaterial({color:tone,side:K.T.DoubleSide});m.userData.own=1;const mesh=new K.T.Mesh(g,m);mesh.castShadow=true;H.add(mesh);
+ }
+ lock([-.063,.337,.041],[-.094,.416,.037],[-.144,.457,.050],.054,.024);
+ lock([-.014,.348,.000],[.004,.442,.004],[.036,.493,.012],.048,.027);
+ lock([.044,.343,-.034],[.065,.426,-.042],[.112,.474,-.048],.052,.029);
+ lock([.047,.341,-.109],[.081,.420,-.136],[.139,.454,-.173],.051,.014);
+ lock([-.051,.329,-.125],[-.077,.400,-.168],[-.116,.423,-.226],.041,.011);
+ lock([.080,.318,-.103],[.125,.364,-.168],[.165,.366,-.198],.041,.012);
+ lock([-.083,.307,-.086],[-.130,.347,-.128],[-.169,.344,-.156],.040,.012);
+ lock([-.119,.289,.062],[-.146,.257,.077],[-.132,.179,.094],.013,.016);
+ lock([.123,.282,.061],[.146,.250,.071],[.133,.165,.093],.014,.014);
+ // A few black-on-charcoal pointed locks grow out of the front shell, above the brows.
+ lock([-.073,.329,.090],[-.066,.279,.121],[-.070,.214,.112],.018,.016,0x222630);
+ lock([-.026,.349,.090],[-.020,.288,.130],[-.026,.229,.127],.019,.014,0x292d37);
+ lock([.032,.339,.093],[.048,.285,.125],[.055,.224,.118],.020,.013,0x242833);
+ lock([.074,.311,.085],[.096,.258,.102],[.100,.203,.093],.014,.013,0x212630);
+ b.hair=H;b.head.add(H);g.userData.b=b;return g}};
 
 // flames jetting from both soles (Devil's Footprints) for a while; o.col tints them (Adolla Burst = white-blue)
 // the jets from his soles: they live in the world, not on the shin - each frame they sit under the sole and stream out
