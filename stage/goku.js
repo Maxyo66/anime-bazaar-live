@@ -278,17 +278,160 @@ F.gohan={height:1.25,build:K=>{
  return g;
 }};
 
-// Chi-Chi: black hair in a high bun with locks at the sides, purple dress with an orange cloth at the top, yellow sash
-F.chichi={height:1.6,build:K=>{const PU=0x7d4fa8;const {g,b}=human(K,{hip:.74,leg:PU,shoe:0x2a1a14,lw:.13,ld:.16,lx:.09,arm:PU,aw:.12,al:.5,sx:.27,sy:.56,neck:.78});
- b.body.add(K.box(.4,.6,.26,PU,0,.32,0),K.box(.46,.34,.3,PU,0,-.06,0),K.box(.42,.12,.28,0xe8862e,0,.62,0),K.box(.42,.06,.28,0xf0c838,0,.14,0));
- b.head.add(K.box(.28,.31,.28,SKIN,0,.15,0),K.box(.3,.1,.3,0x141418,0,.32,-.01),K.ball(.12,0x141418,0,.44,-.04,1),K.box(.05,.22,.06,0x141418,-.15,.15,.08),K.box(.05,.22,.06,0x141418,.15,.15,.08),
-  K.box(.06,.03,.02,0x16161c,-.065,.18,.145),K.box(.06,.03,.02,0x16161c,.065,.18,.145));return g}};
+// Chi-Chi: adult family feast look, matching the game’s anime card illustration.
+
+function chiLoft(K,c,rings){
+ const T=K.T,p=[],idx=[],N=20;
+ for(const [y,x,z,cx=0,cz=0,fold=0] of rings)for(let j=0;j<N;j++){const a=j/N*Math.PI*2,k=1+fold*Math.sin(a*5+.3);p.push(cx+x*Math.cos(a)*k,y,cz+z*Math.sin(a)*k);}
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;idx.push(a,a+N,b,b,a+N,b+N);}
+ for(let j=1;j<N-1;j++){const i=(rings.length-1)*N;idx.push(0,j,j+1,i,i+j+1,i+j);}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(idx);geo.computeVertexNormals();return new T.Mesh(geo,K.M(c));
+}
+function chiSphere(K,c,sx,sy,sz,x,y,z){
+ const m=new K.T.Mesh(new K.T.SphereGeometry(1,12,8),K.M(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);return m;
+}
+function chiRibbon(K,c,P){
+ const T=K.T,n=P.length,N=n/2,g=new T.BufferGeometry(),idx=[];g.setAttribute('position',new T.Float32BufferAttribute(P.flat(),3));
+ for(let j=0;j<N-1;j++){const a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ g.setIndex(idx);g.computeVertexNormals();const material=new T.MeshBasicMaterial({color:c,side:T.DoubleSide});material.userData.own=true;return new T.Mesh(g,material);
+}
+function chiBake(K,g){
+ g.updateMatrixWorld(true);
+ const m=new K.T.MeshBasicMaterial({vertexColors:true});m.userData.own=true;
+ const n=K.V(),v=K.V(-.48,.70,.55),M=new K.T.Matrix3();
+ g.traverse(o=>{if(!o.isMesh||o.material.side===K.T.DoubleSide)return;
+  const G=o.geometry,N=G.attributes.normal,C=[],c=o.material.color;M.getNormalMatrix(o.matrixWorld);
+  for(let i=0;i<N.count;i++){n.fromBufferAttribute(N,i).applyNormalMatrix(M);const k=.88+.17*n.dot(v);C.push(c.r*k,c.g*k,c.b*k);}
+  G.setAttribute('color',new K.T.Float32BufferAttribute(C,3));o.material=m;
+ });
+}
+const CHI_C={gold:0xeab750,shade:0xb48441,trim:0xc3764e,blue:0x51496d,deep:0x4f4862,white:0xd6cdd3,skin:0xebbb9f,hair:0x292630,hairSheen:0x3c3340,teal:0x417d85,jade:0x6e9b82,pink:0xd58c9e};
+F.chichi={height:1.6,build:K=>{
+ const {gold,shade,trim,blue,deep,white,skin,hair,hairSheen,teal,jade,pink}=CHI_C;
+ const {g,b}=human(K,{hip:.73,leg:teal,shoe:0x332631,lw:.10,ld:.13,lx:.089,arm:white,aw:.12,al:.45,sx:.197,sy:.469,neck:.577});
+ b.noNeck=true;g.userData.chiModel=true;
+ for(const [key,sg] of [['lL',-1],['lR',1]]){
+  const l=b[key];l.clear();l.add(chiLoft(K,teal,[[-.67,.043,.048],[-.53,.047,.051],[-.33,.058,.061],[-.095,.076,.080],[.035,.076,.076]]),chiLoft(K,0x3a3142,[[-.733,.016,.042,0,.055],[-.719,.066,.100,0,.048],[-.675,.066,.098,0,.046],[-.639,.051,.050],[-.623,.024,.031]]));
+ }
+ const lower=chiLoft(K,gold,[[-.548,.177,.135,0,.005,.11],[-.492,.181,.14,0,.004,.105],[-.344,.175,.133,0,.007,.081],[-.177,.159,.128,0,.006,.047],[.020,.149,.115,0,0,.02],[.109,.146,.102]]);
+ // Shallow slit at front side, with a teal underskirt and separate curved piping.
+ const old=lower.geometry.index.array,cut=new Set();for(let k=0;k<3;k++)for(let j=0;j<(k===2?1:2);j++)cut.add((k*20+3+j)*6);
+ lower.geometry.setIndex([...old].filter((_,i)=>i>=600||!cut.has(Math.floor(i/6)*6)));lower.geometry.computeVertexNormals();
+ b.drape=K.group(lower,
+  chiRibbon(K,teal,[[.085,-.545,.108],[.127,-.545,.096],[.091,-.397,.115],[.121,-.397,.106],[.103,-.264,.099],[.107,-.264,.100]]),
+  chiRibbon(K,trim,[[.080,-.547,.110],[.102,-.547,.108],[.087,-.392,.119],[.101,-.388,.116],[.104,-.257,.103],[.114,-.256,.095]]));
+ b.body.add(b.drape,
+  chiLoft(K,gold,[[.055,.136,.094],[.093,.149,.106],[.182,.146,.107],[.292,.161,.124],[.388,.179,.12],[.458,.187,.10],[.51,.073,.071]]),
+  chiLoft(K,deep,[[.074,.147,.109],[.103,.154,.113],[.149,.152,.111],[.168,.147,.106]]),
+  chiLoft(K,skin,[[.497,.073,.061],[.548,.062,.058],[.624,.060,.053],[.641,.049,.043]],),
+  chiLoft(K,trim,[[.469,.076,.077],[.501,.080,.075],[.535,.062,.058]]));
+ b.body.add(chiRibbon(K,blue,[[-.175,.463,.044],[-.155,.407,.113],[-.102,.486,.058],[-.056,.329,.133],[-.046,.462,.075],[.012,.324,.147],[.029,.449,.075],[.079,.353,.132],[.120,.474,.065],[.151,.398,.117],[.179,.466,.035],[.173,.416,.098]]),
+  chiRibbon(K,deep,[[-.182,.460,-.059],[-.167,.394,-.107],[-.10,.478,-.069],[-.095,.369,-.131],[0,.464,-.078],[.0,.363,-.138],[.106,.474,-.062],[.109,.368,-.126],[.178,.458,-.047],[.164,.399,-.105]]),
+  chiSphere(K,blue,.053,.040,.025,.01,.363,.135),
+  chiRibbon(K,deep,[[-.055,.352,.147],[.021,.352,.158],[-.07,.262,.131],[.010,.252,.133],[-.115,.211,.089],[-.035,.221,.119]]));
+ for(const [key,sg] of [['aL',-1],['aR',1]]){
+  const arm=b[key];arm.clear();
+  arm.add(chiLoft(K,white,[[-.25,.049,.057],[-.219,.061,.064],[-.12,.071,.073],[-.044,.074,.074],[.015,.066,.060],[.051,.016,.017]]));
+  const el=b[key+'f']=K.group();el.position.y=-.225;arm.add(el);
+  el.add(chiLoft(K,white,[[-.156,.067,.063],[-.123,.070,.067],[-.065,.065,.067],[.007,.050,.057],[.016,.042,.046]]),
+   chiLoft(K,skin,[[-.245,.019,.022],[-.220,.044,.036],[-.168,.045,.039],[-.130,.040,.040]]),
+   chiSphere(K,skin,.026,.035,.028,sg*.032,-.187,.019));
+ }
+ const h=b.head;
+ h.add(chiLoft(K,skin,[[-.021,.043,.043,0,.018],[.024,.069,.066,0,.023],[.051,.105,.095,0,.015],[.107,.127,.111,0,.008],[.182,.13,.116],[.24,.118,.104],[.284,.087,.073],[.303,.032,.036]]));
+ // Crown sweep, temples and bun overlap as one hairstyle rather than hovering pieces.
+ h.add(chiSphere(K,hair,.131,.102,.105,0,.241,-.023),chiSphere(K,hair,.114,.119,.062,0,.181,-.073),
+  chiSphere(K,hairSheen,.111,.047,.089,-.014,.280,.004),chiSphere(K,hair,.084,.096,.077,0,.373,-.071),
+  chiLoft(K,pink,[[.311,.060,.053,0,-.064],[.330,.068,.060,0,-.064],[.341,.072,.063,0,-.066]]));
+ const swoop=chiSphere(K,hair,.121,.049,.054,-.021,.257,.056);swoop.rotation.z=.19;h.add(swoop);
+ for(const s of [-1,1]){
+  const side=chiSphere(K,hair,.031,.092,.052,s*.112,.178,.013);side.rotation.z=-s*.18;h.add(side);
+  h.add(chiSphere(K,0xd5a98f,.023,.043,.028,s*.128,.121,.014),
+    chiSphere(K,jade,.024,.027,.021,s*.137,.076,.037));
+  const eye=chiSphere(K,0xf1e0d7,.037,.025,.011,s*.051,.145,.114),ink=chiSphere(K,0x54434d,.016,.023,.009,s*.049,.147,.123),brow=chiSphere(K,0x624953,.035,.011,.010,s*.050,.185,.109);
+  eye.rotation.z=s*.10;brow.rotation.z=s*.13;h.add(eye,ink,brow);
+ }
+ h.add(chiSphere(K,0xd9a68a,.017,.019,.019,0,.113,.117),chiSphere(K,0x94636c,.039,.013,.012,.004,.063,.109));
+ chiBake(K,g);return g;
+}};
+
 // Master Roshi: small old man, bald, long white beard and moustache, sunglasses, turtle shell on his back, cane
-F.roshi={height:1.45,build:K=>{const SH=0xe2783a;const {g,b}=human(K,{hip:.62,leg:0xc8b48a,shoe:0x7a5a34,lw:.13,ld:.15,lx:.09,arm:SKIN,aw:.11,al:.44,sx:.27,sy:.5,neck:.68});
- b.body.add(K.box(.42,.56,.27,SH,0,.3,0),K.box(.1,.08,.02,0x2f8c4a,-.1,.4,.14),K.box(.1,.08,.02,0xf2e04a,.1,.2,.14));
- const shell=K.ball(.3,0x3c8a3c,0,.36,-.22,1);shell.scale.set(1,1.15,.5);const rim=K.box(.6,.06,.3,0xd8b04a,0,.36,-.2);b.body.add(shell,rim);
- b.head.add(K.box(.28,.3,.27,SKIN,0,.15,0),K.box(.26,.24,.06,0xf4f4f0,0,-.05,.13),K.box(.3,.05,.04,0xf4f4f0,0,.08,.15),K.box(.11,.06,.02,0x0c0c0e,-.065,.18,.145),K.box(.11,.06,.02,0x0c0c0e,.065,.18,.145),K.box(.05,.02,.02,0x0c0c0e,0,.19,.145));
- b.cane=K.box(.04,.72,.04,0x8a5a2b,0,-.25,.05);b.aR.add(b.cane);b.body.rotation.x=.12;return g}};
+
+function roshiLoft(K,rows,col,N=18){
+ const P=[],I=[];
+ for(const [y,rx,rz,cz=0] of rows)for(let j=0;j<N;j++){const a=j/N*2*Math.PI;P.push(rx*Math.cos(a),y,cz+rz*Math.sin(a));}
+ for(let i=0;i<rows.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;I.push(a,a+N,b,b,a+N,b+N);}
+ const g=new K.T.BufferGeometry();g.setAttribute('position',new K.T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return new K.T.Mesh(g,K.M(col));
+}
+function roshiOval(K,c,x,y,z,rx,ry,rz){
+ const m=new K.T.Mesh(new K.T.SphereGeometry(1,14,9),K.M(c));m.position.set(x,y,z);m.scale.set(rx,ry,rz);return m;
+}
+function roshiPaint(K,g){
+ const m=new K.T.MeshBasicMaterial({vertexColors:true});m.userData.own=true;const n=K.V(),d=K.V(-.44,.65,.60),M=new K.T.Matrix3();
+ g.updateMatrixWorld(true);g.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.normal)return;const a=o.geometry.attributes.normal,c=o.material.color,B=[];M.getNormalMatrix(o.matrixWorld);
+ for(let i=0;i<a.count;i++){n.fromBufferAttribute(a,i).applyNormalMatrix(M);const s=.87+.13*n.dot(d);B.push(c.r*s,c.g*s,c.b*s);}
+ o.geometry.setAttribute('color',new K.T.Float32BufferAttribute(B,3));o.material=m;});
+}
+F.roshi={height:1.45,build:K=>{
+ const shirt=0xc87957,shade=0xa96651,collar=0x9c6259,pants=0xb1a182,shoe=0x826951,skin=0xd7ac8e,white=0xe9e6d9;
+ const {g,b}=human(K,{hip:.61,leg:pants,shoe,lw:.13,ld:.15,lx:.092,arm:skin,aw:.11,al:.44,sx:.221,sy:.47,neck:.575});
+ const top=b.roshiTop=K.group();top.add(roshiLoft(K,[[-.033,.145,.104],[-.010,.186,.118],[.115,.185,.126],[.270,.170,.122],[.397,.194,.131],[.479,.177,.10],[.534,.084,.073],[.545,0,0]],shirt));b.body.add(top);
+ for(const sg of [-1,1]){
+  const lap=K.box(.078,.15,.036,collar,sg*.058,.445,.101);lap.rotation.z=sg*.44;top.add(lap);
+  // Coarse island-shirt motifs, softened to stay readable at arena scale.
+  const f=roshiOval(K,sg<0?0xb39571:0xb87860,sg*.092,sg<0?.30:.188,.123,.045,.041,.016);top.add(f);
+  const f2=roshiOval(K,0xb89062,sg*.124,sg<0?.235:.31,.108,.029,.027,.012);top.add(f2);
+ }
+ top.add(roshiLoft(K,[[.511,.078,.068],[.553,.072,.065],[.590,.054,.053]],skin));
+ // The flex swaps a continuous shirt for the broad bare Max Power torso;
+ // chest and back surfaces keep the shoulders tucked into the body.
+ const flex=b.roshiFlex=K.group();
+ flex.add(roshiLoft(K,[[-.033,.15,.102],[-.01,.175,.113],[.104,.171,.110],[.192,.176,.113],
+ [.290,.241,.142],[.391,.293,.172],[.475,.273,.134],[.532,.154,.091],[.574,.084,.068],[.587,0,0]],skin,24),
+ roshiLoft(K,[[.515,.088,.069],[.566,.077,.068],[.592,.058,.052],[.606,0,0]],skin,18));
+ for(const sg of [-1,1]){
+  flex.add(roshiOval(K,0xd9af92,sg*.124,.391,.109,.151,.105,.080),roshiOval(K,0xd3a587,sg*.145,.385,-.104,.135,.128,.061),
+   roshiOval(K,0xd6a98a,sg*.075,.205,.106,.072,.122,.036));
+ }
+ flex.visible=false;b.body.add(flex);b.roshiSleeves=[];
+ const belt=roshiLoft(K,[[-.027,.177,.118],[.033,.170,.115]],shade);b.body.add(belt);
+ for(const l of [b.lL,b.lR]){
+  l.clear();l.add(roshiLoft(K,[[-.539,.057,.063],[-.49,.062,.063],[-.365,.069,.073],[-.273,.070,.074],[-.124,.078,.083],[-.021,.077,.086],[.057,.059,.066],[.062,0,0]],pants),
+  roshiLoft(K,[[-.61,0,0,.045],[-.607,.067,.098,.04],[-.581,.072,.104,.038],[-.552,.065,.090,.032],[-.519,.058,.069,.008],[-.499,.001,.001]],shoe));
+ }
+ for(const [a,key] of [[b.aR,'aRf'],[b.aL,'aLf']]){
+  a.clear();
+  const upper=roshiLoft(K,[[-.235,.045,.048],[-.182,.047,.052],[-.086,.056,.054],[.005,.050,.061],[.027,.025,.028]],skin);
+  const sleeve=roshiLoft(K,[[-.119,.061,.063],[-.091,.064,.067],[-.028,.067,.074],[.021,.061,.064],[.034,.037,.036]],shirt);a.add(upper,sleeve);b.roshiSleeves.push(sleeve);
+  const arm=K.group(roshiLoft(K,[[-.204,.039,.043],[-.157,.043,.049],[-.083,.050,.050],[-.018,.047,.047],[.011,.031,.034]],skin),
+   roshiOval(K,skin,0,-.213,.007,.050,.047,.045));arm.position.y=-.217;arm.userData.len=.216;a.add(arm);b[key]=arm;
+ }
+ const H=b.head;
+ H.add(roshiLoft(K,[[.025,.039,.058,.015],[.056,.088,.087,.023],[.118,.129,.124],[.205,.133,.120,-.015],[.269,.099,.082,-.011],[.302,.051,.048,-.012],[.307,0,0]],skin,22));
+ for(const sg of [-1,1])H.add(roshiOval(K,skin,sg*.127,.133,0,.026,.047,.031));
+ H.add(roshiLoft(K,[[-.163,0,0,.103],[-.137,.027,.037,.102],[-.079,.073,.060,.114],[-.015,.102,.065,.100],[.062,.126,.060,.081],[.083,.096,.045,.089],[.088,0,0,.095]],white));
+ for(const sg of [-1,1]){
+  const stache=roshiOval(K,white,sg*.063,.077,.143,.075,.033,.026);stache.rotation.z=sg*.30;H.add(stache);
+  H.add(roshiOval(K,0xb27357,sg*.071,.165,.115,.061,.047,.028),roshiOval(K,0x626357,sg*.071,.165,.132,.049,.031,.025));
+ }
+ H.add(K.box(.067,.019,.021,0xa57965,0,.172,.141),roshiOval(K,skin,0,.114,.145,.030,.033,.033));
+ // Domed shell with rounded edge and broad, subdued scutes.
+ const sh=b.roshiShell=K.group();sh.position.set(0,.316,-.147);
+ const dome=roshiOval(K,0x708969,0,0,-.122,.293,.315,.146);sh.add(dome);
+ const rim=new K.T.Mesh(new K.T.TorusGeometry(.258,.037,9,22),K.M(0xb8aa7d));rim.position.z=-.110;rim.scale.set(1.03,1.12,.92);sh.add(rim);
+ for(const [x,y,z,rx,ry] of [[0,.012,-.258,.102,.089],[-.127,.065,-.22,.078,.071],[.127,.065,-.22,.078,.071],[-.102,-.081,-.221,.071,.059],[.102,-.081,-.221,.071,.059],[0,.171,-.224,.058,.064]]){
+  const mark=roshiOval(K,0x779069,x,y,z,rx,ry,.015);mark.rotation.y=-x*2.3;sh.add(mark);
+ }
+ b.body.add(sh);
+ for(const sg of [-1,1]){
+  const strap=K.box(.047,.367,.031,0xa68165,sg*.140,.315,.114);strap.rotation.z=-sg*.19;top.add(strap);
+ }
+ // Wooden staff hooks over the hand and extends down nearly to the floor.
+ const cane=b.cane=K.group(),curve=new K.T.CatmullRomCurve3([[.004,-.688,.014],[.004,-.43,.015],[.002,-.15,.010],[0,.02,.012],[.014,.074,.023],[.058,.087,.024],[.091,.066,.026],[.096,.031,.027]].map(z=>K.V(...z)));
+ cane.add(new K.T.Mesh(new K.T.TubeGeometry(curve,25,.022,8,false),K.M(0x826447)));cane.position.set(.04,-.205,.035);b.aRf.add(cane);
+ g.updateMatrixWorld(true);b.body.rotation.x=.107;roshiPaint(K,g);return g;
+}};
+
 S3.fighterFor.goku='goku';
 // shared building blocks for the later hero files (each move still builds its own look)
 S3.fx={side,summon,legs,friend,kiBall,beam,aimAt,ghost,spike,ADD,lerp,clamp01,ease};
@@ -568,14 +711,85 @@ MV.gohan=(K,me,foe)=>{
 
 // Chi-Chi's Feast: Chi-Chi marches in carrying a low table loaded with a mountain of food; Goku wolfs it down, the plates
 // stacking up empty one after another, and a warm glow runs over him.
-MV.chichi=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.1,twist:.15}],[1.9,{lean:.05,twist:.1}],[2.4,{}]],{own:true});const tw=K.toward(me);const spot=me.home.clone().add(K.V(.35,0,tw*.75));
- const table=K.group(K.box(.9,.06,.5,0x8a5a2b,0,.34,0),K.box(.06,.32,.06,0x6b4223,-.38,.16,-.18),K.box(.06,.32,.06,0x6b4223,.38,.16,-.18),K.box(.06,.32,.06,0x6b4223,-.38,.16,.18),K.box(.06,.32,.06,0x6b4223,.38,.16,.18));
- const food=[];const FOOD=[[0xf4efe2,.13],[0xb8642a,.12],[0xe2c06a,.11],[0x6aa84a,.1],[0xc8452a,.11],[0xf2d8a0,.12]];FOOD.forEach(([c,r],i)=>{const plate=K.cyl(.14,.12,.03,0xe8eef2,-.3+(i%3)*.3,.39,(i<3?-.1:.12),10);const d=K.ball(r*.8,c,0,.07,0,1);d.scale.y=.6;plate.add(d);table.add(plate);food.push(d)});
- const n=friend(K,me,'chichi',spot.clone().add(K.V(.95,0,-tw*.2)),1.9,(n,t)=>{n.b.aL.rotation.x=n.b.aR.rotation.x=t<.25?-1.4:-.2});
- const enter=spot.clone().add(K.V(3,0,tw*.6));table.scale.setScalar(1.35);
- K.add(table,(e)=>{const t=e.t;if(t<.4)table.position.lerpVectors(enter,spot,t/.4);else if(t<2.3){table.position.copy(spot);const k=Math.floor((t-.65)/.22);food.forEach((d,i)=>{d.visible=i>=k});
-   if(t>.6&&t<1.9){K.pose(me,{aR:Math.sin(t*22)*.6-1.3,aL:Math.cos(t*22)*.6-1.3},.1)}}else{const k=(t-2.3)/.4;table.position.lerpVectors(spot,enter,k);return k<1}return true});
- K.at(1.9,()=>{const gl=K.glow(.5,0xffe2a0,.22);gl.scale.set(.8,1.6,.8);K.add(gl,(e)=>{gl.position.copy(K.chest(me));gl.material.opacity=.22*(1-e.t/.6);return e.t<.6});me.vel.y+=1.8});return 0};
+
+function chiPoint(K,b,key,target,sg){
+ const arm=b[key],el=b[key+'f'],d=target.clone().sub(arm.position),A=.225,B=.218,dist=Math.min(A+B-.007,Math.max(.055,d.length()));
+ d.normalize();const u=(A*A-B*B+dist*dist)/(2*dist),hh=Math.sqrt(Math.max(0,A*A-u*u)),pole=K.V(sg*.63,-.95,-.31);pole.addScaledVector(d,-pole.dot(d)).normalize();
+ const e=d.clone().multiplyScalar(u).addScaledVector(pole,hh),f=d.multiplyScalar(dist).sub(e),down=K.V(0,-1,0);
+ arm.quaternion.setFromUnitVectors(down,e.normalize());el.quaternion.setFromUnitVectors(down,f.normalize().applyQuaternion(arm.quaternion.clone().invert()));
+}
+function chiBowl(K,color,food=.084){
+ const bowl=K.group(chiLoft(K,color,[[-.018,.066,.064],[.007,.089,.085],[.053,.139,.127],[.079,.145,.135],[.094,.134,.125]]));
+ const rice=K.group(chiSphere(K,0xe9cc95,.124,food,.117,0,.087,0),chiSphere(K,0xb87445,.047,.023,.037,.052,.134,.043),
+ chiSphere(K,0x79945a,.033,.017,.029,-.047,.141,.050),chiSphere(K,0xd59652,.030,.020,.022,.021,.154,-.057));bowl.add(rice);return {bowl,rice};
+}
+function chiSmooth(a,b,t){const q=clamp01((t-a)/(b-a));return q*q*(3-2*q);}
+MV.chichi=(K,me)=>{
+ S3.tj.body(K,me,[[.3,{lean:.1,twist:.15}],[1.9,{lean:.05,twist:.1}],[2.4,{}]],{own:true});
+ const V=K.V,tw=K.toward(me),sx=me.home.x>=0?1:-1,spot=me.home.clone().add(V(.35*sx,0,tw*.75)),origin=spot.clone().add(V(.66*sx,0,-tw*.11));
+ const start=origin.clone().add(V(2.47*sx,0,.6*tw)),end=origin.clone().add(V(2.73*sx,0,-.83*tw)),n=summon(K,'chichi',start,tw),b=n.b;
+ n.o.userData.chiFeast=true;n.o.userData.noSep=true;
+ const bowl=chiBowl(K,0xa76b47,.085),foot=0x88684f,apron=0x9b6545,edge=0xae7e57;
+ const table=K.group(K.box(1.04,.067,.58,0xb48862,0,.587,0),K.box(1.02,.106,.563,apron,0,.532,0),
+ K.box(1.065,.025,.592,edge,0,.612,0));
+ for(const x of [-.45,.45])for(const z of [-.23,.23])table.add(K.box(.070,.50,.071,foot,x,.253,z));
+ const food=[];
+ for(const [i,x,z,c,fc] of [[0,-.31,.114,0xe0d2ae,0x77a257],[1,-.30,-.116,0xcdb093,0xa46548],
+ [2,-.02,-.119,0xe1c994,0xd19942],[3,.291,-.102,0xcd9368,0xe6ca91],[4,-.04,.131,0xe4d3b2,0xb36d4f]]){
+  const v=chiBowl(K,c,.051);v.bowl.scale.set(.76,.66,.75);v.bowl.position.set(x,.644,z);v.rice.children[0].material=K.M(fc);
+  table.add(v.bowl);food[i]=v.rice;
+ }
+ table.userData.chiTable=true;bowl.bowl.userData.chiBowl=true;
+ const tEnter=spot.clone().add(V(3*sx,0,tw*.6)),tEnd=spot.clone().add(V(2.62*sx,0,-tw*.54));
+ const direction=K.V(-sx,0,.16*tw).normalize(),side=K.V(direction.z,0,-direction.x);
+ const targetYaw=Math.atan2(direction.x,direction.z),fromYaw=Math.atan2(spot.x-start.x,spot.z-start.z);
+ const leaveYaw=Math.atan2(end.x-origin.x,end.z-origin.z),lift=V();
+ const tab=(t,p)=>p.lerpVectors(t<.4?tEnter:spot,t<.4?spot:tEnd,t<.4?chiSmooth(0,.4,t):chiSmooth(2.3,2.7,t));
+ function turn(a,z,k){return a+Math.atan2(Math.sin(z-a),Math.cos(z-a))*k;}
+ const bowlsAt=.61;bowl.bowl.position.copy(start).add(V(0,.90,0));
+ K.add(table,e=>{
+  const t=e.t;tab(t,table.position);
+  if(t>=.4&&t<2.3){const k=Math.floor((t-.65)/.22);food.forEach((d,i)=>{d.visible=i>=k});bowl.rice.visible=k<6;
+   if(t>.6&&t<1.9)K.pose(me,{aR:Math.sin(t*22)*.6-1.3,aL:Math.cos(t*22)*.6-1.3},.1);
+  }
+  return t<2.7;
+ });
+ K.add(bowl.bowl,e=>e.t<2.7);
+ K.add(n.o,e=>{
+  const t=e.t;
+  n.o.userData.chiTime=t; const arriving=t<.45,leaving=t>2.30,step=t*21;
+  if(arriving){n.o.position.lerpVectors(start,origin,chiSmooth(0,.43,t));n.o.rotation.y=turn(fromYaw,targetYaw,chiSmooth(.19,.45,t));}
+  else if(leaving){n.o.position.lerpVectors(origin,end,chiSmooth(2.30,3.03,t));n.o.rotation.y=turn(targetYaw,leaveYaw,chiSmooth(2.19,2.59,t));}
+  else{n.o.position.copy(origin);n.o.rotation.y=turn(targetYaw,leaveYaw,chiSmooth(2.14,2.31,t)*.18);}
+  const walk=arriving?1-chiSmooth(.27,.45,t):leaving?chiSmooth(2.31,2.48,t)*(1-chiSmooth(2.86,3.04,t)):0;
+  const place=chiSmooth(.36,.56,t)*(1-chiSmooth(.60,.75,t)),offer=chiSmooth(.67,.91,t)*(1-chiSmooth(1.05,1.28,t)),talk=chiSmooth(1.84,1.99,t)*(1-chiSmooth(2.10,2.27,t));
+  n.o.position.y=.018*Math.abs(Math.sin(step))*walk;
+  b.body.position.y=.73-.205*place; b.drape.position.y=.069*place;
+  b.body.rotation.set(.09*place-.04*offer,.07*Math.sin(step)*walk,.066*talk-.035*place);
+  b.head.rotation.set(.14*place-.07*offer,.16*offer+.12*talk,.056*offer);
+  b.drape.rotation.x=-.11*Math.sin(step)*walk;b.drape.rotation.z=.075*Math.cos(step)*walk;
+  b.lL.rotation.x=.35*Math.sin(step)*walk;b.lR.rotation.x=-b.lL.rotation.x;
+  b.body.updateWorldMatrix(true,true);
+  const held=b.body.localToWorld(V(0,.171,.304));
+  tab(t,lift).add(V(.43*sx,.647,-.071*tw));
+  const handCenter=lift.clone().lerp(held,1-chiSmooth(.39,bowlsAt,t));
+  if(t<2.7){bowl.bowl.position.copy(handCenter);bowl.bowl.rotation.z=.045*Math.sin(t*15)*(1-chiSmooth(.39,bowlsAt,t));}
+  for(const [key,s] of [['aL',-1],['aR',1]]){
+   const relaxed=V(s*.213,.045,.088+Math.sin(step)*.14*s*walk);
+   if(!leaving){
+    const near=handCenter.clone().addScaledVector(side,s*.127);near.y-=.009;
+    relaxed.lerp(b.body.worldToLocal(near),1-chiSmooth(.60,.80,t));
+    if(s>0)relaxed.lerp(V(.27,.303,.269),offer*.86).lerp(V(.197,.150,.14),talk*.70);
+    else relaxed.lerp(V(-.157,.211,.256),talk*.78);
+   }
+   chiPoint(K,b,key,relaxed,s);
+  }
+  return t<3.04;
+ });
+ K.at(1.9,()=>{const gl=K.glow(.5,0xffe2a0,.22);gl.scale.set(.8,1.6,.8);K.add(gl,e=>{gl.position.copy(K.chest(me));gl.material.opacity=.22*(1-e.t/.6);return e.t<.6});me.vel.y+=1.8});
+ return 0;
+};
+
 // Dragon Fist: Goku dashes in and drives his fist straight through the enemy; a golden Eastern dragon bursts out of the
 // punch, coils around the enemy and rises into the sky with them caught in its body.
 MV.dragon_fist=(K,me,foe)=>{const tw=K.toward(me);const start=me.pos.clone(),end=foe.pos.clone().add(K.V(0,0,-tw*.6));me.flags.hold=K.now()+1.7;K.pose(me,{aR:-1.6,aL:.6,lean:.3},.9);
@@ -592,10 +806,75 @@ MV.dragon_fist=(K,me,foe)=>{const tw=K.toward(me);const start=me.pos.clone(),end
  K.at(1.75,()=>{foe.hover=0});return .3};
 // Master Roshi: the old master hobbles in on his cane, throws off the act and bulks up into his huge MAX POWER form
 // right in front of Goku, a shell-shaped green barrier rising behind his guard, then deflates and toddles off.
-MV.master_roshi=(K,me)=>{const spot=me.pos.clone().add(K.V(.9,0,K.toward(me)*.9));let shield;
- friend(K,me,'roshi',spot,1.6,(n,t)=>{const k=t<.35?ease(t/.35):t>1.3?1-ease((t-1.3)/.3):1;n.b.body.scale.set(1+k*.9,1+k*.45,1+k*.8);n.b.lL.scale.set(1+k*.6,1,1+k*.6);n.b.lR.scale.set(1+k*.6,1,1+k*.6);n.b.body.rotation.x=.12*(1-k);n.b.aL.rotation.x=n.b.aR.rotation.x=-1.3*k;n.b.aL.rotation.z=.4*k;n.b.aR.rotation.z=-.4*k;
-  if(t>.35&&!shield){shield=K.glow(1,0x6ad88a,.001);shield.scale.set(1.5,1.2,.5);K.add(shield,(e)=>{shield.position.copy(n.o.position).add(K.V(0,1,K.toward(me)*.45));shield.material.opacity=.32*Math.min(1,e.t/.15)*(e.t>.9?Math.max(0,1-(e.t-.9)/.3):1);return e.t<1.2})}});
- return 0};
+
+MV.master_roshi=(K,me)=>{
+ const spot=me.pos.clone().add(K.V(.9,0,K.toward(me)*.9));let shield;
+ const smooth=(lo,hi,t)=>{const x=clamp01((t-lo)/(hi-lo));return x*x*(3-2*x);};
+ let shed=false,gear=null;
+ const props=(n)=>{
+  n.o.updateMatrixWorld(true);const b=n.b,group=K.group(),out=K.V(.53,0,-K.toward(me)*.29);
+  for(const [i,base] of [b.roshiShell,b.cane].entries()){
+   const gear=base.clone(true);gear.traverse(x=>{if(x.isMesh){x.geometry=x.geometry.clone();x.material=x.material.clone();x.material.userData.own=true;}});
+   const from=base.getWorldPosition(K.V()),q=base.getWorldQuaternion(new K.T.Quaternion()),end=spot.clone().addScaledVector(out,1+i*.59);end.y=i?.065:.105;
+   gear.position.copy(from);gear.quaternion.copy(q);group.add(gear);
+   gear.userData.from=from;gear.userData.end=end;gear.userData.start=q;gear.userData.turn=new K.T.Quaternion().setFromEuler(new K.T.Euler(-Math.PI*.5,0,i?.47:-.12));
+  }
+  group.userData.roshiGear=true;K.add(group,e=>{
+   const k=smooth(0,.30,e.t),lift=Math.sin(Math.PI*k)*.11;
+   for(const gem of group.children){const u=gem.userData;gem.position.lerpVectors(u.from,u.end,k);gem.position.y+=lift;gem.quaternion.copy(u.start).slerp(u.turn,k);}
+   const fade=1-smooth(1.18,1.42,e.t);group.scale.set(1,1,1);
+   group.traverse(x=>{if(x.isMesh){x.material.transparent=fade<1;x.material.opacity=fade;x.material.depthWrite=fade>=1;}});
+   return e.t<1.42;
+  });
+  return group;
+ };
+ const n=friend(K,me,'roshi',spot,1.6,(n,t)=>{
+  const b=n.b,k=smooth(.03,.35,t)*(1-smooth(1.29,1.6,t)),brace=smooth(.04,.37,t)*(1-smooth(1.27,1.60,t));
+  b.roshiTop.scale.set(1+k*.35,1,1+k*.26);
+  b.roshiFlex.scale.set(.94+k*.22,1,.93+k*.19);
+  if(t>=.17&&!shed){
+   shed=true;gear=props(n);n.o.userData.roshiTear=t;
+   const T=K.T;for(let i=0;i<9;i++){
+    const sg=i%2?-1:1,P=new T.BufferGeometry();
+    const sz=.067+(i%3)*.029;
+    P.setAttribute('position',new T.Float32BufferAttribute([0,0,.012,-sz*.48,sz*.7,0,sz*.43,sz*.46,-.009,sz*.50,-sz*.34,0,-sz*.20,-sz*.48,.008],3));P.setIndex([0,1,2,0,2,3,0,3,4]);P.computeVertexNormals();
+    const mat=K.BM(i%3===0?0x9b5a4c:0xc57a55,.94);mat.side=T.DoubleSide;mat.depthWrite=false;
+    const scrap=new T.Mesh(P,mat),u=n.o.position.clone().add(K.V(sg*(.13+.021*i),.92+(i%4)*.082,.03));
+    const drift=K.V(sg*(.95+.116*(i%5)),.61+(i%3)*.13,((i%3)-1)*.57);
+    scrap.userData.roshiCloth=true;scrap.position.copy(u);K.add(scrap,e=>{const f=e.t;mat.opacity=.94*(1-smooth(.26,.58,f));scrap.position.copy(u).addScaledVector(drift,f);scrap.position.y-=2.4*f*f;scrap.rotation.set(f*(4+i*.2),f*5+sg*i,f*6*sg);return f<.58;});
+   }
+  }
+  b.roshiTop.visible=!shed;b.roshiFlex.visible=shed;b.roshiSleeves.forEach(o=>o.visible=!shed);b.roshiShell.visible=!shed;
+  for(const [a,side] of [[b.aR,1],[b.aL,-1]]){a.position.x=side*(.221+k*.075);a.scale.set(1+k*.53,1,1+k*.46);}
+  b.lL.scale.set(1+k*.17,1,1+k*.17);b.lR.scale.set(1+k*.17,1,1+k*.17);
+  b.body.rotation.x=.107*(1-k)-.035*Math.sin(Math.PI*brace);
+  b.body.rotation.y=.13*brace*(1-smooth(.36,.63,t));b.head.rotation.x=.06*brace;
+  const extend=smooth(.22,.43,t)*(1-smooth(1.24,1.55,t)),settle=.08*Math.sin((t-.40)*9)*smooth(.40,.52,t)*(1-smooth(.91,1.20,t));
+  b.aR.rotation.set(-.28-1.19*extend+settle,0,-.18*extend);
+  b.aL.rotation.set(-.13-1.12*extend-settle,0,.28*extend);
+  b.aRf.rotation.set(-.12-.31*extend,0,.10*extend);b.aLf.rotation.set(-.09-.40*extend,0,-.11*extend);
+  b.cane.visible=!shed;b.cane.scale.setScalar(1);
+  n.o.userData.roshiPhase={t,k,extend,headScale:b.head.scale.x,shellScale:b.roshiShell.scale.x,shirt:b.roshiTop.visible,flex:b.roshiFlex.visible,pants:b.lL.visible};
+  if(t>.35&&!shield){shield=K.glow(1,0x6ad88a,.001);shield.userData.roshiShield=true;shield.scale.set(1.5,1.2,.5);K.add(shield,e=>{
+   shield.position.copy(n.o.position).add(K.V(0,1,K.toward(me)*.45));shield.material.opacity=.32*Math.min(1,e.t/.15)*(e.t>.9?Math.max(0,1-(e.t-.9)/.3):1);return e.t<1.2;
+  });}
+ });
+ n.o.userData.roshiReview=true;
+ K.add(K.group(),e=>{
+  if(!n.o.parent||n.gone)return false;
+  const b=n.b,t=e.t;
+  if(t<.39||t>2.0){
+   const stride=Math.sin(t*(t<.39?16:8)),stem=.28;
+   b.aR.rotation.set(-.27+stride*.077,0,-.04);b.aRf.rotation.set(-.18-stride*.049,0,0);
+   b.aL.rotation.set(-.10-stride*stem,0,.034);b.aLf.rotation.set(-.08,0,0);
+   b.cane.visible=true;b.roshiShell.visible=true;b.cane.scale.setScalar(1);b.cane.rotation.x=.46-stride*.062;
+   b.body.rotation.x=.107;b.head.rotation.x=-.021+.025*stride;
+  }
+  return true;
+ });
+ return 0;
+};
+
 // Solar Flare: Goku spreads his fingers on either side of his face and his head gives off a burst of white light (only a
 // glow around him, never the whole screen); the enemy reels back shielding their eyes and stays dazed for a moment.
 MV.solar_flare=(K,me,foe)=>{S3.tj.body(K,me,[[.15,{lean:-.12,crouch:.08,lL:.1,lR:-.1}],[.35,{lean:-.22,crouch:.14,lL:.15,lR:-.15}],[.9,{lean:-.1,crouch:.06}],[1.2,{}]]);K.pose(me,{aL:-2.7,aR:-2.7,aLz:.55,aRz:-.55},.9);

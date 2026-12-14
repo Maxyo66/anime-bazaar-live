@@ -217,11 +217,59 @@ F.bulma={height:1.61,build:K=>{
  return g;
 }};
 
-// Nappa: huge, bald, black moustache, dark armor with big shoulder pads over a dark navy suit, bare arms
-F.nappa={height:2.15,build:K=>{const AR=0x2e4a3a,SU=0x1b2a3a;const {g,b}=human(K,{hip:.98,leg:SU,shoe:0xe8e8e0,lw:.22,ld:.25,lx:.15,arm:SKIN,aw:.2,al:.66,sx:.44,sy:.76,neck:1.0,hand:0xe8e8e0});
- b.body.add(K.box(.72,.8,.42,SU,0,.4,0),K.box(.78,.5,.46,AR,0,.52,0),K.box(.3,.14,.5,AR,-.44,.78,0),K.box(.3,.14,.5,AR,.44,.78,0));
- b.head.add(K.box(.34,.36,.33,0xe6b88a,0,.18,0),K.box(.22,.06,.04,0x1e1e1e,0,.08,.17),K.box(.05,.1,.04,0x1e1e1e,-.1,.03,.17),K.box(.05,.1,.04,0x1e1e1e,.1,.03,.17),
-  K.box(.08,.035,.02,0x141414,-.08,.21,.17),K.box(.08,.035,.02,0x141414,.08,.21,.17),K.box(.1,.025,.02,0x1e1e1e,-.08,.25,.17),K.box(.1,.025,.02,0x1e1e1e,.08,.25,.17));return g}};
+function nappaLoft(K,p,rows,base,N=18){const P=[],C=[],I=[],T=K.T;for(let j=0;j<rows.length;j++){const [y,rx,rz,z=0,c=base]=rows[j],m=new T.Color(c);for(let i=0;i<N;i++){
+ const a=i/N*Math.PI*2,s=Math.sin(a),q=Math.cos(a),x=.91+.080*s-.025*q;P.push(Math.sign(q)*Math.pow(Math.abs(q),.81)*rx,y,Math.sign(s)*Math.pow(Math.abs(s),.86)*rz+z);C.push(m.r*x,m.g*x,m.b*x);
+ if(j<rows.length-1){const k=j*N+i,v=j*N+(i+1)%N;I.push(k,k+N,v,v,k+N,v+N);}
+ }}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);const mat=K.BM(0xffffff);mat.vertexColors=true;mat.side=T.DoubleSide;const o=new T.Mesh(g,mat);p.add(o);return o;}
+function nappaOval(K,p,c,x,y,z,rx,ry,rz){const v=new K.T.Mesh(new K.T.SphereGeometry(1,16,10),K.BM(c));v.position.set(x,y,z);v.scale.set(rx,ry,rz);p.add(v);return v;}
+// Saiyan-saga Nappa: bare limbs, heavy navy vest, plated gold flare and bundled waist tail.
+F.nappa={height:2.15,build:K=>{
+ const T=K.T,navy=0x364356,gold=0xc79c50,el=0xd3ae64,band=0xaa8247,trim=0x828e98,skin=0xd7a47e,shade=0xb17a59,black=0x50382d,tail=0x6e4636;
+ const {g,b}=human(K,{hip:.99,leg:skin,shoe:navy,lw:.28,ld:.28,lx:.169,arm:skin,aw:.24,al:.67,sx:.387,sy:.68,neck:.79});
+ b.body.add(K.group());
+ nappaLoft(K,b.body,[[-.135,.17,.135],[-.081,.262,.153],[.047,.272,.177],[.14,.287,.165]],navy);
+ nappaLoft(K,b.body,[[.04,.271,.164],[.12,.292,.181],[.23,.304,.189],[.37,.343,.214],[.49,.379,.218],[.56,.385,.20],[.647,.356,.179],[.703,.238,.117],[.736,.137,.094]],navy,26);
+ nappaLoft(K,b.body,[[.66,.17,.115],[.729,.164,.112],[.788,.108,.098],[.851,.102,.091]],skin);
+ // Insert overlapping plate volumes into the cloth, with baked bright bezels and a darker gold groove pattern.
+ function shellPlate(p,rows){nappaLoft(K,p,rows.map(([y,x,z,d],i)=>[y,x,z,d,[trim,gold,band,gold,el,gold,band,gold,trim][i%9]]),gold,18);}
+ const front=K.group();front.position.set(0,.04,.147);front.rotation.x=-.073;b.body.add(front);
+ shellPlate(front,[[-.311,.024,.026,.027],[-.281,.065,.040,.034],[-.210,.091,.049,.032],[-.120,.106,.053,.028],[-.032,.117,.065,.023],[.059,.126,.077,.017],[.130,.115,.071,.010],[.246,.073,.045,0],[.288,.027,.026,-.01]]);
+ const belt=nappaLoft(K,b.body,[[.024,.259,.162],[.046,.294,.185],[.085,.294,.186],[.111,.271,.169]],tail,28);
+ for(const q of [-1,1]){
+  const plate=K.group();plate.position.set(q*.379,.589,0);plate.rotation.z=-q*.81;b.body.add(plate);
+  shellPlate(plate,[[-.174,.075,.099],[-.138,.138,.143],[-.070,.164,.166],[.007,.169,.168],[.078,.151,.163],[.146,.132,.141],[.213,.095,.110],[.253,.052,.073],[.274,.018,.036]]);
+  const hipPlate=K.group();hipPlate.position.set(q*.238,.051,.006);hipPlate.rotation.z=q*.49;b.body.add(hipPlate);
+  shellPlate(hipPlate,[[-.300,.039,.079],[-.252,.076,.132],[-.159,.083,.141],[-.082,.086,.144],[.025,.071,.124],[.076,.058,.091]]);
+  const collar=K.group();collar.position.set(q*.153,.625,.118);collar.rotation.z=-q*.65;b.body.add(collar);
+  nappaLoft(K,collar,[[-.123,.036,.036],[-.077,.048,.046],[.015,.041,.041],[.113,.038,.038]],trim);
+  const edge=K.group();edge.position.set(q*.205,.37,.177);edge.rotation.z=-q*.78;b.body.add(edge);
+  nappaLoft(K,edge,[[-.148,.018,.016],[-.100,.042,.025],[.080,.040,.025],[.149,.022,.018]],trim);
+  const l=b[q<0?'lL':'lR'];l.clear();
+  nappaLoft(K,l,[[-.726,.108,.104],[-.591,.108,.115,-.013],[-.483,.121,.124,-.005],[-.404,.106,.122,.010],[-.308,.140,.149,.018],[-.203,.152,.168,.008],[-.089,.148,.154],[.015,.138,.133],[.069,.102,.102]],skin,22);
+  nappaLoft(K,l,[[-.982,.110,.160,.063,trim],[-.967,.123,.171,.065,navy],[-.916,.129,.174,.064,gold],[-.868,.114,.153,.034,navy],[-.812,.108,.129,.003,band],[-.752,.116,.119,-.004,navy],[-.691,.119,.121,-.006,navy],[-.670,.117,.118,-.006,trim]],navy,20);
+  const a=b[q<0?'aL':'aR'];a.clear();
+  nappaLoft(K,a,[[-.545,.075,.081],[-.475,.096,.104,-.012],[-.370,.104,.112,.006],[-.287,.100,.109,.016],[-.216,.128,.143,.020],[-.123,.146,.142,.003],[-.038,.135,.126],[.025,.121,.111],[.058,.080,.078]],skin,22);
+  nappaLoft(K,a,[[-.623,.075,.073,0,trim],[-.604,.087,.085,0,band],[-.558,.089,.091,0,navy],[-.504,.097,.099,-.003,navy],[-.467,.098,.10,-.003,trim]],navy);
+  const fist=K.group();fist.position.y=-.637;a.add(fist);
+  nappaLoft(K,fist,[[-.075,.036,.039,.021],[-.055,.067,.062,.020],[.005,.073,.065,.012],[.055,.062,.055,.001]],skin);
+  nappaOval(K,fist,0xc28e68,-q*.052,.001,.056,.034,.047,.033);
+  if(q===1){const fingers=K.group();fist.add(fingers);for(const [x,len] of [[-.027,.135],[.030,.153]]){const f=K.group();f.position.set(x,-.039,.019);fingers.add(f);nappaLoft(K,f,[[-len,.012,.016],[-len+.018,.024,.023],[-.053,.025,.024],[0,.024,.025]],skin,12);}fingers.visible=false;b.nappaFingers=fingers;}
+ }
+ const h=b.head;
+ nappaLoft(K,h,[[-.014,.036,.042,.043],[.014,.076,.070,.029],[.072,.129,.106,.014],[.137,.152,.120],[.213,.157,.127,-.009],[.284,.145,.117,-.011],[.331,.106,.091,-.016],[.356,.056,.052,-.016],[.36,.006,.010,-.016]],skin,26);
+ for(const q of [-1,1]){
+  nappaOval(K,h,skin,q*.151,.142,-.006,.038,.065,.039);
+
+  const eye=nappaOval(K,h,0xa17e64,q*.059,.171,.111,.054,.030,.023);eye.rotation.z=q*.24;
+  const brow=nappaOval(K,h,black,q*.061,.200,.119,.065,.017,.019);brow.rotation.z=q*.37;
+  const moust=nappaOval(K,h,black,q*.041,.108,.129,.052,.016,.018);moust.rotation.z=-q*.30;
+  const hook=nappaOval(K,h,black,q*.072,.087,.120,.019,.029,.016);hook.rotation.z=q*.24;
+ }
+ nappaOval(K,h,0xd29b73,0,.141,.129,.027,.056,.035);
+
+
+ return g;
+}};
 // Cabba: Universe 6 Sadala Defense Force: dark blue undersuit, silver and yellow chest armor, dark hair swept to one side
 F.cabba={height:1.62,build:K=>{const U=0x1c2a5a,SIL=0xc8ccd2,Y=0xe2b83a;const {g,b}=human(K,{hip:.78,leg:U,shoe:SIL,lw:.15,ld:.18,lx:.1,arm:U,aw:.13,al:.52,sx:.3,sy:.58,neck:.8,hand:SKIN});
  b.body.add(K.box(.44,.6,.27,U,0,.32,0),K.box(.48,.32,.3,SIL,0,.46,0),K.box(.5,.08,.31,Y,0,.3,0),K.box(.18,.1,.31,Y,0,.58,0));
@@ -723,10 +771,87 @@ MV.pride_break=(K,me,foe)=>{const tw=K.toward(me);const wall=new K.T.Mesh(new K.
 // his hair flaring gold (model change). Later uses: the gold aura flexes out in one heavy pulse.
 MV.super_vegeta=(K,me)=>{transform(K,me,'vegeta_super',0xffd84a,0xfff4b0,()=>{K.pose(me,{aL:.4,aR:.4,aLz:-.7,aRz:.7,aLf:-1,aRf:-1,crouch:.12,lean:-.1},.8);K.aura(me,1,1.35,0xffd84a,0xfff4b0);
   K.at(.2,()=>{K.flatRing(me.pos.clone().setY(.17),0xffe27a,2.6,.5,.5);K.dust(me.pos,8,.24);K.impact(.05,1)})});return 0};
+function nappaChargeFlight(K,me,spot,act){
+ const face=K.toward(me),enter=spot.clone().add(K.V(me.home.x>=0?2.6:-2.6,0,face*.6)),n=summon(K,'nappa',enter,face);
+ const {o,b}=n,yaw=face>0?0:Math.PI,dir=spot.clone().sub(me.pos).setY(0).normalize();
+ const cy=S3.view?.yaw??Math.PI/4,across=K.V(Math.cos(cy),0,-Math.sin(cy));
+ if(dir.dot(across)<0)across.negate();
+ dir.multiplyScalar(.55).addScaledVector(across,.45).normalize();
+ const dy=Math.atan2(Math.sin(Math.atan2(dir.x,dir.z)-yaw),Math.cos(Math.atan2(dir.x,dir.z)-yaw));
+ const wing=K.V(dir.z,0,-dir.x),braceAt=1.69,liftAt=2.075,end=3.13,style={id:'nappa',width:1.19};
+ const legs2=[b.lL,b.lR],cached=legs2.map(l=>l.children.filter(m=>m.isMesh).map(m=>({m,g:m.geometry,p:m.geometry.attributes.position,rest:new Float32Array(m.geometry.attributes.position.array)})));
+ const smooth=(from,to,t)=>{const u=clamp01((t-from)/(to-from));return u*u*(3-2*u)};
+ const knee=.443,ankle=.80,shin=ankle-knee,contact=.99-.982;
+ const flightArms=[b.aL,b.aR].map(arm=>({
+  meshes:arm.children.filter(m=>m.isMesh).map(m=>({g:m.geometry,p:m.geometry.attributes.position,rest:new Float32Array(m.geometry.attributes.position.array)})),
+  fist:arm.children.find(m=>m.isGroup)
+ }));
+ function flexForearm(a,angle){
+  const elbow=-.32;
+  for(const {g,p,rest} of a.meshes){
+   for(let i=0;i<p.count;i++){
+    const y=rest[i*3+1],z=rest[i*3+2],w=angle*smooth(-.255,-.385,y),c=Math.cos(w),s=Math.sin(w);
+    p.setXYZ(i,rest[i*3],elbow+(y-elbow)*c-z*s,(y-elbow)*s+z*c);
+   }
+   p.needsUpdate=true;g.computeVertexNormals();
+  }
+  const d=-.637-elbow;
+  a.fist.position.set(0,elbow+d*Math.cos(angle),d*Math.sin(angle));
+  a.fist.rotation.x=angle;
+ }
+ let braceArm=0;
+ function bend(l,items,th,psi,k){
+  l.rotation.x=-th;
+  const angle=th+psi,C=Math.cos(angle),S=Math.sin(angle),Ay=-knee-shin*C,Az=-shin*S;
+  for(const {g,p,rest} of items){
+   for(let i=0;i<p.count;i++){
+    const x=rest[i*3],y=rest[i*3+1],z=rest[i*3+2],a=angle*smooth(-knee+.10,-knee-.09,y);
+    const Y=-knee+(y+knee)*Math.cos(a)-z*Math.sin(a),Z=(y+knee)*Math.sin(a)+z*Math.cos(a);
+    const aa=(-psi+k)*smooth(-ankle+.08,-ankle-.07,y),c=Math.cos(aa),s=Math.sin(aa),v=Y-Ay,w=Z-Az;
+    p.setXYZ(i,x,Ay+v*c-w*s,Az+v*s+w*c);
+   }
+   p.needsUpdate=true;g.computeVertexNormals();
+  }
+ }
+ K.add(o,e=>{
+  const t=e.t;
+  if(t<.4){o.position.lerpVectors(enter,spot,t/.4);o.rotation.y=t<.34?Math.atan2(spot.x-enter.x,spot.z-enter.z):yaw;legs(b,t,1);return true}
+  if(t<braceAt){o.userData.nappaPlanted=true;o.position.copy(spot);legs(b,0,0);act(n,t-.4);braceArm=b.aR.rotation.x;return true}
+  if(t>=end){n.gone=true;return false}
+  const gather=smooth(braceAt,2.038,t),extend=smooth(2.038,2.183,t),load=gather*(1-extend),k=clamp01((t-liftAt)/(end-liftAt));
+  const steer=smooth(liftAt,liftAt+.38,t),stream=smooth(.035,.39,k),bank=Math.sin(Math.PI*k)*.18*Math.sign(dy);
+  const h=4*(.82*k+.18*Math.pow(k,2.1)),x=8*Math.pow(k,1.57),lean=.82*stream; const drive=smooth(0,.10,k)*(1-smooth(.13,.33,k)), tuck=smooth(.09,.39,k), settle=smooth(.34,.72,k);
+  o.rotation.set(lean,yaw+dy*steer,bank,'YXZ');
+  o.position.copy(spot).addScaledVector(dir,x).addScaledVector(wing,Math.sin(Math.PI*k)*.21*k);
+  b.body.rotation.set(.34*load+.07*extend*(1-stream)+.09*drive,-.12*load+.18*tuck-.07*settle,-.12*stream+.05*settle);
+  b.head.rotation.set(-.25*load-.73*stream,.28*dy*gather*(1-steer)-.115*tuck+.07*settle,.05*stream);
+  b.aR.rotation.set(lerp(braceArm,-.38,gather)+.97*load+.55*drive+.73*tuck-.25*settle,0,.36*load+.16*tuck);
+  b.aL.rotation.set(-.50*gather+1.08*load-.40*drive+.22*tuck-.08*settle,0,-.37*load-.22*tuck+.05*settle);
+  b.nappaFingers.visible=false; if(k>0){flexForearm(flightArms[0],-.43*drive-.96*tuck+.13*settle);flexForearm(flightArms[1],-.21*drive-.44*tuck+.08*settle);}
+  // Opposing thigh/shin angles keep the boots under the same ground points.
+  const th=.55*load,psi=Math.asin(Math.sin(th)*knee/shin);
+  bend(b.lL,cached[0],th+.26*drive-.27*tuck+.08*settle,psi-.11*drive+.52*tuck-.07*settle,-.23*drive-.10*tuck);
+  bend(b.lR,cached[1],th-.24*drive-.10*tuck+.04*settle,psi+.28*tuck-.08*settle,.11*drive-.16*tuck);
+  // Preserve the boot contact height during the crouch; release it into the accelerated path.
+  let floor=0;
+  if(k<.065){o.updateMatrixWorld(true);const sole=K.V(0,0,0);let low=Infinity;
+    for(const parts of cached){const {m,p}=parts[parts.length-1];
+      for(let i=0;i<p.count;i++){sole.fromBufferAttribute(p,i);m.localToWorld(sole);low=Math.min(low,sole.y)}
+    }
+    floor=(spot.y+contact-low)*(1-smooth(0,.065,k));
+  }
+  o.position.y=spot.y+h+floor;
+  // Keep the full ki shell continuous; negative elapsed time keeps the wake off while planted.
+  if(S3.ex?.kiFlight&&t>=1.905)S3.ex.kiFlight(K,n,k===0?lerp(-.055,.038,smooth(1.905,liftAt,t)):.038+t-liftAt,k,style);
+  if(t>=2.035&&!e.boost){e.boost=true;K.flatRing(spot.clone().setY(.045),0xa9d8f4,1.02,.16,.27)}
+  o.userData.nappaFlight={t,load,k,height:h,lean,yaw:o.rotation.y,bank,arm:b.aR.rotation.x,arms:[b.aL.rotation.x,b.aR.rotation.x],elbows:flightArms.map(a=>a.fist.rotation.x),thighs:legs2.map(l=>l.rotation.x),hip:o.position.y};
+  return true;
+ });
+}
 // Nappa: the hulking Saiyan stomps in, grins and raises two fingers; the ground under the enemy blows apart in a towering
 // pillar of fire and rock.
 MV.nappa=(K,me,foe)=>{const spot=side(K,me,1.4,.4);const p=foe.pos.clone();
- friend(K,me,'nappa',spot,1.6,(n,t)=>{n.b.aR.rotation.x=t<.4?lerp(0,-2.9,t/.4):-2.9});
+ nappaChargeFlight(K,me,spot,(n,t)=>{n.b.aR.rotation.x=t<.4?lerp(0,-2.9,t/.4):lerp(-2.9,-.52,Math.max(0,Math.min(1,(t-.77)/.63)));n.b.aR.rotation.z=.16*Math.sin(Math.PI*Math.min(t/.43,1));n.b.nappaFingers.visible=t>=.20&&t<.95});
  K.lamp(0xff8a3a,(e)=>e.t<2.4&&[p.clone().add(K.V(0,1.2,0)),e.t<.9?0:e.t<1.1?(e.t-.9)*5:Math.max(0,1-(e.t-1.1)/1.1)],2.8);
  K.at(.95,()=>{K.impact(.16,2.8);K.knock(foe,.8,3.2,4);K.scorch(p,1.4,0x2a1a10,.6,6);
   const pil=ADD(K.glow(1,0xff8a3a,.6),K);K.add(pil,(e)=>{pil.position.copy(p).add(K.V(0,e.t*3,0));pil.scale.set(.8+e.t*.6,1.5+e.t*5,.8+e.t*.6);pil.material.opacity=.6*(1-e.t/.8);return e.t<.8});
