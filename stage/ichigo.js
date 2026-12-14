@@ -199,13 +199,14 @@ function gouge(K,a,b,col=0x1a1418){const d=b.clone().sub(a).setY(0),L=d.length()
 function reiatsu(K,me,t0,dur,col=0x1a0a10,rim=0xd0202a,rate=.7){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;
   if(Math.random()<rate){const p=me.pos.clone().add(K.V((Math.random()-.5)*.7,Math.random()*me.h,(Math.random()-.5)*.7));const s=fxBox(K,.06,.22+Math.random()*.2,.06,Math.random()<.6?col:rim,.85);s.position.copy(p);K.add(s,(e2)=>{s.position.y+=.025;s.material.opacity=.85*(1-e2.t/.35);return e2.t<.35})}return e.t<dur}))}
 // a figure's afterimage left where it stood (Flash Step)
-function ghostOf(K,me,life=.3,op=.5){const T=K.T;me.o.updateMatrixWorld(true);
+function ghostOf(K,me,life=.3,op=.5,full=false){const T=K.T;me.o.updateMatrixWorld(true);
  // one merged silhouette mesh with one material (cloning every body part gave ~130 transparent meshes per afterimage)
  const par=me.o.parent,inv=new T.Matrix4();if(par)inv.copy(par.matrixWorld).invert();const gs=[];let n=0;
  me.o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.visible||!m.geometry||!m.geometry.attributes.position)return;let v=m,vis=true;while(v&&v!==me.o){if(!v.visible){vis=false;break}v=v.parent}if(!vis)return;
-  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const k of Object.keys(g.attributes))if(k!=='position')g.deleteAttribute(k);g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));gs.push(g);n+=g.attributes.position.count});
- const P=new Float32Array(n*3);let o=0;for(const g of gs){P.set(g.attributes.position.array,o*3);o+=g.attributes.position.count;g.dispose()}
- const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.computeBoundingSphere();const c=new T.Mesh(G,K.BM(0x101018,op));c.castShadow=false;
+  const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();for(const k of Object.keys(g.attributes))if(k!=='position')g.deleteAttribute(k);g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld));g.userData.col=m.material&&m.material.color?m.material.color:null;gs.push(g);n+=g.attributes.position.count});
+ // full: a solid-looking clone in his own colours (vertex colours from each part's material), not a dark silhouette
+ const P=new Float32Array(n*3),CL=full?new Float32Array(n*3):null;let o=0;for(const g of gs){const c0=g.userData.col,cn=g.attributes.position.count;P.set(g.attributes.position.array,o*3);if(CL)for(let i=0;i<cn;i++){CL[(o+i)*3]=c0?c0.r:.1;CL[(o+i)*3+1]=c0?c0.g:.1;CL[(o+i)*3+2]=c0?c0.b:.1}o+=cn;g.dispose()}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));if(CL)G.setAttribute('color',new T.BufferAttribute(CL,3));G.computeBoundingSphere();const mt=K.BM(full?0xffffff:0x101018,op);if(full){mt.vertexColors=true;mt.depthWrite=false}const c=new T.Mesh(G,mt);c.castShadow=false;
  K.add(c,(e)=>{c.material.opacity=op*(1-e.t/life);return e.t<life});return c}
 const hold=(K,me,p,d)=>K.pose(me,p,d);
 const G0={aR:-.45,aRz:.14,aRf:-.55,aL:-.12,aLz:-.1,aLf:-.3,sw:-.1,twist:0,lean:0,crouch:0};
@@ -342,13 +343,28 @@ MV.hollow_mask=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.4;
  // it lasts, then cracks and falls away in pieces
  K.at(4.2,()=>{const m=me.b.mask;if(!m||!m.visible||me.fig==='ichigo_vasto')return;m.visible=false;const p=K.head(me).addScaledVector(fwd(K,me),.15);for(let i=0;i<8;i++){const s=fxBox(K,.06,.05,.02,i%3?WHITE:RED,1);s.position.copy(p).add(K.V((Math.random()-.5)*.2,(Math.random()-.5)*.2,0));const v=K.V((Math.random()-.5)*1.5,1+Math.random(),(Math.random()-.5)*1.5);K.add(s,(e,dt)=>{v.y-=9.8*dt;s.position.addScaledVector(v,dt);s.rotation.x+=dt*8;s.material.opacity=1-e.t/.7;return e.t<.7})}});
  K.lamp(GT2,(e)=>e.t<1.4&&[K.chest(me),e.t<.4?0:e.t<1.0?.4:Math.max(0,.4-(e.t-1.0)*1.0)],.45);return 0};
-// Flash Step (anime: Shunpo, he moves faster than the eye, leaving afterimages; ep. 58 shows him blurring past in
-// several places at once): he vanishes in a blur, reappears at one side, then the other, afterimages fading behind him,
-// and lands back in his stance
-MV.flash_step=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x),home=me.pos.clone();me.flags.hold=K.now()+1.0;
- const pts=[home.clone().addScaledVector(sd,1.1).addScaledVector(f,.5),home.clone().addScaledVector(sd,-1.0).addScaledVector(f,.9),home.clone().addScaledVector(sd,.6).addScaledVector(f,.2),home];
- hold(K,me,{crouch:.25,lean:.3,aR:-.4,aRz:-.3,sw:-.8,aL:.3},1.0);
- pts.forEach((p,i)=>K.at(.08+i*.18,()=>{if(me.o!==o0)return;ghostOf(K,me,.4,.55);const from=me.pos.clone();me.pos.copy(p);me.vel.set(0,0,0);for(let j=0;j<5;j++){const s=fxBox(K,.04,.04,.5,0xe8eef8,.7);s.position.copy(from).lerp(p,j/5).setY(.4+j*.2);s.lookAt(p.clone().setY(s.position.y));K.add(s,(e)=>{s.material.opacity=.7*(1-e.t/.2);return e.t<.2})}K.dust(p,4,.2,0xb8b0a0,.6)}));return 0};
+// Flash Step (anime: Shunpo, he moves faster than the eye; Max 12-14: like his first Bankai fight with Byakuya, ep. 59,
+// where Ichigo runs rings round Byakuya so fast that a ring of moving afterimage clones surrounds him): he blurs in to
+// the enemy and races round them a turn and a half, every stop leaving an afterimage of himself in a different stance -
+// the clones keep drifting round the enemy as they fade, so for a moment the enemy is ringed by Ichigos - then he flashes
+// back to where he started and lands in his stance
+MV.flash_step=(K,me,foe)=>{const o0=me.o,home=me.pos.clone(),C=foe.pos.clone().setY(0);me.flags.hold=K.now()+1.75;
+ const a0=Math.atan2(home.x-C.x,home.z-C.z),R=1.75,N=11,dt=.075,t0=.14,turn=Math.PI*2.6,dirS=Math.random()<.5?1:-1;
+ const at=k=>{const a=a0+dirS*turn*k;return C.clone().add(K.V(Math.sin(a)*R,0,Math.cos(a)*R))};
+ // the stances the clones are caught in: guard, blade raised, low lunge, overhead, side cut
+ const ST=[{crouch:.25,lean:.3,aR:-.4,aRz:-.3,sw:-.8,aL:.3},{aR:-2.4,aRz:-.2,aRf:-.4,aL:-.6,lean:-.05,crouch:.05},{crouch:.4,lean:.45,aR:-1.4,aRz:.3,aRf:-.2,aL:.6,lL:-.5,lR:.35},{aR:-2.9,aRz:.1,aRf:-.9,aL:-2.7,aLz:-.2,lean:-.1},{twist:.5,aR:-1.3,aRz:-1.0,aRf:-.3,aL:.2,lean:.2,crouch:.15}];
+ const stance=(p,d)=>{for(const q of ST)for(const k in q)delete me.pose[k];K.pose(me,p,d)};stance(ST[0],.3);
+ const face=p=>{me.o.rotation.y=Math.atan2(C.x-p.x,C.z-p.z)};
+ const blink=(from,to)=>{for(let j=0;j<5;j++){const s=fxBox(K,.04,.04,.5,0xe8eef8,.6);s.position.copy(from).lerp(to,j/5).setY(.35+j*.22);s.lookAt(to.clone().setY(s.position.y));K.add(s,(e)=>{s.material.opacity=.6*(1-e.t/.18);return e.t<.18})}};
+ // a clone left behind keeps sliding round the enemy in his direction, slowing as it fades
+ const clone=(life,op)=>{const c=ghostOf(K,me,life,op,true);const w=dirS*1.6;K.add(K.group(),(e,d)=>{if(!c.parent)return false;d=d||.016;const da=w*d*Math.max(0,1-e.t/life);const q=c.position.clone().sub(C);c.position.copy(C).add(q.applyAxisAngle(K.V(0,1,0),da));c.rotation.y+=da;return e.t<life})};
+ K.at(.06,()=>{if(me.o!==o0)return;clone(.35,.5);const p=at(0);blink(me.pos,p);me.pos.copy(p);me.vel.set(0,0,0);face(p);K.dust(p,3,.2,0xb8b0a0,.6)});
+ for(let i=1;i<=N;i++)K.at(t0+i*dt,()=>{if(me.o!==o0)return;stance(ST[i%ST.length],.4);clone(.6,.6);const from=me.pos.clone(),p=at(i/N);me.pos.copy(p);me.vel.set(0,0,0);face(p);if(i%3===0)K.dust(p,2,.18,0xb8b0a0,.5);
+  // a pale streak along the ring between stops
+  const s=fxBox(K,.03,.03,from.distanceTo(p),0xe8eef8,.45);s.position.copy(from).lerp(p,.5).setY(.9);s.lookAt(p.clone().setY(.9));K.add(s,(e)=>{s.material.opacity=.45*(1-e.t/.15);return e.t<.15})});
+ // the enemy, ringed, can't tell which one is real: it turns its head after them
+ K.at(t0+.2,()=>K.pose(foe,{look:.25,twist:.35*dirS},.4));K.at(t0+.6,()=>K.pose(foe,{look:.2,twist:-.35*dirS},.4));
+ K.at(t0+(N+1)*dt+.05,()=>{if(me.o!==o0)return;clone(.45,.5);blink(me.pos,home);me.pos.copy(home);me.vel.set(0,0,0);face(home);stance(ST[0],.35);K.dust(home,4,.2,0xb8b0a0,.6)});return 0};
 // Substitute Badge (anime: the wooden Soul Reaper badge with the skull; it pulls his soul out of his body and, held
 // up, glows red with reiatsu, ep. 348): he holds the badge up in his left hand, it glows red, and a band of red
 // reiatsu sweeps out round him as a guard
@@ -397,7 +413,7 @@ MV.tensa=(K,me,foe)=>{if(me.fig!=='ichigo_bankai'){me.ichBase='ichigo_bankai';me
 // Here: the dark reiatsu wraps him, he raises his hand and the blade grows out of it to twice its length, he cuts
 // down, a giant black crescent leaves the blade and bursts into a dome of darkness over the enemy, black pillars
 // rising through it; then the form drains away to his lasting form (Shikai, or Bankai if he called it).
-MV.mugetsu=(K,me,foe)=>{const back=tempForm(K,me,'ichigo_mugetsu');const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+2.7;const T=K.T;
+MV.mugetsu=(K,me,foe)=>{const back=tempForm(K,me,'ichigo_mugetsu');const o0=me.o,f=fwd(K,me),stay=me.mugStay||0,fin=me.mugFin;me.mugStay=0;me.mugFin=0;me.flags.hold=K.now()+2.7+stay;const T=K.T;
  S3.sword.cut(K,me,[[0,{h:[.38,-.55,.05],d:[.05,-1,.12],aL:0,aLz:.12,look:-.3,crouch:.05}],[.55,{h:[.38,-.55,.05],d:[.05,-1,.12],look:-.25}],[.85,{h:[.15,.78,.1],d:[.05,.85,-.5],aL:-.3,aLz:.3,look:.15,lean:-.12,crouch:.1,ease:'io'}],[1.15,{h:[.15,.82,.04],d:[.05,.7,-.7]}],[1.24,{h:[.12,.62,.42],d:[.03,1,.25],ease:'in'}],[1.3,{h:[.05,.02,.95],d:[-.03,-.3,1],twist:-.35,lean:.42,crouch:.28,look:-.05,lL:-.45,lR:.4,ease:'snap'}],[1.38,{h:[.03,-.2,.86],d:[0,-.62,.78],lean:.46,ease:'out'}],[1.9,{h:[.03,-.22,.84],d:[0,-.64,.76],twist:-.3,lean:.4}],[2.3,{h:[.35,-.42,.3],d:[.1,-.9,.4],twist:0,lean:.1,crouch:.1,lL:0,lR:0,look:0}]],{blend:.1});
  // black reiatsu rising off him: one continuous smoky sheath, plus wisps
  K.at(0,()=>{const P=[];for(let i=0;i<=12;i++){const t=i/12;P.push(new T.Vector2(Math.max(.01,.5*Math.sin(Math.PI*Math.pow(t,.55))*(1-t*.3)),t*me.h*1.5))}
@@ -412,12 +428,12 @@ MV.mugetsu=(K,me,foe)=>{const back=tempForm(K,me,'ichigo_mugetsu');const o0=me.o
  K.at(1.3,()=>{if(me.o!==o0)return;const a=me.pos.clone().addScaledVector(f,.7).setY(1.2);getsuga(K,a,K.chest(foe),{R:2.2,th:.9,tilt:.2,col:0x040406,rim:0x2a2234,dur:.22,grow:.5});K.impact(.2,3.0)});
  K.at(1.5,()=>{const c=foe.pos.clone();const dome=new T.Mesh(new T.SphereGeometry(1,20,12),K.BM(0x040406,.9));dome.material.depthWrite=false;dome.castShadow=false;dome.position.copy(c);dome.scale.setScalar(.2);
   const P=[];for(let i=0;i<9;i++){const pl=fxBox(K,.18+Math.random()*.15,1,.18+Math.random()*.15,i%3?0x020203:0x1a1622,.95);const ang=i/9*Math.PI*2,r=.4+Math.random()*1.3;pl.position.set(c.x+Math.cos(ang)*r,0,c.z+Math.sin(ang)*r);pl.rotation.set((Math.random()-.5)*.3,Math.random()*3,(Math.random()-.5)*.3);pl.scale.y=.01;P.push([pl,2.5+Math.random()*2.5,Math.random()*.25])}
-  K.add(dome,(e)=>{const g=e.t<.25?ease(e.t/.25):1,out=e.t>1.0?clamp01((e.t-1.0)/.45):0;dome.scale.set(2.6*g*(1+out*.2),1.9*g*(1-out*.4),2.6*g*(1+out*.2));dome.material.opacity=.9*(1-out);return e.t<1.45});
+  if(fin)dome.visible=false;K.add(dome,(e)=>{const g=e.t<.25?ease(e.t/.25):1,out=e.t>1.0?clamp01((e.t-1.0)/.45):0;dome.scale.set(2.6*g*(1+out*.2),1.9*g*(1-out*.4),2.6*g*(1+out*.2));dome.material.opacity=.9*(1-out);return e.t<1.45});
   for(const [pl,h,d] of P)K.add(pl,(e)=>{const k=clamp01((e.t-d)/.2),out=e.t>1.0?clamp01((e.t-1.0)/.4):0;pl.scale.y=Math.max(.01,h*k);pl.position.y=pl.scale.y/2;pl.material.opacity=.95*(1-out);return e.t<1.4});
   K.knock(foe,2.4,.6);K.dust(foe.pos,20,.5,0x1a1a1e,1.8);K.flatRing(c.setY(.08),0x1a1622,3,.5,.6)});
  K.lamp(0x2a2040,(e)=>e.t<2.8&&[K.chest(foe),e.t<1.4?0:e.t<2.3?.3:Math.max(0,.3-(e.t-2.3)*.6)],.35);
  // afterwards the form drains away
- K.at(2.45,()=>{if(back()){K.pose(me,{crouch:.3,lean:.35,look:-.25,aR:.2,aL:.2},.8);for(let i=0;i<10;i++){const s=fxBox(K,.08,.08,.08,0x101014,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*.6,Math.random()*1.8,(Math.random()-.5)*.6));K.add(s,(e)=>{s.position.y+=.02;s.material.opacity=.9*(1-e.t/.6);return e.t<.6})}}});return 1.5};
+ K.at(2.45+stay,()=>{if(back()){K.pose(me,{crouch:.3,lean:.35,look:-.25,aR:.2,aL:.2},.8);for(let i=0;i<10;i++){const s=fxBox(K,.08,.08,.08,0x101014,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*.6,Math.random()*1.8,(Math.random()-.5)*.6));K.add(s,(e)=>{s.position.y+=.02;s.material.opacity=.9*(1-e.t/.6);return e.t<.6})}}});return 1.5};
 // Complete Fullbring (anime: the Substitute badge becomes his Fullbring - white armour striped in black over him and
 // the blade at his hand, ep. 343-348): he holds out the badge, light pours out of it and wraps him, and he stands in
 // the white Fullbring armour; it lasts a few seconds and falls away to his uniform

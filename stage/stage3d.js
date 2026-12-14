@@ -200,12 +200,27 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
    m.rotation.y=Y;m.rotation.z=tilt;m.userData.amb=1;s.scene.add(m);s.look.rays.push({m,o:R.o,ph:i*1.7})}}
  // colour grade: the low-res frame is drawn into a texture and copied to the screen through a small colour curve
  if(s.look.grade){const G=s.look.grade;const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,stencilBuffer:true}); // with a stencil the depth is 24-bit (a plain depth buffer here is 16-bit: floor tiles z-fight in stripes)
-  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{tex:{value:rt.texture},tx:{value:new T.Vector2(.01,.01)},rd:s.LU.abRimDir,rimCol:s.LU.abRimCol,tint:{value:new T.Vector3(...G.tint)},sat:{value:G.sat},con:{value:G.con},lift:{value:new T.Vector3(...G.lift)}},depthTest:false,depthWrite:false,
+  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{tex:{value:rt.texture},tx:{value:new T.Vector2(.01,.01)},cutOn:{value:0},cutT:{value:0},cutP:{value:new T.Vector2()},cutD:{value:new T.Vector2(1,0)},cutA:{value:new T.Vector4()},rd:s.LU.abRimDir,rimCol:s.LU.abRimCol,tint:{value:new T.Vector3(...G.tint)},sat:{value:G.sat},con:{value:G.con},lift:{value:new T.Vector3(...G.lift)}},depthTest:false,depthWrite:false,
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:'uniform sampler2D tex;uniform vec2 tx,rd;uniform vec3 tint,lift,rimCol;uniform float sat,con;varying vec2 vUv;void main(){vec4 s0=texture2D(tex,vUv);vec3 c=s0.rgb;'+
+   fragmentShader:'uniform sampler2D tex;uniform vec2 tx,rd;uniform vec3 tint,lift,rimCol;uniform float sat,con;uniform float cutOn,cutT;uniform vec2 cutP,cutD;uniform vec4 cutA;varying vec2 vUv;void main(){vec2 uv=vUv;float band=-1.,rimK=0.,ca=0.,cs=0.,cw=0.;'+
+   // a world-splitting cut (Ichigo's Mugetsu, S3.cut): a ragged black blade of darkness along a line across the frame; the two
+   // halves of the picture are pushed apart on either side of it, so the stage reads as cut in two (no light, no flashing)
+   'if(cutOn>0.||cutA.w>0.){float asp=tx.y/tx.x;vec2 q=(vUv-cutP)*vec2(asp,1.);vec2 nn=vec2(-cutD.y,cutD.x);cs=dot(q,nn);ca=dot(q,cutD);float sd=cs<0.?-1.:1.;'+
+   'float pr=smoothstep(cutA.x,cutA.x+.4,ca)*clamp((cutA.y-ca)/.3,0.,1.);cw=cutA.z*pr;'+
+   'float jg=1.+.16*sin(ca*17.3+cutT*3.1+sd*2.)+.1*sin(ca*41.7-cutT*5.3+sd)+.07*sin(ca*89.-cutT*9.+sd*3.)+.9*pow(max(0.,sin(ca*9.1+sd*1.9-cutT*1.3)),10.)*(.6+.4*sin(ca*2.3+cutT*2.))+.6*pow(max(0.,sin(ca*14.7+sd*4.1+cutT*2.2)),16.);float e=cw*jg;'+
+   'if(abs(cs)<e)band=abs(cs)/max(e,1e-4);else if(abs(cs)<e+.014*pr)rimK=1.;uv=vUv-nn/vec2(asp,1.)*sd*cw*cutA.w;}'+
+   'vec4 s0=texture2D(tex,uv);vec3 c=s0.rgb;'+
    // rim light: a fighter pixel (alpha marked .5 by the rim material) whose neighbour on the rim side is not a fighter is
    // the fighter's edge facing the rim light: it lights up, one low-res pixel wide
-   'if(s0.a<.75){vec2 o=clamp(floor(rd*1.45+.5),-1.,1.);if(texture2D(tex,vUv+o*tx).a>.75)c+=rimCol*(1.-c*.45);}c*=tint;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c+=lift*.6*(1.-c);gl_FragColor=vec4(clamp(c,0.,1.),1.);}'}));
+   'if(s0.a<.75){vec2 o=clamp(floor(rd*1.45+.5),-1.,1.);if(texture2D(tex,uv+o*tx).a>.75)c+=rimCol*(1.-c*.45);}c*=tint;float l=dot(c,vec3(.299,.587,.114));c=mix(vec3(l),c,sat);c=(c-.5)*con+.5;c+=lift*.6*(1.-c);'+
+   'if(cutA.w>0.&&rimK>0.)c*=.7;if(cutOn>0.){c*=1.-.3*cutOn;if(rimK>0.)c=mix(c,vec3(.13,.08,.19),.6*cutOn);if(band>=0.){float th=smoothstep(.9,1.,sin(cs/max(cw,1e-4)*7.+sin(ca*3.+cutT*.8)*1.6))*(.5+.5*sin(ca*5.-cutT*3.));'+
+   'vec3 k=vec3(.01,.008,.016)+vec3(.1,.06,.15)*th*.7+vec3(.06,.03,.09)*smoothstep(.7,1.,band);c=mix(c,k,cutOn);}}'+
+   // once the darkness has drained, what's left between the halves is the chasm: cliff faces of the ground at its lips (the
+   // colour just past each edge, darkening and banded with strata as they drop) falling away into black
+   'if(cutA.w>0.&&band>=0.&&cutOn<1.){float asp=tx.y/tx.x;vec2 nn=vec2(-cutD.y,cutD.x),ia=vec2(asp,1.);float sd=cs<0.?-1.:1.,e=abs(cs)/max(band,1e-4);'+
+   'vec2 ue=vUv+nn/ia*sd*(e+.006-abs(cs))-nn/ia*sd*cw*cutA.w;vec3 w=texture2D(tex,ue).rgb*tint;float dp=1.-band;'+
+   'vec3 ch=mix(w*(.62+.1*sin(dp*55.+ca*7.)),vec3(.012,.01,.018),smoothstep(.05,.55,dp));c=mix(ch,c,cutOn);}'+
+   'gl_FragColor=vec4(clamp(c,0.,1.),1.);}'}));
   q.frustumCulled=false;const ps=new T.Scene();ps.add(q);s.post={rt,ps,pc:new T.OrthographicCamera(-1,1,1,-1,0,1),q}}}
 // per step: cloud drift, wind clock, contact shadows follow the fighters, the rays breathe (8 s cycle, +-25%)
 function lookStep(s,dt){const U=s.LU;U.abT.value=s.t;if(!s.look||!s.look.on)return;U.abCloud.value=s.space?0:s.look.cloud; // no ground-cloud pattern on planets in the space zoom-outs
@@ -233,7 +248,7 @@ function rimSweep(s){if(!s.look||!s.look.on)return;const sw=o=>o.traverse(m=>{if
 function lookCam(s,real){if(!s.look||!s.look.on||s.rm){s.look&&(s.look.lk=0);return}const L=s.look;let tx=0,ty=0;
  if(L.to&&s.t>=L.from&&s.t<L.until&&!s.finLock&&!s.space){tx=Math.max(-.45,Math.min(.45,L.to.dot(s.camRight)*.12));ty=Math.max(-.12,Math.min(.12,L.to.dot(s.camUp)*.08))}
  const k=1-Math.exp(-real*5);L.ox+=(tx-L.ox)*k;L.oy+=(ty-L.oy)*k;if(Math.abs(L.ox)>.002||Math.abs(L.oy)>.002){s.cam.position.addScaledVector(s.camRight,L.ox).addScaledVector(s.camUp,L.oy);L.moving=1}else if(L.moving){L.moving=0;s.dirty=1}}
-function lookRender(s){if(s.post&&!S3.lookOff){const R=s.R;R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)}
+function lookRender(s){if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)}
 // where a fighter stands across the screen, -1 (left edge) .. 1 (right edge): hit sounds are panned to it
 S3.screenX=key=>{if(!st||!st.f[key])return null;const f=st.f[key];const v=(_v.sx||(_v.sx=new st.T.Vector3())).set(f.pos.x,f.pos.y+(f.h||1.8)*.5,f.pos.z).project(st.cam);return Math.max(-1,Math.min(1,v.x))};
 // the rim sits on each fighter's shadow side: the side facing away from the sun, as the camera sees it
@@ -664,7 +679,15 @@ S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=
 S3.hasMove=id=>!!S3.moves[id];
 S3.clear=function(){if(!st)return;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null;st.f[k].next=null}};
 S3._st=()=>st;
-S3._step=dt=>{if(st)step(dt)}; // tests step the stage clock by hand (tests/stage_finisher_matrix.cjs)
+// a world-splitting cut drawn in the frame pass (see the colour grade shader). o={on,a,b,a0,front,w,shift,t}: a,b = world
+// points the cut line runs through (re-projected every frame, so it stays on the ground when the camera moves); t =
+// the clock of its ragged edge (leave it to freeze the edge). It lasts until S3.cut(null) or the stage goes: Mugetsu's
+// cut is a permanent scar. false when this stage has no frame pass (look layer off) and the caller must draw its own
+S3.cut=o=>{if(!st||!st.post||S3.lookOff)return false;st.cutO=o||null;if(!o)st.post.q.material.uniforms.cutOn.value=0,st.post.q.material.uniforms.cutA.value.set(0,0,0,0);st.dirty=1;return true};
+function cutSync(s){const o=s.cutO,U=s.post.q.material.uniforms,c=s.cam;const A=(_v.ca||(_v.ca=new s.T.Vector3())).copy(o.a).project(c),B=(_v.cb||(_v.cb=new s.T.Vector3())).copy(o.b).project(c);
+ const asp=U.tx.value.y/U.tx.value.x;let dx=(B.x-A.x)/2*asp,dy=(B.y-A.y)/2;const L=Math.hypot(dx,dy)||1;U.cutP.value.set((A.x+1)/2,(A.y+1)/2);U.cutD.value.set(dx/L,dy/L);
+ U.cutOn.value=o.on;if(o.t!=null)U.cutT.value=o.t;U.cutA.value.set(o.a0,o.front,o.w,o.shift)}
+S3._step=dt=>{if(st)step(dt)};S3._render=()=>{if(st){st.cam.position.copy(st.camBase);lookRender(st)}}; // tests step the stage clock by hand (tests/stage_finisher_matrix.cjs)
 // ---------- battle damage: the lower a fighter's health, the more beaten up they look ----------
 // three stages (75% / 50% / 25%): 1 dirt and scuffs, 2 + torn clothes (ragged holes showing skin), 3 + bruises and
 // bleeding cuts, and the fighter stoops and pants. Healing above a threshold takes that stage off again. The marks sit

@@ -457,21 +457,23 @@ function punchSwath(K,A,f,t0,o={}){const s=ST(),SP=o.speed||26,SEG=.8,L=o.len||3
 // cone, the swath scoured to bedrock, everything standing in the fan (buildings, cars, lamps, paving, kerbs, fires and
 // their smoke) torn loose and blown away nearest first, the camera pulling back over the whole swath, and the clouds
 // above blown open along the punch's line with clear blue sky pouring in. A = where the wave starts; returns {CL,E}
-function seriousWave(K,A,f,d,o={}){const s=ST(),T=K.T,sd=K.V(f.z,0,-f.x),SP=26,W=al=>1.3+Math.max(0,al)*.55;
+// o.sky=false: no overcast and no clouds blown open (Mugetsu's cut under an open sky); o.zoom=false: no camera pull-back;
+// o.w0/o.wk: the fan's width at the start and its spread; o.floor/o.lip: swath colours; o.wind: colour of the pressure cone
+function seriousWave(K,A,f,d,o={}){const s=ST(),T=K.T,sd=K.V(f.z,0,-f.x),SP=26,w0=o.w0||1.3,wk=o.wk||.55,W=al=>w0+Math.max(0,al)*wk,sky=o.sky!==false;
   const CY=15,inFan=(p,pad=0)=>{const q=p.clone().sub(A);const al=q.dot(f),la=Math.abs(q.dot(sd));return al>-.6&&la<W(al)+.4+pad?al:-1};
   // the overcast: a deck of flattened cloud puffs high over the city, in place before the punch
-  const N=420,cm=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:0xe4e2ea}),N),ob=new T.Object3D(),CL=[];
+  const N=sky?420:0,cm=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshLambertMaterial({color:0xe4e2ea}),N),ob=new T.Object3D(),CL=[];
   // keep only puffs that sit off the top of the view now and fill the top of the pulled-back view (screen-space test)
   const E=A.clone().addScaledVector(f,7).setY(CY+1);const fy=v=>(v-1.536)/3.4;const En=E.clone().project(s.cam);const Ef=K.V(En.x/3.4,fy(En.y),0);
   for(let tries=0;CL.length<N&&tries<20000;tries++){const p=A.clone().add(K.V((Math.random()-.5)*110,CY+Math.random()*2.2,(Math.random()-.5)*110));const n=p.clone().project(s.cam);if(n.y<1.08)continue;const yf=fy(n.y),xf=n.x/3.4;if(yf<.18||yf>1.15||Math.abs(xf)>1.15)continue;
    CL.push({p0:p.clone(),p,s:1.8+Math.random()*2.6,k:1,d:Math.hypot((xf-Ef.x)*1.8,yf-Ef.y)})}
-  const cUpd=()=>{CL.forEach((c,i)=>{ob.position.copy(c.p);ob.scale.set(c.s*1.5*c.k,c.s*.42*c.k,c.s*1.2*c.k);ob.rotation.y=i;ob.updateMatrix();cm.setMatrixAt(i,ob.matrix)});cm.instanceMatrix.needsUpdate=true};cUpd();cm.castShadow=false;cm.frustumCulled=false;K.add(cm,()=>true);
+  const cUpd=()=>{CL.forEach((c,i)=>{ob.position.copy(c.p);ob.scale.set(c.s*1.5*c.k,c.s*.42*c.k,c.s*1.2*c.k);ob.rotation.y=i;ob.updateMatrix();cm.setMatrixAt(i,ob.matrix)});cm.instanceMatrix.needsUpdate=true};cUpd();cm.castShadow=false;cm.frustumCulled=false;if(sky)K.add(cm,()=>true);
   // the punch's wind: streaks and a pressure cone racing down the line from his fist
-  K.at(d+.02,()=>{const p=A.clone().setY(1);K.impact(o.hs??.18,3.2);K.ring(p,0xf8f4ec,1.4,.3,.7);if(S3.dk&&S3.dk.streaks)S3.dk.streaks(K,p,f,18,0xf4f0e8,3);
-   const cone=new T.Mesh(new T.CylinderGeometry(1,.25,1,20,1,true),K.BM(0xf4f2ee,.32));cone.material.side=T.DoubleSide;cone.material.depthWrite=false;cone.castShadow=false;cone.quaternion.setFromUnitVectors(K.V(0,-1,0),f);
+  K.at(d+.02,()=>{const p=A.clone().setY(1);K.impact(o.hs??.18,3.2);const wc=o.wind??0xf4f0e8;K.ring(p,wc,1.4,.3,.7);if(S3.dk&&S3.dk.streaks)S3.dk.streaks(K,p,f,18,wc,3);
+   const cone=new T.Mesh(new T.CylinderGeometry(1,.25,1,20,1,true),K.BM(wc,.32));cone.material.side=T.DoubleSide;cone.material.depthWrite=false;cone.castShadow=false;cone.quaternion.setFromUnitVectors(K.V(0,-1,0),f);
    K.add(cone,(e)=>{const k=easeOut(clamp01(e.t/.9)),L=1+k*30;cone.scale.set(1.2+L*.4,L,1.2+L*.4);cone.position.copy(p).addScaledVector(f,L/2);cone.material.opacity=.32*(1-k);return e.t<.9})});
   // the street is scoured to bedrock down the whole fan as the wave passes
-  punchSwath(K,A,f,d+.05,{speed:SP});
+  punchSwath(K,A,f,d+.05,{speed:SP,w0,wk,floor:o.floor,lip:o.lip});
   // everything standing in the fan is torn loose and blown down the line, nearest first; window batches lose theirs.
   // Flat pieces lying in the fan (paving slabs, kerbs, road markings, crossings) are ripped up and go with it too -
   // only the ground sheets themselves stay, under the scoured floor
@@ -493,7 +495,7 @@ function seriousWave(K,A,f,d,o={}){const s=ST(),T=K.T,sd=K.V(f.z,0,-f.x),SP=26,W
   // long flat strips crossing the fan (road markings, kerbs, sidewalks running the length of the street) can't be
   // thrown whole: they are cut away inside the fan instead, the cut following the wave front down the line, so they
   // stop at the swath's edges and never lie across the scoured floor
-  function clipStrip(o){if(s.R)s.R.localClippingEnabled=true;const al0=-1.3/.55,ap=A.clone().addScaledVector(f,al0),dL=f.clone().addScaledVector(sd,-.55*.95).normalize(),dR=f.clone().addScaledVector(sd,.55*.95).normalize(),up=K.V(0,1,0);
+  function clipStrip(o){if(s.R)s.R.localClippingEnabled=true;const al0=-w0/wk,ap=A.clone().addScaledVector(f,al0),dL=f.clone().addScaledVector(sd,-wk*.95).normalize(),dR=f.clone().addScaledVector(sd,wk*.95).normalize(),up=K.V(0,1,0);
    const pl=[new T.Plane().setFromNormalAndCoplanarPoint(dL.clone().cross(up),ap),new T.Plane().setFromNormalAndCoplanarPoint(dR.clone().cross(up).negate(),ap),new T.Plane().setFromNormalAndCoplanarPoint(f.clone().negate(),A.clone().addScaledVector(f,-.3)),new T.Plane(f.clone(),0)];
    const front=k=>pl[3].setFromNormalAndCoplanarPoint(f,A.clone().addScaledVector(f,k));front(-1);
    // normals point out of the wedge, so a fragment is cut only when it is inside the wedge AND behind the wave front
@@ -506,9 +508,9 @@ function seriousWave(K,A,f,d,o={}){const s=ST(),T=K.T,sd=K.V(f.z,0,-f.x),SP=26,W
   // the standing smoke columns over the fan are torn off their fires and carried away down the line
   K.at(d+.08,()=>{for(const sp of (s.smokeCols||[])){const al=inFan(K.V(sp[0],0,sp[1]),6);if(al<0)continue;K.at(Math.max(0,al)/SP,()=>{sp.f=f.clone();sp.out=.01})}});
   // the camera pulls back and up over the whole swath
-  camZoom(K,d+(o.zoomAt??.45),3.4,2.2,.82);
+  if(o.zoom!==false)camZoom(K,d+(o.zoomAt??.45),3.4,2.2,.82);
   // the clouds blow open along the punch's line as the enemy goes through, and the hole keeps spreading; the sky clears
-  K.at(d+.6,()=>{const bg0=s.scene.background&&s.scene.background.isColor?s.scene.background.clone():null,bg1=new T.Color(0x86bdf0);
+  if(sky)K.at(d+.6,()=>{const bg0=s.scene.background&&s.scene.background.isColor?s.scene.background.clone():null,bg1=new T.Color(0x86bdf0);
    // the opening is the swath's own fan as seen from the camera (same apex, same edges, carried on up the sky), racing
    // out along the line: every puff inside it is shoved sideways (along the street's cross axis) until it sits just
    // past the fan's edge, heaped there, so the clear sky is exactly as wide as the destruction below it (Max 12-13)
@@ -834,51 +836,48 @@ FIN.frieren=(K,me,foe)=>{const T=K.T,TJ=S3.tj||{},FR=S3.fr||{},PURP=0xb07aff,HOT
    const sz=new T.Box3().setFromObject(m).getSize(K.V());debris(K,m,out.multiplyScalar(.6+Math.random()*1.1).add(K.V(0,.6+Math.random()*1.2,0)),K.V((Math.random()-.5)*4,(Math.random()-.5)*2,(Math.random()-.5)*4),{half:Math.min(sz.x,sz.y,sz.z)/2})}
   g.userData.gone=1;K.impact(.08,1.5);K.dust(C.clone().setY(.1),12,.6,0x8a8070,1.5)});
  return 7.2};
-// Ichigo: Mugetsu (vs Aizen, ep. 309). He becomes Final Getsuga Tensho, raises the lengthened black blade and cuts
-// down once; the darkness that leaves the blade swallows HALF THE SCREEN - a wall of black with a ragged, licking edge
-// standing right at his blade, faint violet threads drifting in it - and holds there. When it breaks up into black
-// flakes the stage behind it is cleaved: a deep black fissure runs from his feet out past the enemy, the grid floor's
-// slabs torn up and tipped along both lips, the green-edged tower split along the cut with its top sliding off in
-// blocks, pixel blocks raining down onto the wreck; the enemy lies at the end of the fissure. Then the form drains away.
-FIN.ichigo=(K,me,foe)=>{const f=fwd(K,me),T=K.T;me.flags.hold=K.now()+5.6;const A=foe.pos.clone(),home=me.pos.clone();
-  const C=1.3;mvRun(K,me,foe,'mugetsu',1.5);camZoom(K,C-.1,1.45,.45,.6);
-  const sd=K.V(f.z,0,-f.x),S0=home.clone().addScaledVector(f,.85).setY(0),L=11.5,rest=A.clone().addScaledVector(f,5.3).setY(.12);
-  // ---- the black: a screen-space wall over the enemy's half of the view, its edge at Ichigo's blade ----
-  K.at(C+.02,()=>{const s=ST(),cam=s.cam,N=36;const mk=(col,op,ord)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6*3),3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthTest:false,depthWrite:false}));m.renderOrder=990+ord;m.frustumCulled=false;m.castShadow=false;return m};
-   const rim=mk(0x241634,.75,0),core=mk(0x020203,.97,1),G=K.group();G.add(rim,core);
-   // violet threads drifting inside the black
-   const TH=[];for(let i=0;i<14;i++){const t=mk(0x3a2a52,.0,2);t.geometry=new T.PlaneGeometry(1,1);TH.push([t,Math.random(),Math.random(),.4+Math.random()*.8]);G.add(t)}
-   const side=Math.sign(foe.pos.clone().project(cam).x-me.pos.clone().project(cam).x)||1;
-   const vx=n=>cam.left/cam.zoom+(n+1)/2*(cam.right-cam.left)/cam.zoom;
-   const fill=(m,ex,far,jag,t,bul)=>{const P=m.geometry.attributes.position.array,B=cam.bottom/cam.zoom-1,Tp=cam.top/cam.zoom+1;let j=0;
-    for(let i=0;i<N;i++){const y0=B+(Tp-B)*i/N,y1=B+(Tp-B)*(i+1)/N;const e=(y)=>{const u=(y-B)/(Tp-B);return ex+side*(bul*Math.sin(u*Math.PI)*.0+jag*(Math.sin(y*3.1+t*5.2)*.5+Math.sin(y*7.3-t*7.9)*.3+Math.sin(y*13.1+t*3.3)*.2))};
-     const x0=e(y0),x1=e(y1);for(const [x,y] of [[x0,y0],[far,y0],[x1,y1],[far,y0],[far,y1],[x1,y1]]){P[j++]=x;P[j++]=y;P[j++]=0}}m.geometry.attributes.position.needsUpdate=true};
-   K.add(G,(e)=>{const dir=K.V(0,0,-1).applyQuaternion(cam.quaternion);G.position.copy(cam.position).addScaledVector(dir,(cam.near||.1)+.6);G.quaternion.copy(cam.quaternion);
-    const ex=vx(me.pos.clone().add(K.V(0,1,0)).addScaledVector(f,.55).project(cam).x),edge=vx(side>0?1:-1)+side*1.2,grow=ease(clamp01(e.t/.32)),far=ex+(edge-ex)*grow;
-    const out=clamp01((e.t-2.0)/1.0),op=1-out;fill(core,ex+side*.12*(1+out*6),far,.22,e.t,0);fill(rim,ex,far,.34,e.t*1.3+2,0);core.material.opacity=.97*op;rim.material.opacity=.75*op;
-    const H=(cam.top-cam.bottom)/cam.zoom;TH.forEach(([t,a,b,sp])=>{const x=ex+side*(.6+a*(Math.abs(edge-ex)-.6))*grow,y=cam.bottom/cam.zoom+((b+e.t*.06*sp)%1)*H;t.position.set(x,y,0);t.scale.set(.03,.5+sp*.6,1);t.material.opacity=.35*op*grow});
-    return e.t<3.05});
-   // the black breaks up: flakes peel off the edge and drift up, over the stage itself
-   K.at(2.0,()=>{for(let i=0;i<46;i++)K.at(i*.018,()=>{const p=S0.clone().addScaledVector(f,1+Math.random()*7).addScaledVector(sd,(Math.random()-.5)*3).setY(Math.random()*3.4);const m=K.box(.08+Math.random()*.1,.08+Math.random()*.1,.02,0x050507);m.material=K.BM(0x050507,.9);m.castShadow=false;const v=K.V((Math.random()-.5)*.5,.6+Math.random()*.7,(Math.random()-.5)*.5);
-    K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt||.016);m.rotation.z+=(dt||.016)*3;m.rotation.y+=(dt||.016)*2;m.material.opacity=.9*Math.max(0,1-e.t/1.3);return e.t<1.3})})});});
+// Ichigo: Mugetsu (vs Aizen, ep. 309-310). He becomes Final Getsuga Tensho, raises the lengthened black blade and cuts
+// down once. One ragged black slice of darkness leaves the blade and runs along the ground through the enemy and off
+// the edge of the screen, tendrils licking off its edges, black pillars rising in it (Max 12-14: a slice that cuts the
+// area in two, not half the screen; the picture is never warped or stretched). Under it the land is torn apart the way
+// the Serious Punch tears it (Max: "copy the same style of destruction as saitama", no zoom-out): a scoured black
+// swath widening down the line, heaped torn ground along both lips, everything standing in the fan ripped loose and
+// thrown away. When the darkness drains away (it fades where it is, it does not close up) the scar is left for good,
+// the enemy lying in it at the far end; in Yukio's game the wireframe tower in the line is sliced through and the
+// floating blocks rain down. Then the form drains away.
+FIN.ichigo=(K,me,foe)=>{const f=fwd(K,me),T=K.T;me.flags.hold=K.now()+7.1;const A=foe.pos.clone(),home=me.pos.clone();
+  const C=1.3;me.mugStay=1.5;me.mugFin=1;mvRun(K,me,foe,'mugetsu',1.5);camZoom(K,C-.1,1.45,.45,.6);
+  const sd=K.V(f.z,0,-f.x),S0=home.clone().addScaledVector(f,.85).setY(0),rest=A.clone().addScaledVector(f,5.3).setY(.12);
+  // ---- the slice: drawn in the frame pass along the ground line of the cut (no shift: nothing is warped) ----
+  K.at(C+.02,()=>{const P0=S0.clone(),P1=A.clone().addScaledVector(f,4).setY(0);let fb=null;
+   const W=.15,o={a:P0,b:P1,a0:-.02,front:-.02,w:0,shift:0,on:0,t:0};
+   K.add(K.group(),(e)=>{const t=e.t,grow=ease(clamp01(t/.3));Object.assign(o,{on:t<2.1?ease(clamp01(t/.2)):Math.max(0,1-(t-2.1)/.7),front:-.02+3.2*grow,w:W*(.55+.45*ease(clamp01(t/.18))),t:ST().t});
+    if(!fb&&!S3.cut(o))fb=cutFallback(K);if(fb){const s=ST(),a=P0.clone().project(s.cam),b=P1.clone().project(s.cam),asp=s.cv.clientWidth&&s.cv.clientHeight?s.cv.clientWidth/s.cv.clientHeight:16/9;let dx=(b.x-a.x)*asp,dy=b.y-a.y;const L=Math.hypot(dx,dy)||1;cutFallbackDraw(K,fb,{...o,p:[(a.x+1)/2,(a.y+1)/2],d:[dx/L,dy/L]},asp)}
+    if(t>=2.8){if(fb)fb.visible=false;else S3.cut(null);return false}return true})});
+  // the black breaks up: flakes peel off along the line of the cut and drift up
+  K.at(C+1.95,()=>{for(let i=0;i<46;i++)K.at(i*.016,()=>{const p=S0.clone().addScaledVector(f,.5+Math.random()*9).addScaledVector(sd,(Math.random()-.5)*2).setY(.2+Math.random()*1.2);const m=K.box(.08+Math.random()*.1,.08+Math.random()*.1,.02,0x050507);m.material=K.BM(0x050507,.9);m.castShadow=false;const v=K.V((Math.random()-.5)*.5,.6+Math.random()*.7,(Math.random()-.5)*.5);
+    K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt||.016);m.rotation.z+=(dt||.016)*3;m.rotation.y+=(dt||.016)*2;m.material.opacity=.9*Math.max(0,1-e.t/1.3);return e.t<1.3})})});
   // ---- inside the black: the enemy is carried off along the cut and thrown down at the far end ----
   fly(K,foe,C+.12,.55,k=>A.clone().lerp(rest,easeOut(k)).setY(.12+Math.sin(k*Math.PI)*.9),{spin:-5*Math.sign(f.z),lie:1});
   K.at(C+.7,()=>{K.pose(foe,{lean:-.2,look:-.5,aR:.9,aRz:.8,aL:.9,aLz:-.8,lL:-.15,lR:.1},8)});
-  // ---- the cleft, built while the black hides it ----
-  K.at(C+.25,()=>{const floor=[0x18221c,0x141c18,0x1e2a24],n=Math.round(L/.5);
-   for(let i=0;i<n;i++){const u=i/n,q=S0.clone().addScaledVector(f,u*L),wd=.5+u*1.0;
-    const v=K.box(wd*2,.012,.52,0x010102);v.castShadow=false;v.receiveShadow=false;v.position.copy(q).setY(.062);v.rotation.y=Math.atan2(f.x,f.z);K.add(v,()=>true);
-    for(const sg of [-1,1]){const tilt=.25+Math.random()*.5,lift=.04+Math.random()*.16;const g=K.group();g.position.copy(q).addScaledVector(sd,sg*(wd+.22)).setY(lift);g.rotation.y=Math.atan2(f.x,f.z);g.rotateZ(-sg*tilt);
-     const sl=K.box(.46,.14,.48,floor[(i+(sg>0?1:0))%3],0,0,0);g.add(sl);const gl=K.box(.04,.02,.5,0x2aff6a,-sg*.2,.08,0);gl.material=K.BM(0x2aff6a,.55);gl.castShadow=false;g.add(gl);K.add(g,()=>true)}
-    if(i%4===2)cracks(K,q.clone().addScaledVector(sd,(i%8<4?1:-1)*(wd+.4)),2,1.2+u*1.4)}
-   haze(K,S0.clone().addScaledVector(f,L*.5).setY(.3),0x101418,10,4,3)});
-  // the tower is split along the cut: its top shears off and comes down in blocks
-  // the cut runs on past the fissure to the horizon: the real wireframe tower standing in its line is sliced through
-  // on a slant, and its top slides off the cut and topples away
+  // ---- the land under the cut torn apart down the whole line, Serious Punch style: a wider fan, a black-scoured floor,
+  // lips of the stage's own ground; no overcast, no camera pull-back ----
+  seriousWave(K,S0.clone(),f,C+.05,{sky:false,zoom:false,w0:1.5,wk:.5,hs:.12,wind:0x16121c,floor:[0x0c0a10,0x120f16,0x0a090c],lip:[...rocks(),rocks()[0],rocks()[2]]});
+  // in Yukio's game the real wireframe tower standing in the line of the cut is sliced through on a slant and its top
+  // slides off and topples away, and the floating pixel blocks over the cut lose their footing and rain down
   K.at(C+.55,()=>sliceTower(K,S0,f));
-  // the floating pixel blocks over the cut lose their footing and rain down, green edges and all
-  K.at(C+1.7,()=>{for(let i=0;i<9;i++)K.at(i*.09,()=>{const p=S0.clone().addScaledVector(f,2+Math.random()*7).addScaledVector(sd,(Math.random()-.5)*3).setY(3.2+Math.random()*1.5);chunks(K,p,1,[0x2aff6a,0x8a5aff,0x3aa0ff,0x1e2a24][i%4],1,.42)})});
+  K.at(C+1.7,()=>{if(ST().groundId!=='xcution')return;for(let i=0;i<9;i++)K.at(i*.09,()=>{const p=S0.clone().addScaledVector(f,2+Math.random()*7).addScaledVector(sd,(Math.random()-.5)*3).setY(3.2+Math.random()*1.5);chunks(K,p,1,[0x2aff6a,0x8a5aff,0x3aa0ff,0x1e2a24][i%4],1,.42)})});
+  // he holds the Final Getsuga form until the black has gone, then it drains away from him (see MV.mugetsu)
   return 5.6};
+// the same black cut drawn as a camera-space strip, for stages without the frame pass (look layer off): no split, just
+// the ragged blade of darkness along the line
+function cutFallback(K){const T=K.T,N=48,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*6*3),3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0x030305,transparent:true,opacity:.97,depthTest:false,depthWrite:false}));m.renderOrder=995;m.frustumCulled=false;m.castShadow=false;m.userData.N=N;K.add(m,()=>m.visible);return m}
+function cutFallbackDraw(K,m,o,asp){const s=ST(),cam=s.cam,N=m.userData.N,hw=(cam.right-cam.left)/cam.zoom,hh=(cam.top-cam.bottom)/cam.zoom,P=m.geometry.attributes.position.array;
+ const dir=K.V(0,0,-1).applyQuaternion(cam.quaternion);m.position.copy(cam.position).addScaledVector(dir,(cam.near||.1)+.6);m.quaternion.copy(cam.quaternion);
+ const toV=(a,c)=>{const ux=o.p[0]+(o.d[0]*a-o.d[1]*c)/asp,uy=o.p[1]+(o.d[1]*a+o.d[0]*c);return [cam.left/cam.zoom+ux*hw,cam.bottom/cam.zoom+uy*hh]};let j=0;
+ const wid=a=>{const pr=Math.min(1,Math.max(0,(a-o.a0)/.4))*Math.min(1,Math.max(0,(o.front-a)/.3));return o.w*pr*(1+.24*Math.sin(a*23+s.t*4))};
+ for(let i=0;i<N;i++){const a0=o.a0+i/N*3.2,a1=o.a0+(i+1)/N*3.2,w0=wid(a0),w1=wid(a1);const A0=toV(a0,-w0),B0=toV(a0,w0),A1=toV(a1,-w1),B1=toV(a1,w1);for(const [x,y] of [A0,B0,A1,B0,B1,A1]){P[j++]=x;P[j++]=y;P[j++]=0}}
+ m.geometry.attributes.position.needsUpdate=true;m.material.opacity=.97*o.on;m.visible=true}
 // Yukio's game world: the stage's own wireframe tower nearest the line of a cut (dark block + glowing edge bars) is
 // sliced on a slant; the part above the cut slides down the slant and topples off, the stump stays with its edges
 function sliceTower(K,S0,f){const w=ST().world,Bs=[];w.traverse(o=>{if(o.isMesh&&o.geometry.type==='BoxGeometry'&&o.material.color&&o.material.color.getHex()===0x10161a)Bs.push(o)});
