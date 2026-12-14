@@ -124,6 +124,20 @@ function drop(K,me,to,t0,d){const o0=me.o,a=K.V();K.at(t0,()=>{if(me.o!==o0)retu
 // rotation's pivot; reset() puts him upright again
 function tumble(K,me,axisFn,angFn,t0,d){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/d);const q=new K.T.Quaternion().setFromAxisAngle(axisFn(),angFn(k));
   const yaw=new K.T.Quaternion().setFromAxisAngle(K.V(0,1,0),me.o.rotation.y);me.o.quaternion.copy(q.multiply(yaw));if(k>=1){me.o.rotation.set(0,me.o.rotation.y,0)}return k<1}))}
+// Face the opponent from the landing spot before a queued support pose can lock
+// our heading again. A victory finisher takes over orientation immediately.
+function faceAfterCrossing(K,me,foe,start,d){
+ const actor=me.o;
+ K.at(start,()=>{if(me.o!==actor||me.won||me.flags.gone)return;
+ const from=actor.rotation.y;
+ const x=foe.pos.x-me.home.x,z=foe.pos.z-me.home.z;
+ const yaw=Math.hypot(x,z)>.1?Math.atan2(x,z):me.face;
+ const delta=Math.atan2(Math.sin(yaw-from),Math.cos(yaw-from));
+ K.add(K.group(),(e)=>{if(me.o!==actor||me.won||me.flags.gone)return false;
+  const k=clamp01(e.t/d);actor.rotation.y=from+delta*k*k*(3-2*k);return k<1;
+ });
+ });
+}
 const nape=(K,foe,f)=>foe.pos.clone().add(K.V(0,foe.h*.86,0)).addScaledVector(f,.18*(foe.h/1.8));
 const hideBlades=(me,v)=>{if(me.b.gripR){me.b.gripR.visible=v;me.b.gripL.visible=v}};
 
@@ -219,7 +233,7 @@ MV.nape_cut=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x);const N=()
  K.at(.66,()=>{if(me.o!==o0)return;const p=N();K.impact(.1,2.2);K.knock(foe,.2,0);K.pose(foe,{lean:.5,crouch:.2,look:.4},.6);blood(K,p,8);steam(K,p,8,.18);
   const chunk=K.group(K.box(.34*(foe.h/1.8)**.5,.14,.22,0xb85a52),K.box(.3*(foe.h/1.8)**.5,.04,.2,0xe8a8a0,0,.08,0));chunk.position.copy(p);const v=f.clone().multiplyScalar(2).add(K.V(0,2.5,0)).addScaledVector(sd,.6);
   K.add(chunk,(e,dt)=>{v.y-=9.8*dt;chunk.position.addScaledVector(v,dt);chunk.rotation.x+=dt*7;chunk.rotation.z+=dt*4;if(Math.random()<.4)steam(K,chunk.position,1,.12);return chunk.position.y>.08&&e.t<1.4})});
- K.at(.72,()=>{if(me.o!==o0)return;gas(K,hip(K,me,1),5,.13)});drop(K,me,me.home.clone(),.78,.45);
+ K.at(.72,()=>{if(me.o!==o0)return;gas(K,hip(K,me,1),5,.13)});drop(K,me,me.home.clone(),.78,.45);faceAfterCrossing(K,me,foe,.80,.38);
  K.at(.66,()=>K.add(K.group(),(e)=>{if(e.t>.9)return false;steam(K,N(),1,.16);return true}));return .66};
 // Spinning Slash (the card: Levi spinning like a drill toward the Beast Titan, a vortex of blade light round him):
 // he fires an anchor deep into the enemy, lies flat along the cable and spins along it like a drill, both blades out
@@ -234,7 +248,7 @@ MV.spin_slash=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x);const a0
  zip(K,me,mid,.16,.34,{h:0,anchor:()=>K.chest(foe).addScaledVector(f,.3),lin:true,face:false});zip(K,me,out,.5,.44,{h:.2,face:false,lin:true});
  smear(K,me,'R',.16,.94,0xa8d4ff,1,.2);smear(K,me,'L',.16,.94,0xa8d4ff,1,.2);
  for(const [t,dy] of [[.36,-.25],[.46,.0],[.56,.25],[.66,.5]])K.at(t,()=>{const p=K.chest(foe).add(K.V(0,dy*(foe.h/1.8),0));K.impact(.04,1.3);K.knock(foe,.12,0);blood(K,p,3);spray(K,p,0xffffff,1)});
- drop(K,me,out.clone().setY(0),.96,.25);K.at(1.15,()=>{if(me.o===o0)me.o.rotation.set(0,me.o.rotation.y,0)});K.hop(me,null,1.35);return .36};
+ drop(K,me,out.clone().setY(0),.96,.25);K.at(1.15,()=>{if(me.o===o0)me.o.rotation.set(0,me.o.rotation.y,0)});K.hop(me,null,1.35);faceAfterCrossing(K,me,foe,1.38,.23);return .36};
 // Humanity's Strongest (the card: Levi's face, blood-spattered, eyes cold): the Beast Titan fight. He comes out of
 // nowhere on the cable and in a blur of passes takes the enemy apart: up the arm, across the eyes, through the backs of
 // the knees, and lands behind it with the enemy falling forward onto its knees; he flicks the blood off his blades
