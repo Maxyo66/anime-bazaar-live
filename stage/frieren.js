@@ -17,7 +17,8 @@ const hairCap=(K,col)=>{const h=K.group();h.add(K.box(.3,.1,.29,col,0,.31,-.01),
 
 // a tapered lock of hair (or a horn) through head-local points: rounded tube segments from radius r0 down to r1, with
 // a ball at each joint so the bends read smooth
-function strand(K,col,pts,r0,r1,seg=6){const g=K.group(),P=pts.map(p=>K.V(p[0],p[1],p[2])),n=P.length-1;for(let i=0;i<n;i++){const a=P[i],b=P[i+1],L=a.distanceTo(b),ra=lerp(r0,r1,i/n),rb=lerp(r0,r1,(i+1)/n);
+// (a lock is never thinner than ~.6 stage pixel at the tip, ~.75 at the root: thinner tips flicker in and out as dots)
+function strand(K,col,pts,r0,r1,seg=6){r0=Math.max(r0,.026);r1=Math.max(r1,.02);const g=K.group(),P=pts.map(p=>K.V(p[0],p[1],p[2])),n=P.length-1;for(let i=0;i<n;i++){const a=P[i],b=P[i+1],L=a.distanceTo(b),ra=lerp(r0,r1,i/n),rb=lerp(r0,r1,(i+1)/n);
   const m=new K.T.Mesh(new K.T.CylinderGeometry(rb,ra,L,seg),K.M(col));m.castShadow=true;m.position.copy(a).lerp(b,.5);m.quaternion.setFromUnitVectors(K.V(0,1,0),b.clone().sub(a).normalize());g.add(m);
   if(i>0){const j=new K.T.Mesh(new K.T.IcosahedronGeometry(ra*.98,1),K.M(col));j.position.copy(a);g.add(j)}}
  const tip=new K.T.Mesh(new K.T.ConeGeometry(r1,r1*3,seg),K.M(col));const d=P[n].clone().sub(P[n-1]).normalize();tip.quaternion.setFromUnitVectors(K.V(0,1,0),d);tip.position.copy(P[n]).addScaledVector(d,r1*1.4);g.add(tip);return g}
@@ -35,8 +36,8 @@ function frBuild(K){const {g,b}=shinobi(K,{top:WH,pants:BLK,sleeve:WH,cuff:WH,sh
  // the chest, and two long twin tails tied low behind the ears that fall to her thighs): a fitted cap, then every lock
  // a tapered strand, so the outline flows instead of stacking blocks
  b.hair=K.group((()=>{const c=K.ball(.2,HAIR,0,.31,-.005,1);c.scale.set(1,.5,.95);return c})(),(()=>{const c=K.ball(.19,HAIR,0,.21,-.04,1);c.scale.set(1,.78,.86);return c})());
- for(const [x,y,l] of [[-.125,.33,.15],[-.09,.34,.12],[-.05,.345,.1],[.05,.345,.1],[.09,.34,.12],[.125,.33,.15]]){const sx=Math.sign(x);b.hair.add(strand(K,Math.abs(x)>.1?HAIRD:HAIR,[[x,y,.125],[x+sx*.01,y-l*.55,.15],[x+sx*.02,y-l,.148]],.03,.006))}
- for(let i=0;i<5;i++){const x=-.1+i*.05;b.hair.add(strand(K,i%2?HAIRD:HAIR,[[x,.3,-.14],[x*1.1,.17,-.17],[x*1.15,.04,-.165]],.045,.012))}
+ for(const [x,y,l] of [[-.125,.33,.15],[-.09,.34,.12],[-.05,.345,.1],[.05,.345,.1],[.09,.34,.12],[.125,.33,.15]]){const sx=Math.sign(x);b.hair.add(strand(K,HAIR,[[x,y,.125],[x+sx*.01,y-l*.55,.15],[x+sx*.02,y-l,.148]],.04,.022))}
+ for(let i=0;i<5;i++){const x=-.1+i*.05;b.hair.add(strand(K,HAIR,[[x,.3,-.14],[x*1.1,.17,-.17],[x*1.15,.04,-.165]],.05,.03))}
  for(const s of [-1,1]){b.hair.add(strand(K,HAIR,[[s*.015,.36,.12],[s*.045,.33,.145],[s*.07,.29,.15]],.025,.01));
   b.hair.add(strand(K,HAIR,[[s*.14,.31,.09],[s*.158,.17,.12],[s*.155,.02,.11],[s*.145,-.12,.09]],.038,.01));
   b.hair.add(K.box(.045,.05,.045,0x2a2a30,s*.13,.26,-.16));

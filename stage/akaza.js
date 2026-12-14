@@ -14,15 +14,16 @@ const fxBox=(K,w,h,d,c,o=1)=>{const m=K.box(w,h,d,c);m.material=K.BM(c,o);m.cast
 function akazaBuild(K){const {g,b}=human(K,{hip:.8,leg:PANT,shoe:SKIN,lw:.14,ld:.16,lx:.1,arm:SKIN,aw:.13,al:.54,sx:.3,sy:.6,neck:.72,hand:SKIN});
  // legs with knees: loose pants to mid-calf, bare striped shins, bare feet with the lines across the toes
  const H=.76;b.legH=H;for(const [l,k] of [[b.lL,'lLk'],[b.lR,'lRk']]){l.clear();l.add(K.box(.19,H/2+.03,.21,PANT,0,-H/4,0));
-  const sh=K.group();sh.position.y=-H/2;sh.add(K.box(.2,H*.18,.22,PANT,0,-H*.08,0),K.box(.12,H*.3,.13,SKIN,0,-H*.33,0));for(let i=0;i<2;i++)sh.add(K.box(.135,.025,.145,LINE,0,-H*.25-i*.1,0));
+  const sh=K.group();sh.position.y=-H/2;sh.add(K.box(.2,H*.18,.22,PANT,0,-H*.08,0),K.box(.12,H*.3,.13,SKIN,0,-H*.33,0));sh.add(K.box(.135,.05,.145,LINE,0,-H*.3,0));
   const ft=K.group();ft.position.y=-H/2;ft.add(K.box(.13,.06,.24,SKIN,0,0,.04),K.box(.14,.02,.02,LINE,0,.01,.12),K.box(.14,.02,.02,LINE,0,.01,.06));sh.add(ft);l.add(sh);b[k]=sh;b[k.replace('k','ft')]=ft}
- // bare arms with elbows, three dark blue bands on each arm, fists
- for(const [a,k] of [[b.aL,'aLf'],[b.aR,'aRf']]){a.clear();a.add(K.box(.14,.3,.15,SKIN,0,-.15,0),K.box(.155,.025,.165,LINE,0,-.12,0),K.box(.155,.025,.165,LINE,0,-.22,0));const fo=K.group();fo.position.y=-.29;
-  fo.add(K.box(.12,.26,.13,SKIN,0,-.13,0),K.box(.135,.025,.145,LINE,0,-.1,0),K.box(.135,.025,.145,LINE,0,-.2,0),K.box(.13,.13,.14,SKIN,0,-.33,0),K.box(.14,.02,.15,LINE,0,-.3,0));fo.userData.len=.37;a.add(fo);b[k]=fo}
+ // bare arms with elbows, dark blue bands on each arm (one bold band per segment: thin close-set bands broke into
+ // flickering speckle at stage size, Max 12-13), fists
+ for(const [a,k] of [[b.aL,'aLf'],[b.aR,'aRf']]){a.clear();a.add(K.box(.14,.3,.15,SKIN,0,-.15,0),K.box(.155,.05,.165,LINE,0,-.17,0));const fo=K.group();fo.position.y=-.29;
+  fo.add(K.box(.12,.26,.13,SKIN,0,-.13,0),K.box(.135,.05,.145,LINE,0,-.13,0),K.box(.13,.13,.14,SKIN,0,-.33,0),K.box(.14,.045,.15,LINE,0,-.29,0));fo.userData.len=.37;a.add(fo);b[k]=fo}
  // torso: lean muscle with the line markings running across the chest and down the abs, open magenta vest, navy sash
  b.body.add(K.box(.38,.56,.22,SKIN,0,.34,0),K.box(.16,.1,.03,0xe8d6d2,-.09,.5,.115),K.box(.16,.1,.03,0xe8d6d2,.09,.5,.116),K.box(.14,.1,.14,SKIN,0,.66,0));
- for(const [x,y,w,rz] of [[0,.56,.3,0],[-.1,.38,.14,.5],[.1,.38,.14,-.5],[0,.24,.2,0],[0,.14,.16,0]])
-  {const l=K.box(w,.022,.02,LINE,x,y,.12);l.rotation.z=rz;b.body.add(l)}
+ for(const [x,y,w,rz] of [[0,.56,.3,0],[-.1,.38,.14,.5],[.1,.38,.14,-.5],[0,.2,.2,0]])
+  {const l=K.box(w,.045,.02,LINE,x,y,.12);l.rotation.z=rz;b.body.add(l)}
  b.body.add(K.box(.42,.56,.06,VEST,0,.35,-.13),K.box(.09,.54,.27,VEST,-.19,.36,0),K.box(.09,.54,.27,VEST,.19,.36,0),K.box(.03,.54,.03,TRIM,-.145,.36,.135),K.box(.03,.54,.03,TRIM,.145,.36,.135),
   K.box(.44,.04,.29,TRIM,0,.09,0),K.box(.41,.1,.25,SASH,0,.04,0),K.box(.08,.18,.03,SASH,.1,-.06,.13));
  // head: pale face with the line markings (around the eyes, down the cheeks, across the forehead), yellow eyes with

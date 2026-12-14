@@ -110,9 +110,9 @@ function samehada(K,wrapped){const g=K.group();g.position.y=-.32;const s=K.group
  s.add(K.cyl(.09,.09,.04,0x2a2a32,0,-.07,0,10));
  const bl=K.group();bl.position.y=-.09;s.add(bl);const L=1.45;
  // blade body: tapered faceted slab, wider at the tip
- const N=8;for(let i=0;i<N;i++){const u=i/N,w=.16+.1*u,d=.09+.02*u,h=L/N+.01;bl.add(K.box(w,h,d,i%2?SAM:SAM2,0,-(i+.5)*L/N,0))}
+ const N=8;for(let i=0;i<N;i++){const u=i/N,w=.16+.1*u,d=.09+.02*u,h=L/N+.01;bl.add(K.box(w,h,d,SAM,0,-(i+.5)*L/N,0))}
  const tip=K.cyl(.13,.13,.11,SAM2,0,-L,0,10);tip.rotation.x=Math.PI/2;tip.scale.set(1,1,1);bl.add(tip);
- if(wrapped){for(let i=0;i<16;i++){const u=i/16,w=.17+.1*u;const b=K.box(w+.03,.06,.12+.02*u,i%3?BAND:0xd4ccb8,0,-.05-i*L/16,0);b.rotation.z=(i%2?.22:-.22);bl.add(b)}
+ if(wrapped){for(let i=0;i<16;i++){const u=i/16,w=.17+.1*u;const b=K.box(w+.03,.095,.12+.02*u,BAND,0,-.05-i*L/16,0);b.rotation.z=(i%2?.22:-.22);bl.add(b)}
   for(const y of [-.35,-.95]){bl.add(K.box(.3,.035,.16,0x3a2a22,0,y,0))}}
  else{for(let i=0;i<13;i++){const y=-.08-i*(L-.12)/12,u=-y/L,w=.16+.1*u;
    for(const sd of [-1,1]){const e=K.cone(.035,.11,SAM3,sd*(w/2+.035),y,0,4);e.rotation.z=sd*-2.4;bl.add(e)}
@@ -121,8 +121,8 @@ function samehada(K,wrapped){const g=K.group();g.position.y=-.32;const s=K.group
 // a red cloud with its white rim: three round lobes over a flat base, discs facing out (+z of the group)
 function cloud(K,par,x,y,z,s=1,ry=0){const c=K.group();c.position.set(x,y,z);c.rotation.y=ry;c.scale.setScalar(s);par.add(c);
  const lob=[[-.045,.015,.035],[0,.035,.042],[.048,.018,.034],[0,-.012,.03],[-.065,-.012,.024],[.068,-.012,.024]];
- for(const [lx,ly,r] of lob){const w=K.cyl(r+.011,r+.011,.008,CLW,lx,ly,0,10);w.rotation.x=Math.PI/2;const rd=K.cyl(r,r,.008,CLR,lx,ly,.011,10);rd.rotation.x=Math.PI/2;c.add(w,rd)}
- const bw=K.box(.17,.026,.008,CLW,0,-.03,0),br=K.box(.15,.012,.008,CLR,0,-.025,.011);c.add(bw,br);return c}
+ for(const [lx,ly,r] of lob){const w=K.cyl(r+.02,r+.02,.008,CLW,lx,ly,0,10);w.rotation.x=Math.PI/2;const rd=K.cyl(r,r,.008,CLR,lx,ly,.011,10);rd.rotation.x=Math.PI/2;c.add(w,rd)}
+ const bw=K.box(.19,.05,.008,CLW,0,-.03,0),br=K.box(.15,.03,.008,CLR,0,-.025,.011);c.add(bw,br);return c}
 function kisameBuild(K){const {g,b}=person(K,{top:CLK,pants:CLK,sleeve:CLK,cuff:CLK,hand:KSK,skin:KSK,shoe:0x3a3a40,hip:1.0,legH:.95,neck:.8,white:0xf4f4f0,eye:0xf4f4f0,eh:.034,brow:KSK2,mouth:0x2a3a48,mw:.14,bw:.42,bd:.26,nose:KSK2});
  // shark face: tiny pupils in round white eyes, three gill slits curving under each eye, a wide grin of triangle teeth
  for(const sd of [-1,1]){b.head.add(K.box(.016,.016,.02,0x101418,sd*.065,.165,.146));for(let i=0;i<3;i++){const gl=K.box(.045,.009,.012,0x3e5868,sd*(.085+i*.008),.128-i*.02,.139);gl.rotation.z=sd*(.25+i*.1);b.head.add(gl)}}

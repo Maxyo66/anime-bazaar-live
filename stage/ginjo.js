@@ -106,13 +106,14 @@ F.jackie={height:1.74,build:K=>{const SV=0xaab0bc,SV2=0x6e747e,SKJ=0x6a4330,SKJ2
  b.body.add(sl(K.box(.37,.25,.235,WHITE,0,.47,0),3),sl(K.box(.29,.1,.06,WHITE,0,.47,.115),3),sl(K.box(.345,.05,.215,GLV,0,.335,0),3),
   sl(K.box(.36,.12,.225,WHITE,0,.06,0),2),sl(K.box(.37,.045,.235,GLV,0,.13,0),2),K.box(.05,.04,.012,SILV,0,.13,.12));
  b.body.add(sl(K.box(.03,.22,.012,W2,0,.47,.149),3));// jacket opening line between the fronts
- // fur: a thick ruff round the neck and over the shoulders, a row along the jacket hem
- for(let i=0;i<13;i++){const a=i/12*Math.PI*1.2-Math.PI*.1;b.body.add((K.ball(.06,i%2?FURJ:FURJ2,Math.cos(a)*.17,.6+Math.sin(i*1.9)*.012,-Math.sin(a)*.12+.01,0)))}
- for(const sd of [-1,1])for(let i=0;i<3;i++)b.body.add((K.ball(.055,i%2?FURJ2:FURJ,sd*(.17+i*.045),.585-i*.012,(i-1)*.04,0)));
- for(let i=0;i<9;i++){const x=-.17+i*.0425;b.body.add(K.ball(.042,i%2?FURJ:FURJ2,x,.345,.11-Math.abs(x)*.12,0))}
+ // fur: a thick ruff round the neck and over the shoulders, a row along the jacket hem (one white: clumps alternating
+ // two whites broke into flickering speckle at stage size, Max 12-13)
+ for(let i=0;i<13;i++){const a=i/12*Math.PI*1.2-Math.PI*.1;b.body.add((K.ball(.06,FURJ,Math.cos(a)*.17,.6+Math.sin(i*1.9)*.012,-Math.sin(a)*.12+.01,0)))}
+ for(const sd of [-1,1])for(let i=0;i<3;i++)b.body.add((K.ball(.055,FURJ,sd*(.17+i*.045),.585-i*.012,(i-1)*.04,0)));
+ for(let i=0;i<9;i++){const x=-.17+i*.0425;b.body.add(K.ball(.042,FURJ,x,.345,.11-Math.abs(x)*.12,0))}
  // sleeves: white, with fur cuffs at the wrists; black gloves
  for(const a of [b.aL,b.aR]){a.children.forEach(m=>{if(m.isMesh)sl(m,3)});a.add(sl(K.box(.17,.12,.18,WHITE,0,-.04,0),3))}
- for(const f of [b.aLf,b.aRf]){f.children.forEach(m=>{if(m.isMesh&&m.material.color.getHex()===WHITE)sl(m,3)});for(let i=0;i<5;i++){const a=i/5*Math.PI*2;f.add(K.ball(.045,i%2?FURJ:FURJ2,Math.cos(a)*.06,-.25,Math.sin(a)*.065,0))}}
+ for(const f of [b.aLf,b.aRf]){f.children.forEach(m=>{if(m.isMesh&&m.material.color.getHex()===WHITE)sl(m,3)});for(let i=0;i<5;i++){const a=i/5*Math.PI*2;f.add(K.ball(.045,FURJ,Math.cos(a)*.06,-.25,Math.sin(a)*.065,0))}}
  // legs: white cargo trousers, side pockets, grey wraps and a black strap round each thigh; white boots
  for(const [l,k,ft,sd] of [[b.lL,'lLk','lLft',-1],[b.lR,'lRk','lRft',1]]){l.children.forEach(m=>{if(m.isMesh)sl(m,2)});const H=.76;
   l.add(sl(K.box(.2,.075,.22,GR,0,-.2,0),2),sl(K.box(.205,.06,.225,GR2,0,-.27,0),2),sl(K.box(.198,.035,.218,GLV,0,-.33,0),2),sl(K.box(.03,.11,.07,W2,sd*.095,-.12,.02),2));
@@ -122,7 +123,7 @@ F.jackie={height:1.74,build:K=>{const SV=0xaab0bc,SV2=0x6e747e,SKJ=0x6a4330,SKJ2
  b.head.add(K.box(.034,.038,.02,SKJ2,0,.115,.142),K.box(.075,.022,.02,0x5a2a24,0,.055,.136));for(const x of [-.065,.065])b.head.add(K.box(.07,.012,.022,0x0c0c0e,x,.19,.137));
  // hair: chin-length straight bob (crown, sides falling to the jaw, back to the nape), fringe swept to her left
  b.hair=K.group(crown(K,0x0e0e10));
- for(let i=0;i<9;i++){const a=-Math.PI*.9+i/8*Math.PI*.8;const x=Math.cos(a)*.17,z=Math.sin(a)*.16-.02;b.hair.add(strand(K,i%2?0x16161a:0x0e0e10,[[x*.8,.34,z*.8],[x*1.12,.2,z*1.12],[x*1.15,.06,z*1.12],[x*1.08,-.02,z*1.05]],.06,.03))}
+ for(let i=0;i<9;i++){const a=-Math.PI*.9+i/8*Math.PI*.8;const x=Math.cos(a)*.17,z=Math.sin(a)*.16-.02;b.hair.add(strand(K,0x0e0e10,[[x*.8,.34,z*.8],[x*1.12,.2,z*1.12],[x*1.15,.06,z*1.12],[x*1.08,-.02,z*1.05]],.06,.03))}
  for(const sd of [-1,1])for(let j=0;j<2;j++)b.hair.add(strand(K,0x0e0e10,[[sd*.13,.33,.07-j*.05],[sd*.165,.2,.09-j*.05],[sd*.17,.06,.085-j*.05],[sd*.16,-.01,.07-j*.05]],.05,.022));
  for(let i=0;i<4;i++){const x=.09-i*.05;b.hair.add(strand(K,0x0e0e10,[[x+.02,.36,.1],[x-.02,.3,.15],[x-.06,.24,.155],[x-.08,.2,.15]],.032,.012))}
  b.head.add(b.hair);

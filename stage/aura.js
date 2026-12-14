@@ -28,11 +28,17 @@ F.aura={height:1.62,build:K=>{const {g,b}=shinobi(K,{top:DRESS,pants:DRESSD,slee
  // hair (anime: long pink hair, wispy bangs, two thick braids falling over the shoulders to the waist, the rest loose
  // down her back): a fitted cap, tapered strands for the bangs and back, the braids as plaited beads
  const {strand}=S3.fr;b.hair=K.group((()=>{const c=K.ball(.2,PINK,0,.31,-.005,1);c.scale.set(1,.5,.95);return c})(),(()=>{const c=K.ball(.19,PINK,0,.21,-.04,1);c.scale.set(1,.78,.86);return c})());
- for(const [x,y,l,dx] of [[-.12,.33,.13,-.03],[-.08,.345,.11,-.01],[-.035,.35,.1,.02],[.01,.35,.11,.03],[.055,.345,.1,.03],[.1,.335,.12,.02],[.13,.32,.14,.0]])b.hair.add(strand(K,Math.abs(x)>.1?PINKD:PINK,[[x,y,.125],[x+dx*.5,y-l*.55,.15],[x+dx,y-l,.148]],.03,.006));
- for(let i=0;i<5;i++){const x=-.12+i*.06;b.hair.add(strand(K,i%2?PINKD:PINK,[[x,.3,-.15],[x*1.15,.05,-.19],[x*1.3,-.25,-.2],[x*1.35,-.5,-.17]],.05,.012))}
- for(const sd of [-1,1]){const P=[K.V(sd*.15,.18,.02),K.V(sd*.2,-.02,.1),K.V(sd*.2,-.3,.13),K.V(sd*.18,-.6,.12)];const N=16;
-  for(let i=0;i<N;i++){const k=i/(N-1),seg=Math.min(2,Math.floor(k*3)),u=k*3-seg,p=P[seg].clone().lerp(P[seg+1],u);const r=lerp(.05,.03,k);const bd=K.ball(r,i%2?0xe492b0:PINK,p.x+(i%2?.012:-.012)*sd,p.y,p.z,1);bd.scale.set(1.05,1.5,.85);bd.rotation.z=(i%2?.35:-.35)*sd;b.hair.add(bd)}
-  b.hair.add(K.box(.05,.035,.05,GOLD,sd*.18,-.66,.12));b.hair.add(strand(K,PINK,[[sd*.18,-.68,.12],[sd*.185,-.76,.13],[sd*.19,-.82,.13]],.03,.008))}
+ // (no speckle, Max 12-13: a stage pixel is ~3.4 cm, so every lock stays at least ~1.5 pixels wide to its tip, locks
+ // side by side share one colour, and the braids are solid ropes: the old chain of small alternating-colour beads
+ // broke into flickering pink and dark dots at fight size)
+ for(const [x,y,l,dx] of [[-.12,.33,.13,-.03],[-.08,.345,.11,-.01],[-.035,.35,.1,.02],[.01,.35,.11,.03],[.055,.345,.1,.03],[.1,.335,.12,.02],[.13,.32,.14,.0]])b.hair.add(strand(K,PINK,[[x,y,.125],[x+dx*.5,y-l*.55,.15],[x+dx,y-l,.148]],.045,.028));
+ {const back=K.ball(.21,PINK,0,-.1,-.17,1);back.scale.set(.95,2.1,.42);b.hair.add(back)}
+ for(let i=0;i<5;i++){const x=-.12+i*.06;b.hair.add(strand(K,PINK,[[x,.3,-.15],[x*1.15,.05,-.19],[x*1.3,-.25,-.2],[x*1.35,-.5,-.17]],.055,.03))}
+ for(const sd of [-1,1]){const P=[[sd*.15,.18,.02],[sd*.2,-.02,.1],[sd*.2,-.3,.13],[sd*.18,-.62,.12]];
+  // the braid: one tapered rope, with the plaits as broad same-colour swells along it (shading alone shows them)
+  b.hair.add(strand(K,PINK,P,.06,.045,8));
+  for(let i=0;i<5;i++){const k=(i+.5)/5,seg=Math.min(2,Math.floor(k*3)),u=k*3-seg,A=P[seg],B=P[seg+1];const bd=K.ball(lerp(.068,.052,k),PINK,lerp(A[0],B[0],u),lerp(A[1],B[1],u),lerp(A[2],B[2],u),2);bd.scale.set(1,1.45,.95);b.hair.add(bd)}
+  b.hair.add(K.box(.07,.05,.07,GOLD,sd*.18,-.66,.12));b.hair.add(strand(K,PINK,[[sd*.18,-.68,.12],[sd*.185,-.76,.13],[sd*.19,-.82,.13]],.045,.025))}
  // curled ram horns: tapered and curving up, back and round
  for(const sd of [-1,1]){b.head.add(strand(K,HORN,[[sd*.1,.33,.0],[sd*.15,.41,-.02],[sd*.22,.43,-.08],[sd*.265,.37,-.14],[sd*.255,.28,-.16],[sd*.21,.25,-.11]],.045,.014,8));b.head.add(strand(K,0x5a4458,[[sd*.15,.415,-.015],[sd*.2,.44,-.06]],.03,.02,6))}
  b.head.add(b.hair);

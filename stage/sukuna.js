@@ -151,9 +151,9 @@ MV.mahito_idle=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K
 // forearms, hair swept up and back in spikes, a long thin tail, stitches still across the face
 F.mahito_final={height:2.0,build:K=>{const W1=0xe8eaf0,W2=0xd0d4de,W3=0xb8bcc8,BK=0x24242c,ST=0x4a4a5a;const {g,b}=person(K,{top:W1,pants:W1,sleeve:W1,cuff:W2,hand:W2,skin:W1,shoe:W3,hip:.92,legH:.9,neck:.76,eye:0x6a9ac8,eh:.03,brow:W3,browTilt:-.25,mouth:0x1a1a22,mw:.13,bw:.44,bd:.26,nose:W2});
  // a hard, lean, armoured torso: pecs, a sternum ridge, blocks of abdominal muscle
- b.body.add(K.box(.5,.34,.3,W1,0,.44,0),K.box(.36,.3,.26,W2,0,.12,.01));for(const sd of [-1,1]){b.body.add(K.box(.2,.13,.03,W1,sd*.11,.52,.157),K.box(.14,.14,.26,W2,sd*.29,.58,0));for(let i=0;i<3;i++)b.body.add(K.box(.075,.07,.02,i%2?W2:W1,sd*.045,.3-i*.085,.145))}
+ b.body.add(K.box(.5,.34,.3,W1,0,.44,0),K.box(.36,.3,.26,W2,0,.12,.01));for(const sd of [-1,1]){b.body.add(K.box(.2,.13,.03,W1,sd*.11,.52,.157),K.box(.14,.14,.26,W2,sd*.29,.58,0));for(let i=0;i<3;i++)b.body.add(K.box(.075,.07,.02,W1,sd*.045,.3-i*.085,.145))}
  // the black bands that run like ribs from the breastbone round to the back, and down the spine
- for(let i=0;i<5;i++){const y=.56-i*.085;for(const sd of [-1,1]){const fr=K.box(.15-i*.01,.03,.014,BK,sd*(.075+i*.004),y-.03,.176);fr.rotation.z=sd*-.35;b.body.add(fr);const sdp=K.box(.014,.03,.24,BK,sd*.256,y-.07,0);sdp.rotation.x=.25;b.body.add(sdp);const bk=K.box(.17,.03,.014,BK,sd*.12,y-.05,-.156);bk.rotation.z=sd*.3;b.body.add(bk)}}
+ for(let j=0;j<3;j++){const i=j*2,y=.56-i*.085;for(const sd of [-1,1]){const fr=K.box(.15-i*.01,.05,.014,BK,sd*(.075+i*.004),y-.03,.176);fr.rotation.z=sd*-.35;b.body.add(fr);const sdp=K.box(.014,.05,.24,BK,sd*.256,y-.07,0);sdp.rotation.x=.25;b.body.add(sdp);const bk=K.box(.17,.05,.014,BK,sd*.12,y-.05,-.156);bk.rotation.z=sd*.3;b.body.add(bk)}}
  b.body.add(K.box(.03,.44,.016,BK,0,.38,.176),K.box(.04,.5,.016,BK,0,.36,-.157));for(let i=0;i<6;i++)b.body.add(K.box(.07,.035,.04,W3,0,.6-i*.09,-.17));
  // arms: banded shoulders, ridged blades along the forearms, clawed fingers
  for(const a of [b.aL,b.aR])a.add(K.box(.16,.3,.16,W1,0,-.12,0),K.box(.165,.03,.165,BK,0,-.04,0),K.box(.165,.03,.165,BK,0,-.2,0));

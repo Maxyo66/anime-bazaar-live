@@ -351,7 +351,20 @@ function addShoulders(K,o){const b=o&&o.userData&&o.userData.b;if(!b||!b.body||b
   const x0=W-.012,x1=ax+w*.38,y1=Math.max(T,aTop,py)+.004,y0=py-w*.55;const col=arm.material&&arm.material.color?arm.material.color.getHex():0x888888;
   const sh=K.box(x1-x0,y1-y0,Math.max(d*.92,.08),col,sg*(x0+x1)/2,(y0+y1)/2,a.position.z);if(arm.material&&arm.material.map)sh.material=arm.material;sh.castShadow=true;b.body.add(sh);b.shoulders.push(sh)}}
 S3.addShoulders=addShoulders;
-function addNeck(K,o){addShoulders(K,o);const b=o&&o.userData&&o.userData.b;if(!b||!b.head||!b.body||b.noNeck||b.neck||b.head.parent!==b.body)return;const bbOf=c=>{if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();return c.geometry.boundingBox};
+// SPECKLE GUARD (Max 12-13, "auras model seems to be doing the speckling thing... we should have avoided this by now"):
+// a stage pixel is ~3.4 cm wide (180 px tall view), so any long, thin figure part (hair lock, tattoo stripe, strap,
+// trim line, strand tip) narrower than that lands on a pixel in one frame and misses it in the next: the model breaks
+// into dots that flicker as it moves (a 1.5 cm stripe band shows on some frames and not others). Every part at least
+// two pixels long gets its thin side widened to SPECK_MIN (rods, chains and strings, thin both ways, to SPECK_ROD), in its own geometry (scaling the mesh would be
+// undone by moves that set scale). Dots (eyes, studs, buttons) are left as they are. tests/stage_speckle.cjs measures it.
+const SPECK_MIN=.05,SPECK_ROD=.034,_sv=[];// bands/sheets 1.5 px, rods/chains/strings one full pixel
+function despeck(o){if(!o||o.userData.despeck)return;o.userData.despeck=1;o.updateMatrixWorld(true);const T=THREE;const ax=_sv.length?_sv:(_sv.push(new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()),_sv);
+ o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.speckOK)return;const g=m.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,sz=bb.getSize(ax[3]);
+  const e=m.matrixWorld.elements,ws=[Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])];const w=[sz.x*ws[0],sz.y*ws[1],sz.z*ws[2]];
+  if(Math.max(w[0],w[1],w[2])<2*SPECK_MIN)return;const thin=w.filter(x=>x<SPECK_MIN).length,mn=thin>=2?SPECK_ROD:SPECK_MIN;const k=[1,1,1];let any=false;for(let a=0;a<3;a++)if(w[a]>1e-5&&w[a]<mn){k[a]=mn/w[a];any=true}if(!any)return;
+  const c=bb.getCenter(ax[0]);const G=g.clone();G.translate(-c.x,-c.y,-c.z).scale(k[0],k[1],k[2]).translate(c.x,c.y,c.z);G.computeBoundingBox();G.computeBoundingSphere();m.geometry=G})}
+S3.despeck=despeck;
+function addNeck(K,o){despeck(o);addShoulders(K,o);const b=o&&o.userData&&o.userData.b;if(!b||!b.head||!b.body||b.noNeck||b.neck||b.head.parent!==b.body)return;const bbOf=c=>{if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();return c.geometry.boundingBox};
  let face=null,fv=0;const hs=[];for(const c of b.head.children){if(!c.isMesh)continue;const bb=bbOf(c);const v=(bb.max.x-bb.min.x)*(bb.max.y-bb.min.y)*(bb.max.z-bb.min.z)*c.scale.x*c.scale.y*c.scale.z;hs.push([c,v,c.position.y+bb.min.y*c.scale.y]);if(v>fv)fv=v}
  // the face: of the big head pieces, the one reaching lowest (a helmet or hair cap sits higher than the face)
  let lo=1e9;for(const [c,v,y] of hs)if(v>fv*.35&&y<lo-.005){lo=y;face=c}if(!face)return;
