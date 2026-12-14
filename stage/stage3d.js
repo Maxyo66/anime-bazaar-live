@@ -913,10 +913,10 @@ function finPush(s,K,me,foe,z,len){const c=s.cam,L0=c.left,R0=c.right,T0=c.top,B
   const cx=Math.max(L0+hw,Math.min(R0-hw,cx0+(mx-cx0)*k)),cy=Math.max(B0+hh,Math.min(T0-hh,cy0+(my-cy0)*k));
   c.left=cx-hw;c.right=cx+hw;c.top=cy+hh;c.bottom=cy-hh;c.updateProjectionMatrix();s.unit=u0*hh/hh0;last=[c.left,c.top];
   if(e.t>=end){c.left=L0;c.right=R0;c.top=T0;c.bottom=B0;c.updateProjectionMatrix();s.unit=u0;return false}return true})}
-function winPose(s,K,me,foe){me.won=true;
-   // the winner turns three-quarters toward the camera so the pose reads (the hero normally has his back to us)
-   {const o0=me.o,r0=o0.rotation.y,cb=s.camView||s.camBase,tgt0=Math.atan2(cb.x,cb.z)+(me.key==='a'?-.3:.3);let dlt=((tgt0-r0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;K.add(K.group(),e=>{if(me.o!==o0)return false;const q=Math.min(1,e.t/.4);o0.rotation.y=r0+dlt*q*q*(3-2*q);return q<1})}
-   me.busy=0;for(const k of Object.keys(me.pose))delete me.pose[k];const fn=S3.wins[me.fig]||S3.wins[String(me.fig).split('_')[0]]||defaultWin;try{fn(K,me,foe)}catch(e){console.warn('stage win',e)}}
+function winPose(s,K,me,foe){me.won=true;const fn=S3.wins[me.fig]||S3.wins[String(me.fig).split('_')[0]]||defaultWin;
+   // Default to the camera unless the winner's pose faces the fallen opponent.
+   {const o0=me.o,r0=o0.rotation.y,cb=s.camView||s.camBase,dx=foe.pos.x-me.pos.x,dz=foe.pos.z-me.pos.z,tgt0=fn.faceOpponent?(foe.o.visible&&Math.hypot(dx,dz)>.1?Math.atan2(dx,dz):me.face):Math.atan2(cb.x,cb.z)+(me.key==='a'?-.3:.3);let dlt=((tgt0-r0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;K.add(K.group(),e=>{if(me.o!==o0)return false;const q=Math.min(1,e.t/.4);o0.rotation.y=r0+dlt*q*q*(3-2*q);return q<1})}
+   me.busy=0;for(const k of Object.keys(me.pose))delete me.pose[k];try{fn(K,me,foe)}catch(e){console.warn('stage win',e)}}
 S3._winPose=(key)=>{if(st)winPose(st,st.K,st.f[key],st.f[key==='a'?'b':'a'])};
 S3.figKind=(key)=>st&&st.f[key]?st.f[key].fig:null;
 // ---------- hit reactions (Max 12-11: every character reacts to a hit in its own way, several ways each, never the same

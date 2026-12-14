@@ -460,5 +460,6 @@ Object.assign(S3.meta,{blades:{k:'quick',d:.27,len:.9},odm:{d:0,len:1.5},thunder
 S3.wins=S3.wins||{};S3.wins.levi=(K,me)=>{const sd=K.V(1,0,0);K.pose(me,{aR:-.9,aRz:1.0,aRf:-.2,sw:2.0,aL:-.9,aLz:-1.0,aLf:-.2,swl:2.0,twist:.1},.35);
  K.at(.35,()=>{for(const s of ['R','L']){const p=tipOf(K,me,s,.8);for(let i=0;i<5;i++){const d=fxBox(K,.04,.04,.04,0x9a1414,1);d.position.copy(p);const v=K.V((Math.random()-.5)*.8,.4+Math.random()*.6,(Math.random()-.5)*.8).addScaledVector(sd,s==='R'?1.4:-1.4);K.add(d,(e,dt)=>{v.y-=9.8*dt;d.position.addScaledVector(v,dt);return d.position.y>.03&&e.t<.8})}}});
  K.at(.5,()=>K.pose(me,{aR:-.15,aRz:.25,aRf:-.25,sw:2.25,aL:-.15,aLz:-.25,aLf:-.25,swl:2.25,look:.12,twist:.15}))};
+S3.wins.levi.faceOpponent=true;
 S3.lev={scout,scoutOf,aotFace,odmBlade,wings,zip,drop,wire,gas,steam,blood,hip,smear,tipOf,flyIn,enter,FR,cap};
 })();
