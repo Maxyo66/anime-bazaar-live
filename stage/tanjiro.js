@@ -88,12 +88,31 @@ F.tanjiro={height:1.72,idle:swordIdle,build:K=>tanjiroBuild(K)};
 // Nezuko (wiki: pink kimono with a hemp-leaf pattern under a dark brown haori, red-brown obi, bamboo muzzle tied with a
 // red cord, long black hair fading to flame orange at the ends, pink eyes, pink ribbon)
 const asanoha=(g,n)=>{g.fillStyle='#f2a6c4';g.fillRect(0,0,n,n);g.fillStyle='#c86a90';for(let i=0;i<n;i++){g.fillRect(i,i,1,1);g.fillRect(n-1-i,i,1,1)}g.fillRect(n/2,0,1,n)};
-F.nezuko={height:1.5,build:K=>{const P=patMat(K,'asanoha',asanoha,8);const {g,b}=human(K,{hip:.66,leg:0xf2d2c0,shoe:0x3a2a24,lw:.11,ld:.13,lx:.08,arm:0x3a2a24,aw:.12,al:.46,sx:.25,sy:.5,neck:.6,hand:0xf6dccc});
- b.body.add(pbox(K,P,.32,.86,.2,0,.12,0),K.box(.34,.12,.22,0x8a2a2a,0,.3,0),K.box(.35,.03,.225,0xe8c860,0,.3,0),K.box(.36,.4,.05,0x3a2a24,0,.38,-.12),K.box(.07,.4,.23,0x3a2a24,-.15,.38,0),K.box(.07,.4,.23,0x3a2a24,.15,.38,0));
- b.head.add(K.box(.25,.26,.24,0xf6dccc,0,.14,0),K.box(.055,.045,.02,0xe86a9a,-.06,.16,.125),K.box(.055,.045,.02,0xe86a9a,.06,.16,.125),K.cyl(.025,.025,.3,0x6a8a3a,0,.06,.135,6),K.box(.05,.04,.02,0xc82a2a,0,.06,.15));
- b.head.children[3].rotation.z=Math.PI/2;
- b.hair=K.group(K.box(.27,.08,.26,0x161012,0,.29,-.005),K.box(.28,.36,.06,0x161012,0,.12,-.13),K.box(.29,.3,.06,0xe0742a,0,-.2,-.14),K.box(.05,.36,.18,0x161012,-.14,.12,-.03),K.box(.05,.36,.18,0x161012,.14,.12,-.03),K.box(.055,.12,.17,0xe0742a,-.142,-.1,-.035),K.box(.055,.12,.17,0xe0742a,.142,-.1,-.035),
-  K.box(.12,.06,.04,0xf08ab0,.09,.32,-.08));b.head.add(b.hair);return g}};
+// Nezuko Kamado: very long black hair to her knees that fades to flame orange at the ends, a pink ribbon at the back of
+// her head, pink eyes; the bamboo muzzle tied with red cords behind her head; a pink asa-no-ha kimono with a red obi
+// and yellow cord, a dark brown haori with wide sleeves over it, bare shins and dark sandals
+F.nezuko={height:1.5,build:K=>{const P=patMat(K,'asanoha',asanoha,8),HB=0x161012,HO=0xe0742a,HO2=0xc85a1e,HA=0x3a2a24,HA2=0x2a1e1a,PKE=0xe86a9a,st=S3.fr.strand;
+ const {g,b}=human(K,{hip:.66,leg:0xf2d2c0,shoe:0x3a2a24,lw:.11,ld:.13,lx:.08,arm:HA,aw:.12,al:.46,sx:.25,sy:.5,neck:.6,hand:0xf6dccc});
+ b.body.add(pbox(K,P,.32,.86,.2,0,.12,0),K.box(.34,.12,.22,0x8a2a2a,0,.3,0),K.box(.35,.03,.225,0xe8c860,0,.3,0),K.box(.36,.4,.05,HA,0,.38,-.12),K.box(.07,.4,.23,HA,-.15,.38,0),K.box(.07,.4,.23,HA,.15,.38,0));
+ // haori front edges, the kimono collar crossing at the neck, the haori hem below the obi
+ for(const sd of [-1,1]){const e=K.box(.05,.48,.012,HA2,sd*.11,.32,.105);e.rotation.z=sd*.08;b.body.add(e);const c=K.box(.04,.16,.014,0xf4c8d8,sd*.035,.48,.106);c.rotation.z=-sd*.45;b.body.add(c)}
+ b.body.add(K.box(.37,.3,.06,HA,0,.02,-.115),K.box(.02,.025,.012,0xe8c860,0,.3,.115));
+ // wide haori sleeves hanging from the arms
+ for(const a of [b.aL,b.aR])a.add(K.box(.15,.28,.2,HA,0,-.3,-.02),K.box(.152,.03,.202,HA2,0,-.44,-.02));
+ // shins: zori straps
+ for(const l of [b.lL,b.lR])l.add(K.box(.03,.03,.06,0xc82a2a,0,-.6,.07));
+ // face: pink eyes with dark rims, lashes, brows; the bamboo muzzle and its red cords
+ b.head.add(K.box(.25,.26,.24,0xf6dccc,0,.14,0));
+ for(const x of [-.06,.06])b.head.add(K.box(.06,.05,.02,0xffffff,x,.16,.122),K.box(.034,.044,.022,PKE,x+(x<0?.008:-.008),.158,.125),K.box(.068,.02,.022,0x1a1012,x,.19,.124));
+ {const m=K.cyl(.025,.025,.3,0x8aa04a,0,.06,.135,8);m.rotation.z=Math.PI/2;b.head.add(m);
+  b.head.add(K.box(.05,.04,.02,0xc82a2a,0,.06,.155));for(const sd of [-1,1])b.head.add(K.box(.012,.02,.26,0xc82a2a,sd*.13,.06,0))}
+ // hair: crown, a fringe, side locks to the waist, a long mass down her back to the knees, black fading to orange
+ b.hair=K.group((()=>{const c=K.ball(.17,HB,0,.25,-.01,1);c.scale.set(1.02,.68,1);return c})(),(()=>{const c=K.ball(.16,HB,0,.13,-.06,1);c.scale.set(1.0,.95,.85);return c})());
+ for(let i=0;i<9;i++){const x=-.14+i*.035;const pts=[[x*.8,.28,-.1],[x*1.15,.05,-.16],[x*1.25,-.25,-.17],[x*1.3,-.55,-.16],[x*1.3,-.8,-.14]];
+  b.hair.add(st(K,HB,pts.slice(0,4),.05,.035));b.hair.add(st(K,HO,[pts[3],[x*1.32,-.68,-.15],pts[4],[x*1.3,-.95,-.12]],.035,.015))}
+ for(const sd of [-1,1]){b.hair.add(st(K,HB,[[sd*.11,.28,.06],[sd*.14,.1,.08],[sd*.15,-.12,.08],[sd*.15,-.3,.07]],.04,.025));b.hair.add(st(K,HO,[[sd*.15,-.3,.07],[sd*.15,-.42,.06],[sd*.14,-.5,.05]],.025,.012))}
+ for(let i=0;i<5;i++){const x=-.09+i*.045;b.hair.add(st(K,HB,[[x,.33,.07],[x,.27,.125],[x*.9,.2,.13]],.03,.012))}
+ b.hair.add(K.box(.12,.06,.04,0xf08ab0,.09,.3,-.11),K.box(.06,.08,.02,0xf08ab0,.15,.27,-.12),K.box(.06,.08,.02,0xf08ab0,.03,.27,-.12));b.head.add(b.hair);return g}};
 // Zenitsu (wiki: yellow hair with orange tips, yellow-orange haori with a white triangle pattern over the Corps uniform)
 const tri=(g,n)=>{g.fillStyle='#f2a62a';g.fillRect(0,0,n,n);g.fillStyle='#fbf3dc';for(let r=0;r<n/2;r++)for(let i=r;i<n-r;i++){g.fillRect(i,n/2+r,1,1)}};
 F.zenitsu={height:1.66,build:K=>{const P=patMat(K,'zenitsu',tri,8);const {g,b}=human(K,{hip:.74,leg:UNI,shoe:WHITE,lw:.13,ld:.15,lx:.1,arm:UNI,aw:.13,al:.5,sx:.28,sy:.55,neck:.67,hand:SKIN});b.body.add(K.box(.2,.1,.2,UNI,0,.6,0));

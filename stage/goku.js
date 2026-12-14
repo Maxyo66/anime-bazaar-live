@@ -61,12 +61,27 @@ F.krillin={height:1.5,build:K=>{const {g,b}=human(K,{hip:.7,leg:OR,shoe:BOOT,lw:
  b.body.add(K.box(.44,.56,.27,OR,0,.3,0),K.box(.13,.18,.02,BLU,0,.5,.14),K.box(.46,.07,.29,BLU,0,.05,0));for(const a of [b.aL,b.aR])a.add(K.box(.15,.15,.16,BLU,0,-.05,0),K.box(.14,.08,.15,BLU,0,-.38,0));
  b.head.add(K.box(.31,.32,.3,SKIN,0,.16,0),K.box(.06,.03,.02,0x16161c,-.07,.18,.155),K.box(.06,.03,.02,0x16161c,.07,.18,.155));
  for(let i=0;i<6;i++)b.head.add(K.box(.025,.025,.02,0x3a2a22,(i%3-1)*.06,.28+(i>2?.04:0),.15-(i>2?.03:0)));return g}};
-// Piccolo: tall green Namekian, antennae, pointy ears, purple gi with a blue sash, brown shoes, white turban and cape
-F.piccolo={height:2.15,build:K=>{const GR=0x6cb84a,PU=0x5b3d8c,PK=0xe48aa0;const {g,b}=human(K,{hip:1.0,leg:PU,shoe:0x6b4223,lw:.18,ld:.21,lx:.12,arm:GR,aw:.15,al:.66,sx:.36,sy:.74,neck:1.02,hand:GR});
- b.body.add(K.box(.54,.78,.32,PU,0,.4,0),K.box(.56,.09,.34,0x3d6fc0,0,.06,0),K.box(.72,.12,.4,0xf2f0e8,0,.8,0),K.box(.7,.95,.04,0xf2f0e8,0,.3,-.2));
- for(const a of [b.aL,b.aR])a.add(K.box(.12,.16,.04,PK,0,-.3,.075));
- b.head.add(K.box(.3,.34,.3,GR,0,.17,0),K.box(.34,.16,.34,0xf2f0e8,0,.38,0),K.box(.16,.06,.16,PU,0,.48,0),K.box(.06,.035,.02,0x111111,-.07,.2,.155),K.box(.06,.035,.02,0x111111,.07,.2,.155));
- for(const s of [-1,1]){const e=K.cone(.05,.16,GR,s*.19,.2,0,4);e.rotation.z=-s*1.4;const ant=K.box(.025,.22,.025,GR,s*.06,.55,.12);ant.rotation.x=.5;b.head.add(e,ant)}return g}};
+// Piccolo: very tall, green skin with pink muscle patches on his arms, pointed ears, two antennae, dark eyes under a
+// heavy brow; a white turban with a purple top and a heavy white weighted cape with big rounded shoulder pads; a
+// purple gi with a light blue sash knotted at his waist, brown boots
+F.piccolo={height:2.15,build:K=>{const GR=0x6cb84a,GR2=0x5aa03c,PU=0x5b3d8c,PU2=0x4a2f74,PK=0xe48aa0,PK2=0xc86a84,WC=0xf2f0e8,WC2=0xd8d6ce,SB=0x5aa8e0;
+ const {g,b}=human(K,{hip:1.0,leg:PU,shoe:0x6b4223,lw:.18,ld:.21,lx:.12,arm:GR,aw:.15,al:.66,sx:.36,sy:.74,neck:1.02,hand:GR});
+ // gi top crossing at the chest, the sash with its knot and hanging ends
+ b.body.add(K.box(.54,.78,.32,PU,0,.4,0),K.box(.56,.09,.34,SB,0,.06,0),K.box(.1,.08,.04,SB,.12,.06,.17),K.box(.06,.2,.02,SB,.1,-.06,.17),K.box(.06,.17,.02,SB,.16,-.05,.168));
+ for(const sd of [-1,1]){const l=K.box(.06,.44,.02,PU2,sd*.07,.56,.162);l.rotation.z=sd*.35;b.body.add(l)}b.body.add(K.box(.16,.14,.012,GR,0,.7,.163));
+ // the weighted cape: big rounded shoulder pads, a high collar, the cape hanging to his calves
+ for(const sd of [-1,1]){const p=K.ball(.2,WC,sd*.33,.8,0,1);p.scale.set(1,.55,1.1);b.body.add(p)}
+ b.body.add(K.box(.62,.12,.4,WC,0,.84,0),K.box(.74,1.3,.04,WC,0,.2,-.22),K.box(.74,.05,.045,WC2,0,-.44,-.22));
+ // arms: pink muscle patches (upper arm and forearm), wristbands
+ for(const a of [b.aL,b.aR]){a.add(K.box(.11,.15,.04,PK,0,-.2,.075),K.box(.12,.18,.04,PK,0,-.46,.075),K.box(.165,.06,.17,0xc82a2a,0,-.62,0))}
+ // boots
+ for(const l of [b.lL,b.lR])l.add(K.box(.2,.24,.23,0x6b4223,0,-.86,.01));
+ // head: green face, heavy brow ridge, dark eyes, mouth, pointed ears, antennae; turban with its purple top
+ b.head.add(K.box(.3,.34,.3,GR,0,.17,0),K.box(.03,.04,.02,GR2,0,.15,.16),K.box(.08,.018,.02,0x2a3a1a,0,.08,.152));
+ for(const x of [-.07,.07])b.head.add(K.box(.07,.04,.02,0xffffff,x,.195,.152),K.box(.03,.036,.022,0x111111,x+(x<0?.012:-.012),.193,.155),K.box(.08,.02,.02,0x2a4a1a,x,.222,.156));
+ b.head.add(K.box(.34,.14,.34,WC,0,.37,0),K.box(.18,.07,.18,PU,0,.47,0),);
+ for(const s of [-1,1]){const e=K.cone(.05,.2,GR,s*.2,.2,0,4);e.rotation.z=-s*1.3;b.head.add(e);
+  const a1=K.box(.025,.14,.025,GR,s*.06,.5,.13);a1.rotation.x=.25;const a2=K.box(.022,.12,.022,GR,s*.06,.6,.19);a2.rotation.x=1.0;b.head.add(a1,a2)}return g}};
 // kid Gohan (Saiyan arc): short spiky black hair, purple Namekian-style gi with a red sash
 F.gohan={height:1.25,build:K=>{const PU=0x5b3d8c;const {g,b}=human(K,{hip:.52,leg:PU,shoe:0x6b4223,lw:.12,ld:.15,lx:.08,arm:SKIN,aw:.1,al:.36,sx:.22,sy:.4,neck:.52});
  b.body.add(K.box(.36,.44,.23,PU,0,.23,0),K.box(.38,.07,.25,0xc0303a,0,.04,0));for(const a of [b.aL,b.aR])a.add(K.box(.12,.12,.13,PU,0,-.04,0));

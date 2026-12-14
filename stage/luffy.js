@@ -62,12 +62,33 @@ F.zoro={height:1.82,build:K=>{const C=0x2f5a3a;const {g,b}=human(K,{hip:.86,leg:
  b.swordR=K.group(K.box(.05,.7,.03,0xe8ecf2,0,-.4,0),K.box(.14,.03,.08,0xd0a040,0,-.04,0));b.swordR.position.set(0,-.6,.04);b.swordR.rotation.x=-1.15;b.swordR.visible=false;b.aR.add(b.swordR);
  b.swordL=K.group(K.box(.05,.7,.03,0xe8ecf2,0,-.4,0),K.box(.14,.03,.08,0xd0a040,0,-.04,0));b.swordL.position.set(0,-.6,.04);b.swordL.rotation.x=-1.15;b.swordL.visible=false;b.aL.add(b.swordL);
  b.swordM=K.box(.7,.03,.05,0xf4f4f0,.3,.08,.16);b.swordM.visible=false;b.head.add(b.swordM);return g}};
-// Sanji: blond hair over his left eye, curly eyebrow, black suit, blue shirt, black tie, black shoes
-F.sanji={height:1.8,build:K=>{const S=0x1c1c22;const {g,b}=human(K,{hip:.88,leg:S,shoe:0x0e0e10,lw:.14,ld:.17,lx:.1,arm:S,aw:.13,al:.58,sx:.3,sy:.64,neck:.88,hand:SKIN});
- b.body.add(K.box(.42,.66,.27,S,0,.35,0),K.box(.14,.4,.02,0x5a8ad8,0,.48,.14),K.box(.04,.3,.01,0x0e0e10,0,.45,.152));
- b.head.add(K.box(.28,.3,.27,SKIN,0,.15,0),K.box(.3,.1,.3,0xf2d35a,0,.32,0),K.box(.3,.18,.08,0xf2d35a,0,.22,-.12),K.box(.17,.17,.04,0xf2d35a,-.07,.22,.14),K.box(.06,.03,.02,0x2a4a8a,.065,.18,.14),
-  K.box(.05,.015,.012,0x8a6a20,.07,.21,.142),K.box(.015,.015,.012,0x8a6a20,.09,.225,.142),K.box(.09,.015,.015,0xf4f0e8,.09,.07,.17));
- b.fire=null;return g}};
+// (Figures face +z, so a character's own left is +x.)
+// Sanji (post-timeskip, One Piece; as in the Sanji card frame): tall and lean, black two-piece suit worn open over a
+// blue shirt with a dark tie, blue shirt cuffs, black pointed shoes; straight blond hair with a long fringe swept over
+// his right eye, the visible left eye under his curled "swirl" eyebrow, a thin blond goatee, a lit cigarette
+const crown=(K,c)=>{const a=K.ball(.2,c,0,.3,-.01,1);a.scale.set(1.02,.62,.98);const n=K.ball(.185,c,0,.15,-.075,1);n.scale.set(1.02,.95,.84);return K.group(a,n)};
+F.sanji={height:1.8,build:K=>{const S=0x1c1c22,S2=0x111116,BL=0x4a7ad0,HR=0xf2d35a,HR2=0xd8b848,st=S3.fr.strand;
+ const {g,b}=human(K,{hip:.88,leg:S,shoe:0x0e0e10,lw:.14,ld:.17,lx:.1,arm:S,aw:.13,al:.58,sx:.3,sy:.64,neck:.88,hand:SKIN});
+ // open jacket over the shirt: torso, shirt V, tie, lapels, a jacket hem with the vent, pocket flaps
+ b.body.add(K.box(.42,.66,.27,S,0,.35,0),K.box(.14,.4,.02,BL,0,.48,.14),K.box(.045,.32,.012,S2,0,.45,.152),K.box(.06,.03,.014,S2,0,.6,.152));
+ for(const sd of [-1,1]){const l=K.box(.07,.34,.022,S2,sd*.085,.5,.146);l.rotation.z=sd*.22;b.body.add(l);const c=K.box(.06,.04,.02,BL,sd*.045,.665,.15);c.rotation.z=-sd*.5;b.body.add(c);
+  b.body.add(K.box(.1,.025,.02,S2,sd*.12,.2,.143))}
+ b.body.add(K.box(.45,.12,.3,S,0,.0,0),K.box(.035,.12,.02,S2,0,-.01,-.142));
+ // shoulders squared by the jacket, blue shirt cuffs at the wrists, pointed shoes
+ for(const a of [b.aL,b.aR])a.add(K.box(.16,.1,.17,S,0,-.02,0));
+ for(const l of [b.lL,b.lR])l.add(K.box(.12,.05,.1,0x0e0e10,0,-.84,.14));
+ // face: one visible eye (his left), the swirl brow, nose, mouth, goatee
+ b.head.add(K.box(.28,.3,.27,SKIN,0,.15,0),K.box(.06,.04,.02,0x2a4a8a,.065,.17,.136),K.box(.075,.025,.02,HR2,.065,.21,.137),
+  K.box(.03,.04,.02,HR2,.1,.225,.137),
+  K.box(.03,.035,.02,0xe0a880,0,.115,.14),K.box(.07,.018,.02,0x8a3a2a,0,.07,.136),K.box(.05,.04,.02,HR2,0,.035,.137));
+ // the cigarette at the corner of his mouth: white paper, orange ember, a thin curl of smoke
+ {const cg=K.group(K.box(.016,.016,.11,0xf4f0e8,0,0,.055),K.box(.03,.03,.03,0xff7a2a,0,0,.12));cg.position.set(.035,.07,.14);cg.rotation.set(-.15,.35,0);b.head.add(cg)}
+ // hair: crown, back to the nape, short sides, and the long fringe falling over his right eye to the cheek
+ b.hair=K.group(crown(K,HR));
+ for(let i=0;i<6;i++){const a=-Math.PI*.95+i/5*Math.PI*.9;const x=Math.cos(a)*.17,z=Math.sin(a)*.16-.01;b.hair.add(st(K,HR,[[x*.8,.34,z*.8],[x*1.1,.22,z*1.1],[x*1.1,.12,z*1.08]],.07,.035))}
+ for(let i=0;i<5;i++){const x=.02-i*.04;b.hair.add(st(K,HR,[[x+.04,.37,.08],[x,.3,.155],[x-.02,.2,.165],[x-.03,.1,.16]],.045,.02))}
+ for(let i=0;i<3;i++){const x=.13-i*.04;b.hair.add(st(K,HR,[[x-.03,.37,.08],[x,.31,.15],[x+.01,.255,.152]],.035,.012))}
+ b.head.add(b.hair);b.fire=null;return g}};
 // Tony Tony Chopper: small, brown fur, pink top hat with a white X, blue nose, antlers, orange shorts
 F.chopper={height:.95,build:K=>{const FUR=0x8a5a34;const {g,b}=human(K,{hip:.32,leg:FUR,shoe:0x4a3020,lw:.1,ld:.12,lx:.07,arm:FUR,aw:.09,al:.26,sx:.17,sy:.28,neck:.34,hand:0x4a3020});
  b.body.add(K.box(.26,.3,.2,FUR,0,.15,0),K.box(.28,.1,.22,0xe07a2a,0,.02,0),K.box(.12,.14,.1,0xc8232c,0,.18,-.13));
@@ -75,12 +96,32 @@ F.chopper={height:.95,build:K=>{const FUR=0x8a5a34;const {g,b}=human(K,{hip:.32,
   K.cyl(.19,.19,.03,0xf07aa8,0,.27,0,12),K.cyl(.13,.14,.2,0xf07aa8,0,.38,0,12),K.box(.03,.14,.02,0xffffff,0,.38,.135));
  const xb=K.box(.03,.14,.02,0xffffff,0,.38,.136);xb.rotation.z=.8;const xa=b.head.children[b.head.children.length-1];xa.rotation.z=-.8;b.head.add(xb);
  for(const sd of [-1,1]){const an=K.group(K.box(.03,.16,.03,0x6a4a2a,0,.08,0),K.box(.03,.08,.03,0x6a4a2a,sd*.04,.15,0));an.position.set(sd*.16,.28,-.02);an.rotation.z=-sd*.6;b.head.add(an)}return g}};
-// Nami: long orange hair, blue-and-white bikini top, low jeans, sandals; Clima-Tact in her right hand
-F.nami={height:1.7,build:K=>{const {g,b}=human(K,{hip:.84,leg:0x3a5a9a,shoe:0xe8c088,lw:.13,ld:.16,lx:.09,arm:SKIN,aw:.11,al:.54,sx:.27,sy:.6,neck:.82,hand:SKIN});
- b.body.add(K.box(.36,.62,.23,SKIN,0,.33,0),K.box(.37,.14,.24,0x3a7ad8,0,.5,0),K.box(.06,.14,.245,0xffffff,0,.5,0),K.box(.38,.1,.25,0x3a5a9a,0,.04,0));
- b.head.add(K.box(.27,.29,.26,SKIN,0,.15,0),K.box(.3,.12,.3,0xf08a2a,0,.31,-.01),K.box(.3,.5,.08,0xf08a2a,0,.06,-.14),K.box(.05,.3,.22,0xf08a2a,-.15,.13,-.02),K.box(.05,.3,.22,0xf08a2a,.15,.13,-.02),
-  K.box(.055,.035,.02,0x6a3b20,-.06,.17,.136),K.box(.055,.035,.02,0x6a3b20,.06,.17,.136));
- b.staff=K.group(K.box(.05,.7,.05,0x2a6ad8,0,0,0),K.box(.08,.08,.08,0xf2f2f2,0,.36,0),K.box(.08,.08,.08,0xf2f2f2,0,-.36,0));b.staff.position.set(0,-.58,.05);b.staff.rotation.x=Math.PI/2;b.aR.add(b.staff);return g}};
+// Nami (post-timeskip): long wavy orange hair down to her waist with a side-parted fringe, brown eyes; a blue-and-white
+// bikini top, low-rise blue jeans with a brown belt, heeled sandals; the pinwheel-and-tangerine tattoo on her left
+// shoulder, the Log Pose on her left wrist; the Sorcery Clima-Tact (blue segmented staff with white joints)
+F.nami={height:1.7,build:K=>{const OR=0xf08a2a,OR2=0xd8701e,BLU=0x3a7ad8,JN=0x3a5a9a,st=S3.fr.strand;
+ const {g,b}=human(K,{hip:.84,leg:JN,shoe:0xe8c088,lw:.13,ld:.16,lx:.09,arm:SKIN,aw:.11,al:.54,sx:.27,sy:.6,neck:.82,hand:SKIN});
+ b.body.add(K.box(.36,.62,.23,SKIN,0,.33,0));
+ // bikini top: two cups with a white stripe, a band round the back, a halter tie behind the neck
+ for(const sd of [-1,1])b.body.add(K.box(.15,.12,.05,BLU,sd*.085,.5,.105));
+ b.body.add(K.box(.04,.14,.02,BLU,0,.6,-.118));
+ // low-rise jeans with a brown belt and buckle, heeled sandals
+ b.body.add(K.box(.38,.16,.25,JN,0,.05,0));
+ for(const l of [b.lL,b.lR])l.add(K.box(.04,.08,.04,0xd8a870,0,-.8,-.06));
+ // tattoo on her left shoulder (blue pinwheel, orange tangerine), the Log Pose strapped to her left wrist
+ b.aR.add(K.box(.012,.07,.07,0x2a5aa8,.06,-.13,0),K.box(.12,.035,.13,0x8a5a2a,0,-.48,0),K.ball(.04,0xbfe8ff,.07,-.48,0,1));
+ // face: big brown eyes with lashes, brows, nose, smile
+ b.head.add(K.box(.27,.29,.26,SKIN,0,.15,0),K.box(.03,.035,.02,0xe0a880,0,.115,.135),K.box(.06,.016,.02,0xa84a3a,0,.07,.132));
+ for(const x of [-.062,.062])b.head.add(K.box(.06,.045,.02,0x6a3b20,x,.165,.131),K.box(.07,.022,.022,0x2a1a12,x,.198,.133));
+ // hair: crown, nine long wavy locks down her back to the waist, locks over the shoulders, side-parted fringe
+ b.hair=K.group(crown(K,OR));
+ for(let i=0;i<5;i++){const x=-.14+i*.07,w=(i%2?1:-1)*.03;b.hair.add(st(K,OR,[[x*.8,.32,-.12],[x*1.15,.1,-.19],[x*1.2+w,-.15,-.2],[x*1.25-w,-.4,-.17],[x*1.25+w,-.62,-.14],[x*1.2,-.78,-.12]],.075,.035))}
+ for(const sd of [-1,1]){b.hair.add(st(K,OR,[[sd*.13,.32,.05],[sd*.17,.15,.08],[sd*.18,-.05,.1],[sd*.2+sd*.02,-.25,.12],[sd*.19,-.42,.12]],.045,.018));}
+ {const fr=K.box(.22,.08,.05,OR,-.02,.28,.13);fr.rotation.z=.15;b.hair.add(fr)}
+ b.head.add(b.hair);
+ // the Sorcery Clima-Tact: three blue rods with white joints and round ends, held across the hand
+ b.staff=K.group();for(let i=0;i<3;i++)b.staff.add(K.box(.06,.22,.06,0x2a6ad8,0,-.24+i*.24,0));for(const y of [-.12,.12])b.staff.add(K.box(.075,.05,.075,0xf2f2f2,0,y,0));
+ for(const y of [-.37,.37])b.staff.add(K.ball(.045,0xf2f2f2,0,y,0,1));b.staff.position.set(0,-.58,.05);b.staff.rotation.x=Math.PI/2;b.aR.add(b.staff);return g}};
 // Usopp (post-timeskip, onepiece.fandom.com > Usopp > Appearance): tan skin, his long nose sticking straight out, thick
 // lips, small goatee; long thick curly black hair hanging down his back under a white wide-brimmed sun cap;
 // headphones over his ears and goggles (orange lenses) hanging round his neck; muscular and bare-chested with red

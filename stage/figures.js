@@ -52,12 +52,25 @@ F.frieza={height:1.6,idle:tailIdle,build:K=>{const W=0xf4f1f6,P=0x7a3c9e;
  b.head.add(K.box(.3,.32,.29,W,0,.16,0),K.box(.32,.12,.31,P,0,.37,-.01),K.box(.26,.05,.25,P,0,.455,-.01),K.box(.05,.04,.02,0xd0102a,-.07,.2,.15),K.box(.05,.04,.02,0xd0102a,.07,.2,.15),K.box(.08,.02,.02,0x4a2a5a,0,.08,.15));
  tail(K,b,W,7,.13,.17);return g}};
 // ---------- Gojo's students and shikigami (they run in for their own cards) ----------
-// Yuji Itadori: pink spiky hair with dark roots, black uniform jacket with the red hood around the collar.
-F.yuji={height:1.73,build:K=>{const {g,b}=human(K,{hip:.84,leg:NAVY,shoe:0xb83a3a,lw:.16,ld:.19,lx:.11,arm:NAVY,aw:.14,al:.56,sx:.31,sy:.62,neck:.86});
- b.body.add(K.box(.47,.68,.29,NAVY,0,.34,0),K.box(.42,.14,.24,0xc0303a,0,.74,-.08),K.box(.05,.46,.02,0x343a58,0,.36,.15));
- b.head.add(K.box(.3,.32,.29,SKIN,0,.16,0),K.box(.32,.1,.31,0xe79a9a,0,.34,0),K.box(.32,.12,.06,0x5a3030,0,.24,-.15),K.box(.06,.03,.02,0x6a3b20,-.07,.19,.15),K.box(.06,.03,.02,0x6a3b20,.07,.19,.15));
- for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const c=K.cone(.07,.18,0xe79a9a,Math.cos(a)*.11,.42,Math.sin(a)*.11);c.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);b.head.add(c)}
- return g}};
+// Yuji Itadori (Jujutsu Kaisen): pink hair spiked up short with a dark brown undercut at the sides and back, brown
+// eyes with the small marks beneath them; his custom Jujutsu High uniform: a navy jacket with a high collar, gold
+// spiral buttons, the red hood of his hoodie turned out over the collar and hanging behind; navy trousers, red-and-
+// white sneakers
+F.yuji={height:1.73,build:K=>{const RD=0xc0303a,RD2=0x9a222c,PK=0xe79a9a,PK2=0xd07e80,UC=0x4a2a24,GD=0xd8b048;const {g,b}=human(K,{hip:.84,leg:NAVY,shoe:0xb83a3a,lw:.16,ld:.19,lx:.11,arm:NAVY,aw:.14,al:.56,sx:.31,sy:.62,neck:.86});
+ b.body.add(K.box(.47,.68,.29,NAVY,0,.34,0),K.box(.05,.5,.02,0x343a58,0,.36,.15),K.box(.3,.1,.27,NAVY,0,.72,0));
+ // gold spiral buttons down the front, the jacket's hem
+ for(let i=0;i<4;i++)b.body.add(K.box(.05,.05,.02,GD,.04,.6-i*.13,.152));b.body.add(K.box(.48,.06,.3,0x16182a,0,.02,0));
+ // the red hood: a roll round the collar and the hood hanging down his back
+ b.body.add(K.box(.42,.14,.24,RD,0,.74,-.08),K.box(.32,.3,.07,RD,0,.64,-.19),K.box(.26,.06,.06,RD2,0,.5,-.21));
+ // red cuffs of the hoodie at the wrists, white sneaker soles
+ for(const a of [b.aL,b.aR])a.add(K.box(.15,.05,.16,RD,0,-.55,0));for(const l of [b.lL,b.lR])l.add(K.box(.2,.04,.29,0xf2f2f2,0,-.83,.04));
+ // face: brown eyes, the marks under them, brows, nose, mouth
+ b.head.add(K.box(.3,.32,.29,SKIN,0,.16,0),K.box(.03,.035,.02,0xe0a880,0,.12,.15),K.box(.07,.025,.02,0x8a3a2a,0,.07,.146));
+ for(const x of [-.07,.07])b.head.add(K.box(.07,.045,.02,0xffffff,x,.18,.146),K.box(.034,.042,.022,0x6a3b20,x+(x<0?.012:-.012),.178,.149),K.box(.08,.025,.02,0x5a3030,x,.217,.146),K.box(.05,.02,.02,0x7a4a3a,x,.14,.147));
+ // hair: dark undercut round the sides and back, pink spiky top
+ b.head.add(K.box(.32,.14,.31,UC,0,.25,-.005),K.box(.32,.2,.06,UC,0,.2,-.14));
+ b.hair=K.group(K.box(.33,.08,.32,PK,0,.34,0));for(let i=0;i<13;i++){const a=i/13*Math.PI*2,r=.08+(i%3)*.03;const c=K.cone(.065,.17,PK,Math.cos(a)*r,.4,Math.sin(a)*r);c.rotation.set(Math.sin(a)*.55,0,-Math.cos(a)*.55);b.hair.add(c)}
+ for(let i=0;i<4;i++){const c=K.cone(.04,.12,PK,-.09+i*.06,.33,.14);c.rotation.x=1.1;b.hair.add(c)}b.head.add(b.hair);return g}};
 // Nobara Kugisaki: orange-brown bob, uniform jacket and skirt, hammer in her right hand.
 F.nobara={height:1.6,build:K=>{const {g,b}=human(K,{hip:.76,leg:0x2a2224,shoe:0x3a2418,lw:.13,ld:.16,lx:.1,arm:NAVY,aw:.12,al:.5,sx:.28,sy:.56,neck:.8});
  b.body.add(K.box(.4,.56,.27,NAVY,0,.38,0),K.box(.46,.22,.32,NAVY,0,.06,0),K.box(.42,.05,.29,0x6b4a2a,0,.17,0));

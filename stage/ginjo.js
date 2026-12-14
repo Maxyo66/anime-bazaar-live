@@ -133,14 +133,14 @@ F.jackie={height:1.74,build:K=>{const SV=0xaab0bc,SV2=0x6e747e,SKJ=0x6a4330,SKJ2
  cap.rotation.x=-.08;b.head.add(cap);b.cap=cap;
  // the shoulder exhaust: a rounded silver muffler sitting on the back of her right shoulder, two pipes curving up past
  // her head and flaring at the tips (sludge blasts out of them); the short tailpipe on her left hip
- const ex=K.group();ex.position.set(.2,.6,-.1);
+ const ex=K.group();ex.position.set(-.2,.6,-.1);
  {const m=K.cyl(.09,.09,.3,SV,0,.05,0,10);ex.add(m);const cap1=K.ball(.09,SV,0,.2,0,1);cap1.scale.y=.5;ex.add(cap1);for(let i=0;i<3;i++)ex.add(K.cyl(.093,.093,.012,SV2,0,-.05+i*.08,0,10));
   ex.add(K.box(.05,.16,.02,0x5a5e68,0,.05,.088));
   const pipe=(x,z,segs)=>{let par=ex,py=.22;for(const [len,rz,rx] of segs){const sg=K.group();sg.position.set(par===ex?x:0,py,par===ex?z:0);sg.rotation.set(rx,0,rz);sg.add(K.cyl(.032,.032,len,SV,0,len/2,0,8),K.cyl(.035,.035,.012,SV2,0,.01,0,8));par.add(sg);par=sg;py=len}
    const tip=K.cyl(.05,.034,.06,SV,0,py+.02,0,8);par.add(tip);const hole=K.cyl(.036,.036,.01,0x1a1a1e,0,py+.052,0,8);par.add(hole);const mk=K.group();mk.position.y=py+.06;par.add(mk);return mk};
-  b.pipeTips=[pipe(.035,.02,[[.12,-.1,0],[.15,.3,-.12],[.1,-.05,-.12]]),pipe(-.035,-.03,[[.1,-.16,0],[.13,.36,-.15],[.08,0,-.18]])]}
+  b.pipeTips=[pipe(-.035,.02,[[.12,.1,0],[.15,-.3,-.12],[.1,.05,-.12]]),pipe(.035,-.03,[[.1,.16,0],[.13,-.36,-.15],[.08,0,-.18]])]}
  b.body.add(ex);b.exhaust=ex;
- {const hp=K.group(K.cyl(.035,.035,.24,SV,0,-.12,0,8),K.cyl(.045,.036,.05,SV,0,-.25,0,8),K.cyl(.032,.032,.01,0x1a1a1e,0,-.276,0,8));hp.position.set(-.2,.1,-.06);hp.rotation.set(.35,0,-.25);b.body.add(hp);b.hipPipe=hp}
+ {const hp=K.group(K.cyl(.035,.035,.24,SV,0,-.12,0,8),K.cyl(.045,.036,.05,SV,0,-.25,0,8),K.cyl(.032,.032,.01,0x1a1a1e,0,-.276,0,8));hp.position.set(.2,.1,-.06);hp.rotation.set(.35,0,.25);b.body.add(hp);b.hipPipe=hp}
  return g}};
 // Riruka: short, pink hair in two long twin tails, a frilly dark gothic dress with a pink bow, a heart motif; she
 // shapes a heart with her fingers and a heart-shaped beam fires from it (Dollhouse lets her shut people inside things)

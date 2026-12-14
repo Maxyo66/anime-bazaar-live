@@ -77,13 +77,31 @@ F.naruko={height:1.66,build:K=>{const {g,b}=shinobi(K,{top:SKIN,pants:SKIN,sleev
 F.sakura={height:1.62,build:K=>{const {g,b}=shinobi(K,{top:0xc8282e,pants:0x2a2a34,sleeve:SKIN,cuff:SKIN,shoe:0x2a2a34});b.body.add(K.box(.32,.48,.2,0xc8282e,0,.32,0),K.box(.36,.2,.24,0xe89ab8,0,.0,0),K.box(.2,.06,.21,0xf4f4f4,0,.55,.0));
  for(const k of ['aLf','aRf'])b[k].add(K.box(.125,.13,.135,BLK,0,-.3,0));faceOn(K,b,{eye:0x3aa060,brow:0xd86a9a,mouth:0xb85a5a});
  b.hair=K.group(K.box(.31,.14,.29,0xf29ac0,0,.32,-.01),K.box(.33,.3,.08,0xf29ac0,0,.17,-.12),K.box(.06,.26,.27,0xf29ac0,-.16,.18,0),K.box(.06,.26,.27,0xf29ac0,.16,.18,0));b.head.add(b.hair);headband(K,b,.3,0xb8323a);return g}};
-// Kakashi Hatake: silver hair swept up and to one side, a mask over nose and mouth, forehead protector slanted over his
-// left eye, green flak vest over navy
-F.kakashi={height:1.8,build:K=>{const N=0x2a3050;const {g,b}=shinobi(K,{top:N,pants:N,sleeve:N,cuff:N,shoe:N,hip:.8,legH:.76,neck:.72});
- b.body.add(K.box(.37,.5,.23,0x5a6a3a,0,.32,0),K.box(.1,.12,.03,0x4a5a30,-.1,.36,.12),K.box(.1,.12,.03,0x4a5a30,.1,.36,.12),K.box(.36,.1,.24,0x5a6a3a,0,.6,0));
- b.head.add(K.box(.28,.29,.26,SKIN,0,.15,0),K.box(.285,.15,.265,N,0,.09,0),K.box(.065,.03,.02,0x1a1a22,.065,.18,.135),K.box(.075,.012,.02,0xb8b8c0,.065,.21,.135));
- {const hb=K.group(K.box(.3,.07,.28,N,0,0,0),K.box(.16,.075,.02,PLATE,-.03,0,.148));hb.position.set(0,.215,0);hb.rotation.z=-.22;b.head.add(hb)}
- b.hair=K.group(K.box(.3,.12,.28,0xd8dce0,0,.32,-.01));for(const h of [[-.1,.36,0,-.9,.8,0,.24,.07],[0,.38,-.05,-.5,1,-.2,.3,.08],[.1,.36,0,-.2,1,0,.28,.075],[0,.34,.08,-.6,.8,.5,.22,.06],[-.05,.33,-.12,-.4,.6,-1,.22,.06]])b.hair.add(spike(K,0xd8dce0,h));b.head.add(b.hair);return g}};
+// Kakashi Hatake: tall and slouched; silver hair spiking up and swept to his left; the forehead protector tilted down
+// over his left (Sharingan) eye, one sleepy dark eye showing; a navy mask over his nose and mouth; the green Leaf flak
+// vest (high collar, two scroll pockets a side, red swirls on the shoulders) over a navy long-sleeved suit; black
+// fingerless gloves with metal back plates; a kunai pouch on his right thigh; white wrappings round the shins
+F.kakashi={height:1.8,build:K=>{const N=0x2a3050,V=0x5a6a3a,V2=0x4a5a30,V3=0x3e4c28,HR=0xd8dce0,HR2=0xb8bcc4;const {g,b}=shinobi(K,{top:N,pants:N,sleeve:N,cuff:N,shoe:N,hip:.8,legH:.76,neck:.72});
+ // the flak vest: body, high collar, shoulder pads, zip, scroll pockets, red swirl patches on the shoulders
+ b.body.add(K.box(.37,.5,.23,V,0,.32,0),K.box(.3,.11,.255,V,0,.63,-.005),K.box(.1,.1,.012,V2,0,.63,.13),K.box(.035,.42,.012,V3,0,.34,.117));
+ for(const sd of [-1,1]){b.body.add(K.box(.12,.07,.25,V,sd*.2,.585,0));for(const y of [.4,.26])b.body.add(K.box(.1,.12,.035,V2,sd*.1,y,.125));b.body.add(K.box(.055,.055,.012,0xb8302a,sd*.13,.52,-.118))}
+ b.body.add(K.box(.4,.07,.26,V3,0,.08,0));
+ for(const a of [b.aL,b.aR])a.add(K.box(.155,.08,.165,V,0,-.02,0));b.aL.add(K.box(.012,.05,.05,0xb8302a,-.08,-.08,0));b.aR.add(K.box(.012,.05,.05,0xb8302a,.08,-.08,0));
+ // gloves with metal back plates
+ for(const f of [b.aLf,b.aRf])f.add(K.box(.122,.13,.132,0x24242c,0,-.33,0),K.box(.08,.07,.012,0xa8b0bc,0,-.33,.07));
+ // kunai pouch on his right thigh
+ b.lR.add(K.box(.07,.11,.1,0x3a4060,.1,-.2,0),K.box(.072,.025,.102,0x2a3050,.1,-.15,0));
+ // head: face, the mask up over the nose (a ridge where the nose is), one visible eye under a grey brow
+ b.head.add(K.box(.28,.29,.26,SKIN,0,.15,0),K.box(.3,.15,.28,N,0,.085,0),K.box(.05,.05,.03,0x2a3050,0,.13,.15),K.box(.31,.07,.29,N,0,.0,-.005),
+  K.box(.06,.026,.02,0xffffff,-.065,.178,.135),K.box(.03,.024,.022,0x1a1a22,-.06,.176,.138),K.box(.07,.012,.02,HR2,-.065,.21,.135));
+ // forehead protector tilted over the left eye, its cloth tails knotted at the back
+ {const hb=K.group(K.box(.3,.07,.28,N,0,0,0),K.box(.16,.075,.02,PLATE,.03,0,.148),K.box(.04,.04,.022,0x6a6e78,.03,0,.152));hb.position.set(0,.215,0);hb.rotation.z=.22;b.head.add(hb);
+  for(const [x,r] of [[-.05,-.35],[.0,-.1]]){const t=K.box(.045,.2,.022,N,x,.12,-.15);t.rotation.z=r;b.head.add(t)}}
+ // hair: a silver mass leaning to his left, eleven spikes fanning up and over to that side
+ b.hair=K.group(K.box(.3,.12,.28,HR,0,.32,-.01),K.box(.29,.2,.08,HR,0,.24,-.12));
+ for(const h of [[0.1,.36,0,0.9,.8,0,.26,.075],[0.04,.38,-.04,0.6,1,-.2,.32,.085],[-0.04,.38,-.02,0.4,1,0,.3,.08],[-0.11,.36,0,0.15,1,0,.28,.075],[-0.0,.34,.08,0.6,.8,.5,.24,.065],[0.06,.33,-.12,0.4,.6,-1,.24,.065],
+  [0.13,.3,-.05,1.0,.4,-.2,.24,.065],[-0.08,.32,-.11,0.1,.6,-1,.22,.06],[0.14,.33,.05,1.0,.5,.4,.2,.055],[-0.13,.3,.05,-0.3,.9,.4,.18,.05],[-0.02,.36,.1,0.3,.7,.8,.2,.055]])b.hair.add(spike(K,HR,h));
+ b.head.add(b.hair);return g}};
 // Sasuke Uchiha (Shippuden): spiky black hair swept back, an open white shirt, purple rope belt, dark trousers, a
 // sword on his back
 F.sasuke={height:1.76,build:K=>{const N=0x22263a;const {g,b}=shinobi(K,{top:0xeeeef0,pants:N,sleeve:0xeeeef0,cuff:0xeeeef0,shoe:N,hip:.78});
