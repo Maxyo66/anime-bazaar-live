@@ -16,14 +16,14 @@ const flick=(op,sp=9)=>(f,t)=>{if(f.b.halo)f.b.halo.material.opacity=op+Math.sin
 
 // ---------- figures ----------
 // the straw hat: brim, crown, red band (each a different radius so no faces touch)
-function strawHat(K,col=STRAW){const h=K.group(K.cyl(.3,.3,.03,col,0,0,0,14),K.cyl(.165,.175,.15,col,0,.09,0,12),K.cyl(.18,.18,.045,BAND,0,.04,0,12),K.cyl(.12,.16,.02,col,0,.172,0,12));return h}
+function strawHat(K,col=STRAW){const h=K.group(K.cyl(.3,.3,.03,col,0,0,0,14),K.cyl(.165,.175,.15,col,0,.09,0,12),K.cyl(.18,.18,.07,BAND,0,.05,0,12),K.cyl(.12,.16,.02,col,0,.172,0,12));return h}
 const HAIR_L=[[-.12,.3,.13,-.5,-.6,.6,.12,.05],[-.03,.32,.15,-.1,-.8,.6,.13,.05],[.07,.32,.15,.2,-.8,.6,.12,.05],[.14,.29,.12,.6,-.6,.5,.11,.045],
  [-.16,.22,.02,-1,-.5,.1,.12,.05],[.16,.22,.02,1,-.5,.1,.12,.05],[-.1,.25,-.14,-.4,-.6,-1,.13,.05],[.08,.25,-.15,.3,-.6,-1,.13,.05],[0,.2,-.16,0,-.8,-.8,.13,.05]];
 function luffyBuild(K,o={}){const cloth=o.cloth||RED,shorts=o.shorts||SHORTS,hair=o.hair||HAIR,skin=o.skin||SKIN,limb=o.haki?HAKI:skin;
  const {g,b}=human(K,{hip:.74,leg:limb,shoe:o.haki?HAKI:0x9a6a3a,lw:.13,ld:.15,lx:.1,arm:cloth,aw:.13,al:.52,sx:.29,sy:.56,neck:.76,hand:limb});
  // legs with knees (pose keys lLk/lRk; the stage bends them by itself when he crouches): thigh in the shorts, turned-up
  // cuff just above the knee, bare shin, sandal on a foot that levels itself
- const H=.7;b.legH=H;for(const [l,k] of [[b.lL,'lLk'],[b.lR,'lRk']]){l.clear();l.add(K.box(.17,H/2+.02,.19,shorts,0,-H/4,0),K.box(.18,.06,.2,o.cuff||0x6d8cc8,0,-H/2+.04,0));
+ const H=.7;b.legH=H;for(const [l,k] of [[b.lL,'lLk'],[b.lR,'lRk']]){l.clear();l.add(K.box(.17,H/2+.02,.19,shorts,0,-H/4,0),K.box(.18,.085,.2,o.cuff||0x6d8cc8,0,-H/2+.05,0));
   const sh=K.group();sh.position.y=-H/2;sh.add(K.box(.12,H/2,.14,limb,0,-H/4,0));const ft=K.group();ft.position.y=-H/2;ft.add(K.box(.14,.05,.24,o.haki?HAKI:0x9a6a3a,0,-.02,.04),K.box(.13,.03,.03,o.haki?HAKI:0x6a4a2a,0,.02,.06));
   sh.add(ft);l.add(sh);b[k]=sh;b[k.replace('k','ft')]=ft}
  // arms with elbows (pose keys aLf/aRf): red sleeve to just below the elbow, bare forearm, fist

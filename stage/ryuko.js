@@ -28,8 +28,8 @@ function scissor(K,o={}){const col=o.col||RED,col2=o.col2||RED2,edge=o.edge||0xf
  g.add(K.box(.06,.2,.06,BLK,0,.04,0));const loop=new K.T.Mesh(new K.T.TorusGeometry(.1,.028,5,14),K.M(col));loop.position.set(0,.2,-.03);loop.rotation.y=Math.PI/2;loop.scale.set(1,1.25,1);g.add(loop);
  const bl=K.group();bl.position.y=-.08;g.add(bl);
  bl.add(K.box(.05,.12,W*1.1,col2,0,-.02,0),K.cyl(.035,.035,.065,0x2a2a30,0,-.04,0,8).rotateZ(Math.PI/2));
- bl.add(K.box(.032,L,W*.6,col,0,-L/2-.06,-W*.12),K.box(.034,L-.04,W*.3,col2,0,-L/2-.05,-W*.38),K.box(.036,L-.08,.035,edge,0,-L/2-.04,W*.22));
- {const t=K.box(.031,.26,W*.6,col,0,-L-.13,-W*.02);t.rotation.x=-.5;bl.add(t);const t2=K.box(.033,.2,.03,edge,0,-L-.12,W*.12);t2.rotation.x=-.25;bl.add(t2)}
+ bl.add(K.box(.032,L,W*.6,col,0,-L/2-.06,-W*.12),K.box(.034,L-.04,W*.3,col2,0,-L/2-.05,-W*.38),K.box(.036,L-.08,.05,edge,0,-L/2-.04,W*.26));
+ {const t=K.box(.031,.26,W*.6,col,0,-L-.13,-W*.02);t.rotation.x=-.5;bl.add(t);const t2=K.box(.033,.2,.045,edge,0,-L-.12,W*.14);t2.rotation.x=-.25;bl.add(t2)}
  g.userData={blade:bl,len:L+.2,hilt:.3,hiltR:.12};return g}
 // pose stance per form: the blade held low and forward in her right hand, the gloved left hand loose
 // the grip: blade direction from vertical = aR+aRf+sw (0 down, -pi/2 forward, -pi up), and a real wrist keeps sw within
@@ -69,13 +69,13 @@ F.ryuko={height:1.66,idle:ryIdle,build:K=>{const {g,b}=ryBody(K,{top:NV,sleeve:N
 // Kamui Senketsu: bare midriff and arms; the navy chest band with red lines, the collar points rising off the shoulders
 // with the eye on her left, red braces down to the skirt, black thigh boots with red tops
 function kamuiParts(K,b,o={}){const C=o.c||NV,C2=o.c2||RED,E=o.e||YEL;
- b.body.add(K.box(.37,.15,.24,C,0,.44,0),K.box(.38,.02,.245,C2,0,.37,0),K.box(.2,.03,.012,C2,0,.47,.126));
+ b.body.add(K.box(.37,.15,.24,C,0,.44,0),K.box(.38,.06,.245,C2,0,.36,0),K.box(.2,.05,.012,C2,0,.47,.126));
  for(const sd of [-1,1]){const p=K.box(.1,.2,.12,C,sd*.2,.58,.02);p.rotation.z=-sd*.55;b.body.add(p);const p2=K.box(.06,.16,.03,C2,sd*.22,.6,.07);p2.rotation.z=-sd*.55;b.body.add(p2);
-  const br=K.box(.03,.3,.012,C2,sd*.07,.22,.118);br.rotation.z=sd*.08;b.body.add(br);const bk=K.box(.03,.3,.012,C2,sd*.07,.22,-.118);b.body.add(bk)}
- b.body.add(K.box(.37,.05,.235,C,0,.1,0));
+  const br=K.box(.05,.3,.012,C2,sd*.07,.22,.118);br.rotation.z=sd*.08;b.body.add(br);const bk=K.box(.05,.3,.012,C2,sd*.07,.22,-.118);b.body.add(bk)}
+ b.body.add(K.box(.37,.075,.235,C,0,.1,0));
  if(!o.noEye)senEye(K,b,b.body,-.12,.47,.126,1.15)}
 F.ryuko_kamui={height:1.68,idle:ryIdle,build:K=>{const {g,b}=ryBody(K,{top:SK,sleeve:SK,cuff:SK,leg:BLK,shoe:RED2,skirt:NV,skirtLine:RED});kamuiParts(K,b);
- for(const k of ['lLk','lRk'])if(b[k])b[k].add(K.box(.155,.04,.17,RED,0,-.02,0));g.userData.b=b;return g}};
+ for(const k of ['lLk','lRk'])if(b[k])b[k].add(K.box(.155,.065,.17,RED,0,-.02,0));g.userData.b=b;return g}};
 // Junketsu worn by Ryuko (the card: Ryuko in Junketsu on the rubble): white with blue piping, the tall winged
 // shoulder fins with red eyes, white boots
 function junketsuParts(K,b){b.body.add(K.box(.37,.16,.24,JW,0,.44,0),K.box(.38,.02,.245,JB,0,.37,0),K.box(.37,.05,.235,JW,0,.1,0));

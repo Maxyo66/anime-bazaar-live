@@ -21,15 +21,15 @@ function boBuild(K,burst){const SK=burst?NAVY:SKB,SK2=burst?NAVY2:SKB2,MK=burst?
  b.body.add(K.box(.44,.56,.26,SK,0,.32,0),K.box(.5,.2,.27,SK,0,.52,0));for(const sd of [-1,1])b.body.add(K.box(.2,.12,.03,SK2,sd*.11,.48,.14));for(let r=0;r<3;r++)for(const sd of [-1,1])b.body.add(K.box(.09,.07,.02,SK2,sd*.05,.32-r*.085,.135));
  for(const sd of [-1,1]){cracks(K,b.body,MK,[[sd*.05,.6,.142],[sd*.12,.5,.142],[sd*.09,.42,.142],[sd*.18,.3,.142],[sd*.15,.16,.142]],.02,burst);cracks(K,b.body,MK,[[sd*.22,.55,.07],[sd*.235,.4,0],[sd*.225,.2,.05]],.02,burst)}
  // baggy white trousers, the magenta sash
- for(const l of [b.lL,b.lR])l.add(K.box(.22,.36,.24,PANT,0,-.2,0));b.body.add(K.box(.48,.1,.29,burst?0x3a3a52:SASH,0,.06,0));
+ for(const l of [b.lL,b.lR])l.add(K.box(.22,.36,.24,PANT,0,-.2,0));b.body.add(K.box(.48,.13,.29,burst?0x3a3a52:SASH,0,.06,0));
  if(!burst){for(const sd of [-1,1]){const bl=K.box(.07,.34,.02,0x8a5ab8,sd*.08,-.16,.15);bl.rotation.z=sd*.12;b.body.add(bl,K.box(.03,.32,.024,0xd8dce8,sd*.08+sd*.035,-.16,.15))}}
  for(const a of [b.aL,b.aR])a.add(K.box(.19,.32,.2,SK,0,-.14,0));for(const f of [b.aLf,b.aRf])f.add(K.box(.16,.26,.17,SK,0,-.13,0));
  for(const [a,sd] of [[b.aL,-1],[b.aR,1]])cracks(K,a,MK,[[sd*.02,-.02,.105],[sd*.04,-.15,.105],[0,-.28,.105]],.018,burst);
  if(!burst){
   // the armour: big spiked pauldrons with gold trim, spiked forearm guards, curved boots, the red orb on a harness
-  for(const a of [b.aL,b.aR]){a.add(K.box(.26,.13,.26,ARM,0,0,0),K.box(.27,.03,.27,GOLD,0,-.06,0));for(const [x,z] of [[0,0],[.07,.07],[-.07,.07],[.07,-.07],[-.07,-.07]])a.add(spike(K,ARM2,[x,.06,z,x*4,1,z*4,.13,.04]))}
-  for(const f of [b.aLf,b.aRf]){f.add(K.box(.19,.2,.2,ARM,0,-.15,0),K.box(.2,.03,.21,GOLD,0,-.05,0));for(const sd of [-1,1])f.add(spike(K,ARM2,[sd*.09,-.14,0,sd,.4,0,.14,.035]))}
-  for(const k of [b.lLk,b.lRk])if(k){k.add(K.box(.18,.26,.2,ARM,0,-.26,.01),K.box(.19,.03,.21,GOLD,0,-.13,.01));const t=K.cone(.06,.16,GOLD,0,-.35,.18,4);t.rotation.x=1.9;k.add(t)}
+  for(const a of [b.aL,b.aR]){a.add(K.box(.26,.13,.26,ARM,0,0,0),K.box(.27,.055,.27,GOLD,0,-.065,0));for(const [x,z] of [[0,0],[.07,.07],[-.07,.07],[.07,-.07],[-.07,-.07]])a.add(spike(K,ARM2,[x,.06,z,x*4,1,z*4,.13,.04]))}
+  for(const f of [b.aLf,b.aRf]){f.add(K.box(.19,.2,.2,ARM,0,-.15,0),K.box(.2,.055,.21,GOLD,0,-.055,0));for(const sd of [-1,1])f.add(spike(K,ARM2,[sd*.09,-.14,0,sd,.4,0,.14,.035]))}
+  for(const k of [b.lLk,b.lRk])if(k){k.add(K.box(.18,.26,.2,ARM,0,-.26,.01),K.box(.19,.055,.21,GOLD,0,-.13,.01));const t=K.cone(.06,.16,GOLD,0,-.35,.18,4);t.rotation.x=1.9;k.add(t)}
   for(const sd of [-1,1]){const st=K.box(.05,.5,.02,0x2a2a36,sd*.1,.38,.142);st.rotation.z=sd*.45;b.body.add(st)}b.orb=K.ball(.065,ORB,0,.45,.15,1);b.body.add(b.orb,K.cyl(.08,.08,.02,GOLD,0,.45,.14,10).rotateX(Math.PI/2))}
  else{
   // spiky dark plates over the shoulders and forearms, a ridge of spines down the back, the eye in the chest

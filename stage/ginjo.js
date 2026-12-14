@@ -128,13 +128,13 @@ F.jackie={height:1.74,build:K=>{const SV=0xaab0bc,SV2=0x6e747e,SKJ=0x6a4330,SKJ2
  for(let i=0;i<4;i++){const x=.09-i*.05;b.hair.add(strand(K,0x0e0e10,[[x+.02,.36,.1],[x-.02,.3,.15],[x-.06,.24,.155],[x-.08,.2,.15]],.032,.012))}
  b.head.add(b.hair);
  // the black peaked officer's cap: tall front crown, white piping, black peak, a small silver badge
- const cap=K.group(K.cyl(.205,.168,.12,0x22222a,0,.39,0,12),K.cyl(.17,.17,.03,0x101014,0,.345,0,12),K.cyl(.208,.208,.016,0xf0f0ea,0,.452,0,12),K.cyl(.196,.196,.014,0x22222a,0,.458,0,12),K.box(.3,.08,.03,0x22222a,0,.43,.16));
+ const cap=K.group(K.cyl(.205,.168,.12,0x22222a,0,.39,0,12),K.cyl(.17,.17,.03,0x101014,0,.345,0,12),K.cyl(.209,.209,.045,0xf0f0ea,0,.44,0,12),K.cyl(.196,.196,.014,0x22222a,0,.458,0,12),K.box(.3,.08,.03,0x22222a,0,.43,.16));
  {const pk=K.box(.27,.02,.14,0x0e0e12,0,.336,.205);pk.rotation.x=.28;cap.add(pk);const pe=K.box(.27,.022,.016,0xf0f0ea,0,.317,.272);pe.rotation.x=.28;cap.add(pe);cap.add(K.box(.31,.016,.034,0xf0f0ea,0,.473,.162));cap.add(K.box(.055,.045,.014,SILV,0,.41,.178))}
  cap.rotation.x=-.08;b.head.add(cap);b.cap=cap;
  // the shoulder exhaust: a rounded silver muffler sitting on the back of her right shoulder, two pipes curving up past
  // her head and flaring at the tips (sludge blasts out of them); the short tailpipe on her left hip
  const ex=K.group();ex.position.set(-.2,.6,-.1);
- {const m=K.cyl(.09,.09,.3,SV,0,.05,0,10);ex.add(m);const cap1=K.ball(.09,SV,0,.2,0,1);cap1.scale.y=.5;ex.add(cap1);for(let i=0;i<3;i++)ex.add(K.cyl(.093,.093,.012,SV2,0,-.05+i*.08,0,10));
+ {const m=K.cyl(.09,.09,.3,SV,0,.05,0,10);ex.add(m);const cap1=K.ball(.09,SV,0,.2,0,1);cap1.scale.y=.5;ex.add(cap1);for(let i=0;i<2;i++)ex.add(K.cyl(.093,.093,.045,SV2,0,-.04+i*.14,0,10));
   ex.add(K.box(.05,.16,.02,0x5a5e68,0,.05,.088));
   const pipe=(x,z,segs)=>{let par=ex,py=.22;for(const [len,rz,rx] of segs){const sg=K.group();sg.position.set(par===ex?x:0,py,par===ex?z:0);sg.rotation.set(rx,0,rz);sg.add(K.cyl(.032,.032,len,SV,0,len/2,0,8),K.cyl(.035,.035,.012,SV2,0,.01,0,8));par.add(sg);par=sg;py=len}
    const tip=K.cyl(.05,.034,.06,SV,0,py+.02,0,8);par.add(tip);const hole=K.cyl(.036,.036,.01,0x1a1a1e,0,py+.052,0,8);par.add(hole);const mk=K.group();mk.position.y=py+.06;par.add(mk);return mk};

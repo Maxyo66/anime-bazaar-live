@@ -111,15 +111,15 @@ F.uraraka={height:1.56,build:K=>{const PK=0xf0a0b8,BK=0x2a2a34,BR=0x6a4028;const
  b.body.add(K.cyl(.17,.19,.08,WHITE,0,.64,0,10),K.cyl(.175,.175,.03,PK,0,.6,0,10));for(const f of [b.aLf,b.aRf])f.add(K.box(.14,.06,.15,WHITE,0,-.22,0));
  for(const l of [b.lL,b.lR])l.add(K.box(.17,.14,.2,PK,0,-.12,0));for(const k of [b.lLk,b.lRk])if(k)k.add(K.box(.16,.22,.18,PK,0,-.28,.01),K.box(.165,.05,.185,BK,0,-.16,.01));return g}};
 F.bakugo={height:1.72,build:K=>{const BK=0x1c1c22,OR=0xf08a1a,AS=0xe8dcb0;const {g,b}=person(K,{top:BK,pants:BK,sleeve:BK,shoe:BK,eye:0xc8201a,brow:0xc8b888,mouth:0x6a2a1a});
- b.body.add(K.box(.04,.4,.012,OR,0,.34,.116));{const x1=K.box(.04,.42,.012,OR,0,.34,.117),x2=K.box(.04,.42,.012,OR,0,.34,.118);x1.rotation.z=.7;x2.rotation.z=-.7;b.body.add(x1,x2)}
- b.head.add(K.box(.26,.06,.012,BK,0,.17,.14),K.box(.27,.012,.012,OR,0,.2,.142));
+ b.body.add(K.box(.065,.4,.012,OR,0,.34,.116));{const x1=K.box(.065,.42,.012,OR,0,.34,.117),x2=K.box(.065,.42,.012,OR,0,.34,.118);x1.rotation.z=.7;x2.rotation.z=-.7;b.body.add(x1,x2)}
+ b.head.add(K.box(.26,.075,.012,BK,0,.17,.14),K.box(.27,.035,.012,OR,0,.2,.142));
  // the grenade gauntlets on his forearms
  for(const a of [b.aLf,b.aRf]){a.add(K.cyl(.11,.1,.26,0x4a4a52,0,-.16,0,8),K.cyl(.112,.112,.04,OR,0,-.26,0,8),K.box(.05,.14,.06,0xd8c040,0,-.1,.1))}
  b.hair=K.group(crown(K,AS));for(let i=0;i<16;i++){const a=i/16*Math.PI*2,y=.32+Math.sin(i*1.7)*.04;b.hair.add(spike(K,i%2?AS:0xd8cc98,[Math.cos(a)*.13,y,Math.sin(a)*.12,Math.cos(a)*.9,.7,Math.sin(a)*.9,.16,.06]))}b.head.add(b.hair);
  // detail: orange knee pads, a belt of grenade pouches, heavy boots, the neck guard, and the red eyes' scowl
  for(const k of [b.lLk,b.lRk])if(k)k.add(K.box(.16,.1,.19,OR,0,-.02,.02),K.box(.17,.16,.21,0x2a2a30,0,-.3,.02));
- b.body.add(K.box(.4,.06,.25,0x3a3a42,0,.08,0));for(const x of [-.14,-.05,.05,.14])b.body.add(K.box(.06,.07,.04,OR,x,.08,.14));
- b.body.add(K.box(.24,.08,.24,0x2a2a30,0,.62,0));b.head.add(K.box(.1,.015,.012,0x1a1a1a,-.06,.195,.152),K.box(.1,.015,.012,0x1a1a1a,.06,.195,.152));return g}};
+ b.body.add(K.box(.4,.09,.25,0x3a3a42,0,.08,0));for(const x of [-.165,-.055,.055,.165])b.body.add(K.box(.06,.09,.04,OR,x,.08,.14));
+ b.body.add(K.box(.24,.1,.24,0x2a2a30,0,.62,0));b.head.add(K.box(.1,.015,.012,0x1a1a1a,-.06,.195,.152),K.box(.1,.015,.012,0x1a1a1a,.06,.195,.152));return g}};
 
 // ---------- moves ----------
 // One For All 5% (anime: his first controlled output; green sparks crackle over him as he darts in and strikes): he

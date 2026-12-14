@@ -17,7 +17,7 @@ function drill(K,col,col2,len=1.0){const g=K.group();const N=14;let prev=null;fo
 // her parasol: a shallow cone of pink with a scalloped white lace edge and a dark tip, on a slim shaft
 function parasol(K){const g=K.group();g.position.y=-.36;const sh=K.group();g.add(sh);sh.add(K.box(.065,1.3,.065,0xb86a8a,0,.5,0),K.box(.05,.08,.05,PK2,0,-.12,0),K.box(.045,.05,.045,PK2,0,.1,0));const top=K.group();top.position.y=1.17;sh.add(top);
  const c=new K.T.Mesh(new K.T.ConeGeometry(.6,.26,12,1,true),K.M(PK));c.material=c.material.clone();c.material.side=K.T.DoubleSide;top.add(c);
- for(let i=0;i<12;i++){const a=(i+.5)/12*Math.PI*2;const l=K.box(.16,.06,.04,LACE,Math.sin(a)*.6,-.15,Math.cos(a)*.6);l.rotation.y=a;top.add(l);const r=K.box(.012,.27,.02,PK2,Math.sin(a-.26)*.32,0,Math.cos(a-.26)*.32);r.rotation.set(Math.cos(a-.26)*1.1,0,-Math.sin(a-.26)*1.1);top.add(r)}
+ for(let i=0;i<12;i++){const a=(i+.5)/12*Math.PI*2;const l=K.box(.16,.08,.04,LACE,Math.sin(a)*.6,-.15,Math.cos(a)*.6);l.rotation.y=a;top.add(l);const r=K.box(.045,.27,.03,PK2,Math.sin(a-.26)*.32,0,Math.cos(a-.26)*.32);r.rotation.set(Math.cos(a-.26)*1.1,0,-Math.sin(a-.26)*1.1);top.add(r)}
  top.add(K.cone(.025,.12,PK2,0,.19,0,6),K.box(.14,.06,.08,PK2,.22,.02,0));g.userData.top=top;return g}
 
 // ---------- Nui ----------
@@ -30,14 +30,14 @@ F.nui={height:1.52,idle:nuiIdle,build:K=>{const {g,b}=person(K,{top:PK,pants:LAC
  b.head.add(K.box(.18,.06,.012,SK,0,.165,.137));for(const sd of [-1,1]){const l=K.box(.06,.014,.02,0x2a1a22,sd*.065,.17,.142);l.rotation.z=sd*.25;b.head.add(l)}
  b.head.add(K.box(.09,.09,.02,PU,-.07,.165,.148));for(let i=0;i<5;i++){const a=i/5*6.28;b.head.add(K.box(.04,.04,.022,PU2,-.07+Math.cos(a)*.045,.165+Math.sin(a)*.045,.15))}
  // the dress: a frilled white collar, a bow at the throat, puffed sleeves, a bell skirt in layers with lace hems
- b.body.add(K.box(.36,.06,.25,LACE,0,.52,0),K.box(.12,.08,.03,PK2,0,.46,.13),K.box(.3,.04,.012,LACE,0,.3,.116));for(const a of [b.aL,b.aR])a.add(K.box(.2,.18,.2,PK,0,-.04,0),K.box(.17,.04,.17,LACE,0,-.14,0));
- for(const [y,r,h,c] of [[.0,.32,.3,PK],[-.18,.4,.18,LACE],[-.04,.36,.06,PK2]]){const sk=new K.T.Mesh(new K.T.CylinderGeometry(.19,r,h,12,1,true),K.M(c));sk.material=sk.material.clone();sk.material.side=K.T.DoubleSide;sk.position.y=y;b.body.add(sk)}
- for(let i=0;i<16;i++){const a=i/16*Math.PI*2;const fr=K.box(.09,.05,.03,LACE,Math.sin(a)*.41,-.28,Math.cos(a)*.41);fr.rotation.y=a;b.body.add(fr)}
+ b.body.add(K.box(.36,.08,.25,LACE,0,.52,0),K.box(.12,.08,.03,PK2,0,.45,.13),K.box(.3,.07,.012,LACE,0,.3,.116));for(const a of [b.aL,b.aR])a.add(K.box(.2,.18,.2,PK,0,-.04,0),K.box(.17,.07,.17,LACE,0,-.14,0));
+ for(const [y,r,h,c] of [[.0,.32,.3,PK],[-.18,.4,.18,LACE],[-.04,.36,.09,PK2]]){const sk=new K.T.Mesh(new K.T.CylinderGeometry(.19,r,h,12,1,true),K.M(c));sk.material=sk.material.clone();sk.material.side=K.T.DoubleSide;sk.position.y=y;b.body.add(sk)}
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2;const fr=K.box(.17,.07,.03,LACE,Math.sin(a)*.41,-.28,Math.cos(a)*.41);fr.rotation.y=a;b.body.add(fr)}
  // hair: a pale-blonde cap with soft bangs, long locks down the back, the two huge drill curls, the giant pink bow
  const H=K.group(cap(K,BL,1.06,.27));for(let i=0;i<8;i++){const x=-.13+i*.037;H.add(strand(K,i%2?BL:BL2,[[x,.34,.1],[x*1.2,.27,.15],[x*1.3,.19,.152]],.04,.025))}
  for(let i=0;i<9;i++){const a=-1.3+i/8*2.6;H.add(strand(K,i%2?BL:BL2,[[Math.sin(a)*.15,.3,-Math.cos(a)*.1],[Math.sin(a)*.18,.0,-Math.cos(a)*.16],[Math.sin(a)*.16,-.45,-Math.cos(a)*.17]],.06,.035))}
  b.drills=[];for(const sd of [-1,1]){const d=drill(K,BL,BL2,.9);d.position.set(sd*.24,.26,-.04);H.add(d);b.drills.push(d);H.add(K.box(.08,.06,.08,PK2,sd*.2,.27,-.04))}
- const bow=K.group();bow.position.set(0,.42,-.02);H.add(bow);for(const sd of [-1,1]){const l=K.group();l.rotation.z=-sd*.35;bow.add(l);l.add(K.box(.32,.2,.08,PK,sd*.18,.06,0),K.box(.26,.14,.085,LACE,sd*.2,.06,0),K.box(.22,.1,.09,PK,sd*.2,.06,0));const t=K.box(.08,.3,.05,PK2,sd*.08,-.14,-.08);t.rotation.z=sd*.3;bow.add(t)}bow.add(K.box(.1,.1,.1,PK2,0,.04,0));
+ const bow=K.group();bow.position.set(0,.42,-.02);H.add(bow);for(const sd of [-1,1]){const l=K.group();l.rotation.z=-sd*.35;bow.add(l);l.add(K.box(.32,.2,.08,PK,sd*.18,.06,0),K.box(.19,.09,.085,LACE,sd*.2,.06,0));const t=K.box(.08,.3,.05,PK2,sd*.08,-.14,-.08);t.rotation.z=sd*.3;bow.add(t)}bow.add(K.box(.1,.1,.1,PK2,0,.04,0));
  b.hair=H;b.head.add(H);
  b.grip=scissor(K,{col:PU,col2:PU2,edge:PUE,len:.92,w:.15});b.aRf.add(b.grip);b.blade=b.grip.userData.blade;b.bladeLen=b.grip.userData.len;b.grip.rotation.x=.4;
  b.para=parasol(K);b.aLf.add(b.para);steady(K,b);g.userData.b=b;return g}};

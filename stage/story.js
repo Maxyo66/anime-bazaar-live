@@ -1650,7 +1650,7 @@ FIN.vanice=(K,me,foe)=>{me.flags.hold=K.now()+5.5;foe.flags.fin=1;K.flag(foe,'ho
 // lava rocks from his hands, and the Coffin of the Iron Mountain domain (inside a volcano: magma, molten walls).
 const JGR=0xb8c838,JGS=0x1a1a14,JGK=0xece4d4,JGT=0x6a6460;
 function jogoBuild(K){const {g,b}=person(K,{top:JGR,pants:JGR,sleeve:JGR,cuff:JGK,hand:JGK,skin:JGK,shoe:JGT,hip:.7,legH:.66,neck:.52,white:JGK,eye:JGS,brow:JGK,mouth:JGK,bw:.42,bd:.3});
- noTorsoBox(b,.42);b.head.traverse(m=>{if(m.isMesh)m.visible=false});b.body.add(egg(K,.2,JGR,0,.26,0,1.25,1.4,.95),K.cyl(.22,.3,.42,JGR,0,-.12,0,14),K.cyl(.23,.23,.06,0x3a3428,0,.04,0,14));
+ noTorsoBox(b,.42);b.head.traverse(m=>{if(m.isMesh)m.visible=false});b.body.add(egg(K,.2,JGR,0,.26,0,1.25,1.4,.95),K.cyl(.22,.3,.42,JGR,0,-.12,0,14),K.cyl(.232,.232,.09,0x3a3428,0,.04,0,14));
  for(let i=0;i<14;i++){const a=i*2.4,y=-.25+((i*37)%10)/10*.75,r=.235+(.5-y)*.05;const s=egg(K,.035,JGS,Math.sin(a)*r,y,Math.cos(a)*r,1,1,.35);s.lookAt(Math.sin(a)*2,y,Math.cos(a)*2);b.body.add(s)}
  for(const sd of [-1,1])b.body.add(egg(K,.12,JGR,sd*.24,.46,0,1.1,.85,1));b.body.add(egg(K,.2,0xf4f0ea,0,.5,0,1.25,.4,1.1));for(const a of [b.aL,b.aR])a.add(egg(K,.08,JGR,0,-.1,0,1,1.8,1));
  const H=b.head;H.add(K.cyl(.12,.17,.3,JGK,0,.12,0,14),egg(K,.17,JGK,0,.0,0,1,.6,1));const rim=K.cyl(.13,.115,.07,JGT,0,.3,0,14);H.add(rim);const cr=K.cyl(.09,.09,.02,0x2a1a10,0,.33,0,14);H.add(cr);const lava=K.cyl(.07,.07,.022,0xff7020,0,.335,0,12);lava.material=K.BM(0xff8a30,1);H.add(lava);

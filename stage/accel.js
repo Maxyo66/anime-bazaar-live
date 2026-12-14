@@ -16,13 +16,14 @@ const POCKET={aR:.22,aRz:.16,aRf:-.6,aL:.22,aLz:-.16,aLf:-.6,lean:-.04,look:.08}
 // ---------- Accelerator ----------
 F.accel={height:1.68,build:K=>{const {g,b}=person(K,{top:SHIRT,pants:PANTS,sleeve:SHIRT,cuff:SHIRT,hand:SK,skin:SK,shoe:0x8a8a90,hip:.8,legH:.76,neck:.64,eye:RED,eh:.04,brow:HW2,browTilt:-.12,mouth:0xa86a6a,mw:.06,bw:.33});
  // the zigzag print: rows of white chevrons across the chest and back, and down the sleeves (each at least ~1.3 stage
- // pixels tall and 3 apart, so the print reads as a pattern instead of flickering speckle: Max 12-13)
+ // pixels tall and 3 apart, so the print reads as a pattern instead of flickering speckle: Max 12-13; 12-14: three rows of
+ // two-pixel chevrons, since 1-pixel diagonal stripes still broke into crawling dots as he moved)
  // (each part's chevrons are merged into one mesh: 76 separate little boxes made him the heaviest figure on any stage and
  // dropped the frame rate whenever he fought)
  const deco=par=>{const z=K.group();z.userData.deco=1;par.add(z);return z},merge=z=>{if(S3.zk&&S3.zk.bake){S3.zk.bake(K,z,new Set());z.traverse(m=>{if(m.isMesh){m.castShadow=false;m.userData.deco=1}})}};
- {const z=deco(b.body);for(const zz of [.121,-.121])for(let row=0;row<4;row++)for(let i=0;i<5;i++){const m=K.box(.075,.042,.012,ZZ,-.136+i*.068,.13+row*.11,zz);m.rotation.z=(i%2?1:-1)*.6;z.add(m)}merge(z)}
- for(const a of [b.aL,b.aR]){const z=deco(a);for(let row=0;row<2;row++){const m=K.box(.165,.045,.175,ZZ,0,-.07-row*.13,0);m.rotation.z=(row%2?1:-1)*.25;z.add(m)}merge(z)}
- for(const f of [b.aLf,b.aRf]){const z=deco(f);for(let row=0;row<1;row++){const m=K.box(.135,.045,.145,ZZ,0,-.09,0);m.rotation.z=(row%2?1:-1)*.25;z.add(m)}merge(z)}
+ {const z=deco(b.body);for(const zz of [.121,-.121])for(let row=0;row<3;row++)for(let i=0;i<5;i++){const m=K.box(.07,.07,.012,ZZ,-.136+i*.068,.14+row*.14+(i%2)*.035,zz);m.rotation.z=0;z.add(m)}merge(z)}
+ for(const a of [b.aL,b.aR]){const z=deco(a);for(let row=0;row<2;row++){const m=K.box(.165,.07,.175,ZZ,0,-.07-row*.13,0);m.rotation.z=(row%2?1:-1)*.25;z.add(m)}merge(z)}
+ for(const f of [b.aLf,b.aRf]){const z=deco(f);for(let row=0;row<1;row++){const m=K.box(.135,.07,.145,ZZ,0,-.09,0);m.rotation.z=(row%2?1:-1)*.25;z.add(m)}merge(z)}
  // messy white hair: a full crown, ragged fringe locks hanging into his eyes, side locks to the jaw, a shaggy back
  const H=K.group(cap(K,HW,1.05,.27));for(let i=0;i<9;i++){const x=-.14+i*.035;H.add(strand(K,i%2?HW:HW2,[[x,.34,.1],[x*1.25,.27,.15],[x*1.3+(i%3-1)*.02,.15,.155]],.04,.018))}
  for(const sd of [-1,1])for(let j=0;j<2;j++)H.add(strand(K,j?HW2:HW,[[sd*(.14+j*.015),.28,.07-j*.06],[sd*(.17+j*.01),.14,.07-j*.06],[sd*(.16+j*.01),.0,.06-j*.06]],.05,.025));

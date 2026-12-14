@@ -29,7 +29,7 @@ function standBody(K,o){const {g,b}=person(K,{top:o.skin,pants:o.legs||o.skin,sl
 F.josuke={height:1.85,build:K=>{const C=0x2a2c5c,C2=0x343872;const {g,b}=body(K,{top:C,top2:C2,coat:.6,collar:1,eye:0x4a5aa8,shirt:1});b.body.add(K.box(.14,.4,.012,0x1a1a22,0,.3,.122),heart(K,GOLD,-.1,.58,.14,1.2),K.box(.05,.05,.02,GOLD,.1,.58,.14));
  const H=K.group(cap(K,BLK,1.04,.27));for(let i=0;i<7;i++){const x=-.1+i*.033;H.add(strand(K,i%2?BLK:0x22222c,[[x,.34,.0],[x*1.1,.44,.1],[x*1.1,.46,.24],[x*1,.4,.3]],.06,.03))}H.add(K.box(.24,.08,.12,BLK,0,.4,.22));
  for(const sd of [-1,1])H.add(strand(K,BLK,[[sd*.15,.28,.0],[sd*.16,.18,-.04],[sd*.15,.08,-.06]],.05,.02));b.hair=H;b.head.add(H);g.userData.b=b;return g}};
-F.crazyd={height:1.9,build:K=>{const P=0xe8a8cc,B=0x3a6ac0;const {g,b}=standBody(K,{skin:P,legs:P,cuff:B,eye:0x4ad8f0});b.body.add(K.box(.36,.2,.3,B,0,.46,0),K.box(.3,.06,.28,B,0,.12,0),heart(K,0xf06ab0,0,.46,.155,1.6));
+F.crazyd={height:1.9,build:K=>{const P=0xe8a8cc,B=0x3a6ac0;const {g,b}=standBody(K,{skin:P,legs:P,cuff:B,eye:0x4ad8f0});b.body.add(K.box(.36,.2,.285,B,0,.46,0),K.box(.3,.09,.255,B,0,.12,0),heart(K,0xf06ab0,0,.46,.148,1.6));
  for(const a of [b.aL,b.aR])a.add(K.box(.22,.12,.24,B,0,.0,0),heart(K,0xf06ab0,0,-.02,.125,1.3));for(const f of [b.aLf,b.aRf])f.add(K.box(.16,.14,.17,B,0,-.2,0));
  b.head.add(K.box(.3,.12,.29,B,0,.29,-.01),K.box(.06,.06,.02,0xf06ab0,0,.29,.135));for(const sd of [-1,1])b.head.add(K.cyl(.025,.025,.24,0xc8c8d0,sd*.08,.24,-.2,6).rotateX(-1.2));g.userData.b=b;return g}};
 // Josuke: Crazy Diamond (the card: Crazy Diamond's fist mid-punch, Josuke behind it): Crazy Diamond surges out and pounds
@@ -153,7 +153,7 @@ MV.jolyne=(K,me,foe)=>{const ent=beside(K,me,foe,3.2),spot=beside(K,me,foe,1.15)
 F.kakyoin={height:1.78,build:K=>{const G=0x2a7a4a,G2=0x226a3e,HR=0xa8402a,HR2=0x8a3422;const {g,b}=body(K,{top:G,top2:G2,coat:.66,collar:1,eye:0x7a3a5a,eh:.03,bw:.36});b.body.add(K.box(.14,.4,.012,0x1e3a2a,0,.3,.122));for(let i=0;i<5;i++)b.body.add(K.box(.03,.03,.02,GOLD,0,.45-i*.09,.13));
  for(const sd of [-1,1])b.head.add(K.box(.03,.03,.03,0xd8283a,sd*.15,.08,.02),K.box(.03,.03,.03,0xd8283a,sd*.15,.04,.03));const H=K.group(cap(K,HR,1.04,.27));for(let i=0;i<10;i++){const a=-1.5+i/9*3;H.add(strand(K,i%2?HR:HR2,[[Math.sin(a)*.15,.31,-Math.cos(a)*.1],[Math.sin(a)*.2,.18,-Math.cos(a)*.16],[Math.sin(a)*.19,.06,-Math.cos(a)*.17]],.055,.025))}
  for(let i=0;i<6;i++){const x=-.11+i*.04;H.add(strand(K,HR,[[x,.34,.1],[x*1.2,.27,.15],[x*1.3,.2,.155]],.035,.02))}H.add(strand(K,HR,[[-.06,.3,.13],[-.09,.18,.17],[-.08,.04,.17],[-.04,-.04,.17],[-.03,.02,.18]],.03,.015));b.hair=H;b.head.add(H);g.userData.b=b;return g}};
-F.hiero={height:1.85,build:K=>{const G=0x3ac06a,G2=0x2a8a4a;const {g,b}=standBody(K,{skin:G,legs:G,cuff:G2,eye:0xfff4a0,eh:.045,bw:.36,bd:.22});for(let i=0;i<3;i++)b.body.add(K.box(.42,.05,.27,G2,0,.15+i*.17,0));for(const a of [b.aLf,b.aRf])for(let i=0;i<2;i++)a.add(K.box(.155,.045,.165,G2,0,-.07-i*.16,0));
+F.hiero={height:1.85,build:K=>{const G=0x3ac06a,G2=0x2a8a4a;const {g,b}=standBody(K,{skin:G,legs:G,cuff:G2,eye:0xfff4a0,eh:.045,bw:.36,bd:.22});for(let i=0;i<3;i++)b.body.add(K.box(.41,.08,.258,G2,0,.15+i*.17,0));for(const a of [b.aLf,b.aRf])for(let i=0;i<2;i++)a.add(K.box(.155,.075,.165,G2,0,-.07-i*.16,0));
  for(let i=0;i<4;i++)b.head.add(K.box(.02,.3,.27,G2,-.09+i*.06,.15,0));for(const [f,sd] of [[b.aLf,-1],[b.aRf,1]])f.add(strand(K,G,[[0,-.35,0],[sd*.05,-.55,-.05],[sd*.03,-.8,-.08]],.03,.015));g.userData.b=b;return g}};
 // Kakyoin: Emerald Splash (the card: a spray of green gems bursting from Hierophant Green's hands): Hierophant Green
 // rises beside him and brings its hands together; green light gathers between them, then a spray of emerald shards
@@ -194,7 +194,7 @@ MV.polnareff=(K,me,foe)=>{const ent=beside(K,me,foe,3.2),spot=beside(K,me,foe,1.
 // ======================= Joseph Joestar: Hermit Purple =======================
 // Joseph (Stardust Crusaders): a big old man, grey beard, a brown fedora, a fitted blue-green shirt, a scarf, khaki
 // trousers, gloves. Hermit Purple: thorny purple vines that pour out of his hand
-F.joseph={height:1.95,build:K=>{const T=0x4a7a8a,HT=0x6a4a2a,BE=0xc8c4bc;const {g,b}=body(K,{top:T,pants:0xb8a47a,sleeve:T,cuff:T,hand:0x6a4a2a,eye:0x3a6a8a,brow:BE,bw:.44,bd:.26,mouth:0x8a6a5a});b.body.add(K.box(.45,.4,.27,T,0,.32,0),K.box(.3,.12,.28,0xd8d0b8,0,.55,0),K.box(.46,.05,.28,0x5a3a22,0,.07,0));
+F.joseph={height:1.95,build:K=>{const T=0x4a7a8a,HT=0x6a4a2a,BE=0xc8c4bc;const {g,b}=body(K,{top:T,pants:0xb8a47a,sleeve:T,cuff:T,hand:0x6a4a2a,eye:0x3a6a8a,brow:BE,bw:.44,bd:.26,mouth:0x8a6a5a});b.body.add(K.box(.45,.4,.27,T,0,.32,0),K.box(.3,.12,.28,0xd8d0b8,0,.55,0),K.box(.46,.075,.28,0x5a3a22,0,.07,0));
  b.head.add(K.box(.26,.1,.06,BE,0,.03,.12),K.box(.2,.03,.04,BE,0,.085,.14));const H=K.group(cap(K,BE,1.02,.26));H.add(K.cyl(.17,.18,.14,HT,0,.36,0,10),K.cyl(.28,.28,.03,HT,0,.29,0,12),K.cyl(.175,.175,.03,0x3a2a1a,0,.31,0,10));b.hair=H;b.head.add(H);g.userData.b=b;return g}};
 // a thorny vine from a to b: a chain of purple segments with little thorns, wiggling
 function vine(K,col=0x8a4ac0,N=10){const g=K.group();for(let i=0;i<N;i++){const s=K.box(.06,.06,1,col);const t=K.cone(.025,.07,0x6a2a9a,0,0,0,4);t.rotation.x=Math.PI/2;t.position.set(.04,0,.2);s.add(t);s.castShadow=false;g.add(s)}

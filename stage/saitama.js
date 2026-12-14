@@ -185,7 +185,7 @@ const GENA=0x24252a,GENA2=0x4a4c54,GENO=0xf08a2a,GBL=0xf2d44a,GBL2=0xd8b030;
 // with orange-lit joints and the incineration core in each palm
 F.genos={height:1.78,build:K=>{const {g,b}=person(K,{top:0xf2f2ee,pants:0x3a5a8a,sleeve:GENA,cuff:GENA,hand:GENA,shoe:0x2a2a2e,hip:.8,legH:.76,neck:.66,white:0x141416,eye:0xf0c020,brow:0xc8a030,mouth:0x9a5a4a});
  for(const a of [b.aL,b.aR])a.add(K.box(.17,.12,.18,GENA2,0,-.02,0),K.box(.16,.025,.17,GENO,0,-.16,0),K.box(.15,.15,.165,GENA,0,-.25,0));for(const f of [b.aLf,b.aRf])f.add(K.box(.14,.04,.15,GENO,0,-.02,0),K.box(.135,.08,.145,GENA2,0,-.2,0),K.box(.06,.06,.012,GENO,0,-.33,.07));
- b.body.add(K.box(.37,.15,.23,0xf2f2ee,0,.5,0));for(const sd of [-1,1])b.body.add(K.box(.08,.12,.24,0xe8e8e4,sd*.16,.56,0));b.body.add(K.box(.36,.06,.23,0x5a4a3a,0,.08,0));
+ b.body.add(K.box(.37,.15,.23,0xf2f2ee,0,.5,0));for(const sd of [-1,1])b.body.add(K.box(.08,.12,.24,0xe8e8e4,sd*.16,.56,0));b.body.add(K.box(.36,.09,.23,0x5a4a3a,0,.08,0));
  for(const sd of [-1,1])b.head.add(K.box(.03,.05,.03,GENA,sd*.142,.14,0));const H=K.group(cap(K,GBL));for(let i=0;i<14;i++){const a=i/14*Math.PI*2;H.add(spike(K,i%2?GBL:GBL2,[Math.cos(a)*.13,.3+Math.sin(i*1.9)*.03,Math.sin(a)*.12,Math.cos(a)*.8,.6,Math.sin(a)*.8,.14,.05]))}
  for(let i=0;i<5;i++)H.add(spike(K,GBL,[-.1+i*.05,.33,.1,(-.1+i*.05)*2,-.1,1,.12,.035]));b.hair=H;b.head.add(H);
  b.core=[];for(const f of [b.aLf,b.aRf]){const c=K.cyl(.035,.035,.015,GENO,0,-.36,.05,8);c.rotation.x=Math.PI/2;f.add(c);b.core.push(c)}return g}};

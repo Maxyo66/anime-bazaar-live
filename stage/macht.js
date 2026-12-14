@@ -188,7 +188,7 @@ function linieBuild(K){const {g,b}=person(K,{top:LWH,pants:0xa88a70,sleeve:LWH,c
  for(const [sd,z] of [[-1,1],[1,1],[0,-1],[-1,-1],[1,-1]]){const pv=K.group();pv.position.set(sd*.08,.06,z*.07);pv.rotation.x=-z*.32;pv.rotation.z=sd*.3;b.body.add(pv);pv.add(K.box(sd?.2:.32,.38,.03,LBR,0,-.19,z*.02),K.box(sd?.22:.34,.08,.035,LWH,0,-.41,z*.018),K.box(sd?.18:.29,.03,.04,LBR2,0,-.36,z*.022))}
  // puffed juliet sleeves
  for(const a of [b.aL,b.aR]){const p=K.ball(.12,LWH,0,-.06,0,1);p.scale.set(1,.95,1);a.add(p);a.add(K.box(.13,.2,.14,LWH,0,-.2,0))}for(const f of [b.aLf,b.aRf])f.add(K.box(.12,.2,.13,LWH,0,-.1,0),K.box(.14,.04,.15,LWH,0,-.22,0));
- for(const l of [b.lLk,b.lRk])if(l)for(let i=0;i<5;i++)l.add(K.box(.137,.03,.157,0x5a3a28,0,-.06-i*.07,0));
+ for(const l of [b.lLk,b.lRk])if(l)for(let i=0;i<3;i++)l.add(K.box(.137,.07,.157,0x5a3a28,0,-.07-i*.12,0));
  // hair: pale pink, a crown with a side-swept fringe, two low puffy twin tails tied with black ribbons
  const H=K.group(cap(K,LH,1.0,.31));for(const [x,dx] of [[-.1,-.02],[-.05,.0],[.0,.02],[.05,.03],[.1,.02]])H.add(strand(K,x<0?LH2:LH,[[x,.35,.12],[x+dx*.6,.26,.145],[x+dx,.19,.143]],.034,.01));
  for(const sd of [-1,1]){H.add(strand(K,LH,[[sd*.14,.3,.03],[sd*.16,.15,.02],[sd*.15,.05,.06]],.035,.012));H.add(K.box(.07,.05,.05,0x1a1418,sd*.15,.14,-.12));

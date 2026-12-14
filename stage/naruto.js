@@ -85,7 +85,7 @@ F.kakashi={height:1.8,build:K=>{const N=0x2a3050,V=0x5a6a3a,V2=0x4a5a30,V3=0x3e4
  // the flak vest: body, high collar, shoulder pads, zip, scroll pockets, red swirl patches on the shoulders
  b.body.add(K.box(.37,.5,.23,V,0,.32,0),K.box(.3,.11,.255,V,0,.63,-.005),K.box(.1,.1,.012,V2,0,.63,.13),K.box(.035,.42,.012,V3,0,.34,.117));
  for(const sd of [-1,1]){b.body.add(K.box(.12,.07,.25,V,sd*.2,.585,0));for(const y of [.4,.26])b.body.add(K.box(.1,.12,.035,V2,sd*.1,y,.125));b.body.add(K.box(.055,.055,.012,0xb8302a,sd*.13,.52,-.118))}
- b.body.add(K.box(.4,.07,.26,V3,0,.08,0));
+ {const bt=K.box(.4,.07,.26,V3,0,.08,0);bt.userData.lipOK=1;b.body.add(bt)}
  for(const a of [b.aL,b.aR])a.add(K.box(.155,.08,.165,V,0,-.02,0));b.aL.add(K.box(.012,.05,.05,0xb8302a,-.08,-.08,0));b.aR.add(K.box(.012,.05,.05,0xb8302a,.08,-.08,0));
  // gloves with metal back plates
  for(const f of [b.aLf,b.aRf])f.add(K.box(.122,.13,.132,0x24242c,0,-.33,0),K.box(.08,.07,.012,0xa8b0bc,0,-.33,.07));

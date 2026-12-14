@@ -10110,6 +10110,76 @@ const foeOf105=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
  for(const [id,f] of Object.entries(BAL113B)){if(!ITEMS[id])throw new Error('BAL113B missing '+id);f(ITEMS[id])}
  window.BAL113B=BAL113B;
 }
+// #114 Balance pass (Claude 2026-12-14): live stats (Vegeta 0/22) + isolated bot runs, 120 Hard runs per hero. Lifts the six weakest
+// heroes (Denji, Gojo, Saitama, Misaka, Vegeta, Andy at 11-21% champion rate) and trims Jotaro/Jinwoo (~60%). Values only.
+// Kept out on purpose: Railgun, Iron Sand (Misaka trial margin), Big Bang (Vegeta board beats Kaguya), Galick, Final Flash, Gravity.
+{
+ const fxOf=(d,t)=>d.fx.find(f=>f.t===t);
+ const BAL114={
+  // Gojo (bot champion 12%)
+  blue:d=>{fxOf(d,'dmg').v=22},
+  red:d=>{fxOf(d,'dmg').v=32},
+  megumi:d=>{fxOf(d,'dmg').v=14},
+  nobara:d=>{fxOf(d,'dmg').v=17},
+  purple:d=>{fxOf(d,'dmg').v=120},
+  yuji:d=>{fxOf(d,'dmg').v=17},
+  divergent_fist:d=>{fxOf(d,'dmg').v=12},
+  rct:d=>{fxOf(d,'heal').v=24},
+  domain:d=>{fxOf(d,'dmg').v=26},
+  max_blue:d=>{fxOf(d,'dmg').v=22},
+  // Denji (11%)
+  rope_whip:d=>{fxOf(d,'dmg').v=20},
+  kishibe:d=>{fxOf(d,'dmg').v=24},
+  aki:d=>{fxOf(d,'dmg').v=19},
+  reze:d=>{fxOf(d,'dmg').v=34},
+  blood_hammer:d=>{fxOf(d,'dmg').v=36},
+  himeno:d=>{fxOf(d,'slow').d=2},
+  chainsaw_rip:d=>{fxOf(d,'dmg').v=26},
+  beam:d=>{fxOf(d,'dmg').v=24},
+  violence_fiend:d=>{fxOf(d,'dmg').v=26},
+  future_devil:d=>{fxOf(d,'shield').v=16},
+  // Saitama (12%)
+  normal_punch:d=>{fxOf(d,'dmg').v=18},
+  cnp:d=>{fxOf(d,'dmg').v=7},
+  serious_headbutt:d=>{fxOf(d,'dmg').v=74},
+  fubuki:d=>{fxOf(d,'shield').v=15},
+  serious_sneeze:d=>{fxOf(d,'dmg').v=38},
+  silverfang:d=>{fxOf(d,'dmg').v=10},
+  // Misaka (16%)
+  misaka_10032:d=>{fxOf(d,'dmg').v=10},
+  billion_volts:d=>{fxOf(d,'dmg').v=64},
+  overcharge:d=>{fxOf(d,'dmg').v=80},
+  shokuhou:d=>{fxOf(d,'freeze').d=2},
+  electro_bolt:d=>{fxOf(d,'dmg').v=10},
+  last_order:d=>{fxOf(d,'shield').v=19},
+  hacking:d=>{fxOf(d,'slow').d=2},
+  // Vegeta (18%, 0/22 live)
+  pride_break:d=>{fxOf(d,'dmg').v=72},
+  majin:d=>{fxOf(d,'dmg').v=56},
+  super_vegeta:d=>{fxOf(d,'shield').v=22},
+  cabba:d=>{fxOf(d,'dmg').v=17},
+  trunks:d=>{fxOf(d,'dmg').v=18},
+  nappa:d=>{fxOf(d,'dmg').v=48},
+  final_shine:d=>{fxOf(d,'dmg').v=58},
+  ssb_evo:d=>{fxOf(d,'haste').d=2.5},
+  // Andy (21%)
+  limb_shot:d=>{fxOf(d,'dmg').v=31},
+  death_blow:d=>{fxOf(d,'dmg').v=72},
+  flesh_barrage:d=>{fxOf(d,'dmg').v=8},
+  // Jotaro (60%) and Jinwoo (59%) trims
+  yukako:d=>{fxOf(d,'dmg').v=12},
+  iggy:d=>{fxOf(d,'shield').v=12},
+  stand_shatter:d=>{fxOf(d,'dmg').v=15},
+  kasaka_fang:d=>{fxOf(d,'dmg').v=5},
+  mutilation:d=>{fxOf(d,'dmg').v=7},
+  shadow_iron:d=>{fxOf(d,'shield').v=24},
+  stealth:d=>{d.cd=9},
+  dagger_rush:d=>{fxOf(d,'dmg').v=8},
+  shadow_exchange:d=>{fxOf(d,'shield').v=13},
+ };
+ for(const [id,f] of Object.entries(BAL114)){if(!ITEMS[id])throw new Error('BAL114 missing '+id);f(ITEMS[id])}
+ window.BAL114=BAL114;
+}
 const ALL_SHOP=Object.values(ITEMS).filter(d=>!d.special&&(d.hero==='fuuko'||!LEGACY_HEROES.some(h=>h.id===d.hero))).map(d=>d.id);
 
 // fusion recipes: [hero, a, b, result, tierBonus]

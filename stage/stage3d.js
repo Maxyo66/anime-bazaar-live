@@ -74,7 +74,7 @@ function noAcne(scene){scene.traverse(m=>{if(!m.isMesh||m.userData.acne)return;m
  {const ms=[].concat(m.material||[]);if(ms.length&&ms.every(x=>x&&x.transparent&&x.opacity<.99))m.castShadow=false}
  if(m.castShadow&&!m.isInstancedMesh){const p=g.parameters,v=_av||(_av=new THREE.Vector3());if(g.type==='BoxGeometry'&&p){m.getWorldScale(v);const h=p.height*v.y;m.getWorldPosition(v);if(h<.07&&v.y<.2){m.castShadow=false;
   // and their one-pixel side faces alias into dotted outlines at this resolution: draw only the top face
-  if(h<.045&&!Array.isArray(m.material)){const inv=_inv||(_inv=new THREE.MeshBasicMaterial({visible:false}));m.material=[inv,inv,m.material,inv,inv,inv]}}}else if(g.type==='PlaneGeometry'||g.type==='CircleGeometry'||g.type==='RingGeometry')m.castShadow=false}})}
+  if(h<.045&&!Array.isArray(m.material)&&!m.userData.figPart){const inv=_inv||(_inv=new THREE.MeshBasicMaterial({visible:false}));m.material=[inv,inv,m.material,inv,inv,inv]}}}else if(g.type==='PlaneGeometry'||g.type==='CircleGeometry'||g.type==='RingGeometry')m.castShadow=false}})}
 function aimCam(s){const v=S3.view,Y=v.yaw,P=v.pitch,CD=30;s.camBase.set(CD*Math.cos(P)*Math.sin(Y),CD*Math.sin(P),CD*Math.cos(P)*Math.cos(Y));s.cam.position.copy(s.camBase);s.cam.lookAt(0,0,0);
  s.camRight.set(Math.cos(Y),0,-Math.sin(Y));s.camUp.set(0,1,0).applyQuaternion(s.cam.quaternion);s.dirty=1;if(s.LU)lookAim(s)}
 function dragCam(s){const cv=s.cv;cv.style.cursor='grab';cv.style.touchAction='pan-y';let d=null;
@@ -450,12 +450,45 @@ S3.addShoulders=addShoulders;
 // undone by moves that set scale). Dots (eyes, studs, buttons) are left as they are. tests/stage_speckle.cjs measures it.
 const SPECK_MIN=.05,SPECK_ROD=.034,_sv=[];// bands/sheets 1.5 px, rods/chains/strings one full pixel
 function despeck(o){if(!o||o.userData.despeck)return;o.userData.despeck=1;o.updateMatrixWorld(true);const T=THREE;const ax=_sv.length?_sv:(_sv.push(new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()),_sv);
- o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.speckOK)return;const g=m.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,sz=bb.getSize(ax[3]);
+ o.traverse(m=>{if(m.isMesh)m.userData.figPart=1;if(!m.isMesh||m.isInstancedMesh||m.userData.speckOK)return;const g=m.geometry;if(!g||!g.attributes||!g.attributes.position)return;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,sz=bb.getSize(ax[3]);
   const e=m.matrixWorld.elements,ws=[Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])];const w=[sz.x*ws[0],sz.y*ws[1],sz.z*ws[2]];
   if(Math.max(w[0],w[1],w[2])<2*SPECK_MIN)return;const thin=w.filter(x=>x<SPECK_MIN).length,mn=thin>=2?SPECK_ROD:SPECK_MIN;const k=[1,1,1];let any=false;for(let a=0;a<3;a++)if(w[a]>1e-5&&w[a]<mn){k[a]=mn/w[a];any=true}if(!any)return;
   const c=bb.getCenter(ax[0]);const G=g.clone();G.translate(-c.x,-c.y,-c.z).scale(k[0],k[1],k[2]).translate(c.x,c.y,c.z);G.computeBoundingBox();G.computeBoundingSphere();m.geometry=G})}
 S3.despeck=despeck;
-function addNeck(K,o){despeck(o);addShoulders(K,o);const b=o&&o.userData&&o.userData.b;if(!b||!b.head||!b.body||b.noNeck||b.neck||b.head.parent!==b.body)return;const bbOf=c=>{if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();return c.geometry.boundingBox};
+// a part that sits on a bigger one and sticks out past its face by less than a stage pixel (a belt a hair wider than
+// the waist, an armour plate or decal raised a centimetre) shows that sliver as a one-pixel line of its side or top face
+// on some frames and not others: the same flicker as a thin stripe. Such a lip is pulled back to the face it sits on
+// (+2 mm, so the two never z-fight); anything raised a full pixel or more keeps its depth. Both parts must be plain
+// boxes, unrotated, under the same parent; mesh.userData.lipOK keeps a part as built. (Max 12-14, "no character
+// speckling ever")
+const LIP_MIN=.0025,LIP_MAX=.03;
+function unlip(o){const T=THREE,by=new Map();
+ o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.speckOK||m.userData.lipOK||!m.parent||!m.geometry||m.geometry.type!=='BoxGeometry')return;const r=m.rotation;if(Math.abs(r.x)>1e-3||Math.abs(r.y)>1e-3||Math.abs(r.z)>1e-3)return;
+  const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,p=m.position,sc=m.scale;
+  const lo=[p.x+bb.min.x*sc.x,p.y+bb.min.y*sc.y,p.z+bb.min.z*sc.z],hi=[p.x+bb.max.x*sc.x,p.y+bb.max.y*sc.y,p.z+bb.max.z*sc.z];
+  for(let a=0;a<3;a++)if(lo[a]>hi[a]){const t=lo[a];lo[a]=hi[a];hi[a]=t}
+  if(!by.has(m.parent))by.set(m.parent,[]);by.get(m.parent).push({m,lo,hi,v:(hi[0]-lo[0])*(hi[1]-lo[1])*(hi[2]-lo[2])})});
+ for(const L of by.values()){if(L.length<2)continue;L.sort((x,y)=>y.v-x.v);
+  for(let i=1;i<L.length;i++){const A=L[i];let lo=A.lo.slice(),hi=A.hi.slice(),ch=false;
+   const lo0=A.lo,hi0=A.hi;
+   for(let j=0;j<i;j++){const B=L[j];if(B.v<A.v*1.5)continue;
+    // A must sit on B: mostly inside B across the face (measured on A as built, so the order of the axes doesn't matter)
+    const ov=k=>Math.max(0,Math.min(hi0[k],B.hi[k])-Math.max(lo0[k],B.lo[k]))/Math.max(1e-6,hi0[k]-lo0[k]);
+    for(let a=0;a<3;a++){const b1=(a+1)%3,b2=(a+2)%3;if(ov(b1)<.5||ov(b2)<.5)continue;
+     // a pull never turns a solid part into a thin band (a belt hanging past the vest's hem keeps its height); plates and
+     // decals, thin along this axis to begin with, just sink to the face they're on
+     const len=hi0[a]-lo0[a],okLen=n=>len<.06||n>=.06;
+     const dH=hi0[a]-B.hi[a],dL=B.lo[a]-lo0[a];
+     if(dH>LIP_MIN&&dH<LIP_MAX&&lo0[a]<B.hi[a]-.004&&okLen(B.hi[a]+.002-lo[a])){hi[a]=Math.min(hi[a],B.hi[a]+.002);ch=true}
+     if(dL>LIP_MIN&&dL<LIP_MAX&&hi0[a]>B.lo[a]+.004&&okLen(hi[a]-(B.lo[a]-.002))){lo[a]=Math.max(lo[a],B.lo[a]-.002);ch=true}}}
+   ch=false;for(let a=0;a<3;a++)if(hi[a]!==hi0[a]||lo[a]!==lo0[a])ch=true;
+   if(!ch)continue;const m=A.m,G=m.geometry.clone(),P=G.attributes.position,p=m.position,sc=m.scale;G.computeBoundingBox();const gb=G.boundingBox,mn=[gb.min.x,gb.min.y,gb.min.z],mx=[gb.max.x,gb.max.y,gb.max.z],pp=[p.x,p.y,p.z],ss=[sc.x,sc.y,sc.z];
+   for(let a=0;a<3;a++){if(Math.abs(ss[a])<1e-6)continue;const l=(lo[a]-pp[a])/ss[a],h=(hi[a]-pp[a])/ss[a],nl=Math.min(l,h),nh=Math.max(l,h);
+    const D=P.array,it=P.itemSize;for(let v=0;v<P.count;v++){const c=D[v*it+a];if(Math.abs(c-mx[a])<1e-6)D[v*it+a]=nh;else if(Math.abs(c-mn[a])<1e-6)D[v*it+a]=nl}}
+   P.needsUpdate=true;G.computeBoundingBox();G.computeBoundingSphere();m.geometry=G;A.lo=lo;A.hi=hi}}}
+S3.unlip=unlip;
+
+function addNeck(K,o){despeck(o);if(!o.userData.unlip){o.userData.unlip=1;unlip(o)}addShoulders(K,o);const b=o&&o.userData&&o.userData.b;if(!b||!b.head||!b.body||b.noNeck||b.neck||b.head.parent!==b.body)return;const bbOf=c=>{if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();return c.geometry.boundingBox};
  let face=null,fv=0;const hs=[];for(const c of b.head.children){if(!c.isMesh)continue;const bb=bbOf(c);const v=(bb.max.x-bb.min.x)*(bb.max.y-bb.min.y)*(bb.max.z-bb.min.z)*c.scale.x*c.scale.y*c.scale.z;hs.push([c,v,c.position.y+bb.min.y*c.scale.y]);if(v>fv)fv=v}
  // the face: of the big head pieces, the one reaching lowest (a helmet or hair cap sits higher than the face)
  let lo=1e9;for(const [c,v,y] of hs)if(v>fv*.35&&y<lo-.005){lo=y;face=c}if(!face)return;
