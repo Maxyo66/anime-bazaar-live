@@ -112,7 +112,7 @@ FIN.celljr=(K,me,foe)=>{const f=fwd(K,me),sd=side(K,me),C=foe.pos.clone().setY(0
 // ================= Cell Games arena =================
 // the stone ring of the Cell Games: square white tiles, raised, on a flat desert of tan rock and low mesas, the TV crews'
 // vans and the cliff the Z Fighters watched from in the distance
-G.cellgames=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x8ab4d8);K.fog(0x9ab8d0,44,110);K.sun(0xfff2dc,.95,[-4,10,3]);K.hemi(0xdfe8f2,0x6a5a44,.5);
+G.cellgames=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x8ab4d8);K.fog(0x9ab8d0,44,110);K.sun(0xfff2dc,.82,[-4,10,3]);K.hemi(0xd4dce8,0x5a4c3a,.48);
  const S2=Math.SQRT1_2,W=(u,v)=>[(u+v)*S2,(u-v)*S2];
  const ground=new T.Mesh(new T.PlaneGeometry(320,320),K.M(0xc8a878));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;K.world(ground);
  // the ring: 8 x 8 tiles of white stone (tiles touch: no dotted seams), a step down all round
@@ -133,6 +133,15 @@ G.cellgames=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x8ab4d8);K.fog(0x9ab8d0,4
  {const [x,z]=W(-9,-12);mesa(x,z,2.2,4,6)}
  for(const [u,v,rot] of [[-8.6,9.5,.4],[-9.4,11.8,1.2]]){const [x,z]=W(u,v);const van=K.group(K.box(1.6,.9,.8,0xf2f0ea,0,.55,0),K.box(.5,.5,.78,0x5a7ab8,.55,.85,0),K.cyl(.14,.14,.82,0x222226,-.5,.14,0,8),K.cyl(.14,.14,.82,0x222226,.5,.14,0,8),K.cyl(.05,.05,.5,0x8a8a90,-.3,1.2,0,6),K.ball(.18,0xe0e0e6,-.3,1.5,0,1));van.children[2].rotation.x=van.children[3].rotation.x=Math.PI/2;van.position.set(x,0,z);van.rotation.y=rot;K.world(van)}};
 
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('cellgames',K=>{const T=K.T,r=K.rnd,c=[];
+ /* the ring takes the fight: cracked tiles, a few broken and lifted, chips of stone, a scorch where a ki blast hit */
+ K.crack(c,-6.0,-1.4,2.6,.5,0x8a8478,.06,.07);K.crack(c,2.2,-1.0,2.2,-2.4,0x8a8478,.05,.07);K.crack(c,-4.2,-5.4,2.4,1.1,0x8a8478,.05,.07);
+ for(const [x,z,ry,rx] of [[3.3,-2.4,.2,.12],[-5.6,-3.2,-.3,-.1]]){c.push([1.1,.24,1.1,0xc4beb0,x,.12,z,ry,rx,.08])}
+ for(let i=0;i<10;i++){const w=.1+r()*.18;c.push([w,.07,w*.8,[0xd8d2c4,0xc8c2b4][i%2],(i<5?2.7:-6.2)+(r()-.5)*1.4,.1,(i<5?-1.6:-2.4)+(r()-.5)*1.4,r()*3])}
+ for(let i=0;i<6;i++){const w=.4+r()*.5;c.push([w,.012,w*.7,[0x6a645a,0x7a7468][i%2],-2.9+(r()-.5)*1.1,.075,-7.1+(r()-.5)*1.1,r()*3])}
+ K.scatter(c)});
 // ================= Zarbon and Dodoria =================
 const ZSK=0x8ec8e0,ZHR=0x1f5a3a,ZHR2=0x2a7048,GOLD=0xe8c040,ZAR=0xf2f0e8,ZAR2=0xd0ccc0,ZBL=0x3a5aa8,ZCP=0xf4f2ec,ZMON=0x5a8a6a,SCG=0x3ad870;
 const noTorsoBox=(b,w)=>{for(const m of b.body.children)if(m.isMesh&&m.geometry.type==='BoxGeometry'&&Math.abs(m.geometry.parameters.width-w)<1e-6&&Math.abs(m.geometry.parameters.height-.5)<1e-6)m.visible=false};

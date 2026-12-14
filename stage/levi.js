@@ -189,8 +189,8 @@ MV.cloak=(K,me)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.5;const T=K.
 // Black Tea (the card: his cup and saucer): he puts the blades away and lifts the cup the way he always does - fingers
 // round the RIM from above, not by the handle - takes a slow sip, steam curling off it, and lowers it
 MV.black_tea=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:-.05,twist:.1,lL:-.08,lR:.06}],[1.0,{lean:-.1,twist:.1,lL:-.08,lR:.06}],[1.85,{lean:-.04}],[2.1,{}]]);const o0=me.o;me.flags.hold=K.now()+1.9;const b=me.b;
- const cup=K.group(K.cyl(.06,.045,.08,0xf4f2ec,0,-.02,0,10),K.cyl(.054,.054,.012,0x6a3a1a,0,.018,0,10),K.box(.02,.04,.03,0xf4f2ec,.065,-.02,0));cup.position.set(0,-.43,.06);
- const sauc=K.cyl(.09,.08,.015,0xf4f2ec,0,-.4,.05,10);
+ const cup=K.group(K.cyl(.06,.045,.08,0xf4f2ec,0,-.02,0,10),K.cyl(.054,.054,.012,0x6a3a1a,0,.018,0,10),K.box(.02,.04,.03,0xf4f2ec,.065,-.02,0));cup.position.set(0,-.43,.06);cup.scale.setScalar(1.6);
+ const sauc=K.cyl(.14,.12,.02,0xf4f2ec,0,-.4,.05,10);
  K.at(.15,()=>{if(me.o!==o0)return;hideBlades(me,false);b.aRf.add(cup);b.aLf.add(sauc)});
  swing(K,me,[[0,{...L0}],[.3,{aR:-.9,aRz:-.15,aRf:-1.2,aL:-.6,aLz:.2,aLf:-1.1,look:0}],[.75,{aR:-.75,aRz:-.32,aRf:-2.35,look:.22,aL:-.6,aLz:.2,aLf:-1.1}],[1.25,{aR:-.75,aRz:-.32,aRf:-2.35,look:.25}],[1.55,{aR:-.9,aRz:-.15,aRf:-1.2,look:0}],[1.85,L0]],{hold:.1,rate:16});
  K.at(.2,()=>K.add(K.group(),(e)=>{if(me.o!==o0||!cup.parent)return false;cup.rotation.x=e.t>.8&&e.t<1.3?-.5:0;if(Math.random()<.25){me.o.updateMatrixWorld(true);const p=cup.localToWorld(K.V(0,.05,0));const s=fxBox(K,.04,.08,.04,0xffffff,.45);s.position.copy(p);K.add(s,(e2)=>{s.position.y+=.006;s.position.x+=Math.sin(e2.t*9)*.004;s.material.opacity=.45*(1-e2.t/.7);return e2.t<.7})}return e.t<1.6}));

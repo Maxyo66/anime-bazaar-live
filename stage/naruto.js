@@ -157,7 +157,8 @@ function rasen(K,r=.26,col=CHAKRA,core=CHAKRA2){const g=K.group();const sh=K.glo
 const SIGN={aR:-1.15,aRz:-.5,aRf:-1.35,aL:-1.15,aLz:.5,aLf:-1.35,look:-.05};
 function clone(K,me,pos,t0,life,act){let n=null;K.at(t0,()=>{poof(K,pos,.9);n=spawn(K,me.fig&&F[me.fig]?me.fig:'naruto',pos,K.toward(me));n.o.rotation.y=me.o.rotation.y;if(act)act(n)});
  K.at(t0+life,()=>{if(n&&n.o.parent){poof(K,n.o.position.clone(),.9);n.o.parent.remove(n.o)}});return ()=>n}
-function kunai(K){const g=K.group(K.cone(.07,.34,0x4a4e5a,0,0,0,4),K.box(.035,.14,.035,0xd8d0b0,0,-.2,0),K.cyl(.04,.04,.02,0x3a3e4a,0,-.3,0,8));g.children[2].rotation.x=Math.PI/2;g.children.forEach(m=>m.castShadow=false);return g}
+// drawn 1.6x so a thrown kunai reads at the stage's low resolution
+function kunai(K){const g=K.group(K.cone(.07,.34,0x4a4e5a,0,0,0,4),K.box(.035,.14,.035,0xd8d0b0,0,-.2,0),K.cyl(.04,.04,.02,0x3a3e4a,0,-.3,0,8));g.children[2].rotation.x=Math.PI/2;g.children.forEach(m=>m.castShadow=false);g.scale.setScalar(1.6);return g}
 // a flight point-first from a to b along an arc (Max: throws must read, never snap)
 function fly(K,o,a,b,dur,arcH,onHit){o.position.copy(a);K.add(o,(e)=>{const k=Math.min(1,e.t/dur),p=a.clone().lerp(b,k);p.y+=Math.sin(k*Math.PI)*arcH;const nx=a.clone().lerp(b,Math.min(1,k+.02));nx.y+=Math.sin(Math.min(1,k+.02)*Math.PI)*arcH;
   o.position.copy(p);if(nx.distanceTo(p)>1e-4)o.quaternion.setFromUnitVectors(K.V(0,1,0),nx.sub(p).normalize());if(k>=1&&!o.userData.hit){o.userData.hit=1;if(onHit)onHit()}return e.t<dur+.25})}
@@ -206,7 +207,7 @@ MV.rasengan=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,.95),tw=
 // Ichiraku Ramen: a big bowl of miso ramen (noodles, chashu, a naruto fishcake swirl, green onion); he slurps it down
 // with his chopsticks, steam curling up, then pats his full belly
 MV.ramen=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.15,crouch:.06}],[1.4,{lean:.15,crouch:.06}],[1.7,{}]]);const o0=me.o;const bowl=K.group(K.cyl(.17,.11,.12,0xf4f0e6,0,0,0,10),K.cyl(.175,.175,.02,0xc8281e,0,.055,0,10),K.cyl(.155,.155,.02,0xe8b84a,0,.05,0,10),K.box(.08,.02,.06,0xc87a5a,.05,.065,.03),K.cyl(.035,.035,.025,0xfff0f4,-.05,.065,.02,8),K.box(.05,.015,.05,0x5ab84a,-.02,.066,-.06));
- bowl.children.forEach(m=>m.castShadow=false);const sticks=K.group(K.box(.012,.3,.012,0xd8b878,-.01,-.12,0),K.box(.012,.3,.012,0xd8b878,.01,-.12,0));
+ bowl.children.forEach(m=>m.castShadow=false);bowl.scale.setScalar(1.6);const sticks=K.group(K.box(.012,.3,.012,0xd8b878,-.01,-.12,0),K.box(.012,.3,.012,0xd8b878,.01,-.12,0));
  K.add(bowl,(e)=>{if(me.o!==o0)return false;bowl.position.copy(K.hand(me,'aL',.05)).add(K.V(0,.06,0));return e.t<1.5});K.add(sticks,(e)=>{if(me.o!==o0)return false;sticks.position.copy(K.hand(me,'aR',.05));sticks.rotation.x=-.8*K.toward(me);return e.t<1.3});
  swing(K,me,[[0,{aL:-1.25,aLz:.25,aLf:-1.3,aR:-1.1,aRz:-.3,aRf:-1.5,look:-.25}],[.3,{aR:-1.1,aRf:-1.5,look:-.25}],[.42,{aR:-1.35,aRf:-2.0,look:-.05}],[.55,{aR:-1.1,aRf:-1.5,look:-.25}],[.67,{aR:-1.35,aRf:-2.0,look:-.05}],[.8,{aR:-1.1,aRf:-1.5,look:-.25}],[.92,{aR:-1.35,aRf:-2.0,look:-.05}],
   [1.3,{aL:-1.4,aLz:.2,aLf:-1.6,aR:-.6,aRz:-.4,aRf:-1.0,look:-.05}],[1.6,{aL:-.5,aLz:.4,aLf:-1.2,aR:-.5,aRz:-.5,aRf:-1.2,look:.2,lean:-.1}]],{hold:.1,rate:22});

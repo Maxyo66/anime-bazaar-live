@@ -301,6 +301,17 @@ G.fakekarakura=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x9ac4e8);K.sun(0xfff4e
  {const g=K.group();g.position.set(-34,0,-30);K.world(g);g.add(K.cyl(3.2,3.6,60,0xd8d0c0,0,30,0,10),K.cyl(3.8,3.8,1.2,0xb8b0a0,0,.6,0,10));for(let i=0;i<6;i++)g.add(K.cyl(3.3,3.3,.3,0xb8b0a0,0,8+i*9,0,10))}
  // a crater and broken slabs where a blow landed
  for(let i=0;i<8;i++){const s=K.box(.8+r()*.6,.12,.6+r()*.5,0x5a5c62,-4.5+r()*2,.15,8+r()*2);s.rotation.set(r()*.4,r()*3,r()*.4);K.world(s)}K.fog(0x9ac4e8,44,100)};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('fakekarakura',K=>{const T=K.T,r=K.rnd,c=[];
+ /* a zebra crossing and stop line behind the far fighter, a manhole, a storm drain, cracks from the fight, a traffic cone */
+ for(let x=-6.2;x<=2.5;x+=.9)c.push([.46,.012,2.4,0xe8e8e0,x,.02,-8.2]);c.push([9.4,.012,.26,0xe8e8e0,-1.9,.02,-6.4]);
+ K.world(K.cyl(.44,.44,.03,0x3a3a3e,-4.4,.02,-.9,14));K.world(K.cyl(.36,.36,.034,0x48484e,-4.4,.022,-.9,14));for(let k=0;k<4;k++)c.push([.6,.012,.04,0x2e2e32,-4.4,.042,-1.12+k*.15]);
+ c.push([.38,.02,.95,0x26262a,3.0,.02,2.0]);for(let k=0;k<5;k++)c.push([.34,.022,.05,0x5a5a60,3.0,.024,1.62+k*.19]);
+ K.crack(c,-6.9,-1.0,2.6,.45,0x34363c,.06);K.crack(c,2.0,-1.3,2.0,-2.6,0x34363c,.05);K.crack(c,-3.4,-4.6,2.2,1.25,0x34363c,.05);
+ for(let i=0;i<6;i++){const w=.14+r()*.2;c.push([w,.06,w*.8,[0x4a4c52,0x55575d][i%2],2.4+r()*1.4,.03,-2.2+r()*1.2,r()*3])}
+ {const g=K.group();g.position.set(3.5,0,-3.0);K.world(g);g.add(K.box(.42,.05,.42,0xd8602a,0,.025,0),K.cone(.17,.56,0xe8702a,0,.33,0,10),K.cyl(.11,.13,.08,0xf0f0ea,0,.3,0,10))}
+ K.scatter(c)});
 // Hueco Mundo: endless white sand under a black sky and a pale crescent moon, low dunes, white quartz trees with bare
 // crystal branches, bone-white rocks; the dome of Las Noches far off on the horizon
 G.hueco=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x08080e);K.sun(0xdde4ff,.62,[-4,10,3]);K.hemi(0x7078a0,0x3a3a42,.7);
@@ -318,6 +329,16 @@ G.hueco=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x08080e);K.sun(0xdde4ff,.62,[
  // the crescent moon and the far dome of Las Noches on the horizon
  {const m=K.group();m.position.set(-50,26,-40);K.world(m);m.add(K.cyl(4,4,.3,0xf4f4e8,0,0,0,24));m.children[0].rotation.x=Math.PI/2;m.add(K.cyl(3.6,3.6,.31,0x08080e,1.6,.8,.05,24));m.children[1].rotation.x=Math.PI/2;m.lookAt(0,0,0)}
  {const d=new T.Mesh(new T.SphereGeometry(18,16,8,0,Math.PI*2,0,Math.PI/2),K.M(0xe8e4d8));d.position.set(-70,-2,10);d.scale.y=.45;K.world(d)}K.fog(0x14141c,42,95)};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('hueco',K=>{const T=K.T,r=K.rnd,c=[];
+ /* wind ripples in the white sand, small clusters of quartz crystal pushing up, a bone-white rock */
+ for(let i=0;i<22;i++){const x=-8+r()*11,z=-9+r()*7;if(x+z>-3.6)continue;c.push([1.2+r()*1.6,.012,.05,0xb0aca0,x,.02,z,.7+(r()-.5)*.2])}
+ for(let i=0;i<10;i++){const x=1.8+r()*2.4,z=1.2+r()*2.2;c.push([1+r()*1.2,.012,.04,0xb0aca0,x,.02,z,.7+(r()-.5)*.2])}
+ const qz=(x,z,n)=>{const g=K.group();g.position.set(x,0,z);K.world(g);for(let k=0;k<n;k++){const h=.4+r()*.6,cr=K.cone(.1+r()*.06,h,k%2?0xe4ecfa:0xc8d6f0,(r()-.5)*.4,h/2,(r()-.5)*.4,5);cr.rotation.set((r()-.5)*.6,r()*3,(r()-.5)*.6);g.add(cr)}};
+ qz(-6.1,-1.9,5);qz(3.3,-2.1,4);qz(-3.0,-7.2,6);
+ {const rk=K.ball(.45,0xdcd8cc,-1.6,.2,5.0,0);rk.scale.set(1.3,.6,1);K.world(rk)}
+ K.scatter(c)});
 // the roof of Las Noches: the curved white top of the dome under a black sky and a crescent moon, its stone cracked,
 // a broken white tower jutting from it, the hole Ichigo and Ulquiorra blasted through to the sky
 G.lasnoches=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x06060c);K.sun(0xdce4ff,.65,[-4,10,3]);K.hemi(0x7078a0,0x30303a,.75);
@@ -334,6 +355,14 @@ G.lasnoches=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x06060c);K.sun(0xdce4ff,.
  // the hole blasted through the roof
  {const h=K.cyl(2.2,2.2,.04,0x08080c,-10,.03,9,14);K.world(h);for(let i=0;i<10;i++){const a=i/10*6.28;const s=K.box(.6,.25,.4,0xc8c4bc,-10+Math.cos(a)*2.35,.12,9+Math.sin(a)*2.35);s.rotation.y=-a;K.world(s)}}
  {const m=K.group();m.position.set(-50,26,-30);K.world(m);m.add(K.cyl(4,4,.3,0xf4f4e8,0,0,0,24));m.children[0].rotation.x=Math.PI/2;m.add(K.cyl(3.6,3.6,.31,0x06060c,1.6,.8,.05,24));m.children[1].rotation.x=Math.PI/2;m.lookAt(0,0,0)}K.fog(0x14141c,42,95)};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('lasnoches',K=>{const T=K.T,r=K.rnd,c=[];
+ /* the dome's white stone cracked by the fight, chips of it scattered, and a fallen drum of the broken tower */
+ K.crack(c,-7.2,-1.2,3.0,.35,0x9a98a4,.07);K.crack(c,-4.6,-5.6,2.8,1.0,0x9a98a4,.06);K.crack(c,1.8,-1.0,2.2,-2.3,0x9a98a4,.05);K.crack(c,-1.2,4.2,1.8,2.6,0x9a98a4,.05);
+ for(let i=0;i<14;i++){const w=.12+r()*.3;c.push([w,.08+r()*.18,w*.8,[0xe8e4dc,0xdcd8d0,0xd0ccc4][i%3],(i<7?3.1:-6.6)+(r()-.5)*1.6,.06,(i<7?-2.2:-3.4)+(r()-.5)*1.6,r()*3,(r()-.5)*.5,(r()-.5)*.5])}
+ {const d=K.cyl(.5,.5,1.8,0xeeeae2,-7.4,.5,-3.9,10);d.rotation.z=Math.PI/2;d.rotation.y=.6;K.world(d);const d2=K.box(1.1,.5,.9,0xe2ded6,-6.2,.25,-4.7);d2.rotation.set(.2,.4,.15);K.world(d2)}
+ K.scatter(c)});
 S3.groundFor=Object.assign(S3.groundFor||{},{'Sosuke Aizen':'fakekarakura','Hollow':'hueco','Ulquiorra':'lasnoches'});
 S3.meta=Object.assign(S3.meta||{},{kyoka:{d:.66,len:1.5},aizen_blade:{d:.36,len:1.3},hogyoku:{d:.55,len:1.6},kurohitsugi:{d:1.2,len:2.0,k:'big'},
  hollow_claw:{d:.42,len:1.4},hollow_regen:{d:.35,len:1.4,k:'quick'},cero:{d:.9,len:1.6,k:'big'},

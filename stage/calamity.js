@@ -288,7 +288,7 @@ G.gorteau=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x1a1610);K.sun(0xfff0d8,.8,
 
 // Kaguya's ice dimension: a silent world of ice - a pale blue frozen plain scored with cracks and drifted snow, jagged
 // clear-blue crystal spires leaning out of the ground, ice mountains on the horizon, flakes drifting down
-G.kaguyaice=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9ab4d0);K.sun(0xeef6ff,.7,[-4,10,6]);K.hemi(0xc8d8f0,0x5a7090,.55);K.fog(0xc8d8ea,46,120);
+G.kaguyaice=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9ab4d0);K.sun(0xeef6ff,.6,[-4,10,6]);K.hemi(0xb8c8e4,0x4a6080,.5);K.fog(0xc8d8ea,46,120);
  floorSlab(K,0xa8c4dc,0x98b4cc);
  const IC=[];for(let i=0;i<30;i++)for(let j=0;j<28;j++){if(r()<.4)continue;IC.push([1+r()*.5,.02,1+r()*.5,[0xb0cae0,0xa2bed8,0xbad2e6,0x9cb8d2][Math.floor(r()*4)],-20+i*1.0+r()*.3,.012,-14+j*1.0+r()*.3])}K.scatter(IC);
  // cracks in the ice: long thin dark-blue lines in forks (long, not dots)
@@ -579,7 +579,7 @@ function liesDown(K,f,t0,dir,o={}){const kit=KIT();kit.topple(K,f,t0,dir,o.d||.5
 const CINE={};const SS=()=>S3._st&&S3._st();
 function cineState(){const s=SS();if(!s)return null;if(!s.cine){const V=S3.VIEW0||{yaw:Math.PI/4,pitch:Math.PI/6};s.cine={yaw:V.yaw,pitch:V.pitch,z:1,w:0,at:new THREE.Vector3(),tok:0}}return s.cine}
 function cineApply(s,c){if(s.space)return;const v=S3.view;v.yaw=c.yaw;v.pitch=c.pitch;S3.aimCam();const cam=s.cam;cam.updateMatrixWorld();
- const sz=s.R.getSize(new THREE.Vector2()),gz=s.gz||1,asp=sz.x/sz.y;let hh=3.05;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;const cy0=1.95*gz,u0=2*hh/sz.y;
+ const sz=s.R.getSize(new THREE.Vector2()),gz=s.gz||1,asp=sz.x/sz.y;let hh=3.05;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;const cy0=(S3.CAMY||1.95)*gz,u0=2*hh/sz.y;
  const rx=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),uy=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
  const fx=c.at.dot(rx),fy=c.at.dot(uy),cx=fx*c.w,cy=cy0+(fy-cy0)*c.w,H=hh*c.z;cam.left=cx-H*asp;cam.right=cx+H*asp;cam.top=cy+H;cam.bottom=cy-H;cam.updateProjectionMatrix();s.unit=u0*c.z;s.dirty=1}
 // o: {yaw (offset from the default), pitch (absolute, radians), z (zoom: <1 closer, >1 wider), at: Vector3 or ()=>Vector3, w (how

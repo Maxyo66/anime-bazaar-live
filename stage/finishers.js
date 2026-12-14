@@ -193,6 +193,10 @@ function planetGeo(K,R,kind,half){const T=K.T;const g=half?new T.SphereGeometry(
  for(let i=0;i<P.count;i+=3){let cx=0,cy=0,cz=0;for(let j=0;j<3;j++){cx+=P.getX(i+j);cy+=P.getY(i+j);cz+=P.getZ(i+j)}cx/=3*R;cy/=3*R;cz/=3*R;const n=noise(cx*2.2,cy*2.2,cz*2.2,kind==='namek'?3:1);
   let h=n>.75?pal.hi:n>.45?pal.land2:n>.2?pal.land:n>-.1?pal.sea:pal.sea2;if(cy<-.86)h=pal.ice;c.setHex(h);for(let j=0;j<3;j++)col.push(c.r,c.g,c.b)}
  ng.setAttribute('color',new T.Float32BufferAttribute(col,3));ng.computeVertexNormals();return ng}
+// FLASH-1214 (Max: photosensitivity-safe, no flashbangs): the cloud veil of the climb to space used to reach 90-95% of
+// a near-white colour, so Goku's, Saitama's, Frieza's and Boros's finishers whited out the whole screen for a moment.
+// It is capped and toned down to an atmosphere blue haze; tests/stage_flash.cjs keeps every finisher under the limit.
+const VEILMAX=.62,VEILTONE=.8;
 function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(o.dur||2.6)*1.25;s.space=1;s.scene.fog=null;
  const dir=s.camBase.clone().normalize(),up=s.camUp.clone(),Pc=K.V(0,-R,0);const asp=(s.cam.right-s.cam.left)/(s.cam.top-s.cam.bottom),H0=(s.cam.top-s.cam.bottom)/2,H1=R*(o.fit||1.45),c0=up.clone().multiplyScalar((s.cam.top+s.cam.bottom)/2);
  const P={R,Pc,root:K.group()};P.root.position.copy(Pc);const M=new T.MeshToonMaterial({vertexColors:true,gradientMap:s.grad});
@@ -236,7 +240,7 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
  // the way), so a mark left along the attack's line lies across the planet's face in the same screen direction the
  // attack went, instead of running off over the horizon (Max 12-13: zoom-outs must line up with the attack)
  if(o.face){const sn=o.face.clone().sub(Pc).normalize();P.faceAx=sn.clone().cross(dir).normalize();P.faceTh=Math.acos(Math.max(-1,Math.min(1,sn.dot(dir))))*(o.faceK??.8);P.faceQ=new T.Quaternion()}
- const veil=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:o.veilCol??(kind==='namek'?0xe8f4ee:0xeef2f8),transparent:true,opacity:0,depthTest:false,depthWrite:false}));veil.renderOrder=999;veil.castShadow=false;veil.visible=false;K.add(veil,(e)=>e.t<(dur+.2)||(veil.visible=false));
+ const veil=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:o.veilCol??(kind==='namek'?0xe8f4ee:0xeef2f8),transparent:true,opacity:0,depthTest:false,depthWrite:false}));veil.renderOrder=999;veil.castShadow=false;veil.visible=false;veil.material.color.multiplyScalar(VEILTONE);K.add(veil,(e)=>e.t<(dur+.2)||(veil.visible=false));
  // the stage does not linger as a flat block of buildings over the globe (Max 12-12): as the view pulls out, every
  // building, rock and tree of the stage wraps round the curve of the planet (each piece carried to the same arc
  // distance on the sphere and tilted to stand on it, so the far scenery sinks under the horizon), and settles flat
@@ -257,7 +261,7 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
   // so the hand-over never pops; it peaks exactly at the switch and thins away as the planet comes clear
   // the stage does not linger as a little block on the globe (Max 12-12): as the planet comes in, every building,
   // tree and rock of the stage settles flat into the surface (world squashed to nothing) and is gone before the veil clears
-  {const x=Math.log(H/(R*.3))/.42,op=(o.veil??.9)*Math.exp(-x*x/2);veil.visible=op>.01;veil.material.opacity=op;veil.position.copy(s.camBase).addScaledVector(dir,-2);veil.quaternion.copy(s.cam.quaternion);veil.scale.set(H*asp*2.2,H*2.2,1)}P.stars.visible=H>R*.25;const showStage=H<R*.6;s.world.visible=s.decals.visible=showStage;bendStage(H);if(P.clouds)P.clouds.visible=!showStage;pre.forEach(c=>{if(c!==P.root&&c!==P.stars&&!c.userData.inSpace)c.visible=showStage});s.scene.children.forEach(c=>{if(c.userData.amb&&!c.userData.inSpace)c.visible=showStage});if(!showStage)s.fxRoot.children.forEach(c=>{if(c!==P.root&&c!==P.stars&&c!==veil&&!c.userData.inSpace&&c.visible&&!pre.includes(c))c.visible=false});['a','b'].forEach(k=>{if(s.f[k].o)s.f[k].o.visible=H<R*.35&&!s.f[k].flags.hidden});
+  {const x=Math.log(H/(R*.3))/.42,op=Math.min(VEILMAX,o.veil??.9)*Math.exp(-x*x/2);veil.visible=op>.01;veil.material.opacity=op;veil.position.copy(s.camBase).addScaledVector(dir,-2);veil.quaternion.copy(s.cam.quaternion);veil.scale.set(H*asp*2.2,H*2.2,1)}P.stars.visible=H>R*.25;const showStage=H<R*.6;s.world.visible=s.decals.visible=showStage;bendStage(H);if(P.clouds)P.clouds.visible=!showStage;pre.forEach(c=>{if(c!==P.root&&c!==P.stars&&!c.userData.inSpace)c.visible=showStage});s.scene.children.forEach(c=>{if(c.userData.amb&&!c.userData.inSpace)c.visible=showStage});if(!showStage)s.fxRoot.children.forEach(c=>{if(c!==P.root&&c!==P.stars&&c!==veil&&!c.userData.inSpace&&c.visible&&!pre.includes(c))c.visible=false});['a','b'].forEach(k=>{if(s.f[k].o)s.f[k].o.visible=H<R*.35&&!s.f[k].flags.hidden});
   if(o.face&&P.faceAx.lengthSq()>.5){P.faceQ.setFromAxisAngle(P.faceAx,P.faceTh*smooth01((H-R*.25)/(R*1.1)));P.root.quaternion.copy(P.faceQ)}
   if(o.tick)o.tick(u,e.t,H);return e.t<dur});
  // a blast at the stage spot: a dome of light swelling over the surface, then a pressure band racing round the globe
@@ -405,13 +409,26 @@ function blastWorld(K,C,R,speed){const s=ST(),T=K.T,box=new T.Box3(),c=K.V(),sz=
  for(const o of [...s.world.children]){if(!o.visible)continue;if(o.isInstancedMesh){const M=new T.Matrix4(),P=K.V(),Q=new T.Quaternion(),S=K.V();for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(P,Q,S);if((S.y<.05&&S.x>.3)||(S.x===0&&S.y===0))continue;const dd=Math.hypot(P.x-C.x,P.z-C.z);if(dd>R)continue;const P2=P.clone(),Q2=Q.clone();K.at(dd/speed,()=>{M.compose(P2,Q2,K.V(0,0,0));o.setMatrixAt(i,M);o.instanceMatrix.needsUpdate=true})}continue}
   box.setFromObject(o);if(box.isEmpty())continue;box.getCenter(c);box.getSize(sz);if(((sz.x>9||sz.z>9)&&sz.y<3)||sz.x>30||sz.z>30||box.max.y<.1)continue;const dd=Math.max(0,Math.hypot(c.x-C.x,c.z-C.z)-Math.max(sz.x,sz.z)*.4);if(dd>R)continue;
   const cc=c.clone(),dir=cc.clone().sub(C).setY(0).normalize();K.at(dd/speed,()=>{K.dust(cc.clone().setY(.3),4,.5,0x8a867e,1.2);tearApart(K,o,dir,C)})}}
-function tearApart(K,o,f,A){const T=K.T;o.updateMatrixWorld(true);const ms=[];o.traverse(m=>{if(m.isMesh&&m.visible&&!m.isInstancedMesh)ms.push(m)});o.visible=false;
+// PERF-1214 (Max: fights must run smoothly): a building torn apart used to become hundreds of separate block meshes,
+// one draw call each - Boros's finisher peaked at ~3,700 draw calls. Box-shaped pieces now fly as instances of one
+// shared debris mesh per stage (one draw call for all of them, each keeping its own colour, size and tumble).
+function debris(K){const s=ST(),T=K.T;if(s.debris&&s.debris.im.parent)return s.debris;
+ const N=4000,im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshToonMaterial({color:0xffffff,gradientMap:s.grad}),N);im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(N*3),3);im.count=0;im.castShadow=true;im.receiveShadow=false;im.frustumCulled=false;
+ const L=[],M=new T.Matrix4(),E=new T.Euler(),Q=new T.Quaternion(),col=new T.Color();
+ const D={im,add(p,q,sc,c,go,big){if(L.length>=N)return null;const it={p:p.clone(),r:new T.Euler().setFromQuaternion(q),sc:sc.clone(),c,go:K.now()+go,v:null,w:null,big,age:0};L.push(it);return it}};
+ K.add(im,(e,dt)=>{dt=Math.min(dt||.016,.05);const now=K.now();for(let i=L.length-1;i>=0;i--){const it=L[i];if(now>=it.go){if(!it.v){it.v=it.f.clone().multiplyScalar((it.big?12:16)+Math.random()*10).add(K.V((Math.random()-.5)*4,2+Math.random()*5,(Math.random()-.5)*4));it.w=K.V((Math.random()-.5)*6,(Math.random()-.5)*3,(Math.random()-.5)*6)}
+    it.age+=dt;it.v.y-=7*dt;it.p.addScaledVector(it.v,dt);it.r.x+=it.w.x*dt;it.r.y+=it.w.y*dt;it.r.z+=it.w.z*dt;if(it.age>7||it.p.y<-40){L[i]=L[L.length-1];L.pop()}}}
+  for(let i=0;i<L.length;i++){const it=L[i];Q.setFromEuler(it.r);M.compose(it.p,Q,it.sc);im.setMatrixAt(i,M);col.setHex(it.c);im.setColorAt(i,col)}im.count=L.length;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;return true});
+ s.debris=D;return D}
+function tearApart(K,o,f,A){const T=K.T;o.updateMatrixWorld(true);const ms=[];o.traverse(m=>{if(m.isMesh&&m.visible&&!m.isInstancedMesh)ms.push(m)});o.visible=false;const D=debris(K);
  const bb=new T.Box3(),c=K.V(),sz=K.V();const fling=(m,p,big)=>{const al=p.clone().sub(A).dot(f);const v=f.clone().multiplyScalar((big?12:16)+Math.random()*10).add(K.V((Math.random()-.5)*4,2+Math.random()*5,(Math.random()-.5)*4)),w=K.V((Math.random()-.5)*6,(Math.random()-.5)*3,(Math.random()-.5)*6);
   K.add(m,(e,dt)=>{dt=Math.min(dt||.016,.05);v.y-=7*dt;m.position.addScaledVector(v,dt);m.rotation.x+=w.x*dt;m.rotation.y+=w.y*dt;m.rotation.z+=w.z*dt;return e.t<7&&m.position.y>-40})};
+ const Q0=new T.Quaternion(),P=K.V(),S=K.V(),Qw=new T.Quaternion();
  let n=0;for(const m of ms){bb.setFromObject(m);bb.getCenter(c);bb.getSize(sz);const col=m.material&&m.material.color?m.material.color.getHex():0x8a867e;
   if(sz.x*sz.y*sz.z>1.5&&n<260){const nx=Math.max(1,Math.min(4,Math.round(sz.x/1.3))),ny=Math.max(1,Math.min(6,Math.round(sz.y/1.3))),nz=Math.max(1,Math.min(4,Math.round(sz.z/1.3)));
-   for(let ix=0;ix<nx;ix++)for(let iy=0;iy<ny;iy++)for(let iz=0;iz<nz;iz++){const px=sz.x/nx,py=sz.y/ny,pz=sz.z/nz;const b=K.box(px*.96,py*.96,pz*.96,col);b.position.set(bb.min.x+px*(ix+.5),bb.min.y+py*(iy+.5),bb.min.z+pz*(iz+.5));b.castShadow=true;K.s.fxRoot.add(b);
-    const al=b.position.clone().sub(A).dot(f)-c.clone().sub(A).dot(f);n++;K.at(Math.max(0,al)/30+iy*.012,()=>fling(b,b.position,true))}}
+   for(let ix=0;ix<nx;ix++)for(let iy=0;iy<ny;iy++)for(let iz=0;iz<nz;iz++){const px=sz.x/nx,py=sz.y/ny,pz=sz.z/nz;const bp=K.V(bb.min.x+px*(ix+.5),bb.min.y+py*(iy+.5),bb.min.z+pz*(iz+.5));
+    const al=bp.clone().sub(A).dot(f)-c.clone().sub(A).dot(f);n++;const it=D.add(bp,Q0,K.V(px*.96,py*.96,pz*.96),col,Math.max(0,al)/30+iy*.012,true);if(it)it.f=f.clone()}}
+  else if(m.geometry&&m.geometry.type==='BoxGeometry'&&!Array.isArray(m.material)&&!(m.material&&m.material.transparent)&&!m.children.length){const g=m.geometry.parameters;m.matrixWorld.decompose(P,Qw,S);const it=D.add(P,Qw,K.V(g.width*S.x,g.height*S.y,g.depth*S.z),col,0,false);if(it)it.f=f.clone();else{const q=m.clone();q.matrixAutoUpdate=true;q.position.copy(P);q.quaternion.copy(Qw);q.scale.copy(S);K.s.fxRoot.add(q);fling(q,q.position,false)}}
   else{const q=m.clone();q.matrixAutoUpdate=true;m.getWorldPosition(q.position);m.getWorldQuaternion(q.quaternion);m.getWorldScale(q.scale);K.s.fxRoot.add(q);fling(q,q.position,false)}}}
 // Saitama: Serious Series - Serious Punch, staged like the Genos spar (ep. 6): the punch itself lands, then a beat of
 // stillness, then its wind pressure goes off down the line - the road behind the enemy is scoured to the bedrock in a
@@ -428,6 +445,19 @@ function mergedRubble(K,boxes,tris){const T=K.T,s=ST(),pos=[],nor=[],col=[],c=ne
  for(const t of (tris||[])){c.setHex(t.col);for(const p of t.tri){pos.push(...p);nor.push(0,1,0);col.push(c.r,c.g,c.b)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
  const m=new T.Mesh(g,mergedRubble.mat&&mergedRubble.mat.userData.grad===s.grad?mergedRubble.mat:(mergedRubble.mat=Object.assign(new T.MeshToonMaterial({vertexColors:true,gradientMap:s.grad}),{userData:{grad:s.grad}})));m.castShadow=true;m.receiveShadow=false;return m}
+// PERF-1214: bake a group of plain meshes into one vertex-coloured geometry in the group's own frame
+function bakeGeo(K,g){const T=K.T;g.updateMatrixWorld(true);const inv=new T.Matrix4().copy(g.matrixWorld).invert(),pos=[],nor=[],col=[],c=new T.Color(),M=new T.Matrix4(),N3=new T.Matrix3(),v=new T.Vector3();
+ g.traverse(m=>{if(!m.isMesh)return;const geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry,p=geo.attributes.position,n=geo.attributes.normal;M.multiplyMatrices(inv,m.matrixWorld);N3.getNormalMatrix(M);c.copy(m.material.color);
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(M);pos.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(N3).normalize();nor.push(v.x,v.y,v.z);col.push(c.r,c.g,c.b)}});
+ const out=new T.BufferGeometry();out.setAttribute('position',new T.Float32BufferAttribute(pos,3));out.setAttribute('normal',new T.Float32BufferAttribute(nor,3));out.setAttribute('color',new T.Float32BufferAttribute(col,3));return out}
+// PERF-1214: one shadow-casting vertex-coloured mesh in place of a static group of plain meshes
+function bakedMesh(K,g){const s=ST();if(!bakedMesh.mat||bakedMesh.mat.userData.grad!==s.grad)bakedMesh.mat=Object.assign(new K.T.MeshToonMaterial({vertexColors:true,gradientMap:s.grad}),{userData:{grad:s.grad}});const m=new K.T.Mesh(bakeGeo(K,g),bakedMesh.mat);m.castShadow=true;m.receiveShadow=false;return m}
+// PERF-1214: many small identical props (sprouts, flowers, leaves) drawn as one instanced mesh per prototype instead of
+// one mesh per part; add(key,build,pos,rotY,grow) builds the prototype group once per key, grow(age) gives its scale
+function propField(K,cap=256){const T=K.T,s=ST(),P=new Map(),M=new T.Matrix4(),S=K.V(),Y=K.V(0,1,0),root=K.group();const mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:s.grad});
+ const F={add(key,build,p,ry,grow){let e=P.get(key);if(!e){const im=new T.InstancedMesh(bakeGeo(K,build()),mat,cap);im.count=0;im.castShadow=false;im.receiveShadow=false;im.frustumCulled=false;root.add(im);e={im,L:[]};P.set(key,e)}
+  if(e.L.length<cap)e.L.push({p:p.clone(),q:new T.Quaternion().setFromAxisAngle(Y,ry),t0:K.now(),grow})}};
+ K.add(root,()=>{const now=K.now();for(const e of P.values()){const L=e.L;for(let i=0;i<L.length;i++){const it=L[i];S.setScalar(Math.max(.001,it.grow(now-it.t0)));M.compose(it.p,it.q,S);e.im.setMatrixAt(i,M)}e.im.count=L.length;e.im.instanceMatrix.needsUpdate=true}return true});return F}
 // the Serious Punch's swath (Max 12-13: "the ground is only halfway destroyed when saitama wins"): the wind pressure
 // rips the street down the line to bedrock as ONE continuous gouge with no gaps or pits - widening fast from the fist,
 // jagged broken edges, gouge streaks scored along the line, and the torn-up paving shoved up in heaped, broken lips
@@ -941,17 +971,17 @@ function darkYoung(K,S){const T=K.T,g=K.group(),body=K.group();g.add(body);const
  // the mouths: pink-red, ringed with teeth, opening and closing on their own beat
  const M=[];for(let i=0;i<5;i++){const a=(i/5)*Math.PI*2+.4,y=2.8+(i%3)*.8;const m=K.group();m.position.set(Math.sin(a)*1.18,y,Math.cos(a)*1.18);m.rotation.y=a;
   const lip=K.ball(.34,0xa83a52,0,0,0,1);lip.scale.set(1.1,.7,.35);const inner=K.ball(.26,0x2a0610,0,0,.07,1);inner.scale.set(1,.6,.3);m.add(lip,inner);
-  for(let k=0;k<8;k++){const ta=k/8*Math.PI*2;const t=K.cyl(.0,.045,.14,0xeee8d8,Math.cos(ta)*.28,Math.sin(ta)*.17,.1,4);t.rotation.z=ta+Math.PI/2;m.add(t)}
+  const tg=K.group();for(let k=0;k<8;k++){const ta=k/8*Math.PI*2;const t=K.cyl(.0,.045,.14,0xeee8d8,Math.cos(ta)*.28,Math.sin(ta)*.17,.1,4);t.rotation.z=ta+Math.PI/2;tg.add(t)}m.add(bakedMesh(K,tg))
   const dr=K.cyl(.015,.008,.5,0xd8c8d8,0,-.35,.12,4);dr.material=K.BM(0xd8c8d8,.6);m.add(dr);body.add(m);M.push([lip,inner,i*1.7])}
  // five goat legs, each two thick segments ending in a cloven hoof
  const LG=[];for(let i=0;i<5;i++){const a=i/5*Math.PI*2+Math.PI/5;const hip=K.V(Math.sin(a)*.55,2.2,Math.cos(a)*.55),knee=K.V(Math.sin(a)*1.45,1.35,Math.cos(a)*1.45),foot=K.V(Math.sin(a)*1.65,.12,Math.cos(a)*1.65);
-  const lg=K.group();const seg=(A,B,r1,r2)=>{const d=B.clone().sub(A),c=K.cyl(r2,r1,d.length(),BL,0,0,0,8);c.position.copy(A).lerp(B,.5);c.quaternion.setFromUnitVectors(K.V(0,1,0),d.normalize());c.receiveShadow=false;lg.add(c)};
-  seg(hip,knee,.34,.26);seg(knee,foot,.24,.16);lg.add(K.ball(.28,BL2,knee.x,knee.y,knee.z,1));
-  for(const sx of [-1,1]){const h=K.box(.16,.24,.3,HOOF);h.position.copy(foot).add(K.V(Math.cos(a)*sx*.09,-.02,-Math.sin(a)*sx*.09));h.rotation.y=a;lg.add(h)}
-  body.add(lg);LG.push([lg,a])}
+  const lg=K.group(),lp=K.group();const seg=(A,B,r1,r2)=>{const d=B.clone().sub(A),c=K.cyl(r2,r1,d.length(),BL,0,0,0,8);c.position.copy(A).lerp(B,.5);c.quaternion.setFromUnitVectors(K.V(0,1,0),d.normalize());c.receiveShadow=false;lp.add(c)};
+  seg(hip,knee,.34,.26);seg(knee,foot,.24,.16);lp.add(K.ball(.28,BL2,knee.x,knee.y,knee.z,1));
+  for(const sx of [-1,1]){const h=K.box(.16,.24,.3,HOOF);h.position.copy(foot).add(K.V(Math.cos(a)*sx*.09,-.02,-Math.sin(a)*sx*.09));h.rotation.y=a;lp.add(h)}
+  lg.add(bakedMesh(K,lp));body.add(lg);LG.push([lg,a])}
  // the crown of tentacles: chains of tapering segments that writhe
  const TN=[];for(let i=0;i<11;i++){const a=i/11*Math.PI*2,root=K.group();root.position.set(Math.sin(a)*.45,5.6,Math.cos(a)*.45);root.rotation.set(Math.cos(a)*.7,0,-Math.sin(a)*.7);body.add(root);let par=root;const segs=[];
-  for(let k=0;k<6;k++){const L=.55-k*.05,r=.16-k*.022;const j=K.group();j.position.y=k?(.55-(k-1)*.05):0;par.add(j);const c=K.cyl(Math.max(.02,r-.02),r,L,k%2?BL:BL2,0,L/2,0,6);c.receiveShadow=false;j.add(c);segs.push(j);par=j}TN.push([segs,i*1.3])}
+  for(let k=0;k<6;k++){const L=.55-k*.05,r=.16-k*.022;const j=K.group();j.position.y=k?(.55-(k-1)*.05):0;par.add(j);const c=K.cyl(Math.max(.02,r-.02),r,L,k%2?BL:BL2,0,L/2,0,6);c.receiveShadow=false;c.castShadow=k<3;j.add(c);segs.push(j);par=j}TN.push([segs,i*1.3])}
  g.scale.setScalar(S);g.userData.upd=(t,open)=>{TN.forEach(([sg,ph])=>sg.forEach((j,k)=>{j.rotation.x=Math.sin(t*1.6+ph+k*.6)*.32;j.rotation.z=Math.cos(t*1.3+ph*1.4+k*.5)*.3}));
   M.forEach(([l,inn,ph])=>{const o=.6+.4*Math.max(open||0,(Math.sin(t*2.2+ph)+1)/2);l.scale.y=.7*o;inn.scale.y=.6*o})};g.userData.body=body;g.userData.legs=LG;return g}
 // a real tree knocked over: it pivots on its roots, speeds up as it goes (a falling pole), lands, bounces once and its
@@ -1104,7 +1134,7 @@ FIN.maomao=(K,me,foe)=>{const f=fwd(K,me);const d=MV.dust_explosion?MV.dust_expl
 // Misaka: the Railgun - the coin leaves at three times the speed of sound: a narrow glowing furrow is torn down the
 // yard behind it and Accelerator is carried off his feet along it, down the open line between the tracks, and comes down
 // hard in a crater of ballast at the far end (nothing stands in the way on that line, so nothing else breaks)
-FIN.misaka=(K,me,foe)=>{const f=fwd(K,me);const d=MV.railgun?MV.railgun(K,me,foe)||.95:.95;const W=null;const A=foe.pos.clone(),wp=A.clone().addScaledVector(f,4).setY(1),far=A.clone().addScaledVector(f,7).setY(.12);let hit=0;
+FIN.misaka=(K,me,foe)=>{const f=fwd(K,me);const d=MV.railgun?MV.railgun(K,me,foe,{big:1})||.95:.95;const W=null;const A=foe.pos.clone(),wp=A.clone().addScaledVector(f,4).setY(1),far=A.clone().addScaledVector(f,7).setY(.12);let hit=0;
  K.at(d,()=>{const s0=me.pos.clone().addScaledVector(f,.8).setY(0);for(let i=0;i<22;i++)K.at(i*.012,()=>{const q=s0.clone().addScaledVector(f,i*.5);const m=K.box(.34,.02,.52,0x2a1a12);m.position.copy(q).setY(.012);m.castShadow=false;m.receiveShadow=false;K.add(m,()=>true);
    const gl=K.box(.16,.02,.52,0xff8a3a);gl.material=K.BM(0xffa040,.9);gl.position.copy(q).setY(.026);gl.castShadow=false;K.add(gl,(e)=>{gl.material.opacity=.8*Math.max(0,1-e.t/.45);return e.t<.45});if(i%2)pebbles(K,q.clone().setY(.1),3,[0x5a4a3a,0x3a2e24],K.V(0,1,0),2);if(i%3==0)chunks(K,q.clone().setY(.08),2,[0x4a3424,0x3a2a1c,0x6a6a70],2.6,.16,K.V(0,1,0).addScaledVector(f,.5))})});
  fly(K,foe,d,.5,k=>A.clone().setY(1).lerp(far.clone().setY(1),Math.min(1,k*1.25)).setY(k<.8?1:lerp(1,.12,(k-.8)/.2)),{spin:-4*Math.sign(f.z),lie:1,tick:(k)=>{if(!hit&&W&&W.gate(foe,f.clone().multiplyScalar(9),.62,{cracks:5},.35)){hit=1;const ring=new K.T.Mesh(new K.T.RingGeometry(.3,.46,16),K.BM(0xffa040,.9));ring.position.copy(wp.clone().addScaledVector(f,-.13));ring.lookAt(wp.clone().addScaledVector(f,-2));ring.castShadow=false;K.add(ring,(e)=>{ring.material.opacity=.9*Math.max(0,1-e.t/3.5);return e.t<3.5})}},
@@ -1454,12 +1484,13 @@ FIN.shinra=(K,me,foe)=>{const f=fwd(K,me),T=K.T,SH=S3.shn,home=me.pos.clone(),A=
    cracks(K,P,10,3.6);for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const sl=K.box(.5,.1,.36,G[i%3]);sl.position.copy(P).add(K.V(Math.cos(a)*1.6,.32,Math.sin(a)*1.6));sl.rotation.set(Math.sin(a)*.5,-a,Math.cos(a)*.5);K.add(sl,()=>true)}});
   // life bursts out: a wave of grass, vines and flowers racing outward, strongest toward the enemy
   K.at(1.6,()=>{const FL=[0xff7ab8,0xffe066,0xffffff,0xff9a4a,0xc88aff];const GR=[0x3aa84a,0x4ac05a,0x2a8a3a];
+   const SPR=propField(K,80);
    for(let i=0;i<240;i++){const a=Math.random()*Math.PI*2,fw=Math.cos(a)*f.x+Math.sin(a)*f.z,r=1.2+Math.random()*(fw>.3?7.5:3.6);const q=P.clone().add(K.V(Math.cos(a)*r,0,Math.sin(a)*r));const del=r/9;
-    K.at(del,()=>{const g=K.group();g.position.copy(q).setY(.07);g.rotation.y=Math.random()*6;const kind=i%3;
-     if(kind===0){for(let j=0;j<4;j++){const b=K.cyl(.0,.03,.22+Math.random()*.18,GR[j%3],(j-1.5)*.04,.12,0,4);b.rotation.z=(j-1.5)*.25;g.add(b)}}
-     else if(kind===1){const st=K.cyl(.012,.012,.26,0x3a8a3a,0,.13,0,4);g.add(st);const col=FL[i%5];for(let j=0;j<5;j++){const pt=K.box(.07,.02,.04,col);const pa=j/5*Math.PI*2;pt.position.set(Math.cos(pa)*.05,.27,Math.sin(pa)*.05);pt.rotation.y=-pa;g.add(pt)}g.add(K.box(.04,.03,.04,0xffd040,0,.28,0))}
-     else{const lf=K.box(.16,.02,.08,GR[i%3],0,.05,0);lf.rotation.z=.4;g.add(lf);const lf2=K.box(.14,.02,.07,GR[(i+1)%3],0,.07,0);lf2.rotation.set(0,1.6,-.4);g.add(lf2)}
-     g.traverse(x=>{if(x.isMesh){x.castShadow=false;x.receiveShadow=false}});g.scale.setScalar(.01);K.add(g,(e)=>{g.scale.setScalar(2.4*Math.max(.01,easeOut(clamp01(e.t/.25))*(1+(e.t<.35?.25*Math.sin(e.t/.35*Math.PI):0))));return true})})}
+    K.at(del,()=>{const kind=i%3,key=kind===0?'g'+(i%4):kind===1?'f'+(i%5):'l'+(i%3);
+     SPR.add(key,()=>{const g=K.group();if(kind===0){for(let j=0;j<4;j++){const b=K.cyl(.0,.03,.22+Math.random()*.18,GR[j%3],(j-1.5)*.04,.12,0,4);b.rotation.z=(j-1.5)*.25;g.add(b)}}
+      else if(kind===1){const st=K.cyl(.012,.012,.26,0x3a8a3a,0,.13,0,4);g.add(st);const col=FL[i%5];for(let j=0;j<5;j++){const pt=K.box(.07,.02,.04,col);const pa=j/5*Math.PI*2;pt.position.set(Math.cos(pa)*.05,.27,Math.sin(pa)*.05);pt.rotation.y=-pa;g.add(pt)}g.add(K.box(.04,.03,.04,0xffd040,0,.28,0))}
+      else{const lf=K.box(.16,.02,.08,GR[i%3],0,.05,0);lf.rotation.z=.4;g.add(lf);const lf2=K.box(.14,.02,.07,GR[(i+1)%3],0,.07,0);lf2.rotation.set(0,1.6,-.4);g.add(lf2)}return g},
+      q.clone().setY(.07),Math.random()*6,(t)=>2.4*Math.max(.01,easeOut(clamp01(t/.25))*(1+(t<.35?.25*Math.sin(t/.35*Math.PI):0))))})}
    // the surge itself: a rolling wall of leaves and petals driving down the line
    for(let i=0;i<70;i++)K.at(i*.008,()=>{const m=K.box(.26,.05,.16,i%4?GR[i%3]:FL[i%5]);m.castShadow=false;m.position.copy(P).addScaledVector(sd,(Math.random()-.5)*2.4).setY(.2+Math.random()*1.4);const v=f.clone().multiplyScalar(7+Math.random()*5).add(K.V((Math.random()-.5)*2,1+Math.random()*2,(Math.random()-.5)*2));
     K.add(m,(e,dt)=>{dt=dt||.016;v.y-=3*dt;m.position.addScaledVector(v,dt);m.rotation.x+=dt*6;m.rotation.y+=dt*4;return e.t<1.6})})});

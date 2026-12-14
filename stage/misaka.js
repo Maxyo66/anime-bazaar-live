@@ -20,7 +20,7 @@ function tokiwadai(K,o){const {g,b}=person(K,{top:o.top||BLS,pants:o.leg||SK,sle
  const sk=K.group();sk.position.y=.08;b.body.add(sk);for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const p=K.box(.12,.26,.03,i%2?(o.skirt||SKT):(o.skirt2||0x5a5a64),Math.sin(a)*.17,-.11,Math.cos(a)*.13);p.rotation.y=a;p.rotation.x=.12*Math.cos(a);sk.add(p)}b.skirt=sk;
  const H=b.legH||o.legH||.7;for(const k of ['lLk','lRk'])if(b[k])b[k].add(K.box(.15,H*.2,.17,0xf4f4f0,0,-H*.4,0));return {g,b}}
 // a coin, chunky enough to read
-const coin=K=>{const c=K.cyl(.085,.085,.03,0xe8c050,0,0,0,10);c.castShadow=false;return c};
+const coin=K=>{const c=K.cyl(.13,.13,.035,0xf0c858,0,0,0,10);c.castShadow=false;return c};
 // a crackle of pale blue electricity running over a fighter for dur seconds
 function crackle(K,me,dur=.6,col=EL,r=.6){const o0=me.o;K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.5)zap(K,me.pos.clone().add(K.V(0,.4+Math.random()*1.0,0)),r*.7,1,Math.random()<.5?col:WHITE,.12);return e.t<dur})}
 const bangs=(K,me)=>{me.o.updateMatrixWorld(true);return me.b.head.localToWorld(K.V(0,.3,.12))};
@@ -53,11 +53,11 @@ F.misaka_l6={height:1.61,build:K=>{const {g,b}=tokiwadai(K,{top:L6,vest:L6b,skir
 // Railgun (the card: Misaka's fist thrust out, a coin on her thumb, lightning running up her arm): she flips a coin up,
 // it spins and drops onto her thumb as she thrusts the arm out straight; blue electricity runs down the arm, and she
 // flicks it - an orange streak tears across the stage into the enemy
-MV.railgun=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const c=coin(K);
+MV.railgun=(K,me,foe,o={})=>{const o0=me.o,f=fwd(K,me),big=!!(o&&o.big);hold(K,me,1.6);const c=coin(K);
  swing(K,me,[[0,REST],[.2,{aR:-.9,aRz:-.2,aRf:-1.2,look:-.2}],[.55,{aR:-.9,aRz:-.2,aRf:-1.0,look:-.3}],[.75,{aR:-1.57,aRz:.05,aRf:0,twist:-.3,lean:.05,lL:-.25,lR:.25,look:0,aL:-.2,aLz:.3},'out'],[1.2,{aR:-1.57,aRz:.05,aRf:0,twist:-.3,lean:-.05}],[1.5,REST]],{hold:.05,rate:30});
  K.at(.2,()=>{if(me.o!==o0)return;const a=K.hand(me,'aR');c.position.copy(a);K.add(c,(e)=>{if(me.o!==o0)return false;if(e.t<.5){c.position.copy(a);c.position.y+=Math.sin(e.t/.5*Math.PI)*.9;c.rotation.x+=.6}else c.position.copy(K.hand(me,'aR')).add(K.V(0,.05,0));return e.t<.75})});
  K.at(.6,()=>crackle(K,me,.6,EL,.5));K.at(.6,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.7){me.o.updateMatrixWorld(true);const p=me.b.aRf.localToWorld(K.V(0,-Math.random()*.3,0));zap(K,p,.25,1,Math.random()<.5?EL:WHITE,.1)}return e.t<.4}));
- K.at(.95,()=>{if(me.o!==o0)return;const a=K.hand(me,'aR').addScaledVector(f,.1),b2=K.chest(foe).addScaledVector(f,.8);railShot(K,a,b2,.13,.4);K.impact(.14,2.6);K.knock(foe,1.8,.4,.4);K.lamp(0xff9a4a,(e)=>e.t<.6&&[K.chest(foe),Math.max(0,.5-e.t*.8)],.5);
+ K.at(.95,()=>{if(me.o!==o0)return;const a=K.hand(me,'aR').addScaledVector(f,.1),b2=K.chest(foe).addScaledVector(f,big?8:.8);railShot(K,a,b2,big?.34:.13,big?.7:.4);if(big){K.ring(K.chest(me).addScaledVector(f,.5),0xffa040,1.6,.35,.7);K.ring(K.chest(foe),0xffd0a0,2.2,.4,.6)}K.impact(.14,2.6);K.knock(foe,1.8,.4,.4);K.lamp(0xff9a4a,(e)=>e.t<.6&&[K.chest(foe),Math.max(0,.5-e.t*.8)],.5);
   for(let i=0;i<5;i++)spray(K,K.chest(foe),i%2?0xffc080:WHITE,.6);me.vel.addScaledVector(f,-1.2)});return .95};
 
 // Arcade Coin (the card: a coin held up to the camera between her fingers): she digs a game-centre coin out of her

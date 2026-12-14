@@ -92,7 +92,10 @@ S3.unmount=function(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.ra
 function wake(){if(!st)return;const want=st.vis&&!document.hidden;if(want&&!st.run){st.run=true;st.last=performance.now();st.raf=requestAnimationFrame(frame)}else if(!want)st.run=false}
 function size(){if(!st)return;const W=st.el.clientWidth,H=st.el.clientHeight;if(!W||!H)return;const target=st.fine?(H>420?180:150):100;
  const f=Math.max(1,Math.round(H/target)),fw=Math.ceil(W/f),fh=Math.ceil(H/f);st.R.setSize(fw,fh,false);if(st.post){st.post.rt.setSize(fw,fh);st.post.q.material.uniforms.tx.value.set(1/fw,1/fh)}
- const gz=st.gz||1;let hh=3.05;const asp=fw/fh;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;const c=st.cam;c.left=-hh*asp;c.right=hh*asp;c.top=hh+1.95*gz;c.bottom=-hh+1.95*gz;c.updateProjectionMatrix();st.unit=2*hh/fh;st.W=W;st.H=H}
+ const gz=st.gz||1;let hh=3.05;const asp=fw/fh;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;
+ // the view's height offset moves in whole stage pixels from the original 1.95, so every figure keeps its old pixel grid
+ // alignment (a part-pixel shift changes which fine parts land on a pixel: tests/stage_speckle.cjs)
+ const c=st.cam,un=2*hh/fh,oy=1.95*gz-Math.round((1.95-S3.CAMY)*gz/un)*un;c.left=-hh*asp;c.right=hh*asp;c.top=hh+oy;c.bottom=-hh+oy;c.updateProjectionMatrix();st.unit=un;st.W=W;st.H=H}
 // ---------- look (LOOK-1213, Max 12-13: "implement these into the game where possible") ----------
 // Cheap lighting and game-feel layer on top of every arena, all in one place:
 //  - rim light: fighters get a bright edge on their shadow side, like the light line round anime characters, so they
@@ -135,7 +138,7 @@ const LOOK={
  kaguyaice:{grade:{tint:[.97,1,1.05],sat:1.02,con:1.04,lift:[.01,.03,.05]},cloud:.2,water:false},
  lasnoches:{grade:{tint:[.96,.98,1.05],sat:.9,con:1.07,lift:[.01,.02,.05]},cloud:0},
  mahq:{grade:{tint:[1,.97,1.05],sat:1.02,con:1.06,lift:[.03,.01,.05]},cloud:0},
- malshrine:{grade:{tint:[1.06,.96,.95],sat:1.04,con:1.06,lift:[.05,0,0]},cloud:0},
+ malshrine:{grade:{tint:[1.06,.97,.96],sat:1.04,con:1.06,lift:[.07,.02,.02]},cloud:0},
  mshrine:{grade:{tint:[1.01,1.01,1],sat:1.04,con:1.04,lift:[.01,.02,.02]},cloud:.28,rays:{c:0xfff4dc,n:3,o:.07}},
  mugen:{grade:{tint:[1,.98,1.04],sat:1.04,con:1.05,lift:[.02,.02,.05]},cloud:0,rays:{c:0xffd8c0,n:3,o:.07}},
  ngl:{grade:{tint:[1.01,1.03,.97],sat:1.06,con:1.04,lift:[0,.02,.01]},cloud:.32,rays:{c:0xfff0c8,n:4,o:.08}},
@@ -217,9 +220,9 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
    m.rotation.y=Y;m.rotation.z=tilt;m.userData.amb=1;s.scene.add(m);s.look.rays.push({m,o:R.o,ph:i*1.7})}}
  // colour grade: the low-res frame is drawn into a texture and copied to the screen through a small colour curve
  if(s.look.grade){const G=s.look.grade;const rt=new T.WebGLRenderTarget(4,4,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,stencilBuffer:true}); // with a stencil the depth is 24-bit (a plain depth buffer here is 16-bit: floor tiles z-fight in stripes)
-  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{tex:{value:rt.texture},tx:{value:new T.Vector2(.01,.01)},cutOn:{value:0},cutT:{value:0},cutP:{value:new T.Vector2()},cutD:{value:new T.Vector2(1,0)},cutA:{value:new T.Vector4()},rd:s.LU.abRimDir,rimCol:s.LU.abRimCol,tint:{value:new T.Vector3(...G.tint)},sat:{value:G.sat},con:{value:G.con},lift:{value:new T.Vector3(...G.lift)},bloomK:{value:cfg.bloom!=null?cfg.bloom:.1},vig:{value:0}},depthTest:false,depthWrite:false,
+  const q=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{tex:{value:rt.texture},tx:{value:new T.Vector2(.01,.01)},cutOn:{value:0},cutT:{value:0},cutP:{value:new T.Vector2()},cutD:{value:new T.Vector2(1,0)},cutA:{value:new T.Vector4()},rd:s.LU.abRimDir,rimCol:s.LU.abRimCol,tint:{value:new T.Vector3(...G.tint)},sat:{value:G.sat},con:{value:G.con},lift:{value:new T.Vector3(...G.lift)},bloomK:{value:cfg.bloom!=null?cfg.bloom:.1},vig:{value:0},govT:{value:S3.GOV}},depthTest:false,depthWrite:false,
    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
-   fragmentShader:'uniform sampler2D tex;uniform vec2 tx,rd;uniform vec3 tint,lift,rimCol;uniform float sat,con,bloomK,vig;uniform float cutOn,cutT;uniform vec2 cutP,cutD;uniform vec4 cutA;varying vec2 vUv;void main(){vec2 uv=vUv;float band=-1.,rimK=0.,ca=0.,cs=0.,cw=0.;'+
+   fragmentShader:'uniform sampler2D tex;uniform vec2 tx,rd;uniform vec3 tint,lift,rimCol;uniform float sat,con,bloomK,vig;uniform float govT;uniform float cutOn,cutT;uniform vec2 cutP,cutD;uniform vec4 cutA;varying vec2 vUv;void main(){vec2 uv=vUv;float band=-1.,rimK=0.,ca=0.,cs=0.,cw=0.;'+
    // a world-splitting cut (Ichigo's Mugetsu, S3.cut): a ragged black blade of darkness along a line across the frame; the two
    // halves of the picture are pushed apart on either side of it, so the stage reads as cut in two (no light, no flashing)
    'if(cutOn>0.||cutA.w>0.){float asp=tx.y/tx.x;vec2 q=(vUv-cutP)*vec2(asp,1.);vec2 nn=vec2(-cutD.y,cutD.x);cs=dot(q,nn);ca=dot(q,cutD);float sd=cs<0.?-1.:1.;'+
@@ -244,6 +247,13 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
    'float m1=max(n1.r,max(n1.g,n1.b)),m2=max(n2.r,max(n2.g,n2.b));bl+=n1*max(0.,m1-.78)*smoothstep(.2,.4,m1-min(n1.r,min(n1.g,n1.b)))+n2*max(0.,m2-.78)*smoothstep(.2,.4,m2-min(n2.r,min(n2.g,n2.b)))*.5;}c+=min(bl*bloomK*tint,vec3(.16))*(1.-c*.6);}'+
    // finisher vignette: the frame's edges darken softly while a finisher plays, eased in and out (S3 look2Step)
    'if(vig>0.){vec2 q=(vUv-.5)*vec2(tx.y/tx.x,1.);c*=1.-vig*.36*smoothstep(.45,1.05,length(q));}'+
+   // brightness governor (FLASH-1214, Max: photosensitivity-safe, never a flashbang): the frame's average brightness is
+   // measured on a 4x4 grid of the picture; when a blast, a white-out or a snow-white arena pushes it past govT the
+   // bright parts of the frame are toned down (darks and mid-tones such as the fighters are kept), so nothing on the
+   // stage can fill the screen with white and a pale fighter still stands out from a snow-white floor
+   // (only pixels bright enough to be toned down pay for the 4x4 measurement, which keeps the pass cheap)
+   'float pl=dot(c,vec3(.299,.587,.114));if(govT>0.&&pl>.35){float gm=0.;for(int i=0;i<4;i++)for(int j=0;j<4;j++)gm+=dot(texture2D(tex,vec2((float(i)+.5)/4.,(float(j)+.5)/4.)).rgb*tint,vec3(.299,.587,.114));gm/=16.;'+
+   'if(gm>govT)c*=mix(1.,pow(govT/gm,1.3),smoothstep(.35,.95,pl));}'+
    'gl_FragColor=vec4(clamp(c,0.,1.),1.);}'}));
   q.frustumCulled=false;const ps=new T.Scene();ps.add(q);s.post={rt,ps,pc:new T.OrthographicCamera(-1,1,1,-1,0,1),q}}}
 // per step: cloud drift, wind clock, contact shadows follow the fighters, the rays breathe (8 s cycle, +-25%)
@@ -691,8 +701,10 @@ function makeK(s){const T=s.T;const K={T,s};
   const thin=list.filter(q=>q[1]<.045),rest=list.filter(q=>q[1]>=.045);let first=null;
   for(const [L,top] of [[rest,0],[thin,1]]){if(!L.length)continue;const mt=K.M(0xffffff),inv=new T.MeshBasicMaterial({visible:false});
    const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),top?[inv,inv,mt,inv,inv,inv]:mt,L.length),o=new T.Object3D(),c=new T.Color();m.userData.acne=1;
-   L.forEach(([w,h,d,col,x,y,z],i)=>{o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(col))});m.receiveShadow=true;m.castShadow=false;s.world.add(m);first=first||m}
+   L.forEach(([w,h,d,col,x,y,z,ry=0,rx=0,rz=0],i)=>{o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(col))});m.receiveShadow=true;m.castShadow=false;s.world.add(m);first=first||m}
   return first};
+ // K.crack(list,x,z,len,angle,col,w,y): a jagged crack in the floor, pushed into a K.scatter list (one branch midway)
+ K.crack=(c,x,z,len,a,col,w=.05,y=.02)=>{let px=x,pz=z;const n=Math.max(2,Math.round(len/.45)),l=len/n;for(let i=0;i<n;i++){const aa=a+(K.rnd()-.5)*.9,nx=px+Math.cos(aa)*l,nz=pz+Math.sin(aa)*l;c.push([l*1.08,.012,Math.max(.02,w*(1-i/n*.6)),col,(px+nx)/2,y,(pz+nz)/2,-aa]);if(i===(n>>1)&&len>1.4)K.crack(c,(px+nx)/2,(pz+nz)/2,len*.35,a+(K.rnd()<.5?.9:-.9),col,w*.6,y);px=nx;pz=nz}return c};
  K.rnd=(seed=>()=>(seed=(seed*16807)%2147483647)/2147483647)(7);
  K.setFig=(f,fig)=>setFig(K,f,fig);
  // K.lamp(col,upd): an energy move lights the stage in its colour. upd(e) returns [position, 0..1 strength] each frame
@@ -704,7 +716,14 @@ function makeK(s){const T=s.T;const K={T,s};
  return K}
 // ---------- small reusable bits (each move still builds its own look) ----------
 function dustOff(P,v,rr){for(const k in st.f){const f=st.f[k];if(!f||!f.o||!f.o.visible||!f.pos)continue;const H=f.h||1.8;if(P.y>H*1.05)continue;const dx=P.x-f.pos.x,dz=P.z-f.pos.z,r=Math.hypot(dx,dz),R=.3*H/1.8+rr;if(r>=R)continue;const ux=r>1e-4?dx/r:Math.sign(v.x||1),uz=r>1e-4?dz/r:0;P.x=f.pos.x+ux*R;P.z=f.pos.z+uz*R;const vn=v.x*ux+v.z*uz;if(vn<0){v.x-=2*vn*ux;v.z-=2*vn*uz}}}
-function dust(p,n=6,sz=.25,col=0xcab79a,spread=.6){const K=st.K,T=st.T;for(let i=0;i<n;i++){const m=new T.Mesh(new T.IcosahedronGeometry(sz*(.6+Math.random()*.6),0),K.M(col));
+// PERF-1214: dust puffs all live in one instanced mesh per stage (a tree line falling made 300+ separate puff meshes)
+function dustPool(){const K=st.K,T=st.T;if(st.dustP&&st.dustP.im.parent)return st.dustP;const N=700,im=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),K.M(0xffffff),N);im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(N*3),3);im.count=0;im.frustumCulled=false;im.castShadow=false;im.receiveShadow=false;
+ const L=[],M=new T.Matrix4(),Q=new T.Quaternion(),S=new T.Vector3(),c=new T.Color(),P={im,L,N};
+ K.add(im,(e,dt)=>{dt=dt||.016;let n=0;for(let i=0;i<L.length;i++){const d=L[i];d.t+=dt;if(d.t>=.9)continue;d.v.y-=4*dt;d.p.addScaledVector(d.v,dt);if(d.p.y<.05){d.p.y=.05;d.v.multiplyScalar(.6)}dustOff(d.p,d.v,d.rr);const k=1-d.t/.9;S.setScalar(Math.max(.01,k*(1+d.t))*d.r);M.compose(d.p,Q,S);im.setMatrixAt(n,M);c.setHex(d.c);im.setColorAt(n,c);L[n++]=d}
+  L.length=n;im.count=n;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;return true});st.dustP=P;return P}
+function dust(p,n=6,sz=.25,col=0xcab79a,spread=.6){const K=st.K,T=st.T;const DP=st.K&&st.fxRoot?dustPool():null;for(let i=0;i<n;i++){
+ if(DP&&DP.L.length<DP.N){DP.L.push({p:p.clone().add(K.V((Math.random()-.5)*spread,Math.random()*.2,(Math.random()-.5)*spread)),v:K.V((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2),r:sz*(.6+Math.random()*.6),rr:sz*.6,c:col,t:0});continue}
+ const m=new T.Mesh(new T.IcosahedronGeometry(sz*(.6+Math.random()*.6),0),K.M(col));
  m.position.copy(p).add(K.V((Math.random()-.5)*spread,Math.random()*.2,(Math.random()-.5)*spread));const v=K.V((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2);
  const rr=sz*.6;K.add(m,(e,dt)=>{v.y-=4*dt;m.position.addScaledVector(v,dt);if(m.position.y<.05){m.position.y=.05;v.multiplyScalar(.6)}dustOff(m.position,v,rr);const k=1-e.t/.9;m.scale.setScalar(Math.max(.01,k*(1+e.t)));return e.t<.9})}}
 function ring(p,c,r1,dur,o=.7){const K=st.K,T=st.T;const m=new T.Mesh(new T.RingGeometry(.8,1,24),K.BM(c,o));m.position.copy(p);m.quaternion.copy(st.cam.quaternion);
@@ -820,6 +839,12 @@ S3._st=()=>st;
 // points the cut line runs through (re-projected every frame, so it stays on the ground when the camera moves); t =
 // the clock of its ragged edge (leave it to freeze the edge). It lasts until S3.cut(null) or the stage goes: Mugetsu's
 // cut is a permanent scar. false when this stage has no frame pass (look layer off) and the caller must draw its own
+// vertical aim of the view (world units above the stage centre). It was 1.95, which put the hero's feet on the bottom
+// edge of the frame and pushed friends who step in beside him (Usopp, Sister 10032...) half off the screen
+S3.CAMY=1.4;
+// S3.dress(id,fn): add extra dressing to an arena after its own build (MID-1214), without redefining it
+S3.dress=(id,fn)=>{const g0=S3.grounds[id];if(!g0)return;S3.grounds[id]=K=>{g0(K);fn(K)}};
+S3.GOV=.7; // brightness governor threshold (frame mean luma 0..1); 0 = off
 S3.cut=o=>{if(!st||!st.post||S3.lookOff)return false;st.cutO=o||null;if(!o)st.post.q.material.uniforms.cutOn.value=0,st.post.q.material.uniforms.cutA.value.set(0,0,0,0);st.dirty=1;return true};
 function cutSync(s){const o=s.cutO,U=s.post.q.material.uniforms,c=s.cam;const A=(_v.ca||(_v.ca=new s.T.Vector3())).copy(o.a).project(c),B=(_v.cb||(_v.cb=new s.T.Vector3())).copy(o.b).project(c);
  const asp=U.tx.value.y/U.tx.value.x;let dx=(B.x-A.x)/2*asp,dy=(B.y-A.y)/2;const L=Math.hypot(dx,dy)||1;U.cutP.value.set((A.x+1)/2,(A.y+1)/2);U.cutD.value.set(dx/L,dy/L);
@@ -868,12 +893,26 @@ S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;const s=st,K=s.K,me=s
  const fin=(isCal&&(FC[mb+'>'+fb]||FC[mb]))||S3.finish[mb+'>'+fb]||S3.finish[me.fig]||S3.finish[mb];
  // the finisher is framed for the standard view: ease the camera back to it and lock dragging until the stage is torn down
  if(fin){s.finLock=1;{const v=S3.view,y0=v.yaw,p0=v.pitch;K.add(K.group(),e=>{const q=Math.min(1,e.t/.35),k=q*q*(3-2*q);v.yaw=y0+(VIEW0.yaw-y0)*k;v.pitch=p0+(VIEW0.pitch-p0)*k;if(!s.space)aimCam(s);return q<1})}
-  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
+  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len>0&&S3.FINPUSH[me.fig]||len>0&&S3.FINPUSH[mb])finPush(s,K,me,foe,S3.FINPUSH[me.fig]||S3.FINPUSH[mb],len);if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
    K.at(len,()=>{if(st!==s||s.space)return;winPose(s,K,me,foe)})});return}
  K.at(wait+.1,()=>{if(st!==s)return;foe.flags.gone=1;const d=-K.toward(foe);
   // fling along the screen (camera right) toward the loser's own side, so the flight always reads on screen whatever the view angle
   const R=new s.T.Vector3(1,0,0).applyQuaternion(s.cam.quaternion).setY(0).normalize(),sd=Math.sign(foe.pos.clone().sub(me.pos).dot(R))||1;foe.vel.copy(R.multiplyScalar(sd*9)).add(new s.T.Vector3(0,8,d*2.5));foe.spin=9*d;K.impact(.2,2.6);K.ring(K.chest(foe),0xffffff,1.6,.3,.4);dust(foe.pos,8,.25);
   K.at(.35,()=>{if(st!==s)return;winPose(s,K,me,foe)})})};
+// PUSH-1214: finishers that play small in the middle of the arena (a beheading, a sword at the throat, a throat grab)
+// get a camera push-in, like an anime close-up: the view narrows to z of its size round the two fighters, keeps both in
+// frame with a margin as they move, never shows past the normal view, and eases back out at the end. A finisher that
+// moves the camera itself (a zoom-out, the climb to space) takes over and the push-in steps aside.
+S3.FINPUSH={tanjiro:.7,jinwoo:.72,aizen:.7,father:.72,makima:.72,linie:.72,muzan:.75,ginjo:.72,katana:.72,suirei:.7,accel:.75,nui:.72,dio:.75,victor:.75,toga:.72,nomu:.75,daki:.72};
+function finPush(s,K,me,foe,z,len){const c=s.cam,L0=c.left,R0=c.right,T0=c.top,B0=c.bottom,u0=s.unit,hh0=(T0-B0)/2,asp=(R0-L0)/(T0-B0),cx0=(L0+R0)/2,cy0=(T0+B0)/2;let last=null;
+ const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},end=len+.25;
+ K.add(K.group(),(e)=>{if(st!==s||s.space)return false;if(last&&(Math.abs(c.left-last[0])>1e-6||Math.abs(c.top-last[1])>1e-6))return false;
+  const k=sm(e.t/.6)*(1-sm((e.t-end+.7)/.7));c.updateMatrixWorld(true);const iv=c.matrixWorldInverse;
+  const A=K.chest(me).applyMatrix4(iv),B=K.chest(foe).applyMatrix4(iv),mx=(A.x+B.x)/2,my=(A.y+B.y)/2+.2;
+  const need=Math.max((Math.abs(A.x-B.x)/2+1.6)/asp,Math.abs(A.y-B.y)/2+1.5);const hh=hh0*(1+(Math.min(1,Math.max(z,need/hh0))-1)*k),hw=hh*asp;
+  const cx=Math.max(L0+hw,Math.min(R0-hw,cx0+(mx-cx0)*k)),cy=Math.max(B0+hh,Math.min(T0-hh,cy0+(my-cy0)*k));
+  c.left=cx-hw;c.right=cx+hw;c.top=cy+hh;c.bottom=cy-hh;c.updateProjectionMatrix();s.unit=u0*hh/hh0;last=[c.left,c.top];
+  if(e.t>=end){c.left=L0;c.right=R0;c.top=T0;c.bottom=B0;c.updateProjectionMatrix();s.unit=u0;return false}return true})}
 function winPose(s,K,me,foe){me.won=true;
    // the winner turns three-quarters toward the camera so the pose reads (the hero normally has his back to us)
    {const o0=me.o,r0=o0.rotation.y,cb=s.camView||s.camBase,tgt0=Math.atan2(cb.x,cb.z)+(me.key==='a'?-.3:.3);let dlt=((tgt0-r0)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;K.add(K.group(),e=>{if(me.o!==o0)return false;const q=Math.min(1,e.t/.4);o0.rotation.y=r0+dlt*q*q*(3-2*q);return q<1})}

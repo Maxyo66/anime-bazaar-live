@@ -111,9 +111,9 @@ MV.scissor_blade=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.95);
 
 // Mystery Croquettes (the card: a mountain of croquettes on a plate at the Mankanshoku table): she pulls a croquette
 // from a paper bag and wolfs it down - two bites - then a second one whole, cheeks puffed, warmth spreading
-MV.croquettes=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:-.05}],[.45,{lean:.12,crouch:.05}],[.8,{lean:.05}],[1.1,{}]]);const o0=me.o;hold(K,me,1.7);const cq=K.group(K.box(.13,.08,.09,0xc88a3a,0,0,0),K.box(.11,.06,.1,0xe0a84a,0,.01,0),K.box(.06,.03,.05,0xf0c060,.02,.045,.01));cq.traverse(m=>{if(m.isMesh)m.castShadow=false});cq.scale.setScalar(1.4);
+MV.croquettes=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:-.05}],[.45,{lean:.12,crouch:.05}],[.8,{lean:.05}],[1.1,{}]]);const o0=me.o;hold(K,me,1.7);const cq=K.group(K.box(.13,.08,.09,0xc88a3a,0,0,0),K.box(.11,.06,.1,0xe0a84a,0,.01,0),K.box(.06,.03,.05,0xf0c060,.02,.045,.01));cq.traverse(m=>{if(m.isMesh)m.castShadow=false});cq.scale.setScalar(2);
  swing(K,me,[[0,{aL:-.6,aLz:-.2,aLf:-1.0,look:.1}],[.25,{aL:-.8,aLz:-.3,aLf:-1.9,look:.05}],[.45,{aL:-.6,aLz:-.3,aLf:-1.6,look:.1}],[.6,{aL:-.85,aLz:-.3,aLf:-2.0,look:0}],[.85,{aL:-.5,aLf:-1.2,look:.1}],[1.05,{aL:-.9,aLz:-.3,aLf:-2.05,look:-.05,lean:-.05}],[1.45,STANCE.ryuko]],{hold:.05,rate:26});
- K.add(cq,(e)=>{if(me.o!==o0)return false;me.o.updateMatrixWorld(true);cq.position.copy(me.b.aLf.localToWorld(K.V(0,-.42,.06)));const bites=(e.t>.3)+(e.t>.65);cq.scale.setScalar(1.4*(bites===0?1:bites===1?.7:.4));if(e.t>1.1)cq.visible=false;return e.t<1.3});
+ K.add(cq,(e)=>{if(me.o!==o0)return false;me.o.updateMatrixWorld(true);cq.position.copy(me.b.aLf.localToWorld(K.V(0,-.42,.06)));const bites=(e.t>.3)+(e.t>.65);cq.scale.setScalar(2*(bites===0?1:bites===1?.7:.4));if(e.t>1.1)cq.visible=false;return e.t<1.3});
  for(const t of [.3,.65,1.1])K.at(t,()=>{if(me.o!==o0)return;const h=K.head(me);for(let i=0;i<3;i++)puff(K,h.clone().add(K.V(0,-.08,0)),0xe0a84a,.05)});healGlow(K,me,0xffc870,.9,.8);return .9};
 
 // Senketsu (the card: Ryuko in Kamui Senketsu, braced): she grabs the pin of her glove and yanks it - blood sprays out

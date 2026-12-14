@@ -190,9 +190,11 @@ S3.wins.mahito=(K,me)=>{K.pose(me,{aR:-2.4,aRz:-.9,aRf:-.2,aL:-2.4,aLz:.9,aLf:-.
 // ---------- grounds ----------
 // Malevolent Shrine: a black sky with a low blood-red band, a shallow sheet of dark water over the floor (glossy,
 // rippling), bones and skulls scattered in it, the shrine standing far behind with its reflection
-G.malshrine=K=>{const T=K.T,r=K.rnd;K.floor(.04);K.bg(0x0a0608);K.sun(0xffb0a0,.55,[-3,10,4]);K.hemi(0x8a3a3a,0x1a0a0a,.7);
- const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x120a0c));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
- const water=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshLambertMaterial({color:0x1a0e12,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.y=-.02;water.receiveShadow=true;K.world(water);
+// lit brighter (Max 12-14 polish pass: the arena was 86% black and Gojo/Sukuna vanished in it): a blood-red pool under a
+// dim red sky, same layout as before (Max preferred this shrine over the redraw)
+G.malshrine=K=>{const T=K.T,r=K.rnd;K.floor(.04);K.bg(0x1c0a0c);K.sun(0xffc0a8,.9,[-3,10,4]);K.hemi(0xb05454,0x2a1010,.95);
+ const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x2a1214));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
+ const water=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshLambertMaterial({color:0x3c1216,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.y=-.02;water.receiveShadow=true;K.world(water);
  {const c=[];for(let i=0;i<60;i++){const x=-14+r()*24,z=-16+r()*32;if(Math.abs(x)<2.5&&Math.abs(z)<6)continue;const L=.4+r()*.3,col=[0xe0d8c8,0xc8c0b0,0xd8d0c0][Math.floor(r()*3)];if(r()<.5)c.push([L,.07,.08,col,x,.03,z],[.13,.1,.15,col,x-L/2,.04,z],[.13,.1,.15,col,x+L/2,.04,z]);else c.push([.08,.07,L,col,x,.03,z],[.15,.1,.13,col,x,.04,z-L/2],[.15,.1,.13,col,x,.04,z+L/2])}K.scatter(c)}
  const sh=shrineBuild(K,1.1);sh.position.set(-8.5,0,-8.5);sh.rotation.y=Math.PI/4;K.world(sh);const rf=shrineBuild(K,1.1);rf.scale.y=-1.1;rf.position.set(-8.5,-.05,-8.5);rf.rotation.y=Math.PI/4;rf.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.25;m.castShadow=false}});K.world(rf);
  // heaps of skulls and bones round the shrine, cow skulls with horns, ribcages and bones standing out of the water

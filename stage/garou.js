@@ -309,6 +309,15 @@ G.mahq=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x0a0810);K.sun(0xd8c8f8,.85,[-
  // glowing spores drifting up through the gloom (moving: added outside the static world)
  {const sp=[];for(let i=0;i<26;i++){const m=glowBox(K,.05,.05,.05,i%2?0xc8a8ff:0x9aff9a,0,0,0,.7);m.castShadow=false;m.position.set(-12+r()*16,r()*5,-14+r()*26);m.userData.p=r()*6.28;sp.push(m);K.ambient(m,()=>{})}
   K.ambient(null,(t,dt)=>{for(const m of sp){m.position.y+=dt*.18;m.position.x+=Math.sin(t*.7+m.userData.p)*dt*.1;if(m.position.y>5.5)m.position.y=0}})}K.fog(0x0a0810,40,90)};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('mahq',K=>{const T=K.T,r=K.rnd,c=[];
+ /* closer to the fight: fallen concrete with bent rebar, a low cluster of violet crystal, a dark seep puddle and loose rock */
+ for(const [x,z,w,ry] of [[-6.0,-2.0,1.0,.4],[3.3,-2.4,.8,-.5]]){c.push([w,.22,w*.7,0x6a6866,x,.12,z,ry,.1,.06]);const rb=K.cyl(.02,.02,.9,0x6a4a3a,x+.2,.4,z,4);rb.rotation.set(.5,ry,.9);K.world(rb)}
+ {const g=K.group();g.position.set(-3.4,0,-6.6);K.world(g);for(let k=0;k<6;k++){const h=.25+r()*.4,cr=K.cone(.07+r()*.05,h,k%2?0x9a6ae0:0x7a4ac8,(r()-.5)*.5,h/2,(r()-.5)*.5,5);cr.rotation.set((r()-.5)*.7,r()*3,(r()-.5)*.7);cr.material=K.BM(k%2?0xb07af0:0x8a5ad8,1);g.add(cr)}}
+ c.push([1.4,.012,.9,0x141018,-1.4,.035,4.7,.3],[.8,.012,.6,0x141018,-.8,.035,4.4,-.4]);
+ for(let i=0;i<12;i++){const w=.1+r()*.22;c.push([w,.06+r()*.1,w*.8,[0x3a3640,0x4a4650,0x2e2a34][i%3],(i<6?-5.4:2.4)+(r()-.5)*2,.05,(i<6?-3.6:-1.0)+(r()-.5)*1.4,r()*3])}
+ K.scatter(c)});
 // a Z-City shopping street, wrecked: pink brick pavement with a yellow tactile strip along the kerb, a cracked asphalt
 // road with lane lines and a crossing, shop buildings of three and four storeys (real scale), street lamps, trees in
 // planters, a vending machine, a crushed car, a fallen lamp post and rubble

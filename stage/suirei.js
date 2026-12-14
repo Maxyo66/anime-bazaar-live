@@ -85,29 +85,30 @@ S3.wins=S3.wins||{};S3.wins.suirei=(K,me)=>{K.pose(me,{aR:-.4,aRz:-.5,aRf:-1.3,a
 // snow over flagstones, the fortress wall with crenellations and a red gate behind, a tiered tower with grey-blue tiled
 // roofs, snowy mountains beyond, braziers burning, kegs of gunpowder stacked by the wall, stone lanterns, snowdrifts;
 // snow falling slowly and drifting sideways
-G.shifort=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9aa6b8);K.sun(0xf0f4ff,.85,[4,9,2]);K.hemi(0xc8d4e8,0x5a5a62,.9);
+// lit lower and the snow drawn blue-grey: white-robed Suirei vanished on the snow
+G.shifort=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9aa6b8);K.sun(0xf0f4ff,.68,[4,9,2]);K.hemi(0xb8c4d8,0x4a4a56,.72);
  const far=new T.Mesh(new T.PlaneGeometry(120,120),K.M(0xdce4ec));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);K.world(K.box(30,.3,30,0xd8e0ea,-3,-.15,0));K.world(K.box(10,.04,13,0x8e929c,-1.2,.0,-.8));
  // flagstones peeking through the snow (bare patches near the fighters, where feet have cleared it)
  {const c=[];for(let x=-6;x<=3.6;x+=.62)for(let z=-7;z<=5.4;z+=.62){if(r()<.35)continue;c.push([.56,.025,.56,[0x7e828c,0x8a8e98,0x969aa4,0x747882][Math.floor(r()*4)],x+(r()-.5)*.04,.033,z+(r()-.5)*.04])}K.scatter(c)}
- {const c=[];for(let i=0;i<40;i++){const a=r()*6.28,d=4.6+r()*2.2;c.push([.4+r()*.8,.03,.4+r()*.8,0xf0f4fa,-1.2+Math.cos(a)*d*.9,.05,-.8+Math.sin(a)*d*1.1])}K.scatter(c)}
- const drift=(x,z,s)=>{const m=new T.Mesh(new T.IcosahedronGeometry(s,1),K.M(0xf0f4fa));m.position.set(x,0,z);m.scale.set(1.6,.32,1.1);m.rotation.y=r()*3;m.castShadow=false;m.receiveShadow=false;K.world(m)};
+ {const c=[];for(let i=0;i<40;i++){const a=r()*6.28,d=4.6+r()*2.2;c.push([.4+r()*.8,.03,.4+r()*.8,0xd2dae6,-1.2+Math.cos(a)*d*.9,.05,-.8+Math.sin(a)*d*1.1])}K.scatter(c)}
+ const drift=(x,z,s)=>{const m=new T.Mesh(new T.IcosahedronGeometry(s,1),K.M(0xd2dae6));m.position.set(x,0,z);m.scale.set(1.6,.32,1.1);m.rotation.y=r()*3;m.castShadow=false;m.receiveShadow=false;K.world(m)};
  for(const [x,z,s] of [[-4.6,-4.4,1.2],[-4.4,3.6,1.0],[3.8,-5.6,.9],[-2.2,-6.4,.8],[4.2,5.0,.7],[-5.2,0,1.1]])drift(x,z,s);
  // the fortress wall along the back (-x) and far end (-z): grey stone, a walkway lip, crenellations, snow on the top
- const wall=(x,z,w,d)=>{K.world(K.box(w,4.2,d,0x7a7880,x,2.1,z));K.world(K.box(w+.1,.12,d+.1,0xf0f4fa,x,4.26,z));const n=Math.floor(Math.max(w,d)/.8);for(let i=0;i<n;i++){const u=-Math.max(w,d)/2+.4+i*.8;K.world(K.box(.42,.5,.42,0x6a6870,x+(w>d?u:0),4.55,z+(w>d?0:u)));K.world(K.box(.44,.06,.44,0xf0f4fa,x+(w>d?u:0),4.83,z+(w>d?0:u)))}
+ const wall=(x,z,w,d)=>{K.world(K.box(w,4.2,d,0x7a7880,x,2.1,z));K.world(K.box(w+.1,.12,d+.1,0xd2dae6,x,4.26,z));const n=Math.floor(Math.max(w,d)/.8);for(let i=0;i<n;i++){const u=-Math.max(w,d)/2+.4+i*.8;K.world(K.box(.42,.5,.42,0x6a6870,x+(w>d?u:0),4.55,z+(w>d?0:u)));K.world(K.box(.44,.06,.44,0xd2dae6,x+(w>d?u:0),4.83,z+(w>d?0:u)))}
   const L=Math.max(w,d);for(let row=0;row<8;row++)for(let i=0;i<L/1.1;i++){if(r()<.45)continue;const u=-L/2+.55+i*1.1+(row%2)*.55,y=.26+row*.52;const bw=.9+r()*.3;const m=K.box(w>d?bw:.02,.42,w>d?.02:bw,[0x84828a,0x6e6c74,0x76747c][Math.floor(r()*3)],x+(w>d?u:w/2+.011),y,z+(w>d?d/2+.011:u));m.castShadow=false;m.receiveShadow=true;K.world(m)}};
  wall(-7.2,0,.7,16);wall(-4.6,-8.2,4.8,.7);wall(2.4,-8.2,5.2,.7);
  // the gateway through the far wall: a real opening (the gate leaves stand in it), stone lintel over it
- K.world(K.box(2.0,1.4,.7,0x7a7880,-1.2,3.5,-8.2));K.world(K.box(2.1,.12,.8,0xf0f4fa,-1.2,4.26,-8.2));for(const x of [-1.8,-.6]){K.world(K.box(.42,.5,.42,0x6a6870,x,4.55,-8.2));K.world(K.box(.44,.06,.44,0xf0f4fa,x,4.83,-8.2))}
+ K.world(K.box(2.0,1.4,.7,0x7a7880,-1.2,3.5,-8.2));K.world(K.box(2.1,.12,.8,0xd2dae6,-1.2,4.26,-8.2));for(const x of [-1.8,-.6]){K.world(K.box(.42,.5,.42,0x6a6870,x,4.55,-8.2));K.world(K.box(.44,.06,.44,0xd2dae6,x,4.83,-8.2))}
  K.world(K.box(2.0,.04,.7,0x6a6870,-1.2,.02,-8.2));
  // the red gate in the far wall, studded, under a small tiled roof
- {const g=K.group();g.position.set(-1.2,0,-7.92);g.userData.tag="gate";K.world(g);g.add(K.box(2.0,2.8,.1,0x9a2a22,0,1.4,0),K.box(.04,2.8,.12,0x5a1a14,0,1.4,0),K.box(2.4,.25,.6,0x4a5a6a,0,3.0,.1),K.box(2.5,.06,.7,0xf0f4fa,0,3.16,.1));for(let i=0;i<4;i++)for(let j=0;j<5;j++)g.add(K.box(.05,.05,.02,0xd8b04a,-.75+i*.5,.5+j*.5,.06))}
+ {const g=K.group();g.position.set(-1.2,0,-7.92);g.userData.tag="gate";K.world(g);g.add(K.box(2.0,2.8,.1,0x9a2a22,0,1.4,0),K.box(.04,2.8,.12,0x5a1a14,0,1.4,0),K.box(2.4,.25,.6,0x4a5a6a,0,3.0,.1),K.box(2.5,.06,.7,0xd2dae6,0,3.16,.1));for(let i=0;i<4;i++)for(let j=0;j<5;j++)g.add(K.box(.05,.05,.02,0xd8b04a,-.75+i*.5,.5+j*.5,.06))}
  // the tower: three tiers, each a block with a wide flared grey-blue roof edged in snow, behind the wall corner
  {const g=K.group();g.position.set(-9.5,0,-11);K.world(g);let y=0;for(let i=0;i<3;i++){const w=5-i*1.2,h=2.4-i*.3;g.add(K.box(w,h,w,i?0x8a3a2a:0x7a7880,0,y+h/2,0));for(let k=0;k<Math.floor(w/.8);k++)g.add(K.box(.3,.5,.02,0x2a2a30,-w/2+.5+k*.8,y+h*.55,w/2+.01));
-  const rf=new T.Mesh(new T.ConeGeometry(w*.85,.9,4),K.M(0x4a5a6a));rf.rotation.y=Math.PI/4;rf.position.y=y+h+.45;g.add(rf);const sn=new T.Mesh(new T.ConeGeometry(w*.7,.5,4),K.M(0xf0f4fa));sn.rotation.y=Math.PI/4;sn.position.y=y+h+.75;g.add(sn);y+=h+.8}}
+  const rf=new T.Mesh(new T.ConeGeometry(w*.85,.9,4),K.M(0x4a5a6a));rf.rotation.y=Math.PI/4;rf.position.y=y+h+.45;g.add(rf);const sn=new T.Mesh(new T.ConeGeometry(w*.7,.5,4),K.M(0xd2dae6));sn.rotation.y=Math.PI/4;sn.position.y=y+h+.75;g.add(sn);y+=h+.8}}
  // snowy mountains far behind
  for(const [x,z,s] of [[-40,-30,18],[-22,-44,22],[-50,-4,14],[-4,-52,16],[-34,-52,12]]){const m=new T.Mesh(new T.ConeGeometry(s,s*.9,7),K.M(0x8a96a8));m.position.set(x,s*.42,z);K.world(m);const c=new T.Mesh(new T.ConeGeometry(s*.45,s*.4,7),K.M(0xf4f8fc));c.position.set(x,s*.42+s*.27,z);K.world(c)}
  // stone lanterns, gunpowder kegs, a weapon rack
- for(const [x,z] of [[-5.4,-5.6],[-5.4,4.6],[3.4,-7]]){K.world(K.box(.4,.12,.4,0x8a8a90,x,.06,z));K.world(K.box(.16,.8,.16,0x8a8a90,x,.5,z));K.world(K.box(.44,.34,.44,0x8a8a90,x,1.07,z));K.world(K.box(.2,.18,.46,0xffd890,x,1.07,z));K.world(K.box(.58,.1,.58,0x7a7a80,x,1.3,z));K.world(K.box(.6,.05,.6,0xf0f4fa,x,1.37,z))}
+ for(const [x,z] of [[-5.4,-5.6],[-5.4,4.6],[3.4,-7]]){K.world(K.box(.4,.12,.4,0x8a8a90,x,.06,z));K.world(K.box(.16,.8,.16,0x8a8a90,x,.5,z));K.world(K.box(.44,.34,.44,0x8a8a90,x,1.07,z));K.world(K.box(.2,.18,.46,0xffd890,x,1.07,z));K.world(K.box(.58,.1,.58,0x7a7a80,x,1.3,z));K.world(K.box(.6,.05,.6,0xd2dae6,x,1.37,z))}
  for(const [x,z] of [[-5.6,-2.4],[-5.1,-2.6],[-5.4,-1.9],[-5.35,-2.3]]){const y=(x===-5.35)?.62:0;K.world(K.cyl(.26,.24,.56,0x6a4a2e,x,y+.29,z,9));K.world(K.cyl(.27,.27,.04,0x2a2a2e,x,y+.12,z,9));K.world(K.cyl(.27,.27,.04,0x2a2a2e,x,y+.46,z,9))}
  {const g=K.group();g.position.set(-5.7,0,2.0);K.world(g);g.add(K.box(.08,1.6,.08,0x5a3a22,0,.8,-.6),K.box(.08,1.6,.08,0x5a3a22,0,.8,.6),K.box(.08,.08,1.3,0x5a3a22,0,1.5,0),K.box(.08,.08,1.3,0x5a3a22,0,.6,0));for(let i=0;i<4;i++){const sp=K.box(.03,1.9,.03,0x6a4a2a,.05,1.0,-.45+i*.3);sp.rotation.x=.08;g.add(sp);g.add(K.cone(.04,.14,0xc8ccd4,.05,1.98,-.45+i*.3+.07,4))}}
  // braziers: iron bowls on legs, each with a crowd of flickering flame tongues

@@ -233,6 +233,15 @@ G.ngl=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x8ab0c8);K.sun(0xfff0d0,1.0,[-4
   for(let i=0;i<5;i++)g.add(K.box((3.5-i*.4)*s,.8*s,(3.5-i*.4)*s,[0x2e5a22,0x3a6a2a,0x24481a][i%3],(r()-.5)*.6,h-.4+i*.5*s,(r()-.5)*.6));for(let i=0;i<5;i++)g.add(K.box(.04,2+r()*2,.04,0x3a5a22,(r()-.5)*3*s,h-1.5-r(),(r()-.5)*3*s))};
  tree(-9,-7,8,1.2);tree(-12,3,9,1.3);tree(-6,-13,7,1.1);tree(-13,11,8,1.2);tree(1,-14,7,1);tree(-17,-4,10,1.4);
  {const g=K.group();g.position.set(-18,0,-16);K.world(g);for(let i=0;i<6;i++)g.add(K.cyl(6-i*.9,6.5-i*.9,2.2,[0x8a6a44,0x7a5a3a][i%2],0,1.1+i*2,0,9));g.add(K.box(1.6,1.4,.3,0x2a1a10,2.6,1.2,4.6))}K.fog(0x8ab0c8,44,100)};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('ngl',K=>{const T=K.T,r=K.rnd,c=[];
+ /* the jungle floor near the fight: a mossy fallen log, leaf litter, small stones, a cluster of mushrooms */
+ {const g=K.group();g.position.set(-6.2,0,-2.2);g.rotation.y=.55;K.world(g);const lg=K.cyl(.26,.3,2.6,0x5a4632,0,.26,0,8);lg.rotation.z=Math.PI/2;g.add(lg);const ms=K.box(1.8,.08,.36,0x4a7a32,0,.52,0);g.add(ms);const ed=K.cyl(.22,.22,.02,0x9a7a52,1.31,.26,0,8);ed.rotation.z=Math.PI/2;g.add(ed)}
+ for(let i=0;i<40;i++){const x=-7+r()*11,z=-8+r()*13;if(Math.abs(x)<1.4&&z>-3.6&&z<3.6)continue;const w=.12+r()*.12;c.push([w,.012,w*.6,[0x6a7a32,0x8a6a32,0x5a6a2a,0x9a7a3a][i%4],x,.05,z,r()*3])}
+ for(let i=0;i<7;i++){const w=.12+r()*.2;c.push([w,.08+r()*.08,w*.8,[0x7a7a72,0x6a6a62][i%2],3.2+(r()-.5)*1.4,.06,-2.0+(r()-.5)*1.2,r()*3])}
+ {const g=K.group();g.position.set(-3.2,0,-6.8);K.world(g);for(let k=0;k<4;k++){const x=(r()-.5)*.5,z=(r()-.5)*.5,h=.1+r()*.1;g.add(K.cyl(.025,.03,h,0xe8e0c8,x,h/2,z,6),K.cyl(.02,.09,.05,0xb86a3a,x,h+.02,z,8))}}
+ K.scatter(c)});
 // the tunnels under Central: a long brick vault with arched ribs, a stone walkway along a dark water channel, pipes
 // running along the walls, iron lamps giving a dim yellow light
 G.undercentral=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x0e0c0a);K.sun(0xd8c8a8,.55,[-3,10,4]);K.hemi(0x7a6a5a,0x1a1612,.8);

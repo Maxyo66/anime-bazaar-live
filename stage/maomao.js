@@ -93,7 +93,7 @@ MV.face_powder=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:.06,twist:.1}],[.75,{lean
 
 // Herbal Salve (the card: a wooden bowl of dark salve, a pestle working it): she grinds herbs in a mortar, scoops the dark
 // paste and smears it along her bandaged left arm; it soaks in green and she flexes her fingers
-MV.herbal_salve=(K,me)=>{const o0=me.o;mmHold(K,me,1.9);const mo=K.group(K.cyl(.13,.1,.12,0x8a6a4a,0,0,0,10),K.cyl(.115,.115,.012,0x4a2a1a,0,.055,0,10));const ps=K.box(.04,.04,.24,0x6a4a32);mo.traverse(m=>{if(m.isMesh)m.castShadow=false});ps.castShadow=false;
+MV.herbal_salve=(K,me)=>{const o0=me.o;mmHold(K,me,1.9);const mo=K.group(K.cyl(.13,.1,.12,0x8a6a4a,0,0,0,10),K.cyl(.115,.115,.012,0x4a2a1a,0,.055,0,10));mo.scale.setScalar(1.6);const ps=K.box(.04,.04,.24,0x6a4a32);mo.traverse(m=>{if(m.isMesh)m.castShadow=false});ps.castShadow=false;
  swing(K,me,[[0,REST],[.25,{aL:-.45,aLz:.45,aLf:-1.15,aR:-.5,aRz:-.2,aRf:-1.15,look:.3,crouch:.08}],[.9,{aL:-.45,aLz:.45,aLf:-1.15,aR:-.5,aRz:-.2,aRf:-1.15,look:.3}],[1.1,{aL:-.6,aLz:-.3,aLf:-.95,aR:-.55,aRz:-.6,aRf:-1.0,look:.25}],[1.45,{aL:-.6,aLz:-.3,aLf:-.95,aR:-.55,aRz:-.45,aRf:-.8,look:.25}],[1.8,REST]],{hold:.05,rate:24});
  held(K,me,mo,'aL',K.V(0,.04,0),.2,.85);K.at(.25,()=>{ps.visible=true;K.add(ps,(e)=>{if(me.o!==o0)return false;const h=K.hand(me,'aR');ps.position.copy(h);ps.rotation.set(-.6,me.o.rotation.y,0);if(e.t<.65){const a=e.t*14;ps.position.add(K.V(Math.cos(a)*.03,0,Math.sin(a)*.03))}return e.t<.7})});
  K.at(1.1,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.5){const p=me.b.aLf.localToWorld(K.V(0,-.15-Math.random()*.15,.07));const s=fxBox(K,.05,.05,.05,Math.random()<.5?0x3a2a1a:GRN,.9);s.position.copy(p);K.add(s,(e2)=>{s.material.opacity=.9*(1-e2.t/.4);return e2.t<.4})}return e.t<.45}));
@@ -151,7 +151,7 @@ MV.cordyceps=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:.12,crouch:.06}],[1.6,{lean
 
 // Apothecary's Notes (the card: a tall stack of bound notebooks on a desk): she opens one of her notebooks, writes fast
 // with a brush, and the notes she makes glow and drift down onto her vials and brews, which brighten
-MV.poison_notes=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.15,crouch:.05}],[1.4,{lean:.15,crouch:.05}],[1.7,{}]]);const o0=me.o;mmHold(K,me,1.9);const bk=K.group(K.box(.26,.03,.2,0x4a4a52,0,0,0),K.box(.24,.035,.18,0xf4f0e4,0,.02,0));bk.traverse(m=>{if(m.isMesh)m.castShadow=false});
+MV.poison_notes=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.15,crouch:.05}],[1.4,{lean:.15,crouch:.05}],[1.7,{}]]);const o0=me.o;mmHold(K,me,1.9);const bk=K.group(K.box(.26,.03,.2,0x4a4a52,0,0,0),K.box(.24,.035,.18,0xf4f0e4,0,.02,0));bk.traverse(m=>{if(m.isMesh)m.castShadow=false});bk.scale.setScalar(1.6);
  const br=K.group(K.box(.012,.012,.16,0x3a2a1a,0,0,0),K.box(.02,.02,.04,0x101010,0,0,.09));br.traverse(m=>{if(m.isMesh)m.castShadow=false});
  swing(K,me,[[0,REST],[.3,{aL:-.45,aLz:.35,aLf:-1.15,aR:-.5,aRz:-.35,aRf:-1.2,look:.35}],[1.4,{aL:-.45,aLz:.35,aLf:-1.15,aR:-.5,aRz:-.35,aRf:-1.2,look:.35}],[1.8,REST]],{hold:.05,rate:22});
  held(K,me,bk,'aL',K.V(0,.03,0),.25,1.25);K.at(.25,()=>{K.add(br,(e)=>{if(me.o!==o0)return false;const h=K.hand(me,'aR');br.position.copy(h).add(K.V(Math.sin(e.t*22)*.03,.03,0));br.rotation.set(-.8,me.o.rotation.y,0);return e.t<1.2})});

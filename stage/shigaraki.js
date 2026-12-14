@@ -236,9 +236,18 @@ G.deika=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0xa8a8a4);K.sun(0xf4ece0,.75,[
  // dust drifting
  const motes=[];for(let i=0;i<30;i++){const m=glowBox(K,.12,.12,.12,0xb8b0a4,0,0,0,.35);m.castShadow=false;m.position.set(-12+r()*18,.3+r()*3,-14+r()*28);motes.push(m);K.ambient(m,()=>{})}
  K.ambient(null,(t,dt)=>{for(const [i,m] of motes.entries()){m.position.x+=.15*(dt||.016);m.position.y+=Math.sin(t+i)*.002;if(m.position.x>6)m.position.x=-12}})};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('deika',K=>{const T=K.T,r=K.rnd,c=[];
+ /* more of the Decay up close: heaps of crumbled concrete, a road sign pole lying in the dust, broken lane markings */
+ const heap=(x,z,n)=>{for(let i=0;i<n;i++){const w=.14+r()*.32,a=r()*6.3,d=r()*.8;c.push([w,.1+r()*.2,w*.8,[0x8a847a,0x7a746a,0x9a948a,0x6a645c][i%4],x+Math.cos(a)*d,.06+(1-d)*.12,z+Math.sin(a)*d,r()*3,(r()-.5)*.4,(r()-.5)*.4])}};
+ heap(-6.0,-2.2,16);heap(-3.2,-7.0,14);heap(3.4,-2.2,10);
+ {const g=K.group();g.position.set(2.6,0,1.4);g.rotation.y=-.8;K.world(g);const pole=K.cyl(.04,.04,2.2,0x8a8a8a,0,.06,0,6);pole.rotation.z=Math.PI/2;g.add(pole);g.add(K.box(.04,.5,.5,0x2a5aa8,1.2,.06,0).rotateZ(Math.PI/2))}
+ for(let i=0;i<4;i++)c.push([.12,.012,.8,0xd8d4c8,-1.6+(r()-.5)*.3,.06,3.6+i*1.1,(r()-.5)*.3]);K.crack(c,-5.0,.2,2.4,.9,0x5a554e,.06,.06);
+ K.scatter(c)});
 // the USJ (Unforeseen Simulation Joint): the paved central plaza with its round fountain, the wide steps up to the
 // entrance, the domed roof's frame overhead in the distance and the training zones beyond (shipwreck lake, landslide)
-G.usj=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x8ab4d8);K.sun(0xfff4e4,.8,[-4,10,3]);K.hemi(0xc8dcf0,0x5a5a52,.85);
+G.usj=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x8ab4d8);K.sun(0xfff4e4,.66,[-4,10,3]);K.hemi(0xbcd0e4,0x4a4a44,.7);
  const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x6a8a5a));far.rotation.x=-Math.PI/2;far.position.y=-.3;K.world(far);K.world(K.box(30,.3,40,0xb8b4aa,-4,-.15,0));
  {const c=[];for(let iz=0;iz<20;iz++)for(let ix=0;ix<11;ix++)c.push([1.9,.02,1.9,(ix+iz)%2?0xc0bcb2:0xaaa69c,-12+ix*2,.012,-19+iz*2]);
   for(let i=0;i<24;i++){const a=i/24*6.28;c.push([.6,.03,.3,0x8a8a92,Math.cos(a)*6.5-2,.02,Math.sin(a)*6.5])}K.scatter(c)}

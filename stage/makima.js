@@ -195,6 +195,16 @@ G.mshrine=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0xb8d0e0);K.sun(0xfff0dc,.78
  {const g=K.group();g.position.set(-7,0,2);K.world(g);g.add(K.box(2,.8,1,0x8a867c,0,.4,0),K.box(1.8,.06,.8,0x5a8aa8,0,.81,0));for(const sd of [-1,1])g.add(K.box(.15,2.2,.15,0x6a3a22,sd*1.1,1.1,0));g.add(K.box(2.6,.3,1.4,0x3a2a1a,0,2.3,0))}
  for(let i=0;i<16;i++){const x=-18+r()*6,z=-18+r()*36,g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.cyl(.3,.4,9,0x4a3424,0,4.5,0,6));for(let k=0;k<4;k++)g.add(K.cyl(.1,1.8-k*.4,1.8,0x23402a,0,6+k*1.3,0,6))}
  for(let i=0;i<8;i++){const x=-4+i*2.2,g=K.group();g.position.set(x,0,-19);K.world(g);g.add(K.cyl(.3,.4,9,0x4a3424,0,4.5,0,6));for(let k=0;k<4;k++)g.add(K.cyl(.1,1.8-k*.4,1.8,0x23402a,0,6+k*1.3,0,6))}};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('mshrine',K=>{const T=K.T,r=K.rnd,c=[];
+ /* nearer the fight: raked gravel lines, stepping stones, a paper streamer torn off the rope, a small stone marker */
+ for(let i=0;i<9;i++)c.push([3.2,.012,.035,0x7c786e,-6.6+i*.22,.03,-2.4-i*.22,.785]);
+ for(const [x,z] of [[-3.6,-6.2],[-2.9,-6.9],[-2.2,-7.7]])K.world(K.cyl(.32,.34,.07,0x9a968a,x,.04,z,8));
+ {const g=K.group();g.position.set(3.2,0,-2.2);g.rotation.y=.4;K.world(g);for(let k=0;k<4;k++){const p=K.box(.18,.012,.16,0xf4f2ec,k*.14,.03,(k%2)*.1);p.rotation.y=(k%2?.4:-.4);g.add(p)}}
+ {const g=K.group();g.position.set(-6.4,0,-3.4);K.world(g);g.add(K.box(.36,.7,.28,0x8a867c,0,.35,0),K.box(.44,.08,.36,0x7c786e,0,.04,0))}
+ K.crack(c,2.0,1.6,1.4,-2.6,0x6e6a62,.04,.03);
+ K.scatter(c)});
 // the night town the Zombie Devil took (episode 2): a narrow street of two-storey houses and shuttered shops, power
 // poles strung with wires, a lit vending machine, blood on the asphalt, and a crowd of its dead standing in the dark
 G.zombietown=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x141a26);K.sun(0xb8c8e8,.85,[-3,10,4]);K.hemi(0x6a7a9a,0x24242a,1.15);

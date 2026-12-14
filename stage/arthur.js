@@ -89,8 +89,23 @@ G.company8=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x8ac4ec);K.sun(0xfff4e0,.8
  {const t=K.group();t.position.set(-60,0,-22);K.world(t);t.add(K.cyl(1.6,3.2,70,0xe8e4dc,0,35,0,10),K.cyl(5,5,1.6,0xd8d4cc,0,50,0,16),K.cyl(3.6,3.6,1.2,0xd8d4cc,0,62,0,16),K.cone(1.6,10,0xe8e4dc,0,75,0,8));t.add(glowBox(K,.6,8,.6,0xfff0c0,0,58,3.2,.6))}
  // a few clouds
  for(let i=0;i<6;i++){const cl=K.group();cl.position.set(-40-r()*30,30+r()*12,-40+r()*80);for(let k=0;k<4;k++){const b=K.box(4+r()*4,1.4,3+r()*3,0xffffff,(k-1.5)*3,r(),r()*2);b.material=K.BM(0xffffff,.85);b.castShadow=false;cl.add(b)}K.world(cl)}K.fog(0x9ac4e0,40,100)};
+// MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
+// from the show here, kept off the line between the fighters
+S3.dress('company8',K=>{const T=K.T,r=K.rnd,c=[];
+ /* drill gear left out on the yard: a coiled hose with its brass nozzle, an extinguisher, a fire bucket, cones for the
+    drill, a wet patch from the hose and a scorch mark from a training burn */
+ {const g=K.group();g.position.set(-5.9,0,-2.1);K.world(g);for(const [R,y] of [[.44,.06],[.3,.1]]){const t=new T.Mesh(new T.TorusGeometry(R,.07,6,18),K.M(0xb8342a));t.rotation.x=-Math.PI/2;t.position.y=y;t.castShadow=true;g.add(t)}
+  let px=.44,pz=0,a=1.2;for(let k=0;k<5;k++){a-=.35;const nx=px+Math.cos(a)*.3,nz=pz+Math.sin(a)*.3,sg=K.box(.32,.1,.13,0xb8342a,(px+nx)/2,.05,(pz+nz)/2);sg.rotation.y=-a;g.add(sg);px=nx;pz=nz}
+  const nzl=K.cyl(.04,.07,.24,0x2a2a2a,px+Math.cos(a)*.12,.06,pz+Math.sin(a)*.12,8);nzl.rotation.order='YXZ';nzl.rotation.y=-a;nzl.rotation.z=Math.PI/2;g.add(nzl)}
+ {const g=K.group();g.position.set(-6.7,0,-3.1);K.world(g);g.add(K.cyl(.13,.13,.56,0xc83030,0,.28,0,10),K.cyl(.05,.07,.1,0x1a1a1a,0,.61,0,8),K.box(.22,.04,.05,0x1a1a1a,.08,.66,0))}
+ K.world(K.cyl(.17,.13,.32,0xc83030,2.7,.16,1.5,10));K.world(K.cyl(.15,.15,.02,0x6a8ab0,2.7,.31,1.5,10));
+ for(let i=0;i<3;i++){const g=K.group();g.position.set(-5.4+i*1.1,0,-5.4);K.world(g);g.add(K.box(.36,.04,.36,0xd8602a,0,.02,0),K.cone(.15,.48,0xe8702a,0,.28,0,10),K.cyl(.1,.11,.07,0xf0f0ea,0,.26,0,10))}
+ c.push([1.8,.012,1.2,0x5c5852,-3.1,.02,-7.2,.4],[1.1,.012,.8,0x5c5852,-2.3,.02,-6.4,-.3],[.7,.012,.5,0x56524c,-3.9,.02,-7.9,.9]);
+ for(let i=0;i<7;i++){const w=.4+r()*.6;c.push([w,.012,w*.7,[0x3a3632,0x46423c,0x2e2a28][i%3],3.3+(r()-.5)*1.3,.022,-2.0+(r()-.5)*1.1,r()*3])}
+ K.scatter(c)});
 S3.groundFor=Object.assign(S3.groundFor||{},{'Arthur Boyle':'company8'});
 
 S3.meta=Object.assign(S3.meta||{},{arthur_plasma:{d:1.32,len:2.4,k:'big'},knight_king:{d:.5,len:1.6,k:'quick'}});
-S3.art={armEx,blade};
+// keep excalibur + sparks too: Shinra's Arthur friend card uses them (overwriting S3.art left him with no sword and crashed)
+S3.art={excalibur,blade,sparks,armEx};
 })();
