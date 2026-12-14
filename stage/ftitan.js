@@ -14,45 +14,162 @@ const MU=0xb24452,MU2=0x8c3042,MU3=0xc65a64,SK=0xc68a8c,HR=0xe8cc78,HR2=0xc8a858
 // fibres are painted as bands of darker facets running along each limb; pale skin over the face, chest and belly.
 const {surfOf,shell,flush}=S3.zk;
 const ss=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t)};
-const fib=(n=9,hi=MU3)=>(u,a)=>{const k=Math.floor(a/(Math.PI*2)*n+u*.8);return Math.cos(a)>.55&&k%3===0?hi:(k%2?MU:MU2)};
-// one limb segment hanging along -y: knob at the top, a belly of muscle, tapering into the joint below
-function seg(K,par,len,r0,rm,r1,col,o={}){const acc=new Map();shell(K,acc,col,surfOf(K,[[0,.02],[r0*.85,-.02],[r0,-.12*len],[rm,-(o.mid??.38)*len],[(rm+r1)/2,-.72*len],[r1,-.94*len],[0,-len-.01]],o.sx||1,o.sz||1,o.def),o.rows||7,o.n||10,o.jit??.004);flush(K,acc,par)}
-function ftBuild(K){const g=K.group(),b={};const hip=.92,H=.86;b.legH=H;
- // legs: long, athletic; thigh with the quadriceps bulging at the front, a calf swelling behind the shin, shaped feet
- for(const [sd,k] of [[-1,'L'],[1,'R']]){const l=K.group();l.position.set(sd*.1,hip,0);g.add(l);
-  seg(K,l,H/2+.03,.105,.112,.075,fib(10),{def:(p,u,a)=>{p.z+=.018*Math.max(0,Math.cos(a))*Math.sin(u*Math.PI)}});
-  const sh=K.group();sh.position.y=-H/2;l.add(sh);sh.add(K.ball(.07,MU3,0,0,.025,1));
-  seg(K,sh,H/2,.075,.07,.048,fib(9),{mid:.3,def:(p,u,a)=>{p.z-=.03*Math.max(0,-Math.cos(a))*ss(.1,.35,u)*(1-ss(.5,.8,u))}});
-  const ft=K.group();ft.position.y=-H/2;sh.add(ft);const acc=new Map();
-  shell(K,acc,(u,a)=>Math.cos(a)>0?MU3:MU,surfOf(K,[[0,-.05],[.05,-.04],[.055,.02],[.05,.1],[.04,.15],[0,.17]],1.05,.55,p=>{const y=p.y,z=p.z;p.set(p.x,Math.max(-.05,-.02+z),.03+y*.9)}),6,8);flush(K,acc,ft);
-  b['l'+k]=l;b['l'+k+'k']=sh;b['l'+k+'ft']=ft}
- // torso: one surface hips to neck: narrow waist, ribcage, broad shoulders; pale skin over the chest and upper belly,
- // the abdominal bands and the obliques bare muscle; the spine a ridge down the back
+
+// Matte, continuous anatomical color on the geometry, not overlays or highlights.
+function loft(K,p,rows,col,shade,N=34){
+ const P=[],I=[],C=[],T=K.T,base=new T.Color(col),all=[];
+ for(let j=0;j<rows.length-1;j++){
+  const a=rows[j],b=rows[j+1],steps=shade?5:1;
+  for(let k=0;k<steps;k++)all.push([0,1,2,3].map(n=>(a[n]||0)+((b[n]||0)-(a[n]||0))*k/steps));
+ }
+ all.push(rows.at(-1));
+ for(let j=0;j<all.length;j++){
+  const [y,x,z,cz=0]=all[j];
+  for(let i=0;i<N;i++){
+   const a=i/N*Math.PI*2,s=Math.sin(a),c=Math.cos(a),rgb=shade?shade(j/(all.length-1),a,y):base;
+   P.push(x*c,y,z*s+cz);
+   // Subtle broad ambient shading only; the brighter bands come from anatomy.
+   const light=.94+.042*s-.026*c;C.push(light*rgb.r,light*rgb.g,light*rgb.b);
+   if(j<all.length-1){const x0=j*N+i,x1=j*N+(i+1)%N;I.push(x0,x0+N,x1,x1,x0+N,x1+N);}
+  }
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);
+ const m=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});m.userData.own=true;
+ const o=new T.Mesh(g,m);p.add(o);return o;
+}
+function oval(K,p,c,x,y,z,a,b,d){const o=new K.T.Mesh(new K.T.SphereGeometry(1,14,9),K.BM(c));o.position.set(x,y,z);o.scale.set(a,b,d);p.add(o);return o}
+function ftBuild(K){const g=K.group(),b={},hip=.92,H=.86;b.legH=H;
+ const mauve=0xad5a60,face=0xce9b8f,skin=0xc38a7d,shadow=0x865252,blond=0xd5bb79;
+ const C=(h)=>new K.T.Color(h),base=C(0x904b4b),deep=C(0x76393f),mid=C(0xad5b54),flesh=C(0xc17867),tendon=C(0xb88e78);
+ const band=(x,start,finish,feather=.10)=>ss(start-feather*.65,start+feather*.65,x)*(1-ss(finish-feather*.65,finish+feather*.65,x));
+ const lengthBand=(u,a,twist,where,width)=>{
+  const d=Math.atan2(Math.sin(a-where-u*twist),Math.cos(a-where-u*twist));return 1-ss(width*.87,width,Math.abs(d));
+ };
+ const limb=(spread,twist,neck)=> (u,a)=>{
+  const gate=band(u,.13,.89,.09),bulge=lengthBand(u,a,twist,Math.PI/2-.28,spread),
+   split=lengthBand(u,a,twist*.76,Math.PI/2+.57,spread*.59),
+   rim=lengthBand(u,a,twist*.60,-Math.PI/2-.25,spread*.90),
+   seam=lengthBand(u,a,twist,Math.PI/2+.20,.15),fascia=lengthBand(u,a,twist*.82,Math.PI/2-.83,.23);
+  return base.clone().lerp(deep,seam*gate*.89).lerp(mid,Math.max(split*.88,bulge*.88,rim*.83)*gate)
+   .lerp(flesh,Math.max(bulge*.46,split*.39,rim*.46)*gate)
+   .lerp(tendon,fascia*gate*neck);
+ };
+ const grain=limb(.62,.55,.80),thigh=limb(.80,-.58,.62),shin=limb(.72,.46,.77),shoulder=limb(.82,-.40,.73);
+ for(const [sd,k] of [[-1,'L'],[1,'R']]){
+  const l=K.group();l.position.set(sd*.105,hip,0);g.add(l);
+  loft(K,l,[[-.476,.045,.044,.005],[-.430,.071,.073,.010],[-.37,.080,.079,.014],[-.26,.101,.109,.018],[-.14,.118,.114,.007],[-.055,.112,.101],[.025,.091,.086],[.070,.04,.044]],mauve,thigh);
+  const sh=K.group();sh.position.y=-H/2;l.add(sh);
+  loft(K,sh,[[-.450,.038,.040],[-.37,.046,.047],[-.282,.057,.063,-.009],[-.17,.070,.084,-.020],[-.092,.076,.088,-.009],[.022,.071,.072,.003],[.051,.041,.046]],mauve,shin);
+  const ft=K.group();ft.position.y=-H/2;sh.add(ft);
+  loft(K,ft,[[-.061,.003,.003,.057],[-.055,.061,.114,.057],[-.034,.064,.116,.06],[.003,.062,.106,.057],[.028,.057,.08,.039],[.052,.043,.044,.001],[.086,.028,.024,-.008]],0xa66561);
+  b['l'+k]=l;b['l'+k+'k']=sh;b['l'+k+'ft']=ft;
+ }
  b.body=K.group();b.body.position.y=hip;g.add(b.body);
- const tor=surfOf(K,[[0,-.03],[.15,0],[.16,.08],[.135,.2],[.15,.32],[.175,.44],[.195,.54],[.2,.6],[.15,.67],[.07,.7],[0,.71]],1.08,.68,(p,u,a)=>{const c=Math.cos(a);
-  if(c>0){const br=ss(.6,.68,u)*(1-ss(.8,.88,u))*Math.max(0,1-Math.abs(Math.abs(Math.sin(a))-.42)*3.5);p.z+=.035*br*c;}if(c<-.9)p.z-=.008});
- const skin=(u,a)=>Math.cos(a)>.35&&u>.5&&u<.88;const abs=(u,a)=>Math.cos(a)>.55&&u>.18&&u<.5;
- const acc=new Map();shell(K,acc,(u,a)=>skin(u,a)?SK:abs(u,a)?(Math.floor(u*14)%2?MU3:MU):Math.cos(a)<-.85?MU3:fib(12)(u,a),tor,13,16,.004);flush(K,acc,b.body);
- // neck: long and corded, plainly visible between the shoulders and the jaw
- const nk=K.group();nk.position.y=.87;b.body.add(nk);seg(K,nk,.19,.056,.06,.075,fib(8,MU3),{rows:3,n:8});
- for(const sd of [-1,1]){const st=K.cyl(.012,.016,.15,MU2,sd*.03,.76,.035,4);st.rotation.z=sd*.25;st.rotation.x=-.2;b.body.add(st)}
- // arms: rounded deltoid caps, long upper arms, forearms tapering to the wrist; hands with fingers
- for(const [sd,k] of [[-1,'L'],[1,'R']]){const a=K.group();a.position.set(sd*.215,.6,0);b.body.add(a);a.add(K.ball(.075,MU,0,-.01,0,1));
-  seg(K,a,.3,.068,.064,.05,fib(9));const f=K.group();f.position.y=-.3;a.add(f);f.add(K.ball(.048,MU3,0,0,0,1));seg(K,f,.27,.055,.052,.035,fib(8,MU3),{mid:.3});
-  const h=K.group();h.position.y=-.27;f.add(h);const ha=new Map();shell(K,ha,MU3,surfOf(K,[[0,.0],[.04,-.01],[.045,-.05],[.04,-.09],[0,-.1]],1,.5),4,8);flush(K,ha,h);
-  for(let i=0;i<4;i++){const fg=K.cyl(.011,.01,.07,MU3,-.027+i*.018,-.12,0,5);h.add(fg)}const th=K.cyl(.012,.011,.06,MU3,-sd*.04,-.06,.02,5);th.rotation.z=sd*.6;h.add(th);
-  b['a'+k]=a;b['a'+k+'f']=f;a.userData.len=.32;f.userData.len=.37}
- // head: a long face, pale skin, deep-set blue eyes, a straight nose; a blonde bob to the jaw with a side fringe
- b.head=K.group();b.head.position.y=.85;b.body.add(b.head);
- const ha=new Map();const hd=surfOf(K,[[0,-.02],[.075,0],[.11,.06],[.13,.15],[.125,.24],[.09,.3],[0,.32]],1,.95,p=>{if(p.z>.1)p.z=.1+(p.z-.1)*.45});
- shell(K,ha,SK,hd,7,12);const hr=surfOf(K,[[.135,.02],[.15,.1],[.15,.2],[.14,.27],[.1,.335],[0,.35]],1,1,(p,u,a)=>{if(Math.cos(a)>.55&&u<.62)p.multiplyScalar(.01)});
- shell(K,ha,(u,a)=>Math.floor(a*4)%2?HR:HR2,hr,6,14);flush(K,ha,b.head);
- for(let i=0;i<5;i++){const fr=K.cone(.035,.13,i%2?HR:HR2,-.08+i*.04,.25,.12-Math.abs(i-2)*.01,4);fr.rotation.set(-2.9,0,.35);b.head.add(fr)}
- for(const sd of [-1,1]){b.head.add(K.box(.045,.016,.012,0x2a1810,sd*.048,.185,.123),K.box(.026,.014,.012,0x3a8ad0,sd*.048,.168,.123));const bw=K.box(.06,.012,.012,HR2,sd*.048,.205,.121);bw.rotation.z=-sd*.15;b.head.add(bw)}
- // the anime face: rosy mauve titan skin, dark hollow eye sockets, raw muscle lines streaking down the cheeks
- for(const sd of [-1,1]){b.head.add(K.box(.072,.05,.01,0x3a2030,sd*.05,.18,.117));for(let i=0;i<3;i++){const st=K.box(.008,.07-i*.012,.01,0x6a2a36,sd*(.045+i*.018),.12-i*.006,.112-i*.006);st.rotation.z=sd*(.25+i*.12);b.head.add(st)}}
- const ns=K.cone(.018,.06,0xb87a7e,0,.13,.125,4);ns.rotation.x=-.3;b.head.add(ns,K.box(.06,.01,.01,0xb86a64,0,.075,.112));
- const jaw=K.group();jaw.position.set(0,.075,.1);b.head.add(jaw);jaw.add(K.box(.07,.03,.012,0x5a1a1a,0,-.015,.012),K.box(.06,.01,.012,0xf4f0e8,0,-.004,.016));jaw.visible=false;b.jaw=jaw;
+ const torsoRows=[[-.100,.062,.066],[-.064,.167,.105],[.022,.180,.115],[.123,.162,.103],[.238,.132,.093],[.34,.150,.107],[.48,.182,.127],[.568,.198,.126],[.625,.186,.115],[.675,.147,.087],[.735,.071,.068],[.716,.04,.047]];
+ // Anatomical panels are baked flush in the shell: broad obliques, rib
+ // panels, three abdominal pairs and shoulder/back fascia remain visible wide.
+ loft(K,b.body,torsoRows,0xad5a60,(u,a,y)=>{
+  const sn=Math.sin(a),ca=Math.abs(Math.cos(a)),front=ss(.09,.78,sn),back=ss(.08,.77,-sn),
+    split=band(ca,.18,.69,.08),midline=1-ss(.069,.17,ca),side=band(ca,.57,.95,.09),
+    chest=band(y,.426,.613,.022)*band(ca,.19,.81,.10)*front,
+    shoulderZone=band(y,.46,.629,.038)*band(ca,.76,1.1,.08),
+    inner=front*split*.86,
+    abdominal=Math.max(band(y,.106,.177,.013)*.78,band(y,.211,.284,.013),band(y,.316,.387,.013)*.96)*inner,
+    oblique=side*front*band(y+.06*ca,.155,.464,.034),
+    ribs=side*front*Math.max(band(y,.383,.415,.013),band(y,.453,.489,.013)),
+    shoulderBack=back*band(ca,.24,.71,.09)*band(y,.378,.59,.038),
+    spine=back*midline*band(y,.20,.67,.036),
+    spineRail=back*band(ca,.13,.30,.055)*band(y,.19,.61,.036),
+    waist=front*band(y,.048,.098,.028);
+  return base.clone().lerp(deep,Math.max(midline*front*band(y,.17,.61,.04)*.89,spine*.89,waist*.44))
+   .lerp(mid,oblique*.91).lerp(flesh,Math.max(abdominal,chest*.86,shoulderZone*.62,shoulderBack*.87))
+   .lerp(tendon,Math.max(ribs*.70,spineRail*.74,side*band(y,.612,.692,.027)*.48));
+ },56);
+ loft(K,b.body,[[.649,.068,.068],[.685,.077,.075],[.743,.059,.063,-.004],[.823,.054,.058],[.867,.049,.052],[.892,.03,.029]],skin);
+ for(const [sd,k] of [[-1,'L'],[1,'R']]){
+  const a=K.group();a.position.set(sd*.215,.6,0);b.body.add(a);
+  loft(K,a,[[-.342,.033,.034],[-.301,.050,.052],[-.232,.054,.055,.004],[-.153,.063,.064],[-.076,.075,.076],[.001,.078,.075],[.055,.068,.058],[.083,.028,.026]],mauve,shoulder);
+  const f=K.group();f.position.y=-.3;a.add(f);
+  loft(K,f,[[-.287,.029,.030],[-.243,.035,.038],[-.178,.043,.044],[-.107,.055,.058,-.005],[-.04,.057,.057],[.021,.048,.045],[.050,.027,.028]],mauve,grain);
+  loft(K,f,[[-.395,.010,.013,.011],[-.377,.035,.028,.010],[-.344,.042,.029,.008],[-.304,.040,.028,.002],[-.265,.034,.032]],0xb77970);
+  oval(K,f,0xb77970,-sd*.034,-.317,.016,.018,.039,.023).rotation.z=sd*.33;
+  b['a'+k]=a;b['a'+k+'f']=f;a.userData.len=.32;f.userData.len=.37;
+ }
+ b.head=K.group();b.head.position.y=.85;b.body.add(b.head);const h=b.head;
+
+ // Annie's Titan face: pointed planes and exposed cheek striping, no soft blush or gloss.
+ const FR=[[-.047,.017,.021,.062],[-.024,.048,.052,.047],[.022,.068,.079,.025],[.064,.090,.090,.019],[.095,.103,.098,.014],[.127,.108,.106,.010],[.167,.114,.113,.008],[.204,.119,.112,.007],[.238,.124,.113,.000],[.278,.117,.105,-.004],[.320,.077,.080,-.009],[.352,.012,.016,-.009]];
+ function ringAt(y){
+  let j=1;while(j<FR.length-1&&FR[j][0]<y)j++;
+  const A=FR[j-1],B=FR[j],k=clamp01((y-A[0])/(B[0]-A[0]));return [A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k,A[3]+(B[3]-A[3])*k];
+ }
+ const bump=(x,m,w)=>Math.max(0,1-Math.abs(x-m)/w);
+ function shape(x,y){
+  const abs=Math.abs(x),orbit=bump(abs,.057,.041)*bump(y,.176,.045),
+   brow=bump(abs,.054,.051)*bump(y,.214,.031),nose=bump(abs,0,.042)*bump(y,.133,.063),
+   cheek=bump(abs,.085,.051)*bump(y,.109,.073),chin=bump(abs,0,.060)*bump(y,.029,.042);
+  return -.019*orbit+.016*brow+.034*nose-.014*cheek+.012*chin;
+ }
+ function skinDepth(x,y){const [rx,rz,cz]=ringAt(y),q=Math.min(.997,(x/rx)**2);return cz+rz*Math.sqrt(1-q)+shape(x,y);}
+ const Pface=[],Iface=[],Cface=[],rings=46,points=54;
+ const bone=new K.T.Color(0xb88f7a),tissue=new K.T.Color(0x985f55),darkBone=new K.T.Color(0x9d7668);
+ for(let j=0;j<=rings;j++){
+  const y=-.047+.399*j/rings,[rx,rz,cz]=ringAt(y);
+  for(let i=0;i<points;i++){
+   const a=i/points*2*Math.PI,cs=Math.cos(a),sn=Math.sin(a),x=rx*cs;
+   Pface.push(x,y,cz+rz*sn+(sn>0?shape(x,y)*ss(0,.45,sn):0));
+   const hollow=bump(Math.abs(x),.089,.043)*bump(y,.109,.092),temple=ss(.42,.82,Math.abs(cs))*ss(.076,.145,y)*(1-ss(.245,.305,y));
+   const c=bone.clone().lerp(tissue,Math.min(.77,.68*hollow+.42*temple)).lerp(darkBone,(1-ss(-.65,.42,sn))*.19);
+   Cface.push(c.r,c.g,c.b);
+   if(j<rings){const q=j*points+i,r=j*points+(i+1)%points;Iface.push(q,q+points,r,r,q+points,r+points);}
+  }
+ }
+ const gf=new K.T.BufferGeometry();gf.setAttribute('position',new K.T.Float32BufferAttribute(Pface,3));gf.setAttribute('color',new K.T.Float32BufferAttribute(Cface,3));gf.setIndex(Iface);
+ const mf=new K.T.MeshBasicMaterial({vertexColors:true,toneMapped:false});mf.userData.own=true;h.add(new K.T.Mesh(gf,mf));
+ function facet(color,verts,pad=.003,parent=h,zoff=0,yoff=0){
+  const geo=new K.T.BufferGeometry(),tri=K.T.ShapeUtils.triangulateShape(verts.map(([x,y])=>new K.T.Vector2(x,y)),[]),P=[];
+  function split(a,b,c,n){
+   if(!n){for(const [x,y] of [a,b,c])P.push(x,y-yoff,skinDepth(x,y)+pad-zoff);return;}
+   const m=(u,v)=>[(u[0]+v[0])*.5,(u[1]+v[1])*.5],ab=m(a,b),bc=m(b,c),ca=m(c,a);
+   split(a,ab,ca,n-1);split(ab,b,bc,n-1);split(ca,bc,c,n-1);split(ab,bc,ca,n-1);
+  }
+  for(const [a,b,c] of tri)split(verts[a],verts[b],verts[c],2);
+  geo.setAttribute('position',new K.T.Float32BufferAttribute(P,3));const m=K.BM(color);m.side=K.T.DoubleSide;m.toneMapped=false;
+  const item=new K.T.Mesh(geo,m);item.castShadow=false;parent.add(item);return item;
+ }
+ const hair=K.group();h.add(hair);
+ const pp=[],ix=[],hc=[],T=K.T,N=46,M=13;
+ for(let j=0;j<=M;j++)for(let i=0;i<N;i++){
+  const a=i/N*2*Math.PI,c=Math.cos(a),s=Math.sin(a),front=ss(.03,.83,s),u=j/M;
+  const end=2.64-front*(.92+.38*ss(-.3,.65,c))+.13*front*Math.cos(a*4+.7),k=u*end,r=Math.sin(k);
+ const blonde=new T.Color(0xd4bb80), darker=new T.Color(0xad925f),strand=.5+.5*Math.sin(6*a+.9*u);const mix=blonde.lerp(darker,.33*ss(.45,.82,strand)*ss(.18,.68,u)+.14*(1-front));hc.push(mix.r,mix.g,mix.b);
+  const skirt=ss(.61,1,u)*(1-front);pp.push(.153*c*r+c*skirt*.041-.009*u,.228+.135*Math.cos(k)-skirt*.082,-.01+.135*s*r+s*skirt*.043);
+  if(j<M){const p=j*N+i,q=j*N+(i+1)%N;ix.push(p,q,p+N,q,q+N,p+N);}
+ }
+ const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(pp,3));hg.setAttribute('color',new T.Float32BufferAttribute(hc,3));hg.setIndex(ix);const hm=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false});hm.userData.own=true;hair.add(new T.Mesh(hg,hm));
+ loft(K,hair,[[.053,.008,.010,-.108,.082],[.107,.019,.022,-.108,.113],[.168,.031,.031,-.089,.125],[.222,.049,.037,-.062,.130],[.276,.063,.038,-.034,.116],[.321,.051,.028,-.009,.093],[.345,.027,.018,.016,.065]],blond);
+ loft(K,hair,[[.090,.006,.008,.115,.060],[.136,.021,.024,.110,.092],[.186,.024,.027,.095,.114],[.244,.034,.033,.066,.122],[.303,.033,.028,.035,.090],[.340,.018,.017,.020,.070]],0xc8ad70);
+
+ for(const q of [-1,1]){
+  const paint=(col,xy,z)=>facet(col,xy.map(([x,y])=>[x*q,y]),z);
+  // Brow casts naturally into a single narrow lower-facing eye opening.
+  paint(0x8b5d50,[[.012,.185],[.051,.213],[.096,.212],[.099,.182],[.074,.157],[.045,.151],[.018,.165]],.004);
+  paint(0xc5c5b5,[[.023,.178],[.058,.187],[.091,.190],[.078,.173],[.047,.164],[.030,.169]],.006);
+  paint(0x4d7580,[[.045,.184],[.067,.188],[.073,.180],[.064,.169],[.048,.169],[.040,.176]],.009);
+  paint(0x875b50,[[.027,.156],[.055,.156],[.089,.173],[.088,.155],[.058,.131],[.038,.137]],.0048);
+  // Two broad cheek-fiber breaks are enough at real game resolution.
+  paint(0xaf7968,[[.052,.153],[.070,.155],[.069,.143],[.056,.137],[.043,.138]],.006);
+  paint(0xaf7968,[[.075,.159],[.092,.168],[.089,.154],[.071,.138],[.064,.141]],.006);
+  paint(0x87554e,[[.049,.128],[.086,.125],[.073,.086],[.058,.061],[.052,.078]],.004);
+  paint(0xb68b74,[[.072,.127],[.099,.139],[.087,.105],[.073,.082],[.063,.081]],.005);
+ }
+ facet(0x835b51,[[-.027,.113],[0,.103],[.024,.112],[.012,.102],[-.015,.099]],.004);
+ const mouth=facet(0x65463e,[[-.046,.068],[-.026,.066],[0,.072],[.025,.066],[.046,.069],[.026,.058],[0,.061],[-.028,.058]],.006);
+ facet(0xaa8373,[[-.044,.058],[0,.058],[.039,.057],[.028,.047],[0,.044],[-.028,.048]],.005);
+ const jaw=K.group();jaw.position.set(0,.071,.119);h.add(jaw);
+ facet(0x5e423f,[[-.051,.071],[.051,.071],[.041,.030],[.026,.016],[-.023,.018],[-.042,.035]],.023,jaw,.119,.071);
+ facet(0xc8bd9f,[[-.039,.066],[.039,.066],[.029,.051],[-.025,.051]],.026,jaw,.119,.071);
+ jaw.visible=false;b.jaw=jaw;
  // the hardening crystal (hidden): faceted shards over the right shin, both forearms, and the nape
  const cry=(par,n,r,y0,y1,z=0)=>{const G=K.group();for(let i=0;i<n;i++){const c=K.ball(r*(.8+((i*7)%5)*.07),i%2?CRY:CRY2,((i%3)-1)*r*.4,y0+(y1-y0)*i/(n-1),z+((i%2)-.5)*.02,0);c.scale.set(1,1.4,1);c.rotation.set(i*.5,i*.9,i*.3);c.castShadow=false;G.add(c)}G.visible=false;par.add(G);return G};
  b.cryShin=cry(b.lRk,7,.075,-.03,-.4,.012);b.cryArmL=cry(b.aLf,5,.065,-.03,-.24);b.cryArmR=cry(b.aRf,5,.065,-.03,-.24);b.cryNape=cry(b.body,4,.07,.72,.86,-.06);

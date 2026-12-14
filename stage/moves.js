@@ -151,17 +151,174 @@ MV.blue_teleport=(K,me,foe,o)=>{const twist=(p)=>{const r=K.ring(p,0x4a86ff,1.2,
  const to=me.home.clone().add(K.V(me.home.x>0?-1.4:1.4,0,0));
  K.at(.12,()=>{me.pos.copy(to);me.vel.set(0,0,0);me.flags.hold=K.now()+.6;twist(K.chest(me));shimmer()});
  K.at(.72,()=>{twist(K.chest(me));me.pos.copy(me.home);delete me.flags.hold;twist(K.chest(me))});return 0};
-// Nobara: Resonance: Nobara steps in at Gojo's side with a straw doll, swings her hammer down onto the nail in it, and the
-// same blow lands on the enemy as a giant nail of cursed energy punching in with ringing resonance waves.
-MV.nobara=(K,me,foe)=>{const p=side(K,me,1.2,.1);const n=summon(K,'nobara',p.clone().add(K.V(1.2,0,0)),K.toward(me));
- const doll=K.group(K.box(.12,.24,.08,0xd7b56d,0,.12,0),K.ball(.07,0xd7b56d,0,.3,0),K.box(.26,.05,.05,0xd7b56d,0,.18,0));doll.position.copy(p).add(K.V(-.35,.35,K.toward(me)*.35));K.add(doll,(e)=>e.t<1.6);
- let hit=false;K.add(n.o,(e)=>{if(e.t<.35){n.o.position.lerpVectors(p.clone().add(K.V(1.2,0,0)),p,e.t/.35);legs(n.b,e.t,1)}
-  else if(e.t<.8){legs(n.b,0,0);n.b.aR.rotation.x=e.t<.6?-2.9:lerp(-2.9,-.6,(e.t-.6)/.2);
-   if(e.t>.75&&!hit){hit=true;K.impact(.1,1.6);const c=K.chest(foe);const shaft=K.cyl(.07,.07,1.4,0xbfc8ff,0,0,0,5);shaft.rotation.x=Math.PI/2;const tip=K.cone(.07,.3,0xbfc8ff,0,0,-.85,5);tip.rotation.x=-Math.PI/2;const nail=K.group(shaft,K.box(.26,.26,.06,0xbfc8ff,0,0,.72),tip);
-    nail.rotation.y=K.toward(foe)>0?0:Math.PI;nail.position.copy(c).add(K.V(0,0,K.toward(foe)*1.4));K.add(nail,(e2)=>{const k=clamp01(e2.t/.12);nail.position.copy(c).add(K.V(0,0,K.toward(foe)*(1.4-.85*k)));return e2.t<.7});
-    for(let i=0;i<3;i++)K.at(i*.12,()=>K.ring(K.chest(foe),0xa6b4ff,1.8,.45,.6));K.knock(foe,1.2)}}
-  else{if(!e.ex){e.ex=1;S3.ex(K,n,me,.0,'walk',{speed:3.4})}return !!n.o.parent&&!n.gone}return true});
- return .75};
+function nbArm(K,b,key,w,pole){
+ const a=b[key],e=b[key+'f'],V=K.V,d=w.clone().sub(a.position),l=.253,r=.224,D=Math.min(l+r-.005,Math.max(.05,d.length()));
+ d.normalize();const u=(l*l-r*r+D*D)/(2*D),h=Math.sqrt(Math.max(0,l*l-u*u));
+ const q=d.clone().multiplyScalar(u).addScaledVector(pole.clone().addScaledVector(d,-pole.dot(d)).normalize(),h),tail=d.clone().multiplyScalar(D).sub(q),down=V(0,-1,0);
+ a.quaternion.setFromUnitVectors(down,q.normalize());e.quaternion.setFromUnitVectors(down,tail.normalize().applyQuaternion(a.quaternion.clone().invert()));
+}
+function nbStep(K,l,y,z,k,dip,pitch=0){
+ const d=l.userData,p=d.stockings.geometry.attributes.position,A=d.rest;
+ for(let i=0;i<p.count;i++){
+  const j=i*3,t=clamp01(-A[j+1]/.625);const bend=4*t*(1-t)*k*Math.min(1,Math.max(0,(t-.26)/.20));
+  p.setXYZ(i,A[j],A[j+1]+t*(y+dip),A[j+2]+t*z+bend);
+ }
+ p.needsUpdate=true;d.boot.rotation.x=pitch;
+ // Rotate around her ankle rather than the shared hip frame. The toe can point down
+ // naturally without pulling the whole shoe forward or snapping it off the foot.
+ const ankle=K.V(0,-.664,.035),rotated=ankle.clone().applyAxisAngle(K.V(1,0,0),pitch);
+ d.boot.position.set(0,y+dip,z).add(ankle).sub(rotated);
+}
+function nbStraw(K){
+ const C=0xc7a16a,S=0xa9875c,Y=0xd9b780,B=0x876551,T=K.T;
+ const g=K.group(K.box(.126,.133,.066,C,0,.095,0),K.box(.208,.062,.066,C,0,.122,0),
+  K.box(.096,.089,.072,Y,0,.204,0),K.box(.110,.031,.074,B,0,.077,0),K.box(.09,.021,.076,S,0,.171,0));
+ for(const s of [-1,1]){
+  const leg=K.box(.052,.084,.067,C,s*.042,.02,0);leg.rotation.z=s*.16;
+  g.add(leg,K.box(.027,.073,.07,S,s*.091,.122,.001));
+ }
+ const wrap=K.box(.026,.188,.012,B,0,.108,.039);wrap.rotation.z=.52;g.add(wrap);
+ const nail=K.group(K.cyl(.027,.023,.122,0x476082,0,-.006,0,10),K.cyl(.042,.041,.024,0x40516c,0,.064,0,10),K.cyl(.032,.035,.011,0xe6eefa,0,.081,0,10));
+ nail.userData.nobaraEffect='pin';nail.rotation.x=Math.PI*.5;nail.position.set(.015,.102,.069);g.add(nail);
+ for(const x of nail.children){x.castShadow=false;x.material=K.BM(x.material.color.getHex());}
+ const light=K.BM(0xcce9ff,.01);light.depthWrite=false;const rim=new T.Mesh(new T.RingGeometry(.036,.044,16),light);
+ rim.position.y=.088;rim.rotation.x=-Math.PI/2;nail.add(rim);
+ const pin=K.group();pin.position.set(0,.087,0);nail.add(pin);
+ return {g,nail,pin,light};
+}
+// Resonance: the left hand presents and braces the straw effigy, the hammer
+// rises above her shoulder, then strikes its actual nail. The target echoes it.
+MV.nobara=(K,me,foe)=>{
+ const spot=side(K,me,1.2,.1),sign=me.home.x>=0?1:-1,start=spot.clone().add(K.V(1.38,0,.45*K.toward(me)));
+ const tw=K.toward(me),end=spot.clone().add(K.V(2.09*sign,0,.64*tw)),V=K.V,T=K.T;
+ const n=summon(K,'nobara',start,tw),b=n.b; n.o.userData.nobaraReview=true;n.o.userData.noSep=true;
+ const doll=nbStraw(K);b.body.add(doll.g);doll.g.userData.nobaraEffect='doll';
+ const faceIn=Math.atan2(spot.x-start.x,spot.z-start.z),ritual=(tw>0?0:Math.PI)+.30,faceOut=Math.atan2(end.x-spot.x,end.z-spot.z);
+ const aBlend=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;
+ const sm=(a,b,t)=>{const x=clamp01((t-a)/(b-a));return x*x*(3-2*x);};
+ const baseR=[.253,.075,.061],baseL=[-.224,.054,.100];
+ const seq=[
+  [.34,baseR,baseL,[.11,0,0],-.36,.033],
+  [.45,[.366,.24,.103],[-.152,.213,.258],[.084,-.10,-.025],-.66,.045],
+  [.55,[.392,.510,.085],[-.142,.251,.337],[-.055,-.14,-.065],-.39,.043],
+  [.635,[.336,.750,-.112],[-.143,.255,.354],[-.16,-.21,-.105],-.37,.056],
+  [.687,[.252,.675,.174],[-.143,.237,.365],[.065,-.11,-.075],.67,.084],
+  [.745,[.117,.48,.223],[-.143,.226,.370],[.248,.06,.034],2.13,.132],
+  [.803,[.097,.338,.298],[-.143,.220,.367],[.286,.1,.04],2.42,.135],
+  [.88,[.144,.253,.322],[-.132,.206,.345],[.179,.05,.024],2.72,.103],
+  [1.05,[.259,.133,.219],[-.184,.169,.192],[.04,-.045,-.012],.55,.051],
+  [1.225,baseR,baseL,[.045,.06,0],.17,.025],
+  [1.36,baseR,baseL,[.07,0,0],.14,.032]
+ ];
+ let hit=false;
+ function pose(t){
+  let w=0,dist=0,phase='arrive',hopOut=0;
+  if(t<.34){const u=clamp01(t/.34);n.o.position.lerpVectors(start,spot,u);n.o.position.y=4*u*(1-u)*.37;n.o.rotation.y=aBlend(faceIn,ritual,sm(.08,.32,t));dist=start.distanceTo(spot)*u;phase=u<.91?'hop':'plant';}
+  else if(t>=1.51){const u=clamp01((t-1.51)/.43);n.o.position.lerpVectors(spot,end,u);n.o.position.y=.37*4*u*(1-u);n.o.rotation.y=faceOut;hopOut=Math.sin(Math.PI*u);phase='leave';}
+  else{n.o.position.copy(spot);n.o.rotation.y=aBlend(ritual,faceOut,sm(1.19,1.51,t));phase=t<.55?'set':t<.68?'windup':t<.81?'strike':'recover';}
+  let j=1;while(j<seq.length-1&&t>seq[j][0])j++;
+  const [A,B]=[seq[j-1],seq[j]],k=sm(A[0],B[0],t),mix=i=>A[i].map((v,j)=>lerp(v,B[i][j],k)),rz=lerp(A[4],B[4],k);
+  const cycle=.72,plant=.65,walkDist=dist+.094,gait=walkDist/cycle*Math.PI*2,sw=Math.cos(gait-.73)*w,bob=(1-Math.cos(gait*2-.47))*.0066*w,
+   tuck=t<.34?Math.sin(Math.PI*clamp01(t/.34)):hopOut,dip=lerp(A[5],B[5],k)-bob+.084*sm(.324,.369,t)*(1-sm(.369,.443,t));
+  const lead=Math.cos(gait-.12)*w,lag=Math.sin(gait-.62)*w,pivot=phase==='recover'?sm(1.22,1.36,t)*(1-sm(1.40,1.52,t)):0;
+  b.body.position.set(.027*lead+.013*pivot,.766-dip-.009*pivot,.015*lag);
+  b.body.rotation.set(...mix(3));b.body.rotation.x-=.14*tuck+(.033+.012*Math.sin(gait*2-.3))*w;
+  b.body.rotation.y+=.092*lag-.16*tuck;b.body.rotation.z+=.041*Math.cos(gait-.49)*w+.035*pivot;
+  b.head.rotation.set(.20*sm(.36,.51,t)*(1-sm(.90,1.05,t))-.047*w+.021*Math.sin(gait*2-1.1)*w,
+   -.08*sm(.41,.63,t)-.065*lag,-.03-.025*Math.cos(gait-.35)*w);
+  b.hair.rotation.z=.041*Math.sin(gait-1.48)*w;
+  const stride=[],stance=[];
+  for(const [i,l] of [b.lL,b.lR].entries()){
+   const u=(walkDist/cycle+i*.5)%1,p=clamp01((u-plant)/(1-plant)),strideHalf=cycle*plant*.5;
+   // During contact the shoe moves backward locally at exactly the root's forward rate.
+   const z=(u<plant?strideHalf-cycle*u:lerp(-strideHalf,strideHalf,sm(0,1,p)))*w+(i===0?.103:-.099)*(1-w);
+   const lift=Math.pow(Math.sin(Math.PI*p),1.4)*w*.071;
+   const pivotStep=i===0?pivot*.043:pivot*.008,lead=phase==='leave'?1-i:i;
+   const knee=.026+lift*.59+tuck*(lead?.112:.088)+pivotStep*.6,swing=z+tuck*(lead?-.198:.167)+pivotStep*(i?-1:1);stride.push([swing,knee]);stance.push(u<plant&&w>.995);
+   l.position.y=.766-dip;const pitch=hopOut*(lead?.047:-.062);
+   nbStep(K,l,lift+tuck*(lead?.135:.080)+pivotStep,swing,knee,dip,pitch);
+  }
+  // Drape from the hips; follow the nearer thigh during the tuck so the skirt stays continuous.
+  const sk=b.skirt,skp=sk.geometry.attributes.position,rest=b.skirtRest;sk.position.y=b.body.position.y;sk.position.x=b.body.position.x*.54;
+  const sides=40;
+  for(let j=0;j<skp.count;j++){
+   const i=j*3,y=rest[i+1],q=(j%sides)/sides*2*Math.PI,c=Math.cos(q),s=Math.sin(q),w=sm(-.012,.235,-y);
+   const a=Math.abs(c)>.06?rest[i]/c:Math.abs(rest[i-3]),d=(Math.abs(s)>.06?Math.abs((rest[i+2]-(y<-.20?.010:y<-.13?.008:0))/s):.15);
+   const across=sm(-.75,.75,c),thigh=lerp(stride[0][0],stride[1][0],across),knee=lerp(stride[0][1],stride[1][1],across);
+   // Rounded-square cross section opens softly over both knees during the hop.
+   const x=Math.sign(c)*Math.pow(Math.abs(c),1-.36*w)*(a+.035*w+.026*tuck*w);
+   const z=Math.sign(s)*Math.pow(Math.abs(s),1-.35*w)*(d+.039*w+.072*tuck*w)+w*(thigh*.49+knee*.55)+.019*w;
+   skp.setXYZ(j,x,y,z);
+  }
+  skp.needsUpdate=true;
+  doll.g.visible=t>=.365&&t<=1.21;
+  const handover=sm(.365,.52,t)*(1-sm(.94,1.21,t));
+  doll.g.position.set(-.16+.095*handover,.196+.026*handover,.15+.238*handover);
+  doll.g.rotation.set(-1.18*handover,0,-.22-.43*handover);
+  doll.nail.position.z=.069-(hit?.068*sm(.76,.84,t):0);
+  doll.light.opacity=.6*sm(.40,.48,t)*(1-sm(.70,.83,t));
+  doll.g.updateWorldMatrix(true,true);
+  const nail=b.body.worldToLocal(doll.pin.getWorldPosition(V()));
+  const poseQ=new T.Quaternion().setFromAxisAngle(V(1,0,0),rz);
+  const aim=V(...mix(1)).add(V(.055*tuck+.048*hopOut+.014*w,.027*Math.abs(sw)+.198*tuck,-.077*tuck+.096*sw));
+  const left=V(...mix(2)).add(V(-.10*tuck-.012*w,.051*Math.abs(sw)+.080*tuck,.16*tuck-.182*Math.cos(gait-.92)*w));
+  nbArm(K,b,'aL',left,V(-.13,-.83,-.40));
+  const match=sm(.693,.748,t)*(1-sm(.799,.86,t)),marker=V(0,.214,.110);
+  if(match>0)aim.lerp(nail.clone().sub(marker.clone().applyQuaternion(poseQ)),match);
+  const rightPole=V(.32,-.28,-.82).lerp(V(.44,-.9,-.32),sm(.692,.748,t));
+  function aimHammer(){
+   nbArm(K,b,'aR',aim,rightPole);b.aRf.updateWorldMatrix(true,false);
+   const base=b.body.getWorldQuaternion(new T.Quaternion()),inv=b.aRf.getWorldQuaternion(new T.Quaternion()).invert();
+   const elbow=b.body.worldToLocal(b.aRf.getWorldPosition(V())),grip=b.body.worldToLocal(b.hammerGrip.getWorldPosition(V()));
+   const towardSleeve=elbow.sub(grip).normalize(),axis=V(0,1,0).applyQuaternion(poseQ),outward=axis.clone().add(V(.24+.065*hopOut+.13*sm(.34,.445,t)*(1-sm(.552,.64,t)),0,0)).normalize();
+   const d=outward.dot(towardSleeve),limit=Math.max(-.50,Math.min(.23,d));
+   const free=outward.clone().addScaledVector(towardSleeve,-d).normalize().multiplyScalar(Math.sqrt(1-limit*limit)).addScaledVector(towardSleeve,limit);
+   const roll=new T.Quaternion().setFromUnitVectors(axis,free).multiply(poseQ);
+   b.hammerGrip.quaternion.copy(inv.multiply(base).multiply(roll));
+   b.hammerGrip.updateWorldMatrix(true,true);
+   return b.body.worldToLocal(b.hammer.localToWorld(marker.clone()));
+  }
+  let strike=aimHammer();
+  if(match>.07)for(let pass=0;pass<7;pass++){aim.addScaledVector(nail.clone().sub(strike),match*.77);strike=aimHammer();}
+  // Clearance guard checks both sleeve volumes. Contact with the palm is intentional.
+  const cuffs=[[b.aRf,-.167,-.024,.046],[b.aR,-.219,-.025,.050]];
+  let clearance=Infinity,clipPoint=null;
+  for(const [y,z,r] of [[-.055,0,.024],[-.027,0,.027],[.024,0,.027],[.071,0,.026],[.117,0,.025],[.159,0,.024],[.199,0,.025],[.211,.079,.040],[.209,-.035,.041],[.181,-.097,.028],[.165,-.132,.018]]){
+   const p=b.hammer.localToWorld(V(0,y,z));
+   for(const [arm,lo,hi,rad] of cuffs){const q=arm.worldToLocal(p.clone()),cy=Math.max(lo,Math.min(hi,q.y));const d=Math.hypot(q.x,q.y-cy,q.z)-rad-r;if(d<clearance){clearance=d;clipPoint=[arm===b.aRf?'fore':'upper',y,z,d];}}
+  }
+  const err=strike.distanceTo(nail);
+  n.o.userData.nobaraPose={t,phase,err,clearance,clipPoint,head:strike.toArray(),pin:nail.toArray(),arm:b.body.worldToLocal(b.aRf.getWorldPosition(V())).toArray(),doll:doll.g.visible,stance,feet:[b.lL,b.lR].map(l=>l.userData.boot.getWorldPosition(V()).toArray()),nailShown:doll.g.visible&&doll.light.opacity>.4};
+ }
+ K.add(n.o,e=>{
+  const t=e.t;if(t>=2.04)return false;pose(t);
+  if(t>=.34&&!e.planted){e.planted=true;K.dust(spot.clone().setY(.035),4,.087,0xd2c7af,.36);}
+  if(t>=1.94&&!e.exitPlanted){e.exitPlanted=true;K.dust(end.clone().setY(.026),3,.071,0xd2c7af,.28);}
+  if(t>.75&&!hit){
+   hit=true;const point=doll.pin.getWorldPosition(V()),c=K.chest(foe);
+   n.o.userData.nobaraHit={contact:n.o.userData.nobaraPose.err};
+   const p=K.glow(.114,0xd9e8ff,.79);p.position.copy(point);p.castShadow=false;p.userData.nobaraEffect='spark';p.material.depthWrite=false;
+   K.add(p,e=>{const k=e.t/.15;p.scale.setScalar(1+1.9*k);p.material.opacity=.79*(1-k);return k<1;});
+   for(let i=0;i<6;i++){
+    const spark=K.glow(.036,0xa3adf4,.77),a=i*2.40; spark.castShadow=false;spark.material.depthWrite=false;spark.userData.nobaraEffect='spark';
+    K.add(spark,e=>{const k=e.t/.21;spark.position.copy(point).add(V(Math.cos(a)*k*.28,.05+k*.35,Math.sin(a)*k*.28));spark.material.opacity=.77*(1-k);return k<1;});
+   }
+   const shaft=K.cyl(.082,.082,1.20,0x586b9d,0,0,0,8);shaft.rotation.x=Math.PI/2;
+   const edge=K.box(.045,.029,1.13,0xc3d8f7,-.04,.067,-.019);
+   const tip=K.cone(.080,.25,0xbdd2f5,0,0,-.688,8);tip.rotation.x=-Math.PI/2;
+   const bolt=K.group(shaft,edge,K.box(.246,.236,.095,0x6c7caf,0,0,.624),K.box(.207,.207,.026,0xe0e8fd,0,0,.68),tip);bolt.userData.nobaraEffect='resonance';
+   bolt.rotation.y=K.toward(foe)>0?0:Math.PI;for(const m of bolt.children){m.castShadow=false;m.material=K.BM(m.material.color.getHex(),.94);m.material.depthWrite=false;}
+   bolt.position.copy(c).add(V(0,0,K.toward(foe)*1.4));
+   K.add(bolt,e=>{const k=sm(0,.12,e.t),fade=1-sm(.32,.63,e.t);bolt.position.copy(K.chest(foe)).add(V(0,0,K.toward(foe)*(1.4-.85*k)));
+    for(const m of bolt.children)m.material.opacity=.94*fade;return e.t<.63;});
+   for(let i=0;i<3;i++)K.at(i*.12,()=>K.ring(K.chest(foe),i===0?0xcbd0ff:0xa6b4ff,1.8,.45,.6));
+   K.impact(.1,1.6);K.knock(foe,1.2);
+  }
+  return true;
+ });
+ return .75;
+};
+
 // Panda: a weighty approach, a visible Gorilla Core change, then a single Drumming Beat strike.
 // Pose and effects only: preserve the .68 hit time, impact, knockback and card rules.
 MV.panda=(K,me,foe)=>{

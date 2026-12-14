@@ -59,13 +59,80 @@ function ryBody(K,o){const {g,b}=person(K,{top:o.top,pants:o.leg||SK,sleeve:o.sl
  ryHair(K,b);b.grip=scissor(K);b.aRf.add(b.grip);b.blade=b.grip.userData.blade;b.bladeLen=b.grip.userData.len;b.grip.rotation.x=-.6;return {g,b}}
 // Senketsu's eye: yellow with a red ring and a dark slit, blinking now and then (idle)
 function senEye(K,b,parent,x,y,z,s=1){const e=K.group();e.position.set(x,y,z);e.scale.setScalar(s);parent.add(e);e.add(K.box(.09,.06,.012,YEL,0,0,0),K.box(.05,.05,.014,RED,0,0,.002),K.box(.014,.04,.016,BLK,0,0,.004));b.eyeP=e;return e}
-F.ryuko={height:1.66,idle:ryIdle,build:K=>{const {g,b}=ryBody(K,{top:NV,sleeve:NV,cuff:RED});
- // the cropped sailor top: midriff showing, the square sailor collar with two red stripes behind and down the front
- b.body.add(K.box(.3,.08,.012,SK,0,.1,.116),K.box(.3,.08,.012,SK,0,.1,-.116));
- b.body.add(K.box(.36,.22,.02,NV2,0,.44,-.124));for(const y of [.37,.41])b.body.add(K.box(.37,.015,.012,RED,0,y,-.136));
- for(const sd of [-1,1]){const c=K.box(.05,.22,.02,NV2,sd*.08,.44,.124);c.rotation.z=sd*.45;b.body.add(c);const r=K.box(.012,.2,.012,RED,sd*.1,.45,.136);r.rotation.z=sd*.45;b.body.add(r)}
- b.body.add(K.box(.1,.08,.03,RED,0,.38,.13),K.box(.05,.14,.02,RED,-.02,.28,.13),K.box(.05,.12,.02,RED2,.025,.29,.128));
- senEye(K,b,b.body,-.12,.5,.124,.9);g.userData.b=b;return g}};
+function rgSculpt(K,parent,color,x,y,z,rx,ry,rz){
+ const m=new K.T.Mesh(new K.T.SphereGeometry(1,14,9),K.M(color));m.position.set(x,y,z);m.scale.set(rx,ry,rz);parent.add(m);return m;
+}
+function rgPleats(K){
+ const g=new K.T.BufferGeometry(),P=[],I=[],N=32;
+ for(const [y,x,z,depth] of [[-.226,.224,.164,.020],[-.184,.213,.158,.019],[-.062,.188,.142,.015],[.046,.165,.128,.005],[.078,.144,.111,0]])for(let j=0;j<N;j++){
+  const a=j/N*2*Math.PI,b=j%4===0?-1:j%4===2?1:0;P.push(Math.cos(a)*(x+b*depth),y,Math.sin(a)*(z+b*depth));
+ }
+ for(let v=0;v<4;v++)for(let j=0;j<N;j++){const a=v*N+j,b=v*N+(j+1)%N;I.push(a,a+N,b,b,a+N,b+N);}
+ g.setAttribute('position',new K.T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+ g.addGroup(0,N*6,1);g.addGroup(N*6,N*18,0);return new K.T.Mesh(g,[K.M(0x242a3c),K.M(0x653345)]);
+}
+F.ryuko={height:1.66,idle:ryIdle,build:K=>{
+ const {g,b}=ryBody(K,{top:NV,sleeve:NV,cuff:RED});
+ b.skirt.visible=false;const skirt=rgPleats(K);ryFormBake(K,skirt);b.body.add(skirt);
+ // Broad stitched sailor collar, swept neckerchief and a readable living eye.
+ b.body.add(K.box(.3,.08,.012,SK,0,.1,.116),K.box(.3,.08,.012,SK,0,.1,-.116),
+  K.box(.375,.22,.023,0x30374d,0,.438,-.124),K.box(.382,.035,.016,0x9a2c43,0,.343,-.139));
+ for(const s of [-1,1]){
+  const c=K.box(.076,.237,.023,0x313a52,s*.077,.435,.124);c.rotation.z=s*.43;b.body.add(c);
+  const seam=K.box(.022,.221,.016,0x85364b,s*.103,.447,.138);seam.rotation.z=s*.43;b.body.add(seam);
+ }
+ rgSculpt(K,b.body,0x9f283b,0,.359,.145,.054,.042,.030);
+ for(const [x,y,len,z,ang,col] of [[-.024,.277,.142,.154,.31,0xb63546],[.032,.286,.120,.149,-.33,0x8d293c]]){
+  const p=K.box(.050,len,.025,col,x,y,z);p.rotation.z=ang;b.body.add(p);
+ }
+ senEye(K,b,b.body,-.126,.477,.141,.74);
+ // Replace dense strands with broad angular locks. Only base Ryuko changes;
+ // signature transform models continue to share their original hair meshes.
+ b.hair.visible=false;const H=K.group(cap(K,HB,1.065,.27));b.head.add(H);
+ const hair=[
+  [HB2,[[-.126,.34,.08],[-.143,.25,.145],[-.161,.095,.102]],.060,.028],
+  [RS,[[-.105,.345,.11],[-.126,.267,.164],[-.150,.157,.163]],.057,.027],
+  [0x242635,[[-.031,.38,.115],[-.048,.265,.16],[-.057,.190,.172]],.080,.030],
+  [HB,[[.04,.38,.13],[.044,.264,.177],[.032,.192,.172]],.078,.030],
+  [HB2,[[.114,.34,.09],[.128,.272,.164],[.143,.148,.158]],.067,.025],
+  [HB,[[-.137,.255,-.026],[-.176,.135,.042],[-.191,.002,.054]],.071,.032],
+  [HB,[[.137,.275,-.031],[.172,.142,.055],[.189,.014,.059]],.071,.031],
+  [HB2,[[-.080,.34,-.093],[-.131,.162,-.133],[-.207,.044,-.158]],.089,.032],
+  [HB,[[.061,.355,-.110],[.087,.169,-.186],[.133,.039,-.228]],.093,.034],
+  [HB2,[[.121,.302,-.085],[.160,.145,-.132],[.216,.082,-.178]],.073,.031],
+  [HB,[[.01,.399,-.034],[.055,.403,-.115],[.132,.381,-.196]],.072,.027]];
+ for(const [c,pts,wide,tip] of hair)H.add(strand(K,c,pts,wide,tip));
+ b.hair=H;ryFormBake(K,b.head);for(const m of b.body.children)if(m.isMesh&&!m.material.vertexColors)ryFormBake(K,m);ryFormBake(K,b.eyeP);return g;
+}};
+
+function ryFormBake(K,o){o.updateMatrixWorld(true);const n=K.V(),normal=new K.T.Matrix3(),dir=K.V(-.40,.77,.51);o.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.normal)return;const g=m.geometry,nm=g.attributes.normal,raw=Array.isArray(m.material)?m.material:[m.material],slots=new Uint8Array(nm.count),colors=[];if(raw.length>1&&g.index)for(const r of g.groups)for(let i=r.start;i<r.start+r.count;i++)slots[g.index.getX(i)]=r.materialIndex;normal.getNormalMatrix(m.matrixWorld);for(let i=0;i<nm.count;i++){n.fromBufferAttribute(nm,i).applyNormalMatrix(normal);const v=.89+.13*n.dot(dir),c=raw[slots[i]].color;colors.push(c.r*v,c.g*v,c.b*v);}g.clearGroups();g.setAttribute('color',new K.T.Float32BufferAttribute(colors,3));m.material=new K.T.MeshBasicMaterial({vertexColors:true});m.material.userData.own=true;});}
+function rsPanel(K,pts,c,thick=.024){
+ const shape=new K.T.Shape();pts.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();
+ const g=new K.T.ExtrudeGeometry(shape,{depth:thick,steps:1,bevelEnabled:false});
+ return new K.T.Mesh(g,K.M(c));
+}
+function rsSail(K,b,sd,scale,red=false){
+ const C=red?0xa32736:0x273041,edge=red?0xf1ad48:0xbe384b,deep=red?0x732932:0x1a2435;
+ const g=K.group(),points=[[0,0],[.16,.025],[.28,.069],[.38,.228],[.48,.525],[.389,.441],[.307,.302],[.216,.172],[.11,.071]];
+ const inset=[[.070,.034],[.205,.061],[.277,.104],[.353,.235],[.414,.414],[.341,.302],[.277,.217],[.202,.133],[.113,.074]];
+ const liner=[[.102,.054],[.22,.080],[.27,.119],[.335,.248],[.368,.321],[.298,.225],[.238,.159],[.159,.102]];
+ const m=rsPanel(K,points,C,.056),p=rsPanel(K,inset,edge,.016),q=rsPanel(K,liner,deep,.010);p.position.z=.057;q.position.z=.075;g.add(m,p,q);
+ g.position.set(sd*.12,.50,.045);g.scale.set(sd*scale,scale,scale);g.rotation.y=sd*(red?.12:.22);
+ b.body.add(g);return g;
+}
+function rsEye(K,b,g,x,y,z,size,red=false,open=true){
+ const p=K.group();p.position.set(x,y,z);p.scale.setScalar(size);
+ const outer=rsPanel(K,[[-.065,0],[-.037,.042],[.004,.052],[.064,.023],[.047,-.021],[-.001,-.038],[-.049,-.028]],red?0xf1a147:0xda4b46,.012);
+ const inner=rsPanel(K,[[-.048,.005],[-.029,.033],[.011,.034],[.048,.019],[.028,-.014],[-.011,-.027],[-.037,-.019]],0xf1c854,.01);inner.position.z=.013;
+ const slit=K.box(.024,.051,.019,0x282332,-.008,.008,.023);p.add(outer,inner,slit);g.add(p);if(open)b.eyeP=p;
+}
+function rsBootPiping(K,b,c){
+ for(const k of ['lLk','lRk']){
+  if(!b[k])continue;
+  const collar=K.box(.146,.062,.153,c,0,-.022,.004);b[k].add(collar);
+  const piping=K.box(.033,.257,.026,c,0,-.155,.079);piping.rotation.z=k==='lLk'?-.06:.06;b[k].add(piping);
+ }
+}
 // Kamui Senketsu: bare midriff and arms; the navy chest band with red lines, the collar points rising off the shoulders
 // with the eye on her left, red braces down to the skirt, black thigh boots with red tops
 function kamuiParts(K,b,o={}){const C=o.c||NV,C2=o.c2||RED,E=o.e||YEL;
@@ -74,18 +141,46 @@ function kamuiParts(K,b,o={}){const C=o.c||NV,C2=o.c2||RED,E=o.e||YEL;
   const br=K.box(.05,.3,.012,C2,sd*.07,.22,.118);br.rotation.z=sd*.08;b.body.add(br);const bk=K.box(.05,.3,.012,C2,sd*.07,.22,-.118);b.body.add(bk)}
  b.body.add(K.box(.37,.075,.235,C,0,.1,0));
  if(!o.noEye)senEye(K,b,b.body,-.12,.47,.126,1.15)}
-F.ryuko_kamui={height:1.68,idle:ryIdle,build:K=>{const {g,b}=ryBody(K,{top:SK,sleeve:SK,cuff:SK,leg:BLK,shoe:RED2,skirt:NV,skirtLine:RED});kamuiParts(K,b);
- for(const k of ['lLk','lRk'])if(b[k])b[k].add(K.box(.155,.065,.17,RED,0,-.02,0));g.userData.b=b;return g}};
+F.ryuko_kamui={height:1.68,idle:ryIdle,build:K=>{
+ const {g,b}=ryBody(K,{top:NV,sleeve:SK,cuff:SK,leg:BLK,shoe:RED2,skirt:NV,skirtLine:RED});kamuiParts(K,b,{noEye:true});
+ const left=rsSail(K,b,-1,.64),right=rsSail(K,b,1,.60);rsEye(K,b,left,.286,.241,.188,1.38);
+ rsBootPiping(K,b,0xa53548);
+ return g;
+}};
 // Junketsu worn by Ryuko (the card: Ryuko in Junketsu on the rubble): white with blue piping, the tall winged
 // shoulder fins with red eyes, white boots
 function junketsuParts(K,b){b.body.add(K.box(.37,.16,.24,JW,0,.44,0),K.box(.38,.02,.245,JB,0,.37,0),K.box(.37,.05,.235,JW,0,.1,0));
  for(const sd of [-1,1]){const f=K.group();f.position.set(sd*.2,.56,-.02);f.rotation.z=-sd*.25;b.body.add(f);f.add(K.box(.16,.42,.1,JW,sd*.04,.2,0),K.box(.03,.4,.104,JB,sd*.1,.2,0));const t=K.cone(.08,.22,JW,sd*.04,.5,0,4);f.add(t);f.add(K.box(.06,.04,.012,0xd8283a,sd*.02,.12,.056),K.box(.05,.035,.012,0x3a7ae8,sd*.02,.2,.056));
   const br=K.box(.03,.3,.012,JB,sd*.07,.22,.118);b.body.add(br)}}
 F.ryuko_junketsu={height:1.7,idle:ryIdle,build:K=>{const {g,b}=ryBody(K,{top:SK,sleeve:JW,cuff:JB,leg:JW,shoe:0xd8dce4,skirt:JW,skirtLine:JB});junketsuParts(K,b);g.userData.b=b;return g}};
-// Senketsu Kisaragi (the card: red and gold blazing round her): Kamui in red and gold with a white band, and two long
-// red streamers off the back that ripple like wings of cloth
-F.ryuko_kisaragi={height:1.7,idle:(f,t,dt)=>{ryIdle(f,t,dt);const w=f.b.wings;if(w)w.forEach((s,i)=>{s.rotation.x=.5+Math.sin(t*5+i)*.18;s.rotation.z=(i%2?-1:1)*(.5+Math.sin(t*3+i)*.1)})},build:K=>{const {g,b}=ryBody(K,{top:SK,sleeve:SK,cuff:GOLD,leg:RED2,shoe:GOLD,skirt:RED,skirtLine:GOLD});
- kamuiParts(K,b,{c:0xf4efe6,c2:RED,e:GOLD});b.wings=[];for(let i=0;i<4;i++){const sd=i%2?1:-1,s=K.group();s.position.set(sd*.1,.5,-.12);b.body.add(s);for(let k=0;k<5;k++)s.add(K.box(.2-k*.02,.3,.025,k%2?RED:0xf06a2a,sd*k*.02,-.15-k*.28,-k*.04));b.wings.push(s)}g.userData.b=b;return g}};
+// Senketsu Kisaragi: larger crimson collar sails, rising flame hair, and
+// four continuous golden streamers instead of segmented cloth blocks.
+F.ryuko_kisaragi={height:1.7,idle:(f,t,dt)=>{ryIdle(f,t,dt);const w=f.b.wings;if(w)w.forEach((s,i)=>{
+ s.rotation.x=.32+Math.sin(t*5+i)*.14;s.rotation.z=(i%2?-1:1)*(.42+Math.sin(t*3+i)*.09);
+})},build:K=>{
+ const {g,b}=ryBody(K,{top:RED2,sleeve:RED2,cuff:GOLD,leg:RED2,shoe:RED2,skirt:RED2,skirtLine:GOLD});
+ kamuiParts(K,b,{c:0xc73e32,c2:0x982737,e:GOLD,noEye:true});
+ rsBootPiping(K,b,0xbf5b40);
+ const left=rsSail(K,b,-1,1.23,true),right=rsSail(K,b,1,1.23,true);rsEye(K,b,left,.229,.171,.100,.93,true);rsEye(K,b,right,.229,.171,.100,.88,true,false);
+ b.hair.visible=false;const flames=K.group(cap(K,0xcf5d37,1.06,.27));
+ for(const [x,y,z,tip,offset,w,c] of [
+  [-.127,.294,-.029,.385,-.174,.066,0xf2a648],[-.116,.306,.039,.357,-.208,.067,0xf0a746],
+  [-.078,.366,-.018,.536,-.114,.073,0xe97842],[-.040,.391,-.037,.583,-.050,.086,0xdf6343],
+  [.003,.390,-.024,.631,.051,.096,0xeb7948],[.063,.359,-.045,.561,.144,.079,0xcd4a3a],[.114,.337,.009,.454,.191,.076,0xe88245],
+  [.120,.287,.056,.323,.199,.061,0xefad4a],[-.036,.312,.122,.255,-.047,.055,0xf3ad4c],
+  [.038,.321,.118,.242,.023,.064,0xe9a547]
+ ])flames.add(strand(K,c,[[x,y,z],[lerp(x,offset,.48),lerp(y,tip,.60),z-.024],[offset,tip,z-.06]],w,.031));
+ b.head.add(flames);b.hair=flames;
+ b.wings=[];
+ for(let i=0;i<4;i++){
+  const s=i%2?-1:1,upper=i<2,wind=K.group(),a=upper?1:.77;
+  const shape=[[0,0],[.15,.016],[.28,.09],[.24,.023],[.44,.12],[.41,.052],[.63,.17],[.61,.097],[.78,.22],[.71,.077],[.60,-.052],[.47,-.102],[.48,-.047],[.27,-.110],[.30,-.041],[.10,-.081]];
+  const glow=rsPanel(K,shape,upper?0xe9b643:0xd99b3e,.023),stripe=rsPanel(K,[[.08,-.024],[.39,.005],[.63,.073],[.70,.106],[.58,.018],[.24,-.053]],0xf6cf69,.012);
+  stripe.position.z=.027;wind.add(glow,stripe);wind.position.set(s*.15,upper?.225:.10,-.135);wind.scale.set(s*a,a,a);wind.rotation.y=s*(upper?.51:.66);
+  b.body.add(wind);b.wings.push(wind);
+ }
+ryFormBake(K,b.head);ryFormBake(K,left);ryFormBake(K,right);b.wings.forEach(w=>ryFormBake(K,w));for(const o of b.body.children)if(o.isMesh)ryFormBake(K,o); return g;
+}};
 
 // ---------- forms ----------
 const baseOf=me=>me.ryBase||'ryuko';
@@ -283,10 +378,63 @@ F.mataro={height:1.18,build:K=>{const {g,b}=person(K,{top:0xf4f4f0,pants:0x7a5a3
  const H=K.group(cap(K,0x7a4a2a,1.06,.27));for(let i=0;i<10;i++){const a=i/10*6.28;H.add(strand(K,0x8a5a32,[[Math.sin(a)*.12,.34,Math.cos(a)*.1],[Math.sin(a)*.2,.42,Math.cos(a)*.16]],.06,.015))}
  H.add(K.box(.26,.05,.04,0x1a1a1e,0,.33,.12),K.box(.08,.05,.03,0x2a2a32,-.06,.33,.14),K.box(.08,.05,.03,0x2a2a32,.06,.33,.14));b.hair=H;b.head.add(H);return g}};
 // Guts: the Mankanshoku pug - a squat grey-blue body, a flat wrinkled snout, huge round bulging eyes, stubby legs
-F.guts={height:.42,build:K=>{const g=K.group(),b={};const C=0x8a96a8,C2=0x6a7488;b.body=K.group();b.body.position.y=.18;g.add(b.body);
- b.body.add(K.box(.3,.22,.44,C,0,.04,0),K.box(.26,.08,.3,0xb0bac8,0,-.06,.02),K.box(.06,.06,.1,C2,0,.12,-.24));for(const [x,z] of [[-.1,.14],[.1,.14],[-.1,-.14],[.1,-.14]])g.add(K.box(.08,.14,.08,C2,x,.07,z));
- b.head=K.group();b.head.position.set(0,.18,.24);b.body.add(b.head);b.head.add(K.box(.3,.24,.22,C,0,0,0),K.box(.16,.1,.08,C2,0,-.05,.12),K.box(.07,.04,.03,0x1a1a1e,0,-.02,.165));
- for(const s of [-1,1]){b.head.add(K.box(.11,.11,.06,WHITE,s*.08,.06,.12),K.box(.05,.05,.03,0x1a1a1e,s*.08,.06,.15),K.box(.08,.1,.04,C2,s*.15,.1,-.02))}g.userData.b=b;return g}};
+function gutsShadeBake(K,o){o.updateMatrixWorld(true);const n=K.V(),normal=new K.T.Matrix3(),dir=K.V(-.40,.77,.51);o.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.normal)return;const g=m.geometry,nm=g.attributes.normal,raw=Array.isArray(m.material)?m.material:[m.material],slots=new Uint8Array(nm.count),colors=[];if(raw.length>1&&g.index)for(const r of g.groups)for(let i=r.start;i<r.start+r.count;i++)slots[g.index.getX(i)]=r.materialIndex;normal.getNormalMatrix(m.matrixWorld);for(let i=0;i<nm.count;i++){n.fromBufferAttribute(nm,i).applyNormalMatrix(normal);const v=.89+.13*n.dot(dir),c=raw[slots[i]].color;colors.push(c.r*v,c.g*v,c.b*v);}g.clearGroups();g.setAttribute('color',new K.T.Float32BufferAttribute(colors,3));m.material=new K.T.MeshBasicMaterial({vertexColors:true});m.material.userData.own=true;});}
+function gutsSculpt(K,parent,color,x,y,z,rx,ry,rz){
+ const m=new K.T.Mesh(new K.T.SphereGeometry(1,14,9),K.M(color));m.position.set(x,y,z);m.scale.set(rx,ry,rz);parent.add(m);return m;
+}
+// Contiguous sculpted hoodie and pug muzzle; paw pivots are inside the coat.
+function pugLoft(K,rows,axis,colors,band,N=24){
+ const P=[],I=[],G=new K.T.BufferGeometry();
+ for(const [h,x,y,center=0,offset=0] of rows)for(let j=0;j<N;j++){
+  const a=j/N*2*Math.PI,c=Math.cos(a)*x+offset,v=Math.sin(a)*y+center;
+  if(axis==='z')P.push(c,v,h);else P.push(c,h,-v);
+ }
+ for(let i=0;i<rows.length-1;i++){const first=I.length;
+  for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;I.push(a,b,a+N,b,b+N,a+N);}
+  if(colors.length>1)G.addGroup(first,I.length-first,band(i));
+ }
+ G.setAttribute('position',new K.T.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();
+ return new K.T.Mesh(G,colors.length>1?colors.map(c=>K.M(c)):K.M(colors[0]));
+}
+F.guts={height:.42,build:K=>{
+ const g=K.group(),b={},fur=0xa0978f,hood=0x7898bc,hem=0x7d92aa,crease=0x7b929e,mask=0x77717b;
+ const body=b.body=K.group();body.position.y=.166;g.add(body);
+ // Single coat mesh. Broad ribbing at the hem, curved back over the haunches,
+ // narrower waist and the lifted shoulders all run along the same surface.
+ body.add(pugLoft(K,[[-.239,0,0,.040],[-.229,.077,.069,.041],[-.212,.112,.088,.037],[-.194,.137,.098,.035],[-.183,.145,.103,.032],[-.115,.159,.127,.020],[-.046,.160,.133,.024],[.046,.149,.133,.021],[.123,.161,.139,.036],[.170,.151,.114,.056],[.205,.113,.091,.067],[.23,.03,.035,.067],[.234,0,0,.067]],'z',[hood,hem],i=>i>=1&&i<=3?1:0));
+ // Front paws hinge inside the shoulder; rear pivots hide inside the haunch.
+ b.paws=[];
+ for(const [x,z,front] of [[-.093,.136,1],[.093,.136,1],[-.105,-.144,0],[.105,-.144,0]]){
+  const leg=K.group();leg.position.set(x,.147,z);g.add(leg);
+  const A=front?.061:.073;
+  leg.add(pugLoft(K,[[-.147,0,0,-.017],[-.143,.052,.061,-.015],[-.120,.060,.074,-.020],[-.088,.043,.054,-.008],[-.060,.043,.049,.001],[-.047,.047,.054,.004],[-.022,A,.059,front?0:.023],[.036,A,.057,.005],[.073,.031,.036],[.077,0,0]],'y',[fur,hood,0x858083,hem],i=>i<2?2:i<5?0:i<7?3:1,16));
+  b.paws.push(leg);
+ }
+ const head=b.head=K.group();head.position.set(0,.118,.172);body.add(head);
+ // Hood, brow, cheeks and short muzzle are bands in the same shaped shell.
+ head.add(pugLoft(K,[[-.09,0,0,.018],[-.073,.076,.085,.022],[-.035,.132,.119,.027],[.014,.155,.132,.026],[.044,.155,.127,.023],[.057,.150,.115,.023],[.073,.137,.104,.021],[.081,.132,.100,.018],[.102,.113,.085,.007],[.124,.079,.065,-.014],[.147,.066,.046,-.021],[.166,.038,.024,-.017],[.168,0,0,-.018]],'z',[hood,hem,fur,mask],i=>i<4?0:i<7?1:i<9?2:3,28));
+ // Wrinkles hug the brow under the hood. Soft values keep the tiny face stable.
+ for(const [x,sg] of [[-.036,-1],[.036,1]]){
+  const r=gutsSculpt(K,head,0x696974,x,.066,.109,.045,.013,.015);r.rotation.z=sg*.24;
+ }
+ gutsSculpt(K,head,0x5c5c69,0,-.005,.164,.039,.023,.018);
+ gutsSculpt(K,head,0x66646e,0,-.052,.147,.053,.011,.014);
+ gutsSculpt(K,head,0xb47d92,.016,-.069,.151,.033,.038,.016).rotation.z=.27;
+ for(const x of [-.068,.068]){
+  gutsSculpt(K,head,0xcac7bf,x,.036,.105,.041,.040,.041);
+  gutsSculpt(K,head,0x50515a,x*.90,.032,.136,.025,.026,.015);
+ }
+ // Roll the tail into a continuous taper instead of an attached sphere.
+ b.tail=K.group();b.tail.position.set(.009,.089,-.213);body.add(b.tail);
+ const tailPath=new K.T.CatmullRomCurve3([[0,0,0],[.018,.033,-.043],[.046,.089,-.052],[.092,.107,-.057],[.126,.075,-.049],[.115,.040,-.047],[.087,.039,-.047],[.072,.056,-.049]].map(p=>K.V(...p)));
+ const tx=new K.T.TubeGeometry(tailPath,22,.022,8,false),aa=tx.attributes.position;
+ for(let i=0;i<=22;i++){const u=i/22,o=tailPath.getPointAt(u),m=1-.68*u*u;for(let j=0;j<=8;j++){const k=i*9+j,v=K.V().fromBufferAttribute(aa,k).sub(o).multiplyScalar(m).add(o);aa.setXYZ(k,v.x,v.y,v.z);}}
+ tx.computeVertexNormals();b.tail.add(new K.T.Mesh(tx,K.M(fur)));
+ // A shallow broad pocket opening in the blue-grey fabric, on each side.
+ for(const f of [-1,1]){const pocket=gutsSculpt(K,body,0x7998b7,f*.144,-.038,.024,.017,.032,.082);pocket.rotation.x=.20;
+ const seam=gutsSculpt(K,body,0x788da8,f*.136,.026,.152,.025,.069,.018);seam.rotation.x=-.55;}
+ g.userData.b=b;gutsShadeBake(K,g);return g;
+}};
 // Satsuki Kiryuin in Junketsu: tall, long straight black hair to the waist, heavy brows; white with blue piping, the
 // tall winged shoulder fins; Bakuzan - a long katana with a black hilt
 F.satsuki={height:1.78,build:K=>{const {g,b}=person(K,{top:SK,pants:JW,sleeve:JW,cuff:JB,hand:SK,skin:SK,shoe:0xd8dce4,hip:.86,legH:.82,neck:.64,eye:0x3a4ab8,eh:.04,brow:0x141418,browTilt:-.08,mouth:0xb86a6a,mw:.05,bw:.34});junketsuParts(K,b);
@@ -349,14 +497,15 @@ MV.mataro=(K,me,foe)=>{const f=fwd(K,me),sd=sideOf(K,me),ent=beside(K,me,foe,2.8
 // into the air right in its path; it smacks into him, he squashes flat as a pancake, eyes bulging, and goes spinning
 // away over the rooftops until he's a twinkle in the sky. Ryuko is untouched.
 MV.guts=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),spot=me.pos.clone().addScaledVector(f,.75).addScaledVector(sideOf(K,me),.35),ent=beside(K,me,foe,2.4);const n=spawn(K,'guts',ent,1);n.rate=30;
- K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=ease(clamp01(e.t/.42));n.o.position.lerpVectors(ent,spot,k);n.o.position.y=Math.abs(Math.sin(e.t*22))*.06;n.o.rotation.y=Math.atan2(spot.x-ent.x,spot.z-ent.z);return k<1});
+ K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=ease(clamp01(e.t/.42));n.o.position.lerpVectors(ent,spot,k);n.o.position.y=Math.abs(Math.sin(e.t*22))*.06;n.o.rotation.y=Math.atan2(spot.x-ent.x,spot.z-ent.z);
+  const run=Math.sin(e.t*34)*(1-k);n.b.paws.forEach((p,i)=>p.rotation.x=(i===0||i===3?1:-1)*run*.68);n.b.head.rotation.x=.12*Math.sin(e.t*30);n.b.tail.rotation.y=.28*Math.sin(e.t*33);return k<1});
  K.at(.44,()=>{if(n.o.parent)face(n,K.chest(foe))});
  // the enemy's shot: a pale-red wedge of force flying from it toward Ryuko's chest
  const a=K.chest(foe),b=K.chest(me),hitAt=a.clone().lerp(b,.62).setY(1.05);let bolt=null;
  K.at(.4,()=>{bolt=K.group(glowBox(K,.5,.12,.3,0xff8a9a,0,0,0,.9),glowBox(K,.3,.06,.18,0xffffff,0,0,0,.95));bolt.traverse(m=>{if(m.isMesh)m.castShadow=false});bolt.position.copy(a);bolt.lookAt(b);
   K.add(bolt,(e)=>{const k=clamp01(e.t/.4);bolt.position.lerpVectors(a,hitAt,k);if(Math.random()<.7){const s=fxBox(K,.06,.06,.06,0xffb0c0,.8);s.position.copy(bolt.position);K.add(s,(x)=>{s.material.opacity=.8*(1-x.t/.2);return x.t<.2})}return k<1})});
  // the leap: a crouch, then up in an arc to meet it at chest height
- K.at(.5,()=>{if(!n.o.parent)return;const p0=n.o.position.clone().setY(0);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.3);if(e.t<.08){n.o.scale.set(1.1,.8,1.1);return true}n.o.scale.set(1,1.1,1);
+ K.at(.5,()=>{if(!n.o.parent)return;const p0=n.o.position.clone().setY(0);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.3);if(e.t<.08){n.o.scale.set(1.1,.8,1.1);return true}n.o.scale.set(1,1.1,1);const spring=clamp01((e.t-.08)/.22);n.b.paws.forEach((p,i)=>p.rotation.x=(i<2?-.62:.47)*Math.sin(spring*Math.PI));n.b.head.rotation.x=-.22*Math.sin(spring*Math.PI);
   const u=ease(clamp01((e.t-.08)/.22));n.o.position.lerpVectors(p0,hitAt,u);n.o.position.y=hitAt.y*Math.sin(u*Math.PI/2)-.2*u;n.o.rotation.x=-.4*u;return k<1})});
  // the hit: he squashes flat round it, then is blasted away, tumbling, up and out of frame, a twinkle where he vanishes
  K.at(.8,()=>{if(!n.o.parent)return;const p=n.o.position.clone().add(K.V(0,.2,0));K.impact(.08,1.6);K.ring(p,0xffe0e8,.6,.2,.7);for(let i=0;i<6;i++)spray(K,p,i%2?0xffffff:0xffb0c0,.6);

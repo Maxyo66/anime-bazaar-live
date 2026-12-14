@@ -71,12 +71,112 @@ F.yuji={height:1.73,build:K=>{const RD=0xc0303a,RD2=0x9a222c,PK=0xe79a9a,PK2=0xd
  b.head.add(K.box(.32,.14,.31,UC,0,.25,-.005),K.box(.32,.2,.06,UC,0,.2,-.14));
  b.hair=K.group(K.box(.33,.08,.32,PK,0,.34,0));for(let i=0;i<13;i++){const a=i/13*Math.PI*2,r=.08+(i%3)*.03;const c=K.cone(.065,.17,PK,Math.cos(a)*r,.4,Math.sin(a)*r);c.rotation.set(Math.sin(a)*.55,0,-Math.cos(a)*.55);b.hair.add(c)}
  for(let i=0;i<4;i++){const c=K.cone(.04,.12,PK,-.09+i*.06,.33,.14);c.rotation.x=1.1;b.hair.add(c)}b.head.add(b.hair);return g}};
-// Nobara Kugisaki: orange-brown bob, uniform jacket and skirt, hammer in her right hand.
-F.nobara={height:1.6,build:K=>{const {g,b}=human(K,{hip:.76,leg:0x2a2224,shoe:0x3a2418,lw:.13,ld:.16,lx:.1,arm:NAVY,aw:.12,al:.5,sx:.28,sy:.56,neck:.8});
- b.body.add(K.box(.4,.56,.27,NAVY,0,.38,0),K.box(.46,.22,.32,NAVY,0,.06,0),K.box(.42,.05,.29,0x6b4a2a,0,.17,0));
- b.head.add(K.box(.29,.31,.28,SKIN,0,.15,0),K.box(.33,.14,.32,0xc9773a,0,.3,-.01),K.box(.34,.2,.08,0xc9773a,0,.17,-.14),K.box(.05,.2,.25,0xc9773a,-.16,.15,-.02),K.box(.05,.2,.25,0xc9773a,.16,.15,-.02),
-  K.box(.06,.03,.02,0x6a3b20,-.065,.18,.145),K.box(.06,.03,.02,0x6a3b20,.065,.18,.145));
- b.hammer=K.group(K.box(.04,.36,.04,0x8a5a2b,0,-.1,0),K.box(.1,.08,.16,0x8d939c,0,.1,0));b.hammer.position.set(0,-.62,.05);b.aR.add(b.hammer);return g}};
+function nbLoft(K,rows,c,N=16,pleat=0){
+ const P=[],I=[];
+ for(let i=0;i<rows.length;i++){
+  const [y,rx,rz,cx=0,cz=0]=rows[i];
+  for(let j=0;j<N;j++){const a=j/N*2*Math.PI,v=1+Math.cos(a*8+.3)*pleat*(1-i/(rows.length-1));P.push(cx+Math.cos(a)*rx*v,y,cz+Math.sin(a)*rz*v);
+   if(i<rows.length-1){const k=i*N+j,l=i*N+(j+1)%N;I.push(k,k+N,l,l,k+N,l+N);}}
+ }
+ const G=new K.T.BufferGeometry();G.setAttribute('position',new K.T.Float32BufferAttribute(P,3));G.setIndex(I);G.computeVertexNormals();return new K.T.Mesh(G,K.M(c));
+}
+function nbOval(K,p,c,x,y,z,w,h,d){
+ const o=new K.T.Mesh(new K.T.SphereGeometry(1,12,8),K.M(c));o.position.set(x,y,z);o.scale.set(w,h,d);p.add(o);return o;
+}
+function nbBaked(K,g){
+ // Broad baked shading preserves the uniform's seams without dancing pixels.
+ const m=new K.T.MeshBasicMaterial({vertexColors:true});m.userData.own=true;
+ const sun=K.V(-.34,.79,.49),n=K.V(),M=new K.T.Matrix3();g.updateMatrixWorld(true);
+ g.traverse(o=>{
+  if(!o.isMesh||!o.geometry.attributes.normal)return;
+  const G=o.geometry,N=G.attributes.normal,C=[],col=o.material.color;
+  M.getNormalMatrix(o.matrixWorld);
+  for(let i=0;i<N.count;i++){n.fromBufferAttribute(N,i).applyNormalMatrix(M);const k=.83+.19*n.dot(sun);C.push(k*col.r,k*col.g,k*col.b);}
+  G.setAttribute('color',new K.T.Float32BufferAttribute(C,3));o.material=m;
+ });
+}
+F.nobara={height:1.63,build:K=>{
+ const U=0x3a3b57,U2=0x41425e,U3=0x4a4965,H=0xb96c3f,B=0x9a5436,P=0xe5b391,ST=0x34303e,S=0x5f4140,G=0x9c8271;
+ const {g,b}=human(K,{hip:.766,leg:ST,shoe:S,lw:.13,ld:.15,lx:.10,arm:U,aw:.115,al:.49,sx:.205,sy:.497,neck:.575});
+ const skirt=nbLoft(K,[[-.321,.212,.168,0,.012],[-.306,.215,.169,0,.012],[-.253,.210,.164,0,.010],[-.182,.195,.151,0,.008],[-.106,.177,.131],[-.024,.154,.116],[.047,.149,.112],[.079,.145,.109]],U2,40,.063);
+ g.add(skirt);skirt.position.y=.766;b.skirt=skirt;b.skirtRest=new Float32Array(skirt.geometry.attributes.position.array);b.body.add(
+  nbLoft(K,[[.000,.151,.112],[.029,.153,.114],[.106,.145,.111],[.190,.147,.112],[.258,.156,.126],[.338,.166,.136],[.407,.177,.134],[.467,.175,.118],[.503,.139,.103],[.527,.088,.081],[.552,.063,.071]],U,32),
+  nbLoft(K,[[.486,.091,.079],[.512,.088,.084],[.553,.081,.081],[.577,.077,.074],[.586,.069,.067]],U3,24),
+  nbLoft(K,[[.521,.058,.061],[.612,.059,.055],[.620,.03,.03]],P,14));
+ const placket=nbLoft(K,[[.181,.014,.005,.063,.111],[.235,.021,.006,.050,.116],[.321,.023,.006,.044,.131],[.404,.024,.006,.029,.131],[.458,.020,.006,.021,.120],[.503,.019,.008,.016,.091]],U3,12);
+ b.body.add(placket);nbOval(K,b.body,G,.027,.432,.133,.022,.021,.012);nbOval(K,b.body,G,.046,.306,.138,.021,.020,.011);
+ for(const q of [-1,1]){
+  const seam=nbLoft(K,[[.012,.007,.004,q*.111,.080],[.103,.008,.005,q*.109,.080],[.182,.010,.005,q*.105,.081],[.252,.012,.006,q*.110,.085],[.315,.009,.005,q*.122,.083]],0x464762,10);b.body.add(seam);
+ }
+ const pouch=K.group(nbLoft(K,[[-.126,.009,.008],[-.113,.052,.035],[-.070,.054,.044],[-.014,.055,.045],[.026,.049,.041],[.033,.012,.009]],0x80624d,16),nbLoft(K,[[-.028,.052,.045],[.006,.056,.048],[.022,.052,.045]],0x947457,16));
+ pouch.position.set(-.174,.09,.044);pouch.rotation.z=-.18;b.body.add(pouch);
+ for(const l of [b.lL,b.lR]){
+  l.clear();const stockings=nbLoft(K,[[-.671,.049,.052],[-.557,.054,.054],[-.459,.065,.067],[-.369,.062,.065,0,.01],[-.28,.062,.062],[-.229,.053,.049],[-.156,.038,.037],[.022,.029,.030]],ST);
+  const boot=K.group(nbLoft(K,[[-.765,.006,.007,0,.057],[-.758,.058,.110,0,.060],[-.723,.063,.110,0,.057],[-.706,.061,.103,0,.049]],0x423641),
+   nbLoft(K,[[-.724,.060,.103,0,.057],[-.677,.063,.112,0,.059],[-.644,.055,.085,0,.029],[-.623,.053,.052]],S));
+  l.add(stockings,boot);l.userData={stockings,boot,rest:new Float32Array(stockings.geometry.attributes.position.array)};
+ }
+ for(const [a,key] of [[b.aR,'aRf'],[b.aL,'aLf']]){
+  a.clear();a.add(nbLoft(K,[[-.273,.049,.050],[-.204,.052,.057],[-.107,.061,.064],[-.043,.065,.069],[.024,.054,.054],[.061,.009,.010]],U));
+  const f=K.group(nbLoft(K,[[-.204,.041,.045],[-.185,.043,.046],[-.144,.046,.049],[-.091,.050,.051],[-.048,.049,.052],[-.004,.050,.052],[.023,.045,.046]],U,20),nbLoft(K,[[-.197,.043,.046],[-.168,.046,.049]],U3,18),
+   nbLoft(K,[[-.25,.017,.022],[-.234,.039,.043],[-.200,.042,.043],[-.175,.041,.042]],P));
+  if(key==='aRf'){const cuff=f.children.pop();f.remove(cuff);f.add(nbLoft(K,[[-.240,.024,.037],[-.215,.034,.052],[-.177,.037,.041]],P));}
+  f.position.y=-.253;f.userData.len=.229;a.add(f);b[key]=f;
+ }
+ b.head.add(nbLoft(K,[[.017,.023,.033,0,.038],[.036,.058,.065,0,.032],[.065,.090,.086,0,.023],[.112,.115,.108,0,.014],[.161,.131,.125],[.208,.133,.131],[.257,.129,.125],[.298,.103,.095],[.322,.020,.025]],P,32));
+ for(const q of [-1,1]){
+  // A relaxed, warm almond shape: broad irises just under the upper lids, not pinpricks in white discs.
+  const liner=nbOval(K,b.head,0x9a6b57,q*.053,.167,.120,.041,.022,.019);liner.rotation.z=q*.048;
+  const ivory=nbOval(K,b.head,0xcfad97,q*.054,.164,.136,.031,.014,.009);ivory.rotation.z=q*.046;
+  const iris=nbOval(K,b.head,0x77554a,q*.053,.165,.143,.020,.016,.007);iris.rotation.z=q*.043;
+  const lid=nbOval(K,b.head,0xa77a62,q*.054,.179,.127,.037,.010,.016);lid.rotation.z=q*.047;
+  const brow=nbOval(K,b.head,0xa07156,q*.052,.207,.117,.034,.009,.014);brow.rotation.z=q*.082;
+  nbOval(K,b.head,0xdba589,q*.129,.117,.012,.023,.037,.028);
+ }
+ nbOval(K,b.head,0xd1a086,0,.116,.127,.022,.024,.025);
+ nbOval(K,b.head,0xaf786b,.006,.079,.111,.033,.010,.012);
+ const Pp=[],Ii=[],N=48,J=13;
+ for(let j=0;j<=J;j++)for(let i=0;i<N;i++){
+  const a=i/N*2*Math.PI,f=Math.max(0,Math.sin(a)),x=Math.cos(a),u=j/J;
+  const edge=2.34-f*(.24+.50*Math.max(0,-x))+.20*f*Math.sin(a*3+.45),th=u*edge,r=Math.sin(th);
+  const strand=.0045*Math.sin(a*11+u*2.7)*Math.sin(Math.PI*u);
+  Pp.push((.165+strand)*x*r-.005*u,.222+.140*Math.cos(th),-.008+(.156+strand)*Math.sin(a)*r);
+  if(j<J){const p=j*N+i,q=j*N+(i+1)%N;Ii.push(p,q,p+N,q,q+N,p+N);}
+ }
+ const hairGeo=new K.T.BufferGeometry();hairGeo.setAttribute('position',new K.T.Float32BufferAttribute(Pp,3));hairGeo.setIndex(Ii);hairGeo.computeVertexNormals();
+ b.hair=K.group(new K.T.Mesh(hairGeo,K.M(H)));
+ // Side-swept crest and the longer cheek lock share the cap's shape.
+ const fringe=nbLoft(K,[[.139,.004,.013,.109,.097],[.169,.026,.024,.103,.110],[.210,.038,.032,.084,.115],[.251,.068,.041,.049,.112],[.291,.081,.046,.009,.106],[.327,.051,.032,-.026,.085]],0xbf7547,20);
+ const cheek=nbLoft(K,[[.087,.018,.024,.127,.042],[.124,.027,.034,.133,.047],[.168,.032,.038,.141,.050],[.229,.027,.039,.145,.046],[.274,.018,.027,.124,.051]],0xb0653e,18);
+ b.hair.add(fringe,cheek);b.head.add(b.hair);
+
+ // Licensed profile: near-black handle, steel striking block, swept split claw, pink heart.
+ const hammer=K.group(nbLoft(K,[[-.066,.006,.006],[-.059,.024,.025],[-.047,.027,.026],[-.011,.027,.025],[.061,.024,.023],[.116,.022,.022],[.189,.020,.020],[.212,.017,.018]],0x25262c,16));
+ function slab(points,width,col){
+  const shape=new K.T.Shape();points.forEach(([z,y],i)=>{if(i)shape.lineTo(-z,y);else shape.moveTo(-z,y);});shape.closePath();
+  const geo=new K.T.ExtrudeGeometry(shape,{depth:width,steps:1,bevelEnabled:true,bevelSegments:1,bevelSize:.004,bevelThickness:.004});
+  geo.translate(0,0,-width/2);geo.rotateY(Math.PI/2);
+  const m=new K.T.Mesh(geo,K.M(col));hammer.add(m);return m;
+ }
+ slab([[-.052,.180],[.024,.181],[.064,.173],[.096,.174],[.106,.184],[.106,.242],[.095,.252],[.065,.252],[.034,.243],[-.055,.245]],.071,0xb9c5d0);
+ slab([[.083,.181],[.106,.184],[.106,.242],[.085,.246]],.081,0xcdd7df);
+ for(const side of [-1,1]){
+  const claw=slab([[-.043,.185],[-.069,.189],[-.091,.183],[-.113,.171],[-.133,.157],[-.143,.158],[-.138,.171],[-.108,.201],[-.077,.224],[-.047,.242]],.024,0xafbccb);
+  claw.position.x=side*.023;
+  const h=new K.T.Shape();h.moveTo(0,-.018);h.bezierCurveTo(-.008,-.012,-.026,.001,-.022,.011);h.bezierCurveTo(-.019,.020,-.008,.021,0,.010);
+  h.bezierCurveTo(.008,.021,.019,.020,.022,.011);h.bezierCurveTo(.026,.001,.008,-.012,0,-.018);
+  const geo=new K.T.ShapeGeometry(h,8);geo.rotateY(side*Math.PI/2);
+  const crest=new K.T.Mesh(geo,K.M(0xcf5485));crest.position.set(side*.040,.214,.022);hammer.add(crest);
+ }
+ const grip=K.group();grip.position.set(0,-.249,.075);
+ const fist=K.group();
+ nbOval(K,fist,P,0,.002,-.017,.036,.043,.035);
+ const digits=nbOval(K,fist,0xe9bb9d,.016,.008,.016,.023,.036,.027);digits.rotation.z=.15;
+ const thumb=nbOval(K,fist,0xe6b99b,-.028,.017,.006,.021,.028,.023);thumb.rotation.z=.37;
+ grip.add(hammer,fist);b.aRf.add(grip);b.hammer=hammer;b.hammerGrip=grip;
+ nbBaked(K,g);return g;
+}};
+
 // Panda: round shoulders, tapered paws and continuous color blocks. Both cores share the summon joints.
 F.panda={height:2,build:K=>{
  const T=K.T,W=0xddd9cc,B=0x2a2d37,N=0x20242d,P=0xb48aaf;

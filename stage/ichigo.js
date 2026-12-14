@@ -302,12 +302,46 @@ F.ikkaku={height:1.82,build:K=>{const SK=0xe6c4a0;const {g,b}=person(K,{top:BLK,
  const crest=K.cyl(.2,.2,.09,0x3a1414,0,0,0,14);crest.rotation.x=Math.PI/2;cp.add(crest);const dr=K.group();for(let i=0;i<6;i++){const sg=K.box(.06,.06,.1,0x5a2020,Math.cos(i)*.11,Math.sin(i*1.3)*.1,0);dr.add(sg)}cp.add(dr);
  cp.position.set(0,.45,-.42);b.body.add(cp);b.center=cp;b.crest=crest;b.dragon=dr;return g}};
 // Kon: the stuffed lion plush - yellow body, round head with a tufted orange mane, black eyes, a smile, a little tail
-F.kon={height:.62,build:K=>{const Y=0xe8c040,M=0xe08a30;const g=K.group(),b={};b.body=K.group();b.body.position.y=.2;g.add(b.body);
- b.body.add(K.box(.2,.2,.16,Y,0,.0,0));b.head=K.group(K.ball(.15,Y,0,0,0,1));b.head.position.y=.24;b.body.add(b.head);
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2;b.head.add(K.ball(.06,M,Math.cos(a)*.15,Math.sin(a)*.14,-.03,0))}
- b.head.add(K.box(.04,.05,.02,0x101010,-.05,.03,.14),K.box(.04,.05,.02,0x101010,.05,.03,.14),K.box(.04,.02,.02,0xa04a3a,0,-.04,.145),K.box(.03,.03,.02,0x8a5a2a,0,0,.15));
- b.aL=K.limb(.07,.14,.07,Y,-.13,.07);b.aR=K.limb(.07,.14,.07,Y,.13,.07);b.body.add(b.aL,b.aR);b.lL=K.limb(.08,.2,.08,Y,-.05,.2);b.lR=K.limb(.08,.2,.08,Y,.05,.2);g.add(b.lL,b.lR);
- b.body.add(K.box(.03,.03,.14,Y,0,-.05,-.14));g.userData.b=b;return g}};
+function konOval(K,p,col,x,y,z,rx,ry,rz){const g=new K.T.SphereGeometry(1,18,12),o=new K.T.Mesh(g,K.BM(col));o.position.set(x,y,z);o.scale.set(rx,ry,rz);p.add(o);return o;}
+function konLoft(K,p,rows,col,N=18){const P=[],I=[],C=[];for(let j=0;j<rows.length;j++){const [y,rx,rz,zz=0]=rows[j];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,k=.86+.125*Math.sin(a)-.035*Math.cos(a);P.push(rx*Math.cos(a),y,zz+rz*Math.sin(a));C.push(k,k,k);if(j<rows.length-1){const q=j*N+i,r=j*N+(i+1)%N;I.push(q,q+N,r,r,q+N,r+N);}}}const geo=new K.T.BufferGeometry();geo.setAttribute('position',new K.T.Float32BufferAttribute(P,3));geo.setAttribute('color',new K.T.Float32BufferAttribute(C,3));geo.setIndex(I);const m=K.BM(col);m.vertexColors=true;m.side=K.T.DoubleSide;const o=new K.T.Mesh(geo,m);p.add(o);return o;}
+F.kon={height:.62,build:K=>{
+ const gold=0xe2ba68,cream=0xeed19a,edge=0xcc9756,br=0xa96c45,pink=0xc78078,ink=0x4b3530,g=K.group(),b={};
+ b.body=K.group();b.body.position.y=.205;g.add(b.body);
+ konLoft(K,b.body,[[-.104,.024,.036],[-.088,.077,.057],[-.058,.108,.081],[.012,.112,.092],[.067,.093,.071],[.114,.069,.045],[.129,.017,.019]],gold);
+ konOval(K,b.body,cream,0,-.005,.069,.074,.081,.027);
+ konOval(K,b.body,0x997553,0,-.015,.098,.027,.027,.013);
+ const thread=konOval(K,b.body,0xc9a677,0,-.015,.109,.012,.006,.004);thread.rotation.z=.47;
+ const h=K.group();h.position.y=.225;b.body.add(h);b.head=h;
+ const verts=[],colors=[],idx=[],N=72,rings=[[.015,-.124],[.60,-.103],[.85,-.073],[.99,-.040],[1,-.007],[.88,.036],[.67,.051],[.12,.061]];
+ for(let j=0;j<rings.length;j++)for(let i=0;i<N;i++){
+  const a=i/N*Math.PI*2,w=Math.cos(10*a+.25),wave=.86+.15*Math.pow(.5+.5*w,.57),[r,z]=rings[j],k=.88+.10*Math.sin(a)+.045*w;
+  verts.push(.221*Math.cos(a)*r*wave,.198*Math.sin(a)*r*wave-.005,z);colors.push(k,k,k);
+  if(j<rings.length-1){const u=j*N+i,v=j*N+(i+1)%N;idx.push(u,v,u+N,v,v+N,u+N);}
+ }
+ const maneGeo=new K.T.BufferGeometry();maneGeo.setAttribute('position',new K.T.Float32BufferAttribute(verts,3));maneGeo.setAttribute('color',new K.T.Float32BufferAttribute(colors,3));maneGeo.setIndex(idx);
+ const maneMat=K.BM(br);maneMat.vertexColors=true;maneMat.side=K.T.DoubleSide;h.add(new K.T.Mesh(maneGeo,maneMat));
+ const mask=konLoft(K,h,[[-.117,.025,.022,.016],[-.101,.075,.046,.026],[-.056,.123,.064,.024],[0,.142,.073,.023],[.051,.129,.064,.024],[.100,.086,.049,.019],[.123,.029,.021,.018]],gold,24);
+ for(const q of [-1,1]){
+  konOval(K,h,gold,q*.116,.103,.052,.042,.051,.025).rotation.z=q*-.22;
+  konOval(K,h,pink,q*.117,.109,.068,.026,.033,.015).rotation.z=q*-.22;
+  const eye=konOval(K,h,ink,q*.052,.025,.090,.019,.026,.011);eye.rotation.z=q*.07;
+  konOval(K,h,cream,q*.036,-.043,.090,.053,.037,.019);
+ }
+ const nose=konOval(K,h,0x80513b,0,-.019,.111,.026,.017,.014);
+ const mouth=konOval(K,h,0x804b3d,0,-.064,.102,.034,.011,.006);mouth.rotation.z=-.12;
+ for(const [q,k] of [[-1,'L'],[1,'R']]){
+  const a=K.group();a.position.set(q*.095,.062,.006);b.body.add(a);b['a'+k]=a;a.userData.len=.148;
+  konLoft(K,a,[[-.157,.012,.018,.013],[-.140,.038,.033,.012],[-.106,.041,.032,.006],[-.065,.036,.033,0],[-.021,.040,.037],[.027,.035,.032],[.046,.012,.017]],gold);
+  konOval(K,a,cream,0,-.128,.031,.035,.026,.012);
+  const l=K.group();l.position.set(q*.056,.205,0);g.add(l);b['l'+k]=l;
+  konLoft(K,l,[[-.207,.018,.019,.026],[-.202,.044,.068,.032],[-.178,.051,.067,.032],[-.141,.047,.053,.021],[-.088,.041,.041,.006],[-.038,.046,.043],[.028,.032,.032]],gold);
+  konOval(K,l,cream,0,-.174,.086,.042,.022,.013);
+ }
+ const tail=K.group();tail.position.set(0,-.054,-.054);tail.rotation.x=.48;b.body.add(tail);b.tailPlush=tail;
+ konLoft(K,tail,[[-.021,.020,.027],[-.012,.025,.035,.024],[.014,.023,.041,.061],[.044,.025,.032,.085],[.059,.018,.023,.095],[.075,.006,.012,.101]],gold).rotation.y=Math.PI;
+ konOval(K,tail,br,0,.052,-.097,.025,.036,.024);
+ g.userData.b=b;g.userData.konReview=true;return g;
+}};
 // Urahara: a green-and-white striped bucket hat shading his eyes, blond stubble, a dark green coat over a dark haori, geta, a cane
 F.urahara={height:1.84,build:K=>{const GR=0x2a4a32;const {g,b}=person(K,{top:GR,pants:0x1e2a22,sleeve:0x1e2a22,eye:0x5a5a3a,brow:0xc8b070,shoe:0x5a4a3a});
  b.body.add(K.box(.42,.9,.04,0x1a1a20,0,.16,-.13));for(const sd of [-1,1])b.body.add(K.box(.08,.85,.24,0x1a1a20,sd*.19,.19,0));for(let i=0;i<5;i++)b.body.add(K.box(.08,.06,.02,WHITE,-.18+i*.09,-.25,-.15));
@@ -376,9 +410,9 @@ MV.badge=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:-.12,twist:-.2,lL:.1,lR:-.08}],[1.2
 // Kon (anime: the mod soul in a stuffed lion; in Ichigo's body he is all legs - his strength is his kick): Kon pops in,
 // hops toward the enemy and lands a flying kick, then scampers back to Ichigo and bounces on his shoulder
 MV.kon=(K,me,foe)=>{const f=fwd(K,me),ent=me.pos.clone().add(K.V(.9,0,0)),hit=spotBy(K,me,foe,.55);const n=spawn(K,'kon',ent,K.toward(me));n.rate=26;
- const a=ent.clone();K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.45);n.o.position.lerpVectors(a,hit,k);n.o.position.y=Math.abs(Math.sin(k*Math.PI*3))*.35+Math.sin(k*Math.PI)*.5;n.o.rotation.y=Math.atan2(hit.x-a.x,hit.z-a.z);n.o.rotation.x=k>.7?-(k-.7)*3:0;return k<1});
- K.at(.4,()=>{n.pose={lR:-1.6,lL:.4,aR:-.5,aL:-.5}});K.at(.46,()=>{const p=K.chest(foe).add(K.V(0,-.3,0));K.impact(.06,1.2);K.knock(foe,.4,.1);K.ring(p,0xffffff,.6,.18,.6);spray(K,p,0xffe080,1)});
- K.at(.6,()=>{n.pose={};n.o.rotation.x=0;const b0=hit.clone();const sh=me.pos.clone().add(K.V(.35,1.55,0));K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.4);n.o.position.lerpVectors(b0,sh,k);n.o.position.y+=Math.sin(k*Math.PI)*.6;n.o.rotation.y=Math.atan2(sh.x-b0.x,sh.z-b0.z);return k<1})});
+ const a=ent.clone();K.add(K.group(),(e)=>{if(!n.o.parent)return false;const tk=clamp01(e.t/.46),k=tk*tk*(3-2*tk),leap=clamp01((tk-.34)/.66);n.o.position.lerpVectors(a,hit,k);n.o.position.y=.46*leap+.34*Math.sin(Math.PI*.85*leap)+.11*Math.abs(Math.sin(tk*Math.PI*5))*(1-leap);n.o.rotation.y=Math.atan2(hit.x-a.x,hit.z-a.z);n.o.rotation.x=-.32*leap;n.b.tailPlush.rotation.z=Math.sin(tk*Math.PI*4)*.16;n.b.head.rotation.x=.11*leap;return tk<1});
+ K.at(.34,()=>{n.pose={lR:-1.65,lL:.58,aR:-.95,aL:-.72}});K.at(.46,()=>{const p=K.chest(foe).add(K.V(0,-.3,0));K.impact(.06,1.2);K.knock(foe,.4,.1);K.ring(p,0xffffff,.6,.18,.6);spray(K,p,0xffe080,1)});
+ K.at(.6,()=>{n.pose={};n.o.rotation.x=0;n.b.head.rotation.x=0;const b0=n.o.position.clone();const sh=me.pos.clone().add(K.V(.35,1.55,0));K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.4);n.o.position.lerpVectors(b0,sh,k);n.o.position.y+=Math.sin(k*Math.PI)*.6;n.o.rotation.y=Math.atan2(sh.x-b0.x,sh.z-b0.z);return k<1})});
  K.at(1.05,()=>{const s0=n.o.position.clone();K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.position.copy(s0);n.o.position.y+=Math.abs(Math.sin(e.t*12))*.1;return e.t<.5})});
  K.at(1.6,()=>{const s0=n.o.position.clone(),out=s0.clone().add(K.V(1.5,-1.55,0)).addScaledVector(f,-1.5);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.5);n.o.position.lerpVectors(s0,out,k);n.o.position.y=Math.max(0,n.o.position.y)+Math.abs(Math.sin(k*9))*.2;n.o.rotation.y=Math.atan2(out.x-s0.x,out.z-s0.z);if(k>=1){n.o.parent.remove(n.o);return false}return true})});
  K.at(.8,()=>{const p=K.chest(me);for(let i=0;i<6;i++){const s=fxBox(K,.06,.06,.06,0x8af0aa,.9);s.position.copy(p).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.6,(Math.random()-.5)*.4));K.add(s,(e)=>{s.position.y+=.012;s.material.opacity=.9*(1-e.t/.5);return e.t<.5})}});return .46};

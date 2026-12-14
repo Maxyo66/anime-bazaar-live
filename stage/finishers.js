@@ -927,7 +927,7 @@ function sliceTower(K,S0,f){const w=ST().world,Bs=[];w.traverse(o=>{if(o.isMesh&
 // Levi: the Beast Titan cut to pieces (Levi's ambush in the forest, season 3): he fires his anchors into the Titan and
 // spirals up round its body in two whirling loops, blades out, every pass opening a cut that sprays steam; at the top
 // he comes over the shoulders and takes the nape. The Titan's legs go and it crashes down on its side, pouring steam.
-FIN.levi=(K,me,foe)=>{const f=fwd(K,me),LV=S3.lev,home=me.pos.clone(),C=foe.pos.clone().setY(0),H=(foe.h||3.4);me.flags.hold=K.now()+4.4;const sd=K.V(f.z,0,-f.x);
+const leviBeastFinish=(K,me,foe)=>{const f=fwd(K,me),LV=S3.lev,home=me.pos.clone(),C=foe.pos.clone().setY(0),H=(foe.h||3.4);me.flags.hold=K.now()+4.4;const sd=K.V(f.z,0,-f.x);
  const R=1.7,T0=.2,TL=1.5;foe.flags.fin=1;
  K.at(T0,()=>K.add(K.group(),(e)=>{const k=clamp01(e.t/TL);const R0=Math.hypot(home.x-C.x,home.z-C.z),kb=Math.min(1,k/.2),eb=kb*kb*(3-2*kb),a=Math.atan2(home.x-C.x,home.z-C.z)+k*Math.PI*4,r=R0+(R*(1-.35*k)-R0)*eb;// the gear pulls him in from where he stood onto the orbit (no jump onto it)
    me.pos.set(C.x+Math.sin(a)*r,H*.86*easeOut(k),C.z+Math.cos(a)*r);me.o.position.copy(me.pos);me.vel.set(0,0,0);
@@ -950,6 +950,63 @@ FIN.levi=(K,me,foe)=>{const f=fwd(K,me),LV=S3.lev,home=me.pos.clone(),C=foe.pos.
  K.at(T0+TL+1.0,()=>{const p0={...foe.pose};K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.6));Object.assign(foe.pose,{crouch:lerp(p0.crouch||0,.08,k),lean:lerp(p0.lean||0,.15,k),aR:lerp(p0.aR||0,-1.35,k),aL:lerp(p0.aL||0,-1.55,k),aRz:lerp(p0.aRz||0,.2,k),aLz:lerp(p0.aLz||0,-.2,k),aRf:lerp(p0.aRf||0,-.3,k),aLf:lerp(p0.aLf||0,-.2,k),lL:lerp(p0.lL||0,-.2,k),lR:lerp(p0.lR||0,.15,k)});return e.t<30})});
  topple(K,foe,T0+TL+.9,sd,.85,{shake:.2,amp:3,dust:16,dcol:0x6a5a48,land:()=>{const p=foe.pos.clone().addScaledVector(sd,H*.5);cracks(K,p.setY(0),8,3);steam(K,foe.pos.clone().addScaledVector(sd,H*.4),4.5,2.4)}});
  return T0+TL+2.6};
+// Only the Beast Titan has the original steaming nape takedown. A regular KO
+// is a short two-pass ODM spin: blades rake across both sides, then Levi lands and
+// the defeated fighter drops a beat later. No wound particles on this version.
+FIN.levi=(K,me,foe)=>{
+ if(foe.fig==='beast')return leviBeastFinish(K,me,foe);
+ const LV=S3.lev,T=K.T,start=me.pos.clone().setY(0),c=foe.pos.clone().setY(0),f=fwd(K,me),side=K.V(f.z,0,-f.x),height=Math.min(2.3,foe.h||1.7),o0=me.o;
+ const flank=c.clone().addScaledVector(f,.55).addScaledVector(side,1.13).setY(.63),other=c.clone().addScaledVector(f,.83).addScaledVector(side,-1.17).setY(.34);
+ const land=start.clone().lerp(c,.29).addScaledVector(side,-.38).setY(0),look=()=>Math.atan2(foe.pos.x-me.pos.x,foe.pos.z-me.pos.z);
+ me.hop=null;me.vel.set(0,0,0);me.flags.hold=K.now()+2.20;foe.hop=null;foe.vel.set(0,0,0);foe.flags.fin=1;foe.flags.gone=1;
+ const along=(a,b,h,t,d,dir)=>{
+  K.at(t,()=>K.add(K.group(),e=>{if(me.o!==o0)return false;const k=clamp01(e.t/d),u=smooth01(k);me.pos.lerpVectors(a,b,u);me.pos.y+=Math.sin(k*Math.PI)*h;me.o.position.copy(me.pos);me.vel.set(0,0,0);
+   const v=b.clone().sub(a).setY(0),yaw=dir?look():Math.atan2(v.x,v.z);
+   if(!dir){
+    const flyAxis=v.normalize().setY(.16*Math.cos(k*Math.PI)).normalize();
+    const travel=new T.Quaternion().setFromUnitVectors(K.V(0,1,0),flyAxis);
+    const turns=t<.5?2:1.5;
+    const roll=new T.Quaternion().setFromAxisAngle(flyAxis,(t<.5?1:-1)*Math.PI*2*turns*k);
+    travel.premultiply(roll);
+    const upright=new T.Quaternion().setFromAxisAngle(K.V(0,1,0),yaw);
+    me.o.quaternion.copy(upright.slerp(travel,smooth01(k/.17)*smooth01((1-k)/.21)));
+   }else me.o.rotation.set(Math.sin(k*Math.PI)*.20,yaw,-Math.sin(k*Math.PI)*.16);
+   return k<1;}));
+ };
+ const slash=(t,sign,dy=0,scale=1)=>{
+  K.at(t,()=>{
+   const g=K.group(),pts=[],mat=K.BM(0xb9ddfb,.82);mat.depthWrite=false;mat.side=T.DoubleSide;mat.toneMapped=false;
+   const core=K.BM(0xf3fbff,.93);core.depthWrite=false;core.side=T.DoubleSide;core.toneMapped=false;
+   for(let i=0;i<=18;i++){const u=i/18*2-1;pts.push(c.clone().addScaledVector(side,u*1.04*scale).addScaledVector(f,.37+sign*u*.33).setY(height*(.65+sign*u*.24*scale)+dy-u*u*.08));}
+   for(const [width,m] of [[.17,mat],[.056,core]]){
+    const P=[],I=[];
+    for(let i=0;i<pts.length;i++){const p=pts[i],v=width*Math.sin(Math.PI*i/(pts.length-1));P.push(p.x,p.y-v,p.z,p.x,p.y+v,p.z);if(i<pts.length-1)I.push(i*2,i*2+2,i*2+1,i*2+1,i*2+2,i*2+3);}
+    const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(P,3));geom.setIndex(I);
+    const mesh=new T.Mesh(geom,m);mesh.castShadow=false;g.add(mesh);
+   }
+   g.userData.leviKO='slash';K.add(g,e=>{const k=e.t/.26;mat.opacity=.82*(1-k);core.opacity=.93*(1-k*k);return k<1;});
+   if(scale===1)K.impact(.025,sign>0?.55:.80);
+  });
+ };
+ const cable=(anchor,t,d,hip)=>LV.wire(K,()=>me.o===o0?LV.hip(K,me,hip):null,()=>anchor,t,d);
+ cable(flank.clone().addScaledVector(f,.68).setY(height*1.10),.055,.50,1);
+ cable(other.clone().addScaledVector(f,.51).setY(height*.93),.49,.50,-1);
+ K.pose(me,{crouch:.22,lean:.18,aR:-1.6,aRf:-.46,aRz:.33,aL:-1.5,aLf:-.4,aLz:-.28},.19);
+ K.at(.16,()=>K.pose(me,{crouch:.18,lean:.54,aR:-1.76,aRz:1.16,aRf:-.5,aL:-.53,aLz:-.35,aLf:-.9,lL:-.61,lR:-.24,sw:2.14,swl:2.75},.37));
+ K.at(.54,()=>K.pose(me,{crouch:.12,lean:.42,aR:-.49,aRz:.42,aRf:-.8,aL:-1.82,aLz:-1.05,aLf:-.41,lL:-.22,lR:-.64,sw:2.75,swl:2.17},.37));
+ K.at(.94,()=>K.pose(me,{crouch:.33,lean:.31,aR:-.65,aRz:.52,aL:-.61,aLz:-.58,lL:-.39,lR:.21,sw:2.69,swl:2.7},.37));
+ K.at(1.32,()=>K.pose(me,{lean:.045,crouch:.09,aR:-.31,aRz:.38,aRf:-.35,aL:-.40,aLz:-.38,aLf:-.39,sw:2.77,swl:2.77},.60));
+ along(start,flank,.29,.13,.41,false);along(flank,other,.26,.53,.40,false);
+ along(other,land,.11,.95,.35,true);
+ LV.smear(K,me,'R',.22,.54,0xe5f6ff,.90,.17);LV.smear(K,me,'L',.60,.92,0xe5f6ff,.90,.17);
+ slash(.32,1,-.32,.72);slash(.41,1);slash(.47,-1,.24,.80);
+ slash(.62,-1,-.25,.81);slash(.74,-1);slash(.82,1,.12,.85);
+ K.at(.74,()=>K.pose(foe,{lean:.20,crouch:.12,aR:-.57,aL:-.52},.41));
+ K.at(1.02,()=>K.pose(foe,{lean:.39,crouch:.36,aR:-1.22,aL:-1.34},.72));
+ topple(K,foe,1.19,f.clone().addScaledVector(side,.28),.46,{shake:.045,amp:.83,dust:4,dcol:0x918575});
+ K.at(1.32,()=>{me.o.rotation.set(0,look(),0);});
+ return 1.95;
+};
 // Jinwoo: Igris broken at the end of the Job Change trial. A last Mutilation flurry; the Bloodred Commander drops to
 // one knee, sword planted, and bows; his armour goes dark as he sinks into the black pool spreading under him - and
 // at Jinwoo's word ("Arise") he rises again behind Jinwoo as a shadow soldier, kneeling to his new liege.
