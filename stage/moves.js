@@ -397,12 +397,96 @@ MV.divergent_fist=(K,me,foe)=>{const start=side(K,me,1.6,-.3),at=side(K,foe,.35,
 // Toge Inumaki: Cursed Speech: Inumaki steps in, unzips his collar to show the snake-eye-and-fang seal at his mouth, and
 // his voice rolls out in waves that lock the enemy in place (no text).
 MV.inumaki=(K,me,foe)=>{const p=side(K,me,1.2,.2);const n=summon(K,'inumaki',p.clone().add(K.V(1.2,0,0)),K.toward(me));
- K.add(n.o,(e)=>{if(e.t<.35){n.o.position.lerpVectors(p.clone().add(K.V(1.2,0,0)),p,e.t/.35);legs(n.b,e.t,1)}
-  else if(e.t<1.4){legs(n.b,0,0);n.b.aR.rotation.x=e.t<.55?-2.6:0;if(e.t>.55){n.b.collar.position.y=.0;n.b.collar.scale.y=.4;n.b.seal.visible=true}
+
+
+ const b=n.b,P=b.collar.geometry.attributes.position,rest=new Float32Array(P.array),V=K.V;
+ const ramp=(a,b,t)=>{const u=clamp01((t-a)/(b-a));return u*u*(3-2*u);},T=K.T;
+ const start=p.clone().add(V(1.2,0,0)),face0=n.o.rotation.y,axis0=V(0,1,0),out=p.clone().sub(me.pos).setY(0).normalize(),outYaw=Math.atan2(out.x,out.z);
+ const turn=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;
+ const limb=[b.lR,b.lL].map(l=>{const g=l.userData.trousers.geometry;return {l,g,skin:g.attributes.position,base:new Float32Array(g.attributes.position.array),boot:l.userData.boot};});
+ function foot(f,z,y,tilt,k){
+  const body=b.body.position,hip=V(body.x*.68,body.y-.79,body.z).applyAxisAngle(V(1,0,0),-f.l.rotation.x),ank=V(0,-.695,.018),toe=V(0,y,z),goal=ank.clone().add(toe);
+  const d=goal.clone().sub(hip),len=Math.max(.01,d.length()),unit=d.clone().multiplyScalar(1/len),pole=V(0,0,1).addScaledVector(unit,-unit.z).normalize(),knee=hip.clone().lerp(goal,.48).addScaledVector(pole,Math.min(.23,Math.sqrt(Math.max(0,.365**2-(len*.5)**2))*.68+k*.34));
+  const mid=hip.clone().lerp(ank,.48);
+  for(let i=0;i<f.skin.count;i++){
+   const j=i*3,u=clamp01(-f.base[j+1]/.695),v=u<.48?hip.clone().lerp(knee,u/.48):knee.clone().lerp(goal,(u-.48)/.52),ref=u<.48?V(0,0,0).lerp(ank,u):ank.clone().multiplyScalar(u);
+   f.skin.setXYZ(i,f.base[j]+v.x-ref.x,f.base[j+1]+v.y-ref.y,f.base[j+2]+v.z-ref.z);
+  }
+  f.skin.needsUpdate=true;f.g.computeVertexNormals();
+  f.boot.rotation.x=tilt;f.boot.position.copy(toe).add(ank).sub(ank.clone().applyAxisAngle(V(1,0,0),tilt));
+ }
+ function arms(key,w,pole){
+  const a=b[key],e=b[key+'f'],d=w.clone().sub(a.position),A=.228,B=.22,r=Math.max(.044,Math.min(A+B-.004,d.length()));d.normalize();
+  const u=(A*A-B*B+r*r)/(2*r),bend=pole.addScaledVector(d,-pole.dot(d)).normalize(),q=d.clone().multiplyScalar(u).addScaledVector(bend,Math.sqrt(Math.max(0,A*A-u*u))),v=d.multiplyScalar(r).sub(q),down=V(0,-1,0);
+  a.quaternion.setFromUnitVectors(down,q.normalize());e.quaternion.setFromUnitVectors(down,v.normalize().applyQuaternion(a.quaternion.clone().invert()));
+  return a.position.clone().add(q.multiplyScalar(A)).add(v.applyQuaternion(a.quaternion).multiplyScalar(B));
+ }
+ // Contact -> loaded low -> passing -> toe-off/high. Distances are authored in world stride space.
+ // Keys map gait phase to lift, boot pitch, knee bend and lateral swing; contact is locked by -distance.
+ const gaitBody=[[0,-.005,.22,.018],[.12,-.025,.70,.048],[.29,-.009,1,.027],[.44,.014,.70,.013],[.54,.009,.15,.022],[.63,-.021,-.65,.042],[.79,-.006,-1,.025],[.93,.011,-.58,.012],[1,-.005,.22,.018]];
+ const flightKeys=[[0,.006,.18,.015],[.17,.061,.29,.055],[.43,.108,.10,.074],[.71,.058,-.13,.032],[1,0,-.12,.007]];
+ function keys(ps,u){let i=1;while(i<ps.length-1&&u>ps[i][0])i++;const a=ps[i-1],z=ps[i],k=ramp(a[0],z[0],u);return a.slice(1).map((v,j)=>lerp(v,z[j+1],k));}
+ const stride=1.48,steps=[{start:.537,plant:.56},{start:.037,plant:.59}];
+ function stepFoot(i,dist){const {start,plant}=steps[i],q=(dist/stride+start)%1,front=(i===0?.355:.427),rear=front-plant*stride;
+  if(q<plant){const pitch=q<.09?-.12*(1-ramp(0,.09,q)):.18*ramp(plant-.096,plant,q);
+   const rise=(pitch>=0?.12:.055)*Math.abs(Math.sin(pitch));return [front-q*stride,rise,pitch,.024+.071*ramp(.015,.13,q)*(1-ramp(.14,.34,q))];}
+  const u=(q-plant)/(1-plant),[lift,pitch,bend]=keys(flightKeys,u);return [lerp(rear,front,ramp(0,1,u)),lift,pitch,bend];}
+ function pose(t,kind='',dist=0,amp=0){
+  const open=ramp(.539,.634,t)*(1-ramp(1.11,1.36,t)),reach=ramp(.518,.560,t)*(1-ramp(.635,.782,t)),close=ramp(1.01,1.13,t)*(1-ramp(1.29,1.43,t)),grip=Math.max(reach,close),voice=ramp(.565,.68,t)*(1-ramp(.99,1.23,t));
+  for(let i=0;i<P.count;i++){const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2],f=clamp01((z+.016)/.146),r=clamp01((y-.483)/.158);P.setXYZ(i,x+Math.sign(x)*.014*open*r*f,y-.134*open*r*f,z+.029*open*r*f);}
+  P.needsUpdate=true;b.collar.geometry.computeVertexNormals();b.zip.visible=grip>.02||open>.02;b.zip.position.set(.018,.619-.119*open,.128+.023*open);b.seal.visible=open>.71;
+  const gait=kind==='exit',phase=(dist/stride+.53)*2*Math.PI,sw=Math.cos(phase),[rise,shift,lean]=keys(gaitBody,(dist/stride+.037)%1),dip=.023*reach+.033*voice-(gait?rise*amp:0);
+  b.body.position.set((gait?.022*shift*amp:0)-.021*grip+.025*voice,.79-dip,.025*voice);
+  b.body.rotation.set((gait?(.095+lean)*amp:0)+.07*reach+.122*voice,.069*amp*sw-.15*grip+.18*voice,.030*amp*shift-.045*grip);
+  b.head.rotation.set(.14*reach-.23*voice-.045*amp,-b.body.rotation.y*.74+.07*voice,-b.body.rotation.z*.55);
+  for(let i=0;i<2;i++)foot(limb[i],...(gait?stepFoot(i,dist):[i?.066:-.04,0,0,.018]));
+  const free=V(.231,.057+.087*amp*Math.abs(sw),.044+.120*amp*sw+.10*voice),target=b.zip.position.clone().add(V(.009,-.007,.036));
+  const hand=arms('aR',free.lerp(target,grip),V(-.76,-.61,-.26));
+  arms('aL',V(-.235-.032*voice,.054+.13*voice+.07*amp*Math.abs(sw),.053-.098*amp*sw+.085*voice),V(.18,-.48,-1));
+  n.o.userData.toge={open,reach,voice,seal:b.seal.visible,gait:kind,grab:grip>.995,handGap:hand.distanceTo(target)};
+ }
+ K.add(n.o,e=>{let t=e.t;
+  if(t<.525){
+   const real=t;t=t*.35/.525;
+   const q=clamp01((t-.045)/.247),u=ramp(.033,.304,t);
+   const yaw=turn(-Math.PI*.5,face0,ramp(.218,.334,t));
+   const launch=ramp(.045,.093,t),extend=1-ramp(.222,.283,t),tuck=launch*extend;
+   const spin=2*Math.PI*(q+.077*Math.sin(Math.PI*2*q));
+   const bounce=.49*4*q*(1-q),drop=.055*ramp(.283,.305,t)+.042*Math.sin(Math.PI*ramp(.29,.345,t))+.047*Math.sin(Math.PI*ramp(0,.054,t));
+   pose(Math.min(.285,t),t<.045?'ready':t<.292?'flip':'land',0,0);
+   b.body.position.y-=drop;
+   b.body.rotation.x+=.18*tuck+.16*ramp(.28,.325,t);
+   b.head.rotation.x+=.16*tuck;
+   for(let i=0;i<2;i++){
+    const f=limb[i];f.l.rotation.x=-.70*tuck-(i?.14:.04)*tuck;
+    foot(f,(i?.066:-.04)+.30*tuck,.13*tuck+drop,0,.15*tuck);
+   }
+   if(t<.303){
+    arms('aR',V(.235-.08*tuck,.030+.43*tuck,.067+.244*tuck),V(-.9,-.58,-.2));
+    arms('aL',V(-.236+.05*tuck,.042+.36*tuck,.071+.229*tuck),V(.9,-.57,-.2));
+   }
+   n.o.rotation.set(0,yaw,0);
+   n.o.quaternion.multiply(new T.Quaternion().setFromAxisAngle(V(1,0,0),spin));
+   const waist=V(0,.84,0),pivot=waist.clone().applyQuaternion(n.o.quaternion);
+   n.o.position.lerpVectors(start,p,u).add(waist).sub(pivot);n.o.position.y+=bounce;
+   n.o.userData.toge.inverted=Math.cos(spin)<-.25;
+  }else if(t<1.4){n.o.position.copy(p);n.o.rotation.set(0,turn(face0,outYaw,ramp(1.18,1.40,t)),0);
+   for(const f of limb)f.l.rotation.x=0;
+   pose(t);
+   const recover=.073*(1-ramp(.525,.580,t));b.body.position.y-=recover;
+   for(let i=0;i<2;i++){const u=i?ramp(1.275,1.4,t):ramp(1.18,1.36,t),q=stepFoot(i,0);foot(limb[i],lerp(i?.066:-.04,q[0],u),.046*Math.sin(Math.PI*u)+q[1]*u,q[2]*u,.025);}
    if(e.t>.65&&!e.w){e.w=1;for(let i=0;i<4;i++)K.at(i*.14,()=>{const from=K.head({pos:n.o.position,h:n.h}),to=K.chest(foe);const r=K.ring(from,0xd6c6ff,.6,.5,.55);K.add(K.group(),(e2)=>{r.position.lerpVectors(from,to,clamp01(e2.t/.45));return e2.t<.45})});
     K.at(.45,()=>{foe.flags.hold=K.now()+1;foe.vel.set(0,0,0);K.pose(foe,{aL:0,aR:0,lean:.05},1);K.flatRing(foe.pos.clone().setY(.16),0xd6c6ff,1.6,.5)})}}
-  else{if(!e.ex){e.ex=1;n.b.seal.visible=false;n.b.collar.position.y=.06;n.b.collar.scale.y=1;S3.ex(K,n,me,0,'run',{speed:7})}return !!n.o.parent&&!n.gone}return true});
+
+
+  else{
+   const dt=t-1.4,k=clamp01(dt/(5.5/7));if(k>=1)return false;
+   const u=k<.23?k*k/.46:k-.115,dist=3.35*u/.885;
+   n.o.position.copy(p).addScaledVector(out,dist);n.o.rotation.y=outYaw;
+   pose(t,'exit',dist,ramp(.006,.175,dt));
+  }return true});
  return .9};
+
 // Domain Amplification: a clear pale-blue shell closes around the enemy; the sparks of their technique inside it go out
 // one by one, and the shell holds them still, then shrinks away.
 MV.domain_amp=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.12,lean:.05,lL:-.12,lR:.12}],[.6,{crouch:.1,lean:.05,lL:-.12,lR:.12}],[.9,{}]]);const T=K.T;const sh=new T.Mesh(new T.SphereGeometry(1,14,10),K.BM(0xbfe6ff,.22));sh.material.side=T.DoubleSide;const sparks=[];

@@ -236,11 +236,61 @@ F.panda={height:2,build:K=>{
 }};
 F.panda_gorilla={height:2.08,build:K=>{const g=F.panda.build(K);g.userData.b.setPandaCore(true);return g}};
 // Toge Inumaki: pale silver hair, uniform with the tall zipped collar over his mouth.
-F.inumaki={height:1.65,build:K=>{const {g,b}=human(K,{hip:.8,leg:NAVY,shoe:0x0c0c10,lw:.15,ld:.18,lx:.1,arm:NAVY,aw:.13,al:.52,sx:.29,sy:.58,neck:.82});
- b.body.add(K.box(.44,.64,.28,NAVY,0,.32,0));
- b.collar=K.box(.3,.16,.3,NAVY,0,.06,.01);b.head.add(K.box(.28,.3,.27,SKIN,0,.15,0),b.collar,K.box(.31,.12,.3,0xd8d6e2,0,.32,-.01),K.box(.31,.14,.06,0xd8d6e2,0,.22,-.13),
-  K.box(.06,.03,.02,0x6c6a8a,-.065,.2,.14),K.box(.06,.03,.02,0x6c6a8a,.065,.2,.14));
- b.seal=K.group(K.box(.03,.03,.02,0x1c1c28,-.07,.08,.16),K.box(.03,.03,.02,0x1c1c28,.07,.08,.16));b.seal.visible=false;b.head.add(b.seal);return g}};
+function tgLoft(K,rows,col,N=20){
+ const p=[],ix=[];
+ for(let i=0;i<rows.length;i++){const [y,rx,rz,x=0,z=0]=rows[i];
+ for(let j=0;j<N;j++){const a=2*Math.PI*j/N;p.push(x+rx*Math.cos(a),y,z+rz*Math.sin(a));if(i<rows.length-1){const a=i*N+j,d=i*N+(j+1)%N;ix.push(a,a+N,d,d,a+N,d+N);}}}
+ const g=new K.T.BufferGeometry();g.setAttribute('position',new K.T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return new K.T.Mesh(g,K.M(col));
+}
+F.inumaki={height:1.65,build:K=>{
+ const ind=0x41415a,shade=0x3a3c50,cuff=0x414358,skin=0xd0ac97,hair=0xbab7c5,shoe=0x3c3a4c;
+ const {g,b}=human(K,{hip:.79,leg:shade,shoe,lw:.14,ld:.16,lx:.098,arm:ind,aw:.12,al:.5,sx:.209,sy:.48,neck:.56});
+ const jacket=tgLoft(K,[[-.086,.001,.001],[-.064,.129,.093],[-.027,.153,.114],[.01,.146,.10],[.045,.152,.114],[.18,.149,.114],[.33,.163,.125],[.435,.179,.116],[.49,.145,.101],[.535,.071,.066]],ind,40);b.body.add(jacket,tgLoft(K,[[-.108,.001,.001],[-.082,.121,.077],[-.035,.143,.101],[.013,.146,.106],[.058,.122,.091],[.074,.001,.001]],shade,32));
+ for(const l of [b.lL,b.lR]){l.clear();
+ const sole=tgLoft(K,[[-.790,.001,.001,0,.051],[-.788,.059,.112,0,.054],[-.777,.062,.117,0,.054],[-.770,.062,.116,0,.054],[-.767,.001,.001,0,.05]],0x292939,26);const boot=K.group(sole);l.add(boot);l.userData.boot=boot;const trousers=tgLoft(K,[[-.683,.055,.062],[-.56,.058,.068],[-.405,.066,.073],[-.28,.073,.074],[-.085,.079,.082],[.042,.076,.078],[.106,.068,.071],[.124,.002,.002]],shade,28);l.add(trousers);l.userData.trousers=trousers;boot.add(
+ tgLoft(K,[[-.789,.001,.001,0,.05],[-.788,.03,.065,0,.05],[-.78,.061,.116,0,.054],[-.757,.063,.118,0,.057],[-.715,.061,.108,0,.047],[-.669,.053,.060]],shoe));}
+ for(const [a,k] of [[b.aR,'aRf'],[b.aL,'aLf']]){a.clear();
+ a.add(tgLoft(K,[[-.247,.046,.049],[-.175,.050,.052],[-.075,.061,.058],[.006,.058,.052],[.039,.021,.03],[.047,.001,.001]],ind));
+ const e=K.group(tgLoft(K,[[-.186,.043,.045],[-.154,.047,.046],[-.045,.051,.054],[.017,.041,.043]],cuff),
+ tgLoft(K,[[-.244,.001,.001],[-.240,.019,.026],[-.224,.037,.036],[-.180,.036,.038],[-.169,.030,.035]],skin));e.add(tgLoft(K,[[-.180,.043,.045],[-.175,.046,.047],[-.157,.048,.048],[-.153,.046,.047]],0x50516a,24));e.position.y=-.228;e.userData.len=.220;a.add(e);b[k]=e;}
+ const face=tgLoft(K,[[.018,.039,.046,0,.025],[.051,.080,.073,0,.021],[.104,.116,.106],[.161,.127,.12],[.235,.129,.121],[.307,.094,.093],[.334,.023,.033]],skin,48);b.head.add(tgLoft(K,[[-.121,.031,.032,0,-.018],[-.086,.062,.066,0,-.016],[-.020,.060,.062,0,-.013],[.034,.064,.063,0,-.010],[.065,.051,.044,0,-.006]],skin,28),face);
+ // Flush facial inlays follow the face's curved front, not box sockets.
+ const surface=(x,y,d=.003)=>{const rings=[[.018,.039,.046,.025],[.051,.080,.073,.021],[.104,.116,.106,0],[.161,.127,.120,0],[.235,.129,.121,0]];const j=Math.max(1,rings.findIndex(r=>r[0]>=y)),a=rings[j-1],b=rings[j],t=(y-a[0])/(b[0]-a[0]),mix=i=>a[i]+(b[i]-a[i])*t,rx=mix(1),rz=mix(2);return mix(3)+rz*Math.sqrt(Math.max(.035,1-(x/rx)**2))+d;};
+ const decal=(parent,c,pts,d=.003)=>{const shape=pts.map(([x,y])=>new K.T.Vector2(x,y)),flat=K.T.ShapeUtils.triangulateShape(shape,[]),geom=new K.T.BufferGeometry(),p=[],N=4;
+  for(const [ia,ib,ic] of flat){const A=pts[ia],B=pts[ib],C=pts[ic],push=(i,j)=>{const x=A[0]+(B[0]-A[0])*i/N+(C[0]-A[0])*j/N,y=A[1]+(B[1]-A[1])*i/N+(C[1]-A[1])*j/N;p.push(x,y,surface(x,y,d));};for(let i=0;i<N;i++)for(let j=0;j<N-i;j++){push(i,j);push(i+1,j);push(i,j+1);if(i+j+1<N){push(i+1,j);push(i+1,j+1);push(i,j+1);}}}
+  geom.setAttribute('position',new K.T.Float32BufferAttribute(p,3));geom.computeVertexNormals();const ink=K.BM(c);ink.side=K.T.DoubleSide;const o=new K.T.Mesh(geom,ink);parent.add(o);return o;};
+ const eyes=K.group();b.head.add(eyes);
+ for(const s of [-1,1]){
+  const mirror=ps=>ps.map(([x,y])=>[s*x,y]);
+  decal(eyes,0x624f60,mirror([[.024,.188],[.047,.199],[.078,.199],[.101,.192],[.085,.179],[.055,.176]]),.004);
+  decal(eyes,0xbeb3be,mirror([[.030,.187],[.048,.194],[.075,.195],[.091,.190],[.079,.183],[.054,.181]]),.006);
+  decal(eyes,0x9c88ad,mirror([[.050,.194],[.072,.195],[.077,.192],[.072,.182],[.059,.180],[.049,.184]]),.008);
+  decal(eyes,0x51435d,mirror([[.058,.194],[.066,.194],[.069,.189],[.065,.182],[.058,.184],[.056,.189]]),.010);
+  decal(eyes,0x8c778b,mirror([[.027,.213],[.046,.219],[.077,.223],[.095,.218],[.074,.218],[.050,.214]]),.005);
+ }
+ decal(b.head,0xb8897b,[[-.009,.173],[.012,.154],[.008,.139],[-.012,.138],[-.019,.147]],.0031);
+ decal(b.head,0xddb5a2,[[-.006,.174],[.007,.154],[.001,.143],[-.012,.143]],.004);
+
+ const cap=tgLoft(K,[[.163,.129,.100,0,-.025],[.230,.142,.130,0,-.009],[.285,.149,.137,0,-.010],[.329,.127,.114,0,-.012],[.376,.060,.061,-.017,-.018],[.388,.006,.008,-.022,-.01]],hair,24);
+ // Carve the frontal hairline directly into the same cap mesh.
+ const cp=cap.geometry.attributes.position;for(let j=0;j<24;j++){const z=cp.getZ(j);if(z>.015){const x=cp.getX(j);cp.setY(j,.239+.054*Math.sin(x*30+.79)+.017*Math.sin(x*82));}}cap.geometry.computeVertexNormals();b.head.add(cap);
+ const collar=tgLoft(K,[[.463,.112,.099],[.497,.129,.116],[.553,.137,.127],[.641,.138,.132]],shade,24);b.body.add(collar);b.collar=collar;
+ const zip=K.box(.035,.052,.023,0x656176,.018,.619,.128);zip.visible=false;b.body.add(zip);b.zip=zip;
+ const seal=K.group();
+ const mouth=decal(seal,0x704652,[[-.034,.087],[-.018,.094],[.004,.095],[.033,.089],[.022,.073],[.003,.069],[-.019,.073]],.012);mouth.position.z=.003;
+ for(const s of [-1,1]){
+  const loop=K.group();const paths=[...Array(17)].map((_,i)=>{const a=i/16*Math.PI*2,x=s*(.068+.014*Math.cos(a)),y=.099+.012*Math.sin(a);return K.V(x,y,surface(x,y,.018));});
+  const m=new K.T.Mesh(new K.T.TubeGeometry(new K.T.CatmullRomCurve3(paths),16,.0036,5,false),K.BM(0x594265));loop.add(m);
+  decal(loop,0x594265,[[s*.072,.09],[s*.076,.09],[s*.070,.069],[s*.062,.064],[s*.065,.079]],.018);seal.add(loop);
+ }
+ decal(seal,0xa56d83,[[-.009,.077],[.011,.077],[.009,.072],[-.005,.072]],.018);
+ seal.visible=false;b.head.add(seal);b.seal=seal;
+ const m=new K.T.MeshBasicMaterial({vertexColors:true});m.userData.own=true;g.traverse(o=>{if(!o.isMesh||!o.material.isMeshToonMaterial||!o.geometry.attributes.normal)return;
+ const n=o.geometry.attributes.normal,c=o.material.color,P=[];for(let i=0;i<n.count;i++){const k=.93+.07*(-.38*n.getX(i)+.8*n.getY(i)+.46*n.getZ(i));let dye=1;if(o===face){const q=o.geometry.attributes.position,x=Math.abs(q.getX(i)),y=q.getY(i),z=q.getZ(i);if(z>.071)dye-=.13*Math.exp(-((x-.059)**2/.0016+(y-.178)**2/.00055));}
+ else if(o===jacket||o===collar){const q=o.geometry.attributes.position,x=q.getX(i),y=q.getY(i),z=q.getZ(i);if(z>.078){dye*=1-.15*Math.exp(-((x-.021)**2/.00017)); if(o===jacket&&y<.045)dye*=.91;}if(o===collar&&y>.63)dye*=1.06;}
+ else if(o===cap){const q=o.geometry.attributes.position,x=q.getX(i),y=q.getY(i),z=q.getZ(i);dye=1+.1*Math.cos(x*78+y*16)*Math.min(1,Math.max(0,(z+.075)*8));}P.push(c.r*k*dye,c.g*k*dye,c.b*k*dye);}o.geometry.setAttribute('color',new K.T.Float32BufferAttribute(P,3));o.material=m;});
+ return g;
+}};
 // Megumi's Divine Dogs: two big wolf shikigami, one white, one black (four legs, long snout, pointed ears, bushy tail).
 function dog(K,c,mark){const g=K.group(),b={};b.body=K.group();b.body.position.y=.72;g.add(b.body);
  b.body.add(K.box(.42,.42,1.05,c,0,0,0),K.box(.46,.46,.36,c,0,.06,.36));
