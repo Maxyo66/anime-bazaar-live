@@ -28,12 +28,176 @@ function bunker(K,b,col=COAT,col2=COAT2,band=REFL){const bw=.4;b.body.add(K.box(
 // a pair of black gloves
 function gloves(K,b,col=GLOVE){for(const f of [b.aLf,b.aRf])f.add(K.box(.12,.15,.12,col,0,-.38,0),K.box(.13,.06,.13,col,0,-.3,0))}
 
+
+ // Shinra's bunker uniform: joined garment volumes built on the existing game joints.
+function shinraLoft(K,parent,rows,color,n=12){
+ const pos=[],ix=[],geo=new K.T.BufferGeometry();
+ for(const [y,rx,rz,z=0,x=0] of rows)for(let i=0;i<n;i++){
+  const a=(i+.5)/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
+  pos.push(x+rx*Math.sign(c)*Math.pow(Math.abs(c),.70),y,z+rz*Math.sign(s)*Math.pow(Math.abs(s),.70));
+ }
+ for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){
+  const a=j*n+i,b=j*n+(i+1)%n,c=a+n,d=b+n;ix.push(a,b,c,b,d,c);
+ }
+ for(let i=1;i<n-1;i++)ix.push(0,i+1,i,(rows.length-1)*n,(rows.length-1)*n+i,(rows.length-1)*n+i+1);
+ geo.setAttribute('position',new K.T.Float32BufferAttribute(pos,3));geo.setIndex(ix);geo.computeVertexNormals();
+ const mat=new K.T.MeshBasicMaterial({color});mat.userData.own=1;const m=new K.T.Mesh(geo,mat);m.castShadow=true;parent.add(m);return m;
+}
+function shinraBunker(K,b){
+ const D=0x272b36,B=0x3d4552,BAND=REFL,INK=0x242831;
+ const onlyRig=g=>g.children.slice().filter(m=>m.isMesh).forEach(m=>g.remove(m));
+ onlyRig(b.body);
+ shinraLoft(K,b.body,[[.58,.153,.094,-.01],[.546,.213,.135],[.465,.222,.145],[.34,.209,.14],[.225,.201,.139],[.07,.193,.129],[.015,.19,.127]],COAT,16);
+ shinraLoft(K,b.body,[[.667,.115,.084,-.012],[.642,.135,.101,-.012],[.55,.150,.109,-.005]],B);
+ const band=(p,rows)=>{
+  // Full-width woven strips, raised a few millimeters from the tailoring, with muted reflection.
+  // Keep the material's exact palette key for Company 8/Adolla recolors.
+  const m=shinraLoft(K,p,rows.map(([y,x,z,oz,ox])=>[y,x+.008,z+.008,oz,ox]),BAND,16),v=new Float32Array(m.geometry.attributes.position.count*3);
+  v.fill(.54);m.geometry.setAttribute('color',new K.T.BufferAttribute(v,3));
+  m.material=m.material.clone();m.material.vertexColors=true;m.material.userData.own=1;
+  return m;
+ };
+ band(b.body,[[.450,.223,.148],[.379,.216,.145]]);
+ band(b.body,[[.176,.203,.139],[.108,.198,.135]]);
+ for(const q of [-1,1]){
+   const side=q<0?'L':'R',a=b['a'+side],fore=b['a'+side+'f'],l=b['l'+side],k=b['l'+side+'k'],ft=b['l'+side+'ft'];
+   for(const p of [a,fore,l,k,ft])onlyRig(p);
+   shinraLoft(K,a,[[.055,.087,.080],[.014,.107,.097],[-.069,.101,.094],[-.144,.090,.084],[-.25,.074,.075],[-.315,.058,.059]],COAT);
+   shinraLoft(K,fore,[[.035,.059,.059],[0,.073,.074],[-.08,.079,.074],[-.169,.076,.070],[-.247,.068,.065],[-.275,.067,.064]],COAT);
+   band(a,[[-.145,.091,.087],[-.212,.086,.082]]);
+   band(fore,[[-.147,.079,.073],[-.216,.074,.069]]);
+   shinraLoft(K,fore,[[-.248,.063,.059],[-.288,.063,.059],[-.315,.058,.052,.013],[-.368,.051,.048,.02],[-.397,.043,.039,.018]],GLOVE);
+   shinraLoft(K,l,[[.055,.095,.104],[.00,.102,.106],[ -.104,.100,.097],[-.22,.089,.091],[-.355,.073,.081],[-.439,.067,.076]],COAT);
+   shinraLoft(K,k,[[.042,.068,.076],[0,.078,.084],[-.10,.083,.083],[-.22,.077,.073],[-.297,.068,.066]],COAT);
+   band(k,[[-.121,.083,.083],[-.190,.082,.080]]);
+   shinraLoft(K,k,[[-.247,.071,.072],[-.294,.075,.073],[-.351,.069,.072],[-.424,.067,.069]],BOOT);
+   shinraLoft(K,ft,[[.044,.063,.075,.001],[.025,.075,.113,.030],[-.012,.078,.133,.046],[-.035,.078,.139,.046]],BOOT);
+   shinraLoft(K,ft,[[-.033,.077,.139,.046],[-.053,.076,.133,.047]],0x292a32);
+ }
+ const placket=K.box(.024,.49,.012,INK,0,.31,.145);placket.rotation.x=.014;b.body.add(placket);
+ const bib=K.box(.064,.065,.014,B,-.102,.506,.135);b.body.add(bib);
+ // Two short turnout-coat panels hinge at the waist. Leave the front open for high kick clearance.
+ const panels=[];
+ for(const sd of [-1,1]){
+  const pivot=K.group();pivot.position.set(sd*.102,.044,-.142);b.body.add(pivot);
+  shinraLoft(K,pivot,[[.01,.105,.041],[ -.08,.106,.041,-.007,sd*.021],[-.177,.104,.039,-.023,sd*.037],[-.235,.095,.034,-.036,sd*.041]],D);
+  band(pivot,[[-.160,.108,.043,-.022,sd*.035],[-.229,.100,.038,-.035,sd*.041]]);
+  panels.push(pivot);
+ }
+ b.shinraBunker=panels;
+ // Use the physical boot sole, not a Box3 that would include cosmetic Adolla flames.
+ b.hipY0=b.lL.position.y;b.legA=Math.abs(b.lLk.position.y);b.legB=Math.abs(b.lLft.position.y)+.053;
+ let last=null,flow=0,skinJets;
+ b.skinIdle=(f,t,dt)=>{
+  // Cosmetic Adolla shoe flames belong to the root, not the physical leg. The
+  // ground solver otherwise tries to lift the knees out of their glowing tips.
+  if(f.skin==='shinra_adolla'){
+   const trim=[b.lLk,b.lRk];
+   trim.forEach(kn=>kn.children.forEach(m=>{if(m.userData.fx&&m.geometry?.type==='ConeGeometry')m.visible=false}));
+   if(!skinJets){
+    skinJets=[];
+    for(const [i,sole] of [b.lLft,b.lRft].entries())for(let j=0;j<2;j++){
+     const m=new K.T.Mesh(new K.T.ConeGeometry(.057,1,5),new K.T.MeshBasicMaterial({color:j?0xffb040:0xff6a1a,transparent:true,opacity:.55,depthWrite:false}));
+     m.castShadow=false;m.receiveShadow=false;m.userData.fx=1;f.o.add(m);skinJets.push({m,sole,i:i*2+j});
+    }
+   }
+   f.o.updateMatrixWorld(true);
+   const q=f.o.getWorldQuaternion(new K.T.Quaternion()).invert();
+   for(const {m,sole,i} of skinJets){
+    const h=.15+.08*(.5+.5*Math.sin(t*12+i*1.8));
+    const world=sole.localToWorld(K.V((i%2-.5)*.069,-.044,i%2?.055:.006));world.y=Math.max(.03,world.y)+h*.5;
+    m.position.copy(f.o.worldToLocal(world));m.quaternion.copy(q);m.scale.set(1,h,1);
+    m.material.opacity=.37+.12*Math.sin(t*9+i*1.8);
+   }
+  }
+
+
+  const frame=Math.max(.001,dt||.016),speed=last?Math.min(11,Math.hypot(f.pos.x-last.x,f.pos.z-last.z)/frame):0;
+  if(last)last.copy(f.pos);else last=f.pos.clone();
+  flow+=(speed-flow)*(1-Math.exp(-11*frame));
+  panels.forEach((p,i)=>{
+   const leg=i?b.lR:b.lL,apart=i?1:-1;
+   const rear=Math.max(0,leg.rotation.x);
+   const steer=(f.pose?.twist||0)*.18;
+   const target=.15+.075*flow+.60*rear+.30*(b.crS||0)+Math.sin(8*t+i*.7)*Math.min(.06,flow*.011);
+   const a=1-Math.exp(-16*frame);
+   p.rotation.x+=(Math.min(1.23,target)-p.rotation.x)*a;
+   p.rotation.z+=(apart*(.11+.26*Math.abs(leg.rotation.x)+.35*(b.crS||0))+steer-p.rotation.z)*a;
+  });
+ };
+}
+
+
+function shinraFace(K,b){
+ const h=b.head;
+ // Replace only the stock head primitive and face bars; keep the head pivot/hair sockets.
+ h.children.slice().filter(n=>n.isMesh).forEach(n=>h.remove(n));
+ const skin=0xd9ae93,ink=0x55352e;
+ function shaded(p,rows,base,n=16){
+  const m=shinraLoft(K,p,rows,base,n),normal=m.geometry.attributes.normal,c=new Float32Array(normal.count*3);
+  for(let i=0;i<normal.count;i++){
+   const k=.81+.15*Math.max(0,normal.getZ(i))+.06*Math.max(0,normal.getY(i))-.045*normal.getX(i);
+   c[i*3]=k;c[i*3+1]=k*.988;c[i*3+2]=k*.971;
+  }
+  m.geometry.setAttribute('color',new K.T.BufferAttribute(c,3));m.material.vertexColors=true;return m;
+ }
+ const face=shaded(h,[
+  [.334,.057,.063,-.017],[.308,.102,.095,-.013],[.271,.122,.113,-.007],
+  [.216,.130,.128,-.004],[.164,.130,.129,0],[.117,.124,.122,.007],
+  [.075,.105,.108,.020],[.035,.075,.089,.028],[.013,.048,.065,.035],[.001,.034,.041,.034]
+ ],skin,20);
+ // The bridge originates within the solid collar and ends inside the jaw.
+ const neck=shaded(b.body,[[.766,.070,.063,.001],[.739,.071,.067,-.010],[.711,.068,.062,-.018],
+  [.690,.064,.053,-.025],[.667,.067,.057,-.025],[.626,.087,.074,-.013],[.597,.094,.076,-.010]],skin,16);
+ b.neck=neck;b.shinraFace=face;
+ const nc=neck.geometry.attributes.position,base=new Float32Array(nc.array),v=K.V(),turned=K.V();
+ const oldIdle=b.skinIdle;
+ b.skinIdle=(f,t,dt)=>{
+  if(oldIdle)oldIdle(f,t,dt);
+  // Blend the upper neck vertebrae into the moving jaw pivot, not the collar.
+  for(let i=0;i<nc.count;i++){
+   const x=base[i*3],y=base[i*3+1],z=base[i*3+2],u=clamp01((y-.646)/.100),w=u*u*(3-2*u);
+   v.set(x,y,z);turned.copy(v).sub(h.position).applyQuaternion(h.quaternion).add(h.position);
+   v.lerp(turned,w);nc.setXYZ(i,v.x,v.y,v.z);
+  }
+  nc.needsUpdate=true;
+ };
+
+ const faceProbe=new K.T.Mesh(face.geometry,new K.T.MeshBasicMaterial()),ray=new K.T.Raycaster(),inward=K.V(0,0,-1);
+ const shape=(points,color,depth=.003)=>{
+  const g=new K.T.BufferGeometry(),p=[],ix=[],ring=[];
+  for(let i=0;i<points.length;i++){
+   const a=points[i],z=points[(i+1)%points.length],steps=Math.max(1,Math.ceil(Math.hypot(a[0]-z[0],a[1]-z[1])/.017));
+   for(let j=0;j<steps;j++)ring.push([a[0]+(z[0]-a[0])*j/steps,a[1]+(z[1]-a[1])*j/steps,a[2]+(z[2]-a[2])*j/steps]);
+  }
+  const dump=([x,y,fallback])=>{ray.set(K.V(x,y,.54),inward);const hit=ray.intersectObject(faceProbe,false)[0];p.push(x,y,hit?hit.point.z+depth:fallback);};
+  const center=points.reduce((m,v)=>m.map((e,j)=>e+v[j]/points.length),[0,0,0]);dump(center);
+  for(let i=0;i<ring.length;i++){dump(ring[i]);ix.push(0,i+1,(i+1)%ring.length+1);}
+  g.setAttribute('position',new K.T.Float32BufferAttribute(p,3));g.setIndex(ix);
+  const mat=new K.T.MeshBasicMaterial({color,side:K.T.DoubleSide});mat.userData.own=1;
+  const m=new K.T.Mesh(g,mat);m.castShadow=false;h.add(m);return m;
+ };
+
+ for(const s of [-1,1]){
+  shaded(h,[[.180,.015,.022,-.010,s*.126],[.168,.025,.025,-.009,s*.132],
+   [.132,.023,.027,-.007,s*.134],[.111,.010,.017,-.009,s*.126]],0xc99982,10);
+  shape([[s*.033,.169,.135],[s*.097,.188,.117],[s*.091,.156,.126],[s*.038,.151,.137]],0xffffff);
+  shape([[s*.052,.174,.134],[s*.073,.180,.130],[s*.074,.154,.135],[s*.053,.151,.138]],0xd8202a,.005);
+  shape([[s*.032,.190,.137],[s*.100,.210,.113],[s*.103,.194,.121],[s*.034,.175,.138]],ink);
+ }
+ shaded(h,[[.154,.012,.014,.118],[.123,.019,.022,.132],[.108,.017,.018,.137],[.101,.012,.009,.133]],0xc8937c,10);
+ // Tight, asymmetric grin with a broad tooth shape rather than flickering tooth pixels.
+ shape([[-.062,.083,.137],[-.036,.068,.145],[.031,.070,.144],[.065,.092,.136],
+   [.054,.053,.133],[.004,.042,.139],[-.048,.053,.137]],0x60352e);
+ shape([[-.051,.078,.140],[-.031,.067,.149],[.030,.068,.148],[.055,.086,.139],
+   [.044,.061,.139],[.005,.053,.145],[-.037,.059,.144]],0xece1d2,.005);
+}
+
 // ---------------- Shinra ----------------
-F.shinra={height:1.72,build:K=>{const {g,b}=body(K,{top:COAT,pants:COAT,eye:0xd8202a,eh:.04,browTilt:-.22,mouth:0xf4f0e8,mw:.085,bw:.38});bunker(K,b);gloves(K,b);
- // the devil grin: a wide row of sharp white teeth with a dark line
- b.head.add(K.box(.11,.035,.012,WHITE,0,.06,.142),K.box(.11,.008,.014,0x3a1a1a,0,.06,.143));for(let i=0;i<5;i++){const t=K.box(.012,.02,.012,0x3a1a1a,-.044+i*.022,.073,.144);b.head.add(t)}
+F.shinra={height:1.72,build:K=>{const {g,b}=body(K,{top:COAT,pants:COAT,eye:0xd8202a,eh:.04,browTilt:-.22,mouth:0xf4f0e8,mw:.085,bw:.38});shinraBunker(K,b);
+ shinraFace(K,b);
  // spiky black hair: short sharp spikes all over, a jagged fringe
- const H=K.group(cap(K,BLK,1.05,.27));for(let i=0;i<8;i++){const x=-.12+i*.034;H.add(strand(K,i%2?BLK:0x24242c,[[x,.32,.1],[x*1.2,.3,.17],[x*1.3+(i%2?.02:-.02),.2,.18]],.05,.012))}
+ const lower=cap(K,BLK,1.05,.27);if(lower.children[1]){lower.children[1].scale.multiplyScalar(.79);lower.children[1].position.y+=.06;}const H=K.group(lower);for(let i=0;i<8;i++){const x=-.12+i*.034;H.add(strand(K,i%2?BLK:0x24242c,[[x,.32,.1],[x*1.2,.3,.17],[x*1.3+(i%2?.02:-.02),.2,.18]],.05,.012))}
  for(let i=0;i<14;i++){const a=-1.9+i/13*3.8;H.add(strand(K,i%2?BLK:0x22222a,[[Math.sin(a)*.12,.33,-Math.cos(a)*.08],[Math.sin(a)*.22,.44,-Math.cos(a)*.18],[Math.sin(a)*.27,.42+((i%3)-1)*.04,-Math.cos(a)*.27]],.06,.012))}
  for(let i=0;i<5;i++){const a=i/5*6.28;H.add(strand(K,BLK,[[Math.cos(a)*.06,.38,Math.sin(a)*.06],[Math.cos(a)*.14,.52,Math.sin(a)*.1-.04]],.05,.012))}b.hair=H;b.head.add(H);g.userData.b=b;return g}};
 
@@ -42,14 +206,14 @@ F.shinra={height:1.72,build:K=>{const {g,b}=body(K,{top:COAT,pants:COAT,eye:0xd8
 // AWAY from the way he is moving (straight down when he hovers, trailing back and down when he flies), so the fire
 // always looks like it is pushing him, whatever his legs are doing
 function feet(K,who,t0,dur,o={}){K.at(t0,()=>{const b=who.b;if(!b)return;const legH=b.legH||.7;const fs=[],UP=K.V(0,1,0);
- for(const k of [b.lLk,b.lRk]){if(!k)continue;const g=K.group();for(let i=0;i<5;i++){const m=flame(K,(o.s||.9)*(.75+i*.1),o.col);m.position.set((i%2-.5)*.07,0,((i>>1)-1)*.05);g.add(m)}g.userData.k=k;g.position.set(0,-50,0);K.add(g,()=>!!g.parent);fs.push(g)}
+ for(const k of [b.lLk,b.lRk]){if(!k)continue;const g=K.group();for(let i=0;i<5;i++){const m=flame(K,(o.s||.9)*(.75+i*.1),o.col);m.position.set((i%2-.5)*.07,0,((i>>1)-1)*.05);g.add(m)}g.userData.k=k;g.userData.sole=o.propulse?(k===b.lLk?b.lLft:b.lRft):null;if(o.propulse)g.userData.shinraJet=k===b.lLk?0:1;g.position.set(0,-50,0);K.add(g,()=>!!g.parent);fs.push(g)}
  const o0=who.o;let last=who.pos?who.pos.clone():null;const v=K.V(),dir=K.V(0,-1,0),tgt=K.V();
  K.add(K.group(),(e,dt)=>{const live=who.o===o0&&o0.parent;if(!live||e.t>dur){fs.forEach(g=>g.parent&&g.parent.remove(g));return false}
   if(who.pos&&last&&dt){v.copy(who.pos).sub(last).divideScalar(Math.max(dt,.001));last.copy(who.pos)}const sp=v.length();
   tgt.set(0,-1,0);if(sp>.6)tgt.addScaledVector(v,-Math.min(2.5,sp*.35)/sp);tgt.normalize();dir.lerp(tgt,1-Math.exp(-14*(dt||.016))).normalize();
-  o0.updateMatrixWorld(true);const q=new K.T.Quaternion().setFromUnitVectors(UP,dir);const grow=Math.min(1,e.t/.12)*(e.t>dur-.15?Math.max(0,(dur-e.t)/.15):1);
-  fs.forEach(g=>{g.userData.k.localToWorld(g.position.set(0,-legH/2-.05,.03));g.quaternion.copy(q);g.children.forEach((m,i)=>{m.scale.setScalar((o.s||.9)*(.75+i*.1)*grow);m.scale.y*=(1+Math.sin(e.t*34+i*2)*.25)*(1+Math.min(1,sp*.12))})});
-  if(Math.random()<.4)for(const g of fs){const s=glowBox(K,.06,.06,.06,o.col?0xc8f0ff:0xffb040,0,0,0,.9);s.position.copy(g.position).addScaledVector(dir,.3);K.add(s,(e2)=>{s.position.addScaledVector(dir,.02);s.material.opacity=.9*(1-e2.t/.3);return e2.t<.3})}return true})})}
+  o0.updateMatrixWorld(true);const q=new K.T.Quaternion().setFromUnitVectors(UP,dir);const fade=o.propulse?.19:.15;const grow=Math.min(1,e.t/(o.propulse?.115:.12))*(e.t>dur-fade?Math.max(0,(dur-e.t)/fade):1);
+  fs.forEach(g=>{const sole=g.userData.sole,u=g.userData.shinraJet;if(sole)sole.localToWorld(g.position.set(0,-.058,.055));else g.userData.k.localToWorld(g.position.set(0,-legH/2-.05,.03));g.quaternion.copy(q);const bias=sole?(u===0?1.13:.67+.33*clamp01((e.t-.25)/.22)):1;if(sole)g.userData.jetStrength=grow*bias;g.children.forEach((m,i)=>{m.scale.setScalar((o.s||.9)*(.75+i*.1)*grow*bias);m.scale.y*=(1+Math.sin(e.t*34+i*2)*.25)*(1+Math.min(1,sp*.12))})});
+  if(Math.random()<(o.propulse?.18:.4))for(const g of fs){const s=glowBox(K,.06,.06,.06,o.col?0xc8f0ff:0xffb040,0,0,0,.9);s.position.copy(g.position).addScaledVector(dir,.3);K.add(s,(e2)=>{s.position.addScaledVector(dir,.02);s.material.opacity=.9*(1-e2.t/.3);return e2.t<.3})}return true})})}
 // burning footprints left on the ground at take-off
 function prints(K,p,f){for(const sd of [-1,1]){const q=p.clone().add(K.V(-f.z*sd*.12,0,f.x*sd*.12));K.scorch(q.setY(.03),.25);const m=flame(K,.35);m.position.copy(q);K.add(m,(e)=>{m.scale.y=.35*(1-e.t/1.2)*(1+Math.sin(e.t*30)*.3);return e.t<1.2})}}
 // the corna sign: index and little finger up, the middle two folded
@@ -62,11 +226,48 @@ function blast(K,p,R=1.6,o={}){for(let i=0;i<18;i++){const a=Math.random()*6.28,
  K.flatRing(p.clone().setY(.08),o.ring||0xff8a3a,R*1.6,.4,.6);K.scorch(p.clone().setY(.03),R*.7)}
 S3.shn={feet,prints,corna,fireRing,blast,flame,bunker,gloves,body,matchboxBuild:K=>matchboxBuild(K)};
 
+
+
+function shinraSoleIgnite(K,me,f){
+ const o=me.o,slots=[me.b.lLft,me.b.lRft],ups=K.V(0,1,0),q=new K.T.Quaternion();
+ slots.forEach((sole,i)=>{
+  if(!sole)return;
+  const tongue=flame(K,.3),up=K.V(-f.x*.76,.46,-f.z*.76).normalize();
+  tongue.userData.shinraSoleFlash=i;
+  K.add(tongue,e=>{
+   if(me.o!==o)return false;
+   o.updateMatrixWorld(true);
+   sole.localToWorld(tongue.position.set(0,-.064,.039));
+   tongue.position.y=Math.max(.035,tongue.position.y);
+   tongue.quaternion.copy(q.setFromUnitVectors(ups,up));
+   const gain=e.t<.045?e.t/.045:Math.max(0,1-(e.t-.045)/.115);
+   tongue.scale.set(.36*gain,.40*gain,.34*gain);
+   return e.t<.16;
+  });
+ });
+}
+
+function shinraKickKeys(){return [
+ [0,REST],[.10,{lean:.11,aR:0.27,aRz:0.13,aRf:-0.45,aL:-0.42,aLz:-0.21,aLf:-0.76}],
+ [.226,{crouch:.21,lean:.36,twist:.16,look:-.12,aR:0.96,aRz:0.39,aRf:-0.43,aL:-0.75,aLz:-0.33,aLf:-1.13}],
+ [.295,{crouch:.065,lean:.48,twist:.09,look:-.18,aR:1.3,aRz:0.43,aRf:-0.39,aL:-1.01,aLz:-0.38,aLf:-1.15},'in'],
+ [.385,{lean:.66,twist:.12,lR:-.94,lRk:1.43,lL:.49,lLk:.23,look:-.29,aR:0.9,aRz:0.43,aRf:-0.65,aL:-1.62,aLz:-0.49,aLf:-0.58},'out'],
+ [.49,{lean:.23,twist:-.17,lR:-1.31,lRk:.65,lL:.52,lLk:.76,look:-.15,aR:0.43,aRz:0.49,aRf:-0.91,aL:-1.26,aLz:-0.54,aLf:-1.39}],
+ [.57,{lean:-.24,twist:-.24,lR:-1.62,lRk:.085,lL:.40,lLk:1.29,look:.11,aR:0.86,aRz:0.98,aRf:-0.34,aL:-0.97,aLz:-0.65,aLf:-1.29},'out'],
+ [.64,{lean:-.19,twist:-.2,lR:-1.62,lRk:.07,lL:.48,lLk:1.32,look:.09,aR:0.72,aRz:1.02,aRf:-0.46,aL:-0.78,aLz:-0.66,aLf:-1.24}],
+ [.77,{lean:.16,twist:-.06,lR:-.82,lRk:.82,lL:.22,lLk:.49,look:-.08,aR:0.24,aRz:0.84,aRf:-0.78,aL:-0.53,aLz:-0.85,aLf:-0.86}],
+ [.945,{crouch:.16,lean:.27,look:-.12,aR:-0.15,aRz:0.71,aRf:-0.86,aL:-0.55,aLz:-0.75,aLf:-0.68}],
+ [1.11,{crouch:.05,lean:.14,aR:0.64,aRz:0.3,aRf:-0.57,aL:-0.39,aLz:-0.34,aLf:-0.94}],
+ [1.24,{crouch:0,lean:-.18,twist:.08,lL:-.27,lLk:.93,lR:.38,lRk:.6,look:.1,aR:-1.15,aRz:0.4,aRf:-0.84,aL:0.56,aLz:-0.58,aLf:-0.54}],
+ [1.38,{lean:.09,lL:-.14,lLk:.31,lR:.08,lRk:.11,look:-.03,aR:-0.48,aRz:0.81,aRf:-0.66,aL:-0.36,aLz:-0.88,aLf:-0.61}],
+ [1.51,{lean:.25,crouch:.14,look:-.12,aR:-0.29,aRz:0.66,aRf:-0.71,aL:-0.58,aLz:-0.79,aLf:-0.86}],[1.64,REST]
+];}
+
 // ---------- Shinra's own moves ----------
 // Devil's Footprints (the card: Shinra flying low, flames pouring off his feet, grinning): his soles ignite, he blasts off
 // the ground leaving two burning footprints, flies in low and drives a flaming flying kick into the enemy
-MV.devils_footprints=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,me,1.7);feet(K,me,0,1.2);
- swing(K,me,[[0,REST],[.2,{crouch:.3,lean:.3,aR:.6,aL:.6,lL:-.4,lR:.4}],[.4,{lean:-.3,crouch:0,aR:.9,aRz:.4,aL:.9,aLz:-.4,lR:-1.4,lRk:.2,lL:.3,lLk:-1.6,look:.1},'out'],[.62,{lean:-.4,lR:-1.6,lL:.2,lLk:-1.8,aR:1.0,aL:1.0}],[1.2,REST]],{hold:.05,rate:26});
+MV.devils_footprints=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,me,1.7);feet(K,me,.19,1.02,{propulse:true});
+ swing(K,me,shinraKickKeys(),{hold:.05,rate:32});K.at(.214,()=>{if(me.o===o0)shinraSoleIgnite(K,me,f)});
  K.at(.3,()=>{if(me.o===o0)prints(K,me.pos.clone(),f)});const spot=spotBy(K,me,foe,.85);S3.dk.dashTo(K,me,spot,.3,.32,1.2,.7);
  K.at(.62,()=>{const p=K.chest(foe);K.impact(.12,2.4);K.knock(foe,1.6,.4,.3);blast(K,p.clone().addScaledVector(f,-.2),.6);K.ring(p,0xffa040,.6,.25,.8)});K.hop(me,home,1.1,.4,.4);return .62};
 
