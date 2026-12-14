@@ -15,9 +15,9 @@ function friend(K,me,fig,spot,actLen,act){const enter=spot.clone().add(K.V(me.ho
  const runIn=.4,runOut=.4;K.add(n.o,(e)=>{const t=e.t;if(t<runIn){n.o.position.lerpVectors(enter,spot,t/runIn);n.o.rotation.y=t<runIn*.85?Math.atan2(spot.x-enter.x,spot.z-enter.z):(K.toward(me)>0?0:Math.PI);legs(n.b,t,1)}
   else if(t<runIn+actLen){legs(n.b,0,0);act(n,t-runIn)}else{const X=S3.ex&&FEX[fig];if(X){if(!e.ex){e.ex=1;legs(n.b,0,0);S3.ex(K,n,me,0,X[0],X[1])}return !!n.o.parent&&!n.gone}const k=(t-runIn-actLen)/runOut;n.o.position.lerpVectors(spot,enter,k);n.o.rotation.y=Math.atan2(enter.x-spot.x,enter.z-spot.z);legs(n.b,t,1);return k<1}return true});return n}
 // how each friend leaves (stage/exits.js): the Z Fighters fly off on a ki trail, the Straw Hats each in their own way
-const FEX={krillin:['fly',{h:5,dist:6,d:1.0,trail:0xf4f4ff}],piccolo:['fly',{h:6,dist:4,d:1.1,tilt:.1,trail:0xe8f4e0}],gohan:['fly',{h:5.5,dist:7,d:.9,trail:0xfff0b0,trailS:1.2}],
+const FEX={krillin:['kiFly',{h:5,dist:6,d:1.0,ki:{id:'krillin'},tilt:false,say:n=>{if(n.flightKi)n.flightKi.ready(n)},tick:(n,t,k)=>{if(n.flightKi)n.flightKi.tick(n,t,k)}}],piccolo:['kiFly',{h:6,dist:4,d:1.1,tilt:.1,ki:{id:'piccolo'}}],gohan:['kiFly',{h:5.5,dist:7,d:.9,tilt:false,tick:gohanZip,ki:{id:'gohan'}}],
  chichi:['walk',{speed:3.4,bob:.05,rate:12}],roshi:['walk',{speed:2,legs:.5,rate:8,bob:.03}],chopper:['run',{speed:6,tick:(n,t)=>{n.o.position.y=Math.abs(Math.sin(t*12))*.12}}],
- nami:['walk',{speed:3.8}],usopp:['run',{speed:12}],franky:['walk',{speed:3,bob:.05,dust:true,rate:8}],bulma:['walk',{speed:3.6}],nappa:['fly',{h:4,dist:8,d:1.1,trail:0xf0f0f0,trailS:1.5}]};
+ nami:['walk',{speed:3.8}],usopp:['run',{speed:12}],franky:['walk',{speed:3,bob:.05,dust:true,rate:8}],bulma:['walk',{speed:3.6}],nappa:['kiFly',{h:4,dist:8,d:1.1,ki:{id:'nappa',width:1.19}}]};
 // glowing energy ball: soft halo + bright core
 const ADD=(m,K)=>{m.material.blending=K.T.AdditiveBlending;m.material.depthWrite=false;m.material.transparent=true;return m};
 function kiBall(K,r,col,core){const o=K.glow(r,col,.85),c=K.glow(r*.6,core),h=ADD(K.glow(r*1.7,col,.25),K);o.add(c,h);return o}
@@ -27,6 +27,73 @@ function beam(K,r,col,core){const T=K.T,g=K.group();const mk=(rr,c,o)=>{const ge
  g.setLen=L=>{body.scale.z=cor.scale.z=Math.max(.001,L);head.position.z=L};g.setR=k=>{body.scale.x=body.scale.y=cor.scale.x=cor.scale.y=k;head.scale.setScalar(k)};g.setLen(.01);return g}
 const aimAt=(o,from,to)=>{o.position.copy(from);o.lookAt(to)};
 function ghost(o,K,op){const c=new K.T.Color();o.traverse(m=>{if(m.isMesh){c.copy(m.material.color).lerp(new K.T.Color(0xffffff),.35);m.material=K.BM(c.getHex(),op);m.castShadow=false;m.material.depthWrite=false;m.castShadow=false}});return o}
+
+// Krillin flight: load onto planted feet, release upward, then tuck into the travel line.
+function krillinFlight(K){
+ const T=K.T,dir=K.V(0,0,1),wing=K.V(1,0,0),sole=K.V(0,0,0);
+ const smooth=(a,b,t)=>{const u=clamp01((t-a)/(b-a));return u*u*(3-2*u)};
+ let start,baseYaw,goalYaw,initial=null,legs=null;
+ const parts=['body','head','aL','aR','aLf','aRf','handL','handR','lL','lR'],rest={};
+ function ready(n){
+  start=n.o.position.clone();baseYaw=n.o.rotation.y;initial=n.o.rotation.clone();
+  for(const key of parts)rest[key]=n.b[key].rotation.clone();
+  legs=['lL','lR'].map(key=>n.b[key].children.filter(o=>o.isMesh).map(mesh=>{
+   const p=mesh.geometry.getAttribute('position');return {mesh,p,rest:new Float32Array(p.array)};
+  }));
+ }
+ function bend(items,theta,ankle){
+  const knee=-.32,heel=-.566;
+  for(let j=0;j<items.length;j++){
+   const {mesh,p,rest}=items[j];for(let i=0;i<p.count;i++){
+    const x=rest[i*3],y=rest[i*3+1],z=rest[i*3+2],w=smooth(-.237,-.397,y),a=theta*w;
+    const cy=Math.cos(a),sz=Math.sin(a);let Y=knee+(y-knee)*cy-z*sz,Z=(y-knee)*sz+z*cy;
+    if(ankle&&j>0){const ay=knee+(heel-knee)*Math.cos(theta),az=(heel-knee)*Math.sin(theta),r=Y-ay,s=Z-az;
+     Y=ay+r*Math.cos(ankle)-s*Math.sin(ankle);Z=az+r*Math.sin(ankle)+s*Math.cos(ankle);}
+    p.setXYZ(i,x,Y,Z);
+   }
+   p.needsUpdate=true;mesh.geometry.computeVertexNormals();
+  }
+ }
+ function tick(n,t,k){
+  if(!start)ready(n);
+  if(goalYaw==null){goalYaw=n.o.rotation.y;dir.set(Math.sin(goalYaw),0,Math.cos(goalYaw));wing.set(dir.z,0,-dir.x);}
+  const b=n.b,root=n.o,p=clamp01((k-.17)/.83),load=smooth(0,.108,k)*(1-smooth(.123,.29,k)),
+   push=smooth(.11,.26,k)*(1-smooth(.26,.46,k)),stream=smooth(.22,.58,k),blend=smooth(0,.11,k),
+   steer=smooth(.085,.385,k),bank=.12*smooth(.20,.42,k)*(1-smooth(.47,.82,k));
+  const dyaw=Math.atan2(Math.sin(goalYaw-baseYaw),Math.cos(goalYaw-baseYaw));
+  const lean=.18*load+.27*push+.97*stream;
+  root.rotation.set(lerp(initial.x,lean,blend),baseYaw+dyaw*steer,initial.z*(1-blend)+bank,'YXZ');
+  root.position.copy(start).addScaledVector(dir,6*Math.pow(p,1.64)).addScaledVector(wing,.34*Math.sin(Math.PI*p)*p);
+  const height=5*Math.pow(p,1.48);
+  root.position.y=start.y+height;
+  const pose=(key,x,y=0,z=0)=>{const e=rest[key];b[key].rotation.set(lerp(e.x,x,blend),lerp(e.y,y,blend),lerp(e.z,z,blend));};
+  pose('body',.11*load+.06*stream,-.1*stream,-.055*stream);
+  pose('head',-.12*load-.24*push-.88*stream,dyaw*.16*(1-steer),.05*stream);
+  pose('aL',.32*load-.18*push+.19*stream,-.13*stream,-.13-.06*stream);
+  pose('aR',.45*load+.07*push+.31*stream,.10*stream,.15+.05*stream);
+  pose('aLf',-.54*load-1.12*push-.47*stream);
+  pose('aRf',-.62*load-.83*push-.61*stream);
+  pose('handL',.08*stream);pose('handR',.10*stream);
+  pose('lL',-.44*load-.22*push+.07*stream,0,-.09+.06*stream);
+  pose('lR',-.40*load+.26*push+.15*stream,0,.12-.052*stream);
+  const theta1=.80*load+.13*push+.19*stream,theta2=.75*load+.36*push+.31*stream;
+  bend(legs[0],theta1,-.36*load);bend(legs[1],theta2,-.32*load);
+  // Compensate the hips through the load and push so neither boot slides into the floor.
+  if(k<.33){
+   root.updateMatrixWorld(true);let lowest=Infinity;
+   for(const list of legs){
+    const {mesh,p}=list[list.length-1];
+    for(let i=0;i<p.count;i++){sole.fromBufferAttribute(p,i);mesh.localToWorld(sole);lowest=Math.min(lowest,sole.y);}
+   }
+   const lock=1-smooth(.17,.30,k);
+   root.position.y=Math.max(root.position.y+(start.y+height-lowest)*lock,root.position.y-lowest);
+  }
+  root.updateMatrixWorld(true);const localUp=K.V(0,1,0).applyQuaternion(root.quaternion).normalize();
+  const currentDir=dir.clone().multiplyScalar(6*1.64*Math.pow(Math.max(.001,p),.64)).addScaledVector(wing,.34*(Math.sin(Math.PI*p)+Math.PI*p*Math.cos(Math.PI*p)));currentDir.y=5*1.48*Math.pow(Math.max(.001,p),.48);
+  root.userData.flightPose={phase:k,height,lean,yaw:root.rotation.y,goal:goalYaw,stream,load,knees:[theta1,theta2],alignment:localUp.dot(currentDir.normalize())};
+ }
+ return {ready,tick};
+}
 
 // ---------- figures ----------
 // Goku's hair, built to his anime silhouette: a wide, palm-like spray of big spikes. Two tall spikes on top leaning
@@ -56,11 +123,82 @@ function gokuBuild(K,hair,hairCol,eye,aura){const {g,b}=human(K,{hip:.84,leg:OR,
 F.goku={height:1.75,build:K=>gokuBuild(K,HAIR_BASE,0x141418,0x16161c)};
 F.goku_ssj={height:1.8,build:K=>gokuBuild(K,HAIR_SSJ,0xf6d33c,0x2fb7a8,0xffe27a),idle:(f,t)=>{if(f.b.halo)f.b.halo.material.opacity=.1+Math.sin(t*9)*.03}};
 F.goku_ui={height:1.75,build:K=>gokuBuild(K,HAIR_BASE,0xd2d9e8,0xc9d2e6,0xcfe0ff),idle:(f,t)=>{if(f.b.halo)f.b.halo.material.opacity=.08+Math.sin(t*5)*.03}};
-// Krillin: short, bald with six incense dots on his forehead, orange Turtle School gi over blue
-F.krillin={height:1.5,build:K=>{const {g,b}=human(K,{hip:.7,leg:OR,shoe:BOOT,lw:.15,ld:.18,lx:.1,arm:SKIN,aw:.12,al:.46,sx:.28,sy:.52,neck:.72});
- b.body.add(K.box(.44,.56,.27,OR,0,.3,0),K.box(.13,.18,.02,BLU,0,.5,.14),K.box(.46,.07,.29,BLU,0,.05,0));for(const a of [b.aL,b.aR])a.add(K.box(.15,.15,.16,BLU,0,-.05,0),K.box(.14,.08,.15,BLU,0,-.38,0));
- b.head.add(K.box(.31,.32,.3,SKIN,0,.16,0),K.box(.06,.03,.02,0x16161c,-.07,.18,.155),K.box(.06,.03,.02,0x16161c,.07,.18,.155));
- for(let i=0;i<6;i++)b.head.add(K.box(.025,.025,.02,0x3a2a22,(i%3-1)*.06,.28+(i>2?.04:0),.15-(i>2?.03:0)));return g}};
+// Krillin, Android/Cell era: compact build, bare scalp, crossed Turtle School gi and soft kung-fu shoes.
+function krLoft(K,col,rings){
+ const T=K.T,p=[],ix=[],N=20;
+ for(const [y,w,d,x=0,z=0,fold=0] of rings)for(let j=0;j<N;j++){
+  const a=j*2*Math.PI/N,f=1+fold*Math.cos(3*a+.75)+fold*.4*Math.sin(5*a);
+  p.push(x+w*Math.cos(a)*f,y,z+d*Math.sin(a)*f);
+ }
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;ix.push(a,b,a+N,b,b+N,a+N)}
+ for(let j=1;j<N-1;j++){const k=(rings.length-1)*N;ix.push(0,j+1,j,k,k+j,k+j+1)}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(ix);geo.computeVertexNormals();
+ const mesh=new T.Mesh(geo,K.M(col));return mesh;
+}
+F.krillin={height:1.5,build:K=>{
+ const skin=0xf4bc91,deep=0xcf875e,gi=0xff752b,fold=0xc9501d,ink=0x35222b,blue=0x263b83;
+ const {g,b}=human(K,{hip:.64,leg:gi,shoe:blue,lw:.2,ld:.25,lx:.117,arm:skin,aw:.13,al:.41,sx:.238,sy:.47,neck:.54});
+ const jewel=(col,x,y,z,rx,ry,rz)=>{const m=K.ball(1,col,x,y,z,2);m.scale.set(rx,ry,rz);return m};
+ const skinPart=(j,r)=>j.add(krLoft(K,skin,r));
+ b.noNeck=true;
+ b.body.add(krLoft(K,gi,[[.50,.134,.077],[.473,.213,.126],[.4,.224,.152],[.29,.201,.146,0,.007,.024],[.13,.171,.121],[.057,.176,.126],[-.045,.193,.133]]),
+  krLoft(K,gi,[[.10,.17,.13],[.014,.197,.147],[-.067,.202,.143],[-.104,.161,.116]]),
+  krLoft(K,blue,[[.12,.176,.128],[.098,.185,.139],[.044,.184,.14],[.026,.177,.133]]),
+  krLoft(K,skin,[[.597,.068,.065],[.533,.079,.068],[.45,.077,.063]]));
+ // Surface-following neckline insert, crossing cloth lapel, and small shell crest (no lettering).
+ const patch=(pts,tris,col)=>{const q=new K.T.BufferGeometry();q.setAttribute('position',new K.T.Float32BufferAttribute(pts.flat(),3));q.setIndex(tris);q.computeVertexNormals();const m=new K.T.Mesh(q,K.M(col));m.material=m.material.clone();m.material.side=K.T.DoubleSide;m.userData.speckOK=1;return m};
+ const chestProfile=[[.30,.204,.150,.007],[.40,.224,.152,0],[.473,.213,.126,0],[.50,.134,.077,0]];
+ const onGi=(x,y,extra=0)=>{let i=1;while(i<chestProfile.length-1&&y>chestProfile[i][0])i++;const a=chestProfile[i-1],c=chestProfile[i],k=clamp01((y-a[0])/(c[0]-a[0]));const w=lerp(a[1],c[1],k),d=lerp(a[2],c[2],k),z=lerp(a[3],c[3],k);return [x,y,z+d*Math.sqrt(Math.max(0,1-(x/w)**2))+.012+extra]};
+ const ribbon=(col,rows,layer)=>{const pts=[],tri=[];for(const [y,x0,x1] of rows)for(let j=0;j<=6;j++)pts.push(onGi(lerp(x0,x1,j/6),y,layer));for(let i=0;i<rows.length-1;i++)for(let j=0;j<6;j++){const a=i*7+j;tri.push(a,a+7,a+1,a+1,a+7,a+8)}b.body.add(patch(pts,tri,col))};
+ ribbon(blue,[[.326,-.008,.017],[.36,-.037,.039],[.399,-.058,.058],[.435,-.084,.087],[.473,-.109,.111],[.49,-.09,.094]],0);
+ ribbon(fold,[[.322,.013,.062],[.36,-.028,.013],[.399,-.065,-.027],[.435,-.098,-.056],[.473,-.134,-.083],[.488,-.118,-.076]],.004);
+ const crest=jewel(0xf5e8cb,.133,.355,.128,.044,.043,.019);crest.rotation.y=.44;
+ const shell=jewel(0x473b38,.142,.352,.144,.025,.019,.009);shell.rotation.y=.44;crest.userData.speckOK=shell.userData.speckOK=1;b.body.add(crest,shell);
+ const knot=jewel(blue,-.099,.071,.136,.065,.041,.035);b.body.add(knot);
+ const sash=krLoft(K,blue,[[.09,.025,.022,-.105,.136],[.038,.036,.022,-.123,.156],[-.101,.033,.018,-.136,.154],[-.138,.028,.015,-.151,.138]]);
+ b.body.add(sash);
+ for(const [l,s] of [[b.lL,-1],[b.lR,1]]){
+  l.clear();l.add(krLoft(K,gi,[[.035,.094,.125,-s*.022],[-.069,.11,.144,-s*.012,0,.02],[-.18,.105,.138,s*.008,.002,.047],[-.335,.09,.116,s*.019,.017,.04],[-.48,.087,.105,s*.022,.004,.079],[-.548,.073,.083,s*.024,-.005,.091],[-.567,.061,.075,s*.025,-.005]]),
+   krLoft(K,0xece1c9,[[-.535,.072,.086,s*.025],[-.571,.074,.087,s*.026],[-.59,.068,.084,s*.026]]),
+   krLoft(K,blue,[[-.553,.072,.093,s*.025,.007],[-.581,.085,.12,s*.027,.049],[-.622,.087,.141,s*.028,.067],[-.644,.082,.133,s*.028,.067]]));
+ }
+ for(const [a,k,s] of [[b.aL,'L',-1],[b.aR,'R',1]]){
+  a.clear();skinPart(a,[[.03,.035,.035],[.012,.067,.068],[-.049,.076,.073],[-.128,.065,.067],[-.205,.055,.056],[-.224,.049,.052]]);
+  a.add(krLoft(K,gi,[[.074,.035,.041,-s*.04],[.05,.064,.063,-s*.023],[.007,.084,.087,-s*.01],[-.041,.088,.085],[-.079,.075,.079]]));
+  const e=b['a'+k+'f']=K.group();e.position.y=-.198;a.add(e);
+  skinPart(e,[[.043,.046,.046],[.006,.058,.061],[-.052,.064,.061],[-.13,.051,.047],[-.181,.04,.042]]);
+  e.add(krLoft(K,blue,[[-.125,.056,.055],[-.143,.059,.057],[-.194,.054,.052],[-.204,.043,.043]]));
+  const w=b['hand'+k]=K.group();w.position.y=-.196;e.add(w);
+  const fist=jewel(skin,0,-.043,.006,.058,.062,.051);w.add(fist);
+  const palm=K.group(jewel(skin,0,-.04,0,.056,.059,.033),jewel(skin,-s*.052,-.032,.018,.027,.041,.026));
+  // Fingers share a broad base at game resolution but fan out at the knuckles.
+  for(let i=0;i<4;i++){const f=jewel(skin,(i-1.5)*.024,-.095+(i===0||i===3?.012:0),.005,.017,.044,.02);f.rotation.z=(i-1.5)*.15;palm.add(f)}
+  w.add(palm);palm.visible=false;w.userData={fist,palm};
+ }
+ const h=b.head,rx=.169,ry=.204,rz=.15,cy=.159,cz=-.004;
+ h.add(jewel(skin,0,cy,cz,rx,ry,rz));
+ for(const s of [-1,1]){
+  const e=jewel(skin,s*.157,.122,.009,.047,.065,.043);e.rotation.z=-s*.16;
+  const inner=jewel(deep,s*.176,.123,.042,.021,.033,.013);inner.rotation.z=-s*.16;h.add(e,inner);
+ }
+ const skinZ=(x,y)=>cz+rz*Math.sqrt(Math.max(.1,1-(x/rx)**2-((y-cy)/ry)**2));
+ // Put all identifying marks on the curved face instead of floating squares.
+ const face=(col,points)=>{let x=0,y=0;for(const p of points){x+=p[0];y+=p[1]}x/=points.length;y/=points.length;
+  const pts=[[x,y,skinZ(x,y)+.005],...points.map(([x,y])=>[x,y,skinZ(x,y)+.004])],tri=[];
+  for(let i=0;i<points.length;i++)tri.push(0,i+1,(i+1)%points.length+1);
+  const m=patch(pts,tri,col);m.castShadow=false;h.add(m);
+ };
+ const oval=(col,x,y,w,r)=>face(col,Array.from({length:14},(_,i)=>[x+w*Math.cos(i*Math.PI/7),y+r*Math.sin(i*Math.PI/7)]));
+ for(const s of [-1,1]){
+  const eye=[[.026,.142],[.036,.192],[.091,.209],[.128,.173],[.117,.138],[.077,.129]].map(([x,y])=>[x*s,y]);
+  face(ink,eye);face(0xfff2e9,eye.map(([x,y])=>[s*.075+(x-s*.075)*.86,.169+(y-.169)*.8]));
+  oval(ink,s*.065,.167,.021,.031);
+  face(ink,[[.02,.197],[.112,.222],[.134,.204],[.092,.204],[.026,.181]].map(([x,y])=>[x*s,y]));
+ }
+ for(const y of [.253,.299])for(const x of [-.059,0,.059])oval(0x664538,x,y,.018,.017);
+ face(ink,[[-.058,.081],[-.022,.065],[.034,.069],[.066,.092],[.037,.079],[-.022,.079]]);
+ return g;
+}};
 // Piccolo: very tall, green skin with pink muscle patches on his arms, pointed ears, two antennae, dark eyes under a
 // heavy brow; a white turban with a purple top and a heavy white weighted cape with big rounded shoulder pads; a
 // purple gi with a light blue sash knotted at his waist, brown boots
@@ -82,12 +220,64 @@ F.piccolo={height:2.15,build:K=>{const GR=0x6cb84a,GR2=0x5aa03c,PU=0x5b3d8c,PU2=
  b.head.add(K.box(.34,.14,.34,WC,0,.37,0),K.box(.18,.07,.18,PU,0,.47,0),);
  for(const s of [-1,1]){const e=K.cone(.05,.2,GR,s*.2,.2,0,4);e.rotation.z=-s*1.3;b.head.add(e);
   const a1=K.box(.025,.14,.025,GR,s*.06,.5,.13);a1.rotation.x=.25;const a2=K.box(.022,.12,.022,GR,s*.06,.6,.19);a2.rotation.x=1.0;b.head.add(a1,a2)}return g}};
-// kid Gohan (Saiyan arc): short spiky black hair, purple Namekian-style gi with a red sash
-F.gohan={height:1.25,build:K=>{const PU=0x5b3d8c;const {g,b}=human(K,{hip:.52,leg:PU,shoe:0x6b4223,lw:.12,ld:.15,lx:.08,arm:SKIN,aw:.1,al:.36,sx:.22,sy:.4,neck:.52});
- b.body.add(K.box(.36,.44,.23,PU,0,.23,0),K.box(.38,.07,.25,0xc0303a,0,.04,0));for(const a of [b.aL,b.aR])a.add(K.box(.12,.12,.13,PU,0,-.04,0));
- b.head.add(K.box(.3,.31,.29,SKIN,0,.15,0),K.box(.065,.04,.02,0x16161c,-.07,.17,.15),K.box(.065,.04,.02,0x16161c,.07,.17,.15),K.box(.32,.1,.31,0x141418,0,.33,-.01));
- for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const c=K.cone(.07,.17,0x141418,Math.cos(a)*.12,.38,Math.sin(a)*.12-.02,4);c.rotation.set(Math.sin(a)*.7,0,-Math.cos(a)*.7);b.head.add(c)}
- for(let i=0;i<3;i++){const c=K.cone(.04,.12,0x141418,-.08+i*.08,.31,.15,4);c.rotation.x=2.7;b.head.add(c)}return g}};
+// Kid Gohan: Saiyan Saga training gi, swept black locks, red wrap and tied ankle shoes.
+function ghLoft(K,c,rows,N=18){
+ const P=[],I=[];
+ for(const [y,w,d,x=0,z=0,fold=0] of rows)for(let j=0;j<N;j++){
+  const a=j*Math.PI*2/N,f=1+fold*Math.cos(a*4+.8);P.push(x+w*Math.cos(a)*f,y,z+d*Math.sin(a)*f);
+ }
+ for(let r=0;r<rows.length-1;r++)for(let j=0;j<N;j++){const a=r*N+j,b=r*N+(j+1)%N;I.push(a,b,a+N,b,b+N,a+N);}
+ for(let j=1;j<N-1;j++){const q=(rows.length-1)*N;I.push(0,j+1,j,q,q+j,q+j+1);}
+ const g=new K.T.BufferGeometry();g.setAttribute('position',new K.T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return new K.T.Mesh(g,K.M(c));
+}
+F.gohan={height:1.25,build:K=>{
+ const skin=0xf3bb94,deep=0xcc805e,gi=0x67498d,shade=0x4b326b,red=0xa34756,bright=0xa64b57,sole=0x714438,boot=0x714438,hair=0x16151f,ink=0x2c2027;
+ const {g,b}=human(K,{hip:.512,leg:gi,shoe:boot,lw:.16,ld:.20,lx:.096,arm:skin,aw:.1,al:.35,sx:.184,sy:.394,neck:.460});
+ const orb=(col,x,y,z,L,H,D)=>{const m=K.ball(1,col,x,y,z,2);m.scale.set(L,H,D);return m};
+ const panel=(P,I,c)=>{const a=new K.T.BufferGeometry();a.setAttribute('position',new K.T.Float32BufferAttribute(P.flat(),3));a.setIndex(I);a.computeVertexNormals();const m=K.M(c).clone();m.userData.own=true;m.side=K.T.DoubleSide;const o=new K.T.Mesh(a,m);o.userData.speckOK=1;return o;};
+ b.noNeck=true;
+ b.body.add(ghLoft(K,gi,[[.419,.096,.072],[.392,.174,.092],[.341,.186,.123],[.236,.164,.109,0,.007,.052],[.109,.142,.107],[.037,.15,.111],[-.082,.161,.116]]),
+ ghLoft(K,gi,[[.005,.142,.115],[-.048,.161,.118],[-.096,.141,.103]]),
+ ghLoft(K,skin,[[.49,.062,.057],[.437,.065,.058],[.382,.060,.055]]),
+ ghLoft(K,red,[[.104,.15,.115],[.081,.158,.123],[.028,.156,.124],[.010,.147,.118]]));
+ const sash=b.sash=K.group();sash.position.set(-.094,.052,.105);b.body.add(sash);
+ sash.add(orb(bright,0,0,0,.048,.041,.026),ghLoft(K,red,[[.012,.022,.023],[-.044,.031,.021,-.018,.015],[-.128,.029,.016,-.033,.016],[-.172,.018,.012,-.046,.019]]),
+ ghLoft(K,bright,[[.005,.02,.015,.026,-.002],[-.051,.026,.017,.032,.014],[-.103,.024,.013,.045,.017]]));
+ for(const [l,s] of [[b.lL,-1],[b.lR,1]]){
+  l.clear();l.add(ghLoft(K,gi,[[.032,.079,.104,-s*.017],[-.057,.088,.113],[-.149,.087,.111,s*.006,.011,.049],[-.267,.073,.094,s*.016,.005,.053],[-.36,.071,.079,s*.018,-.003,.08],[-.426,.058,.069,s*.017,-.008]]),
+   ghLoft(K,boot,[[-.383,.062,.074,s*.018],[-.436,.066,.090,s*.018,.026],[-.465,.073,.103,s*.019,.05],[-.504,.077,.112,s*.02,.053],[-.512,.069,.107,s*.02,.049]]),
+   ghLoft(K,sole,[[-.481,.076,.11,s*.02,.053],[-.516,.077,.111,s*.02,.054],[-.526,.072,.103,s*.02,.053]]));
+ }
+ for(const [a,s,tag] of [[b.aL,-1,'L'],[b.aR,1,'R']]){
+  a.clear();a.rotation.z=s*.45;a.add(ghLoft(K,skin,[[.028,.031,.034],[.002,.049,.055],[-.051,.052,.056],[-.108,.047,.049],[-.172,.045,.046],[-.198,.035,.038]]),
+   ghLoft(K,gi,[[.068,.032,.044,-s*.03],[.043,.059,.068,-s*.02],[.004,.073,.071,-s*.007],[-.104,.059,.065]]));
+  const e=b['a'+tag+'f']=K.group();e.position.y=-.169;a.add(e);
+  e.add(ghLoft(K,skin,[[.039,.033,.035],[.008,.046,.049],[-.046,.050,.051],[-.114,.040,.042],[-.174,.038,.037]]));
+  const w=b['hand'+tag]=K.group();w.position.y=-.168;e.add(w);
+  const fist=orb(skin,0,-.022,0,.043,.053,.041),palm=K.group(orb(skin,0,-.042,.004,.050,.060,.026),orb(skin,-s*.039,-.043,.019,.024,.040,.023));
+  for(let j=0;j<4;j++){const f=orb(skin,(j-1.5)*.021,-.078+(j===0||j===3?.008:0),.004,.015,.041,.019);f.rotation.z=(j-1.5)*.08;palm.add(f)}
+  w.add(fist,palm);palm.visible=false;w.userData={fist,palm};
+ }
+ // Jaw narrows into the chin; the eyes and angry brows sit on the curved face.
+ const h=b.head,rx=.161,ry=.174,rz=.137,cy=.134,cz=.005;
+ h.add(orb(skin,0,cy,cz,rx,ry,rz));
+ for(const s of [-1,1])h.add(orb(skin,s*.149,.133,.009,.037,.052,.036));
+ // Broad, low-detail features read cleanly in the native pixel camera.
+ const eyeCol=0x70483f;
+ for(const x of [-.064,.064]){const e=orb(eyeCol,x,.159,.134,.029,.039,.015);e.rotation.y=x*4;b.head.add(e);}
+ const brow1=orb(0x654339,-.065,.197,.129,.049,.019,.014);brow1.rotation.z=.25;h.add(brow1);
+ const brow2=orb(0x654339,.065,.197,.129,.049,.019,.014);brow2.rotation.z=-.25;h.add(brow2);
+ h.add(orb(0x935746,0,.068,.128,.041,.015,.012));
+ // The pointed locks share one colour and overlap a single hair mass.
+ h.add(ghLoft(K,hair,[[.346,.039,.041,-.014,-.039],[.319,.118,.104,-.012,-.037],[.263,.163,.144,-.007,-.025],[.204,.155,.128,0,-.049],[.139,.126,.105,0,-.082],[.055,.073,.055,0,-.099]]));
+ for(const v of [[-.10,.267,-.013,-.69,.66,-.15,.235,.076],[-.056,.306,-.042,-.43,1,-.24,.260,.086],[.010,.314,-.062,-.055,.77,-.59,.275,.090],[.085,.269,-.071,.52,.39,-.69,.265,.089],[-.078,.208,-.079,-.4,-.22,-.96,.246,.073],[.080,.201,-.084,.49,-.20,-1,.23,.074],[-.08,.237,.103,-.47,-.76,.49,.124,.047],[.015,.274,.114,-.30,-.75,.49,.154,.053],[.077,.248,.106,.31,-.66,.36,.133,.043]]){
+  const [x,y,z,dx,dy,dz,L,r]=v,D=K.V(dx,dy,dz).normalize();
+  const m=ghLoft(K,hair,[[L*.60,.011,.009],[L*.37,r*.53,r*.42],[L*.08,r,r*.67],[-L*.25,r*.62,r*.45]],10);
+  m.position.set(x,y,z);m.quaternion.setFromUnitVectors(K.V(0,1,0),D);h.add(m);
+ }
+ return g;
+}};
+
 // Chi-Chi: black hair in a high bun with locks at the sides, purple dress with an orange cloth at the top, yellow sash
 F.chichi={height:1.6,build:K=>{const PU=0x7d4fa8;const {g,b}=human(K,{hip:.74,leg:PU,shoe:0x2a1a14,lw:.13,ld:.16,lx:.09,arm:PU,aw:.12,al:.5,sx:.27,sy:.56,neck:.78});
  b.body.add(K.box(.4,.6,.26,PU,0,.32,0),K.box(.46,.34,.3,PU,0,-.06,0),K.box(.42,.12,.28,0xe8862e,0,.62,0),K.box(.42,.06,.28,0xf0c838,0,.14,0));
@@ -229,17 +419,61 @@ MV.super_saiyan=(K,me)=>{if(me.fig==='goku'){K.pose(me,{aL:.3,aR:.3,aLz:-.6,aRz:
 MV.zanzoken=(K,me)=>{const copy=ghost(summon(K,me.fig,me.pos.clone(),K.toward(me)).o,K,.7);const dx=me.home.x>=0?-1.1:1.1;
  me.pos.x=me.home.x+dx;me.flags.hold=K.now()+.8;K.at(.8,()=>{delete me.flags.hold});
  K.add(copy,(e)=>{copy.visible=e.t<.35||Math.floor(e.t*18)%2===0;copy.traverse(m=>{if(m.isMesh)m.material.opacity=.7*(1-e.t/1)});copy.scale.x=1+e.t*.15;return e.t<1});return 0};
-// Krillin: Destructo Disc. Krillin runs in, raises one hand and a flat, buzzing yellow disc spins up over his palm; he
-// throws it and it curves across the stage and slices straight through the enemy and on out of the stage.
+// Krillin's Destructo Disc: palm tracks the charge, then the wrist snaps through and the disc crosses the hit point.
 MV.krillin=(K,me,foe)=>{
- let dp=null;const spot=side(K,me,1.2,.15);const T=K.T;const disc=new T.Mesh(new T.CylinderGeometry(.05,.05,.02,20),K.BM(0xfff07a,.9));const rim=new T.Mesh(new T.RingGeometry(.04,.052,20),K.BM(0xffd23a,.9));rim.rotation.x=-Math.PI/2;disc.add(rim);
- friend(K,me,'krillin',spot,1.1,(n,t)=>{n.b.aR.rotation.x=t<.6?-3:lerp(-3,-1.2,clamp01((t-.6)/.15));if(!n.thrown&&t>=.6){n.thrown=1}});
- K.lamp(0xffe24a,(e)=>e.t<1.5&&[dp||K.chest(me),dp?1:0]&&[dp||K.chest(me),!dp?0:e.t<.6?(e.t-.4)*2.5:e.t<1.2?.6:Math.max(0,.6-(e.t-1.2)*2)],1.6);
- let from;K.add(disc,(e)=>{const t=e.t-.4;dp=disc.position;if(t<0){disc.visible=false;return true}disc.visible=true;disc.rotation.y+=.9;
-  if(t<.6){disc.position.copy(spot).add(K.V(0,1.55+.25,0));const s=.05+ease(t/.6)*12;disc.scale.set(s,1,s)}
-  else{if(!from)from=disc.position.clone();const to=K.chest(foe),k=(t-.6)/.4;const end=to.clone().add(to.clone().sub(from).setLength(4));disc.position.lerpVectors(from,end,k);disc.position.x+=Math.sin(k*Math.PI)*.8;
-   if(k>=.45&&!e.hit){e.hit=1;K.impact(.08,1.4);K.knock(foe,.8,.2);for(let i=0;i<6;i++){const sp=K.box(.04,.04,.04,0xfff2a0);sp.position.copy(to);const v=K.V((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4);K.add(sp,(e2,dt)=>{sp.position.addScaledVector(v,dt);v.y-=8*dt;return e2.t<.4})}}return k<1}return true});
- return 1.18};
+ const T=K.T,spot=side(K,me,1.2,.15),disc=K.group(),radius=.61;
+ disc.userData.krillinDisc=true;
+ const surf=(geo,col,op)=>{const m=new T.Mesh(geo,K.BM(col,op));m.material.side=T.DoubleSide;return m};
+ disc.add(surf(new T.CylinderGeometry(radius*.965,radius*.965,.025,48),0xffe16a,.67));
+ const rim=surf(new T.RingGeometry(radius*.84,radius,64),0xfff8b0,.95);rim.rotation.x=-Math.PI/2;rim.position.y=.016;disc.add(rim);
+ const arcs=K.group();for(let i=0;i<4;i++){const a=surf(new T.RingGeometry(radius*.57,radius*.92,18,1,i*Math.PI/2,.57),0xffb623,.66);a.rotation.x=-Math.PI/2;a.position.y=.027;arcs.add(a)}disc.add(arcs);
+ const halo=surf(new T.RingGeometry(radius*.92,radius*1.13,48),0xffc02f,.24);halo.rotation.x=-Math.PI/2;halo.position.y=.022;disc.add(ADD(halo,K));
+ const keys=[
+  [0,-.47,.12,-.68,.32,-.57,-.27,0,.03,.05,.02],
+  [.16,-2.08,.39,-1.01,.67,-.85,-.38,-.39,-.17,.04,-.08],
+  [.34,-2.78,-.40,-.27,1.18,-.94,-.28,-.64,-.20,.06,-.10],
+  [.52,-2.85,-.41,-.18,1.2,-.88,-.39,-.68,-.17,.12,-.12],
+  [.60,-2.45,-.29,-.16,1.05,-.96,-.38,-.45,.05,.07,.025],
+  [.72,-1.15,-.52,-.39,.21,-.63,-.53,-.24,.27,-.16,.15],
+  [.85,-.73,-.39,-.6,.19,-.43,-.27,-.36,.09,-.04,.05],
+  [1.09,-.2,.04,-.17,.20,-.34,-.17,-.29,0,0,0]
+ ];
+ let n;
+ const palmAt=()=>{n.o.updateMatrixWorld(true);return n.b.handL.localToWorld(K.V(0,-.05,0.022))};
+ let from=null,contact=null,tail=null,dp=null;
+ const flash=(to)=>{K.impact(.08,1.4);K.knock(foe,.8,.2);for(let i=0;i<6;i++){const sp=K.box(.04,.04,.04,0xfff2a0);sp.position.copy(to);const v=K.V((Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4);K.add(sp,(e2,dt)=>{sp.position.addScaledVector(v,dt);v.y-=8*dt;return e2.t<.4})}};
+ K.add(disc,(e)=>{
+  const t=e.t-.4;if(t<.095){disc.visible=false;return true}disc.visible=true;dp=disc.position;arcs.rotation.y=e.t*29;
+  if(t<.6){
+   const palm=palmAt();disc.position.copy(palm).add(K.V(0,.074,0));disc.rotation.set(-.13,0,.14*K.toward(me));
+   const s=lerp(.045,1,ease(clamp01((t-.095)/.47)));disc.scale.set(s,1,s);disc.userData.charge=disc.position.distanceTo(palm);
+  }else{
+   if(!from)from=disc.position.clone();
+   const k=(t-.6)/.4,to=contact||K.chest(foe);
+   if(k<.45){const f=k/.45;disc.position.lerpVectors(from,to,f);disc.position.x+=Math.sin(Math.PI*f)*.28}
+   else{
+    if(!contact){contact=to.clone();tail=contact.clone().add(contact.clone().sub(from).setLength(4));disc.userData.impactFrame=e.t;disc.position.copy(contact);flash(contact)}
+    else disc.position.lerpVectors(contact,tail,clamp01((k-.45)/.55));
+   }
+   disc.rotation.set(.14,0,.2);disc.scale.set(1,1,1);
+   return k<1;
+  }return true;
+ });
+ n=friend(K,me,'krillin',spot,1.1,(n,t)=>{
+  let i=1;while(i<keys.length-1&&t>keys[i][0])i++;
+  const a=keys[i-1],c=keys[i],v=a.map((x,j)=>lerp(x,c[j],ease(clamp01((t-a[0])/(c[0]-a[0]))))),b=n.b;
+  // Own right is -x. Charge elbow bends back; opposite arm braces in front of the torso.
+  b.aL.rotation.set(v[1],.12,v[2]);b.aLf.rotation.x=v[3];b.handL.rotation.x=v[4];
+  b.aR.rotation.set(v[5],-.12,-v[6]);b.aRf.rotation.x=v[7];
+  b.body.rotation.set(v[10],v[9],v[8]*.29);b.head.rotation.set(Math.min(.12,t*.8)-.16,-v[9]*.68,-v[8]*.17);
+  b.lL.rotation.x=.11+Math.sin(Math.PI*clamp01(t/.85))*.21;b.lR.rotation.x=-.13;b.lL.rotation.z=-.09;b.lR.rotation.z=.11;
+  n.o.position.y=-Math.sin(Math.PI*clamp01(t/1.09))*.035;
+  b.handL.userData.palm.visible=t>.095&&t<.82;b.handL.userData.fist.visible=!b.handL.userData.palm.visible;
+ });
+ n.o.userData.krillinRig=true;n.flightKi=krillinFlight(K);
+ K.lamp(0xffe24a,e=>[dp||K.chest(me),dp?Math.min(1,(e.t-.495)*2.6)*Math.max(0,1-(e.t-1.15)*3):0],1.6);
+ return 1.18;
+};
 // Piccolo: Special Beam Cannon. Piccolo strides in, two fingers pressed to his forehead crackling as the charge builds at
 // the fingertips, then thrusts them forward: a thin yellow beam with a tight spiral wound around it drills the enemy.
 MV.piccolo=(K,me,foe)=>{const spot=side(K,me,1.4,.3);let tip=null;
@@ -253,16 +487,85 @@ MV.piccolo=(K,me,foe)=>{const spot=side(K,me,1.4,.3);let tip=null;
    const r=e.t<.6?1:Math.max(.01,1-(e.t-.6)/.2);bm.setR(r);coil.scale.set(r,r,1);
    if(e.t>=.18&&!e.hit){e.hit=1;K.impact(.12,2.2);K.knock(foe,2,.4);K.ring(to,0xd8a6ff,1.6,.4,.6)}return e.t<.8});K.add(coil,(e)=>e.t<.8)});
  return 1.73};
-// Gohan: Masenko. Kid Gohan runs in, raises both palms flat together above his forehead while yellow ki gathers between
-// them, then swings them forward and a broad, crackling yellow wave pours out at the enemy.
-MV.gohan=(K,me,foe)=>{const spot=side(K,me,1.1,.35);
- K.lamp(0xffd23a,(e)=>e.t<2.3&&[e.t<1.25?spot.clone().add(K.V(0,1.4,0)):spot.clone().lerp(K.chest(foe),.5).setY(1),e.t<.4?0:e.t<1.25?(e.t-.4)*.6:e.t<1.8?1:Math.max(0,1-(e.t-1.8)/.4)]);
- const n=friend(K,me,'gohan',spot,1.5,(n,t)=>{const up=t<.85;n.b.aR.rotation.x=n.b.aL.rotation.x=up?-3:-1.7;n.b.aR.rotation.z=up?-.25:-.1;n.b.aL.rotation.z=up?.25:.1});
- K.at(.4,()=>{const g=kiBall(K,.05,0xffd23a,0xfffbe0);K.add(g,(e)=>{g.position.copy(n.o.position).add(K.V(0,1.42,K.toward(me)*.05));g.scale.setScalar(1+Math.min(1,e.t/.85)*3.2);return e.t<.85})});
- K.at(1.25,()=>{const from=n.o.position.clone().add(K.V(0,.75,K.toward(me)*.35)),to=K.chest(foe);const w=beam(K,.22,0xffcf2a,0xfff6c0);aimAt(w,from,to);const L=from.distanceTo(to);
-  K.add(w,(e)=>{w.setLen(L*clamp01(e.t/.25));w.userData.body.scale.x=1.6*(e.t<.55?1:Math.max(.01,1-(e.t-.55)/.2));w.userData.body.scale.y=.7*(e.t<.55?1:Math.max(.01,1-(e.t-.55)/.2));w.userData.cor.scale.x=w.userData.body.scale.x*.8;w.userData.cor.scale.y=w.userData.body.scale.y;w.userData.head.scale.set(1.6,.8,1);
-   if(e.t>=.25&&!e.hit){e.hit=1;K.impact(.1,1.8);K.knock(foe,1.8,.5);K.ring(to,0xffe27a,1.8,.4,.6);K.dust(foe.pos,5,.2)}return e.t<.78})});
- return 1.5};
+function gohanZip(n,t,k){
+ const b=n.b,prep=1-ease(clamp01(k/.26)),drive=ease(clamp01((k-.06)/.39));
+ n.o.rotation.set(.12*prep+.95*drive,n.o.rotation.y,.12*Math.sin(Math.PI*k),'YXZ');
+ b.body.rotation.set(.12*prep+.04*drive,0,-.09*drive);b.head.rotation.set(-.1*prep-.80*drive,0,.03);
+ b.lL.rotation.set(-.29*prep+.14*drive,0,-.05);b.lR.rotation.set(.24*prep+.27*drive,0,.075);
+ b.aL.rotation.set(-1.05*prep+.27*drive,0,-.11);b.aR.rotation.set(-.75*prep+.49*drive,0,.11);
+ b.aLf.rotation.x=-.83*prep-.24*drive;b.aRf.rotation.x=-.56*prep-.31*drive;
+ for(const h of [b.handL,b.handR]){h.rotation.set(0,0,0);h.userData.palm.visible=false;h.userData.fist.visible=true;}
+ b.sash.rotation.set(.24+.37*drive,0,.18*drive);
+}
+// Gohan's Masenko: one palm over the other at the forehead, then both hands drive the burst.
+function gohanHands(K,n,t){
+ const b=n.b,T=K.T,S=(a,c)=>{const f=clamp01((t-a)/(c-a));return f*f*(3-2*f)};
+ const raise=S(0,.23),snap=S(.72,.89),recoil=S(.86,.98)*(1-S(1.08,1.29)),down=S(1.19,1.49);
+ b.body.rotation.set(.08*raise+.29*snap-.25*recoil-.12*down,.085*(raise-snap),-.075*raise+.07*snap);
+ b.head.rotation.set(-.05*raise-.13*snap+.12*recoil,-.055*(raise-snap),.06*raise-.055*snap);
+ b.sash.rotation.set(-.13*snap+.27*recoil,0,.23*raise-.37*snap+.26*recoil);
+ b.lL.rotation.set(.11+.04*snap,0,-.12);b.lR.rotation.set(-.22-.12*recoil,0,.10);
+ n.o.position.y=-.027*raise+.021*snap-.023*recoil;
+ for(const [tag,side] of [['L',-1],['R',1]]){
+  const a=b['a'+tag],f=b['a'+tag+'f'],h=b['hand'+tag];
+  const P=K.V(side*.205,.068,.087).lerp(K.V(side*.030,side>0?.674:.621,side>0?.156:.179),raise);
+  P.lerp(K.V(side*.048,.390+side*.038,.341-.042*recoil),snap);
+  P.lerp(K.V(side*.203,.047,.086),down);
+  const finger=K.V(-side*.60,.78,0).lerp(K.V(-side*.22,.90,.38),snap).normalize();
+  const Y=finger.clone().negate(),X=Y.clone().cross(K.V(0,0,1)).normalize(),Z=X.clone().cross(Y).normalize(),Q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(X,Y,Z));
+  const wrist=P.clone().sub(K.V(0,-.042,.004).applyQuaternion(Q));
+  const A=a.position.clone(),D=wrist.clone().sub(A),L=Math.min(.335,Math.max(.04,D.length()));D.normalize();wrist.copy(A).addScaledVector(D,L);
+  const pole=K.V(side,.10-.56*snap,-.31).addScaledVector(D,-K.V(side,.10-.56*snap,-.31).dot(D)).normalize();
+  const l1=.169,l2=.168,mid=(L*L+l1*l1-l2*l2)/(2*L);
+  const E=A.clone().addScaledVector(D,mid).addScaledVector(pole,Math.sqrt(Math.max(0,l1*l1-mid*mid)));
+  const qa=new T.Quaternion().setFromUnitVectors(K.V(0,-1,0),E.clone().sub(A).normalize()),qb=new T.Quaternion().setFromUnitVectors(K.V(0,-1,0),wrist.clone().sub(E).normalize());
+  a.quaternion.copy(qa);f.quaternion.copy(qa.clone().invert().multiply(qb));h.quaternion.copy(qb.clone().invert().multiply(Q));
+  h.userData.palm.visible=raise>.18&&down<.75;h.userData.fist.visible=!h.userData.palm.visible;
+ }
+ n.o.updateMatrixWorld(true);
+ const L=b.handL.localToWorld(K.V(0,-.042,.004)),R=b.handR.localToWorld(K.V(0,-.042,.004));
+ return {L,R,center:L.clone().lerp(R,.5),raise,snap};
+}
+MV.gohan=(K,me,foe)=>{
+ const spot=side(K,me,1.1,.35);
+ let n,chargeAt=null,fireAt=null;
+ K.add(K.group(),e=>{
+  if(e.t>=.4)return false;
+  const b=n.b,k=e.t/.4,sw=Math.sin(e.t*16),s=Math.sin(Math.PI*k);
+  b.aL.rotation.x=-sw*.45*s;b.aR.rotation.x=sw*.45*s;b.aLf.rotation.x=b.aRf.rotation.x=-.48*s;
+  b.body.rotation.x=.21*s;b.body.rotation.y=.12*sw*s;b.sash.rotation.x=.29*s;n.o.position.y=Math.abs(sw)*.09*s;return true;
+ });
+ n=friend(K,me,'gohan',spot,1.5,(n,t)=>{
+  const p=gohanHands(K,n,t),forward=K.V(0,0,1).applyQuaternion(n.o.getWorldQuaternion(new K.T.Quaternion()));
+  chargeAt=p.center.clone().addScaledVector(forward,.065);
+  fireAt=p.center.clone().addScaledVector(forward,.11);
+  n.o.userData.masenkopose={t,L:p.L.toArray(),R:p.R.toArray(),charge:chargeAt.toArray(),fire:fireAt.toArray(),forehead:n.b.head.localToWorld(K.V(0,.211,.14)).toArray()};
+ });
+ n.o.userData.gohanDraft=true;
+ K.lamp(0xffd756,e=>[e.t<1.25?(chargeAt||spot):(fireAt||spot),e.t<.43?0:e.t<1.25?.5*clamp01((e.t-.43)/.45):Math.max(0,.95-(e.t-1.25)*1.6)],2.3);
+ K.at(.40,()=>{
+  const g=kiBall(K,.054,0xffc32a,0xfffbde);g.userData.gohanCharge=true;
+  K.add(g,e=>{
+   if(chargeAt)g.position.copy(chargeAt);
+   g.visible=e.t>.12&&!!chargeAt;g.scale.setScalar(.62+1.77*ease(clamp01((e.t-.12)/.57)));
+   return e.t<.85;
+  });
+ });
+ K.at(1.25,()=>{
+  const w=beam(K,.225,0xffcf2a,0xfff5c4),to=K.chest(foe);w.userData.gohanBeam=true;
+  const launch=kiBall(K,.073,0xffb933,0xffffda);w.add(launch);
+  K.add(w,e=>{
+   if(fireAt){aimAt(w,fireAt,to);w.userData.start=w.position.toArray()}
+   const L=w.position.distanceTo(to),grow=clamp01(e.t/.25),fade=1-.995*clamp01((e.t-.55)/.20);
+   w.setLen(L*grow);w.userData.body.scale.x=1.68*fade;w.userData.body.scale.y=.68*fade;w.userData.cor.scale.x=1.33*fade;w.userData.cor.scale.y=.65*fade;
+   w.userData.head.scale.set(1.48*fade,.83*fade,1.08*fade);launch.scale.setScalar(fade*(1.03+.22*(1-grow)));
+   if(e.t>=.25&&!e.hit){e.hit=1;w.userData.gohanHit=e.t;K.impact(.1,1.8);K.knock(foe,1.8,.5);K.ring(to,0xffe27a,1.8,.4,.6);K.dust(foe.pos,5,.2);}
+   return e.t<.78;
+  });
+ });
+ return 1.5;
+};
+
 // Chi-Chi's Feast: Chi-Chi marches in carrying a low table loaded with a mountain of food; Goku wolfs it down, the plates
 // stacking up empty one after another, and a warm glow runs over him.
 MV.chichi=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.1,twist:.15}],[1.9,{lean:.05,twist:.1}],[2.4,{}]],{own:true});const tw=K.toward(me);const spot=me.home.clone().add(K.V(.35,0,tw*.75));
@@ -315,4 +618,21 @@ Object.assign(S3.meta,{ki_charge:Q,senzu:Q,weighted_gi:Q,kaioken:Q,zanzoken:Q,
 // win pose: Goku scratches the back of his head with a big carefree grin, other hand loose at his side
 S3.wins=S3.wins||{};
 S3.wins.goku=(K,me)=>{K.pose(me,{aR:-2.75,aRz:-.35,aRf:-2.25,aL:-.15,aLz:.15,aLf:-.25,look:.12,lean:-.06,twist:-.1})};
+
+ // These detailed friends use softly baked costume shades at diorama resolution.
+ for(const id of ["krillin","gohan"]){
+  const def=F[id],build=def.build;
+  def.build=K=>{
+   const g=build(K),m=new K.T.MeshBasicMaterial({vertexColors:true});m.userData.own=true;
+   const normal=new K.T.Vector3(),light=new K.T.Vector3(-.40,.80,.45),basis=new K.T.Matrix3();g.updateMatrixWorld(true);
+   g.traverse(o=>{
+    if(!o.isMesh||!o.geometry?.attributes?.normal||!o.material?.color||o.material.map||o.material.transparent||o.material.vertexColors)return;
+    const G=o.geometry,N=G.attributes.normal,C=[],c=o.material.color;
+    basis.getNormalMatrix(o.matrixWorld);
+    for(let i=0;i<N.count;i++){normal.fromBufferAttribute(N,i).applyNormalMatrix(basis);const k=.88+.16*normal.dot(light);C.push(k*c.r,k*c.g,k*c.b);}
+    G.setAttribute('color',new K.T.Float32BufferAttribute(C,3));o.material=m;
+   });
+   return g;
+  };
+ }
 })();

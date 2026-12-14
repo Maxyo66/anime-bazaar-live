@@ -77,12 +77,64 @@ F.nobara={height:1.6,build:K=>{const {g,b}=human(K,{hip:.76,leg:0x2a2224,shoe:0x
  b.head.add(K.box(.29,.31,.28,SKIN,0,.15,0),K.box(.33,.14,.32,0xc9773a,0,.3,-.01),K.box(.34,.2,.08,0xc9773a,0,.17,-.14),K.box(.05,.2,.25,0xc9773a,-.16,.15,-.02),K.box(.05,.2,.25,0xc9773a,.16,.15,-.02),
   K.box(.06,.03,.02,0x6a3b20,-.065,.18,.145),K.box(.06,.03,.02,0x6a3b20,.065,.18,.145));
  b.hammer=K.group(K.box(.04,.36,.04,0x8a5a2b,0,-.1,0),K.box(.1,.08,.16,0x8d939c,0,.1,0));b.hammer.position.set(0,-.62,.05);b.aR.add(b.hammer);return g}};
-// Panda: a real panda body (white head and belly, black ears, eye patches, arms, legs and shoulder band), big and heavy.
-F.panda={height:2,build:K=>{const Wt=0xf2f0ea,Bk=0x17171a;
- const {g,b}=human(K,{hip:.8,leg:Bk,shoe:Bk,lw:.26,ld:.28,lx:.18,arm:Bk,aw:.24,al:.66,sx:.48,sy:.78,neck:.98,hand:Bk});
- b.body.add(K.box(.78,.9,.55,Wt,0,.45,0),K.box(.8,.26,.57,Bk,0,.82,0));
- b.head.add(K.box(.52,.46,.46,Wt,0,.23,0),K.box(.14,.14,.1,Bk,-.2,.5,0),K.box(.14,.14,.1,Bk,.2,.5,0),K.box(.13,.1,.02,Bk,-.11,.27,.235),K.box(.13,.1,.02,Bk,.11,.27,.235),K.box(.1,.06,.06,Bk,0,.14,.25));
- return g}};
+// Panda: round shoulders, tapered paws and continuous color blocks. Both cores share the summon joints.
+F.panda={height:2,build:K=>{
+ const T=K.T,W=0xddd9cc,B=0x2a2d37,N=0x20242d,P=0xb48aaf;
+ const {g,b}=human(K,{hip:.72,leg:B,shoe:B,lw:.26,ld:.28,lx:.194,arm:B,aw:.24,al:.67,sx:.438,sy:.75,neck:.92,hand:B});
+ b.noShoulder=true;b.noNeck=true;
+ const normal=[],strong=[];
+ // Broad, baked fur light on the normal core: smooth across a half-pixel move, with no moving specular flecks.
+ const matte=new Map(),key=new T.Vector3(-.42,.73,.55).normalize();
+ function calmFur(mesh){
+  const old=mesh.material,base=Array.isArray(old)?old:[old],geo=mesh.geometry.clone(),norm=geo.attributes.normal;
+  const rgb=[];for(let i=0;i<norm.count;i++){const n=Math.max(-1,Math.min(1,norm.getX(i)*key.x+norm.getY(i)*key.y+norm.getZ(i)*key.z));const q=.85+.15*n;rgb.push(q,q,q)}
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));mesh.geometry=geo;
+  const mats=base.map(m=>{const h=m.color.getHex();if(!matte.has(h))matte.set(h,new T.MeshBasicMaterial({color:h,vertexColors:true}));return matte.get(h)});
+  mesh.material=Array.isArray(old)?mats:mats[0];
+ }
+ const add=(parent,list,...meshes)=>{if(list===normal)for(const m of meshes)calmFur(m);const group=K.group(...meshes);parent.add(group);list.push(group)};
+ const o=(r,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=K.ball(r,c,x,y,z,1);m.scale.set(sx,sy,sz);return m};
+ const curve=(profile,zs,colors,split)=>{
+  const n=16,p=[],ix=[],geo=new T.BufferGeometry();
+  for(const [r,y] of profile)for(let i=0;i<n;i++){const a=i*2*Math.PI/n;p.push(Math.sin(a)*r,y,Math.cos(a)*r*zs)}
+  for(let k=0;k<profile.length-1;k++){const from=ix.length;for(let i=0;i<n;i++){const a=k*n+i,d=k*n+(i+1)%n,b=a+n,c=d+n;ix.push(a,d,b,d,c,b)}if(colors.length>1)geo.addGroup(from,ix.length-from,k<split?0:1)}
+  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(ix);geo.computeVertexNormals();
+  const m=new T.Mesh(geo,colors.length>1?colors.map(c=>K.M(c)):K.M(colors[0]));m.castShadow=m.receiveShadow=true;return m;
+ };
+ add(b.body,normal,curve([[0,-.20],[.27,-.18],[.403,-.075],[.455,.08],[.465,.27],[.441,.46],[.417,.55],[.394,.70],[.350,.81],[.237,.895],[0,.90]],.73,[W,B],6),
+  o(.235,W,0,.838,.018,.96,.75,.96));
+ add(b.body,strong,curve([[0,-.17],[.274,-.15],[.361,-.08],[.392,.08],[.433,.255],[.485,.415],[.549,.57],[.551,.71],[.456,.85],[.284,.94],[0,.956]],.76,[W,B],5),
+  o(.295,W,0,.872,.026,.94,.74,.82));
+ add(b.head,normal,o(.27,W,0,.155,0,1.02,1,.86),o(.147,W,0,.096,.159,1.18,.72,.76),o(.064,N,0,.142,.248,1.15,.59,.58));
+ add(b.head,strong,o(.283,W,0,.169,0,1.01,1.02,.86),o(.163,W,0,.079,.155,1.05,1.02,.82),
+  o(.115,N,0,.043,.220,1.08,.44,.55),o(.099,W,0,.046,.252,1.01,.25,.28),o(.065,N,0,.119,.277,1.15,.62,.50));
+ for(const s of [-1,1]){
+  const ear=o(.107,B,s*.214,.350,-.036,.88,1,.66);ear.rotation.z=-s*.21;
+  const eye=o(.103,N,s*.115,.206,.191,.76,1.05,.47);eye.rotation.z=s*.37;
+  const br=o(.095,N,s*.115,.207,.205,1.06,.55,.55);br.rotation.z=s*.32;
+  const glow=o(.049,P,s*.116,.210,.254,1.08,.66,.38);glow.rotation.z=s*.32;
+  add(b.head,normal,ear,eye);
+  add(b.head,strong,o(.085,B,s*.221,.383,-.050,.82,1,.60),br,glow);
+ }
+ for(const [a,l,s,key] of [[b.aL,b.lL,-1,'L'],[b.aR,b.lR,1,'R']]){
+  a.clear();l.clear();
+  // The roots are the game's original joint names; a real elbow carries both forearm skins.
+  const e=K.group();e.position.y=-.365;a.add(e);b['a'+key+'f']=e;
+  add(a,normal,curve([[0,-.406],[.107,-.389],[.151,-.30],[.178,-.155],[.168,-.048],[.121,.058],[0,.097]],.93,[B]));
+  add(a,strong,curve([[0,-.427],[.160,-.398],[.206,-.29],[.245,-.13],[.239,-.027],[.166,.101],[0,.129]],.99,[B]));
+  add(e,normal,curve([[0,-.355],[.109,-.329],[.140,-.235],[.133,-.105],[.122,.033],[0,.061]],.99,[B]),o(.139,B,0,-.316,.025,1.02,.88,.87));
+  add(e,strong,curve([[0,-.456],[.161,-.413],[.185,-.287],[.164,-.084],[.152,.036],[0,.071]],.96,[B]),
+   o(.184,B,0,-.388,.025,1.04,.89,.92));
+  const fist=K.group();fist.position.set(0,-.489,.031);e.add(fist);b['fist'+key]=fist;
+  add(l,normal,curve([[0,-.711],[.113,-.685],[.121,-.522],[.145,-.28],[.166,-.08],[.115,.046],[0,.059]],.95,[B]),o(.158,B,s*.022,-.647,.076,1.06,.44,1.28));
+  add(l,strong,curve([[0,-.711],[.129,-.687],[.141,-.54],[.166,-.29],[.199,-.066],[.13,.058],[0,.069]],.95,[B]),o(.181,B,s*.028,-.641,.077,1.03,.43,1.22));
+ }
+ b.setPandaCore=(on)=>{for(const o of normal)o.visible=!on;for(const o of strong)o.visible=on;
+  b.aL.position.x=on?-.510:-.438;b.aR.position.x=on?.510:.438;
+  b.head.position.y=on?.945:.92;g.userData.pandaCore=on?'gorilla':'panda'};
+ b.setPandaCore(false);g.userData.pandaRig=true;return g;
+}};
+F.panda_gorilla={height:2.08,build:K=>{const g=F.panda.build(K);g.userData.b.setPandaCore(true);return g}};
 // Toge Inumaki: pale silver hair, uniform with the tall zipped collar over his mouth.
 F.inumaki={height:1.65,build:K=>{const {g,b}=human(K,{hip:.8,leg:NAVY,shoe:0x0c0c10,lw:.15,ld:.18,lx:.1,arm:NAVY,aw:.13,al:.52,sx:.29,sy:.58,neck:.82});
  b.body.add(K.box(.44,.64,.28,NAVY,0,.32,0));

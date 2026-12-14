@@ -89,13 +89,100 @@ F.sanji={height:1.8,build:K=>{const S=0x1c1c22,S2=0x111116,BL=0x4a7ad0,HR=0xf2d3
  for(let i=0;i<5;i++){const x=.02-i*.04;b.hair.add(st(K,HR,[[x+.04,.37,.08],[x,.3,.155],[x-.02,.2,.165],[x-.03,.1,.16]],.045,.02))}
  for(let i=0;i<3;i++){const x=.13-i*.04;b.hair.add(st(K,HR,[[x-.03,.37,.08],[x,.31,.15],[x+.01,.255,.152]],.035,.012))}
  b.head.add(b.hair);b.fire=null;return g}};
-// Tony Tony Chopper: small, brown fur, pink top hat with a white X, blue nose, antlers, orange shorts
-F.chopper={height:.95,build:K=>{const FUR=0x8a5a34;const {g,b}=human(K,{hip:.32,leg:FUR,shoe:0x4a3020,lw:.1,ld:.12,lx:.07,arm:FUR,aw:.09,al:.26,sx:.17,sy:.28,neck:.34,hand:0x4a3020});
- b.body.add(K.box(.26,.3,.2,FUR,0,.15,0),K.box(.28,.1,.22,0xe07a2a,0,.02,0),K.box(.12,.14,.1,0xc8232c,0,.18,-.13));
- b.head.add(K.box(.3,.26,.26,FUR,0,.13,0),K.box(.22,.1,.2,0xf2d0a8,0,.07,.05),K.box(.05,.04,.04,0x3a7ad8,0,.1,.16),K.box(.04,.04,.02,0x16161c,-.06,.16,.132),K.box(.04,.04,.02,0x16161c,.06,.16,.132),
-  K.cyl(.19,.19,.03,0xf07aa8,0,.27,0,12),K.cyl(.13,.14,.2,0xf07aa8,0,.38,0,12),K.box(.03,.14,.02,0xffffff,0,.38,.135));
- const xb=K.box(.03,.14,.02,0xffffff,0,.38,.136);xb.rotation.z=.8;const xa=b.head.children[b.head.children.length-1];xa.rotation.z=-.8;b.head.add(xb);
- for(const sd of [-1,1]){const an=K.group(K.box(.03,.16,.03,0x6a4a2a,0,.08,0),K.box(.03,.08,.03,0x6a4a2a,sd*.04,.15,0));an.position.set(sd*.16,.28,-.02);an.rotation.z=-sd*.6;b.head.add(an)}return g}};
+// Tony Tony Chopper (Brain Point): rounded reindeer silhouette, blue cap over the pink hat,
+// blue nose and a medical backpack. Keep Luffy's existing friend rig and healing choreography.
+F.chopper={height:.95,build:K=>{
+ const FUR=0xc88d53,HOOVES=0x4b4940,TAN=0xe1b576,HAT=0x36a7c5,PINK=0xe38080,PACK=0x316fa7,SHORT=0xd17a48;
+ const {g,b}=human(K,{hip:.245,leg:FUR,shoe:HOOVES,lw:.1,ld:.12,lx:.073,arm:FUR,aw:.09,al:.26,sx:.136,sy:.28,neck:.415,hand:HOOVES});
+ const oval=(r,c,x,y,z,sx,sy,sz)=>{const m=K.ball(r,c,x,y,z,1);m.scale.set(sx,sy,sz);return m};
+ const turn=(c,p,zs=1)=>{const m=new K.T.Mesh(new K.T.LatheGeometry(p.map(([x,y])=>new K.T.Vector2(x,y)),12),K.M(c));m.scale.z=zs;m.castShadow=true;m.receiveShadow=true;return m};
+ // A pear-shaped body, with its upper volume tucked under each rotating arm root.
+ // Replace only the default rig's block meshes, not any of its animated joints.
+ b.neck=oval(.067,FUR,0,.363,0,.93,1.15,.99);
+ b.body.add(turn(FUR,[[0,.012],[.115,.016],[.150,.089],[.155,.164],[.138,.227],[.111,.278],[.078,.326],[.047,.364],[0,.379]],.78),
+  b.neck,oval(.128,PACK,0,.173,-.130,.91,1.08,.67),K.box(.135,.075,.064,0x3f85b8,0,.218,-.197));
+ const T=K.T;
+ // Fitted sleeveless top with broad vertical cream/yellow stripes, modeled as one fabric surface.
+ {const p=[],idx=[],geom=new T.BufferGeometry(),n=18;
+  const profile=[[.151,.068],[.158,.102],[.160,.167],[.146,.231],[.112,.288]];
+  for(let j=0;j<profile.length;j++)for(let i=0;i<n;i++){
+   const [r,y]=profile[j],t=i*2*Math.PI/n;
+   p.push(r*Math.sin(t),y-(j===4?.037*Math.abs(Math.sin(t)):0),r*.81*Math.cos(t));
+  }
+  for(let i=0;i<n;i++){const start=idx.length;
+   for(let j=0;j<profile.length-1;j++){const a=j*n+i,d=j*n+(i+1)%n,b=a+n,c=d+n;idx.push(a,d,b,d,c,b)}
+   geom.addGroup(start,idx.length-start,((i+1)%3===0)?1:0);
+  }
+  geom.setAttribute('position',new T.Float32BufferAttribute(p,3));geom.setIndex(idx);geom.computeVertexNormals();
+  const top=new T.Mesh(geom,[K.M(0xe3b64a),K.M(0xead3a0)]);top.castShadow=top.receiveShadow=true;b.body.add(top);
+ }
+ // One welded surface: the two leg openings meet at a shared inseam and share one continuous waist.
+ // Waist points follow the body, cuffs the legs, and the saddle blends both; no separate shorts cuffs.
+ {const n=16,p=[],ids=[],weights=[],idx=[],shared=new Map();
+  const add=(x,y,z,j,w,h)=>{const k=p.length/3;p.push(x,y+b.body.position.y,z);ids.push(0,j,h,0);weights.push(1-w,w*(h===j?0:.5)+(h===j?w:0),h===j?0:w*.5,0);return k};
+  for(const s of [-1,1]){
+   const rings=[],j=s<0?1:2;
+   for(let k=0;k<4;k++){const ring=[];for(let i=0;i<n;i++){
+    const t=i*2*Math.PI/n,si=Math.sin(t),co=Math.cos(t);
+    if(k===0){
+     const common=i===0||i>=n/2;
+     if(common&&shared.has(i)){ring.push(shared.get(i));continue}
+     const x=i<=n/2?s*.152*si:0;
+     const y=i<=n/2?.091:.091-.111*Math.pow(-si,.63);
+     const v=add(x,y,.116*co,j,i<=n/2?0:.58,.0+3-j);
+     if(common)shared.set(i,v);ring.push(v);
+    }else{
+     const [y,xr,zr,w]=[[0,0,0,0],[-.039,.080,.091,.60],[-.086,.075,.075,1],[-.069,.058,.058,1]][k];
+     const v=add(s*(.075+xr*si),y+(k===1?.012*Math.max(0,si):0),zr*co,j,w,j);ring.push(v);
+    }
+   }rings.push(ring)}
+   for(let k=0;k<rings.length-1;k++)for(let i=0;i<n;i++){
+    const next=(i+1)%n,a=rings[k][i],d=rings[k][next],b=rings[k+1][i],c=rings[k+1][next];
+    if(s===1)idx.push(a,b,d,d,b,c);else idx.push(a,d,b,d,c,b);
+   }
+  }
+  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  geom.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));geom.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
+  geom.setIndex(idx);geom.computeVertexNormals();
+  const shorts=new T.SkinnedMesh(geom,K.M(SHORT));shorts.castShadow=shorts.receiveShadow=true;shorts.frustumCulled=false;
+  g.add(shorts);g.updateMatrixWorld(true);shorts.bind(new T.Skeleton([b.body,b.lL,b.lR]));
+ }
+ for(const a of [b.aL,b.aR]){
+  a.clear();a.add(turn(FUR,[[0,-.242],[.041,-.235],[.046,-.19],[.047,-.101],[.054,-.027],[.052,.021],[.031,.039],[0,.043]],.96),
+    oval(.062,HOOVES,0,-.248,.007,.83,1,.91));
+ }
+ for(const l of [b.lL,b.lR]){
+  l.clear();l.add(
+    turn(FUR,[[0,-.203],[.041,-.199],[.052,-.158],[.058,-.098],[.050,-.076],[0,-.074]],.97),
+    oval(.066,HOOVES,0,-.205,.027,.88,.62,1.22));
+ }
+ // Brain Point in the Sabaody/Fish-Man Island look: tan face, wide cyan cap, long flaps,
+ // pink visor and circular X badge. The broad eye whites stay readable at native stage resolution.
+ b.head.position.y-=.028;b.head.scale.set(1.08,1.04,1.06);
+ b.head.add(oval(.198,0xab743f,0,.132,-.018,1.04,.80,.84),
+  oval(.176,TAN,0,.122,.053,1.06,.80,.62),
+  oval(.035,0x235f9e,0,.098,.168,1.02,.69,.62));
+ const st=S3.fr.strand;
+ for(const s of [-1,1]){
+  const ear=oval(.073,TAN,s*.187,.156,-.024,1.09,.45,.64);ear.rotation.z=s*.27;
+  b.head.add(ear,oval(.035,0x372e26,s*.079,.136,.163,1,1,.68));
+  const stem=K.box(.086,.178,.083,0x9d693c,s*.218,.306,-.033);stem.rotation.z=-s*.41;
+  const tine=K.box(.084,.113,.076,0x9d693c,s*.270,.376,-.042);tine.rotation.z=-s*.57;b.head.add(stem,tine);
+  const flap=K.box(.064,.138,.055,HAT,s*.167,.126,.082);flap.rotation.z=-s*.12;
+  b.head.add(flap);
+ }
+ const hat=oval(.212,HAT,0,.323,-.021,1.13,.76,.97);b.head.add(hat);
+ const plate=(radius,color,z)=>{const m=K.cyl(radius,radius,.018,color,0,.342,z,16);m.rotation.x=Math.PI/2;return m};
+ b.head.add(plate(.098,0xa6c6bf,.166),plate(.079,PINK,.181));
+ // Curved bill follows the cap and projects above the face.
+ b.head.add(st(K,PINK,[[-.159,.219,.136],[-.091,.251,.185],[0,.269,.199],[.091,.251,.185],[.159,.219,.136]],.041,.030,10));
+ const mark=new T.Shape();
+ [[-.054,-.025],[-.025,-.054],[0,-.030],[.025,-.054],[.054,-.025],[.030,0],[.054,.025],[.025,.054],[0,.030],[-.025,.054],[-.054,.025],[-.030,0]]
+  .forEach(([u,v],i)=>i?mark.lineTo(u,v):mark.moveTo(u,v));
+ mark.closePath();const badge=new T.Mesh(new T.ShapeGeometry(mark),K.M(0xfff5ed));
+ badge.position.set(0,.342,.218);b.head.add(badge);
+ return g;
+}};
 // Nami (post-timeskip): long wavy orange hair down to her waist with a side-parted fringe, brown eyes; a blue-and-white
 // bikini top, low-rise blue jeans with a brown belt, heeled sandals; the pinwheel-and-tangerine tattoo on her left
 // shoulder, the Log Pose on her left wrist; the Sorcery Clima-Tact (blue segmented staff with white joints)
@@ -146,13 +233,68 @@ F.usopp={height:1.78,build:K=>{const SK=0xa8714a,HAIR=0x141418,PANT=0xe6c040;con
  // Kuro Kabuto: a big black slingshot staff with a forked head (held in the left hand)
  b.sling=K.group(K.box(.06,.5,.06,0x18181c,0,0,0),K.box(.34,.06,.06,0x18181c,0,.26,0),K.box(.06,.2,.06,0x18181c,-.17,.36,0),K.box(.06,.2,.06,0x18181c,.17,.36,0),K.box(.08,.08,.08,0xc8a030,0,-.26,0));
  b.sling.position.set(0,-.66,.14);b.sling.rotation.x=Math.PI/2;b.aL.add(b.sling);return g}};
-// Franky (post-timeskip): tall blue pompadour, sunglasses on his forehead, open Hawaiian shirt, blue speedo, huge
-// mechanical forearms with a blue star on each, metal nose
-F.franky={height:2.0,build:K=>{const SK=0xe8b888;const {g,b}=human(K,{hip:.92,leg:SK,shoe:0x3a2a1a,lw:.16,ld:.19,lx:.12,arm:SK,aw:.15,al:.62,sx:.4,sy:.74,neck:1.0,hand:SK});
- b.body.add(K.box(.56,.74,.32,SK,0,.4,0),K.box(.14,.74,.34,0xd84a2a,-.22,.4,0),K.box(.14,.74,.34,0xd84a2a,.22,.4,0),K.box(.58,.74,.1,0xd84a2a,0,.4,-.13),K.box(.5,.14,.3,0x2a5ad8,0,.02,0));
- for(const [x,y] of [[-.22,.6],[.22,.3],[-.22,.2]])b.body.add(K.box(.08,.08,.01,0xf2e04a,x,y,.176));
- for(const a of [b.aL,b.aR])a.add(K.box(.3,.34,.3,0xd8c8b0,0,-.5,0),K.box(.1,.1,.01,0x2a5ad8,0,-.5,.156));
- b.head.add(K.box(.3,.3,.29,SK,0,.15,0),K.box(.06,.06,.08,0x9aa4b0,0,.13,.17),K.box(.24,.06,.04,0x101014,0,.26,.14),K.box(.32,.26,.34,0x2a7ad8,0,.38,.04),K.box(.3,.1,.1,0x2a7ad8,0,.48,.22));return g}};
+// Franky, Sabaody / Fish-Man Island: red ball shoulders, cyan steel forearms, open palm-print shirt,
+// red briefs, small blue buzz cut, metal nose and slim plated legs. Keep the friend rig's joint names.
+F.franky={height:2.0,build:K=>{
+ const T=K.T,SK=0xd8ac83,RED=0xac3539,GREEN=0x5e997b,CYAN=0x538a97,DARK=0x517784,STEEL=0x899a98,GOLD=0xe2b359,BLUE=0x3e7792;
+ const {g,b}=human(K,{hip:.86,leg:SK,shoe:SK,lw:.13,ld:.16,lx:.125,arm:SK,aw:.16,al:.71,sx:.472,sy:.72,neck:.91,hand:GOLD});
+ b.noShoulder=true;
+ const oval=(r,c,x,y,z,sx=1,sy=1,sz=1)=>{const m=K.ball(r,c,x,y,z,1);m.scale.set(sx,sy,sz);return m};
+ const lathe=(p,c,zs,start=0,sweep=Math.PI*2)=>{const m=new T.Mesh(new T.LatheGeometry(p.map(a=>new T.Vector2(...a)),16,start,sweep),K.M(c));m.scale.z=zs;m.castShadow=m.receiveShadow=true;return m};
+ const plate=(x,y,z,w,h,d,c)=>{const m=K.box(w,h,d,c,x,y,z);return m};
+ // His taper from broad chest to narrow hips, with the shirt modeled as an open shell, not paint on a box.
+ b.neck=oval(.132,SK,0,.846,0,.90,1.18,.94);
+ b.body.add(b.neck,lathe([[0,-.10],[.205,-.075],[.224,.05],[.205,.18],[.245,.37],[.301,.62],[.292,.74],[.228,.81],[.100,.882],[0,.892]],SK,.62),
+  lathe([[.17,-.18],[.235,-.08],[.227,.05],[.212,.18],[.253,.37],[.311,.62],[.300,.74],[.232,.812]],RED,.67,.68,Math.PI*2-1.36),
+  lathe([[0,-.135],[.129,-.129],[.205,-.083],[.217,.016],[.212,.059],[0,.059]],0x9c2736,.73));
+ for(const s of [-1,1]){
+  const flap=oval(.173,RED,s*.213,-.025,-.027,.46,1.31,.81);flap.rotation.z=s*.17;b.body.add(flap);
+  const seam=plate(s*.17,.43,.130,.046,.50,.052,RED);seam.rotation.z=-s*.10;b.body.add(seam);
+  // Single palm silhouette per lapel: no overlapping cutouts.
+  const leaf=new T.Shape();
+  [[-.027,-.079],[.019,-.079],[.021,-.012],[.079,.002],[.078,.046],[.030,.048],[.003,.082],[-.024,.080],[-.045,.044],[-.081,.037],[-.076,-.003],[-.034,-.014]]
+   .forEach(([x,y],i)=>i?leaf.lineTo(x,y):leaf.moveTo(x,y));
+  leaf.closePath();const print=new T.Mesh(new T.ShapeGeometry(leaf),K.M(0x858264));print.position.set(s*.206,.487,.159);print.rotation.y=s*.57;
+  b.body.add(print);
+  const pec=oval(.132,SK,s*.108,.585,.109,1.03,.87,.55);b.body.add(pec);
+ }
+ for(const a of [b.lL,b.lR]){
+  a.clear();a.add(lathe([[0,-.805],[.057,-.777],[.061,-.53],[.079,-.37],[.093,-.24],[.112,-.06],[.082,.018],[0,.025]],SK,.92),
+   oval(.081,STEEL,0,-.375,.050,1,.98,.52),plate(0,-.583,.061,.092,.34,.076,STEEL),
+   oval(.098,SK,0,-.815,.045,.89,.48,1.60),plate(0,-.805,.117,.116,.068,.097,STEEL));
+ }
+ const star=new T.Shape();for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.049:.105,x=Math.cos(a)*r,y=Math.sin(a)*r;i?star.lineTo(x,y):star.moveTo(x,y)}star.closePath();
+ const makeShoulder=s=>{
+  const n=16,p=[],idx=[],mesh=new T.BufferGeometry(),rings=[[-.224,.01],[-.222,.08],[-.174,.147],[-.099,.208],[-.004,.229],[.098,.197],[.177,.137],[.223,.013]];
+  for(const [y,r] of rings)for(let i=0;i<n;i++){const a=i*Math.PI*2/n;p.push(r*Math.sin(a),y,r*Math.cos(a))}
+  for(let j=0;j<rings.length-1;j++){const start=idx.length;for(let i=0;i<n;i++){const a=j*n+i,d=j*n+(i+1)%n,b=a+n,c=d+n;idx.push(a,d,b,d,c,b)}mesh.addGroup(start,idx.length-start,j===3?1:0)}
+  mesh.setAttribute('position',new T.Float32BufferAttribute(p,3));mesh.setIndex(idx);mesh.computeVertexNormals();
+  const o=new T.Mesh(mesh,[K.M(0xb33740),K.M(0xc48741)]);o.rotation.z=s*.50;o.position.set(s*.040,-.008,0);o.castShadow=o.receiveShadow=true;return o;
+ };
+ for(const [a,s,key] of [[b.aL,-1,'L'],[b.aR,1,'R']]){
+  a.clear();a.add(makeShoulder(s),oval(.118,STEEL,0,-.244,0,.88,1.12,.93));
+  const e=K.group();e.position.y=-.325;a.add(e);b['a'+key+'f']=e;
+  e.add(oval(.118,DARK,0,-.022,0,.97,.83,.97),
+   (()=>{
+    const panel=new T.Shape();
+    [[-.122,-.316],[.122,-.316],[.159,-.273],[.159,-.095],[.119,-.049],[-.119,-.049],[-.159,-.095],[-.159,-.273]]
+     .forEach(([x,y],i)=>i?panel.lineTo(x,y):panel.moveTo(x,y));panel.closePath();
+    const geo=new T.ExtrudeGeometry(panel,{depth:.188,bevelEnabled:false,steps:1,curveSegments:1});
+    const block=new T.Mesh(geo,K.M(CYAN));block.position.z=-.094;block.castShadow=block.receiveShadow=true;return block;
+   })());
+  const insignia=new T.Mesh(new T.ShapeGeometry(star),K.M(BLUE));insignia.position.set(0,-.182,.100);e.add(insignia);
+  const wrist=K.group();wrist.position.y=-.335;e.add(wrist);b['w'+key]=wrist;
+  const fist=oval(.098,GOLD,0,-.084,.016,1.14,1.03,.85);wrist.add(fist);b['fist'+key]=fist;
+  const hand=K.group(oval(.080,GOLD,0,-.058,.022,1.03,.83,.79));
+  for(const q of [-1,1]){const finger=oval(.049,GOLD,-s*.051,-.083+q*.044,.038,1.18,.85,1.05);finger.rotation.z=q*s*.48;hand.add(finger)}
+  hand.visible=false;wrist.add(hand);b['palm'+key]=hand;
+ }
+ b.head.add(oval(.151,SK,0,.145,0,.92,1.08,.91),oval(.148,0x49a8cb,0,.257,-.020,.89,.41,.99),
+  plate(0,.180,.134,.205,.070,.040,0x494248),plate(0,.147,.165,.062,.077,.050,STEEL),plate(0,.071,.136,.102,.028,.028,0x987052),
+  oval(.074,SK,0,.047,.052,.96,.69,1.05));
+ b.beamFocus=K.group();b.beamFocus.position.set(0,.60,.63);b.body.add(b.beamFocus);
+ g.userData.frankyRig=true;return g;
+}};
 S3.fighterFor.luffy='luffy';
 
 // ---------- helpers ----------
@@ -345,14 +487,47 @@ MV.usopp=(K,me,foe)=>{const spot=side(K,me,1.6,-.5);const p=foe.pos.clone();
   const v=K.group();for(let i=0;i<7;i++){const a=i/7*Math.PI*2;const vn=K.group(K.box(.06,1,.06,0x3f8a2a,0,.5,0));for(let j=0;j<4;j++){const th=K.cone(.03,.08,0x8a6a2a,0,.2+j*.22,.04);th.rotation.x=Math.PI/2;vn.add(th)}vn.position.set(Math.cos(a)*.28,0,Math.sin(a)*.28);vn.rotation.set(Math.sin(a)*.3,0,-Math.cos(a)*.3);v.add(vn)}
   v.position.copy(p);K.add(v,(e)=>{v.position.copy(foe.pos);const k=Math.min(1,e.t/.35);v.scale.set(1,k*1.6,1);v.rotation.y=e.t*.8;if(e.t>1.5)v.scale.y*=Math.max(.01,1-(e.t-1.5)/.3);return e.t<1.8});
   for(let i=0;i<5;i++)K.at(.2+i*.15,()=>steamPuff(K,K.chest(foe).add(K.V((Math.random()-.5)*.5,0,(Math.random()-.5)*.4)),0xb06ad0,.1))})});return 1.4};
-// Franky, Radical Beam: Franky stomps in beside Luffy, sets his feet wide, presses his huge forearms together at the
-// wrists with palms open toward the enemy, and blasts a thick hot-pink laser from his palms across the stage.
-MV.franky_beam=(K,me,foe)=>{const spot=side(K,me,1.35,.45);let n2=null;
- friend(K,me,'franky',spot,1.6,(n,t)=>{n2=n;n.b.aL.rotation.x=n.b.aR.rotation.x=-1.5;n.b.aL.rotation.z=.32;n.b.aR.rotation.z=-.32;n.b.lL.rotation.z=-.3;n.b.lR.rotation.z=.3});
- let from=null;K.lamp(0xff4a9a,(e)=>e.t<2.2&&[from||K.chest(me),e.t<.9?0:e.t<1.6?1:Math.max(0,1-(e.t-1.6)/.5)],2.6);
- K.at(.75,()=>{if(!n2)return;n2.o.updateMatrixWorld(true);const a=n2.b.aL.localToWorld(K.V(0,-.7,0)),b=n2.b.aR.localToWorld(K.V(0,-.7,0));from=a.lerp(b,.5);const orb=kiBall(K,.08,0xff4a9a,0xffffff);orb.position.copy(from);K.add(orb,(e)=>{orb.scale.setScalar(1+e.t*6);return e.t<.25})});
- K.at(1.0,()=>{if(!from)return;const to=K.chest(foe);const bm=beam(K,.24,0xff3a8a,0xfff0f6);aimAt(bm,from,to);const L=from.distanceTo(to);
-  K.add(bm,(e)=>{bm.setLen(L*clamp01(e.t/.18));bm.setR(e.t<.55?1:Math.max(.01,1-(e.t-.55)/.2));if(e.t>=.18&&!e.hit){e.hit=1;K.impact(.12,2);K.knock(foe,2.4,.6);K.ring(to,0xff8ac0,2,.4,.6);K.scorch(foe.pos,.9,0x2a1a20,.5,5)}return e.t<.75})});return 1.18};
+// Radical Beam: plants, draws the heavy arms together around the palm opening, fires, recoils and lowers them.
+// Arm lengths and the wrist targets are local to his torso, so the same pose works from both fight directions.
+function frankyAim(K,n,side,target,k,rolled){
+ const b=n.b,s=side==='L'?-1:1,a=b['a'+side],e=b['a'+side+'f'],w=b['w'+side],P=a.position;
+ const v=target.clone().sub(P),axis=v.clone().normalize(),d=Math.max(.12,Math.min(.657,v.length())),u=.325,f=.335;
+ const reach=(u*u-f*f+d*d)/(2*d),height=Math.sqrt(Math.max(0,u*u-reach*reach));
+ const pole=K.V(s*.84,-.44,.03);pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+ const elbow=P.clone().addScaledVector(axis,reach).addScaledVector(pole,height),end=P.clone().addScaledVector(axis,d);
+ const down=K.V(0,-1,0),uq=a.quaternion.clone().setFromUnitVectors(down,elbow.clone().sub(P).normalize());
+ const fq=e.quaternion.clone().setFromUnitVectors(down,end.clone().sub(elbow).normalize());
+ a.rotation.set(-.08,0,s*.11);a.quaternion.slerp(uq,k);
+ const localF=uq.clone().invert().multiply(fq);e.rotation.set(-.21,0,0);e.quaternion.slerp(localF,k);
+ // Hands turn independently so the thumb/index silhouettes frame the same opening on either side.
+ const localW=uq.clone().multiply(localF).invert().multiply(w.quaternion.clone().setFromAxisAngle(K.V(1,0,0),-1.28+rolled));
+ w.rotation.set(0,0,0);w.quaternion.slerp(localW,k);
+ b['palm'+side].visible=k>.64;b['fist'+side].visible=k<=.64;
+}
+MV.franky_beam=(K,me,foe)=>{
+ const spot=side(K,me,1.35,.45);
+ const n=friend(K,me,'franky',spot,1.60,(n,t)=>{
+  const q=clamp01(t/.22),wind=Math.sin(Math.PI*q),reach=ease(clamp01((t-.12)/.36)),release=ease(clamp01((t-.86)/.56)),k=reach*(1-release);
+  const recoil=t<.60?0:Math.exp(-Math.max(0,t-.62)*12)*clamp01((t-.60)/.065);
+  n.o.rotation.y=Math.atan2(foe.pos.x-spot.x,foe.pos.z-spot.z);
+  n.o.position.y=0;n.b.body.position.y=.86-.080*k;n.b.body.rotation.x=-.07*wind+.105*k-.32*recoil;
+  n.b.lL.rotation.z=-.13*k;n.b.lR.rotation.z=.13*k;
+  for(const [key,s] of [['L',-1],['R',1]]){
+   frankyAim(K,n,key,K.V(s*(.174+.06*wind),.615+.046*recoil,.552-.104*recoil),k,recoil*.10);
+  }
+  n.b.beamFocus.position.set(0,.615+.046*recoil,.605-.104*recoil);
+ });
+ const muzzle=()=>{n.o.updateMatrixWorld(true);return n.b.beamFocus.getWorldPosition(K.V())};
+ K.lamp(0xffbb4d,(e)=>e.t<1.85&&[muzzle(),e.t<.72?0:e.t<1?.30+(e.t-.72)*1.75:Math.max(0,1-(e.t-1)/.85)],2.45);
+ K.at(.72,()=>{const orb=kiBall(K,.070,0xffbf36,0xfff4bd);
+  K.add(orb,(e)=>{orb.position.copy(muzzle());orb.scale.setScalar(.45+4.3*ease(clamp01(e.t/.28)));return e.t<.28})});
+ K.at(1.0,()=>{const bm=beam(K,.14,0xffce57,0xfff5ce);K.add(bm,(e)=>{
+  const from=muzzle(),to=K.chest(foe);aimAt(bm,from,to);bm.setLen(from.distanceTo(to)*clamp01(e.t/.18));
+  bm.setR(e.t<.38?1:Math.max(.02,1-(e.t-.38)/.30));
+  if(e.t>=.18&&!e.hit){e.hit=1;K.impact(.12,2);K.knock(foe,2.4,.6);K.ring(to,0xffd283,2,.40,.6);K.scorch(foe.pos,.9,0x2a1a20,.5,5)}
+  return e.t<.68
+ })});return 1.18
+};
 // Gum-Gum Storm (wiki: he first inflates into a balloon (Gum-Gum Balloon) and twists his body tight, then blows the air
 // out behind him and untwists, flying forward spinning at the enemy, and finishes with a barrage of punches): Luffy
 // puffs up round, winds his body round and round, jets forward spinning on a blast of air, and keeps spinning by the
@@ -422,4 +597,21 @@ Object.assign(S3.meta,{straw_hat:Q,armament_haki:Q,observation_haki:{d:0,len:1.1
 // win pose: Luffy throws both arms in the air and hops on the spot, laughing ("shishishi")
 S3.wins=S3.wins||{};
 S3.wins.luffy=(K,me)=>{K.pose(me,{aR:-2.9,aRz:.35,aRf:-.15,aL:-2.9,aLz:-.35,aLf:-.15,look:.3});const o0=me.o;for(let i=0;i<4;i++)K.at(i*.55,()=>{if(me.o===o0&&me.pos.y<.02)me.vel.y=3.2})};
+
+ // These detailed friends use softly baked costume shades at diorama resolution.
+ for(const id of ["chopper","franky"]){
+  const def=F[id],build=def.build;
+  def.build=K=>{
+   const g=build(K),m=new K.T.MeshBasicMaterial({vertexColors:true});m.userData.own=true;
+   const normal=new K.T.Vector3(),light=new K.T.Vector3(-.40,.80,.45),basis=new K.T.Matrix3();g.updateMatrixWorld(true);
+   g.traverse(o=>{
+    if(!o.isMesh||!o.geometry?.attributes?.normal||!o.material?.color||o.material.map||o.material.transparent||o.material.vertexColors)return;
+    const G=o.geometry,N=G.attributes.normal,C=[],c=o.material.color;
+    basis.getNormalMatrix(o.matrixWorld);
+    for(let i=0;i<N.count;i++){normal.fromBufferAttribute(N,i).applyNormalMatrix(basis);const k=.88+.16*normal.dot(light);C.push(k*c.r,k*c.g,k*c.b);}
+    G.setAttribute('color',new K.T.Float32BufferAttribute(C,3));o.material=m;
+   });
+   return g;
+  };
+ }
 })();

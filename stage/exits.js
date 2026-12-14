@@ -50,6 +50,129 @@ function pre(K,n,t0,name){const P=PRE[name];if(!P)return 0;const [d,p]=P;const f
  if(typeof p==='function')K.at(t0,()=>K.add(K.group(),(e)=>{if(!n.o.parent||n.gone)return false;n.pose={...REST,...p(n,e.t)};return e.t<d}));else K.at(t0,()=>{if(n.o.parent)n.pose={...REST,...p}});
  K.at(t0+d,()=>{if(n.o.parent)n.pose={...REST};n.full=full0});return d+.08}
 
+// DB-family flight: bright edge, readable character, full flame envelope, short wake.
+const KI_PALETTES=Object.freeze({
+ base:{edge:0xa4d4ff,core:0xf1fcff,teeth:7,reach:1,flow:1,spread:1},
+ ssj:{edge:0xff9d15,core:0xffed85,teeth:7,reach:1.05,flow:1.05,spread:1.04},
+ ssb:{edge:0x2868ff,core:0x7ef3ff,teeth:8,reach:1.13,flow:1.04,spread:1.03},
+ ssg:{edge:0xf22138,core:0xff9960,teeth:5,reach:.88,flow:.77,spread:.96},
+ ui:{edge:0xadbfff,core:0xffffff,teeth:5,reach:.63,flow:.65,spread:.95},
+ ego:{edge:0x951df8,core:0xe88dff,teeth:6,reach:1.18,flow:.82,spread:1.08},
+ ssj4:{edge:0xf35465,core:0xffcb65,teeth:7,reach:1.08,flow:.94,spread:1.07},
+});
+const FIG_KI=new Map(Object.entries({goku_ssj:"ssj",vegeta_super:"ssj",vegeta_majin:"ssj",goku_ssb:"ssb",goku_blue:"ssb",vegeta_blue:"ssb",goku_god:"ssg",vegeta_god:"ssg",goku_ui:"ui",vegeta_ego:"ego",goku_ssj4:"ssj4"}));
+function flightForm(n,style){
+ // Read the flyer, not the summoner. A skin only counts while its styled figure is the one on screen.
+ const f=n.kiForm??style.form??FIG_KI.get(n.fig)??(n.fig==="goku"&&(n.skin==="goku_god"||n.skin==="goku_ssj4")?FIG_KI.get(n.skin):"base");
+ return Object.hasOwn(KI_PALETTES,f)?f:"base";
+}
+// Measure the actual head and hair in actor space, not the nominal fighter height.
+function headKiBounds(K,n){
+ const T=K.T,o=n.o,root=n.b?.head||o,points=[],point=new T.Vector3();
+ o.updateWorldMatrix(true,true);
+ const inv=o.matrixWorld.clone().invert(),mx=new T.Matrix4();
+ let top=-Infinity;
+ root.traverseVisible(m=>{
+  if(!m.isMesh||!m.geometry||!m.material||[m.material].flat().every(mt=>mt.transparent))return;
+  const pos=m.geometry.attributes.position;if(!pos)return;
+  mx.multiplyMatrices(inv,m.matrixWorld);
+  for(let j=0;j<pos.count;j++){point.fromBufferAttribute(pos,j).applyMatrix4(mx);top=Math.max(top,point.y);points.push(point.y,point.x*point.x+point.z*point.z);}
+ });
+ if(!Number.isFinite(top))return {top:(n.h||1.65)*1.17,radius:(n.h||1.65)*.19};
+ let radius=0;for(let j=0;j<points.length;j+=2)if(points[j]>top-.46)radius=Math.max(radius,points[j+1]);
+ return {top,radius:Math.sqrt(radius)};
+}
+function dragonKi(K,style){
+ const T=K.T,steps=28,
+  rings=[[-.10,.09,.03],[-.02,.34,.66],[.18,.43,1],[.49,.49,1],[.86,.52,1],[1.17,.49,1],[1.45,.435,.98],[1.66,.405,.98],[1.84,.34,.96],[2.01,.215,.80],[2.19,.11,.53],[2.31,.012,.05]],
+  wakeRows=[[.20,.29,.02],[-.10,.32,.45],[-.33,.26,.52],[-.54,.19,.44],[-.77,.11,.31],[-1.01,.049,.16],[-1.19,.003,0]];
+ const edgeColor=new T.Color(),coreColor=new T.Color(),color=new T.Color();
+ const build=(rows,cols,loop,side,materialAlpha,order)=>{
+  const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array(rows*cols*3),3).setUsage(T.DynamicDrawUsage),
+   c=new T.BufferAttribute(new Float32Array(rows*cols*4),4).setUsage(T.DynamicDrawUsage),indices=[];
+  for(let r=0;r<rows-1;r++)for(let j=0;j<(loop?cols:cols-1);j++){
+   const a=r*cols+j,b=r*cols+(j+1)%cols;indices.push(a,a+cols,b,b,a+cols,b+cols);
+  }
+  g.setIndex(indices);g.setAttribute('position',p);g.setAttribute('color',c);
+  const m=K.BM(0xffffff,materialAlpha);m.side=side;m.vertexColors=true;m.depthWrite=false;
+  const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;mesh.castShadow=false;mesh.renderOrder=order;
+  return {mesh,p,c};
+ };
+ let a;
+ return (n,t,k)=>{
+  if(!a){
+   const root=K.group(),back=build(rings.length,steps,true,T.BackSide,.97,0),front=build(rings.length,steps,true,T.FrontSide,.96,1),
+    wake=build(wakeRows.length,5,false,T.DoubleSide,.62,0);
+   const flames=build(2,11,false,T.DoubleSide,.91,0);root.add(wake.mesh,back.mesh,front.mesh,flames.mesh);root.userData.dbzFlightAura=true;root.userData.dbzFigure=style.id;root.userData.owner=n.o.uuid;
+   a={root,wake,back,front,flames,center:K.V(0,0,0),old:K.V(0,0,0),forward:K.V(0,1,0),side:K.V(1,0,0),view:K.V(0,0,1),localView:K.V(0,0,1),q:new T.Quaternion(),v:K.V(0,0,0),pt:K.V(0,0,0),end:K.V(0,0,0),started:false,head:headKiBounds(K,n)};
+   K.add(root,()=>!!n.o.parent&&!n.gone);
+  }
+  const {root,wake,back,front,flames,center,old,forward,side,view,localView,q,v,pt,end}=a,st=S3._st();
+  const form=flightForm(n,style),pal=KI_PALETTES[form];
+  edgeColor.setHex(pal.edge);coreColor.setHex(pal.core);
+  n.o.updateMatrixWorld(true);n.o.getWorldQuaternion(q);
+  center.copy(n.o.position);center.y+=(n.h||1.5)*.48;
+  st.cam.getWorldDirection(view).negate();
+  localView.copy(view).applyQuaternion(q.clone().invert());
+  root.position.copy(n.o.position);const sy=(n.h||1.65)/1.5,sx=Math.sqrt(sy)*(style.width||1)*pal.spread;
+  if(a.started){v.copy(center).sub(old);if(v.lengthSq()>.000001)forward.lerp(v.normalize(),.72).normalize()}
+  else {forward.set(Math.sin(n.o.rotation.y)*.2,1,Math.cos(n.o.rotation.y)*.2).normalize();a.started=true}
+  old.copy(center);side.crossVectors(forward,view).normalize();if(side.lengthSq()<.01)side.set(1,0,0);
+  const ignite=clamp01(.55+t/.10),fade=clamp01((1-k)*7),power=ignite*fade,phase=st.rm?0:t*9.5*pal.flow;
+  const headTop=a.head.top+Math.max(.095,sy*.09),headWidth=a.head.radius+.065*sy;
+  for(let row=0;row<rings.length;row++){
+   const [y,R,A]=rings[row];
+   for(let j=0;j<steps;j++){
+    const h=j/steps*Math.PI*2,cs=Math.cos(h),sn=Math.sin(h),light=clamp01(1-Math.abs(cs*localView.x+sn*localView.z));
+    // Jagged tongues are broad enough to read at stage pixel size, with no strobing particles.
+    const tongue=Math.pow(.5+.5*Math.cos(h*pal.teeth+phase*.52+row*.90),3);
+    const profile=row>=7?[1,1,.66,.39,.04][row-7]:0;
+    const radius=Math.max(R*sx,headWidth*profile*1.19);
+    const r=radius*(.91+.26*tongue+Math.sin(h*3-phase+row*.88)*.085);
+    const wrapY=row>=7?Math.max(y*sy,headTop+[-.28,.065,.16,.235,.32][row-7]*sy):y*sy;
+    const H=wrapY+(row>2?1:0)*tongue*(row>=9?.20:row>5?.17:.20)*pal.reach*sy-(row<3?.07*tongue*sy:0);
+    v.set(r*cs,H,r*sn).applyQuaternion(q);
+    // Let the scene depth hide any below-floor flame during a steep bank; do not flatten the crown.
+    const at=row*steps+j,edge=Math.pow(light,3.1),flare=Math.pow(tongue,1.45)*Math.sqrt(light);
+    color.copy(edgeColor).lerp(coreColor,clamp01(.24+.64*edge+.53*flare));
+    back.p.setXYZ(at,v.x,v.y,v.z);front.p.setXYZ(at,v.x,v.y,v.z);
+    back.c.setXYZW(at,color.r,color.g,color.b,power*A*(row>=7?.22+.68*edge+.13*flare:.15+.63*edge+.18*flare));
+    front.c.setXYZW(at,color.r,color.g,color.b,power*A*(row>=7?.045+.73*edge+.18*flare:.024+.64*edge+.28*flare));
+   }
+  }
+  for(let i=0;i<wakeRows.length;i++){
+   const [d,width,alpha]=wakeRows[i];pt.copy(center).sub(root.position).addScaledVector(forward,(d*(.90+k*.20)-.60)*sy).addScaledVector(view,-.17);
+   pt.y=Math.max(.026-root.position.y,pt.y);end.copy(pt).add(root.position);
+   for(let j=0;j<5;j++){
+    v.copy(pt).addScaledVector(side,width*sx*[-1,-.68,0,.68,1][j]);const at=i*5+j;
+    wake.p.setXYZ(at,v.x,v.y,v.z);
+    const c=j===0||j===4?edgeColor:coreColor;
+    wake.c.setXYZW(at,c.r,c.g,c.b,power*alpha*clamp01((t-.045)*8)*[0,.66,.95,.66,0][j]);
+   }
+  }
+  // Broad tapered flame tongues along the bright outer rim of both sides, not motes.
+  const yaw=Math.atan2(localView.z,localView.x)+Math.PI/2;
+  for(let j=0;j<11;j++){
+   const h=yaw+(j<5?0:Math.PI),J=j<5?j:j-6,sep=j===5,high=(J===1||J===3),cs=Math.cos(h),sn=Math.sin(h);
+   const f=st.rm?0:.075*Math.sin(phase+J*1.7+(j<5?0:1.3));
+   const y=.18+J*.335, radius=(J===4?.33:.48)+f;
+   for(let r=0;r<2;r++){
+    const far=r?(high?.22:.025):-.065, hgt=r?(high?.44:.10)*pal.reach:0, at=r*11+j;
+    v.set((radius+far)*cs*sx,(y+hgt)*sy,(radius+far)*sn*sx).applyQuaternion(q);
+    if(sep)v.set(0,.89*sy,0).applyQuaternion(q);
+    // Like the body shell, the flame tongues retain their geometry through rolls.
+    flames.p.setXYZ(at,v.x,v.y,v.z);
+    flames.c.setXYZW(at,r?edgeColor.r:coreColor.r,r?edgeColor.g:coreColor.g,r?edgeColor.b:coreColor.b,sep?0:power*(r?(high?.49:.075):.39));
+   }
+  }
+  for(const g of [back,front,wake,flames])g.p.needsUpdate=g.c.needsUpdate=true;
+  root.userData.stats={k,anchor:center.toArray(),tail:end.toArray(),fullWrap:true,form,headTop:a.head.top,headWidth:a.head.radius,crownFloor:headTop+.065*sy};
+ };
+}
+
+// Call this after posing when a move already owns the actor\u0027s flight path (e.g. the Ginyu Force).
+function kiFlight(K,n,t,k,style={}){if(!n||!n.o||!n.o.parent||n.gone)return;if(!n.dbzFlightAura)n.dbzFlightAura=dragonKi(K,style);n.dbzFlightAura(n,t,k);}
+
 // ----- the exits -----
 const KIND={
  // on foot, at a pace (o.speed m/s); o.bob for a heavy tread, o.dust for footfall dust
@@ -85,6 +208,8 @@ const KIND={
   K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/dur),u=o.ease==='out'?easeOut(k):easeIn(k);n.o.position.copy(a).addScaledVector(d,D*u);n.o.position.y=a.y+H*(o.ease==='out'?easeOut(k):Math.pow(k,1.4))+(o.bob?Math.sin(e.t*o.bob)*.08:0);
    if(o.tilt!==false)n.o.rotation.x=(o.tilt||.35)*Math.min(1,k*3);if(o.flap)o.flap(n,e.t,k);if(o.trail&&Math.random()<.7){const q=n.o.position.clone().add(K.V(0,(n.h||1.7)*.45,0));puff(K,q,o.trail,.12*(o.trailS||1),.45,K.V(0,0,0))}
    if(o.tick)o.tick(n,e.t,k);if(k>=1)gone(n);return k<1})},
+ // Opt-in only: DBZ/DB Super exits use ki instead of dust. Other flyers keep their normal effects.
+ kiFly(K,n,me,o){KIND.fly(K,n,me,{...o,lift:false,trail:null,tick:(n,t,k)=>{if(o.tick)o.tick(n,t,k);kiFlight(K,n,t,k,o.ki||{})}})},
  // psychic / zero-gravity float: drifts up slowly with a soft glow round them, turning lazily
  float(K,n,me,o){o.d=o.d||1.6;o.h=o.h||5;o.dist=o.dist||4;o.ease='in';o.tilt=false;o.lift=false;const col=o.col||0x7af0a0;
   const r=new K.T.Mesh(new K.T.IcosahedronGeometry(.55,1),K.BM(col,.18));r.castShadow=false;r.scale.set(1,(n.h||1.7)/1.1,1);K.add(r,(e)=>{if(!n.o.parent)return false;r.position.copy(n.o.position).add(K.V(0,(n.h||1.7)*.5,0));return true});
@@ -128,5 +253,5 @@ S3.ex=function(K,n,me,t0,kind,o={}){K.at(t0,()=>{if(!n||!n.o||!n.o.parent||n.gon
  // the figure on stage, it is taken off 6 s later
  K.at(t,()=>{if(!n.o.parent||n.gone)return;try{(KIND[kind]||KIND.walk)(K,n,me,o)}catch(e){console.warn('stage exit',e);n.o.parent&&n.o.parent.remove(n.o);return}
   K.at(6,()=>{if(n.o.parent&&!n.stay){console.warn('stage exit backstop',n.fig);K.dust(n.o.position.clone(),2,.15,0xcfcfd8,.3);n.o.parent.remove(n.o)}})})})};
-S3.ex.kinds=KIND;S3.ex.puff=puff;S3.ex.dust=dustKick;S3.ex.ghost=ghost;S3.ex.fadeTo=fadeTo;S3.ex.streak=streak;S3.ex.pre=PRE;
+S3.ex.kinds=KIND;S3.ex.kiFlight=kiFlight;S3.ex.puff=puff;S3.ex.dust=dustKick;S3.ex.ghost=ghost;S3.ex.fadeTo=fadeTo;S3.ex.streak=streak;S3.ex.pre=PRE;
 })();

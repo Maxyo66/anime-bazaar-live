@@ -105,10 +105,11 @@ const GF={ginyu:ginyuBuild,jeice:jeiceBuild,burter:burterBuild,recoome:recoomeBu
 F.ginyu={height:1.95,build:K=>ginyuBuild(K)};
 // a member of the force flies in (they all fly), does their part, and flies off up and away
 function member(K,me,foe,kind,spot,t0,stay,act){const o0=me.o;const {g,b}=(()=>{const g=GF[kind](K);return {g,b:g.userData.b}})();if(S3.addNeck)S3.addNeck(K,g);g.traverse(x=>{if(x.isMesh)x.castShadow=true});
+ const ginyuH={ginyu:1.95,jeice:1.83,burter:2.09,recoome:2.34,guldo:1.24};const flyer={o:g,b,h:ginyuH[kind]||1.75};
  const from=spot.clone().add(K.V(1.5,4,-2));g.position.copy(from);g.visible=false;
  K.at(t0,()=>{g.visible=true;K.add(g,(e,dt)=>{const t=e.t;const k=ease(clamp01(t/.45)),out=clamp01((t-.45-stay)/.5);const p=from.clone().lerp(spot,k);if(out>0)p.add(K.V(out*out*1.5,out*out*5,out*-1.5));g.position.copy(p);
    const d=out>0?K.V(1,0,-1):foe.pos.clone().sub(p);g.rotation.y=Math.atan2(d.x,d.z);g.rotation.x=out>0?-.4*out:k<1?.3*(1-k):0;b.lL.rotation.x=k<1||out>0?-.4:0;b.lR.rotation.x=k<1||out>0?.2:0;
-   if(t>.45&&out<=0&&act)act(g,b,t-.45);if(out>0&&t-.45-stay<.05){for(const a of ['aR','aL','aRf','aLf'])b[a].rotation.set(0,0,0);b.body.rotation.set(0,0,0)}return out<1})})}
+   if(t>.45&&out<=0&&act)act(g,b,t-.45);if(out>0&&t-.45-stay<.05){for(const a of ['aR','aL','aRf','aLf'])b[a].rotation.set(0,0,0);b.body.rotation.set(0,0,0)}if(out>0&&out<1&&S3.ex?.kiFlight)S3.ex.kiFlight(K,flyer,out*.5,out,{id:kind,width:kind==='recoome'?1.12:1});return out<1})})}
 
 // Crusher Ball (Jeice): Jeice flies in beside Ginyu, throws his right hand up; a red ball of ki swells over his palm
 // and he hurls it overarm; it streaks into the enemy and bursts

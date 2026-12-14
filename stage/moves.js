@@ -162,14 +162,58 @@ MV.nobara=(K,me,foe)=>{const p=side(K,me,1.2,.1);const n=summon(K,'nobara',p.clo
     for(let i=0;i<3;i++)K.at(i*.12,()=>K.ring(K.chest(foe),0xa6b4ff,1.8,.45,.6));K.knock(foe,1.2)}}
   else{if(!e.ex){e.ex=1;S3.ex(K,n,me,.0,'walk',{speed:3.4})}return !!n.o.parent&&!n.gone}return true});
  return .75};
-// Panda: Gorilla Core: Panda bounds in, his core switches and his arms bulk up, his big furred fist slams into the enemy
-// and the Drumming Beat shockwave passes straight through them, bursting out of their far side in rings and dust.
-MV.panda=(K,me,foe)=>{const start=side(K,me,1.7,-.2),at=side(K,foe,.3,-.85);const p=summon(K,'panda',start,K.toward(me));let hit=false;
- K.add(p.o,(e)=>{if(e.t<.5){p.o.position.lerpVectors(start,at,ease(e.t/.5));p.o.position.y=Math.abs(Math.sin(e.t*10))*.15;legs(p.b,e.t,1)}
-  else if(e.t<.75){legs(p.b,0,0);const s=1+clamp01((e.t-.5)/.15)*.35;p.b.aL.scale.set(s,1,s);p.b.aR.scale.set(s,1,s);p.b.aR.rotation.x=-1.6;
-   if(e.t>.68&&!hit){hit=true;K.impact(.13,2.4);K.knock(foe,4,1);const back=K.chest(foe);for(let i=0;i<4;i++)K.at(.05*i,()=>{const r=K.ring(back.clone().add(K.V(0,0,-K.toward(me)*(.4+i*.35))),0xffffff,1+i*.4,.35,.45);});K.dust(foe.pos.clone().add(K.V(0,0,-K.toward(me)*.8)),8,.3)}}
-  else{if(!e.ex){e.ex=1;p.b.aR.rotation.x=0;S3.ex(K,p,me,0,'walk',{speed:2.8,bob:.07,dust:true,rate:8})}return !!p.o.parent&&!p.gone}return true});
- return .68};
+// Panda: a weighty approach, a visible Gorilla Core change, then a single Drumming Beat strike.
+// Pose and effects only: preserve the .68 hit time, impact, knockback and card rules.
+MV.panda=(K,me,foe)=>{
+ const start=side(K,me,1.58,-.23),forward=K.V(0,0,K.toward(me));forward.subVectors(foe.pos,start).setY(0).normalize();
+ const at=foe.pos.clone().addScaledVector(forward,-1.04),p=summon(K,'panda',start,K.toward(me)),b=p.b;
+ if(S3.addNeck)S3.addNeck(K,p.o);
+ let hit=false,shift=false;
+ const pose=(t)=>{
+  const run=clamp01(t/.41),k=1-Math.pow(1-run,2),step=ease(clamp01((t-.44)/.23)),rec=ease(clamp01((t-.71)/.21));
+  p.o.position.lerpVectors(start,at,k).addScaledVector(forward,.20*step);p.o.position.y=run<1?Math.abs(Math.sin(run*Math.PI*2))*.08*(1-run):0;
+  const target=K.chest(foe),v=target.clone().sub(p.o.position);p.o.rotation.y=Math.atan2(v.x,v.z);
+  const crouch=Math.sin(Math.PI*clamp01((t-.35)/.45));b.body.position.y=.72-.106*crouch;
+  b.body.rotation.set(.12*(1-run)+.11*crouch,0,-.042*Math.sin(run*4*Math.PI)*(1-run));
+  const gait=Math.sin(run*3.82*Math.PI)*(1-run);b.lL.rotation.x=.71*gait;b.lR.rotation.x=-.71*gait;
+  b.lL.rotation.z=-.12*step*(1-rec);b.lR.rotation.z=.12*step*(1-rec);
+  const coil=ease(clamp01((t-.36)/.17))*(1-rec);
+  b.head.rotation.set(-.12*crouch,0,0);
+  b.aL.rotation.set(.43*gait-.54*coil,0,-.15-.27*coil);b.aLf.rotation.x=-.20-.91*coil;
+  b.aR.rotation.set(-.43*gait+.38*coil,0,.15+.30*coil);b.aRf.rotation.x=-.27-.99*coil;
+  if(t>=.49){
+   const w=ease(clamp01((t-.49)/.18))*(1-rec);
+   p.o.updateMatrixWorld(true);const q=K.chest(foe).addScaledVector(forward,-.16),end=b.body.worldToLocal(q);
+   const U=b.aR.position,axis=end.clone().sub(U),d=Math.max(.16,Math.min(.827,axis.length()));axis.normalize();
+   const u=.365,f=.489,reach=(u*u-f*f+d*d)/(2*d),r=Math.sqrt(Math.max(0,u*u-reach*reach));
+   const pole=K.V(.84,-.36,.03);pole.addScaledVector(axis,-axis.dot(pole)).normalize();
+   const E=U.clone().addScaledVector(axis,reach).addScaledVector(pole,r),W=U.clone().addScaledVector(axis,d),down=K.V(0,-1,0);
+   const qa=b.aR.quaternion.clone().setFromUnitVectors(down,E.clone().sub(U).normalize());
+   const qe=b.aRf.quaternion.clone().setFromUnitVectors(down,W.sub(E).normalize());
+   b.aR.quaternion.slerp(qa,w);b.aRf.quaternion.slerp(qa.clone().invert().multiply(qe),w);
+  }
+ };
+ K.add(p.o,(e)=>{
+  if(e.t<.96){
+   if(e.t>=.40&&!shift){shift=true;b.setPandaCore(true);
+    const fx=K.glow(.49,0x826095,.34);fx.castShadow=false;fx.position.copy(p.o.position).add(K.V(0,1.17,0));
+    K.add(fx,x=>{fx.scale.setScalar(.80+x.t*4);fx.material.opacity=.34*Math.max(0,1-x.t/.19);return x.t<.19});
+   }
+   pose(e.t);
+   if(e.t>=.68&&!hit){hit=true;p.o.updateMatrixWorld(true);
+    const contact=b.fistR.getWorldPosition(K.V());p.o.userData.pandaImpact=contact.toArray();p.o.userData.pandaTarget=K.chest(foe).addScaledVector(forward,-.16).toArray();
+    K.impact(.13,2.4);K.knock(foe,4,1);
+    for(let i=0;i<4;i++)K.at(.05*i,()=>K.ring(contact.clone().addScaledVector(forward,.14+i*.32),0xe0c9e6,1+i*.4,.35,.45));
+    K.dust(foe.pos.clone().addScaledVector(forward,.8),8,.30);
+   }
+  }else{if(!e.ex){e.ex=1;b.setPandaCore(false);b.body.position.y=.72;b.body.rotation.set(0,0,0);b.head.rotation.x=0;
+   b.aL.rotation.set(0,0,-.14);b.aR.rotation.set(0,0,.14);b.aLf.rotation.x=b.aRf.rotation.x=-.16;b.lL.rotation.z=b.lR.rotation.z=0;
+   S3.ex(K,p,me,0,'walk',{speed:2.8,bob:.07,dust:true,rate:8});
+  }return !!p.o.parent&&!p.gone}
+  return true;
+ });
+ return .68;
+};
 // Maximum Output: Blue: a huge Blue swells over the enemy, space bending in toward it, and tears great slabs of ground up
 // that spiral in and are crushed into it before it collapses shut.
 MV.max_blue=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:-.15,twist:.3,crouch:.1,lL:.2,lR:-.15}],[1.12,{lean:-.2,twist:.42,crouch:.16,lL:.26,lR:-.18}],[1.28,{lean:.22,twist:-.32,crouch:.1,lL:-.32,lR:.26}],[1.85,{}]]);K.pose(me,{aR:-2.0,aRf:-.2},1.4);fingers(K,me,'point',1.4);const o=K.glow(.1,0x2f6dff,.92);o.add(K.glow(.06,0x061238));const slabs=[];
