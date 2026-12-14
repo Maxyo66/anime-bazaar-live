@@ -92,13 +92,55 @@ F.tsukishima={height:1.86,build:K=>{const {g,b}=person(K,{top:WHITE,pants:0x1a1a
  // the book (dark green cover, cream pages) and the bookmark blade (hidden until drawn)
  const bk=K.group(K.box(.2,.26,.04,0x2a4a3a,0,0,0),K.box(.19,.25,.03,0xf0e8d0,.008,0,.006));bk.position.set(0,-.32,.06);bk.rotation.x=-.3;b.aLf.add(bk);b.book=bk;
  const bm=K.group(K.box(.04,.16,.04,0x5a2a1a,0,.04,0));for(let i=0;i<8;i++){const sg=K.box(.06,.12,.016,0xe8dcb8,.006*i*i*.12,-.06-i*.11,0);sg.rotation.z=-i*.035;bm.add(sg)}bm.position.y=-.38;bm.rotation.x=-1.2;bm.visible=false;b.aRf.add(bm);b.blade=bm;return g}};
-// Jackie: dark skin, long black hair in a high tail under a cap, a white outfit, and Dirty Boots: knee-high black
-// boots with shaggy fur tops; the dirtier they get, the stronger she kicks
-F.jackie={height:1.72,build:K=>{const S2=0x7a4a30;const {g,b}=person(K,{top:WHITE,pants:WHITE,sleeve:S2,cuff:S2,skin:S2,hand:S2,shoe:0x141414,eye:0x2a1a10,brow:0x101010});
- b.body.add(K.box(.37,.2,.23,S2,0,.1,0),K.box(.39,.06,.25,0x2a2a2a,0,.21,0));
- for(const k of [b.lLk,b.lRk])if(k){k.add(K.box(.16,.36,.18,0x141414,0,-.16,.01));for(let i=0;i<6;i++){const a=i/6*Math.PI*2;k.add(K.ball(.05,i%2?0x3a3028:0x4a4036,Math.cos(a)*.08,.04,Math.sin(a)*.09,0))}}
- b.head.add(K.cyl(.17,.18,.09,0xf2f2ec,0,.34,0,10),K.box(.26,.02,.14,0xf2f2ec,0,.3,.16));
- b.hair=K.group(crown(K,0x101010));b.hair.add(strand(K,0x101010,[[0,.32,-.17],[0,.2,-.3],[0,-.1,-.32],[0,-.4,-.28]],.06,.02));for(const sd of [-1,1])b.hair.add(strand(K,0x101010,[[sd*.15,.28,.04],[sd*.16,.14,.07]],.035,.01));b.head.add(b.hair);return g}};
+// Jackie (her look in the Lost Agent fight against Renji, as on the Dirty Boots card): tall, dark brown skin, straight
+// black hair cut in a chin-length bob with the fringe swept to one side, brown eyes, full lips; a black peaked officer's
+// cap with white piping; a short white jacket with thick white fur at the collar, shoulders, hem and cuffs over a black
+// band top (bare midriff); black gloves; white cargo trousers with grey wraps and a black strap round the thighs; white
+// boots. Ichigo's power gave her Fullbring a silver motorbike exhaust on her right shoulder (a rounded muffler with two
+// pipes curving up past her head) and a short tailpipe on her left hip. In the fight the pipes spew black sludge that
+// coats her body (Dirty Boots: the dirtier she is, the harder she kicks). Sludge-coatable parts carry userData.sl.
+F.jackie={height:1.74,build:K=>{const SV=0xaab0bc,SV2=0x6e747e,SKJ=0x6a4330,SKJ2=0x553424,GLV=0x18181c,W2=0xdedee4,GR=0x9a9aa6,GR2=0x7a7a86,FURJ=0xf4f4f0,FURJ2=0xdcdcd6;
+ const {g,b}=person(K,{top:SKJ,pants:WHITE,sleeve:WHITE,cuff:WHITE,skin:SKJ,hand:GLV,shoe:WHITE,eye:0x3a2214,brow:0x0c0c0e,mouth:0x4a2420,hip:.8,legH:.76,bw:.33,bd:.2});
+ const sl=(m,k)=>{m.userData.sl=k;return m};
+ // torso: the cropped jacket (chest), black band top just under it, bare midriff, black belt over the trouser top
+ b.body.add(sl(K.box(.37,.25,.235,WHITE,0,.47,0),3),sl(K.box(.29,.1,.06,WHITE,0,.47,.115),3),sl(K.box(.345,.05,.215,GLV,0,.335,0),3),
+  sl(K.box(.36,.12,.225,WHITE,0,.06,0),2),sl(K.box(.37,.045,.235,GLV,0,.13,0),2),K.box(.05,.04,.012,SILV,0,.13,.12));
+ b.body.add(sl(K.box(.03,.22,.012,W2,0,.47,.149),3));// jacket opening line between the fronts
+ // fur: a thick ruff round the neck and over the shoulders, a row along the jacket hem
+ for(let i=0;i<13;i++){const a=i/12*Math.PI*1.2-Math.PI*.1;b.body.add((K.ball(.06,i%2?FURJ:FURJ2,Math.cos(a)*.17,.6+Math.sin(i*1.9)*.012,-Math.sin(a)*.12+.01,0)))}
+ for(const sd of [-1,1])for(let i=0;i<3;i++)b.body.add((K.ball(.055,i%2?FURJ2:FURJ,sd*(.17+i*.045),.585-i*.012,(i-1)*.04,0)));
+ for(let i=0;i<9;i++){const x=-.17+i*.0425;b.body.add(K.ball(.042,i%2?FURJ:FURJ2,x,.345,.11-Math.abs(x)*.12,0))}
+ // sleeves: white, with fur cuffs at the wrists; black gloves
+ for(const a of [b.aL,b.aR]){a.children.forEach(m=>{if(m.isMesh)sl(m,3)});a.add(sl(K.box(.17,.12,.18,WHITE,0,-.04,0),3))}
+ for(const f of [b.aLf,b.aRf]){f.children.forEach(m=>{if(m.isMesh&&m.material.color.getHex()===WHITE)sl(m,3)});for(let i=0;i<5;i++){const a=i/5*Math.PI*2;f.add(K.ball(.045,i%2?FURJ:FURJ2,Math.cos(a)*.06,-.25,Math.sin(a)*.065,0))}}
+ // legs: white cargo trousers, side pockets, grey wraps and a black strap round each thigh; white boots
+ for(const [l,k,ft,sd] of [[b.lL,'lLk','lLft',-1],[b.lR,'lRk','lRft',1]]){l.children.forEach(m=>{if(m.isMesh)sl(m,2)});const H=.76;
+  l.add(sl(K.box(.2,.075,.22,GR,0,-.2,0),2),sl(K.box(.205,.06,.225,GR2,0,-.27,0),2),sl(K.box(.198,.035,.218,GLV,0,-.33,0),2),sl(K.box(.03,.11,.07,W2,sd*.095,-.12,.02),2));
+  const sh=b[k];sh.children.forEach(m=>{if(m.isMesh)sl(m,1)});sh.add(sl(K.box(.175,H*.4,.195,WHITE,0,-H*.27,0),1),sl(K.box(.185,.04,.205,W2,0,-H*.08,0),1));
+  const f=b[ft];f.clear();f.add(sl(K.box(.17,.08,.27,WHITE,0,.0,.05),1),sl(K.box(.18,.03,.29,GR2,0,-.045,.05),1),sl(K.box(.15,.06,.08,W2,0,.01,.17),1))}
+ // face: darker nose, fuller lips, lashes
+ b.head.add(K.box(.034,.038,.02,SKJ2,0,.115,.142),K.box(.075,.022,.02,0x5a2a24,0,.055,.136));for(const x of [-.065,.065])b.head.add(K.box(.07,.012,.022,0x0c0c0e,x,.19,.137));
+ // hair: chin-length straight bob (crown, sides falling to the jaw, back to the nape), fringe swept to her left
+ b.hair=K.group(crown(K,0x0e0e10));
+ for(let i=0;i<9;i++){const a=-Math.PI*.9+i/8*Math.PI*.8;const x=Math.cos(a)*.17,z=Math.sin(a)*.16-.02;b.hair.add(strand(K,i%2?0x16161a:0x0e0e10,[[x*.8,.34,z*.8],[x*1.12,.2,z*1.12],[x*1.15,.06,z*1.12],[x*1.08,-.02,z*1.05]],.06,.03))}
+ for(const sd of [-1,1])for(let j=0;j<2;j++)b.hair.add(strand(K,0x0e0e10,[[sd*.13,.33,.07-j*.05],[sd*.165,.2,.09-j*.05],[sd*.17,.06,.085-j*.05],[sd*.16,-.01,.07-j*.05]],.05,.022));
+ for(let i=0;i<4;i++){const x=.09-i*.05;b.hair.add(strand(K,0x0e0e10,[[x+.02,.36,.1],[x-.02,.3,.15],[x-.06,.24,.155],[x-.08,.2,.15]],.032,.012))}
+ b.head.add(b.hair);
+ // the black peaked officer's cap: tall front crown, white piping, black peak, a small silver badge
+ const cap=K.group(K.cyl(.205,.168,.12,0x22222a,0,.39,0,12),K.cyl(.17,.17,.03,0x101014,0,.345,0,12),K.cyl(.208,.208,.016,0xf0f0ea,0,.452,0,12),K.cyl(.196,.196,.014,0x22222a,0,.458,0,12),K.box(.3,.08,.03,0x22222a,0,.43,.16));
+ {const pk=K.box(.27,.02,.14,0x0e0e12,0,.336,.205);pk.rotation.x=.28;cap.add(pk);const pe=K.box(.27,.022,.016,0xf0f0ea,0,.317,.272);pe.rotation.x=.28;cap.add(pe);cap.add(K.box(.31,.016,.034,0xf0f0ea,0,.473,.162));cap.add(K.box(.055,.045,.014,SILV,0,.41,.178))}
+ cap.rotation.x=-.08;b.head.add(cap);b.cap=cap;
+ // the shoulder exhaust: a rounded silver muffler sitting on the back of her right shoulder, two pipes curving up past
+ // her head and flaring at the tips (sludge blasts out of them); the short tailpipe on her left hip
+ const ex=K.group();ex.position.set(.2,.6,-.1);
+ {const m=K.cyl(.09,.09,.3,SV,0,.05,0,10);ex.add(m);const cap1=K.ball(.09,SV,0,.2,0,1);cap1.scale.y=.5;ex.add(cap1);for(let i=0;i<3;i++)ex.add(K.cyl(.093,.093,.012,SV2,0,-.05+i*.08,0,10));
+  ex.add(K.box(.05,.16,.02,0x5a5e68,0,.05,.088));
+  const pipe=(x,z,segs)=>{let par=ex,py=.22;for(const [len,rz,rx] of segs){const sg=K.group();sg.position.set(par===ex?x:0,py,par===ex?z:0);sg.rotation.set(rx,0,rz);sg.add(K.cyl(.032,.032,len,SV,0,len/2,0,8),K.cyl(.035,.035,.012,SV2,0,.01,0,8));par.add(sg);par=sg;py=len}
+   const tip=K.cyl(.05,.034,.06,SV,0,py+.02,0,8);par.add(tip);const hole=K.cyl(.036,.036,.01,0x1a1a1e,0,py+.052,0,8);par.add(hole);const mk=K.group();mk.position.y=py+.06;par.add(mk);return mk};
+  b.pipeTips=[pipe(.035,.02,[[.12,-.1,0],[.15,.3,-.12],[.1,-.05,-.12]]),pipe(-.035,-.03,[[.1,-.16,0],[.13,.36,-.15],[.08,0,-.18]])]}
+ b.body.add(ex);b.exhaust=ex;
+ {const hp=K.group(K.cyl(.035,.035,.24,SV,0,-.12,0,8),K.cyl(.045,.036,.05,SV,0,-.25,0,8),K.cyl(.032,.032,.01,0x1a1a1e,0,-.276,0,8));hp.position.set(-.2,.1,-.06);hp.rotation.set(.35,0,-.25);b.body.add(hp);b.hipPipe=hp}
+ return g}};
 // Riruka: short, pink hair in two long twin tails, a frilly dark gothic dress with a pink bow, a heart motif; she
 // shapes a heart with her fingers and a heart-shaped beam fires from it (Dollhouse lets her shut people inside things)
 F.riruka={height:1.52,build:K=>{const P=0xf07ab0,P2=0xd85a98;const {g,b}=person(K,{top:0x2a1a2a,pants:0x2a1a2a,shoe:0x2a1a2a,eye:0x9a3a6a,brow:P2,mouth:0xc86a7a});
@@ -227,14 +269,39 @@ MV.xc_book=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,1.8,-1.6),spot=FR(K,me,1.2
  K.at(1.6,()=>{const c=K.chest(foe);K.impact(.08,1.4);K.ring(c,0xf4ecd8,1,.25,.6);K.pose(foe,{crouch:.2,lean:.2},.5)});
  K.lamp(0xf0e0b0,(e)=>e.t<1.9&&[K.chest(foe),e.t<.7?0:e.t<1.6?.3:Math.max(0,.3-(e.t-1.6)*1.0)],.35);
  K.at(1.95,()=>{n.pose={...REST};S3.ex(K,n,me,0,'shunpo',{pre:'nod',col:0xd8f0d8,d:.2})});return 1.6};
-// Dirty Boots (anime: Jackie's Fullbring - her boots grow fur and grime, and the dirtier she is, the harder she hits;
-// she fights with fast, heavy kicks): Jackie runs in, stamps so mud splashes up her boots, then a spinning hook kick
-MV.xc_boots=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,1.6,-1.6),spot=spotBy(K,me,foe,1.2,.4);const n=spawn(K,'jackie',ent,K.toward(me));n.rate=24;n.full=true;enterRun(K,n,ent,spot,0,.45);
- K.at(.46,()=>{face(n,foe.pos);swing(K,n,[[0,{...REST}],[.12,{lL:-.9,crouch:.1,aR:-.4,aL:-.4}],[.2,{lL:0,crouch:.28},'in'],[.38,{lR:-1.1,crouch:.18,twist:.35,lean:-.05,aR:-.8,aRz:-.3,aRf:-1.2,aL:-.8,aLz:.3,aLf:-1.2}],[.54,{lR:-1.75,twist:-.35,lean:-.38,crouch:.08,aR:-.3,aRz:-.7,aL:-.5,aLz:.6},'in'],[.62,{lR:-1.8,lean:-.42},'out'],[.82,{lR:-.5,twist:0,lean:-.1,crouch:.15}],[1.0,{...REST}]],{hold:.2,rate:32})});
- K.at(.66,()=>{const c=n.o.position.clone().setY(.06);for(let i=0;i<14;i++){const s=fxBox(K,.06,.06,.06,i%2?0x3a2a1a:0x5a4430,1);s.position.copy(c).add(K.V((Math.random()-.5)*.3,0,(Math.random()-.5)*.3));const v=K.V((Math.random()-.5)*2.5,1.5+Math.random()*2,(Math.random()-.5)*2.5);K.add(s,(e,dt)=>{v.y-=9.8*dt;s.position.addScaledVector(v,dt);if(s.position.y<.05)v.set(0,0,0);s.material.opacity=1-e.t/.8;return e.t<.8})}
-  n.o.traverse(m=>{if(m.isMesh&&m.material&&m.material.color&&m.material.color.getHex()===0x141414)m.material=K.M(0x2a1e14)})});
- K.at(1.0,()=>{const p=K.chest(foe);K.impact(.12,2.2);K.knock(foe,1.2,.3);K.ring(p,0xd8c8a8,1.2,.25,.6);spray(K,p,0x5a4430,1);streaks(K,p,f,8,0xe8d8b8)});
- K.at(1.5,()=>{n.pose={...REST};S3.ex(K,n,me,0,'run',{speed:13,lean:.5})});return 1.0};
+// Dirty Boots (anime, Jackie vs Renji: the exhaust pipes on her shoulder blast out black sludge that coats her whole
+// body; the dirtier she is the harder she hits; she stamps the ground so the rock around her cracks and topples, then
+// throws a huge kick). Jackie runs in, plants herself, the pipes spew sludge that rains down and blackens her from the
+// boots up, she lifts her knee and stamps (cracks, rock chunks, dust), then chambers and drives a high front kick into
+// the enemy, leaning back with her arms out for balance (hips square, no spin), sets her foot down and runs off
+MV.xc_boots=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,1.6,-1.6),spot=spotBy(K,me,foe,1.15,.3);const n=spawn(K,'jackie',ent,K.toward(me));n.rate=24;n.full=true;enterRun(K,n,ent,spot,0,.45);
+ const SLD=0x17120f,SLD2=0x2a2018,tips=()=>(n.b&&n.b.pipeTips||[]).map(m=>{n.o.updateMatrixWorld(true);return m.getWorldPosition(K.V())});
+ const coat=k=>n.o.traverse(m=>{if(m.isMesh&&m.userData.sl&&m.userData.sl<=k&&!m.userData.slDone){m.userData.slDone=1;m.material=K.M(m.userData.sl===1?SLD:m.userData.sl===2?0x1c1611:0x211a14)}});
+ K.at(.46,()=>{face(n,foe.pos);swing(K,n,[[0,{...REST}],[.12,{crouch:.12,aR:-.25,aRz:-.35,aL:-.25,aLz:.35,look:.15}],[.5,{crouch:.14,aR:-.3,aRz:-.4,aL:-.3,aLz:.4,look:.25}]],{hold:.1,rate:26,release:false})});
+ // the sludge: thick black gobs blast up out of both pipe tips with dark fumes, arc over and rain down onto her
+ K.at(.5,()=>{const T=tips();if(!T.length)return;for(let i=0;i<26;i++){const p0=T[i%T.length];const s=fxBox(K,.11,.1,.11,SLD,1);s.material=K.M(i%3?SLD2:0x46382a);if(i%2){const hl=K.box(.04,.03,.04,0x8a7a68,.03,.04,.03);hl.castShadow=false;s.add(hl)}s.position.copy(p0);const dl=i*.008;
+   const land=n.o.position.clone().add(K.V((Math.random()-.5)*.35,.15+Math.random()*1.25,(Math.random()-.5)*.3));const up=1.6+Math.random()*1.4,T1=.5+Math.random()*.15;
+   const v=land.clone().sub(p0).multiplyScalar(1/T1);v.y=(land.y-p0.y+4.9*T1*T1)/T1+up*.15;s.visible=false;
+   K.add(s,(e,dt)=>{if(e.t<dl)return true;s.visible=true;const t=e.t-dl;if(t<T1){v.y-=9.8*dt;s.position.addScaledVector(v,dt);s.rotation.x+=dt*6}else{s.position.y-=dt*.25;s.scale.setScalar(Math.max(.01,1-(t-T1)/.25))}return t<T1+.25})}
+  for(let j=0;j<8;j++){const p0=T[j%T.length];const pf=K.ball(.08,0x2a2622);pf.material=K.BM(0x2a2622,.7);pf.castShadow=false;pf.position.copy(p0);K.add(pf,(e)=>{const t=e.t-j*.04;if(t<0){pf.visible=false;return true}pf.visible=true;pf.position.y=p0.y+t*.9;pf.scale.setScalar(1+t*4);pf.material.opacity=Math.max(0,.65*(1-t/.6));return t<.6})}});
+ K.at(.76,()=>coat(1));K.at(.86,()=>coat(2));K.at(.96,()=>coat(3));
+ // drips running off her while she moves
+ K.at(1.0,()=>{for(let i=0;i<10;i++){const s=fxBox(K,.04,.07,.04,SLD,1);s.material=K.M(SLD);const off=K.V((Math.random()-.5)*.36,.25+Math.random()*1.0,(Math.random()-.5)*.26),dl=i*.11;s.visible=false;
+   K.add(s,(e,dt)=>{if(e.t<dl)return true;if(!s.visible){s.visible=true;s.position.copy(n.o.position).add(off)}s.position.y-=dt*(1.2+(e.t-dl)*6);return s.position.y>.04&&e.t-dl<.8})}});
+ // the stamp: knee up, then down hard - cracks run out from the boot, rock chunks and dust jump up, a dark stain
+ K.at(1.05,()=>swing(K,n,[[0,{crouch:.14,aR:-.3,aRz:-.4,aL:-.3,aLz:.4,lR:0,lRk:0,lean:0}],[.16,{lR:-1.15,lRk:1.35,crouch:.06,aR:-.55,aRz:-.55,aL:-.55,aLz:.55,lean:.05},'out'],[.22,{lR:-1.2,lRk:1.4}],[.3,{lR:-.05,lRk:.05,crouch:.24,lean:.12,aR:-.2,aRz:-.7,aL:-.2,aLz:.7},'in'],[.42,{lR:0,lRk:0,crouch:.2}]],{hold:.05,rate:30,release:false}));
+ K.at(1.35,()=>{const c=n.o.position.clone().setY(.03);K.impact(.05,1.2);K.dust(c,5,.11,0x5a4c3e,.8);K.scorch(c,.75,0x14100c,.55,4);
+  for(let i=0;i<7;i++){const a=i/7*Math.PI*2+Math.random()*.4,L=.7+Math.random()*.6;const cr=fxBox(K,L,.012,.05,0x0e0c0a,1);cr.material=K.M(0x0e0c0a);cr.castShadow=false;cr.rotation.y=-a;cr.position.copy(c).add(K.V(Math.cos(a)*L/2,.02,Math.sin(a)*L/2));cr.scale.x=.01;
+   K.add(cr,(e)=>{cr.scale.x=Math.min(1,e.t/.12);if(e.t>1.4)cr.scale.y=cr.scale.z=Math.max(.01,1-(e.t-1.4)/.4);return e.t<1.8})}
+  for(let i=0;i<8;i++){const sz=.045+Math.random()*.05;const r=K.ball(sz,i%2?0x4a3e34:0x5e5044);r.position.copy(c).add(K.V((Math.random()-.5)*.9,.05,(Math.random()-.5)*.9));const v=K.V((Math.random()-.5)*2.0,1.8+Math.random()*1.8,(Math.random()-.5)*2.0);
+   K.add(r,(e,dt)=>{v.y-=9.8*dt;r.position.addScaledVector(v,dt);r.rotation.x+=dt*5;r.rotation.z+=dt*4;if(r.position.y<sz){r.position.y=sz;v.multiplyScalar(.3);v.y=Math.abs(v.y)*.3}if(e.t>.6)r.scale.setScalar(Math.max(.01,1-(e.t-.6)/.25));return e.t<.85})}});
+ // the kick: knee chambered high, then the leg drives out level with the enemy's chest; she leans back, arms out
+ K.at(1.5,()=>{face(n,foe.pos);swing(K,n,[[0,{lR:0,lRk:0,crouch:.2,lean:.12,aR:-.2,aRz:-.7,aL:-.2,aLz:.7}],[.16,{lR:-1.55,lRk:1.75,crouch:.08,lean:-.08,twist:.1,aR:-.7,aRz:-.4,aRf:-1.0,aL:-.7,aLz:.4,aLf:-1.0},'out'],
+   [.26,{lR:-1.9,lRk:.05,lean:-.32,twist:.15,crouch:.1,aR:-.35,aRz:-.85,aRf:-.3,aL:-.6,aLz:.75,aLf:-.4},'in'],[.36,{lR:-1.88,lRk:.05,lean:-.34}],[.52,{lR:-1.0,lRk:1.2,lean:-.1,twist:.05,crouch:.12}],[.72,{lR:0,lRk:0,lean:0,twist:0,crouch:.1,aR:-.2,aRz:-.3,aRf:0,aL:-.2,aLz:.3,aLf:0}]],{hold:.08,rate:32})});
+ K.at(1.76,()=>{const p=K.chest(foe);K.impact(.12,2.2);K.knock(foe,1.2,.3);K.ring(p,0xd8c8a8,1.2,.25,.6);spray(K,p,SLD2,1.1);spray(K,p,0x4a3828,.8);streaks(K,p,f,8,0xe8d8b8)});
+ // she runs off away from the enemy and out to her own side of the fight line, never back through the hero
+ K.at(2.3,()=>{n.pose={...REST};const p=n.o.position.clone().setY(0),ax=me.pos.clone().sub(foe.pos).setY(0).normalize(),rel=p.clone().sub(foe.pos.clone().setY(0));const side=rel.clone().addScaledVector(ax,-rel.dot(ax));if(side.lengthSq()<1e-4)side.set(ax.z,0,-ax.x);side.normalize();
+  S3.ex(K,n,me,0,'run',{speed:13,lean:.5,dir:ax.multiplyScalar(.55).addScaledVector(side,.85)})});return 1.76};
 // Dollhouse (anime: Riruka makes a heart with her hands and a heart-shaped beam fires from it; whoever it hits is
 // shrunk and shut inside an object she loves - a dollhouse): Riruka skips in, makes the heart, a pink heart beam
 // strikes the enemy and a pink dollhouse drops over them, holds, then lifts away
@@ -273,7 +340,7 @@ MV.xc_invaders=(K,me)=>{const f=fwd(K,me),ent=FR(K,me,2.0,-1.8),spot=FR(K,me,1.7
  K.at(2.1,()=>{n.pose={...REST};S3.ex(K,n,me,0,'walk',{speed:2.4,legs:.5})});return 0};
 
 Object.assign(S3.meta,{ginjo_blade:{d:.32,len:1.0},ginjo_cross:{d:.56,len:1.2},ginjo_pressure:{d:.68,len:1.3},ginjo_guard:{k:'quick',d:0,len:.9},ginjo_counter:{k:'big',d:.78,len:1.3},ginjo_armor:{k:'big',d:0,len:1.5},
- tsukishima_book:{d:.9,len:2.1},xc_book:{d:1.6,len:2.4},xc_boots:{d:1.0,len:2.0},xc_dollhouse:{d:.85,len:2.3},xc_invaders:{d:0,len:2.5}});
+ tsukishima_book:{d:.9,len:2.1},xc_book:{d:1.6,len:2.4},xc_boots:{d:1.76,len:2.7},xc_dollhouse:{d:.85,len:2.3},xc_invaders:{d:0,len:2.5}});
 // win pose: Ginjo rests the sword back on his shoulder and grins, the other hand in his pocket
 S3.wins=S3.wins||{};S3.wins.ginjo=(K,me)=>{K.pose(me,{aR:-.3,aRz:-.3,aRf:-2.2,sw:-1.9,aL:.15,aLz:.12,aLf:-.5,look:.15,lean:-.08,twist:.2})};
 S3.gin={ginBuild,scaffold,greenAura};
