@@ -118,7 +118,8 @@ h1,h2,h3{font-family:Bangers,Impact,sans-serif;letter-spacing:1px;font-weight:40
 .card .resbadge{position:absolute;top:30px;left:5px;font-size:clamp(11px,calc(var(--u,84px) * .17),15px);z-index:6;filter:drop-shadow(0 0 4px #ffd23f)}
 .ttx.res-active{border-left:3px solid #ffd23f;background:#2e2410!important;background-image:none!important;color:#ffeab0}
 .ttx.res-active b{color:#ffd23f}.ttx.res-active i{color:#d8c79a}
-.card.connection-pair{outline:2px dashed #ffd23f;outline-offset:2px}
+.card.connection-pair{outline:3px solid #ffd23f;outline-offset:2px;box-shadow:0 0 12px #ffd23f85,inset 0 0 0 2px #ffd23f}
+ .card.connection-pair.connection-pair-stashed{outline-style:dashed}
 @media (prefers-reduced-motion:reduce){.card.res-on{animation:none}}
 .card .fusehint{position:absolute;top:22px;right:3px;font-size:12px;z-index:6;animation:pulse .8s infinite alternate}
 .card .cdf{position:absolute;left:0;right:0;top:0;height:0;background:#000000b0;z-index:3;border-bottom:2px solid #ffffffaa}
@@ -542,6 +543,12 @@ body.anim-off .card.fire{transform:none}
 .card .nm{font-size:clamp(9px,calc(var(--u,84px) * .135),14px)}
 .card .cdl{font-size:11px;height:19px;min-width:26px}
 .runwrap .top .stat{font-size:13px;padding:4px 9px}
+/* Keep the run HUD (not battle HUD) above scrolling shop, reward, board and stash content. */
+.runwrap>.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:46}
+html:has(.runwrap>.top){scroll-padding-top:calc(74px + env(safe-area-inset-top,0px))}
+@media(max-width:760px){html:has(.runwrap>.top){scroll-padding-top:calc(142px + env(safe-area-inset-top,0px))}}
+.runwrap>.run-mobile{display:none}
+ @media(max-width:640px){html:has(.runwrap>.top){scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}.runwrap>.top:not(.run-mobile){display:none}.runwrap>.run-mobile{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:5px 8px}.run-mobile-context{min-width:0;line-height:1.25}.run-mobile-context>b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.run-mobile-context .small,.run-mobile .stat{font-size:12px;white-space:nowrap}.run-mobile summary{display:grid;place-items:center;min-width:48px;min-height:44px;padding:0 6px;cursor:pointer;list-style:none;border:1px solid var(--brass2);border-radius:8px;font-weight:900}.run-mobile summary::-webkit-details-marker{display:none}.run-mobile summary:focus-visible{outline:3px solid #fff0b8;outline-offset:2px}.run-mobile-drawer{position:absolute;z-index:1;inset:calc(100% + 4px) 0 auto;max-height:min(62vh,420px);overflow:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px}.run-mobile-drawer .topbtns{flex-wrap:wrap}.run-mobile-drawer button{min-height:38px}.run-mobile-drawer .warnbtn{margin:0}}
 .runwrap .top .avatar{width:44px;height:44px}.runwrap .top .avatar .em{font-size:24px}
 .runwrap .top .whonm{font-size:15px}
 .runwrap .stage h2{font-size:28px}
@@ -949,6 +956,8 @@ body.anim-off .ap,body.anim-off .arena-title{display:none}
 .ttx.crit-tip b{color:#ffd23f}.ttx.crit-tip .crit-gain{color:#8dff9e;font-weight:700}
 .portrait-help{position:relative;flex:none;z-index:20}.portrait-help-button{position:relative;display:block;padding:0;border:0;background:transparent;border-radius:50%;cursor:help}.portrait-help-button:focus-visible{outline:2px solid #ffe3a1;outline-offset:4px}.portrait-info{position:absolute;right:-3px;bottom:-2px;width:15px;height:15px;line-height:15px;border-radius:50%;background:#ffd77a;color:#25172a;font-size:11px;font-weight:bold}.portrait-pop{display:none;position:absolute;top:calc(100% + 10px);left:0;width:min(300px,calc(100vw - 70px));box-sizing:border-box;padding:14px;background:#211a25;border:1px solid #b89354;border-radius:12px;color:#fff0d4;font-size:13px;line-height:1.5;text-align:left;box-shadow:0 8px 25px #0009;overflow-wrap:anywhere}.portrait-pop p{margin:5px 0 10px}.portrait-pop p:last-child{margin-bottom:0}.portrait-help.help-open .portrait-pop,.portrait-help:has(>.portrait-help-button:focus-visible) .portrait-pop{display:block}@media(hover:hover){.portrait-help:not(.help-dismissed):hover .portrait-pop{display:block}.portrait-help::after{content:"";position:absolute;top:100%;left:0;width:100%;height:12px}}
 .card .synergy-badge{position:absolute;top:4px;right:4px;max-width:calc(100% - 32px);padding:3px 5px;border-radius:5px;background:rgba(10,18,28,.93);border:1px solid #87d9ed;color:#e4fbff;font-size:clamp(7px,calc(var(--u,84px) * .105),10px);font-weight:800;line-height:1.2;text-align:center;z-index:5;pointer-events:none}
+/* Mobile run cards use single-line condition hints; full effects remain in the card detail. */
+@media(max-width:640px){.runwrap .card .synergy-badge{top:3px;right:2px;max-width:calc(100% - 36px);padding:1px 2px;border-radius:3px;font-size:8px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.runwrap .card.s1 .synergy-badge{top:23px;max-width:calc(100% - 5px)}}
 /* Merchant destinations keep the player's original board and stock controls. */
 .board>.card{width:auto;min-width:0;max-width:calc(100% - 4px);isolation:isolate}
 .board>.card.idle:hover,.ui-manga .board>.card.idle:hover{transform:translateY(-3px);box-shadow:0 4px 8px #0009,inset 0 0 0 1px #fff5}
@@ -10515,7 +10524,7 @@ function regenScalingHTML(inst){
  if(SCREEN==='run'&&S&&S.board.includes(inst)){const sources=S.board.filter(it=>allFx(it).some(f=>f.t==='regen')).map(it=>ITEMS[it.id].name);return `<div class="ttx"><b>Regeneration setup</b><br>Starts at ${S.skills.startRegen||0} Regeneration. Active sources: ${sources.length?sources.map(esc).join(', '):'none on your board'}. Bonus uses the stat built during combat, not the number of Regeneration items.</div>`}
  return '';
 }
-function pairTipHTML(inst){const ps=activePairs(inst);if(!ps.length)return '';
+function pairTipHTML(inst){const ps=activePairs(inst).filter(r=>resonanceFound().includes(r.id));if(!ps.length)return '';
  return ps.map(r=>{const o=ITEMS[pairIs(ITEMS[inst.id],r.a)?r.b:r.a];return `<div class="ttx res-active">✨ <b>Hidden pair active: ${esc(r.name)}</b> (with ${esc(o?o.name:'?')})<br>${esc(r.desc)}${r.why?`<br><i>${esc(r.why)}</i>`:''}</div>`}).join('')}
 function ttHTML(inst,isShopOffer=false){
   const d=ITEMS[inst.id],series=d.src||(d.hero&&heroById(d.hero).series);
@@ -10532,7 +10541,9 @@ function ttHTML(inst,isShopOffer=false){
   const rec=typeof RECIPES!=='undefined'&&d.hero?RECIPES.find(r=>r.a===d.id||r.b===d.id):null;
   if(rec)extra.push(`<div class="ttx fuse">🧬 Fuses with <b>${ITEMS[rec.a===d.id?rec.b:rec.a].name}</b> into ${ITEMS[rec.out].name}</div>`);
   const kind=d.special==='ult'?'<span class="ttk ult">Ultimate</span>':d.special==='fusion'?'<span class="ttk fus">Fusion</span>':d.special==='enemy'?'<span class="ttk en">Enemy</span>':d.special==='trophy'?'<span class="ttk en">🏆 Trophy</span>':d.special==='calamity'?'<span class="ttk ult">☄️ Calamity</span>':'';
-  const sell=S&&SCREEN==='run'&&(d.special!=='enemy'||(inst.uid&&findInv(inst.uid)))?`<span>Sells for 💰 ${sellPrice(inst)}</span>`:''; // #98: loot you own shows its sell price too
+  // Enemy scouting cards have no sell value, but the same card can be legitimate fight loot.
+  const rewardDrop=S?.phase==='reward'&&S.reward?.items?.includes(inst);
+  const sell=S&&SCREEN==='run'&&(d.special!=='enemy'||rewardDrop||(inst.uid&&findInv(inst.uid)))?`<span>Sells for 💰 ${sellPrice(inst)}</span>`:''; // #98: loot you own shows its sell price too
   const shopHint=shopDuplicateHint(inst,isShopOffer);
   const ownSk=itemOwnerSkills(inst),boosts=itemSkillBoosts(inst,ownSk);
   return `<div class="tt-in t${inst.tier}">
@@ -10543,9 +10554,22 @@ function ttHTML(inst,isShopOffer=false){
     ${chips.length?`<div class="ttchips">${chips.join('')}</div>`:''}${boosts.length?`<div class="ttx skillboost">⭐ <b>Your skills:</b> ${boosts.join(' · ')}</div>`:''}${extra.join('')}${shopHint}${critTipHTML(inst)}${pairTipHTML(inst)}${boardSynergyHTML(inst)}${regenScalingHTML(inst)}
     ${series||sell?`<div class="ttf">${series?`<i>${esc(series)}</i>`:'<i></i>'}${sell}</div>`:''}</div>`;
 }
-function clearBoardConnections(){document.querySelectorAll('.connection-source,.connection-target,.connection-blocked,.connection-pair').forEach(c=>c.classList.remove('connection-source','connection-target','connection-blocked','connection-pair'))}
+function clearBoardConnections(){document.querySelectorAll('.connection-source,.connection-target,.connection-blocked,.connection-pair,.connection-pair-stashed').forEach(c=>c.classList.remove('connection-source','connection-target','connection-blocked','connection-pair','connection-pair-stashed'))}
+function showKnownResonance(inst){
+ if(SCREEN!=='run'||!S||!inst)return;
+ const own=new Set([...(S.board||[]),...(S.stash||[])]);
+ if(!own.has(inst))return;
+ const d=ITEMS[inst.id], seen=new Set(resonanceFound());
+ const known=RESONANCES.filter(r=>seen.has(r.id)&&(pairIs(d,r.a)||pairIs(d,r.b)));
+ if(!known.length)return;
+ for(const c of document.querySelectorAll('.board .card[data-drag="inv"],.stash .card[data-drag="inv"]')){
+  const other=TTI.get(+c.dataset.tt),x=other&&ITEMS[other.id];
+  if(!other||other===inst||!own.has(other))continue;
+  if(known.some(r=>pairIs(d,r.a)&&pairIs(x,r.b)||pairIs(d,r.b)&&pairIs(x,r.a))){c.classList.add('connection-pair');if(!S.board.includes(other)||!S.board.includes(inst))c.classList.add('connection-pair-stashed')}
+ }
+}
 function showBoardConnections(inst){
- clearBoardConnections();if(!S||SCREEN!=='run'||!S.board.includes(inst))return;
+ clearBoardConnections();showKnownResonance(inst);if(!S||SCREEN!=='run'||!S.board.includes(inst))return;
  const items=S.board.map(x=>({inst:x,slot:x.slot,def:ITEMS[x.id]})),me={items},it=items.find(x=>x.inst===inst);
  const peers=new Set(),blocked=new Set();let relevant=false;
  for(const fx of allFx(inst)){
@@ -10554,8 +10578,6 @@ function showBoardConnections(inst){
   if(fx.readyBonus){relevant=true;targets(me,it,'adj').filter(isW).forEach(x=>peers.add(x.inst))}
   if(['charge','haste'].includes(fx.t)&&['adj','adjWeapon','adjSpell','rightWeapon','right','left'].includes(fx.to)){relevant=true;targets(me,it,fx.to).forEach(x=>peers.add(x.inst))}
  }
- const mates=activePairs(inst).map(r=>pairIs(ITEMS[inst.id],r.a)?r.b:r.a);
- if(mates.length)for(const c of document.querySelectorAll('.board .card[data-drag="inv"]')){const x=TTI.get(+c.dataset.tt);if(x&&x!==inst&&mates.some(m=>pairIs(ITEMS[x.id],m)))c.classList.add('connection-pair')}
  if(!relevant)return;
  for(const c of document.querySelectorAll('.board .card[data-drag="inv"]')){const x=TTI.get(+c.dataset.tt);if(x===inst)c.classList.add('connection-source');else if(blocked.has(x))c.classList.add('connection-blocked');else if(peers.has(x))c.classList.add('connection-target')}
 }
@@ -12622,7 +12644,7 @@ function cardHTML(inst,o={}){
   const scaling=d.fx.find(f=>f.per||f.perRegen||f.chargedBonus||f.donorBonus||f.readyBonus),flankFx=d.fx.find(f=>f.t==='flank');
   const contractFx=d.fx.find(f=>f.t==='contract'),positionFx=d.fx.find(f=>f.position);
   const scalingHint=positionFx?`<div class="synergy-badge" title="${esc(placementText(positionFx,inst).replace(/<[^>]*>/g,''))}">${positionFx.position.kind==='isolated'?'Clear space':'Touching '+positionFx.position.tag}</div>`:flankFx?`<div class="synergy-badge" title="${esc(baseFxText(flankFx,inst).replace(/<[^>]*>/g,''))}">Flank: Weapon | Weapon</div>`:contractFx?`<div class="synergy-badge">Contract ${contractFx.d}s</div>`:d.id==='exchange'?`<div class="synergy-badge">${inst.exchangeMode==='transmute'?'Transmute':'Protect'}</div>`:scaling?`<div class="synergy-badge" title="${esc(fxText(scaling,inst).replace(/<[^>]*>/g,''))}">${scaling.per?`+${scaling.per.v*VAL_MULT[inst.tier]} per ${scaling.per.neu?'neutral ':''}${esc(scaling.per.tag)}`:scaling.chargedBonus?`Charge: +${scaling.chargedBonus*VAL_MULT[inst.tier]}`:scaling.donorBonus?`First: +${scaling.donorBonus*VAL_MULT[inst.tier]} per Tool`:scaling.readyBonus?`Ready: +${scaling.readyBonus*VAL_MULT[inst.tier]}`:`+${scaling.perRegen.v*VAL_MULT[inst.tier]} per Regen (max +${scaling.perRegen.max*VAL_MULT[inst.tier]})`}</div>`:'';
-  const pairs=o.drag==='inv'||SCREEN==='combat'?activePairs(inst):[];
+  const pairs=o.drag==='inv'||SCREEN==='combat'?activePairs(inst).filter(r=>resonanceFound().includes(r.id)):[];
   const cdSk=o.sk||(SCREEN==='run'&&S&&S.skills)||{},cdBase=cdOf(inst),cdNow=cdOf(inst,cdSk),cdBoost=cdNow<cdBase-1e-6;
   return `<div class="card t${inst.tier} s${d.size} ${o.id?'':'idle'} ${o.sel?'sel':''} ${o.sold?'sold':''} ${pairs.length?'res-on':''}" style="--s:${d.size};--hc:${hc};grid-column:${o.slot!=null?(o.slot+1)+' / ':''}span ${d.size}" ${o.act?`data-act="${o.act}" data-arg="${o.arg}" tabindex="0" role="button"`:''} ${o.drag?`data-drag="${o.drag}"`:''} data-tt="${ttKey(inst)}" aria-label="${esc(d.name+' ('+TIERS[inst.tier]+'): '+plainDesc(inst).split('\n').slice(1).join('. '))}" ${o.id?`id="${o.id}"`:''}>
     <div class="in"><div class="ic">${d.icon}</div>${artImage(art,'art',d.name)}<div class="cdf"></div>${scalingHint}<div class="nm">${d.name}</div></div>
@@ -12742,7 +12764,23 @@ function topHTML(){
   const lk=myLook(h.id);
   return `<div class="top wood">${portraitHelpHTML(h,lk)}<div class="who"><div class="whonm">${h.short} <span class="small">· ${DIFFS[S.diff||'casual'].name}${S.daily?' · Daily':''}</span></div><div class="small"><b class="dayb">Day ${S.day}</b> · Hour ${Math.min(S.hour+1,HOURS)}/${HOURS}</div>${xpMeterHTML()}</div>
    ${(()=>{const d=nextBossDay(),b=bossFor(d);return `<button class="stat warnbtn" data-act="scoutBoss" title="Inspect the upcoming boss. It takes the last hour of its day and can't be skipped; losing costs half a rival loss.">⚠ ${d===S.day?'Tonight':'Day '+d}: ${monIcon(b[0],b[1])} ${esc(b[0])}</button>`})()}
-   ${PASSIVES[h.id]?`<span class="stat pstat" tabindex="0" title="Passive: ${esc(PASSIVES[h.id].name)}. ${esc(PASSIVES[h.id].desc)}">${PASSIVES[h.id].icon} <span class="pname">${esc(PASSIVES[h.id].name)}</span></span>`:''}<span class="stat">💰 ${S.gold}</span><span class="stat">❤️ ${maxHp()+((PASSIVES[h.id]||{}).hp||0)}</span><button class="stat runstat" data-act="runRules" title="Run rules. Prestige: a rival loss costs ${prestigeLoss()} tonight and the cost grows every 2 days. The run ends at 0 prestige.">👑 ${S.prestige} · ${lossesLeft()} ${lossesLeft()===1?'loss':'losses'} left</button><button class="stat runstat" data-act="runRules" title="Run rules. Win ${WINS_NEEDED} rival fights to become Champion.">🏆 ${S.wins}/${WINS_NEEDED} wins</button><span class="topbtns">${soundBtns()}<button class="iconbtn" data-act="quit" title="Save and quit to menu" aria-label="Save and quit to menu">💾</button><button class="iconbtn ${ARM==='run'?'primary':''}" data-act="abandon" title="Abandon run" aria-label="Abandon run">${ARM==='run'?'Tap again to abandon':'🏳'}</button></span></div>`;
+   ${PASSIVES[h.id]?`<span class="stat pstat" tabindex="0" title="Passive: ${esc(PASSIVES[h.id].name)}. ${esc(PASSIVES[h.id].desc)}">${PASSIVES[h.id].icon} <span class="pname">${esc(PASSIVES[h.id].name)}</span></span>`:''}<span class="stat">💰 ${S.gold}</span><span class="stat">❤️ ${maxHp()+((PASSIVES[h.id]||{}).hp||0)}</span><button class="stat runstat" data-act="runRules" title="Run rules. Prestige: a rival loss costs ${prestigeLoss()} tonight and the cost grows every 2 days. The run ends at 0 prestige.">👑 ${S.prestige} · ${lossesLeft()} ${lossesLeft()===1?'loss':'losses'} left</button><button class="stat runstat" data-act="runRules" title="Run rules. Win ${WINS_NEEDED} rival fights to become Champion.">🏆 ${S.wins}/${WINS_NEEDED} wins</button><span class="topbtns">${soundBtns()}<button class="iconbtn" data-act="quit" title="Save and quit to menu" aria-label="Save and quit to menu">💾</button><button class="iconbtn ${ARM==='run'?'primary':''}" data-act="abandon" title="Abandon run" aria-label="Abandon run">${ARM==='run'?'Tap again to abandon':'🏳'}</button></span></div>`+mobileRunTopHTML(h,lk);
+}
+function mobileRunTopHTML(h,lk){
+  const d=nextBossDay(), b=bossFor(d), passive=PASSIVES[h.id];
+  return `<div class="top wood run-mobile" aria-label="Run status">
+    <div class="run-mobile-context"><b>${esc(h.short)}</b><span class="small">Day ${S.day} &middot; Hour ${Math.min(S.hour+1,HOURS)}/${HOURS} &middot; Lv ${S.level}</span></div>
+    <span class="stat" aria-label="${S.gold} gold"><b>${S.gold}g</b></span>
+    <details${ARM==='run'?' open':''}><summary>Run</summary><div class="run-mobile-drawer wood">
+      ${portraitHelpHTML(h,lk).replaceAll('portrait-passive-tip','mobile-portrait-passive-tip')}
+      <span class="stat">${esc(DIFFS[S.diff||'casual'].name)}${S.daily?' &middot; Daily':''}</span>${xpMeterHTML()}
+      <button class="stat warnbtn" data-act="scoutBoss">${d===S.day?'Tonight':'Day '+d}: ${monIcon(b[0],b[1])} ${esc(b[0])}</button>
+      ${passive?`<span class="stat" tabindex="0" title="${esc(passive.desc)}">${passive.icon} ${esc(passive.name)}</span>`:''}
+      <span class="stat">HP ${maxHp()+(passive?.hp||0)}</span>
+      <button class="stat runstat" data-act="runRules">${S.prestige} Prestige &middot; ${lossesLeft()} losses left</button>
+      <button class="stat runstat" data-act="runRules">${S.wins}/${WINS_NEEDED} wins</button>
+      <span class="topbtns">${soundBtns()}<button class="iconbtn" data-act="quit">Save &amp; quit</button><button class="iconbtn ${ARM==='run'?'primary':''}" data-act="abandon">${ARM==='run'?'Tap again to abandon':'Abandon'}</button></span>
+    </div></details></div>`;
 }
 // Written scene/dialogue pools only: no network calls or runtime model.
 const MERCHANT_SCENES={
@@ -13225,7 +13263,7 @@ function render(){
   else if(SCREEN==='bestiary')app.innerHTML=bestiaryHTML();
   else if(SCREEN==='achievements')app.innerHTML=achievementsHTML();
   else if(SCREEN==='profile')app.innerHTML=profileFormHTML();
-  else if(SCREEN==='run'){app.innerHTML=runHTML();saveRun()}
+  else if(SCREEN==='run'){app.innerHTML=runHTML();if(S.sel?.k==='inv')showKnownResonance(findInv(S.sel.uid));saveRun()}
   else if(SCREEN==='end'){recordRunEnd();app.innerHTML=endHTML();
     const bar=document.querySelector('.xpbar2.big i');if(bar)requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width=bar.dataset.to+'%'}));
     if(S.rewards&&!S.rewardsShown){S.rewardsShown=true;if(S.rewards.levelUps.length||S.rewards.achs.length){playFx(META.equip.fx||'confetti');sfx('level')}}}
