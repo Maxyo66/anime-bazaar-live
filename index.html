@@ -9034,8 +9034,99 @@ const CIRCLES={
  arcane:{name:'Spells & Summons',icon:'📖',heroes:['frieren','ainz','jinwoo'],verbs:'Spells, summons and Relics'}};
 const circleOf=h=>Object.keys(CIRCLES).find(k=>CIRCLES[k].heroes.includes(h))||null;
 const circleNeutrals=h=>{const c=circleOf(h);return c?Object.values(ITEMS).filter(d=>d.circle===c).map(d=>d.id):[]};
-function guestPool(h,tag){const c=circleOf(h);if(!c)return [];const all=CIRCLES[c].heroes.filter(x=>x!==h).flatMap(x=>heroPool(x));const f=tag?all.filter(id=>ITEMS[id].tags.includes(tag)):all;return f.length>=4?f:all}
-function pickGuestTag(h){const all=guestPool(h,null);if(!all.length)return null;const tags=[...new Set(all.flatMap(id=>ITEMS[id].tags))].filter(t=>new Set(all.filter(id=>ITEMS[id].tags.includes(t))).size>=8); // Claude 2026-11-19: a tag shop needs 8+ items (two shelves) so a reroll can show new stockif(!tags.length)return null;
+// Cross-hero shop eligibility is about whether the effect can work, not whose name is on the card.
+function merchantContext(h,owned=[]){
+  const ids=new Set(owned.map(v=>typeof v==='string'?v:v.id)), native=new Set(heroPool(h));
+  const boardDefs=[...ids].map(id=>ITEMS[id]).filter(Boolean);
+  const fx=d=>[...(d.fx||[]),...(d.onAllyUse?.fx||[]),...(d.onFoeSlowed?.fx||[])];
+  const hasFx=t=>boardDefs.some(d=>fx(d).some(f=>f.t===t));
+  const sources=new Set(boardDefs.flatMap(d=>fx(d).map(f=>f.t)));
+  if(sources.has('slow')||sources.has('freeze')||sources.has('slowOrFreeze'))sources.add('chill');
+  if(boardDefs.some(d=>d.atLow?.fx?.some(f=>f.t==='shield')||d.armorUp))sources.add('shield');
+  const skills=S?.hero?.id===h?S.skills:null;
+  if(skills?.startShield>0)sources.add('shield');
+  if(skills?.startRegen>0)sources.add('regen');
+  return {h,ids,native,fx,boardDefs,sources,heat:h==='shinra'||hasFx('heatBurst'),command:boardDefs.some(d=>fx(d).some(f=>f.perCmd||f.t==='slowOrFreeze')),
+    unluck:h==='andy'||h==='fuuko'||boardDefs.some(d=>d.tags.includes('Disaster')),
+    exchange:h==='edward'||hasFx('exchange')};
+}
+function merchantUsable(id,c){
+  const d=ITEMS[id];if(!d||d.special)return false;
+  if(c.native.has(id))return true;
+  const fx=c.fx(d);
+  // This card's main hook alters a named other card. It can come back once you own that card.
+  if(id==='stone'&&!c.exchange)return false;
+  if(d.overload&&c.h==='ainz')return true;
+  const useful=f=>{
+    switch(f.t){
+      case 'seal':return c.h==='ainz'; // Only Ainz spends seals to boost an opening spell.
+      case 'heat':return c.heat;
+      case 'heatBurst':return c.h==='shinra'||fx.some(e=>e.t==='heat')||c.boardDefs.some(x=>c.fx(x).some(e=>e.t==='heat'));
+      case 'command':return c.command;
+      case 'unluck':return c.unluck;
+      case 'fuukoDouble':return c.h==='andy'||c.h==='fuuko';
+      case 'stoneUncap':case 'flipExchange':case 'gateToll':return c.exchange;
+      case 'cleanseBurn':return c.h==='shinra';
+      case 'convert':return f.from==='lost'||c.sources.has(f.from)||fx.some(e=>e.t===f.from||(f.from==='chill'&&['slow','freeze','slowOrFreeze'].includes(e.t)));
+      case 'chargeId':return (f.ids||[f.id]).some(x=>c.ids.has(x)||c.native.has(x));
+      case 'selfdmg':return false; // A cost is not a standalone usable payoff.
+      default:return true; // Preserve ordinary positional, trigger, and enemy-status combos.
+    }
+  };
+  if(fx.some(useful))return true;
+  // Don't guess that an unfamiliar passive with no typed effects is useless.
+  return !fx.length;
+}
+function activeMerchantContext(h){
+  return merchantContext(h,S?.hero?.id===h?[...(S.board||[]),...(S.stash||[])]:[]);
+}
+function merchantAffinity(id,board,ctx){
+  const d=ITEMS[id];
+  if(!d||!board.length)return 0;
+  const actual=board.filter(b=>b.id!==id).map(b=>ITEMS[b.id]).filter(Boolean), ownFx=ctx.fx(d);
+  const scorePair=(f,other,otherFx)=>{
+    const tags=other.tags||[], to=f.to||'', src=f.convertFrom||f.from;
+    const tag=to.startsWith('tag:')?to.slice(4):to==='adjSpell'?'Spell':to==='adjWeapon'||to==='rightWeapon'?'Weapon':null;
+    let score=0;
+    if((f.t==='charge'||f.t==='haste')&&tag&&tags.includes(tag)&&other.cd>0)score+=3;
+    if(f.t==='empower'&&tags.includes(f.tag)&&other.cd>0)score+=3;
+    if(f.t==='nextSpellDouble'&&tags.includes('Spell')&&otherFx.some(x=>x.t==='dmg'))score+=4;
+    if(f.t==='chargeId'&&(f.ids||[f.id]).includes(other.id))score+=5;
+    if(f.t==='convert'&&src==='chill'&&otherFx.some(x=>x.t==='slow'||x.t==='freeze'||x.t==='slowOrFreeze'))score+=4;
+    if(f.t==='convert'&&src&&otherFx.some(x=>x.t===src))score+=4;
+    if(f.when?.c==='has:'+other.id)score+=5;
+    if(f.per?.tag&&tags.includes(f.per.tag))score+=2;
+    const status={foeBurn:'burn',foePoison:'poison',shielded:'shield',regen:'regen',foeFrozen:'freeze',foeSlowed:'slow'}[f.when?.c];
+    if(status&&otherFx.some(x=>x.t===status))score+=3;
+    if(f.perFoe?.s&&otherFx.some(x=>x.t===({frozen:'freeze',slowed:'slow'}[f.perFoe.s]||f.perFoe.s)))score+=3;
+    if(f.t==='heatBurst'&&otherFx.some(x=>x.t==='heat'))score+=4;
+    if(f.t==='heat'&&otherFx.some(x=>x.t==='heatBurst'))score+=4;
+    if(f.t==='command'&&otherFx.some(x=>x.perCmd||x.t==='slowOrFreeze'))score+=4;
+    if(f.t==='unluck'&&tags.includes('Disaster'))score+=4;
+    return score;
+  };
+  return actual.reduce((total,o)=>{
+    const otherFx=ctx.fx(o);
+    let best=0;
+    for(const f of ownFx)best=Math.max(best,scorePair(f,o,otherFx));
+    for(const f of otherFx)best=Math.max(best,scorePair(f,d,ownFx));
+    if(d.onAllyUse?.tag&&(!d.onAllyUse.neu||!o.hero)&&(o.tags||[]).includes(d.onAllyUse.tag))best=Math.max(best,3);
+    if(o.onAllyUse?.tag&&(!o.onAllyUse.neu||!d.hero)&&(d.tags||[]).includes(o.onAllyUse.tag))best=Math.max(best,3);
+    return total+best;
+  },0);
+}
+function merchantRerollPool(m){
+  const h=S.hero.id;
+  if(m.kind==='hero')return m.pool; // Hero shop rules unchanged.
+  if(m.kind==='neutral')return neutralPoolFor(h); // Keep the run-wide stock catalogue intact.
+  if(m.kind==='special'){const pool=specialtyPool(m.theme,h);if(new Set(pool).size>=4)return pool}
+  if(m.kind==='guest'){const pool=guestMix110(m.tag);if(new Set(pool).size>=4)return pool}
+  const pool=neutralPoolFor(h).filter(id=>merchantUsable(id,activeMerchantContext(h)));
+  return pool.length?pool:neutralPoolFor(h);
+}
+function guestPool(h,tag){const c=circleOf(h);if(!c)return [];const ctx=activeMerchantContext(h);const all=CIRCLES[c].heroes.filter(x=>x!==h).flatMap(x=>heroPool(x)).filter(id=>merchantUsable(id,ctx));const f=tag?all.filter(id=>ITEMS[id].tags.includes(tag)):all;return new Set(f).size>=4?f:all}
+function pickGuestTag(h){const all=guestPool(h,null);if(!all.length)return null;const tags=[...new Set(all.flatMap(id=>ITEMS[id].tags))].filter(t=>new Set(all.filter(id=>ITEMS[id].tags.includes(t))).size>=8); // A tag needs two shelves of eligible goods for meaningful rerolls.
+ if(!tags.length)return null;
  const mine=(S&&S.board||[]).flatMap(i=>ITEMS[i.id].tags);const fav=tags.filter(t=>mine.includes(t));return R()<.65&&fav.length?pick(fav):pick(tags)}
 const neutralPoolFor=h=>[...NEUTRAL,...circleNeutrals(h)];
 E('zetsu_clone','White Zetsu Clone','🌿',1,['Weapon'],3,[{t:'dmg',v:6}],{multiply:{max:1},color:'#d8d8c8',src:'Naruto'});
@@ -12799,8 +12890,8 @@ const CIRCLE_SHOPS={blood:'safety',flame:'rockbell',speed:'speedwagon',power:'ca
 // Specialty merchants (BZ-THEMED-MERCHANTS-01): anyone can visit; each sells one kind of item from the whole roster.
 const SWORD_IDS=['nichirin','severing','zenitsu','inosuke','zoro','automail','zangetsu','getsuga','hollow_rampage','blades','nape_cut','mikasa','iron_sand','scissor_blade','decapitation','satsuki','fiber_rend','polnareff','shinra_arthur','knight_killer','shadow_igris','sword','talisman','greatsword','dual_blades','murasame'];
 const SPECIALTY={baratie:{only:'Food only',ok:d=>d.tags.includes('Food')},swordsmith:{only:'Swords only',ok:d=>SWORD_IDS.includes(d.id)},verdigris:{only:'Healing only',ok:d=>!d.tags.includes('Food')&&d.fx.some(f=>f.t==='heal'||f.t==='regen')}};
-function specialtyPool(theme,h=S&&S.hero&&S.hero.id){const sp=SPECIALTY[theme];if(!sp)return [];const own=new Set(h?heroPool(h):[]),seen=new Set(),out=[];
- for(const id of [...(h?heroPool(h):[]),...HEROES.flatMap(x=>heroPool(x.id)),...NEUTRAL]){const d=ITEMS[id];if(!d||seen.has(id)||d.special==='ult'||!sp.ok(d))continue;seen.add(id);out.push(id);if(own.has(id))out.push(id)}return out}
+function specialtyPool(theme,h=S&&S.hero&&S.hero.id){const sp=SPECIALTY[theme];if(!sp)return [];const ctx=activeMerchantContext(h),own=ctx.native,seen=new Set(),out=[];
+ for(const id of [...(h?heroPool(h):[]),...HEROES.flatMap(x=>heroPool(x.id)),...NEUTRAL]){const d=ITEMS[id];if(!d||seen.has(id)||!merchantUsable(id,ctx)||!sp.ok(d))continue;seen.add(id);out.push(id);if(own.has(id))out.push(id)}return out}
 const circleShop=()=>{const c=S&&S.hero&&circleOf(S.hero.id);return c?MERCHANT_SCENES[CIRCLE_SHOPS[c]]:null};
 const tagPlural=t=>({Weapon:'Weapons',Friend:'Friends',Tool:'Tools',Spell:'Spells',Relic:'Relics',Toxin:'Toxins',Clone:'Clones',Shadow:'Shadows',Contract:'Contracts',Disaster:'Disasters',Vehicle:'Vehicles'}[t]||t);
 // ===== MERCHANTS110 (Claude 2026-12-12, Max: "the only useful shop is the hero's exclusive shop and the others are just secondary") =====
@@ -12836,7 +12927,7 @@ window.buyerMult110=inst=>{const m=S&&S.phase==='merchant'&&S.merchant;return m&
 // specialty theme picks: a theme needs enough stock and its day
 window.pickSpecial110=()=>{const ok=Object.keys(SPECIALTY).filter(k=>MERCHANT_SCENES[k]&&S.day>=(SPECIALTY[k].minDay110||1)&&specialtyPool(k).length>=4);return pick(ok.length?ok:Object.keys(SPECIALTY))};
 // guest shop: the circle's items plus neutral items of the day's tag
-window.guestMix110=(tag)=>{const g=guestPool(S.hero.id,tag),n=neutralPoolFor(S.hero.id).filter(id=>!tag||ITEMS[id].tags.includes(tag));return n.length?[...g,...n,...n]:g};
+window.guestMix110=(tag)=>{const h=S.hero.id,ctx=activeMerchantContext(h),g=guestPool(h,null),n=neutralPoolFor(h).filter(id=>merchantUsable(id,ctx)),all=[...g,...n,...n];const themed=tag?all.filter(id=>ITEMS[id].tags.includes(tag)):all;return new Set(themed).size>=4?themed:all};
 // two merchants some hours: the second one is always a different kind
 {const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.choices,i=c.findIndex(x=>x.type==='merchant');
   if(i<0||S.day<2||R()>=.35||c.some(x=>x.type==='boss')||c.filter(x=>x.type==='merchant').length>1)return;
@@ -15507,7 +15598,7 @@ const rerollCost=()=>D().reroll?3+2*(S.merchant?S.merchant.rerolls:0)+Math.floor
 const ownedTier=id=>{let t=-1;for(const it of [...S.board,...S.stash])if(it.id===id)t=Math.max(t,it.tier);return t};
 // Claude 2026-11-19 (Max: rerolls kept showing the same items). `seen` counts how often each item was already shown in this
 // shop visit; each slot picks among the least-shown items, so a paid reroll shows new stock until the whole pool has been seen.
-const shopItems=(pool,seen={})=>{const ids=[...new Set(pool)].filter(id=>ownedTier(id)<MAX_TIER),src=ids.length?ids:pool,out=[];for(let k=0;k<4;k++){const left=src.filter(id=>!out.some(o=>o.id===id)),cand=left.length?left:src,lo=Math.min(...cand.map(id=>seen[id]||0)),id=pick(cand.filter(id=>(seen[id]||0)===lo));out.push({...mkInst(id,Math.min(MAX_TIER,Math.max(rollTier(S.day),ownedTier(id)))),sold:false})}for(const o of out)seen[o.id]=(seen[o.id]||0)+1;return out};
+const shopItems=(pool,seen={},synergy=false)=>{const ids=[...new Set(pool)].filter(id=>ownedTier(id)<MAX_TIER),src=ids.length?ids:pool,out=[];for(let k=0;k<4;k++){const left=src.filter(id=>!out.some(o=>o.id===id)),cand=left.length?left:src,lo=Math.min(...cand.map(id=>seen[id]||0)),eligible=cand.filter(id=>(seen[id]||0)===lo);let choices=eligible;if(synergy&&k===0&&eligible.length>1){const ctx=activeMerchantContext(S.hero.id),scores=eligible.map(id=>merchantAffinity(id,S.board||[],ctx)),best=Math.max(...scores);if(best>0)choices=eligible.filter((id,i)=>scores[i]===best)}const id=pick(choices);out.push({...mkInst(id,Math.min(MAX_TIER,Math.max(rollTier(S.day),ownedTier(id)))),sold:false})}for(const o of out)seen[o.id]=(seen[o.id]||0)+1;return out};
 const shopSeen=m=>{if(!m.seen){m.seen={};for(const it of m.items||[])m.seen[it.id]=(m.seen[it.id]||0)+1}return m.seen};
 const ACT={
   hero:id=>newRun(id),
@@ -15586,8 +15677,8 @@ const ACT={
     if(c.type==='freeUp'){S.event={ev:FORGE_EV,opts:forgeOpts(true),free:true};S.phase='event';return}
     if(c.type==='merchant'&&c.kind==='forge'){S.event={ev:FORGE_EV,opts:forgeOpts(false)};S.phase='event';return}
     if(c.type==='merchant'){
-      const pool=c.kind==='hero'?heroPool(S.hero.id):c.kind==='special'&&specialtyPool(c.theme).length>=4?specialtyPool(c.theme):c.kind==='guest'?guestMix110(c.tag):neutralPoolFor(S.hero.id);
-      const seen=c.kind==='neutral'?(S.neutralSeen=S.neutralSeen||{}):{};S.merchant={kind:c.kind,tag:c.tag||null,theme:c.theme||null,pool,rerolls:0,seen,items:shopItems(pool,seen)};S.phase='merchant';beginMerchantVisit();
+      const pool=c.kind==='hero'?heroPool(S.hero.id):merchantRerollPool(c);
+      const seen=c.kind==='neutral'?(S.neutralSeen=S.neutralSeen||{}):{};S.merchant={kind:c.kind,tag:c.tag||null,theme:c.theme||null,pool,rerolls:0,seen,items:shopItems(pool,seen,c.kind==='guest'||c.kind==='special')};S.phase='merchant';beginMerchantVisit();
     }else if(c.type==='event'){
       S.event={ev:c.ev,opts:EVENTS[c.ev].opts()};S.phase='event';(S.seenEv=S.seenEv||[]).push(EVENTS[c.ev].title);
     }else{
@@ -15634,7 +15725,7 @@ const ACT={
   selShop:i=>{if(!usePanel())return 'norender';S.sel={k:'shop',i:+i};sfx('click')},
   selReward:i=>{if(!usePanel())return 'norender';S.sel={k:'reward',i:+i};sfx('click')},
   buy:()=>{const it=S.merchant.items[S.sel.i],p=shopPrice110(it);if(it.sold||S.gold<p)return;if(acquire(it.id,it.tier,it.ench||null)){S.gold-=p;it.sold=true;S.sel=null;merchantPurchase(it.id);sfx('buy')}},
-  reroll:()=>{const c=rerollCost();if(S.gold<c)return;S.gold-=c;S.merchant.rerolls++;S.merchant.items=shopItems(S.merchant.pool,shopSeen(S.merchant));fix110(S.merchant);if(S.merchant.kind==='neutral')S.neutralSeen=S.merchant.seen;S.sel=null;sfx('click')},
+  reroll:()=>{const c=rerollCost();if(S.gold<c)return;S.gold-=c;S.merchant.rerolls++;S.merchant.pool=merchantRerollPool(S.merchant);S.merchant.items=shopItems(S.merchant.pool,shopSeen(S.merchant),S.merchant.kind==='guest'||S.merchant.kind==='special');fix110(S.merchant);if(S.merchant.kind==='neutral')S.neutralSeen=S.merchant.seen;S.sel=null;sfx('click')},
   take:()=>{const it=S.reward.items[S.sel.i];if(acquire(it.id,it.tier,it.ench)){sfx('buy');finishHour()}},
   sell:()=>{const it=findInv(S.sel.uid);if(!it)return;S.gold+=sellPrice(it);S.board=S.board.filter(x=>x!==it);S.stash=S.stash.filter(x=>x!==it);S.sel=null;sfx('sell');toast(`Sold for ${sellPrice(it)}g`)},
   fuse:i=>{const inst=findInv(S.sel.uid);if(inst)fuse(inst,RECIPES[+i])},
