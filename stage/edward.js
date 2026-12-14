@@ -16,28 +16,91 @@ const SKIN=0xf4cfa8,RED=0xc0201e,REDD=0x8a1414,BLK=0x1c1c24,GLOVE=0xf4f4f0,BLOND
 // ---------- Edward ----------
 function hairOf(K,col,o={}){const h=K.group();h.add(K.box(.3,.1,.29,col,0,.31,-.01),K.box(.3,.2,.07,col,0,.2,-.135));
  for(const s of [-1,1])h.add(K.box(.06,.2,.24,col,s*.155,.2,-.01));return h}
-function edBuild(K){const {g,b}=shinobi(K,{top:BLK,pants:BLK,sleeve:RED,cuff:RED,shoe:BLK,skin:GLOVE,hip:.7,legH:.66,neck:.64});
- // black jacket with silver edging, then the open red coat: long back to the calves, short open fronts, hood, belt
- b.body.add(K.box(.34,.48,.21,BLK,0,.3,0),K.box(.012,.44,.012,0xc8ccd4,.06,.3,.112),K.box(.012,.44,.012,0xc8ccd4,-.06,.3,.112));
- b.body.add(K.box(.42,.56,.04,RED,0,.34,-.135),K.box(.04,.54,.24,RED,-.2,.355,-.01),K.box(.04,.54,.24,RED,.2,.355,-.01));
- // the coat below the belt hangs from the hips as flaps (back + both sides) so it swings plumb and spreads on the floor
- // when he kneels (stage3d flapStep), instead of the rigid tail stabbing into the ground
- b.flaps=[];{const fb=K.group();fb.position.set(0,.06,-.135);fb.add(K.box(.42,.6,.04,RED,0,-.3,0));b.body.add(fb);b.flaps.push({g:fb,ax:'x',sg:1,len:.6});
-  for(const sd of [-1,1]){const fs=K.group();fs.position.set(sd*.2,.085,-.01);fs.add(K.box(.04,.51,.24,RED,0,-.255,0));b.body.add(fs);b.flaps.push({g:fs,ax:'z',sg:sd,len:.51})}}
- b.body.add(K.box(.09,.78,.03,RED,-.155,.23,.125),K.box(.09,.78,.03,RED,.155,.23,.125),
-  K.box(.3,.07,.27,RED,0,.6,-.005),K.box(.26,.13,.06,REDD,0,.6,-.165),K.box(.39,.055,.25,0x6a4a2a,0,.06,.0),K.box(.06,.06,.03,0xc8ccd4,.12,.06,.13));
- // the Flamel on the back: a cross, a crown and a snake winding round it, in black
- b.body.add(K.box(.035,.26,.012,BLK,0,.32,-.158),K.box(.15,.03,.012,BLK,0,.38,-.158),K.box(.08,.04,.012,BLK,0,.47,-.158));
- for(let i=0;i<5;i++){const m=K.box(.05,.022,.012,BLK,Math.sin(i*1.4)*.05,.24+i*.035,-.16);m.rotation.z=Math.cos(i*1.4)*.6;b.body.add(m)}
- for(const a of [b.aL,b.aR])a.add(K.box(.165,.14,.175,RED,0,-.05,0));
- faceOn(K,b,{skin:SKIN,eye:GOLDEYE,brow:0xb8902a,mouth:0x8a3a2a});
- b.hair=hairOf(K,BLOND);b.hair.add(K.box(.07,.16,.04,BLOND,-.07,.24,.14),K.box(.07,.16,.04,BLOND,.07,.24,.14));
- b.hair.add(spike(K,BLOND,[0,.36,.04,.2,1,.6,.16,.045]),spike(K,BLONDD,[-.1,.3,.12,-.5,-.3,.6,.12,.04]),spike(K,BLONDD,[.1,.3,.12,.5,-.3,.6,.12,.04]));
- // the braid: tight links from the back of the head to the shoulder blades, tied off
- for(let i=0;i<5;i++)b.hair.add(K.box(.075-i*.004,.075,.06,i%2?BLONDD:BLOND,0,.12-i*.07,-.175-i*.01));b.hair.add(K.box(.05,.04,.05,BLK,0,-.24,-.22),K.box(.05,.08,.04,BLOND,0,-.3,-.22));
- b.head.add(b.hair);g.userData.b=b;return {g,b}}
-F.edward={height:1.55,build:K=>edBuild(K).g};
-
+function edLoft(K,c,rings){
+ const T=K.T,p=[],idx=[],N=20;
+ for(const [y,x,z,cx=0,cz=0,fold=0] of rings)for(let j=0;j<N;j++){const a=j/N*Math.PI*2,k=1+fold*Math.sin(a*5+.3);p.push(cx+x*Math.cos(a)*k,y,cz+z*Math.sin(a)*k);}
+ for(let i=0;i<rings.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N;idx.push(a,a+N,b,b,a+N,b+N);}
+ for(let j=1;j<N-1;j++){const i=(rings.length-1)*N;idx.push(0,j,j+1,i,i+j+1,i+j);}
+ const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setIndex(idx);geo.computeVertexNormals();return new T.Mesh(geo,K.M(c));
+}
+function edSphere(K,c,sx,sy,sz,x,y,z){
+ const m=new K.T.Mesh(new K.T.SphereGeometry(1,12,8),K.M(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);return m;
+}
+function edRibbon(K,c,P){
+ const T=K.T,n=P.length,N=n/2,g=new T.BufferGeometry(),idx=[];g.setAttribute('position',new T.Float32BufferAttribute(P.flat(),3));
+ for(let j=0;j<N-1;j++){const a=j*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+ g.setIndex(idx);g.computeVertexNormals();const material=new T.MeshBasicMaterial({color:c,side:T.DoubleSide});material.userData.own=true;return new T.Mesh(g,material);
+}
+function edBake(K,g){
+ g.updateMatrixWorld(true);
+ const m=new K.T.MeshBasicMaterial({vertexColors:true});m.userData.own=true;
+ const n=K.V(),v=K.V(-.48,.70,.55),M=new K.T.Matrix3();
+ g.traverse(o=>{if(!o.isMesh||o.material.side===K.T.DoubleSide)return;
+  const G=o.geometry,N=G.attributes.normal,C=[],c=o.material.color;M.getNormalMatrix(o.matrixWorld);
+  for(let i=0;i<N.count;i++){n.fromBufferAttribute(N,i).applyNormalMatrix(M);const k=.88+.17*n.dot(v);C.push(c.r*k,c.g*k,c.b*k);}
+  G.setAttribute('color',new K.T.Float32BufferAttribute(C,3));o.material=m;
+ });
+}
+function edBuild(K){
+ const {g,b}=shinobi(K,{top:BLK,pants:BLK,sleeve:RED,cuff:RED,shoe:BLK,skin:GLOVE,hip:.7,legH:.66,neck:.600});
+ const R=0xb83435,D=0x9a333b,B=0x302b34,L=0x403747,M=0x8790a1,ML=0x9ba4b5,H=0xe2ae47,HD=0xc28b3e;
+ const form=(c,r)=>edLoft(K,c,r),ball=(c,x,y,z,a,d,f)=>edSphere(K,c,a,d,f,x,y,z);
+ b.noNeck=true;g.userData.edModel=true;
+ b.body.add(form(B,[[-.032,.125,.096],[.058,.160,.104],[.186,.154,.096],[.375,.173,.111],[.502,.19,.104],[.552,.128,.094],[.573,.084,.071]]),
+  form(0x807277,[[.045,.162,.107],[.081,.166,.107],[.108,.16,.102]]),
+  form(SKIN,[[.539,.060,.055],[.587,.059,.054],[.648,.059,.059]]),
+  form(L,[[.478,.103,.074],[.553,.089,.074],[.591,.078,.071]]));
+ const panels=(c,a)=>{const geo=new K.T.BufferGeometry();geo.setAttribute('position',new K.T.Float32BufferAttribute(a.flat(),3));const n=a.length/2,ii=[];for(let k=0;k<n-1;k++)ii.push(k,k+1,k+n,k+1,k+n+1,k+n);geo.setIndex(ii);geo.computeVertexNormals();const mat=new K.T.MeshBasicMaterial({color:c,side:K.T.DoubleSide}); mat.userData.own=true; return new K.T.Mesh(geo,mat);};
+ b.body.add(panels(R,[[ -.17,.105,-.108],[-.088,.107,-.132],[0,.108,-.139],[.088,.107,-.132],[.17,.105,-.108],[-.223,.482,-.081],[-.126,.515,-.134],[0,.549,-.146],[.126,.515,-.134],[.223,.482,-.081]]),
+  ball(D,0,.512,-.124,.151,.089,.066),ball(R,0,.55,-.092,.153,.063,.065));
+ for(const s of [-1,1]){
+  b.body.add(panels(R,[[s*.170,.064,-.112],[s*.179,.068,.005],[s*.151,.065,.114],[s*.081,.079,.125],[s*.222,.493,-.083],[s*.220,.511,.01],[s*.166,.537,.105],[s*.104,.526,.095]]),
+   panels(D,[[s*.077,.079,.126],[s*.094,.065,.127],[s*.102,.526,.095],[s*.159,.533,.107]]));
+  const fk=K.group();fk.position.set(s*.134,.083,-.007);
+  fk.add(panels(R,[[s*.008,0,-.133],[s*.044,0,-.05],[s*.044,0,.012],[s*.015,0,.095],[s*.062,-.477,-.204],[s*.083,-.490,-.119],[s*.075,-.465,-.023],[s*.043,-.375,.101]]));
+  b.body.add(fk);(b.flaps||(b.flaps=[])).push({g:fk,ax:'z',sg:s,len:.49});
+  const trim=K.box(.014,.36,.012,0x91868a,s*.057,.272,.105);trim.rotation.z=-s*.035;b.body.add(trim);
+ }
+ const tail=K.group();tail.position.set(0,.108,-.135);
+ tail.add(panels(D,[[-.171,0,.027],[-.088,0,.003],[0,0,-.008],[.088,0,.003],[.171,0,.027],[-.20,-.478,-.073],[-.105,-.534,-.12],[0,-.500,-.129],[.105,-.534,-.12],[.20,-.478,-.073]]));b.body.add(tail);b.flaps.push({g:tail,ax:'x',sg:1,len:.54});
+ b.body.add(K.box(.035,.075,.021,0xb7a4a0,.106,.073,.122),K.box(.019,.168,.011,B,0,.327,-.154),K.box(.105,.027,.011,B,0,.36,-.154),K.box(.070,.031,.011,B,0,.442,-.155));
+ for(let i=0;i<4;i++){const a=K.box(.058,.018,.011,B,Math.sin(i*1.6)*.035,.258+i*.037,-.151);a.rotation.z=Math.sin(i+1)*.38;b.body.add(a)}
+ for(const side of ['L','R']){
+  const mirror=side==='L'?-1:1,upper=b['a'+side],el=b['a'+side+'f'],leg=b['l'+side],shin=b['l'+side+'k'],foot=b['l'+side+'ft'];
+  upper.clear();el.clear();leg.clear();shin.clear();foot.clear();
+  upper.position.x=mirror*.216;upper.position.y=.49;
+  upper.add(form(R,[[-.300,.049,.055],[-.254,.065,.067],[-.155,.074,.078],[-.065,.086,.079],[.020,.070,.068],[.039,.028,.031]]),ball(R,0,-.027,0,.076,.09,.076));
+  el.add(form(side==='R'?M:R,[[-.275,.046,.05],[-.239,.055,.058],[-.179,.061,.069],[-.110,.067,.067],[-.062,.069,.068],[-.012,.052,.053],[.016,.044,.046]]));
+  if(side==='R'){
+   el.add(ball(ML,.001,-.126,.044,.054,.116,.033),ball(L,.054,-.060,0,.013,.032,.031),ball(L,-.054,-.060,0,.013,.032,.031));
+   for(const x of [-.043,.043])el.add(K.box(.018,.105,.016,L,x,-.147,.054));
+  }else el.add(form(D,[[-.272,.054,.057],[-.252,.059,.060],[-.224,.056,.057]]));
+  el.add(form(side==='R'?ML:0xcbc1bd,[[-.374,.024,.030],[-.351,.045,.049],[-.309,.050,.047],[-.262,.037,.038]]),ball(side==='R'?M:0xc0b3ac,mirror*.037,-.327,.018,.020,.031,.021));
+  upper.add(el);
+  leg.add(form(B,[[-.356,.059,.070],[-.266,.069,.076],[-.143,.078,.079],[-.040,.084,.081],[.005,.071,.070]]));
+  shin.add(form(side==='L'?0x58515a:B,[[-.333,.040,.054],[-.282,.052,.060],[-.172,.060,.062],[-.092,.066,.070],[-.031,.062,.068],[.035,.058,.067]]));
+  if(side==='L')shin.add(ball(0x77717b,0,-.184,.029,.046,.107,.048));
+  foot.add(form(L,[[-.038,.064,.111,0,.034],[-.019,.063,.112,0,.035],[.031,.060,.102,0,.031],[.072,.046,.060,0,.000]]),form(0x743b47,[[-.046,.058,.105,0,.034],[-.039,.064,.110,0,.034],[-.030,.064,.111,0,.034]]));
+  shin.add(foot);leg.add(shin);
+ }
+ const h=b.head;
+ h.add(form(0xe5b294,[[-.012,.043,.048,0,.013],[.022,.069,.067,0,.020],[.057,.096,.088,0,.013],[.112,.113,.102,0,.005],[.178,.117,.104],[.241,.112,.101],[.275,.079,.079],[.290,.04,.043]]),
+ ball(H,0,.238,-.020,.122,.099,.109),ball(HD,0,.164,-.066,.112,.104,.063),
+ ball(0xd79c80,0,.106,.107,.023,.026,.024),ball(0x805759,0,.058,.099,.032,.007,.012));
+ for(const s of [-1,1]){
+  h.add(ball(0xd6c1a7,s*.052,.15,.097,.036,.019,.018),ball(0xa16d32,s*.046,.150,.108,.017,.017,.013),ball(0x453440,s*.046,.150,.117,.008,.012,.006),
+   ball(0xd69f87,s*.116,.102,-.009,.022,.036,.023));
+  const brow=K.box(.062,.012,.013,0x967040,s*.054,.178,.111);brow.rotation.z=s*.19;h.add(brow);
+  const lock=K.group();lock.position.set(s*.070,.260,.081);lock.rotation.z=s*.28;
+  lock.add(form(s>0?H:0xd8a146,[[-.127,.011,.016,0,.009],[-.102,.028,.026,0,.002],[-.032,.039,.035],[.025,.033,.039]]));h.add(lock);
+ }
+ const curl=K.group();curl.position.set(-.014,.303,.014);curl.rotation.z=2.89;curl.rotation.x=-.37;curl.add(form(H,[[-.125,.003,.006,-.018],[-.102,.008,.011,-.012],[-.039,.016,.017],[.017,.018,.019]]));h.add(curl);
+ b.edBraid=K.group();b.edBraid.position.set(0,.116,-.095);h.add(b.edBraid);
+ for(let i=0;i<7;i++)b.edBraid.add(ball(i%2?HD:H,i%2?.011:-.011,-i*.043,-.012-i*.007,.035-i*.002,.036,.027-i*.001));
+ b.edBraid.add(ball(B,0,-.277,-.056,.023,.013,.019),ball(HD,0,-.307,-.061,.019,.027,.018));
+ edBake(K,g);return {g,b}
+}
+F.edward={height:1.55,build:K=>edBuild(K).g,idle:(f,t)=>{const b=f.b;if(b.edBraid){b.edBraid.rotation.x=.06*Math.sin(t*8)+.13*Math.min(.6,Math.abs(b.body.rotation.x));b.edBraid.rotation.z=-b.body.rotation.y*.20+.036*Math.sin(t*6);}}};
 // ---------- friends ----------
 function soldier(K,o){const {g,b}=shinobi(K,{top:o.top||BLUE,pants:o.pants||BLUE,sleeve:o.top||BLUE,cuff:o.cuff||o.top||BLUE,shoe:o.shoe||BLK,skin:o.hand||SKIN,hip:o.hip,legH:o.legH,neck:o.neck});
  b.body.add(K.box(.36,.5,.22,o.top||BLUE,0,.31,0),K.box(.26,.08,.24,o.top||BLUE,0,.62,0),K.box(.38,.05,.24,o.belt||BLK,0,.08,0));
@@ -181,13 +244,59 @@ MV.alch_cannon=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+2.4;
 // Automail Blade (Brotherhood: he claps and transmutes the plate of his automail forearm into a blade): clap, blue
 // sparks run down his right forearm and a steel blade slides out of it; he dashes in, cuts up and across, and the
 // blade folds back into the arm
-MV.automail=(K,me,foe)=>{me.flags.hold=K.now()+1.0;const o0=me.o,f=fwd(K,me);const bl=K.group(K.box(.035,.62,.1,0xd8dee8,0,-.45,.04),K.box(.03,.5,.03,0xffffff,0,-.42,.09));const tip=K.cone(.05,.12,0xd8dee8,0,-.82,.04,4);tip.rotation.x=Math.PI;bl.add(tip);bl.scale.set(1,.01,1);
+// Impact cuts are attached to the defender's chest in world space. Thin camera-facing ink
+// and highlight keep a readable silhouette through white armor without using a full-body overlay.
+function edImpactCut(K,foe,heading,backhand){
+ const target=foe.o,h=foe.h||1.6,side=heading.dot(K.s.camRight)<0?-1:1;
+ const len=Math.min(.76,Math.max(.52,h*.42)),beat=K.group(),rot=K.group();
+ const width=(backhand?.095:.113)*Math.min(1.2,h/1.55);
+ function line(scale,col,z,atY=0,lenScale=1){
+  const l=len*lenScale,w=width*scale;
+  const g=edRibbon(K,col,[[-l*.53,atY,z],[-l*.53,atY+.006,z],[-l*.20,atY-w*.36,z],[-l*.20,atY+w*.56,z],
+    [l*.25,atY-w*.54,z],[l*.25,atY+w*.35,z],[l*.55,atY,z],[l*.55,atY+.005,z]]);
+  g.material.transparent=true;g.material.depthTest=false;g.material.depthWrite=false;g.castShadow=false;g.frustumCulled=false;return g;
+ }
+ const ink=line(1,0x292943,.001),core=line(.47,0xfffaf2,.021),glint=line(.22,0x9ae4ff,.035,backhand?-.070:.075,.59);
+ ink.renderOrder=82;core.renderOrder=83;glint.renderOrder=84;
+ rot.add(ink,core,glint);rot.rotation.z=(backhand?-.50:.79)*side;beat.add(rot);
+ beat.userData.edImpactCut=backhand?2:1;beat.userData.edImpactTarget=target.uuid;
+ function pin(){
+  beat.position.copy(K.chest(foe)).addScaledVector(K.s.camBase,.014);
+  beat.position.addScaledVector(K.s.camUp,h*(backhand?.045:-.024));
+  beat.position.addScaledVector(K.s.camRight,side*h*(backhand?.038:-.018));
+  beat.quaternion.copy(K.s.cam.quaternion);
+ }
+ pin();
+ K.add(beat,e=>{
+  if(foe.o!==target||!target.visible||!target.parent||e.t>.275)return false;
+  pin();
+  const out=1-clamp01((e.t-.105)/.17),draw=clamp01(e.t/.044);
+  rot.scale.x=.72+.36*draw;rot.scale.y=1.16-.24*draw;
+  ink.material.opacity=.98*out;core.material.opacity=out;glint.material.opacity=.82*out*out;
+  return true;
+ });
+}
+MV.automail=(K,me,foe)=>{me.flags.hold=K.now()+1.0;const o0=me.o,f=fwd(K,me);const bl=K.group(edLoft(K,0xa7b5c4,[[-.822,.002,.004,0,.096],[-.738,.012,.043,0,.057],[-.534,.029,.078,0,.079],[-.322,.052,.098,0,.057],[-.164,.037,.082,0,.052],[-.058,.028,.060,0,.030]]),
+  edLoft(K,0x65758a,[[-.703,.006,.012,0,.026],[-.527,.022,.023,0,.036],[-.271,.034,.037,0,.027],[-.095,.025,.044,0,.020]]));
+ bl.userData.edBlade=true;bl.scale.set(1,.01,1);
  K.at(.25,()=>{if(me.o!==o0||!me.b.aRf)return;me.b.aRf.add(bl);K.add(K.group(),(e)=>{bl.scale.y=Math.max(.01,ease(clamp01(e.t/.2)));if(e.t>.85)bl.scale.y=Math.max(.01,1-(e.t-.85)/.2);if(e.t>=1.05){bl.parent&&bl.parent.remove(bl);return false}return true});
   for(let i=0;i<4;i++)K.at(i*.04,()=>zap(K,K.hand(me,'aR',-.1*i),.2,2))});
- swing(K,me,[[0,PRE],[.12,CLAP],[.22,{aR:-1.3,aRz:0,aRf:-.4,aL:-.3,aLz:0,aLf:-.4,look:.05}],[.45,{aR:-.3,aRz:.6,aRf:-.3,twist:.5,crouch:.2,lean:.3}],[.6,{aR:-2.4,aRz:-.6,aRf:-.1,twist:-.5,lean:.25}],[.72,{aR:-1.5,aRz:1.1,aRf:-.2,twist:.6}],[.88,{aR:-1.4,aRz:-1.0,aRf:-.1,twist:-.7}],[1.15,UP]],{hold:.05});clapAt(K,me,.12);
+ swing(K,me,[[0,{...PRE,aRz:.56,aLz:-.55,lean:-.07,lL:-.12,lR:.12}],
+ [.12,{...CLAP,aR:-1.08,aL:-1.08,aRz:-.34,aLz:.34,aRf:-.75,aLf:-.75,twist:0,lean:.10,lL:-.14,lR:.17}],
+ [.22,{aR:-1.23,aRz:.16,aRf:-.39,aL:-.63,aLz:-.23,aLf:-1.08,look:.07,twist:.10,lL:-.19,lR:.16}],
+ [.37,{aR:.16,aRz:.62,aRf:-.37,aL:-.68,aLz:-.37,aLf:-.60,twist:.34,crouch:.09,lean:.18,lL:-.40,lR:.27}],
+ [.46,{aR:-.44,aRz:.47,aRf:-.43,aL:-.74,aLz:-.22,aLf:-.73,twist:.42,crouch:.15,lean:.26,lL:-.31,lR:.24}],
+ [.53,{aR:-1.54,aRz:.16,aRf:-.27,aL:-.44,aLz:-.36,aLf:-.62,twist:-.06,crouch:.11,lean:.25,lL:-.33,lR:.26}],
+ [.62,{aR:-2.14,aRz:-.59,aRf:-.12,aL:-.15,aLz:-.37,aLf:-.75,twist:-.48,crouch:.11,lean:.22,lL:-.33,lR:.26}],
+ [.73,{aR:-1.38,aRz:-.76,aRf:-.72,aL:-.54,aLz:-.28,aLf:-.57,twist:-.38,crouch:.10,lean:.14,lL:-.24,lR:.25}],
+ [.88,{aR:-1.26,aRz:.98,aRf:-.09,aL:-.39,aLz:-.35,aLf:-.65,twist:.55,crouch:.14,lean:.23,lL:-.33,lR:.22}],
+ [1.02,{aR:-.72,aRz:.69,aRf:-.28,aL:-.31,aLf:-.51,twist:.20,crouch:.05,lean:.09,lL:-.18,lR:.13}],
+ [1.15,UP]],{hold:.05,rate:33});clapAt(K,me,.12);
  const sp=spotBy(K,me,foe,.85);K.at(.4,()=>{const a=me.pos.clone();K.add(K.group(),(e)=>{me.pos.lerpVectors(a,sp,ease(clamp01(e.t/.15)));me.vel.set(0,0,0);return e.t<.15})});
- trail(K,me,.5,.62,{kind:'calm',r:.07,at:.8});trail(K,me,.72,.88,{kind:'calm',r:.07,at:.8});
- K.at(.62,()=>{K.impact(.06,1.3);K.knock(foe,.2,0);spray(K,K.chest(foe),0xffffff,1)});K.at(.88,()=>{K.impact(.08,1.6);K.knock(foe,.7,.1);K.ring(K.chest(foe),0xd8e8ff,1,.25,.5)});return .62};
+ const slash=(from,to)=>K.at(from,()=>{let last=null;const length=to-from;K.add(K.group(),e=>{if(me.o!==o0||!bl.parent||e.t>length)return false;const start=bl.localToWorld(K.V(0,-.24,.095)),end=bl.localToWorld(K.V(0,-.78,.095));
+ if(last){const fan=edRibbon(K,0xc4dbea,[last[0].toArray(),last[1].toArray(),start.toArray(),end.toArray()]);fan.material.transparent=true;fan.material.opacity=.54;fan.material.depthWrite=false;K.add(fan,a=>{fan.material.opacity=.54*Math.pow(Math.max(0,1-a.t/.135),2);return a.t<.135});}last=[start,end];return true;})});
+ slash(.51,.62);slash(.74,.88);
+ K.at(.62,()=>{K.impact(.06,1.3);K.knock(foe,.2,0);spray(K,K.chest(foe),0xffffff,1);edImpactCut(K,foe,f,false)});K.at(.88,()=>{K.impact(.08,1.6);K.knock(foe,.7,.1);K.ring(K.chest(foe),0xd8e8ff,1,.25,.5);edImpactCut(K,foe,f,true)});return .62};
 // Transmuted Lance (Brotherhood: his trademark spear, pulled out of the ground with a clap, ornate head with side
 // prongs): clap, palm to the ground, the spear rises beside his hand; he pulls it free, spins it once over his head,
 // then lunges and drives it into the enemy
