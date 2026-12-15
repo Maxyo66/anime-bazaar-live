@@ -311,7 +311,7 @@ MV.hinokami=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.3);me.
 // Nezuko: the box on his back slides open and Nezuko climbs out, growing to full size; she dashes in and drives a
 // high kick into the enemy, her blood splashed on it bursts into pink flame (Blood Demon Art: Exploding Blood), then she
 // runs back to stand guard in front of her brother, arms spread, before shrinking back into the box.
-MV.nezuko=(K,me,foe)=>{const tw=K.toward(me);me.o.updateMatrixWorld(true);const bx=me.b.box;const from=bx?bx.getWorldPosition(K.V()):me.pos.clone().add(K.V(0,1,-tw*.3));
+const nezukoStockAssist=(K,me,foe)=>{const tw=K.toward(me);me.o.updateMatrixWorld(true);const bx=me.b.box;const from=bx?bx.getWorldPosition(K.V()):me.pos.clone().add(K.V(0,1,-tw*.3));
  const n=spawn(K,'nezuko',from,tw);n.o.scale.setScalar(.25);const land=me.pos.clone().add(K.V(.75,0,tw*.2)),kick=spotBy(K,me,foe,.8,.1),guard=me.pos.clone().add(K.V(.15,0,tw*.75));
  K.add(K.group(),(e)=>{const t=e.t,b=n.b;if(t<.35){const k=t/.35;n.o.position.lerpVectors(from,land,k);n.o.position.y=from.y*(1-k)+Math.sin(k*Math.PI)*.6;n.o.scale.setScalar(.25+.75*k)}
   else if(t<.65){n.o.position.lerpVectors(land,kick,ease((t-.35)/.3));n.o.position.y=0;face(n,foe.pos);legs(b,t,1)}
@@ -323,6 +323,113 @@ MV.nezuko=(K,me,foe)=>{const tw=K.toward(me);me.o.updateMatrixWorld(true);const 
   else if(t<2.4){const k=(t-2.05)/.35;n.pose.aLz=n.pose.aRz=0;n.o.position.lerpVectors(guard,from,k);n.o.scale.setScalar(Math.max(.05,1-k*.8))}
   else{n.o.parent&&n.o.parent.remove(n.o);return false}return true});
  K.lamp(0xff6ab0,(e)=>e.t<2&&[foe.pos.clone().add(K.V(0,.8,0)),e.t<.82?0:Math.max(0,.9-(e.t-.82))],1.8);return .82};
+
+function nezukoPinkFlame(K,p,axis,scale=1,life=.37){
+ const group=K.group(),colors=[0xc71b62,0xff2184,0xff9ec6],T=K.T;
+ group.position.copy(p);group.rotation.y=Math.atan2(axis.x,axis.z);group.userData.tanCorpsFx=true;
+ const parts=[];
+ for(let j=0;j<5;j++){
+  const z=j/4,sx=(z-.5)*.78,sz=.10+.18*Math.sin(z*Math.PI),h=.45+.38*Math.sin(z*Math.PI);
+  for(let i=0;i<3;i++){
+   const r=[.125,.086,.047][i],tapers=[];
+   for(let k=0;k<=9;k++){
+    const u=k/9,c=K.V(sx+Math.sin(u*3.5+j*.52)*.20*u,u*h-[0,.01,.02][i],sz+u*u*.38);
+    tapers.push([c,r*(.15+.85*Math.sin(Math.PI*u)**.62)*(1-.74*u)]);
+   }
+   const geom=new T.BufferGeometry(),a=[],ix=[],sides=6;
+   tapers.forEach(([x,R],u)=>{for(let k=0;k<sides;k++){const b=k/sides*Math.PI*2;a.push(x.x+Math.cos(b)*R,x.y,x.z+Math.sin(b)*R);if(u){const q=(u-1)*sides+k,nx=(u-1)*sides+(k+1)%sides;ix.push(q,nx,q+sides,nx,nx+sides,q+sides)}}});
+   geom.setAttribute('position',new T.Float32BufferAttribute(a,3));geom.setIndex(ix);
+   const m=new T.Mesh(geom,K.BM(colors[i],[.86,.96,.96][i]));m.castShadow=false;m.material.depthWrite=false;group.add(m);parts.push(m);
+  }
+ }
+ K.add(group,e=>{const u=clamp01(e.t/life),grow=.26+.74*ease(clamp01(u/.36)),a=1-ease(clamp01((u-.51)/.49));
+  group.scale.set(scale*grow,scale*grow*(1+.06*Math.sin(e.t*26)),scale*grow);
+  parts.forEach((m,i)=>m.material.opacity=[.86,.96,.96][i%3]*a);
+  return u<1;
+ });
+}
+function nezukoPinkSparks(K,from,col,count,reach,life,flat=false){
+ for(let i=0;i<count;i++){
+  const a=i*2.39996,r=reach*(.45+.55*((i*17)%7)/6),u=K.V(Math.cos(a)*r,flat?.15+((i*3)%5)*.10:.36+((i*3)%7)*.14,Math.sin(a)*r);
+  const sp=fxBox(K,.028,.11+(i%3)*.031,.029,col,.95);sp.position.copy(from);sp.quaternion.setFromUnitVectors(K.V(0,1,0),u.clone().normalize());sp.userData.tanCorpsFx=true;
+  K.add(sp,e=>{const k=clamp01(e.t/life);sp.position.copy(from).addScaledVector(u,k);sp.position.y-=.52*k*k;sp.scale.setScalar(1-k*.85);sp.material.opacity=.91*(1-k);return k<1});
+ }
+}
+function nezukoHeel(K,n){
+ const b=n.b,ankle=b.lRft;
+ n.o.updateWorldMatrix(true,true);
+ return ankle?ankle.localToWorld(K.V(0,-.032,.047)):(b.lRk||b.lR).localToWorld(K.V(0,b.lRk?-.27:-.57,.06));
+}
+function nezukoContact(K,n,foe,heel,history){
+ const st=S3._st(),T=K.T;foe.o.updateWorldMatrix(true,true);
+ const toward=st.cam.position.clone().sub(heel).normalize(),surface=new T.Box3(),tmp=new T.Box3();
+ foe.b.body.children.forEach(m=>{if(m.isMesh&&m.visible&&m.geometry){
+  if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
+  tmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);surface.union(tmp);
+ }});
+ const center=surface.isEmpty()?K.chest(foe):surface.getCenter(K.V());
+ const near=K.V(toward.x,0,toward.z).normalize(),ext=surface.isEmpty()?K.V(.45,.67,.33):surface.getSize(K.V());
+ const across=st.camRight.clone().setY(0).normalize(),away=heel.clone().sub(center).dot(across);
+ if(away>.01||Math.abs(away)<=.01&&n.o.position.clone().sub(center).dot(across)>0)across.negate();
+ const radius=Math.max(.15,.5*(Math.abs(near.x)*Math.min(.81,ext.x)+Math.abs(near.z)*Math.min(.68,ext.z)));
+ const width=Math.max(.26,Math.min(.56,.095+.51*(Math.abs(across.x)*ext.x+Math.abs(across.z)*ext.z)));
+ const y=Math.max(center.y-ext.y*.30,Math.min(center.y+ext.y*.15,heel.y));
+ const arc=[];
+ for(const u of [-1,-.74,-.32,.12,.58,1]){
+  // All points of the chest rake, including the opposite quarter, are on the
+  // camera-facing side of the computed torso, not downstream of the kick.
+  const face=radius+.031+.050*Math.cos(u*Math.PI*.5);
+  arc.push(center.clone().addScaledVector(across,u*width).addScaledVector(near,face).setY(y+.205*u+.06*Math.cos(u*Math.PI*.5)));
+ }
+ const bridge=heel.clone().lerp(arc[0],.54).addScaledVector(toward,.07);
+ const prior=history.at(-2)||heel,wind=prior.clone().lerp(heel,.70);
+ const path=[wind,heel,bridge,...arc];
+ const curve=new T.CatmullRomCurve3(path),rake=K.group(),segments=24,strip=6;
+ const pink=[0xcb165c,0xffb9dc].map((color,i)=>{
+  const g=new T.TubeGeometry(curve,segments,i?.040:.083,strip,false);
+  const m=new T.Mesh(g,K.BM(color,i?.96:.79));m.castShadow=false;m.material.depthWrite=false;
+  g.setDrawRange(0,strip*6*4);rake.add(m);return m;
+ });
+ rake.userData.tanCorpsFx=true;
+ K.add(rake,e=>{
+  const t=e.t,head=.20+.80*ease(clamp01(t/.093)),alpha=1-ease(clamp01((t-.135)/.142));
+  pink.forEach((m,i)=>{m.geometry.setDrawRange(0,Math.min(segments,Math.ceil(head*segments))*(strip*6));m.material.opacity=alpha*(i?.96:.79);});
+  return t<.278;
+ });
+ // A tiny visible contact bloom at the exact ankle distinguishes the start
+ // from the forward-facing contour laid over the defender's shirt.
+ const pin=K.group(),spark=K.ball(.074,0xffbad7,0,0,0,1);
+ spark.material=K.BM(0xffbad7,.95);spark.material.depthWrite=false;spark.castShadow=false;pin.add(spark);
+ pin.userData.tanCorpsFx=true;pin.position.copy(heel).addScaledVector(toward,.055);
+ K.add(pin,e=>{const p=clamp01(e.t/.105);spark.material.opacity=.94*(1-p);spark.scale.set(1+.12*p,1.20-.42*p,1);return p<1;});
+ const mid=arc[2];
+ n.o.userData.nezukoContact={heel:heel.toArray(),path:path.map(p=>p.toArray()),targetNear:mid.toArray(),clear:Math.min(...arc.map(x=>x.clone().sub(center).dot(near))),time:K.now(),across:across.toArray(),center:center.toArray(),bodyWidth:Math.abs(across.x)*ext.x+Math.abs(across.z)*ext.z};
+ K.at(.090,()=>{const at=mid.clone().addScaledVector(near,.05).add(K.V(0,-.075,0));
+  nezukoPinkFlame(K,at,across,.88,.34);nezukoPinkSparks(K,mid,0xffaaca,5,.37,.26,true);
+ });
+}
+
+MV.nezuko=(K,me,foe)=>{
+ if(me.fig!=='tanjiro')return nezukoStockAssist(K,me,foe);const tw=K.toward(me);me.o.updateMatrixWorld(true);const bx=me.b.box;const from=bx?bx.getWorldPosition(K.V()):me.pos.clone().add(K.V(0,1,-tw*.3));
+ const n=spawn(K,'nezuko',from,tw);n.o.scale.setScalar(.25);const land=me.pos.clone().add(K.V(.75,0,tw*.2)),kick=spotBy(K,me,foe,.32,.042),guard=me.pos.clone().add(K.V(.15,0,tw*.75));
+ const heelTrail=[];K.add(K.group(),(e)=>{const t=e.t,b=n.b;if(t<.35){const k=t/.35;n.o.position.lerpVectors(from,land,k);n.o.position.y=from.y*(1-k)+Math.sin(k*Math.PI)*.6;n.o.scale.setScalar(.25+.75*k)}
+  else if(t<.65){n.o.position.lerpVectors(land,kick,ease((t-.35)/.3));n.o.position.y=0;face(n,foe.pos);legs(b,t,1)}
+  else if(t<1.05){legs(b,0,0);n.o.position.copy(kick);face(n,foe.pos);const lift=ease(clamp01((t-.65)/.092)),snap=ease(clamp01((t-.75)/.085)),settle=ease(clamp01((t-.91)/.14));b.lR.rotation.x=(-1.84*lift-.58*snap)*(1-.84*settle);if(b.lRk)b.lRk.rotation.x=(1.12*lift-.99*snap)*(1-settle);b.lL.rotation.x=.14*lift;b.body.rotation.x=-.24*snap*(1-settle);// Subtle open hand counter-rake, timed to the authored kick; elbow stays
+  // near the rib line and the hand isn't represented as armed or a second hit.
+  const gather=ease(clamp01((t-.665)/.089)),swipe=ease(clamp01((t-.756)/.095)),rest=ease(clamp01((t-.909)/.138));
+  n.pose.aL=(-.53*gather-.67*swipe)*(1-rest);n.pose.aLf=(-1.07*gather+.52*swipe)*(1-rest);
+  n.pose.aLy=(.38*gather-.69*swipe)*(1-rest);n.pose.aLz=(-.71*gather+.39*swipe)*(1-rest);
+  n.pose.aR=.21*snap;n.pose.aRz=.52*snap;
+   if(t>=.716&&t<.90){heelTrail.push(nezukoHeel(K,n));if(heelTrail.length>5)heelTrail.shift();}
+   if(!e.hit&&t>.82){
+    e.hit=1;const heel=nezukoHeel(K,n);K.impact(.1,1.8);K.knock(foe,1.5,.5);
+    nezukoContact(K,n,foe,heel,heelTrail);
+   }}
+  else if(t<1.4){b.lR.rotation.x=0;if(b.lRk)b.lRk.rotation.x=0;b.body.rotation.x=0;n.pose.aL=n.pose.aLf=n.pose.aLy=n.pose.aLz=n.pose.aR=n.pose.aRz=0;n.o.position.lerpVectors(kick,guard,ease((t-1.05)/.35));face(n,guard);legs(b,t,1)}
+  else if(t<2.05){legs(b,0,0);n.o.position.copy(guard);n.o.rotation.y=tw>0?0:Math.PI;n.pose.aLz=-1.2;n.pose.aRz=1.2}
+  else if(t<2.4){const k=(t-2.05)/.35;n.pose.aLz=n.pose.aRz=0;n.o.position.lerpVectors(guard,from,k);n.o.scale.setScalar(Math.max(.05,1-k*.8))}
+  else{n.o.parent&&n.o.parent.remove(n.o);return false}return true});
+ K.lamp(0xff6ab0,(e)=>e.t<2&&[foe.pos.clone().add(K.V(0,.8,0)),e.t<.82?0:Math.max(0,.22-(e.t-.82)*.7)],.85);return .82};
 // Wisteria Charm (demons can't stand wisteria): he holds the little wisteria sachet out, and long clusters of purple
 // wisteria blossom hang down out of the air around the demon, shedding petals and a faint purple haze over it.
 MV.wisteria=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:.08}],[.8,{lean:.1,crouch:.05}],[1.2,{}]]);hold(K,me,{aL:-1.5,aLz:.1,aLf:-.4,look:.05},1.3);const sc=K.group(K.box(.09,.11,.06,0xa86ad0),K.box(.03,.05,.03,0xf2e8c8,0,.08,0));K.add(sc,(e)=>{sc.position.copy(K.hand(me,'aL',.04));return e.t<1.3});
