@@ -14063,7 +14063,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
     case 'slowWard':{me.slowWard=F.ticks*TICK+fx.d;return `Weapons can't be Slowed for ${fx.d}s`}
     case 'selfdmg':{const sv=Math.round(v*(me.pas&&me.pas.self||1)*(me.heroId==='deku'&&me.sk.heroInstinct===1?.5:1)*(fx.lowHalf&&it.castLow?.5:1)*(me.res&&me.res.symbol_peace&&it.def.id==='ofa100'?.5:1)*(me.res&&me.res.bulma_trunks&&it.def.id==='final_explosion'?.5:1));me.selfTotal=(me.selfTotal||0)+sv;damage(me,sv,'self');testedDose(me);if(me.pas&&me.pas.onSelf)me.pas.onSelf(me);return `−${sv} self`}
     case 'haste':{const T=targets(me,it,fx.to),hd=fx.d+(fx.lowExtra&&me.hp<=me.max*.5?fx.lowExtra:0)+(fx.grow?Math.min((fx.max||9)-fx.d,fx.grow*Math.max(0,(it.uses||1)-1)):0);for(const o of T)o.haste=Math.min(6,o.haste+hd);return T.length?`haste ${T.length}`:''}
-    case 'charge':{const T=targets(me,it,fx.to).filter(o=>!fx.smallW||(isW(o)&&o.def.size===1)),full=fx.fullOnce&&!it.fullDone;if(full)it.fullDone=true;const cv=fx.v*(fx.lowMult&&me.hp<=me.max*.5?fx.lowMult:1);for(const o of T)chargeCombatItem(o,full?Math.max(cv,o.cd-o.prog):cv);return T.length?`charge ${T.length}`:''}
+    case 'charge':{const T=targets(me,it,fx.to).filter(o=>!fx.smallW||(isW(o)&&o.def.size===1)),full=fx.fullOnce&&!it.fullDone;if(full)it.fullDone=true;const cv=fx.v*(fx.lowMult&&me.hp<=me.max*.5?fx.lowMult:1);for(const o of T){const seconds=full?Math.max(cv,o.cd-o.prog):cv;chargeCombatItem(o,seconds);if(seconds>0&&it.def.id==='umbilical'&&fx.to==='right'&&o.def.id==='eva01'&&!o.broken)o.evaCableCharged=true}return T.length?`charge ${T.length}`:''}
     case 'slow':{const T=(fx.allW?foe.items.filter(o=>!o.broken&&isW(o)):fx.biggest?foe.items.filter(o=>!o.broken).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx).slice(0,fx.n):pickEnemy(foe,fx.n,'slow')).filter(o=>!(isW(o)&&(foe.slowWard||0)>F.ticks*TICK));if(T.length)for(const g of me.items)if(g.def.onFoeSlowed&&!g.broken&&g!==it)for(const f of g.def.onFoeSlowed.fx){const r=applyFx(me,foe,g,f,1);if(r)log(me,`${itemIcon(g.def)} ${g.def.name} strikes the slowed foe: ${r}`)}for(const o of T){o.slow+=fx.d;fxCard(()=>{const el=cardEl(foe,o);if(el){const r=el.getBoundingClientRect();VFX.ring(r.left+r.width/2,r.top+r.height/2,'#b07cff',8,50,.4,4)}});}return T.length?`slow ${T.length}`:''}
     case 'freeze':{const T=pickEnemy(foe,fx.n,'freeze');for(const o of T)o.freeze+=fx.d;fxCard(()=>{sfx('freeze');for(const o of T)VFX.freeze(cardEl(foe,o))});return T.length?`freeze ${T.length}`:''}
   }
@@ -14083,7 +14083,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
   // STAGE-PRELOAD-1212 (Max: the stage should show up sooner): all the stage scripts download in parallel and still run
   // in order (async=false), instead of one round trip after another
   const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/exits.js','stage/sword.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js','stage/story.js','stage/neutral.js','stage/neutral108.js','stage/chain.js']);
-  const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src==='stage/levi.js'?src+'?v=levi-recovery-20261214':src==='stage/stage3d.js'?src+'?v=levi-facing-20261214&cero=mouth-stow-20261214':src==='stage/aizen.js'?src+'?v=cero-mouth-20261214':src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src==='stage/levi.js'?src+'?v=levi-recovery-20261214':src==='stage/stage3d.js'?src+'?v=levi-facing-20261214&cero=mouth-stow-20261214':src==='stage/aizen.js'?src+'?v=cero-mouth-20261214':src==='stage/neutral108.js'?src+'?v=eva-powered-v7-20261215':src==='stage/neutral.js'?src+'?v=eva-cable-dedupe-20261215':src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   STG.loading=Promise.all(all.map(ordered)).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
  // fetch the stage in the background as soon as the game is idle, so the first fight opens with it already loaded
  preload(){if(STG.loading||SET.stage3d===false||SET.anim==='off'||typeof WebGLRenderingContext==='undefined')return;const go=()=>{try{STG.load()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:4000});else setTimeout(go,1500)},
@@ -14170,11 +14170,15 @@ function itemVfxNow(me,foe,it,crit,light,comboKind){
 }
 // Cosmetic opts latched per activation for the real 3D move queue. Does not alter applyFx.
 function stageComboKind(me,it){
-  if(!F||F.skipping||SET.anim==='off'||it.def.id!=='hollow_claw')return '';
+  if(!F||F.skipping||SET.anim==='off')return '';
+  if(it.def.id==='eva01')return it.evaCableCharged?'evaPowered':'';
+  if(it.def.id==='umbilical'){const o=targets(me,it,'right')[0];return o&&!o.broken&&o.def.id==='eva01'&&allFx(it.inst).some(f=>f.v>0&&!(f.intent&&F.kind==='heroTrial')&&f.t==='charge'&&f.to==='right')?'cableEva':'';}
+  if(it.def.id!=='hollow_claw')return '';
   const hasCero=me.items.some(o=>o!==it&&!o.broken&&o.def.id==='cero');
   return hasCero&&allFx(it.inst).some(f=>f.v>0&&!(f.intent&&F.kind==='heroTrial')&&f.t==='chargeId'&&(f.ids||[f.id]).includes('cero'))?'clawsCero':'';
 }
 function useItem(me,foe,it){
+  const evaAtUse=it.def.id==='eva01'?stageComboKind(me,it):null;if(evaAtUse!==null)it.evaCableCharged=false;
   readTransparentWorld(foe,it);
   it.fired=F.ticks;it.uses++;resOnUse(me,foe,it);
   if(me.nextFoodMult&&it.def.tags.includes('Food')){it.foodMult=me.nextFoodMult;me.nextFoodMult=0}else it.foodMult=1;
@@ -14230,7 +14234,7 @@ function useItem(me,foe,it){
       if(m>1)me.unluck=0;
       else if(me.heroId==='andy')me.unluck=Math.min(50,(me.unluck||0)+10);
     }
-    if(c===0)itemVfx(me,foe,it,m>1,false,stageComboKind(me,it));else if(!F.skipping){const cc=c,mm=m;setTimeout(()=>F&&!F.over&&itemVfx(me,foe,it,mm>1,true),cc*110/Math.max(1,F.speed))}
+    if(c===0)itemVfx(me,foe,it,m>1,false,evaAtUse??stageComboKind(me,it));else if(!F.skipping){const cc=c,mm=m;setTimeout(()=>F&&!F.over&&itemVfx(me,foe,it,mm>1,true),cc*110/Math.max(1,F.speed))}
     if(m>1&&!F.skipping&&SET.anim==='full'&&F.speed<=2){F.paused=true;setTimeout(()=>{if(F)F.paused=false},70)}
     for(const fx of allFx(it.inst)){const t=applyFx(me,foe,it,fx,m);if(t)parts.push(t)}
     if(m>1&&P.onCrit)P.onCrit(me,foe,it);

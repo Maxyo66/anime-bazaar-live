@@ -44,20 +44,236 @@ MV.gate_babylon=(K,me,foe)=>{hold(K,me,2.2);const d=dirTo(me,foe),sd=sideOf(d),n
 function eva(K){const P=0x6a3ab8,G=0x8ae04a,DK=0x2a2040,O=0xff8a2a,g=K.group(),S=2.2;
  const box=(w,h,d,c,x,y,z)=>K.box(w*S,h*S,d*S,c,x*S,y*S,z*S);
  for(const s of [-1,1]){g.add(box(.13,.5,.15,P,s*.11,.28,0),box(.11,.42,.13,P,s*.11,.72,0),box(.14,.05,.2,G,s*.11,.04,.03))}
- g.add(box(.36,.22,.2,P,0,1.05,0),box(.3,.32,.22,P,0,1.33,0),box(.22,.1,.23,G,0,1.22,.005),box(.06,.3,.02,DK,0,1.35,.115));
+ g.add(box(.36,.22,.2,P,0,1.05,0),box(.3,.32,.22,P,0,1.33,0),box(.22,.1,.035,G,0,1.22,.1025),box(.06,.3,.02,DK,0,1.35,.115));
  const pyl=[];for(const s of [-1,1]){const p=box(.2,.3,.28,P,s*.29,1.54,0);p.rotation.z=s*-.25;g.add(p);pyl.push(p);g.add(box(.04,.18,.02,G,s*.3,1.5,.12))}
- const neck=box(.08,.1,.08,DK,0,1.6,0);g.add(neck);const hd=K.group();hd.position.set(0,1.72*S,0);g.add(hd);
+ // A single skinned, layered cervical boot; its base seats inside the thorax and the top inside the helmet.
+ const hd=K.group();hd.position.set(0,1.72*S,0);
+ const T=K.T,rings=[
+  [3.219,.201,.157,-.019,0,0x493471],[3.296,.207,.157,-.022,0,0x5b4185],
+  [3.365,.151,.120,-.023,.08,0x4c3671],[3.424,.120,.104,-.028,.19,0x34274d],
+  [3.473,.128,.106,-.028,.32,0x483062],[3.513,.111,.096,-.027,.43,0x3a2856],
+  [3.581,.100,.090,-.022,.67,0x43305b],[3.730,.081,.079,-.010,1,0x332542]
+ ];
+ const ns=12,np=new Float32Array(rings.length*ns*3),nc=new Float32Array(np.length),ni=[],ng=new T.BufferGeometry(),nv=K.V(),nw=K.V();
+ const pa=new T.BufferAttribute(np,3).setUsage(T.DynamicDrawUsage);
+ for(let k=0;k<rings.length;k++){
+  const shade=new T.Color(rings[k][5]);
+  for(let i=0;i<ns;i++){
+   const j=k*ns+i;
+   shade.toArray(nc,j*3);
+   if(k<rings.length-1){const n=k*ns+(i+1)%ns;ni.push(j,n,j+ns,n,n+ns,j+ns);}
+  }
+ }
+ const tipRing=(rings.length-1)*ns;
+ for(let i=1;i<ns-1;i++)ni.push(0,i+1,i,tipRing,tipRing+i,tipRing+i+1);
+ ng.setIndex(ni);ng.setAttribute('position',pa);ng.setAttribute('color',new T.BufferAttribute(nc,3));
+ const nm=K.M(0xffffff).clone();nm.vertexColors=true;nm.side=T.DoubleSide;nm.userData.own=true;
+ const neck=new T.Mesh(ng,nm);neck.userData.evaCervical=true;neck.receiveShadow=false;neck.frustumCulled=false;
+ const syncNeck=()=>{
+  for(let k=0;k<rings.length;k++){
+   const [y,rx,rz,z,w]=rings[k];
+   for(let i=0;i<ns;i++){
+    const a=2*Math.PI*(i+.5)/ns;
+    nv.set(rx*Math.cos(a),y,z+rz*Math.sin(a));
+    nw.copy(nv).sub(hd.position).applyQuaternion(hd.quaternion).add(hd.position);
+    nv.lerp(nw,w);pa.setXYZ(k*ns+i,nv.x,nv.y,nv.z);
+   }
+  }
+  pa.needsUpdate=true;ng.computeVertexNormals();
+ };
+ syncNeck();g.add(neck,hd);
  hd.add(K.box(.16*S,.18*S,.18*S,P,0,0,0),K.box(.11*S,.07*S,.16*S,P,0,-.1*S,.07*S),K.box(.12*S,.03*S,.12*S,G,0,-.135*S,.08*S),K.box(.17*S,.04*S,.05*S,G,0,.02*S,-.07*S));const horn=K.cone(.025*S,.3*S,0xe8e0f0,0,.2*S,.1*S,4);horn.rotation.x=-.7;hd.add(horn);for(const s of [-1,1])hd.add(K.box(.02*S,.12*S,.12*S,G,s*.085*S,-.02*S,.02*S));
  const eyes=[];for(const s of [-1,1]){const e=glow(egg(K,.025*S,0xe8ff80,s*.05*S,.02*S,.1*S,1,.7,.5),0xe8ff80);hd.add(e);eyes.push(e)}
  const arms={};for(const s of [-1,1]){const sh=K.group();sh.position.set(s*.27*S,1.42*S,0);const up=K.box(.1*S,.36*S,.11*S,P,0,-.18*S,0),fo=K.group();fo.position.set(0,-.36*S,0);fo.add(K.box(.09*S,.34*S,.1*S,P,0,-.17*S,0),K.box(.1*S,.08*S,.11*S,G,0,-.34*S,0));sh.add(up,fo);g.add(sh);arms[s]=[sh,fo]}
  const knife=K.group(K.box(.05*S,.05*S,.18*S,DK,0,0,0),K.box(.02*S,.07*S,.36*S,0xc8ccd4,0,0,.26*S),glow(K.box(.022*S,.02*S,.36*S,O,0,-.035*S,.26*S),O,.9));knife.position.set(0,-.36*S,.03*S);knife.scale.setScalar(1.6);arms[1][1].add(knife);arms[-1][1].add(knife.clone());
- g.userData={arms,eyes,hd};g.traverse(m=>{if(m.isMesh)m.castShadow=true});return g}
-MV.eva01=(K,me,foe)=>{hold(K,me,2.8);const d=dirTo(me,foe),sd=sideOf(d);const E=eva(K),P0=me.pos.clone().addScaledVector(d,-.9).addScaledVector(sd,1.7).setY(0);
- const cable=new K.T.Mesh(new K.T.TubeGeometry(new K.T.CatmullRomCurve3([K.V(.1,3.0,-.35),K.V(1.2,2.0,-1.0),K.V(2.6,.3,-1.8),K.V(4.2,0,-2.6)]),20,.06,6),new K.T.MeshLambertMaterial({color:0x2a2a30}));E.add(cable);
+ g.userData={arms,eyes,hd,syncNeck};
+ // EVA is an attack prop, not flagged as a regular fighter. Give its model the same local surface policy:
+ // keep diffuse directional shading, outline, and floor casting, but don't sample the tiny shadow map on armor.
+ g.traverse(m=>{if(m.isMesh){m.receiveShadow=false;m.castShadow=!m.material.transparent}});
+ return g}
+
+// The loadout adapter sets this visual-only flag after the real right-neighbor charge resolves.
+// Stock Cable and Unit-01 attacks retain their own clocks. A live Unit-01 is reused if present.
+const EVA_ON_STAGE=new WeakMap(),CABLE_ON_STAGE=new WeakMap();
+function cableEvaStage(K,me,foe){
+ const prior=me.flags.hold||0;hold(K,me,1.4);me.flags.hold=Math.max(prior,me.flags.hold);stow(K,me,1.4);
+ const d=dirTo(me,foe),sd=sideOf(d),base=me.pos.clone().addScaledVector(d,-.93).addScaledVector(sd,1.15).setY(0);
+ const viewYaw=S3.view?.yaw??Math.PI/4;
+ const scene=K.group(),standby=eva(K);scene.userData.comboKind='cableEva';scene.add(standby);
+ standby.rotation.y=viewYaw+(me.key==='a'?.82:-.82);standby.position.copy(base).setY(-4.3);
+ standby.userData.evaStandby=true;const link={scene,standby,taken:false};CABLE_ON_STAGE.set(me,link);
+ for(const side of [-1,1])standby.userData.arms[side][1].children.at(-1).visible=false;
+ const lead=K.group();scene.add(lead);
+ // One continuous tube, using reusable dynamic vertices, and one travelling connector.
+ const T=K.T,N=32,R=8,verts=new Float32Array((N+1)*R*3),inds=[];
+ for(let i=0;i<N;i++)for(let j=0;j<R;j++){
+  const a=i*R+j,b=i*R+(j+1)%R;inds.push(a,b,a+R,b,b+R,a+R);
+ }
+ const tg=new T.BufferGeometry(),tp=new T.BufferAttribute(verts,3);tp.setUsage(T.DynamicDrawUsage);
+ tg.setAttribute('position',tp);tg.setIndex(inds);tg.userData.own=true;
+ const shell=new T.Mesh(tg,new T.MeshBasicMaterial({color:0x424958,side:T.DoubleSide}));shell.material.userData.own=true;
+ shell.castShadow=false;shell.frustumCulled=false;lead.add(shell);
+ const tip=K.group(
+  K.box(.205,.205,.23,0x3a404e,0,0,-.071),K.box(.22,.22,.052,0x81868c,0,0,-.148),
+  K.box(.133,.138,.072,0xc9793b,0,0,.066)
+ );lead.add(tip);
+ const line=K.group();scene.add(line);
+ const flashers=[.11,.15,.11].map(s=>glow(K.ball(s,0xb8edba,0,0,0,1),0xb8edba,.72));
+ const chest=glow(K.box(.41,.178,.029,0xc3fb9e,0,0,0),0xc3fb9e,.28);
+ const visor=glow(K.box(.25,.077,.026,0xd9ffb8,0,0,0),0xd9ffb8,.46);
+ line.add(chest,visor,...flashers);
+ const pt0=K.V(),pt1=K.V(),pt2=K.V(),pt3=K.V(),pA=K.V(),pB=K.V(),v=K.V(),port=K.V(),normal=K.V(),binormal=K.V(),upA=K.V(0,1,0),north=K.V(0,0,1);
+ const curve=new K.T.CatmullRomCurve3([pt0,pt1,pt2,pt3]);
+ const follow=(m,h,x,y,z)=>{h.localToWorld(m.position.set(x,y,z));h.getWorldQuaternion(m.quaternion);};
+ K.add(scene,e=>{
+  const t=e.t;if(t>=1.3){if(link.reserved&&!link.taken&&t<1.58&&me.next?.id==='eva01'){lead.visible=line.visible=false;scene.userData.cableTrace=null;return true}if(CABLE_ON_STAGE.get(me)===link)CABLE_ON_STAGE.delete(me);return false;}
+  const live=EVA_ON_STAGE.get(me),active=live?.parent?live:null,E=active||standby;if(link.taken&&!active)return false;
+  if(!link.taken)standby.visible=!active;
+  const entry=ease(clamp01(t/.31)),out=ease(clamp01((t-1.07)/.23)),up=ease(clamp01((t-.60)/.17))*(1-out);
+  if(!link.taken){standby.position.copy(base).setY(-4.2*(1-entry)-1.2*(link.reserved?0:out));
+  standby.userData.hd.rotation.x=.16-.26*up;standby.userData.syncNeck();
+  for(const k of [-1,1]){
+   const [arm,fore]=standby.userData.arms[k];arm.rotation.x=-.10-.19*up;arm.rotation.z=k*(.12+.11*up);fore.rotation.x=-.14-.23*up;
+  }
+  }
+  // Back port at the original built-scale upper thorax (body extends to Z=-.242).
+  E.updateMatrixWorld(true);
+  if(E.userData.umbilicalSide==null){
+   const cam=S3._st?.()?.cam;E.userData.umbilicalSide=cam?Math.sign(E.worldToLocal(cam.position.clone()).x)||1:(me.key==='a'?-1:1);
+  }
+  const near=E.userData.umbilicalSide;
+  E.localToWorld(port.set(.234*near,3.01,-.348));
+  E.localToWorld(pt0.set(1.85*near,.035,-1.48));pt0.y=.065;
+  E.localToWorld(pt1.set(1.55*near,.14,-1.22));pt1.y=Math.max(.11,pt1.y);
+  E.localToWorld(pt2.set(.238*near,2.99,-.86));pt2.y=Math.max(.24,pt2.y);
+  pt3.copy(port);
+  const reveal=ease(clamp01((t-.12)/.36)),retract=ease(clamp01((t-1.04)/.26));
+  const reach=reveal*(1-retract),alpha=1-ease(clamp01((t-1.21)/.09)),latch=t>=.48&&t<=1.04;
+  lead.visible=entry>.27&&reach>.009&&alpha>.015;
+  if(lead.visible){
+   curve.getPoint(reach,tip.position);curve.getTangent(reach,v);
+   tip.quaternion.setFromUnitVectors(north,v);
+   tip.scale.setScalar(.4+.6*ease(clamp01(reach/.13)));
+   const end=Math.max(0,reach-.023);
+   for(let i=0;i<=N;i++){
+    const u=end*i/N;curve.getPoint(u,pA);curve.getTangent(u,v);
+    normal.crossVectors(v,upA).normalize();binormal.crossVectors(v,normal).normalize();
+    const rad=.063*alpha*(.56+.44*ease(clamp01(i/5)));
+    for(let j=0;j<R;j++){
+     const a=j/R*2*Math.PI,k=(i*R+j)*3;
+     pB.copy(pA).addScaledVector(normal,rad*Math.cos(a)).addScaledVector(binormal,rad*Math.sin(a));
+     verts[k]=pB.x;verts[k+1]=Math.max(.015,pB.y);verts[k+2]=pB.z;
+    }
+   }
+   tp.needsUpdate=true;
+  }
+  const power=ease(clamp01((t-.59)/.24))*(1-.52*ease(clamp01((t-.91)/.29)))*(1-ease(clamp01((t-1.20)/.10)));
+  follow(chest,E,0,2.70,.275);follow(visor,E.userData.hd,0,.047,.244);
+  chest.visible=power>.02;chest.material.opacity=power*.81;
+  visor.visible=power>.22;visor.material.opacity=power*.78;
+  flashers.forEach((m,j)=>{
+   const p=(t-.47-j*.045)/.20;
+   m.visible=p>=0&&p<=1&&latch;if(!m.visible)return;
+   curve.getPoint(p,m.position);m.material.opacity=.78*Math.sin(Math.PI*(.16+p*.79));
+  });
+  if(out>0&&!active&&!link.taken&&!link.reserved)fade(standby,1-out);
+  scene.userData.cableTrace={t,reach,latch,power,active:!!active,evaCount:active?1:+standby.visible,
+   gap:tip.position.distanceTo(port),forward:cableSideMarker(me.key)};
+  return true;
+ });
+ return 0;
+}
+const cableSideMarker=key=>key==='a'?1:-1;
+const originalStageUse=S3.use;
+S3.use=(key,id,o,...rest)=>{
+ if(id!=='eva01'||o?.comboKind!=='evaPowered')return originalStageUse(key,id,o,...rest);
+ const me=S3._st?.()?.f[key],pending=me&&CABLE_ON_STAGE.get(me);
+ const cue=originalStageUse(key,id,o,...rest);
+ if(pending?.scene.parent&&!pending.taken&&me.next?.id==='eva01')pending.reserved=true;
+ return cue;
+};
+const stockCable=S3.sai.legacyUmbilicalCable;
+MV.umbilical=(K,me,foe,o,...rest)=>o?.comboKind==='cableEva'?cableEvaStage(K,me,foe):stockCable(K,me,foe,o,...rest);
+
+
+// Powered Unit-01: a presentation-only variation of the real EVA card's 1.23s strike.
+function evaPoweredStage(K,me,foe){
+ const d=dirTo(me,foe),sd=sideOf(d),pending=CABLE_ON_STAGE.get(me),live=EVA_ON_STAGE.get(me);
+ const take=!!pending?.scene.parent&&!live?.parent&&pending.standby.parent===pending.scene;
+ const E=take?pending.standby:eva(K),base=me.pos.clone().addScaledVector(d,-.9).addScaledVector(sd,1.7).setY(0);
+ const yaw=Math.atan2(d.x,d.z),origin=take?E.position.clone():base.clone().setY(-4.2),angle=take?E.rotation.y:yaw;
+ const turn=Math.atan2(Math.sin(yaw-angle),Math.cos(yaw-angle)),T=K.T;
+ if(take){pending.taken=true;pending.standby.removeFromParent();fade(E,1);}
+ E.userData.evaStandby=false;E.userData.evaPowered=true;E.userData.handoff=take;
+ E.position.copy(origin);E.rotation.y=angle;EVA_ON_STAGE.set(me,E);
+ for(const side of [-1,1])E.userData.arms[side][1].children.at(-1).visible=false;
+ hold(K,me,2.8);K.pose(me,{aR:-.4,aRz:.3,aL:-.4,aLz:-.3,look:.25,crouch:.1},2.8);
+ const HD=E.userData.hd;
+ const pose0={x:HD.rotation.x,y:HD.rotation.y,arms:[-1,1].map(k=>{
+  const [a,f]=E.userData.arms[k];return [a.rotation.x,a.rotation.z,f.rotation.x];
+ })};
+ const charge=glow(K.ball(.105,0xc7ff9b,0,-.055,.236,1),0xc7ff9b,0);
+ charge.visible=false;HD.add(charge);
+ const aim=K.V(),target=K.V(),from=K.V();
+ prop(K,E,2.75,e=>{
+  const t=e.t;
+  const enter=ease(clamp01(t/(take?.44:.49)));
+  const incoming=ease(clamp01((t-.65)/.41)),hit=ease(clamp01((t-1.23)/.10)),recover=ease(clamp01((t-1.52)/.55));
+  const dx=foe.pos.x-E.position.x,dz=foe.pos.z-E.position.z;
+  E.position.copy(origin).lerp(base,enter);
+  E.rotation.y=angle+turn*enter;
+  for(const side of [-1,1]){
+   const [arm,fore]=E.userData.arms[side],p=pose0.arms[side===-1?0:1],blend=take?enter:1;
+   arm.rotation.x=p[0]+(-.13-.38*incoming+.25*hit+.22*recover-p[0])*blend;
+   arm.rotation.z=p[1]+(side*(.20+.18*incoming-.19*recover)-p[1])*blend;
+   fore.rotation.x=p[2]+(-.16-.43*incoming+.28*recover-p[2])*blend;
+  }
+  E.rotation.x=.095*incoming-.13*hit+.035*recover;
+  HD.rotation.x=pose0.x+(.16+.30*incoming-.12*hit-.28*recover-pose0.x)*(take?enter:1);
+  HD.rotation.y=Math.atan2(Math.sin(Math.atan2(dx,dz)-E.rotation.y),Math.cos(Math.atan2(dx,dz)-E.rotation.y))*.22*incoming;E.userData.syncNeck();
+  const carried=.22*ease(clamp01(t/.23))*(1-ease(clamp01((t-.80)/.42)));
+  const seed=(carried+ease(clamp01((t-.63)/.60)))*(1-ease(clamp01((t-1.245)/.22)));
+  charge.visible=seed>.02;charge.scale.setScalar(.31+seed*.80);charge.material.opacity=.68*seed;
+  const iris=ease(clamp01(t/.22));
+  for(const eye of E.userData.eyes)eye.material.color.setHSL(.195+.035*iris,.90,.60+.02*iris+.23*seed);
+  if(t>2.35)fade(E,1-clamp01((t-2.35)/.35));
+ });
+ K.at(.15,()=>{if(!take)K.flatRing(base.clone().setY(.05),0xb0a090,1.6,.25,.5)});
+ K.at(1.23,()=>{
+  if(!E.parent)return;
+  const b=K.group();b.userData.evaPoweredBeam=true;
+  const ray=(r,c,a)=>glow(new T.Mesh(new T.CylinderGeometry(r*.65,r,1,14),K.BM(c,a)),c,a);
+  const fringe=ray(.30,0x8defac,.34),inner=ray(.17,0xd9ffa4,.86),core=ray(.085,0xfffee1,.97);
+  const tip=glow(K.ball(.245,0xe5ffd6,0,0,0,1),0xe5ffd6,.86);
+  const source=glow(K.ball(.165,0xeaffc1,0,0,0,1),0xeaffc1,.86);
+  fringe.renderOrder=1;inner.renderOrder=2;core.renderOrder=3;b.add(fringe,inner,core,tip,source);
+  const axes=K.V(0,1,0),q=new T.Quaternion();
+  K.add(b,(e)=>{
+   if(!E.parent||e.t>=.30)return false;
+   E.updateMatrixWorld(true);HD.localToWorld(from.set(0,-.056,.249));
+   target.copy(K.chest(foe));aim.copy(target).sub(from);
+   const L=aim.length();if(L<.02)return true;
+   q.setFromUnitVectors(axes,aim.multiplyScalar(1/L));
+   const f=1-ease(clamp01((e.t-.08)/.22)),on=ease(clamp01(e.t/.06)),width=(.39+.61*on)*f;
+   for(const [m,o] of [[fringe,.34],[inner,.86],[core,.97]]){
+    m.quaternion.copy(q);m.position.copy(from).lerp(target,.50);m.scale.set(width,L,width);m.material.opacity=o*f;
+   }
+   tip.position.copy(target);tip.scale.setScalar((.36+.69*on)*f);tip.material.opacity=.86*f;
+   source.position.copy(from);source.scale.setScalar(width);source.material.opacity=.86*f;
+   b.userData.beamTrace={from:from.toArray(),to:target.toArray(),length:L,handoff:take};
+   return true;
+  });
+  const contact=K.chest(foe);K.impact(.30,3.2);burst(K,contact,0xc8fb86,10,2.6,.45,.06);
+  K.ring(contact,0xd9ffaa,.5,.08,.2);K.knock(foe,.5,.15);
+ });
+ K.at(2.5,()=>K.pose(me,REST,.3));return 1.23;
+}
+
+MV.eva01=(K,me,foe,o)=>{if(o?.comboKind==='evaPowered')return evaPoweredStage(K,me,foe);hold(K,me,2.8);const d=dirTo(me,foe),sd=sideOf(d);const E=eva(K);EVA_ON_STAGE.set(me,E);const P0=me.pos.clone().addScaledVector(d,-.9).addScaledVector(sd,1.7).setY(0);
  E.rotation.y=Math.atan2(d.x,d.z);K.pose(me,{aR:-.4,aRz:.3,aL:-.4,aLz:-.3,look:.25,crouch:.1},2.8);const [sh,fo]=E.userData.arms[1];
  const P1=foe.pos.clone().addScaledVector(d,-1.45).addScaledVector(sd,1.0).setY(0);
  prop(K,E,2.75,(e)=>{const k=ease(clamp01(e.t/.5));E.position.copy(P0).setY(-4.2*(1-k));const lit=.6+.4*Math.sin(e.t*14);for(const y of E.userData.eyes)y.material.color.setHSL(.2,1,.55+.2*lit);
-  const a=clamp01((e.t-.6)/.35),b=clamp01((e.t-1.05)/.18),c=clamp01((e.t-1.5)/.4);sh.rotation.x=-2.7*ease(a)+2.1*ease(b)+.6*ease(c);fo.rotation.x=-.9*ease(a)+.9*ease(b);const L=ease(clamp01((e.t-.85)/.35))*(1-ease(c));E.position.lerp(P1.clone().setY(E.position.y),L);E.userData.hd.rotation.x=.25*ease(b);E.rotation.x=.18*ease(b)*(1-ease(c));const[sh2,fo2]=E.userData.arms[-1];sh2.rotation.x=sh.rotation.x*.6;fo2.rotation.x=fo.rotation.x;
+  const a=clamp01((e.t-.6)/.35),b=clamp01((e.t-1.05)/.18),c=clamp01((e.t-1.5)/.4);sh.rotation.x=-2.7*ease(a)+2.1*ease(b)+.6*ease(c);fo.rotation.x=-.9*ease(a)+.9*ease(b);const L=ease(clamp01((e.t-.85)/.35))*(1-ease(c));E.position.lerp(P1.clone().setY(E.position.y),L);E.userData.hd.rotation.x=.25*ease(b);E.userData.syncNeck();E.rotation.x=.18*ease(b)*(1-ease(c));const[sh2,fo2]=E.userData.arms[-1];sh2.rotation.x=sh.rotation.x*.6;fo2.rotation.x=fo.rotation.x;
   if(e.t>2.35)fade(E,1-clamp01((e.t-2.35)/.35))});
  K.at(.15,()=>K.flatRing(P0.clone().setY(.05),0xb0a090,1.6,.25,.5));K.at(1.23,()=>{const T=K.chest(foe);K.impact(.3,3.2);burst(K,T,0xff9a3a,10,2.6,.45,.06);spray(K,T,0x9a1020,1.1);K.ring(T,0xffc080,.5,.08,.2);K.knock(foe,.5,.15)});K.at(2.5,()=>K.pose(me,REST,.3));return 1.23};
 
