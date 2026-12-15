@@ -371,6 +371,39 @@ function startStageWeaponView(s,f,id,meta){
  const live=n.filter(m=>m.until>s.t&&(m.keep||m.source===f.o));n.length=0;n.push(...live);
  n.push({source:f.o,until:s.t+(meta?.len||1.4),keep:!WPN_FREE.has(id)});
 }
+// Render-only hit readability. Use actual lost HP, and layer only on the existing timed reaction.
+function withGaugedHitPose(s,draw){
+ if(s.rm||s.space||s.finLock||!s.f)return draw();
+ const saved=[],roots=[];
+ const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+ for(const side of ['a','b']){
+  const f=s.f[side],v=f?.rx?.read,flags=f?.flags,b=f?.b;
+  if(!v||!b?.body||!b.head||(!b.lL&&!b.lR)||v.source!==f.o||!f.o.visible||f.won||flags.fin||flags.gone||flags.hold>s.t||flags.touch>s.t||flags.flip||f.hover||f.hop||f.pos.y>.05||Math.abs(f.o.rotation.x)>.38||Math.abs(f.o.rotation.z)>.38)continue;
+  const u=f.lastUse;if(u&&(u.id==='cero'||u.id==='cero_oscuras')&&u.land+.52>s.t)continue;
+  // A tiny chip is a small twitch, a big chunk of health throws the shoulders and head back.
+  const strength=clamp((v.drop-.006)/.185,0,1),weight=strength*strength*(3-2*strength);
+  const t=s.t-v.at,rise=.060+.010*weight,end=.255+.295*weight;
+  if(t<0||t>end)continue;
+  const tail=clamp((t-rise)/(end-rise),0,1),envelope=t<rise?Math.sin(t/rise*Math.PI*.5):(1-tail)*(1-tail)*(1+1.1*tail);
+  const recovering=f.busy>s.t,giant=(f.h||1.8)>2.6;
+  const guarded=v.kind==='guard'||v.kind==='scArm'||v.kind==='ktHilt';
+  const understated=v.kind==='heavy'||v.kind==='shrug'||v.kind==='tilt'||v.kind==='glance'||v.kind==='skSneer';
+  const damp=(recovering?.56:1)*(guarded?.54:understated?.62:1)*(giant?.68:1);
+  const gain=(.18+.82*weight)*damp*envelope;
+  if(gain<.006)continue;
+  const gut=v.kind==='gut'||v.kind==='knee',dir=gut?1:-1;
+  // Upper body only; no actor translation, legs/feet, grasp keyframes or physics get written.
+  const bend=clamp((.17+.135*weight)*gain*dir,-.31,.24),roll=(.075+.095*weight)*gain*v.sign;
+  const head=clamp((.09+.18*weight)*gain*dir,-.27,.21);
+  saved.push([b.body,b.body.rotation.clone()],[b.head,b.head.rotation.clone()]);roots.push(f.o);
+  const x=b.body.rotation.x;b.body.rotation.x+=clamp(x+bend,-.70,.70)-clamp(x,-.70,.70);b.body.rotation.z+=roll;
+  b.head.rotation.x+=head;b.head.rotation.z+=roll*.36;
+ }
+ try{return draw()}finally{
+  for(const [part,angles] of saved)part.rotation.copy(angles);
+  for(const root of roots)root.updateMatrixWorld(true);
+ }
+}
 function withoutIdleWeapons(s,draw){
  if(s.finLock||!s.f)return draw();
  const saved=new Map();
@@ -388,7 +421,7 @@ function withoutIdleWeapons(s,draw){
    saved.set(o,o.layers.mask);o.layers.mask=0;
   });
  }
- try{return draw()}finally{for(const [mesh,mask] of saved)mesh.layers.mask=mask;}
+ try{return withGaugedHitPose(s,draw)}finally{for(const [mesh,mask] of saved)mesh.layers.mask=mask;}
 }
 function lookRender(s){for(const g of s.fxRoot.children)g.userData.regularCeroTrack?.();return withoutIdleWeapons(s,()=>{if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)})}
 // where a fighter stands across the screen, -1 (left edge) .. 1 (right edge): hit sounds are panned to it
@@ -876,7 +909,7 @@ me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
 S3.meta={};
 S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=>(s.f[k].busy||0)-s.t),(s.bigUntil||0)-s.t)};
 S3.hasMove=id=>!!S3.moves[id];
-S3.clear=function(){if(!st)return;st.weaponViews=null;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null;st.f[k].next=null}};
+S3.clear=function(){if(!st)return;st.weaponViews=null;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null;st.f[k].next=null;if(st.f[k].rx)st.f[k].rx.read=null}};
 S3._st=()=>st;
 // a world-splitting cut drawn in the frame pass (see the colour grade shader). o={on,a,b,a0,front,w,shift,t}: a,b = world
 // points the cut line runs through (re-projected every frame, so it stays on the ground when the camera moves); t =
@@ -1004,7 +1037,7 @@ const REACT_BY={goku:['guard','grit','snap','stagger'],vegeta:['grit','snap','sp
  igris:['guard','grit'],shalltear:['spin','snap','grit'],nui:['nuTwirl','nuPout','wobble'],katana:['ktHilt','ktJolt','stagger'],boros:['grit','snap'],
  scar:['scArm','scLow','grit'],akaza:['grit','spin','snap'],ginjo:['guard','stagger','spin'],accel:['acGrab','acHunch','shrug'],suirei:['knee','stagger','snap'],victor:['shrug','snap','glance'],arthur:['arPose','arFlail','reel'],
  muscular:['grit','heavy'],kaido:['kdDrunk','kdLaugh','heavy'],aura:['snap','stagger']};
-function hitReact(f,drop){const s=st;if(!s||!f.o||f.flags.fin||f.flags.gone||f.won)return;const foe=s.K.other(f),now=s.t;
+function hitReact(f,drop){const s=st;if(!s||!f.o||f.flags.fin||f.flags.gone||f.won)return;const foe=s.K.other(f),now=s.t,readSource=f.o;
  // the reaction lands with the blow: when the other fighter's staged move is still on its way, wait for it to land
  const land=foe&&foe.lastUse&&foe.lastUse.land>now&&foe.lastUse.land-now<3?foe.lastUse.land-now:0;
  if(f.reactAt&&f.reactAt>now+land-.3)return;f.reactAt=now+land;
@@ -1012,7 +1045,7 @@ function hitReact(f,drop){const s=st;if(!s||!f.o||f.flags.fin||f.flags.gone||f.w
   let L=REACT_BY[f.fig]||REACT_BY[base];if(!L)L=(f.h||1.8)>2.6?['heavy','grit']:['snap','gut','stagger','spin'];
   const pick=L.length>1?L.filter(k=>k!==f.lastReact):L;const kind=pick[Math.floor(Math.random()*pick.length)];f.lastReact=kind;
   const R=REACT[kind],big=(f.h||1.8)>2.6,amp=Math.min(1.3,.55+drop*6)*(big&&kind!=='heavy'?.5:1)*(f.busy>s.t?.6:1),sg=Math.random()<.5?-1:1;
-  f.rx={t0:s.t,R,amp,sg,w:big||kind==='heavy'?6:9};if(R.roll&&f.b.body)f.b.body.rotation.z+=R.roll*amp*sg;
+  f.rx={t0:s.t,R,amp,sg,w:big||kind==='heavy'?6:9,read:{source:readSource,at:s.t,drop,kind,sign:sg}};if(R.roll&&f.b.body)f.b.body.rotation.z+=R.roll*amp*sg;
   if(f.pos.y<.05&&!f.hop){if(R.push)s.K.knock(f,R.push*amp);if(R.hop)f.vel.y+=R.hop*amp}})}
 // ---------- fallback figure (never shown in the game: the stage only turns on when both fighters have a real figure) ----------
 S3.figs._missing={height:1.7,build:K=>{const g=K.group();const b={};b.body=K.group();b.body.position.y=.8;g.add(b.body);b.body.add(K.box(.4,.8,.3,0x777777,0,.4,0),K.box(.3,.3,.3,0x999999,0,.95,0));g.userData.b=b;return g}};
