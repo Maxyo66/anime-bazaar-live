@@ -423,7 +423,116 @@ function withoutIdleWeapons(s,draw){
  }
  try{return withGaugedHitPose(s,draw)}finally{for(const [mesh,mask] of saved)mesh.layers.mask=mask;}
 }
-function lookRender(s){for(const g of s.fxRoot.children)g.userData.regularCeroTrack?.();return withoutIdleWeapons(s,()=>{if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)})}
+
+// Stage draw layer, not physics: keep the planted rendered sole (or a rolling
+// body's actual support) above the walkable surface. Move logic, velocity,
+// hit/FX clocks, body separation, deliberate sink/cutouts and flight stay intact.
+const floorContactCache=new WeakMap();
+function drawFloorRig(s,f,draw){
+ const o=f.o,b=f.b,flags=f.flags;
+ if(!o?.visible||!b||!flags||flags.sinkOK||s.space||f.hover>0||f.def?.hover)return draw(0);
+ if(!Number.isFinite(o.position.y)||o.position.y>.34*Math.max(1,f.h||1.8))return draw(0);
+ let state=floorContactCache.get(s);
+ if(!state){
+  const T=s.T,bb=new T.Box3(),dim=new T.Vector3(),surfaces=[];
+  s.world.updateWorldMatrix(true,true);
+  // Large opaque horizontal static surfaces only: exclude tiny tile seams,
+  // scatter, decals, ledge rails, scenery and floors in the distance.
+  s.world.traverseVisible(m=>{
+   if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||!m.geometry||Array.isArray(m.material)||m.material?.transparent||m.material?.visible===false)return;
+   if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
+   bb.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);bb.getSize(dim);
+   if(dim.x<2.15||dim.z<2.15||dim.x*dim.z<8||bb.max.y<-.20||bb.max.y>.12)return;
+   surfaces.push(m);
+  });
+  state={surfaces,T,temp:new T.Vector3(),ori:new T.Vector3(),world:new T.Vector3(),m:new T.Matrix3(),
+         ray:new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.34),hits:[],last:0};
+  floorContactCache.set(s,state);
+ }
+ const {temp,ori,world,m,ray,hits,surfaces}=state;
+ const samples=[];
+ const testSurface=(x,z)=>{
+  ray.ray.origin.set(x,.14,z);hits.length=0;
+  ray.intersectObjects(surfaces,false,hits);
+  for(const h of hits){if(!h.face)continue;m.getNormalMatrix(h.object.matrixWorld);temp.copy(h.face.normal).applyMatrix3(m).normalize();
+   const y=h.point.y;if(temp.y>.83&&y>=-.15&&y<=.12)return y;}
+  // Default K.floor explicitly aligns the datum to zero; outdoors off the
+  // sampled walkable roof/ring we don't invent a high step over a visible drop.
+  return surfaces.length?null:0;
+ };
+ const rolling=Math.abs(o.rotation.x)>.31||Math.abs(o.rotation.z)>.31||Math.abs(b.body?.rotation.x||0)>.62||flags.fin;
+ const limbs=[b.lL,b.lR].filter(Boolean);
+ const ignore=new Set([b.aL,b.aR,b.aLf,b.aRf,b.grip,b.gripL,b.gripR,b.club,b.blade,b.sword,b.swordL,b.swordR,b.swordM,b.tail].filter(Boolean));
+ const align=(root)=>{
+  if(!root.visible||ignore.has(root))return null;
+  let y=Infinity,x=0,z=0;
+  const visit=n=>{
+   if(!n.visible||ignore.has(n)||n.userData?.floorIgnore)return;
+   if(n.isMesh&&n.geometry&&!n.isInstancedMesh&&!n.material?.transparent&&n.material?.visible!==false){
+    const P=n.geometry.attributes.position;if(P){
+     // Get the actual posed vertex, including body weights. A transformed
+     // geometry box would select phantom corners underneath a bent toe.
+     const a=n.matrixWorld.elements,hasSkin=n.isSkinnedMesh||n.morphTargetInfluences;
+     for(let i=0;i<P.count;i++){
+      if(hasSkin&&n.getVertexPosition)n.getVertexPosition(i,ori);
+      else {ori.fromBufferAttribute(P,i);if(n.isSkinnedMesh){const skin=n.applyBoneTransform||n.boneTransform;if(skin)skin.call(n,i,ori)}}
+      const py=a[1]*ori.x+a[5]*ori.y+a[9]*ori.z+a[13];
+      if(py<y){y=py;x=a[0]*ori.x+a[4]*ori.y+a[8]*ori.z+a[12];z=a[2]*ori.x+a[6]*ori.y+a[10]*ori.z+a[14];}
+     }
+    }
+   }
+   for(const c of n.children)visit(c);
+  };visit(root);return Number.isFinite(y)?[x,y,z]:null;
+ };
+ o.updateMatrixWorld(true);
+ for(const limb of f.floorSupport?[f.floorSupport]:(rolling||!limbs.length?[o]:limbs)){const p=align(limb);if(p)samples.push(p);}
+ if(!samples.length)return draw(0);
+ let dy=0;
+ for(const [x,y,z] of samples){if(y>.11)continue;const floor=testSurface(x,z);if(floor==null)continue;
+  if(floor-y>.0032)dy=Math.max(dy,floor+.0015-y);
+ }
+ // A distant attack prop/cape cannot hoist a whole actor; deep authored
+ // outliers remain available for per-move correction instead of visible hops.
+ dy=Math.min(dy,f.floorSupport?.041:.145+.13*(f.h||1.8));
+ if(dy<.001)return draw(0);
+ if(f.floorSupport?.parent){const foot=f.floorSupport,start=foot.position.clone();foot.getWorldPosition(world);world.y+=dy;foot.parent.worldToLocal(world);foot.position.copy(world);foot.updateMatrixWorld(true);
+  try{return draw(dy)}finally{foot.position.copy(start);foot.updateMatrixWorld(true);}}
+ const start=o.position.y;o.position.y=start+dy;o.updateMatrixWorld(true);
+ try{return draw(dy)}finally{o.position.y=start;o.updateMatrixWorld(true);}
+}
+
+const fxPlantByStage=new WeakMap();
+S3.supportCompanionOnDraw=function(K,o,name,isPlanted){
+ if(!K?.s||!o?.userData?.b||typeof isPlanted!=='function')return;
+ let owned=fxPlantByStage.get(K.s);if(!owned){owned=new Map();fxPlantByStage.set(K.s,owned);}
+ const record={o,b:o.userData.b,h:o.userData.h||1.8,flags:{},hover:0,name,isPlanted};
+ o.userData.abFloorPlant=name;owned.set(o,record);
+};
+function withPlantedCompanions(s,draw){
+ const owned=fxPlantByStage.get(s);if(!owned||s.space)return draw();
+ const active=[];
+ for(const [o,record] of owned){
+  if(!o.parent){owned.delete(o);continue;}
+  if(!o.visible||Math.abs(o.position.y)>.082||Math.abs(o.rotation.x)>.58)continue;
+  const phase=record.isPlanted();if(!phase)continue;
+  // Nezuko is supported by the LEFT foot while the right heel performs the
+  // bound kick. Correct that ankle only, never raise the torso or attack heel.
+  if(phase==="left-sole"){const foot=record.b.lLft||record.b.lL;if(foot)active.push({...record,floorSupport:foot});}
+  else active.push(record);
+ }
+ const next=i=>i<active.length?drawFloorRig(s,active[i],()=>next(i+1)):draw();
+ return next(0);
+}
+
+
+function withVisualFloorContact(s,draw){
+ if(!s.f||!s.world||s.space)return draw();
+ return drawFloorRig(s,s.f.a,()=>drawFloorRig(s,s.f.b,()=>withPlantedCompanions(s,draw)));
+}
+
+
+
+function lookRender(s){return withoutIdleWeapons(s,()=>withVisualFloorContact(s,()=>{for(const g of s.fxRoot.children)g.userData.regularCeroTrack?.();if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)}))}
 // where a fighter stands across the screen, -1 (left edge) .. 1 (right edge): hit sounds are panned to it
 S3.screenX=key=>{if(!st||!st.f[key])return null;const f=st.f[key];const v=(_v.sx||(_v.sx=new st.T.Vector3())).set(f.pos.x,f.pos.y+(f.h||1.8)*.5,f.pos.z).project(st.cam);return Math.max(-1,Math.min(1,v.x))};
 // the rim sits on each fighter's shadow side: the side facing away from the sun, as the camera sees it

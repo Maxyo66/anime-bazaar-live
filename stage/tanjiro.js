@@ -412,7 +412,7 @@ function nezukoContact(K,n,foe,heel,history){
 MV.nezuko=(K,me,foe)=>{
  if(me.fig!=='tanjiro')return nezukoStockAssist(K,me,foe);const tw=K.toward(me);me.o.updateMatrixWorld(true);const bx=me.b.box;const from=bx?bx.getWorldPosition(K.V()):me.pos.clone().add(K.V(0,1,-tw*.3));
  const n=spawn(K,'nezuko',from,tw);n.o.scale.setScalar(.25);const land=me.pos.clone().add(K.V(.75,0,tw*.2)),kick=spotBy(K,me,foe,.32,.042),guard=me.pos.clone().add(K.V(.15,0,tw*.75));
- const heelTrail=[];K.add(K.group(),(e)=>{const t=e.t,b=n.b;if(t<.35){const k=t/.35;n.o.position.lerpVectors(from,land,k);n.o.position.y=from.y*(1-k)+Math.sin(k*Math.PI)*.6;n.o.scale.setScalar(.25+.75*k)}
+ let planting=false;S3.supportCompanionOnDraw?.(K,n.o,"nezuko-grounded-assist",()=>planting);const heelTrail=[];K.add(K.group(),(e)=>{const t=e.t,b=n.b;planting=t>=.65&&t<1.05?"left-sole":(t>=.35&&t<.642)||(t>=1.052&&t<2.049);if(t<.35){const k=t/.35;n.o.position.lerpVectors(from,land,k);n.o.position.y=from.y*(1-k)+Math.sin(k*Math.PI)*.6;n.o.scale.setScalar(.25+.75*k)}
   else if(t<.65){n.o.position.lerpVectors(land,kick,ease((t-.35)/.3));n.o.position.y=0;face(n,foe.pos);legs(b,t,1)}
   else if(t<1.05){legs(b,0,0);n.o.position.copy(kick);face(n,foe.pos);const lift=ease(clamp01((t-.65)/.092)),snap=ease(clamp01((t-.75)/.085)),settle=ease(clamp01((t-.91)/.14));b.lR.rotation.x=(-1.84*lift-.58*snap)*(1-.84*settle);if(b.lRk)b.lRk.rotation.x=(1.12*lift-.99*snap)*(1-settle);b.lL.rotation.x=.14*lift;b.body.rotation.x=-.24*snap*(1-settle);// Subtle open hand counter-rake, timed to the authored kick; elbow stays
   // near the rib line and the hand isn't represented as armed or a second hit.
