@@ -481,8 +481,10 @@ body.anim-off .card.fire{transform:none}
 .hist-hd{display:flex;gap:10px;align-items:center;margin-bottom:8px}.hist-hd .avatar{width:44px;height:44px;flex:none}
 .hist .board{--u:min(70px,calc((100vw - 60px) / 10))}
 .passive{display:inline-block}
-#coach{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom, 0px));z-index:250;display:flex;justify-content:center;pointer-events:none;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* NEWPLAYER-1217: tips sit in the page flow, next to what they explain, never on top of it */
+#coach{position:relative;display:flex;justify-content:center;margin:8px 0;z-index:1}
+#coach.coach-modal{margin:12px 0 0}
+#coach .coach-in{max-width:640px;box-shadow:0 6px 18px #0008}
 .coach-in{pointer-events:auto;max-width:460px;width:100%;border-radius:16px;padding:12px 16px;border:2px solid var(--brass);box-shadow:0 10px 30px #000c,0 0 0 4px #ffb43b33;animation:coachIn .3s ease-out}
 .coach-in p{margin:6px 0 4px;line-height:1.45;font-size:14px}.coach-in .btns{justify-content:flex-end;margin-top:6px}.coach-in .btns button{padding:7px 12px;font-size:13px}
 .coach-hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;color:#ffd77a}
@@ -10938,7 +10940,7 @@ function rollTier(day){ // Claude #90 (Max 2026-11-15): shops keep pace with the
 // ================= difficulty =================
 for(const [name,icon,color,series] of BOSSES){const d=BOSS_DEFS[name];if(d)d.b.forEach(id=>{ITEMS[id].color=color;ITEMS[id].src=series})}
 const DIFFS={
- casual:{name:'Casual',desc:'The original balance. Relaxed runs.',bump:0,budget:0,hp:1,skills:0,mon:1,loss:1,prestige:20,gold:1,reroll:0,inflate:0},
+ casual:{name:'Casual',desc:'Best for your first runs: more gold, weaker monsters and rival boards.',bump:0,budget:0,hp:1,skills:0,mon:1,loss:1,prestige:20,gold:1,reroll:0,inflate:0},
  normal:{name:'Normal',desc:'Sharper rival boards, tougher monsters and bosses. Gold is tighter, and strong boards meet stronger monsters.',bump:2,budget:2,hp:1.35,skills:2,mon:1.4,loss:1.25,prestige:20,gold:0.75,reg:1.35,regItems:1,reroll:1,inflate:1,match:{mon:[1.0,2.0],boss:[0.8,1.8],elite:[.9,2.0]}},
  hard:{name:'Hard',desc:'Stacked rival boards, brutal bosses, and losses cost more prestige. Gold is scarce, and strong boards meet much stronger monsters.',bump:3,budget:2,hp:1.4,skills:2,mon:1.5,loss:1.5,prestige:16,gold:0.65,reg:1.45,regItems:1,reroll:1,inflate:1,match:{mon:[1.2,2.4],boss:[1.0,2.0],elite:[1.1,2.3]}},
  heat:{name:'🔥 Heat',desc:'Hard, and every monster, boss, calamity and trial scales up to your board\'s power. The stronger you get, the harder they hit back. Counts as Hard.',bump:3,budget:2,hp:1.4,skills:2,mon:1.5,loss:1.5,prestige:16,heat:true,gold:0.65,reg:1.45,regItems:1,reroll:1,inflate:1},
@@ -11119,7 +11121,7 @@ function normMeta(m){
   const seen={};if(m.seen&&typeof m.seen==='object')for(const [k,v] of Object.entries(m.seen))if((monDef(k)||BOSS_DEFS[k])&&v&&typeof v==='object')seen[k]={w:Math.max(0,+v.w||0),l:Math.max(0,+v.l||0)};
   const counters={};for(const k of ['fusions','friends'])counters[k]=Math.max(0,+(m.counters&&m.counters[k])||0);
   const bosses=Array.isArray(m.bosses)?[...new Set(m.bosses.filter(b=>BOSSES.some(x=>x[0]===b)))]:[];
-  return {seen,xp:Math.max(0,Math.min(1e8,+m.xp||0)),ryo:Math.max(0,Math.min(1e7,Math.round(+m.ryo||0))),owned,equip:{skins,frames:pe('frames',eq.frames),themes:pe('themes',eq.themes),titles:pe('titles',eq.titles),fx:pe('fx',eq.fx),styles:pe('styles',eq.styles),banners:pe('banners',eq.banners),plates:pe('plates',eq.plates),poses:pe('poses',eq.poses)},ach,mastery,counters,bosses,firstWinDay:typeof m.firstWinDay==='string'?m.firstWinDay.slice(0,10):'',pass:normPass(m.pass)};
+  return {seen,xp:Math.max(0,Math.min(1e8,+m.xp||0)),ryo:Math.max(0,Math.min(1e7,Math.round(+m.ryo||0))),owned,equip:{skins,frames:pe('frames',eq.frames),themes:pe('themes',eq.themes),titles:pe('titles',eq.titles),fx:pe('fx',eq.fx),styles:pe('styles',eq.styles),banners:pe('banners',eq.banners),plates:pe('plates',eq.plates),poses:pe('poses',eq.poses)},ach,mastery,counters,bosses,firstWinDay:typeof m.firstWinDay==='string'?m.firstWinDay.slice(0,10):'',pass:normPass(m.pass),rulesSeen:m.rulesSeen?1:0};
 }
 let META=null;
 const lookFor=(heroId,meta)=>{const h=heroById(heroId)||HEROES[0],id=meta&&meta.equip&&meta.equip.skins[heroId],s=id&&SKINS[id];return s?{color:s.color,emblem:s.emblem,aura:s.aura,name:s.name,art:skinArt(s)}:{color:h.color,emblem:h.emblem,aura:null,name:'Default'}};
@@ -11275,7 +11277,7 @@ function playFx(id){
 // each player writes only their own. Local file or no access: profiles live in this browser, with a switcher.
 let LP=store.get('animeBazaarProfiles',null);
 let PROFILE_REMOVE_ARMED=null;
-if(!LP||!LP.list){const old=store.get('animeBazaarProfile',null);LP={active:'p1',list:{p1:{tag:'Player 1',fav:'naruto',diff:'normal',stats:old||{}}}};store.set('animeBazaarProfiles',LP)}
+if(!LP||!LP.list){const old=store.get('animeBazaarProfile',null);LP={active:'p1',list:{p1:{tag:'Player 1',fav:'naruto',diff:old?'normal':'casual',stats:old||{}}}};store.set('animeBazaarProfiles',LP)}
 if(!LP.list[LP.active])LP.active=Object.keys(LP.list)[0];
 const CLOUD={user:null,uid:null,me:null,doc:null,ro:false,players:[],names:{},avatars:{},loaded:false};
 let PROFILE=null;
@@ -11313,6 +11315,7 @@ function pushCloud(){
 function saveProfile(){const saved=store.set('animeBazaarProfiles',LP);if(!saved)toast('Could not save your profile. Check browser storage and try again.');pushCloud();return saved}
 function recordRunEnd(){
   if(S.recorded)return;S.recorded=true;
+  /*TUTDONE-1217*/try{if(!TUT.done){TUT.done=true;saveTut()}}catch(e){}
   const r=heroRec(S.hero.id);r.runs++;r.wins+=S.wins;r.best=Math.max(r.best,S.wins);
   if(S.wins>=WINS_NEEDED){r.champs++;if(S.diff==='hard'||S.diff==='heat')r.hard++;else if(S.diff==='normal')r.normal++}
   if(S.daily)PROFILE.daily[S.daily]=Math.max(PROFILE.daily[S.daily]||0,S.wins);
@@ -13000,7 +13003,7 @@ function titleHTML(){
   return `<div class="wrap home-wrap"><header class="home-masthead"><div><div class="market-kicker">The bazaar between worlds</div><h1 class="title">Anime Bazaar</h1></div><div class="home-mark"><b>${HEROES.length} heroes</b><span>Win ${WINS_NEEDED} PvP fights to champion</span></div></header>
   ${profileBarHTML()}
   ${sh?`<nav class="home-toolbar" aria-label="Saved run"><button class="primary" data-act="resume">▶ Continue ${sh.short} run · Day ${saved.S.day}</button><button data-act="abandonSaved">🏳 Abandon run</button></nav>`:''}
-  <section class="home-startbar" aria-label="Choose a hero and difficulty"><div class="home-pick-heading"><h2>Who are you?</h2><span>Hover to discover · Click to begin</span></div><div class="diffbox"><div class="seg" role="group" aria-label="Difficulty">${DIFF_KEYS.map(k=>`<button data-act="setDiff" data-arg="${k}" class="${(activeProf().diff||'normal')===k?'on':''}">${DIFFS[k].name}</button>`).join('')}</div><div class="small">${DIFFS[activeProf().diff||'normal'].desc} · Mastery stars come from Normal and Hard titles (Heat counts as Hard).</div></div></section>
+  <section class="home-startbar" aria-label="Choose a hero and difficulty"><div class="home-pick-heading"><h2>Who are you?</h2><span>${usePanel()?'Tap a hero to begin':'Hover to discover · Click to begin'}</span></div><div class="diffbox"><div class="seg" role="group" aria-label="Difficulty">${DIFF_KEYS.map(k=>`<button data-act="setDiff" data-arg="${k}" class="${(activeProf().diff||'normal')===k?'on':''}">${DIFFS[k].name}</button>`).join('')}</div><div class="small">${DIFFS[activeProf().diff||'normal'].desc} · Mastery stars come from Normal and Hard titles (Heat counts as Hard).</div></div></section>
   <div class="heroes home-heroes">${HEROES.map(h=>{const r=heroRec(h.id),m=mastery(h.id),lk=myLook(h.id),ml=masteryLv(META.mastery[h.id]);return `<button class="hero" style="--hc:${lk.color}" data-act="hero" data-arg="${h.id}">
     ${h.isNew&&!r.runs?'<span class="new">NEW</span>':''}${r.runs?`<span class="rec">${'★'.repeat(m)}${'☆'.repeat(3-m)} best ${r.best}</span>`:''}
     ${avatarHTML({heroId:h.id,art:lk.art,color:lk.color,emblem:lk.emblem,aura:lk.aura})}<h3>${h.name}</h3><div class="small">${h.series}${lk.aura?' · '+esc(lk.name):''}</div>
@@ -13300,7 +13303,7 @@ function stageHTML(){
   }
   if(S.phase==='merchant'){
     const M=S.merchant,rc=rerollCost();
-    return `${merchantSceneHTML()||heroStallHTML(M)}${S.day<=1?`<div class="small">${usePanel()?'Tap to inspect, or drag':'Hover to inspect. Drag'} an item onto your board to buy it.</div>`:''}<div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:shopPrice110(it),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
+    return `${merchantSceneHTML()||heroStallHTML(M)}${S.day<=1?`<div class="small">${usePanel()?'Tap to inspect, or drag an item onto your board to buy it.':'Hover to inspect. Click an item to buy it, or drag it to the board slot you want.'}</div>`:''}<div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:shopPrice110(it),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
     <div class="btns"><button data-act="reroll" ${S.gold<rc?'disabled':''}>🔄 Reroll (${rc}g)</button><button class="primary" data-act="cont">Leave shop</button></div>`;
   }
   if(S.phase==='event'){
@@ -13376,7 +13379,7 @@ function rulesBodyHTML(){const d=DIFFS[S.diff||'casual'],cost=[];for(let x=S.day
   <li><b>👹 Monsters and elites:</b> losing costs nothing; you just get no reward. Inspect them first.</li>
   <li><b>🎯 Trials and story arcs:</b> one attempt, no prestige at stake.</li></ul>`}
 function rulesHTML(){return `<div class="modal" id="rules"><div class="box velvet"><h2>How a run works</h2>${rulesBodyHTML()}<div class="btns" style="justify-content:center"><button class="primary" data-act="closeRules">Got it</button></div></div></div>`}
-function rulesIntroHTML(){if(META.rulesSeen||S.day>1||S.phase!=='choose')return '';return `<div class="velvet rulesintro"><h3>How a run works</h3>${rulesBodyHTML()}<div class="btns"><button class="primary" data-act="closeRules">Got it</button></div></div>`}
+function rulesIntroHTML(){if(META.rulesSeen||playedRun()||S.day>1||S.phase!=='choose')return '';return `<div class="velvet rulesintro"><h3>How a run works</h3>${rulesBodyHTML()}<div class="btns"><button class="primary" data-act="closeRules">Got it</button></div></div>`}
 // rarity legend: hover (or tap) the 💎 chip by the board label
 const SHOP_DAY=[1,4,6,10,12];
 const TIER_NOTE=['The starting tier.','Two Bronze copies merge into Silver.','Merge two Silvers from Day 4.','Merge two Golds from Day 7.','Merge two Diamonds from Day 10. The best there is.'];
@@ -13546,8 +13549,25 @@ function achievementsHTML(){
      return `<div class="ctile ach ${ok?'on':'locked'}"><div style="font-size:34px">${ok?a.icon:'🔒'}</div><div class="cname">${esc(a.name)}</div><div class="small">${esc(a.desc)}</div><div class="small" style="color:#ffd77a">Reward: ${esc(rw)}</div></div>`}).join('')}</div>
    <div class="btns" style="justify-content:center"><button data-act="collection">🎁 Collection</button><button class="primary" data-act="toTitle">Back</button></div></div>`;
 }
+// Events keep their option actions in functions, which a saved run cannot hold. Each event gets a seed so the
+// same options can be rebuilt after a reload (bug sweep 12-17: resuming mid-event froze the run).
+function eventSeed(ev){return hashStr(`${ev}|${S.day}|${UID}|${(S.seenEv||[]).length}|${S.gold}`)}
+function buildEventOpts(e){const old=R;R=mulberry32(e.seed>>>0);try{return e.forge?forgeOpts(!!e.free):EVENTS[e.ev].opts()}finally{R=old}}
+function newEvent(ev,extra){const e={ev,seed:eventSeed(ev),...(extra||{})};e.opts=buildEventOpts(e);return e}
+function restoreEvent(){
+  if(S.phase!=='event')return;
+  const e=S.event;
+  if(!e||!EVENTS[e.ev]){S.event=null;S.phase='choose';return}
+  if(Array.isArray(e.opts)&&e.opts.length&&e.opts.every(o=>o&&typeof o.act==='function'))return;
+  if(e.forge===undefined&&e.ev===FORGE_EV)e.forge=true;
+  if(!Number.isFinite(e.seed))e.seed=eventSeed(e.ev);
+  delete e.picking;delete e.note;
+  try{e.opts=buildEventOpts(e)}catch(err){e.opts=[]}
+  if(!e.opts.length){S.event=null;S.phase='choose'}
+}
 function saveRun(){
   if(!S||SCREEN==='end'||S.recorded)return;
+  if(S.phase==='event'&&S.event&&S.event.picking)return; // a pick-your-target step lives in closures; keep the save from before the first click
   const {hero,...rest}=S;const saved=store.set(runKey(),{S:{...rest,heroId:hero.id},UID});if(!saved)toast('Could not save your run. Check browser storage and try again.');return saved;
 }
 const syncShine=()=>document.body.style.setProperty('--shd',-(performance.now()%8000)/1000+'s');
@@ -15868,7 +15888,7 @@ const ACT={
   abandon:()=>{if(ARM!=='run'){ARM='run';return}ARM=null;S.abandoned=true;SCREEN='end';toast('Run abandoned. It still counts toward your stats.')},
   abandonSaved:()=>{if(ARM!=='saved'){ARM='saved';return}ARM=null;const sv=store.get(runKey(),null);
     if(sv&&sv.S&&heroById(sv.S.heroId)){const {heroId,...rest}=sv.S;S={...rest,hero:heroById(heroId),abandoned:true};recordRunEnd()}store.del(runKey());S=null;toast('Saved run abandoned')},
-  resume:()=>{const sv=store.get(runKey(),null);if(!sv||!sv.S||!heroById(sv.S.heroId))return;const {heroId,...rest}=sv.S;S={...rest,hero:heroById(heroId)};restoreFullbring();restoreTanjiroTrial();restoreHeroTrial();refreshIcons();UID=Math.max(UID,sv.UID||1000);R=Math.random;SCREEN='run';fetchShared(S.day)},
+  resume:()=>{const sv=store.get(runKey(),null);if(!sv||!sv.S||!heroById(sv.S.heroId))return;const {heroId,...rest}=sv.S;S={...rest,hero:heroById(heroId)};restoreFullbring();restoreTanjiroTrial();restoreHeroTrial();refreshIcons();UID=Math.max(UID,sv.UID||1000);R=Math.random;restoreEvent();SCREEN='run';fetchShared(S.day)},
   quit:()=>{saveRun();SCREEN='title'},
   hof:()=>{SCREEN='hof'},
   history:()=>{SCREEN='history'},
@@ -15877,8 +15897,8 @@ const ACT={
     else if(f.k==='hp'){S.skills.maxHp=(S.skills.maxHp||0)+f.v;toast(`Free pick: +${f.v} max HP`)}else if(!acquire(f.id,f.t)){const g=3+S.day;S.gold+=g;toast(`No room for ${ITEMS[f.id].name}: +${g} gold instead`)}else toast(`Free pick: ${TIERS[f.t]} ${ITEMS[f.id].name}`);
     sfx('click');finishHour()},
   closeDetail:()=>{S.sel=null},
-  tutOk:k=>{TUT.seen[k]=true;if(TIPS.every(t=>TUT.seen[t.k]))TUT.done=true;saveTut();coach();return 'norender'},
-  tutSkip:()=>{TUT.done=true;saveTut();coach();return 'norender'},
+  tutOk:k=>{TUT.seen[k]=true;TUT.lastAt=SCREEN+'|'+(S&&SCREEN!=='title'?S.phase+'|'+S.day+'|'+S.hour:'');if(k==='choose'&&S)TUT.chooseAt=S.day*10+S.hour;if(TIPS.every(t=>TUT.seen[t.k]))TUT.done=true;saveTut();if(SCREEN==='run')render();else coach();return 'norender'},
+  tutSkip:()=>{TUT.done=true;saveTut();if(SCREEN==='run')render();else coach();return 'norender'},
   tutReplay:()=>{TUT.done=false;TUT.seen={};saveTut();const m=$('#settings');if(m)m.remove();if(SCREEN!=='combat')render();coach();return 'norender'},
   bestiary:()=>{SCREEN='bestiary'},
   inspect:i=>{const c=S.choices[+i];if(c&&c.mon)SCOUT={mon:c.mon,idx:+i,boss:c.type==='boss'}},
@@ -15936,13 +15956,13 @@ const ACT={
     if(c.type==='tanjiroTrial'){openTanjiroTrial();return}
     if(c.type==='heroTrial'){openHeroTrial();return}
     if(c.type==='expedition'){S.expTicket=false;S.exp={stage:'trap'};S.choices=expTraps();toast('The Double Gate opens.');return}
-    if(c.type==='freeUp'){S.event={ev:FORGE_EV,opts:forgeOpts(true),free:true};S.phase='event';return}
-    if(c.type==='merchant'&&c.kind==='forge'){S.event={ev:FORGE_EV,opts:forgeOpts(false)};S.phase='event';return}
+    if(c.type==='freeUp'){S.event=newEvent(FORGE_EV,{forge:true,free:true});S.phase='event';return}
+    if(c.type==='merchant'&&c.kind==='forge'){S.event=newEvent(FORGE_EV,{forge:true});S.phase='event';return}
     if(c.type==='merchant'){
       const pool=c.kind==='hero'?heroPool(S.hero.id):merchantRerollPool(c);
       const seen=c.kind==='neutral'?(S.neutralSeen=S.neutralSeen||{}):{};S.merchant={kind:c.kind,tag:c.tag||null,theme:c.theme||null,pool,rerolls:0,seen,items:shopItems(pool,seen,c.kind==='guest'||c.kind==='special')};S.phase='merchant';beginMerchantVisit();
     }else if(c.type==='event'){
-      S.event={ev:c.ev,opts:EVENTS[c.ev].opts()};S.phase='event';(S.seenEv=S.seenEv||[]).push(EVENTS[c.ev].title);
+      S.event=newEvent(c.ev);S.phase='event';(S.seenEv=S.seenEv||[]).push(EVENTS[c.ev].title);
     }else{
       const mon=c.mon,boss=c.type==='boss';
       if(!prepareTanjiroElite(mon,boss))return;
@@ -15984,7 +16004,7 @@ const ACT={
     const next={...S,board:S.board.map(i=>i.uid===it.uid?{...i,exchangeMode:mode}:i),stash:S.stash.map(i=>i.uid===it.uid?{...i,exchangeMode:mode}:i)};
     if(!persistArcCandidate(next))return false;S=next;return true;
   },
-  selShop:i=>{if(!usePanel())return 'norender';S.sel={k:'shop',i:+i};sfx('click')},
+  selShop:i=>{if(usePanel()){S.sel={k:'shop',i:+i};sfx('click');return}ttHide();const it=S.merchant&&S.merchant.items[+i];if(!it||it.sold)return 'norender';const p=shopPrice110(it);if(S.gold<p){toast(`Not enough gold: ${ITEMS[it.id].name} costs ${p}g`);return 'norender'}S.sel={k:'shop',i:+i};ACT.buy();if(S.sel){S.sel=null;toast('No room on your board or in your stash')}},
   selReward:i=>{if(!usePanel())return 'norender';S.sel={k:'reward',i:+i};sfx('click')},
   buy:()=>{const it=S.merchant.items[S.sel.i],p=shopPrice110(it);if(it.sold||S.gold<p)return;if(acquire(it.id,it.tier,it.ench||null)){S.gold-=p;it.sold=true;S.sel=null;merchantPurchase(it.id);sfx('buy')}},
   reroll:()=>{const c=rerollCost();if(S.gold<c)return;S.gold-=c;S.merchant.rerolls++;S.merchant.pool=merchantRerollPool(S.merchant);S.merchant.items=shopItems(S.merchant.pool,shopSeen(S.merchant),S.merchant.kind==='guest'||S.merchant.kind==='special');fix110(S.merchant);if(S.merchant.kind==='neutral')S.neutralSeen=S.merchant.seen;S.sel=null;sfx('click')},
@@ -15995,7 +16015,7 @@ const ACT={
   right:()=>{const it=findInv(S.sel.uid);if(it&&S.board.includes(it))nudge(it,1)},
   toStash:()=>{if(S.stash.length>=STASH_MAX)return toast('Stash is full');const it=findInv(S.sel.uid);S.board=S.board.filter(x=>x!==it);S.stash.push(it)},
   toBoard:()=>{const it=findInv(S.sel.uid);if(boardUsed()+ITEMS[it.id].size>BOARD_SLOTS)return toast('Not enough board space');S.stash=S.stash.filter(x=>x!==it);boardPut(it)},
-  evOpt:i=>{const e=EVENTS[S.event.ev];const text=S.event.opts[+i].act();if(text&&typeof text==='object'&&text.pick){S.event.opts=text.pick;S.event.note=text.text||'';sfx('click');render();return}if(S.event.free){toast(text);S.event=null;S.choices=S.choices.filter(c=>c.type!=='freeUp'||S.freeUps>0);S.phase='choose';render();return}S.msg={title:`${e.icon} ${e.title}`,text};S.phase='msg';sfx('click')},
+  evOpt:i=>{const e=EVENTS[S.event.ev];const text=S.event.opts[+i].act();if(text&&typeof text==='object'&&text.pick){S.event.opts=text.pick;S.event.note=text.text||'';S.event.picking=true;sfx('click');render();return}if(S.event.free){toast(text);S.event=null;S.choices=S.choices.filter(c=>c.type!=='freeUp'||S.freeUps>0);S.phase='choose';render();return}S.msg={title:`${e.icon} ${e.title}`,text};S.phase='msg';sfx('click')},
   cont:()=>{sfx('click');const merchant=merchantScene();if(S.phase==='merchant'&&merchant)toast(merchant.speaker+': '+merchant.farewell);if(S.arcReturnWithoutHour){S.arcReturnWithoutHour=false;S.phase='choose';S.choices=S.choices.filter(c=>c.type!=='ichigoArc');return}finishHour()},
   skill:i=>{const chosen=S.skillChoices[+i],k=SKILLS.find(x=>x.k===chosen.k)||chosen;gainSkill(S.skills,k);S.pendingSkills--;S.skillChoices=S.pendingSkills>0?rollSkillChoices():null;sfx('level');toast(`Learned ${k.name}`)},
   ultOk:()=>{S.ultShow=null;sfx('merge')},
@@ -16057,26 +16077,40 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 const TUT=Object.assign({done:false,seen:{}},store.get('abTutorial',{}));
 const saveTut=()=>store.set('abTutorial',TUT);
 const TIPS=[
- {k:'pick',when:()=>SCREEN==='title'&&!store.get(runKey(),null),title:'Welcome to Anime Bazaar!',text:'Pick a hero to start a run. Each hero has their own items, a <b>passive</b> perk and an <b>Ultimate</b>. New here? Try <b>Casual</b> difficulty first.'},
- {k:'choose',when:()=>SCREEN==='run'&&S.phase==='choose',title:'Choose your encounter',text:'Each day has 4 hours. Each hour, pick one: a <b>shop</b> to buy items, an <b>event</b>, or a <b>monster</b> for gold, XP and loot. Tap <b>🔍 Inspect</b> to see a monster\'s board first.'},
- {k:'board',when:()=>SCREEN==='run'&&S.phase==='choose'&&TUT.seen.choose,title:'Your board',text:'Items on your board fire automatically when their cooldown fills. The board has <b>10 slots</b>: items are 1, 2 or 3 slots wide. Haste and charge effects only reach items that <b>touch</b>, so placement matters.'},
- {k:'shop',when:()=>SCREEN==='run'&&S.phase==='merchant',title:'Shopping',text:'<b>Drag</b> an item onto your board (or stash) to buy it. Hover over any card to read what it does. Drop a <b>duplicate</b> onto its twin to merge it up a tier, or drop a 🧬 item onto its partner to <b>fuse</b> them.'},
- {k:'sell',when:()=>SCREEN==='run'&&S.phase==='merchant'&&TUT.seen.shop,title:'Selling and the stash',text:'Out of space? Items in the <b>stash</b> don\'t fight but are kept for later. Drag an item <b>up onto the shop area</b> at the top to sell it for gold.'},
- {k:'fight',when:()=>SCREEN==='combat',title:'Fights are automatic',text:'Sit back and watch! Change the speed with <b>1× 2× 4×</b> or tap <b>Skip</b> for the result. After 30 seconds a <b>sandstorm</b> hurts both sides, so fights always end.'},
- {k:'skill',when:()=>SCREEN==='run'&&S.pendingSkills>0&&S.skillChoices,title:'Level up!',text:'Every level you pick a <b>skill</b> that lasts the whole run. At level 5 most heroes receive an <b>Ultimate</b>. Naruto, Andy, Shinra and Jinwoo must instead complete their <b>exclusive trials</b> (from Day 4).'},
- {k:'pvp',when:()=>SCREEN==='run'&&S.phase==='pvp',title:'End of the day: PvP',text:'Every evening you fight a board from another player (or a ghost). Wins earn gold and trophies, losses cost <b>prestige 👑</b>. Win <b>10</b> before your prestige runs out to become Champion.'},
- {k:'boss',when:()=>SCREEN==='run'&&S.choices&&S.choices.some(c=>c.type==='boss')&&S.phase==='choose',title:'A boss appears!',text:'Every 3rd day a boss waits in the last hour. Bosses have fixed themed builds and their own arena. Inspect it, then adjust your board to counter it.'},
- {k:'passive',when:()=>SCREEN==='run'&&S.day>=2,title:'Your passive',text:'The badge in the top bar is your hero\'s <b>passive</b>: a built-in perk that is always on. Hover or tap it to read it again.'},
+ {k:'pick',at:'.home-heroes',when:()=>SCREEN==='title'&&!store.get(runKey(),null),title:'Welcome to Anime Bazaar!',text:'Pick a hero to start a run. Each hero has their own items, a <b>passive</b> perk and an <b>Ultimate</b>. New here? Start on <b>Casual</b>.'},
+ {k:'choose',at:'.choices',when:()=>SCREEN==='run'&&S.phase==='choose'&&!!META.rulesSeen&&!RULES,title:'Choose your encounter',text:'Each hour, pick one card: a <b>shop</b> to buy items, an <b>event</b>, or a <b>monster</b> for gold, XP and loot. Use <b>Inspect</b> to see a monster\'s board first. <b>Free pick</b> under the cards gives you that item and skips the hour.'},
+ {k:'board',at:'.runwrap > .lbl',when:()=>SCREEN==='run'&&S.phase==='choose'&&TUT.seen.choose&&TUT.chooseAt!==S.day*10+S.hour,title:'Your board',text:'Items on your board fire automatically when their cooldown fills. The board has <b>10 slots</b>: items are 1, 2 or 3 slots wide. Haste and charge effects only reach items that <b>touch</b>, so placement matters.'},
+ {k:'shop',at:'.merchant-stock,.stall-counter',when:()=>SCREEN==='run'&&S.phase==='merchant',title:'Shopping',text:()=>(usePanel()?'<b>Tap</b> an item to read it and buy it, or <b>drag</b> it onto your board.':'<b>Click</b> an item to buy it, or <b>drag</b> it to the exact board slot you want. Hover over any card to read what it does.')+' Drop a <b>duplicate</b> onto its twin to merge it up a tier.'},
+ {k:'sell',at:'.runwrap > .lbl',when:()=>SCREEN==='run'&&S.phase==='merchant'&&TUT.seen.shop&&(BOARD_SLOTS-boardUsed()<=2||S.stash.length>0),title:'Selling and the stash',text:'Out of space? Items in the <b>stash</b> don\'t fight but are kept for later. Drag an item <b>up onto the shop area</b> at the top to sell it for gold.'},
+ {k:'fight',at:'.cstage',when:()=>SCREEN==='combat',title:'Fights are automatic',text:'Sit back and watch! Change the speed with <b>1× 2× 4×</b> or tap <b>Skip</b> for the result. After 30 seconds a <b>sandstorm</b> hurts both sides, so fights always end.'},
+ {k:'skill',at:'.modal .skillgrid',after:true,modal:true,when:()=>SCREEN==='run'&&S.pendingSkills>0&&S.skillChoices,title:'Level up!',text:()=>{const c=heroTrialConfig(),a=c&&storyArc();return 'Every level you pick a <b>skill</b> that lasts the whole run. '+(c?`${S.hero.short||S.hero.name} earns the <b>Ultimate</b> through <b>${a?a.title:c.title}</b>, an exclusive encounter offered from Day ${c.minDay} once you reach level ${c.minLevel}.`:'At <b>level 5</b> you also get your hero\'s <b>Ultimate</b>.')}},
+ {k:'pvp',at:'.runwrap > .lbl',when:()=>SCREEN==='run'&&S.phase==='pvp',title:'End of the day: PvP',text:'Every evening you fight a board from another player (or a ghost). Wins earn gold and trophies, losses cost <b>prestige</b>. Win <b>10</b> before your prestige runs out to become Champion.'},
+ {k:'spend',at:'.choices',when:()=>SCREEN==='run'&&S.phase==='choose'&&S.day>=2&&S.gold>=15&&BOARD_SLOTS-boardUsed()>=3&&S.choices&&S.choices.some(c=>c.type==='merchant'||c.type==='shop'),title:'Spend your gold',text:()=>`You have <b>${S.gold} gold</b> and empty board space. Gold doesn't fight: a <b>shop</b> turns it into items that do.`},
+ {k:'boss',at:'.choices',when:()=>SCREEN==='run'&&S.choices&&S.choices.some(c=>c.type==='boss')&&S.phase==='choose',title:'A boss appears!',text:'Every 3rd day a boss waits in the last hour. Bosses have fixed themed builds and their own arena. Inspect it, then adjust your board to counter it.'},
+ {k:'passive',at:'.choices',when:()=>SCREEN==='run'&&S.phase==='choose'&&S.day>=2,title:'Your passive',text:'Your hero\'s portrait in the top bar holds your <b>passive</b>: a built-in perk that is always on. Hover or tap it to read it again.'},
 ];
+const tipText=t=>typeof t.text==='function'?t.text():t.text;
+const playedRun=()=>!!(PROFILE&&PROFILE.heroes&&Object.values(PROFILE.heroes).some(h=>h&&h.runs>0));
 function coach(){
   let el=$('#coach');
+  if(!TUT.done&&playedRun()){TUT.done=true;saveTut()}
   if(TUT.done){if(el)el.remove();return}
-  const t=TIPS.find(t=>!TUT.seen[t.k]&&(()=>{try{return t.when()}catch(e){return false}})());
+  // while a pop-up (skill pick, scouting...) is open, only tips that belong inside it may show
+  const modal=!!document.querySelector('#app .modal');
+  // one tip per screen: after "Got it", the next tip waits for the next screen or hour
+  const here=SCREEN+'|'+(S&&SCREEN!=='title'?S.phase+'|'+S.day+'|'+S.hour:'');
+  if(TUT.lastAt===here){if(el)el.remove();return}
+  const t=TIPS.find(t=>!TUT.seen[t.k]&&(!modal||t.modal)&&(()=>{try{return t.when()}catch(e){return false}})());
   if(!t){if(el)el.remove();return}
-  if(!el){el=document.createElement('div');el.id='coach';el.setAttribute('role','dialog');el.setAttribute('aria-live','polite');document.body.appendChild(el)}
+  if(!el){el=document.createElement('div');el.id='coach';el.setAttribute('role','dialog');el.setAttribute('aria-live','polite')}
   const n=TIPS.filter(x=>TUT.seen[x.k]).length+1;
-  el.innerHTML=`<div class="coach-in velvet"><div class="coach-hd"><b>💡 ${t.title}</b><span class="small">Tip ${n} of ${TIPS.length}</span></div><p>${t.text}</p>
+  el.className=t.modal?'coach-modal':'';
+  el.innerHTML=`<div class="coach-in velvet"><div class="coach-hd"><b>💡 ${t.title}</b><span class="small">Tip ${n} of ${TIPS.length}</span></div><p>${tipText(t)}</p>
    <div class="btns"><button data-act="tutSkip">Skip tutorial</button><button class="primary" data-act="tutOk" data-arg="${t.k}">Got it</button></div></div>`;
+  // place it in the page flow next to what it explains, so it pushes content aside instead of covering it
+  const anchor=t.at&&document.querySelector(t.at);
+  if(anchor){if(t.after)anchor.after(el);else anchor.before(el)}
+  else{const app=$('#app'),w=app&&app.querySelector('.wrap')||app;const top=w&&[...w.children].filter(c=>c.classList.contains('top')).pop();if(top)top.after(el);else if(w)w.prepend(el);else document.body.appendChild(el)}
 }
 let ARM=null; // two-tap confirmation for abandoning
 const COMBAT_ACTS=['speed','skip','combatDone','toggleSfx','toggleMusic','settings','setOpt','closeSettings','tutOk','tutSkip'];
@@ -16095,7 +16129,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id!=='pswitch')return;const v=e.target.value;
   PROFILE_REMOVE_ARMED=null;
-  if(v==='__new'){const k='p'+Date.now().toString(36);LP.list[k]={tag:'Player '+(Object.keys(LP.list).length+1),fav:HEROES[Math.floor(Math.random()*HEROES.length)].id,diff:'normal',stats:{}};LP.active=k;SCREEN='profile'}
+  if(v==='__new'){const k='p'+Date.now().toString(36);LP.list[k]={tag:'Player '+(Object.keys(LP.list).length+1),fav:HEROES[Math.floor(Math.random()*HEROES.length)].id,diff:'casual',stats:{}};LP.active=k;SCREEN='profile'}
   else if(LP.list[v])LP.active=v;
   loadActive();saveProfile();render();
 });
