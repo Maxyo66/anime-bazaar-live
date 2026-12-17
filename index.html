@@ -10279,6 +10279,103 @@ const foeOf105=me=>F&&(me===F.a?F.b:me===F.b?F.a:null);
  };
  for(const [id,f] of Object.entries(BAL114)){if(!ITEMS[id])throw new Error('BAL114 missing '+id);f(ITEMS[id])}
  window.BAL114=BAL114;
+ // BAL117 (Claude, 2026-12-17): live stats + isolated bot runs (80/hero). Values only.
+ const BAL117={
+  // Ainz (live 0/18 all-time, bot 21%)
+  ainz_delay:d=>{fxOf(d,'shield').v=14},
+  ainz_beryl:d=>{fxOf(d,'shield').v=23},
+  narberal:d=>{fxOf(d,'dmg').v=20},
+  cocytus:d=>{fxOf(d,'dmg').v=76},
+  pandoras_actor:d=>{fxOf(d,'shield').v=20},
+  ainz_skull:d=>{fxOf(d,'contract').v=22},
+  sebas:d=>{fxOf(d,'dmg').v=11},
+  momon_swords:d=>{fxOf(d,'dmg').v=21},
+  // Edward (bot 17%)
+  may_chang:d=>{fxOf(d,'heal').v=13},
+  // Ryuko (bot 16%)
+  senketsu:d=>{fxOf(d,'shield').v=28},
+  tsumugu:d=>{fxOf(d,'dmg').v=21},
+  decapitation:d=>{fxOf(d,'dmg').v=26},
+  satsuki:d=>{fxOf(d,'dmg').v=18},
+  mako_fight_club:d=>{fxOf(d,'dmg').v=24},
+  senjin:d=>{fxOf(d,'shield').v=18},
+  rampage:d=>{fxOf(d,'dmg').v=74},
+  // Denji (bot 17%)
+  chainsaw_rip:d=>{fxOf(d,'dmg').v=29},
+  blood_hammer:d=>{fxOf(d,'dmg').v=40},
+  future_devil:d=>{fxOf(d,'shield').v=18},
+  head_chainsaw:d=>{fxOf(d,'dmg').v=6},
+  angel_devil:d=>{fxOf(d,'drain').v=14},
+  toast:d=>{fxOf(d,'heal').v=15},
+  kishibe:d=>{fxOf(d,'dmg').v=27},
+  aki:d=>{fxOf(d,'dmg').v=22},
+  // Frieren (bot 17%)
+  sein:d=>{fxOf(d,'heal').v=17},
+  heiter:d=>{fxOf(d,'heal').v=18},
+  ubel:d=>{fxOf(d,'dmg').v=13},
+  replica_sword:d=>{fxOf(d,'dmg').v=30},
+  judradjim:d=>{fxOf(d,'dmg').v=34},
+  eisen:d=>{fxOf(d,'dmg').v=48},
+  // Andy (bot 18%)
+  union_card:d=>{fxOf(d,'shield').v=23},
+  flesh_barrage:d=>{fxOf(d,'dmg').v=10},
+  limb_shot:d=>{fxOf(d,'dmg').v=33},
+  undead_rush:d=>{fxOf(d,'dmg').v=32},
+  bone_spear:d=>{fxOf(d,'dmg').v=9},
+  blood_mist:d=>{fxOf(d,'dmg').v=17},
+  // Misaka (bot 17-23%)
+  sisters:d=>{fxOf(d,'dmg').v=7},
+  gekota:d=>{fxOf(d,'shield').v=20},
+  uiharu:d=>{fxOf(d,'shield').v=18},
+  kiyama:d=>{fxOf(d,'dmg').v=16},
+  billion_volts:d=>{fxOf(d,'dmg').v=70},
+  // Maomao (bot 18-23%)
+  dust_explosion:d=>{fxOf(d,'dmg').v=24},
+  gyokuyou:d=>{fxOf(d,'heal').v=14},
+  luomen:d=>{fxOf(d,'heal').v=20},
+  lihaku:d=>{fxOf(d,'dmg').v=23},
+  gaoshun:d=>{fxOf(d,'dmg').v=13},
+  oleander:d=>{fxOf(d,'dmg').v=7},
+  // Vegeta (live 0/21, bot 21-26%)
+  cabba:d=>{fxOf(d,'dmg').v=20},
+  super_vegeta:d=>{fxOf(d,'shield').v=25},
+  nappa:d=>{fxOf(d,'dmg').v=52},
+  trunks:d=>{fxOf(d,'dmg').v=20},
+  ki_barrage:d=>{fxOf(d,'dmg').v=4},
+  // Goku (bot 21-23%)
+  krillin:d=>{fxOf(d,'dmg').v=15},
+  power_pole:d=>{fxOf(d,'dmg').v=35},
+  gohan:d=>{fxOf(d,'dmg').v=34},
+  dragon_fist:d=>{fxOf(d,'dmg').v=18},
+  zanzoken:d=>{fxOf(d,'shield').v=40},
+  piccolo:d=>{fxOf(d,'dmg').v=50},
+  master_roshi:d=>{fxOf(d,'shield').v=12},
+  // Gojo (bot 20%)
+  nobara:d=>{fxOf(d,'dmg').v=19},
+  divergent_fist:d=>{fxOf(d,'dmg').v=14},
+  megumi:d=>{fxOf(d,'dmg').v=16},
+  yuji:d=>{fxOf(d,'dmg').v=19},
+  panda:d=>{fxOf(d,'dmg').v=40},
+  // Jinwoo (bot 61%)
+  shadow_igris:d=>{fxOf(d,'dmg').per.v=3},
+  jinwoo_system:d=>{fxOf(d,'heal').v=10},
+  dagger_rush:d=>{fxOf(d,'dmg').v=7},
+  shadow_exchange:d=>{fxOf(d,'shield').v=11},
+  kasaka_fang:d=>{fxOf(d,'dmg').v=4},
+  kaisel:d=>{fxOf(d,'haste').d=1},
+  mutilation:d=>{fxOf(d,'dmg').v=6},
+  // Jotaro (bot 53%)
+  yukako:d=>{fxOf(d,'dmg').v=9},
+  rohan:d=>{fxOf(d,'stripShield').v=6},
+  iggy:d=>{fxOf(d,'shield').v=9},
+  stand_shatter:d=>{fxOf(d,'dmg').v=13},
+  // Ichigo (bot 50%)
+  badge:d=>{fxOf(d,'shield').v=14},
+  hollow_mask:d=>{fxOf(d,'shield').v=18},
+  kon:d=>{fxOf(d,'dmg').v=8},
+ };
+ for(const [id,f] of Object.entries(BAL117)){if(!ITEMS[id])throw new Error('BAL117 missing '+id);f(ITEMS[id])}
+ window.BAL117=BAL117;
 }
 const ALL_SHOP=Object.values(ITEMS).filter(d=>!d.special&&(d.hero==='fuuko'||!LEGACY_HEROES.some(h=>h.id===d.hero))).map(d=>d.id);
 
@@ -12131,7 +12228,7 @@ function powerMatchHTML(m){const pm=m&&m.powerMatch;if(!pm)return '';const pct=M
 {const gm2=genMonster;genMonster=function(day,hard,...a){return applyPowerMatch(gm2(day,hard,...a),hard?'optional':'catchup')}}
 {const gb2=genBoss;genBoss=function(...a){const m=gb2(...a);return S&&DIFFS[S.diff]&&DIFFS[S.diff].heat?applyPowerMatch(m,'heat'):S&&D().match?applyPowerMatch(m,'boss'):m}}
 // Elite-only health factors (BZ-MONSTER-CONSISTENCY-01): fitted so each elite is beaten by 55-80% of Day-5 reference builds.
-const ELITE_HP={'Cursed Spirit': 1.24, 'Rogue Ninja': 1.42, 'Saibaman': 1.32, 'Hand Demon': 1.42, 'Nomu': 1.62, 'Hollow': 1.7, 'Pure Titan': 0.5, 'Marine Captain': 2.35, 'Zombie Devil': 1.28, 'Mystic Beast': 1.94, 'Aura the Guillotine': 2.12, 'Ginyu Force': 1.68, 'Daki': 0.74, 'Mahito': 1.78, 'Gifters': 2.14, 'King the Wildfire': 0.45, 'Kisame Hoshigaki': 2.08, 'Chimera Soldiers': 2.95, 'Lust': 1.56, 'Linie': 2.8, 'Psykos': 1.86, 'Katana Man': 0.77, 'Ulquiorra': 1.88, 'Himiko Toga': 0.81, 'UMA Beasts': 2.56, 'Billy': 1.9, 'Female Titan': 1.5};
+const ELITE_HP={'Cursed Spirit': 1.24, 'Rogue Ninja': 1.42, 'Saibaman': 1.32, 'Hand Demon': 1.42, 'Nomu': 1.62, 'Hollow': 1.7, 'Pure Titan': 0.5, 'Marine Captain': 2.35, 'Zombie Devil': 1.28, 'Mystic Beast': 1.94, 'Aura the Guillotine': 2.12, 'Ginyu Force': 1.68, 'Daki': 0.78, 'Mahito': 1.78, 'Gifters': 2.14, 'King the Wildfire': 0.45, 'Kisame Hoshigaki': 2.08, 'Chimera Soldiers': 2.95, 'Lust': 1.56, 'Linie': 2.8, 'Psykos': 1.86, 'Katana Man': 0.77, 'Ulquiorra': 1.88, 'Himiko Toga': 0.81, 'UMA Beasts': 2.56, 'Billy': 1.9, 'Female Titan': 1.5, 'Chimera Ant': 1.15};
 {const gm3=genMonster;genMonster=function(day,hard,...a){const m=gm3(day,hard,...a);const f=hard&&m&&!m.earlyElite&&ELITE_HP[m.name];if(f){m.hp=Math.max(1,Math.round(m.hp*f));m.eliteHp=f}return m}}
 // Elite floor (Claude 2026-11-04): Max saw regular monsters tougher than elites in the same run. An elite's threat (health x board
 // power) is now at least 25% above the most threatening regular monster of that day (both before board matching). Fragile elites
