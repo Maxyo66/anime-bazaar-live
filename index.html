@@ -1355,6 +1355,121 @@ body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .choice .kind{text-transform:no
 #uns-stamp .s2{font-family:Bangers,Impact,sans-serif;font-size:28px;letter-spacing:.5px;line-height:1.05;color:#7d120c;overflow-wrap:anywhere}
 #uns-stamp .s3{font:700 13px/1.3 Nunito,sans-serif;color:#4a2a1a;margin-top:4px}
 /*UNSLOP-1217-CSS-END*/
+/*UI-1217-CSS-START*/
+/* UI-1217: menu-only UI ideas Max approved 2026-12-17. Motion is skipped under body.u17-still (Settings > Menu motion off, or reduce-motion). */
+/* run recap on the end screen */
+.u17-recap{margin:14px auto 6px;max-width:740px;text-align:left}
+.u17-recap h3{font-weight:600;font-size:15px;letter-spacing:.04em;color:#f3d58a;margin:0 0 8px;text-align:center}
+.u17-nights{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 14px}
+.u17-night{width:62px;border-radius:9px;padding:6px 0 7px;text-align:center;background:#2a2230;border:1.5px solid #4a3e52;color:#cbbfd6;font-size:11px}
+.u17-night b{display:block;font-size:17px;margin-top:2px}
+.u17-night span{display:block;font-size:9.5px;margin-top:1px;opacity:.85}
+.u17-night.w{background:linear-gradient(#24402c,#1b2f22);border-color:#5cc27a;color:#bff0cc}
+.u17-night.l{background:linear-gradient(#45242a,#311a1f);border-color:#d0606c;color:#f5c2c8}
+.u17-night.boss{box-shadow:0 0 0 2px #e8b64a inset}.u17-night.boss span{color:#e8c46a;opacity:1}
+.u17-tiles{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px}
+.u17-recap.nobest .u17-tiles{grid-template-columns:1fr 1fr}
+.u17-tile{background:linear-gradient(#2c2433,#211b27);border:1.5px solid #5a4a3a;border-radius:12px;padding:10px 12px}
+.u17-tile.wide{grid-column:span 2}
+.u17-tile .k{font-size:11.5px;color:#bba98a;letter-spacing:.03em}
+.u17-tile .v{font-weight:800;font-size:27px;line-height:1.15;color:#fff3d0;font-variant-numeric:tabular-nums}
+.u17-tile .s{font-size:12px;color:#cbbfd6}
+.u17-tile.best{grid-row:span 2;display:flex;flex-direction:column;align-items:center;text-align:center}
+.u17-art{width:150px;height:150px;border-radius:10px;overflow:hidden;border:2px solid #e8b64a;margin:6px 0 8px}
+.u17-art img{width:100%;height:100%;object-fit:cover;display:block}
+.u17-tile.best .nm{font-weight:700;color:#ffe9a8;font-size:15px}
+.u17-pairs{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.u17-pairs span{font-size:11px;background:#3a2d44;border:1px solid #7a5fa0;border-radius:20px;padding:2px 8px;color:#e2d2f5}
+@media (max-width:640px){.u17-tiles{grid-template-columns:1fr 1fr}.u17-tile.best{grid-row:auto;grid-column:span 2}.u17-art{width:110px;height:110px}}
+body:not(.u17-still) .u17-recap.go .u17-night{opacity:0;transform:translateY(8px) scale(.85);animation:u17Pop .32s cubic-bezier(.2,.9,.3,1.25) forwards;animation-delay:calc(var(--i)*70ms)}
+body:not(.u17-still) .u17-recap.go .u17-tile{opacity:0;transform:translateY(14px);animation:u17Up .45s ease-out forwards;animation-delay:calc(var(--tb,1000ms) + var(--i)*130ms)}
+@keyframes u17Pop{to{opacity:1;transform:none}}
+@keyframes u17Up{to{opacity:1;transform:none}}
+/* run history: a small recap strip per run */
+.u17-mini{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:#1b1522;border:1px solid #4a3e52}
+.u17-mini .nts{display:flex;gap:3px;flex-wrap:wrap}
+.u17-mini .nts i{width:14px;height:18px;border-radius:4px;background:#3a2a30;border:1.5px solid #d0606c}
+.u17-mini .nts i.w{background:#24402c;border-color:#5cc27a}.u17-mini .nts i.b{box-shadow:0 0 0 2px #e8b64a inset}
+.u17-mini .st{font-size:12.5px;color:#cbbfd6}.u17-mini .st b{color:#fff1c8;font-size:15px;display:block}
+.u17-mini .bi{display:flex;align-items:center;gap:7px}.u17-mini .bi img{width:34px;height:34px;border-radius:6px;object-fit:cover;border:1.5px solid #e8b64a}
+/* best run on hero select */
+.u17-best{margin:4px auto 0;font-size:12px;color:#f3e3b8;text-align:center}
+.u17-best b{color:#ffd76a}
+.u17-best.none{color:#9c8f80}
+/* fight result: payout tally + damage bars */
+.u17-tally{width:250px;background:linear-gradient(#2a2118,#1e1812);border:1.5px solid #8a6a2e;border-radius:10px;padding:4px 10px 6px}
+.result.dock.u17-has-tally>h2{grid-column:1;grid-row:1}.result.dock.u17-has-tally>.u17-tally{grid-column:1;grid-row:2}.result.dock.u17-has-tally>.report{grid-column:2;grid-row:1/3}.result.dock.u17-has-tally>button{grid-column:3;grid-row:1/3}.result.dock.u17-has-tally>.vpose{grid-row:3}
+@media (max-width:720px){.result.dock.u17-has-tally>*{grid-column:auto!important;grid-row:auto!important}.u17-tally{margin:0 auto}}
+.u17-tally .hd{font-size:11px;color:#d8b86a;letter-spacing:.06em;text-align:center;margin-bottom:1px}
+.u17-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:#efe3c8;padding:1px 0;border-bottom:1px dashed #4a3b26}.u17-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u17-row.sub{font-size:11.5px;color:#cdbf9f;padding-left:10px}
+.u17-row b{color:#ffd76a;font-variant-numeric:tabular-nums}
+.u17-total{display:flex;justify-content:space-between;align-items:center;margin-top:3px;font-weight:700;font-size:15px;color:#fff1c8}
+.u17-total .gold{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
+body:not(.u17-still) .u17-row,body:not(.u17-still) .u17-total{opacity:0;transform:translateX(-10px)}
+body:not(.u17-still) .u17-row.show,body:not(.u17-still) .u17-total.show{animation:u17In .3s ease-out forwards}
+@keyframes u17In{to{opacity:1;transform:none}}
+.result.dock .report:has(.u17-bars){display:grid!important;grid-template-columns:1fr 1fr;gap:4px 16px;align-items:start}
+.u17-bars{display:grid;gap:3px;align-content:start;min-width:0}
+.u17-bars .lbl2{font-size:12px;color:#d8c690;margin:2px 0 1px}
+.result.dock .report .u17-bar,.u17-bar{display:grid;grid-template-columns:22px 1fr auto;gap:6px;align-items:center;font-size:12.5px;color:#efe3c8}
+.u17-bar .tr{position:relative;height:16px;border-radius:5px;background:#2a2230;overflow:hidden}
+.u17-bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#c9443a,#ff7a5a);transition:width .7s cubic-bezier(.2,.8,.3,1)}
+.u17-bar.foe .tr i{background:linear-gradient(90deg,#6a5a8a,#a68ad0)}
+.u17-bar .tr span{position:absolute;left:6px;right:4px;overflow:hidden;text-overflow:ellipsis;top:0;line-height:16px;font-size:11.5px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap}
+.u17-bar b{font-variant-numeric:tabular-nums;color:#ffd0b8;min-width:3.2em;text-align:right}
+.u17-bar.nod b{color:#9c8f80;font-weight:600;font-size:11.5px}
+.u17-bar .ic .gi,.u17-bar .ic img,.u17-bar .ic .mini-art{width:20px;height:20px;border-radius:4px;object-fit:cover}
+body.u17-still .u17-bar .tr i{transition:none}
+/* shop hover: numbers at the next rarity */
+.u17-up{margin:2px 10px 8px;padding:6px 10px;border-radius:8px;background:#14251a!important;background-image:none!important;border:1px solid rgba(125,255,154,.35)!important;color:#e8e0d0!important}
+.u17-up .hd{font-size:12px;color:#9ff0b4;font-weight:700;margin-bottom:4px}
+.u17-up ul{margin:0;padding:0 0 0 2px;list-style:none}
+.u17-up li{font-size:12.5px;color:#e8e0d0;line-height:1.45}
+.u17-up .o{color:#d6cabb;text-decoration:line-through;text-decoration-color:rgba(255,120,120,.7)}
+.u17-up .ar{color:#d6cabb;margin:0 3px}
+.u17-up .n{color:#7dff9a;font-weight:700}
+/* rolling gold */
+.u17-roll{display:inline-block;font-variant-numeric:tabular-nums;min-width:1.6em;text-align:left;transition:color .5s}
+.u17-roll.up{color:#ffe58a}.u17-roll.down{color:#ffb0a0}
+/* shop cards deal in */
+body:not(.u17-still) .u17-deal > .card{opacity:0;transform:translateY(-26px) rotate(-2.5deg);animation:u17Deal .42s cubic-bezier(.2,.85,.3,1.15) forwards;animation-delay:calc(var(--di)*95ms - var(--el,0ms))}
+@keyframes u17Deal{60%{opacity:1}to{opacity:1;transform:none}}
+/* buttons press down */
+body:not(.u17-still) .btns > button,body:not(.u17-still) .result .primary,body:not(.u17-still) .seg > button,body:not(.u17-still) button.u17-undo{transition:transform .09s ease-out,box-shadow .09s ease-out,filter .12s}
+body:not(.u17-still) .btns > button:not(:disabled):hover,body:not(.u17-still) button.u17-undo:hover{transform:translateY(-1.5px);filter:brightness(1.08)}
+body:not(.u17-still) .btns > button:not(:disabled):active,body:not(.u17-still) .btns > button.u17-down,body:not(.u17-still) .result .primary:not(:disabled):active,body:not(.u17-still) .result .primary.u17-down,body:not(.u17-still) .seg > button:not(:disabled):active,body:not(.u17-still) button.u17-undo:active{transform:translateY(2px) scale(.97);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)!important;filter:brightness(.95)}
+/* undo a purchase */
+button.u17-undo{background:#2b2330!important;border-color:#8a7458!important}
+/* keyboard hints (mouse and keyboard only) */
+.u17-key{display:inline-block;min-width:20px;padding:0 5px;margin-left:7px;border-radius:5px;border:1px solid #ffffff55;border-bottom-width:3px;font:700 12px/17px system-ui,sans-serif;color:#fff6dc;background:#00000040;vertical-align:1px;text-align:center;pointer-events:none}
+.u17-keyrel{position:relative}
+.u17-key.num{position:absolute;left:10px;top:8px;margin:0;z-index:2}
+@media (hover:none),(pointer:coarse){.u17-key{display:none}}
+/* sell value beside the dragged card; the sell spot's own text moves to the top so the card never covers it */
+body.drag-inv #sellzone{place-items:start center!important;padding-top:22px!important}
+.u17-selltag{position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;padding:6px 10px;border-radius:9px;background:#2a1a08;border:2px solid #ffcf5a;color:#ffe39a;font:800 18px/1 system-ui,sans-serif;opacity:0;transition:opacity .15s;pointer-events:none}
+.u17-selltag.on{opacity:1}
+.u17-selltag small{display:block;font-size:11.5px;font-weight:700;color:#e8d3a8;margin-top:3px}
+/* "New" dots on unlocks: dots sit outside the button corner, the tag sits before the name */
+.u17-dotrel{position:relative;overflow:visible!important}
+.u17-dot{position:absolute;top:-5px;right:-5px;width:11px;height:11px;border-radius:50%;background:#ff5a4a;box-shadow:0 0 0 2px #1a0c06;pointer-events:none}
+.u17-new{display:inline-block;vertical-align:1px;margin-right:4px;padding:1px 7px;border-radius:6px;background:#ff5a4a;color:#fff;font:800 11px/16px system-ui,sans-serif}
+/* Collection as a lit trophy shelf */
+body.u17-col .cgrid:not(.wide){position:relative;gap:30px 20px!important;padding:16px 18px 30px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.1) 40%,rgba(0,0,0,.35)),repeating-linear-gradient(90deg,#3a2618 0 46px,#352215 46px 49px,#3d2a1b 49px 120px,#33200f 120px 123px);
+  box-shadow:inset 0 0 0 3px #5a3a20,inset 0 0 40px rgba(0,0,0,.6),0 8px 24px rgba(0,0,0,.45)}
+body.u17-col .cgrid:not(.wide) .ctile{background:transparent!important;border:0!important;box-shadow:none!important;position:relative;padding-top:6px}
+body.u17-col .cgrid:not(.wide) .ctile .cprev{position:relative;height:104px;display:flex;align-items:flex-end;justify-content:center}
+body.u17-col .cgrid:not(.wide) .ctile::after,body.u17-col .u17-empty::after{content:"";position:absolute;left:-10px;right:-10px;top:112px;height:14px;border-radius:2px;background:linear-gradient(#a7743f,#7b4f26 45%,#5a3717);box-shadow:0 7px 9px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,220,160,.45);z-index:0;pointer-events:none}
+body.u17-col .u17-empty{position:relative;min-height:130px}
+body.u17-col .cgrid:not(.wide) .ctile .cprev > *{position:relative;z-index:1}
+body.u17-col .cgrid:not(.wide) .ctile .cname{margin-top:22px}
+body.u17-col .cgrid:not(.wide) .ctile.on .cprev::before{content:"";position:absolute;left:50%;top:-20px;width:150px;height:150px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0%,rgba(255,225,150,.42),rgba(255,210,120,.12) 45%,transparent 70%);pointer-events:none;z-index:0}
+body.u17-col .cgrid:not(.wide) .ctile.locked .cprev > *{filter:grayscale(.55) brightness(.62)}
+body.u17-col:not(.u17-still) .cgrid:not(.wide) .ctile .cprev > *{transition:transform .2s ease-out}
+body.u17-col:not(.u17-still) .cgrid:not(.wide) .ctile:hover .cprev > *{transform:translateY(-6px) rotate(-2deg)}
+/*UI-1217-CSS-END*/
 </style>
 </head>
 <body>
@@ -16064,6 +16179,184 @@ render=function(){
   if(SCREEN!=='combat'&&UNS.stampQ.length)setTimeout(unsStamp,350)}catch(e){}
  return r};
 /*UNSLOP-1217-JS-END*/
+/*UI-1217-JS-START*/
+// UI-1217 (Max 2026-12-17, ideas from the UI galleries, all 15 approved): run recap, payout tally, upgrade numbers in the
+// shop hover, rolling gold, shop cards deal in, buttons press down, trophy shelf, damage bars, sell tag while dragging,
+// keyboard hints, "Menu motion" setting, "New" dots on unlocks, recap in Run History, undo a purchase, best run per hero.
+// Menu-only: nothing here draws over a fight, no pop-up text in fights, no emoji, no flashes. Everything that moves
+// follows Settings > Menu motion and the system reduce-motion setting.
+if(SET.menuMotion===undefined)SET.menuMotion=true;
+const U17={snap:null,pend:null,undo:null,roll:null,prevGold:null,shopKey:null,dealT0:0,viewTab:null,viewNew:[]};
+function u17Motion(){return SET.menuMotion!==false&&!(typeof reduceMotion==='function'&&reduceMotion())}
+const u17Ease=t=>1-Math.pow(1-t,3);
+function u17Count(el,from,to,ms,delay=0){if(!el)return;const fmt=v=>Math.round(v).toLocaleString('en-US');
+ if(!u17Motion()||from===to){el.textContent=fmt(to);return}const t0=performance.now()+delay;el.textContent=fmt(from);
+ const step=now=>{if(!el.isConnected)return;const t=Math.min(1,Math.max(0,(now-t0)/ms));el.textContent=fmt(from+(to-from)*u17Ease(t));if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function u17Art(id){try{const d=document.createElement('div');d.innerHTML=cardHTML(mkInst(id,0));const im=d.querySelector('img');return im?im.getAttribute('src'):''}catch(e){return ''}}
+
+// ---------- per-run numbers for the recap (kept on the saved run) ----------
+function u17Run(){if(!S)return null;return S.ui17||(S.ui17={f:[],dmg:{},gin:0,gout:0,rr:0,pairs:[]})}
+function u17Fight(f,w){const R=u17Run();if(!R||!f||!f.a)return;
+ R.f.push({d:S.day,w:w==='a'?1:0,k:f.kind});if(R.f.length>60)R.f.shift();
+ for(const it of f.a.items||[])if(it&&it.def&&it.dealt>0)R.dmg[it.def.id]=(R.dmg[it.def.id]||0)+Math.round(it.dealt);
+ if(f.a.res)for(const k of Object.keys(f.a.res))if(!R.pairs.includes(k)&&R.pairs.length<40)R.pairs.push(k)}
+function u17Sum(){const R=S&&S.ui17;if(!R||!R.f.length)return null;
+ const best=Object.entries(R.dmg).filter(([id])=>ITEMS[id]).sort((a,b)=>b[1]-a[1])[0]||null;
+ return {f:R.f,best:best?{id:best[0],dmg:best[1]}:null,hit:S.maxHit||0,gin:R.gin,gout:R.gout,rr:R.rr,
+  pairs:R.pairs.map(k=>{const r=RESONANCES.find(x=>x.id===k);return r?r.name:null}).filter(Boolean)}}
+const u17Kind=k=>k==='pvp'?'Rival':k==='boss'?'Boss':'Fight';
+function u17RecapHTML(){const r=u17Sum();if(!r)return '';
+ const nights=r.f.map((n,i)=>`<div class="u17-night ${n.w?'w':'l'} ${n.k==='boss'?'boss':''}" style="--i:${Math.min(i,24)}">Day ${n.d}<b>${n.w?'Win':'Loss'}</b><span>${u17Kind(n.k)}</span></div>`).join('');
+ const best=r.best?`<div class="u17-tile best" style="--i:0"><div class="k">Best item of the run</div><div class="u17-art"><img src="${u17Art(r.best.id)}" alt=""></div><div class="nm">${esc(ITEMS[r.best.id].name)}</div><div class="v" data-to="${r.best.dmg}">${r.best.dmg}</div><div class="s">damage across ${r.f.length} fight${r.f.length===1?'':'s'}</div></div>`:'';
+ return `<div class="u17-recap ${best?'':'nobest'}"><h3>Your run, fight by fight</h3><div class="u17-nights">${nights}</div><div class="u17-tiles">${best}
+  <div class="u17-tile" style="--i:1"><div class="k">Biggest hit</div><div class="v" data-to="${r.hit}">${r.hit}</div><div class="s">in one hit</div></div>
+  <div class="u17-tile" style="--i:2"><div class="k">Gold earned / spent</div><div class="v"><span data-to="${r.gin}">${r.gin}</span> / <span data-to="${r.gout}">${r.gout}</span></div><div class="s">${r.rr} reroll${r.rr===1?'':'s'}</div></div>
+  <div class="u17-tile wide" style="--i:3"><div class="k">Pairs found</div><div class="v" data-to="${r.pairs.length}">${r.pairs.length}</div>${r.pairs.length?`<div class="u17-pairs">${r.pairs.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`:''}</div>
+ </div></div>`}
+{const _eh=endHTML;endHTML=function(){const h=_eh.apply(this,arguments);try{const rc=u17RecapHTML();if(!rc)return h;const i=h.indexOf('</p>');return i<0?h:h.slice(0,i+4)+rc+h.slice(i+4)}catch(e){return h}}}
+function u17PlayRecap(){const r=document.querySelector('.u17-recap:not(.go)');if(!r)return;r.classList.add('go');if(!u17Motion())return;
+ const n=r.querySelectorAll('.u17-night').length,base=Math.min(n,25)*70+300;r.style.setProperty('--tb',base+'ms');
+ r.querySelectorAll('.u17-tile').forEach((t,i)=>t.querySelectorAll('[data-to]').forEach(el=>u17Count(el,0,+el.dataset.to,900,base+i*130+250)))}
+
+// ---------- history: each finished run keeps a small recap; best run per hero ----------
+const u17BestKey=()=>'animeBazaarUi17Best:'+profileKey();
+function u17Better(a,b){return !b||a.wins>b.wins||(a.wins===b.wins&&a.day>b.day)}
+function u17Bests(){let m=store.get(u17BestKey(),null);if(!m||typeof m!=='object'){m={};for(const r of loadHistory()){if(u17Better(r,m[r.hero]))m[r.hero]={wins:r.wins,day:r.day,champ:!!r.champ}}store.set(u17BestKey(),m)}return m}
+{const _ah=addHistory;addHistory=function(){const out=_ah.apply(this,arguments);try{
+  const m=u17Bests(),me={wins:S.wins,day:S.day,champ:S.wins>=WINS_NEEDED};if(u17Better(me,m[S.hero.id])){m[S.hero.id]=me;store.set(u17BestKey(),m)}
+  const r=u17Sum(),h=store.get(histKey(),[]);
+  if(r&&Array.isArray(h)&&h[0]&&h[0].hero===S.hero.id){h[0].rc={n:r.f.map(x=>(x.k==='boss'?(x.w?'B':'X'):(x.w?'w':'l'))).join(''),best:r.best?r.best.id:null,dmg:r.best?r.best.dmg:0,hit:r.hit,pairs:r.pairs.length};store.set(histKey(),h)}
+ }catch(e){console.warn('UI-1217 history',e)}return out}}
+function u17HistApply(){if(SCREEN!=='history')return;const H=loadHistory();
+ document.querySelectorAll('.hist').forEach((el,i)=>{const r=H[i],rc=r&&r.rc;if(!rc||el.querySelector('.u17-mini'))return;const hd=el.querySelector('.hist-hd');if(!hd)return;
+  const sq=String(rc.n||'').slice(0,40).split('').map(c=>`<i class="${c==='w'||c==='B'?'w':''} ${c==='B'||c==='X'?'b':''}"></i>`).join('');
+  const bi=rc.best&&ITEMS[rc.best]?`<div class="bi"><img src="${u17Art(rc.best)}" alt=""><div class="st"><b>${(+rc.dmg||0).toLocaleString('en-US')}</b>${esc(ITEMS[rc.best].name)}, best item</div></div>`:'';
+  hd.insertAdjacentHTML('afterend',`<div class="u17-mini" aria-label="Run recap"><div class="nts" title="Each square is one fight: green won, red lost, gold edge a boss">${sq}</div>${bi}<div class="st"><b>${(+rc.hit||0).toLocaleString('en-US')}</b>biggest hit</div><div class="st"><b>${+rc.pairs||0}</b>pairs found</div></div>`)})}
+function u17BestApply(){const chips=document.querySelectorAll('.mastery-chip');if(!chips.length)return;let m=null;
+ chips.forEach(c=>{if(c.nextElementSibling&&c.nextElementSibling.classList.contains('u17-best'))return;const host=c.closest('[data-arg]');const id=host&&host.dataset.arg;if(!id||!heroById(id))return;
+  m=m||u17Bests();const b=m[id];c.insertAdjacentHTML('afterend',b?`<div class="u17-best">Best: <b>${b.champ?'Champion':b.wins+' win'+(b.wins===1?'':'s')}, Day ${b.day}</b></div>`:'<div class="u17-best none">No runs yet</div>')})}
+
+// ---------- fight result: payout tally + damage bars (result panel only, after the fight) ----------
+{const _sc=startCombat;startCombat=function(enemy){const out=_sc.apply(this,arguments);try{if(typeof F!=='undefined'&&F)F.u17Enemy=enemy}catch(e){}return out}}
+function u17TallyRows(){if(!F||F.winner!=='a'||!S)return null;const rows=[];
+ if(F.kind==='pvp'){rows.push({t:'Rival win',v:Math.max(1,Math.round((3+S.day)*(D().gold??1)))});
+  if(S.wins+1<WINS_NEEDED){const nd=S.day+1;rows.push({t:'Tomorrow: market income',v:Math.round((4+Math.min(nd,7))*(D().gold??1)),sub:1});
+   const pi=(passiveOf(S.hero.id)||{}).income||0;if(pi)rows.push({t:'Tomorrow: '+((PASSIVES[S.hero.id]||{}).name||'hero passive'),v:pi,sub:1});
+   for(const i of S.board){const inc=(ITEMS[i.id].income||0)*(i.tier+1);if(inc)rows.push({t:'Tomorrow: '+ITEMS[i.id].name,v:inc,sub:1})}
+   const loans=(S.loans||[]).filter(l=>nd>=l.day).reduce((a,l)=>a+l.v,0);if(loans)rows.push({t:'Tomorrow: Nami pays back',v:loans,sub:1})}}
+ else if((F.kind==='pve'||F.kind==='boss')&&F.u17Enemy&&F.u17Enemy.gold>0)rows.push({t:'Defeated '+(F.u17Enemy.name||'enemy'),v:F.u17Enemy.gold});
+ return rows.length?rows:null}
+function u17Bars(){const rep=document.querySelector('.result.dock .report');if(!rep||!F)return;
+ const pick=(side,n)=>[...side.items].filter(x=>x.uses).sort((x,y)=>y.dealt-x.dealt).slice(0,n);const A=pick(F.a,5),B=pick(F.b,3);if(!A.length&&!B.length)return;
+ const mx=Math.max(1,...A.concat(B).map(x=>x.dealt||0));
+ const rows=(L,foe)=>L.map(x=>{const d=Math.round(x.dealt||0);return `<div class="u17-bar ${foe?'foe':''} ${d?'':'nod'}"><span class="ic">${itemIcon(x.def)}</span><span class="tr"><i style="width:${u17Motion()?0:(d?Math.max(3,d/mx*100):0)}%" data-w="${d?Math.max(3,d/mx*100):0}"></i><span>${esc(x.def.name)} · ${x.uses} use${x.uses===1?'':'s'}</span></span><b>${d?d.toLocaleString('en-US'):'no damage'}</b></div>`}).join('');
+ rep.innerHTML=`<div class="u17-bars"><div class="lbl2">Your items, damage this fight</div>${rows(A)||'<div class="small">No items fired.</div>'}</div><div class="u17-bars"><div class="lbl2">Enemy items</div>${rows(B,1)||'<div class="small">No items fired.</div>'}</div>`;
+ if(u17Motion())setTimeout(()=>rep.querySelectorAll('.tr i').forEach((e,i)=>setTimeout(()=>{e.style.width=e.dataset.w+'%'},i*70)),200)}
+function u17Tally(){const dock=document.querySelector('.result.dock');const rows=u17TallyRows();if(!dock||!rows)return;
+ const from=S.gold,to=S.gold+rows.reduce((a,r)=>a+r.v,0),box=document.createElement('div');box.className='u17-tally';
+ box.innerHTML=`<div class="hd">Payout</div>${rows.map(r=>`<div class="u17-row ${r.sub?'sub':''}"><span>${esc(r.t)}</span><b>+${r.v}</b></div>`).join('')}<div class="u17-total"><span>Gold</span><span class="gold">💰 <span class="gv">${from}</span></span></div>`;
+ dock.insertBefore(box,dock.querySelector('.report'));dock.classList.add('u17-has-tally');const els=[...box.querySelectorAll('.u17-row')],tot=box.querySelector('.u17-total');
+ if(!u17Motion()){els.forEach(e=>e.classList.add('show'));tot.classList.add('show');box.querySelector('.gv').textContent=to;return}
+ els.forEach((e,i)=>setTimeout(()=>e.classList.add('show'),250+i*300));setTimeout(()=>{tot.classList.add('show');u17Count(box.querySelector('.gv'),from,to,900)},250+els.length*300)}
+{const _sr=showResult;showResult=function(){const out=_sr.apply(this,arguments);try{
+  if(document.querySelector('.result.dock .u17-bars'))return out;u17Bars();u17Tally();
+  const res=document.querySelector('#result'),dk=res&&res.querySelector('.result.dock');if(dk)res.style.height=(dk.offsetHeight+24)+'px';
+ }catch(e){console.warn('UI-1217 result',e)}return out}}
+{const _cd=ACT.combatDone;ACT.combatDone=function(){try{if(typeof F!=='undefined'&&F&&!F.u17Done){F.u17Done=1;u17Fight(F,F.winner)}}catch(e){}return _cd.apply(this,arguments)}}
+
+// ---------- shop: upgrade numbers in the hover box ----------
+const u17Strip=h=>{const t=document.createElement('textarea');t.innerHTML=String(h).replace(/<[^>]*>/g,'');return t.value};
+function u17Diff(a,b){const re=/\d+(?:\.\d+)?/g,na=u17Strip(a).match(re)||[],tb=u17Strip(b);let k=0,changed=false;
+ const out=esc(tb).replace(re,m=>{const o=na[k++];if(o!==undefined&&o!==m){changed=true;return `<span class="o">${o}</span><span class="ar">→</span><span class="n">${m}</span>`}return m});return {html:out,changed}}
+{const _tt=ttHTML;ttHTML=function(inst,isShop){const h=_tt.apply(this,arguments);try{if(!isShop||!S||!inst)return h;
+  const own=[...S.board,...S.stash].find(i=>i.id===inst.id&&i.tier===inst.tier&&i!==inst);if(!own||inst.tier>=MAX_TIER)return h;
+  const nx={...own,tier:own.tier+1},d=ITEMS[inst.id];
+  const lines=d.fx.map(fx=>u17Diff(fxText(fx,own),fxText(fx,nx))).filter(x=>x.changed).map(x=>`<li>${x.html}</li>`).join('');
+  const inc=d.income?`<li>Gold per day <span class="o">${d.income*(own.tier+1)}</span><span class="ar">→</span><span class="n">${d.income*(own.tier+2)}</span></li>`:'';
+  if(!lines&&!inc)return h;const blk=`<div class="u17-up"><div class="hd">At ${TIERS[own.tier+1]}:</div><ul>${lines}${inc}</ul></div>`;
+  const k=h.indexOf('shop-merge');if(k<0)return h;const e=h.indexOf('</div>',k)+6;return h.slice(0,e)+blk+h.slice(e)}catch(e){return h}}}
+
+// ---------- undo the last purchase (until you reroll, leave, buy again or change the board) ----------
+function u17Fp(){if(!S||!S.merchant)return '';return [S.phase,S.merchant.rerolls,S.gold,S.merchant.items.map(i=>i.sold?1:0).join(''),[...S.board,...S.stash].map(i=>i.uid+':'+i.tier).sort().join(',')].join('|')}
+function u17Snap(){if(!S||S.phase!=='merchant'||!S.merchant){U17.snap=null;return}const m=S.merchant,c=x=>({o:x,tier:x.tier,ench:x.ench,bonus:x.bonus,slot:x.slot});
+ U17.snap={m,rr:m.rerolls,gold:S.gold,sold:m.items.map(i=>!!i.sold),board:S.board.map(c),stash:S.stash.map(c),re:m.reactions,dl:m.dialogue}}
+{const _mp=merchantPurchase;merchantPurchase=function(id){if(U17.snap&&S&&S.merchant===U17.snap.m)U17.pend={snap:U17.snap,id};return _mp.apply(this,arguments)}}
+function u17UndoState(){if(U17.pend){const p=U17.pend;U17.pend=null;const price=p.snap.gold-S.gold,idx=S.merchant?S.merchant.items.findIndex((it,i)=>it.sold&&!p.snap.sold[i]):-1;
+  U17.undo=S.phase==='merchant'&&S.merchant===p.snap.m&&price>0&&idx>=0?{snap:p.snap,price,idx,name:ITEMS[S.merchant.items[idx].id].name,fp:u17Fp()}:null}
+ else if(U17.undo&&U17.undo.fp!==u17Fp())U17.undo=null;u17Snap()}
+function u17UndoApply(){if(!U17.undo||SCREEN!=='run'||!S||S.phase!=='merchant')return;const rr=document.querySelector('[data-act="reroll"]');if(!rr||document.querySelector('.u17-undo'))return;
+ rr.insertAdjacentHTML('afterend',`<button class="u17-undo" data-u17="undo">Undo buy: ${esc(U17.undo.name)} (+${U17.undo.price}g)</button>`)}
+function u17DoUndo(){const U=U17.undo;if(!U||!S||S.merchant!==U.snap.m||U.fp!==u17Fp())return;const s=U.snap,back=x=>{Object.assign(x.o,{tier:x.tier,ench:x.ench,bonus:x.bonus,slot:x.slot});return x.o};
+ S.board=s.board.map(back);S.stash=s.stash.map(back);S.gold+=U.price;{const R=u17Run();if(R)R.gout=Math.max(0,R.gout-U.price)}U17.prevGold=S.gold;U17.roll=null;s.m.items.forEach((it,i)=>{it.sold=s.sold[i]});s.m.reactions=s.re;s.m.dialogue=s.dl;S.sel=null;U17.undo=null;sfx('sell');render()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-u17="undo"]');if(!b)return;e.preventDefault();e.stopPropagation();u17DoUndo()},true);
+{const _rr=ACT.reroll;ACT.reroll=function(){const n=S&&S.merchant?S.merchant.rerolls:0;const out=_rr.apply(this,arguments);try{if(S&&S.merchant&&S.merchant.rerolls>n){const R=u17Run();if(R)R.rr++}}catch(e){}return out}}
+
+// ---------- "New" dots on unlocked cosmetics ----------
+const u17SeenKey=()=>'animeBazaarUi17Seen:'+profileKey();
+function u17Seen(){let s=store.get(u17SeenKey(),null);if(!s||typeof s!=='object'){s={};for(const k of Object.keys(META.owned||{}))s[k]=[...(META.owned[k]||[])];store.set(u17SeenKey(),s)}return s}
+function u17Unseen(k){const s=u17Seen(),own=(META.owned&&META.owned[k])||[],seen=s[k]||[];return own.filter(id=>!seen.includes(id))}
+function u17MarkSeen(k,ids){if(!ids||!ids.length)return;const s=u17Seen();s[k]=[...new Set([...(s[k]||[]),...ids])];store.set(u17SeenKey(),s)}
+{const _ct=cosTile;cosTile=function(k,id){const h=_ct.apply(this,arguments);try{if(id&&!String(id).startsWith('default:')&&u17Unseen(k).includes(id)){if(!U17.viewNew.includes(k+'|'+id))U17.viewNew.push(k+'|'+id);return h.replace('<div class="cname">','<div class="cname"><span class="u17-new">New</span> ')}}catch(e){}return h}}
+{const _bc=ACT.buyCos;if(_bc)ACT.buyCos=function(a){const out=_bc.apply(this,arguments);try{const [k,id]=String(a).split('|');if(META.owned[k]&&META.owned[k].includes(id))u17MarkSeen(k,[id])}catch(e){}return out}}
+function u17DotsBefore(){// tiles shown as New during the last render are marked seen once you leave that tab or screen
+ const here=SCREEN==='collection'?COL_TAB:null;if(U17.viewTab&&U17.viewTab!==here&&U17.viewNew.length){const by={};for(const x of U17.viewNew){const [k,id]=x.split('|');(by[k]=by[k]||[]).push(id)}for(const k in by)u17MarkSeen(k,by[k])}
+ if(U17.viewTab!==here)U17.viewNew=[];U17.viewTab=here}
+function u17DotsApply(){if(!META||!META.owned)return;const kinds=Object.keys(META.owned).filter(k=>u17Unseen(k).length);
+ const dot=el=>{if(el&&!el.querySelector('.u17-dot')){el.classList.add('u17-dotrel');el.insertAdjacentHTML('beforeend','<span class="u17-dot" aria-label="New unlock"></span>')}};
+ if(kinds.length)document.querySelectorAll('[data-act="collection"]').forEach(dot);
+ if(SCREEN==='collection')for(const k of kinds)dot(document.querySelector(`[data-act="colTab"][data-arg="${k}"]`))}
+
+// ---------- keyboard hints and shortcuts (R reroll, Space continue or leave, 1 to 3 pick a path) ----------
+function u17KeysApply(){if(SCREEN!=='run'&&SCREEN!=='combat')return;const add=(el,k)=>{if(el&&!el.querySelector('.u17-key'))el.insertAdjacentHTML('beforeend',`<span class="u17-key" aria-hidden="true">${k}</span>`)};
+ add(document.querySelector('[data-act="reroll"]'),'R');add(document.querySelector('[data-act="cont"]'),'Space');add(document.querySelector('[data-act="combatDone"]'),'Space');
+ if(!document.querySelector('.modal'))document.querySelectorAll('[data-act="choose"]').forEach((c,i)=>{if(i<3&&!c.querySelector('.u17-key')){c.classList.add('u17-keyrel');c.insertAdjacentHTML('beforeend',`<span class="u17-key num" aria-hidden="true">${i+1}</span>`)}})}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target;if(t&&t.closest&&t.closest('input,textarea,select,button,a,[contenteditable],.card[data-act],summary'))return;
+ if(document.querySelector('#settings,.modal')||(SCREEN!=='run'&&SCREEN!=='combat'))return;const k=e.key.length===1?e.key.toLowerCase():e.key;let b=null;
+ if(k==='r')b=document.querySelector('[data-act="reroll"]');else if(k===' ')b=document.querySelector('[data-act="combatDone"]')||document.querySelector('[data-act="cont"]');
+ else if(/^[1-3]$/.test(k))b=document.querySelectorAll('[data-act="choose"]')[+k-1];
+ if(!b||b.disabled)return;e.preventDefault();if(u17Motion()){b.classList.add('u17-down');setTimeout(()=>{b.classList.remove('u17-down');b.click()},110)}else b.click()});
+
+// ---------- sell value beside the dragged card ----------
+document.addEventListener('pointermove',()=>{try{if(typeof DRAG==='undefined'||!DRAG||!DRAG.ghost||DRAG.kind!=='inv')return;const g=DRAG.ghost;let t=g.querySelector('.u17-selltag');
+ if(!t){const inst=findInv(+DRAG.arg);if(!inst)return;const v=sellPrice(inst);t=document.createElement('span');t.className='u17-selltag';t.innerHTML=`+${v} gold<small>Gold ${S.gold} → ${S.gold+v}</small>`;g.style.overflow='visible';g.appendChild(t);document.body.classList.add('u17-selling')}
+ const z=document.querySelector('#sellzone');t.classList.toggle('on',!!(z&&z.classList.contains('dropok')))}catch(e){}},{passive:true});
+
+// ---------- rolling gold + shop cards dealing in ----------
+const u17GoldEls=()=>[...document.querySelectorAll('.stat')].filter(s=>s.querySelector('use[href="#gi-coin"]')&&!s.closest('.result'));
+function u17RollStep(now,once){const A=U17.roll;if(!A)return;const t=Math.min(1,(now-A.t0)/A.dur),v=Math.round(A.from+(A.to-A.from)*u17Ease(t));
+ for(const el of u17GoldEls()){let sp=el.querySelector('.u17-roll');if(!sp){const tn=[...el.childNodes].find(n=>n.nodeType===3&&/\d/.test(n.textContent));if(!tn)continue;sp=document.createElement('span');sp.className='u17-roll';tn.replaceWith(document.createTextNode(' '),sp)}
+  if(sp.textContent!==String(v))sp.textContent=String(v);sp.classList.toggle('up',t<1&&A.to>A.from);sp.classList.toggle('down',t<1&&A.to<A.from)}
+ if(t>=1){U17.roll=null;return}if(!once)requestAnimationFrame(u17RollStep)}
+function u17Gold(){if(!S){U17.prevGold=null;U17.roll=null;U17.goldS=null;return}if(U17.goldS!==S){U17.goldS=S;U17.prevGold=S.gold;U17.roll=null;return}
+ const g=S.gold,p=U17.prevGold;U17.prevGold=g;
+ if(p!==null&&p!==g){const R=u17Run();if(R){if(g>p)R.gin+=g-p;else R.gout+=p-g}
+  if(SCREEN==='run'&&u17Motion()){const A=U17.roll,now=performance.now(),cur=A?A.from+(A.to-A.from)*u17Ease(Math.min(1,(now-A.t0)/A.dur)):p;const run=!!A;
+   U17.roll={from:cur,to:g,t0:now,dur:Math.min(900,300+Math.abs(g-cur)*25)};if(!run)requestAnimationFrame(u17RollStep)}}
+ if(SCREEN!=='run')U17.roll=null;if(U17.roll)u17RollStep(performance.now(),true)}
+function u17Deal(){if(SCREEN!=='run'||!S||S.phase!=='merchant'||!S.merchant)return;const row=document.querySelector('.stall-counter,.merchant-stock');if(!row)return;
+ const key=(S.merchant.name||'')+'|'+S.merchant.rerolls+'|'+S.day+'|'+S.hour;const now=performance.now();
+ if(key!==U17.shopKey){U17.shopKey=key;U17.dealT0=now}const el=now-U17.dealT0,cards=[...row.children].filter(c=>c.classList.contains('card'));
+ if(!u17Motion()||el>cards.length*95+500)return;row.classList.add('u17-deal');row.style.setProperty('--el',Math.round(el)+'ms');cards.forEach((c,i)=>c.style.setProperty('--di',i));
+ clearTimeout(U17.dealTm);U17.dealTm=setTimeout(()=>{const r=document.querySelector('.u17-deal');if(r)r.classList.remove('u17-deal')},cards.length*95+520-el)}
+
+// ---------- settings: Menu motion ----------
+{const _as=applySettings;applySettings=function(){const out=_as.apply(this,arguments);try{document.body.classList.toggle('u17-still',!u17Motion());store.set('abSettings',SET)}catch(e){}return out}}
+{const _sh=settingsHTML;settingsHTML=function(){const h=_sh.apply(this,arguments);if(h.includes('opt-menuMotion'))return h;
+  const row=`<div class="setrow"><label for="opt-menuMotion">Menu motion<span class="small">Shop cards slide in, gold counts up, buttons press down and result panels fill in. Off: everything appears at once. Fights are not affected.</span></label><input type="checkbox" id="opt-menuMotion" data-opt="menuMotion" ${SET.menuMotion!==false?'checked':''}></div>`;
+  const i=h.indexOf("data-arg=\"arenaBg|");if(i<0)return h;const j=h.indexOf('</div></div>',i);return j<0?h:h.slice(0,j+12)+row+h.slice(j+12)}}
+document.body.classList.toggle('u17-still',!u17Motion());
+
+// ---------- shelf: fill the last row so every plank runs edge to edge ----------
+function u17Shelf(){if(SCREEN!=='collection')return;document.querySelectorAll('.cgrid').forEach(g=>{if(g.querySelector('.u17-empty'))return;const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length,n=g.querySelectorAll('.ctile').length,r=cols>1?n%cols:0;
+ if(r)for(let k=0;k<cols-r;k++){const d=document.createElement('div');d.className='u17-empty';d.setAttribute('aria-hidden','true');g.appendChild(d)}})}
+
+const _u17Render=render;
+render=function(){try{u17DotsBefore()}catch(e){}const out=_u17Render.apply(this,arguments);
+ try{document.body.classList.toggle('u17-col',SCREEN==='collection');u17UndoState()}catch(e){console.warn('UI-1217',e)}
+ // after the emoji-to-icon pass (a MutationObserver microtask) so the gold stat already holds its coin icon
+ queueMicrotask(()=>{for(const f of [u17Gold,u17Deal,u17UndoApply,u17KeysApply,u17DotsApply,u17HistApply,u17BestApply,u17Shelf,u17PlayRecap])try{f()}catch(e){console.warn('UI-1217',f.name,e)}});
+ return out};
+/*UI-1217-JS-END*/
 </script>
 <script src="ghost-sync.js" defer></script>
 <script src="collection-browser.js" defer></script>
