@@ -50,7 +50,8 @@
     "Kyojuro",
     "Mugen",
     "Episode"
-   ]
+   ],
+   "kind": "character"
   },
   "fuuko_manga": {
    "notes": "Max 11-27: wants the actual shojo manga Fuuko reads, visible in frame.",

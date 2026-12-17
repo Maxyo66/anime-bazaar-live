@@ -1,0 +1,49 @@
+{
+ "dismantle": [
+  {
+   "eps": "41,42,40",
+   "series": "Jujutsu Kaisen",
+   "why": "wiki page \"Shrine\" names episode 41 (\"The Strongest Sorcerer\")"
+  }
+ ],
+ "final_shine": [
+  {
+   "eps": "44,45,43",
+   "series": "Dragon Ball GT",
+   "why": "wiki page \"Final Shine Attack\" names episode 44 (\"17 Times 2\")"
+  }
+ ],
+ "flare_gun": [
+  {
+   "eps": "17",
+   "series": "Attack on Titan",
+   "why": "episode named in Max's notes / earlier searches"
+  },
+  {
+   "eps": "1-2",
+   "series": "Attack on Titan",
+   "why": "wiki page \"Signal flare\" names episode 1 (\"To You, in 2000 Years\")"
+  }
+ ],
+ "max_blue": [
+  {
+   "eps": "20,21,19",
+   "series": "Jujutsu Kaisen",
+   "why": "wiki page \"Cursed Technique Lapse: Blue\" names episode 20 (\"The Strongest Sorcerer\")"
+  }
+ ],
+ "spirit_gun": [
+  {
+   "eps": "15,16,14",
+   "series": "Yu Yu Hakusho",
+   "why": "wiki page \"Spirit Gun\" names episode 15 (\"The Dark Tournament Begins\")"
+  }
+ ],
+ "transfusion": [
+  {
+   "eps": "4,5,3",
+   "series": "Chainsaw Man",
+   "why": "wiki page \"Chapter 11\" names episode 4 (\"The Jaws of Death\")"
+  }
+ ]
+}

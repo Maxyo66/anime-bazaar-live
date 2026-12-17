@@ -460,5 +460,41 @@
    "result": "DB ep12 hexagon frame 2960016 is 4:3 and loses balls in a wide crop; DBS ep20 has no ball frames; Daima ep1 gave 2 usable",
    "date": "2026-12-12"
   }
+ ],
+ "transfusion": [
+  {
+   "source": "fancaps 33139-Chainsaw_Man ep 10 (every 3th frame, vision scan)",
+   "result": "11 possible frames",
+   "date": "2026-12-17"
+  }
+ ],
+ "final_shine": [
+  {
+   "source": "dragonball.fandom.com search: Final Shine Attack",
+   "result": "41 files",
+   "date": "2026-12-17"
+  }
+ ],
+ "flare_gun": [
+  {
+   "source": "attackontitan.fandom.com search: Flare Gun",
+   "result": "46 files",
+   "date": "2026-12-17"
+  },
+  {
+   "source": "fancaps 50436-Attack_on_Titan ep 17 (every 3th frame, vision scan)",
+   "result": "74 possible frames",
+   "date": "2026-12-17"
+  },
+  {
+   "source": "fancaps 50436-Attack_on_Titan ep 1 (every 3th frame, vision scan)",
+   "result": "46 possible frames",
+   "date": "2026-12-17"
+  },
+  {
+   "source": "fancaps 50436-Attack_on_Titan ep 2 (every 3th frame, vision scan)",
+   "result": "30 possible frames",
+   "date": "2026-12-17"
+  }
  ]
 }
