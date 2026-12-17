@@ -9,6 +9,10 @@
 (function(){
 'use strict';
 const S3={figs:{},moves:{},grounds:{},fighterFor:{},version:1};window.STAGE3D=S3;
+// READ-1217 (Max 12-17: card effects too small to see at fight size): S3.READ[id]=k draws every effect object a card's
+// move makes (props, projectiles, sparks, rings; anything added with K.add while the move or its timers run, never a summoned figure) k times
+// bigger about its own centre. Moves keep their own code and motion; the scale is re-applied after each update.
+S3.READ={kunai:1.8,shooting_star:1.6,misaka_10032:1.6};
 let st=null;
 const TOON=[80,150,215];
 const PBUD=150;
@@ -26,7 +30,9 @@ S3.mount=function(el,cfg){
  const LU={abT:{value:0},abCloud:{value:0},abCS:{value:.11},abCO:{value:new T.Vector2(3.1,7.7)},abSunXZ:{value:new T.Vector2()},abRimDir:{value:new T.Vector2(-.7,.7)},abRimCol:{value:new T.Color(0,0,0)},abWind:{value:new T.Vector2()},
   // LOOK2-1214: fighters' feet (grass bends away), practical lights from the arena's own lamps and fires, ground-contact
   // shade on props, leaf backlight
-  abFP:{value:[new T.Vector4(0,0,0,0),new T.Vector4(0,0,0,0)]},abPL:{value:[new T.Vector4(0,-99,0,1),new T.Vector4(0,-99,0,1)]},abPC:{value:[new T.Color(0,0,0),new T.Color(0,0,0)]},abAO:{value:0},abBack:{value:0}};
+  abFP:{value:[new T.Vector4(0,0,0,0),new T.Vector4(0,0,0,0)]},abPL:{value:[new T.Vector4(0,-99,0,1),new T.Vector4(0,-99,0,1)]},abPC:{value:[new T.Color(0,0,0),new T.Color(0,0,0)]},abAO:{value:0},abBack:{value:0},
+  // LOOK3-1217: window light on indoor floors (gobo), sky/moon fill on fighters
+  abGobo:{value:new T.Vector4(0,1,0,0)},abGoboB:{value:new T.Vector4(0,0,1,1)},abGoboC:{value:new T.Color(0,0,0)},abFillC:{value:new T.Color(0,0,0)},abFillD:{value:new T.Vector3(0,1,0)}};
  const mats={},mkT=(c,v)=>{const m=new T.MeshToonMaterial({color:c,gradientMap:grad});m.userData.abKey=c;return lookMat({LU},m,v)},mat=c=>mats[c]||(mats[c]=mkT(c)),matV=(c,v)=>mats[v+':'+c]||(mats[v+':'+c]=mkT(c,v));
  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
  const camBase=new T.Vector3(),camRight=new T.Vector3(),camUp=new T.Vector3();
@@ -160,7 +166,7 @@ const LOOK={
  zombietown:{grade:{tint:[.97,.99,1.04],sat:.94,con:1.05,lift:[.01,.02,.04]},cloud:0}};
 S3.LOOK=LOOK;
 const LOOK_VS_HEAD='#include <common>\nuniform float abT;uniform vec2 abWind;uniform vec4 abFP[2];varying vec3 vAbW;varying vec3 vAbN;';
-const LOOK_FS_HEAD='#include <common>\nuniform float abCloud,abCS,abT,abAO,abBack;uniform vec2 abCO,abSunXZ,abRimDir;uniform vec3 abRimCol;uniform vec4 abPL[2];uniform vec3 abPC[2];varying vec3 vAbW;varying vec3 vAbN;\n'+
+const LOOK_FS_HEAD='#include <common>\nuniform float abCloud,abCS,abT,abAO,abBack;uniform vec2 abCO,abSunXZ,abRimDir;uniform vec3 abRimCol;uniform vec4 abPL[2];uniform vec3 abPC[2];uniform vec4 abGobo,abGoboB;uniform vec3 abGoboC,abFillC,abFillD;varying vec3 vAbW;varying vec3 vAbN;\n'+
  'float abH(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float abN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(abH(i),abH(i+vec2(1,0)),f.x),mix(abH(i+vec2(0,1)),abH(i+vec2(1,1)),f.x),f.y);}\n'+
  'float abCloudK(){if(abCloud<=0.)return 1.;vec2 p=(vAbW.xz-abSunXZ*vAbW.y)*abCS+abCO;float n=abN(p)*.65+abN(p*2.03+5.3-abCO*1.5)*.35;return 1.-abCloud*step(.585,n);}';
@@ -171,7 +177,13 @@ const LOOK_FS_HEAD='#include <common>\nuniform float abCloud,abCS,abT,abAO,abBac
 //    ground, like ambient occlusion baked into the scenery; flat tops and the floor itself are untouched
 //  - leaf backlight: when the camera looks toward the sun, leaves glow a little, as if the light shines through them
 //  - water: soft bright patches drift over pools and lakes (caustics), broad and slow so they never sparkle
-const LOOK_OUT='#ifdef AB_RIM\nfor(int i=0;i<2;i++){vec3 d=abPL[i].xyz-vAbW;float r=length(d);float a=pow(clamp(1.-r/abPL[i].w,0.,1.),1.2);float nl=dot(normalize(vAbN),d/max(r,1e-3));outgoingLight+=abPC[i]*a*(nl>.25?1.:nl>-.2?.45:0.)*diffuseColor.rgb;}\n#else\n'+
+const LOOK_OUT='#ifdef AB_RIM\nfor(int i=0;i<2;i++){vec3 d=abPL[i].xyz-vAbW;float r=length(d);float a=pow(clamp(1.-r/abPL[i].w,0.,1.),1.2);float nl=dot(normalize(vAbN),d/max(r,1e-3));outgoingLight+=abPC[i]*a*(nl>.25?1.:nl>-.2?.45:0.)*diffuseColor.rgb;}\n'+
+ // LOOK3-1217 fill (light probe): fighters pick up a little of the arena's sky colour, cool moonlight at night. Even over
+ // the whole figure on purpose: any version that varied with the surface angle made small faces speckle (speckle test)
+ 'outgoingLight+=abFillC*diffuseColor.rgb*.6;\n#else\n'+
+ // LOOK3-1217 window light: steady, hard-edged patches of light from a row of tall windows, on floor-facing surfaces only
+ 'if(abGobo.x>0.&&normalize(vAbN).y>.7&&vAbW.y<.35){vec2 q=vAbW.xz-abGoboB.xy;float u=q.x*abGobo.z+q.y*abGobo.w,v=-q.x*abGobo.w+q.y*abGobo.z;float cu=fract(u/abGoboB.z+.5)-.5;float hw=abGobo.y*.5;'+
+ 'float win=step(abs(cu)*abGoboB.z,hw)*step(abs(v),abGoboB.w*.5);float mull=step(abs(cu)*abGoboB.z,.08)+step(abs(v),.08);outgoingLight+=abGoboC*diffuseColor.rgb*abGobo.x*win*step(mull,.5);}\n'+
  'if(abAO>0.){float side=1.-abs(normalize(vAbN).y);outgoingLight*=1.-abAO*side*(1.-smoothstep(.0,.5,vAbW.y));}\n#endif\n'+
  '#ifdef AB_WIND\noutgoingLight+=diffuseColor.rgb*abBack;\n#endif\n'+
  '#ifdef AB_WATER\n{vec2 p=vAbW.xz*.9;float c=abN(p+vec2(abT*.13,abT*.07))+abN(p*1.7-vec2(abT*.09,-abT*.11)+3.1);outgoingLight+=diffuseColor.rgb*.22*step(1.12,c)*step(c,1.3);}\n#endif\n';
@@ -210,6 +222,7 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
    const leafy=extra.has(hex)||(hsl.h>.16&&hsl.h<.47&&hsl.s>.22&&hsl.l>.12);if(!leafy)return;bb.setFromObject(m);bb.getSize(v);if(bb.max.y<.3||Math.max(v.x,v.z)>2.6&&!m.isInstancedMesh)return;m.material=s.matV(hex,'wind');m.customDepthMaterial=windDepth(s)});
   const a=(S3.view.yaw||0)+.6;U.abWind.value.set(Math.cos(a)*.022,Math.sin(a)*.022)}
  try{look2Setup(s,cfg)}catch(e){console.warn('stage look2',e)}
+ try{look3Setup(s)}catch(e){console.warn('stage look3',e)}
  // contact shadows: two soft discs under each fighter (outer pale, inner a bit darker), drawn over the floor
  for(const k of ['a','b']){const g=new T.Group();for(const [r,o] of [[.36,.13],[.22,.15]]){const m=new T.Mesh(new T.CircleGeometry(r,14),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.rotation.x=-Math.PI/2;m.castShadow=m.receiveShadow=false;m.userData.acne=1;m.renderOrder=1;g.add(m)}g.userData.amb=1;s.scene.add(g);s.look.shad.push([k,g])}
  // god rays: tall soft shafts behind the fight, slanted along the sun, fading out toward the floor
@@ -261,7 +274,7 @@ function lookStep(s,dt){const U=s.LU;U.abT.value=s.t;if(!s.look||!s.look.on)retu
  if(s.look.cloud){const o=U.abCO.value;o.x+=dt*.03;o.y+=dt*.02}
  for(const [k,g] of s.look.shad){const f=s.f[k];const vis=f&&f.o&&f.o.visible&&!f.flags.gone&&!(f.flags.fin&&f.o.matrixWorld.elements[5]<.5);g.visible=!!vis;if(!vis)continue;const y=Math.max(0,f.pos.y),sc=(f.h||1.8)/1.8*(1+y*.25),k2=1/(1+y*1.6);g.position.set(f.pos.x,.012,f.pos.z);g.scale.setScalar(sc);g.children[0].material.opacity=.13*k2;g.children[1].material.opacity=.15*k2}
  for(const r of s.look.rays)r.m.material.opacity=r.o*(1+.25*Math.sin(s.t*.78+r.ph));
- for(const k of ['a','b'])sqStep(s,s.f[k],dt);look2Step(s,dt)}
+ for(const k of ['a','b'])sqStep(s,s.f[k],dt);look2Step(s,dt);look3Step(s,dt)}
 // ---------- look, second batch (LOOK2-1214, Max 12-14 "work on them all": the rest of his rendering list that fits a
 // pixel stage). Everything here is steady or slow (photosensitivity), draws nothing thinner than a stage pixel (no
 // speckle), never warps the picture, and costs a few shader lines, one tiny glow in the existing colour pass and a
@@ -327,6 +340,64 @@ const ARENA_SND={namek:'grass open wind',market:'stone street market',acity:'sto
  wahrwelt:'stone open wind',war:'sand open wind',weise:'stone open wind',xcution:'wood hall drone',yoshiwara:'wood street market',zcity:'stone street wind',zombietown:'stone street night'};
 S3.ARENA_SND=ARENA_SND;
 S3.arena=()=>{if(!st)return null;const w=(ARENA_SND[st.groundId]||'stone open wind').split(' ');return {id:st.groundId,surf:w[0],room:w[1],amb:w[2]}};
+// ---------- look, third batch (LOOK3-1217, Max 12-17 "do all of them": more of his rendering / game-feel list) ----------
+// Same rules as the first two batches: steady or slow (photosensitivity), nothing thinner than a stage pixel (no speckle),
+// nothing warps the picture, approved arena layouts untouched (these only add light, mist and sound on top).
+//  - window light (gobos): in the indoor halls a row of tall windows throws hard-edged patches of light on the floor,
+//  - sky fill: the side of a fighter turned to the open sky picks up a little of its colour; at night it's cool moonlight,
+//  - ground mist: a low drifting mist in a few night / forest / cave arenas, cleared around the fighters' feet,
+//  - S3.onStep (footsteps by floor type) and S3.onFly (a doppler whoosh for things thrown or fired across the stage),
+//  - a frame-time governor: on a device that can't keep up, the costliest extras switch off by themselves (two steps,
+//    never back on mid-fight, so nothing flickers on and off).
+// Per-arena settings in LOOK3[id]: gobo {c colour, k strength, a angle (rad), x,z band centre, p window spacing, w window
+// width, h band depth}, moon (night fill), mist {c colour, k opacity}.
+const LOOK3={
+ jobcastle:{gobo:{c:0xc8d6ff,k:.34,a:.6,x:-.6,z:-.4,p:2.4,w:1.25,h:2.3},moon:1},
+ infinity:{gobo:{c:0xffc88a,k:.26,a:-.35,x:.3,z:.5,p:2.1,w:1.1,h:2},},
+ mahq:{gobo:{c:0xd6c8ff,k:.3,a:.5,x:0,z:-.6,p:2.5,w:1.2,h:2.2}},
+ cairo:{moon:1},dc1865:{moon:1,mist:{c:0x8a8f9e,k:.3}},forestcamp:{moon:1,mist:{c:0x6f7fa8,k:.3}},fujikasane:{moon:1,mist:{c:0x6c6f94,k:.26}},
+ railyard:{moon:1},zombietown:{moon:1,mist:{c:0x6c7890,k:.32}}};
+S3.LOOK3=LOOK3;
+function look3Setup(s){const T=s.T,U=s.LU,L=s.look,c3=LOOK3[s.groundId]||{};L.c3=c3;
+ // window light
+ const G=c3.gobo;if(G){U.abGobo.value.set(G.k,G.w,Math.cos(G.a),Math.sin(G.a));U.abGoboB.value.set(G.x,G.z,G.p,G.h);U.abGoboC.value.set(G.c)}else U.abGobo.value.set(0,1,1,0);
+ // sky / moon fill, from the camera's side and a little above (the sky the camera looks out of)
+ const cb=s.camBase,d=new T.Vector3(cb.x,0,cb.z);if(d.lengthSq()<1e-4)d.set(0,0,1);d.normalize().multiplyScalar(.75);d.y=.66;d.normalize();U.abFillD.value.copy(d);
+ const fc=c3.moon?new T.Color(0x8ea4e8).multiplyScalar(.16):s.hemi.color.clone().multiplyScalar(.08);if(s.space)fc.setRGB(0,0,0);U.abFillC.value.copy(fc);L.fill=fc.clone();
+ // ground mist: one wide quad just above the floor; its shader draws slow drifting blobs in two flat steps (pixel look,
+ // no soft gradient bands) and clears a circle round each fighter so feet, shadows and the fight stay readable
+ const M=c3.mist;if(M){const col=new T.Color(M.c);const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,
+   uniforms:{abT:U.abT,abFP:U.abFP,col:{value:col},k:{value:M.k}},
+   vertexShader:'varying vec2 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
+   fragmentShader:'uniform float abT,k;uniform vec3 col;uniform vec4 abFP[2];varying vec2 vW;float h(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}'+
+    'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
+    'void main(){vec2 p=vW*.32+vec2(abT*.035,abT*.018);float m=n(p)*.65+n(p*2.1-vec2(abT*.03,0.)+4.7)*.35;'+
+    'float cl=0.;for(int i=0;i<2;i++){float r=length(vW-abFP[i].xy);cl=max(cl,abFP[i].w*(1.-smoothstep(.9,2.4,r)));}cl=max(cl,1.-smoothstep(.6,2.,length(vW)));m-=cl*.45;'+
+    'float a=(m>.6?1.:m>.47?.55:0.)*k;if(a<.01)discard;gl_FragColor=vec4(col,a);}'});
+  const m=new T.Mesh(new T.PlaneGeometry(34,34),mat);m.rotation.x=-Math.PI/2;m.position.y=.13;m.renderOrder=2;m.castShadow=m.receiveShadow=false;m.userData.acne=1;m.userData.amb=1;m.frustumCulled=false;s.scene.add(m);L.mist=m}
+ L.fly=0;s.q={n:0,sum:0,lvl:0,bad:0,t0:0}}
+// per step: the mist hides in space views; things thrown or fired across the stage are heard flying past (S3.onFly)
+function look3Step(s,dt){const L=s.look;if(!L||!L.on)return;if(L.mist)L.mist.visible=!s.space&&!s.rm&&!(s.q&&s.q.lvl>0);
+ if(!S3.onFly||s.rm||!s.f.a||!s.f.b)return;const A=s.f.a.pos,B=s.f.b.pos,ax=B.x-A.x,az=B.z-A.z,al=Math.hypot(ax,az)||1;
+ for(const e of s.FX){if(e._fy)continue;const o=e.o;if(!o||e.pt||(o.userData&&(o.userData.fighter||o.userData.stand))){e._fy=1;continue}
+  if(!e._p0){e._p0=o.position.clone();continue}if(e.t>.9){e._fy=1;continue}if(e.t<.06)continue;
+  const dx=o.position.x-e._p0.x,dz=o.position.z-e._p0.z,dd=Math.hypot(dx,dz);if(dd<.9)continue;const v=dd/e.t;
+  if(v<5||Math.abs(dx*ax+dz*az)/(dd*al)<.75){if(e.t>.3)e._fy=1;continue}
+  e._fy=1;if(s.t-L.fly<.3)continue;L.fly=s.t;
+  const c=s.cam,P=_v.fy||(_v.fy=new s.T.Vector3());P.copy(e._p0).project(c);const x0=P.x;P.copy(o.position).project(c);const vx=(P.x-x0)/e.t;
+  try{S3.onFly(Math.max(-1,Math.min(1,x0)),vx,v)}catch(err){}}}
+// frame-time governor: real frame times are averaged over each second of the fight; after two slow seconds in a row
+// (under ~38 fps) the costliest extras step down. Step 1: glow, cloud shade, light shafts, mist. Step 2: practical lights,
+// window light, fill, foliage sway, rain ripples. Automated browsers (tests, capture rigs) are never players: skipped
+// there unless S3.qualAuto is set
+S3.qualAuto=null;
+function qualStep(s,raw){const q=s.q;if(!q||!s.look||!s.look.on||q.lvl>=2)return;const auto=S3.qualAuto!=null?S3.qualAuto:!navigator.webdriver;if(!auto)return;
+ if(s.t<1.5||raw<=0||raw>.25||document.hidden)return;q.n++;q.sum+=raw;if(q.sum<1)return;const avg=q.sum/q.n;q.n=0;q.sum=0;
+ if(avg>.026){if(++q.bad>=2){q.bad=0;qualSet(s,q.lvl+1)}}else q.bad=0}
+function qualSet(s,lvl){const q=s.q,L=s.look,U=s.LU;if(!q||!L)return;q.lvl=Math.max(q.lvl,Math.min(2,lvl));
+ if(q.lvl>=1){if(s.post)s.post.q.material.uniforms.bloomK.value=0;L.cloud=0;U.abCloud.value=0;for(const r of L.rays){r.o=0;r.m.visible=false}if(L.mist)L.mist.visible=false}
+ if(q.lvl>=2){for(const v of U.abPC.value)v.setRGB(0,0,0);L.prac.length=0;L.pracDone=1;U.abGobo.value.x=0;U.abFillC.value.setRGB(0,0,0);U.abWind.value.set(0,0);for(const r of L.ripples||[]){r.m.visible=false;if(r.m.parent)r.m.parent.visible=false}}}
+S3.quality=lvl=>{if(!st)return null;if(lvl!=null)qualSet(st,lvl);return st.q?st.q.lvl:0};
 // squash & stretch: a spring on the fighter's whole-body scale. Landing from a jump or taking a knock squashes the body
 // (wider, shorter), and the spring's overshoot stretches it a little past normal before it settles (~.3 s). Moves that
 // set their own scale (growing, shrinking) keep it: the squash multiplies whatever scale the move last set
@@ -540,7 +611,7 @@ function lookAim(s){if(!s.LU||!s.sun)return;s.cam.updateMatrixWorld(true);const 
  {const sp=s.sun.position,c=s.camBase,L2=Math.hypot(sp.x,sp.z)||1,F2=Math.hypot(c.x,c.z)||1;s.LU.abBack.value=s.look&&s.look.on?Math.max(0,-(c.x*sp.x+c.z*sp.z)/(L2*F2))*.12:0} // leaf backlight: the camera looking toward the sun
  const d=new T.Vector3().copy(s.sun.position).normalize().transformDirection(s.cam.matrixWorldInverse);const L=Math.hypot(d.x,d.y);if(L<.15)s.LU.abRimDir.value.set(-.7,.7);else s.LU.abRimDir.value.set(-d.x/L,-d.y/L)}
 // ---------- frame loop ----------
-function frame(now){if(!st||!st.run)return;const s=st;const real=Math.min(.05,(now-s.last)/1000);s.last=now;
+function frame(now){if(!st||!st.run)return;const s=st;const raw=(now-s.last)/1000,real=Math.min(.05,raw);s.last=now;qualStep(s,raw);
  // fast fights (2x/4x) take a few bigger sub-steps instead of one full step per speed unit, so a frame costs about the
  // same at 4x as at 1x and the stage holds 60 fps (Max 12-12; the springs are exact for any step, timers are time-based)
  // FAST-1213 (Max 12-13: "jitters and lags on higher speeds... extremely jumbled"): at 2x/4x the fight itself still runs
@@ -578,10 +649,10 @@ function sepStep(s){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const fre
   const tn=torsoW(n,u.b,hn,_tsN),tf=torsoW(F.o,F.b,hf,_tsA);if(tn&&tf){const ex=tn.x-tf.x,ez=tn.z-tf.z,e=Math.hypot(ex,ez),Rt=.34*(hn+hf)/3.6;if(e<Rt&&e>1e-4){n.position.x+=ex*(Rt-e)/e;n.position.z+=ez*(Rt-e)/e}}}}}
 function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
- for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);try{t.fn()}catch(e){console.warn('stage timer',e)}}
+ for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);s.rd=t.rd||1;try{t.fn()}catch(e){console.warn('stage timer',e)}s.rd=1}
  for(const k of ['a','b'])fighterStep(s.f[k],dt);
  lookStep(s,dt);
- for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;e.dt=dt;let keep=false;try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1);if(e.pt)s.pN--}}
+ for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;e.dt=dt;let keep=false;if(e.sc){e.o.scale.copy(e.b);s.rd=e.sc}try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(e.sc){s.rd=1;e.b.copy(e.o.scale);e.o.scale.multiplyScalar(e.sc)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1);if(e.pt)s.pN--}}
  // the two fighters never stand inside each other (Max 12-12: nothing clips through each other): after the moves have
  // placed them, whoever moved into the other this frame is held at body distance (dash-throughs, lunges, knock-backs).
  // Finishers, KO'd bodies and moves that really grab or carry (K.flag(f,'touch',dur)) are left alone
@@ -764,6 +835,8 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
  // would skate) and goes into a dash: lead leg forward, back leg trailing, body pitched into it and carried a hand's
  // width off the floor, so no foot is on the ground while the body flies forward; it settles back as the dash slows
  const dsT=(air||f.flags.fin||f.hover)?0:Math.max(0,Math.min(1,(f._gs-4)/3));f._ds=(f._ds||0)+(dsT-(f._ds||0))*Math.min(1,dt*(dsT>(f._ds||0)?30:9));const ds=f._ds,gK=1-ds;
+ // LOOK3-1217 footsteps: each time a foot comes down during a real walk or run (not a dash, not in the air) the page hears it
+ {const fs=gS>=0;if(fs!==f._fsS){f._fsS=fs;if(walk>.55&&ds<.3&&!air&&!f.flags.gone&&!s.rm&&S3.onStep)try{S3.onStep(f.key,f._gs)}catch(e){}}}
  // anticipation + weight shift (Max 12-12, "exaggerated natural ranges of motion"): when a move snaps an arm to a new key
  // far from the old one (a punch thrown, a staff raised), the arm first draws back a little against the swing - the
  // wind-up (only when the move hasn't already drawn it back itself) - before the spring carries it through and past the key; the torso turns into the blow and leans after it,
@@ -847,8 +920,8 @@ function makeK(s){const T=s.T;const K={T,s};
  // emitters thins out a little at its peak instead of stalling the frame. Big pieces, groups and opaque meshes always go in.
  K.add=(o,upd)=>{let pt=false;if(o.isMesh&&!o.isInstancedMesh&&o.material&&o.material.transparent&&o.geometry){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();pt=g.boundingSphere.radius<.35}
   if(pt&&s.pN>=PBUD){disposeTree(o);return o}
-  if(pt)s.pN=(s.pN||0)+1;s.fxRoot.add(o);s.FX.push({o,upd,t:0,pt});return o};
- K.at=(d,fn)=>{s.timers.push({at:s.t+d,fn})};K.hop=(f,to,t0=0,d,h)=>K.at(t0,()=>{if(!f.flags.gone)S3.hopTo(f,to||f.home,d,h)});
+  if(pt)s.pN=(s.pN||0)+1;s.fxRoot.add(o);const sc=s.rd>1&&!(o.userData&&o.userData.fighter)?s.rd:0;s.FX.push({o,upd,t:0,pt,sc,b:sc?o.scale.clone():null});if(sc)o.scale.multiplyScalar(sc);return o};
+ K.at=(d,fn)=>{s.timers.push({at:s.t+d,fn,rd:s.rd})};K.hop=(f,to,t0=0,d,h)=>K.at(t0,()=>{if(!f.flags.gone)S3.hopTo(f,to||f.home,d,h)});
  K.now=()=>s.t;
  // hit-pause and shake: at 2x/4x hits come several times as often, and a full freeze on each one made the stage stop and
  // rush (frozen ~40% of the time at 4x = the stutter): there a hit-pause is shorter, never comes back within .45 s of the
@@ -991,7 +1064,7 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  // (the hop takes longer the further it goes: a flat .22 s hop carried a fighter left behind the foe by a dash 6 m home
  // in a few frames, which read as teleporting back and forth - Max 12-14, Shinra vs Ichigo)
  else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
- try{const d=mv(st.K,me,foe,o),def=S3.meta[id];startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}}
+ if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
 S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
  if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
  // the same card firing again right away (two copies on the board, multi-shot cards) joins the move already on its way
@@ -1011,7 +1084,7 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
  if(wait>.02){me.pend=start;me.next={id,at:start,close:!!S3.close[id]}}
  const len=m.len||1.4;me.busy=start+len;
  // big and long moves: the camera leans toward where the move is headed while it plays (LOOK-1213)
- if((m.k==='big'||len>=1.9)&&s.look){s.look.from=start;s.look.until=start+len;s.look.to=foe.pos.clone().sub(me.pos)}
+ if((m.k==='big'||len>=1.9)&&s.look&&!(S3.CLOSE[id]&&!(me.closeSeen&&me.closeSeen[id]))){s.look.from=start;s.look.until=start+len;s.look.to=foe.pos.clone().sub(me.pos)}
 me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
  if(wait<.02)return runMove(mv,me,foe,o,id);
  K.at(wait,()=>{if(st===s)runMove(mv,me,foe,o,id)});return wait+(m.d||0)};
@@ -1070,7 +1143,7 @@ function defaultWin(K,me){K.pose(me,{aR:-2.9,aRf:-.2,look:.15})}
 // S3.finish[fig](K,winner,loser) (stage/finishers.js): the hero's signature finishing blow - it sends the loser flying
 // itself and returns how long it runs before the win pose; without one the loser is simply flung off the stage
 S3.finish={};
-S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;const s=st,K=s.K,me=s.f[key],foe=K.other(me);const wait=Math.min(2,S3.backlog());
+S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;if(st.closeEnd)st.closeEnd();const s=st,K=s.K,me=s.f[key],foe=K.other(me);const wait=Math.min(2,S3.backlog());
  // a hero beating a Calamity boss gets that hero's own calamity finisher (stage/calamity.js), and a same-show pair its
  // canon one ('hero>boss'); a same-show canon pair of normal fights may have one too (S3.finish['frieren>aura']);
  // everyone else plays their usual finisher
@@ -1089,6 +1162,22 @@ S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;const s=st,K=s.K,me=s
 // frame with a margin as they move, never shows past the normal view, and eases back out at the end. A finisher that
 // moves the camera itself (a zoom-out, the climb to space) takes over and the push-in steps aside.
 S3.FINPUSH={tanjiro:.7,jinwoo:.72,aizen:.7,father:.72,makima:.72,linie:.72,muzan:.75,ginjo:.72,katana:.72,suirei:.7,accel:.75,nui:.72,dio:.75,victor:.75,toga:.72,nomu:.75,daki:.72};
+// CLOSE-1217 (Max 12-17: small card effects - a tea cup, a coin, a slice of toast, the Six Eyes - are a few pixels at
+// fight size): the first time one of these cards fires in a fight, the camera eases in on that fighter for the length of
+// the move and back out, so the prop reads at its real size. Never at 2x/4x, never while another camera move (finisher
+// push, space climb, a lean, another close-up) is running, never while the foe is mid-move; later uses play at normal framing.
+// Off by default in the game: players turn it on with Settings > Card close-ups (SET.closeups, Max 12-17).
+S3.CLOSE={blindfold:1,black_tea:1,toast:1,union_card:1,arcade_coin:1,rct:1,croquettes:1,und_regen:1,fuuko_manga:1,fuuko_touch:1,fuuko_gloves:1,transfusion:1,bunker_gear:1,poison_notes:1,herbal_salve:1,senzu:1,nana_float:1,grimoire:1,gakuran:1,sisters_goggles:1,hysterical_strength:1,guts:1,notebook:1,danger_sense:1,ramen:1,noodles:1,kon:1,ainz_delay:1,stone:1};S3.CLOSEZ=.5;
+function cardPush(s,me,foe,id){if(S3.closeOff||(window.SET&&SET.closeups!==true)||s.fast||s.space||s.closeOn||me.won||foe.won||me.flags.fin||foe.flags.fin)return;me.closeSeen=me.closeSeen||{};if(me.closeSeen[id])return;
+ if((foe.busy||0)>s.t+.05||(s.look&&s.look.until>s.t))return;me.closeSeen[id]=1;let m=S3.meta[id]||{len:1.4};if(typeof m==='function')m={len:1.6};
+ const K=s.K,c=s.cam,L0=c.left,R0=c.right,T0=c.top,B0=c.bottom,u0=s.unit,hh0=(T0-B0)/2,asp=(R0-L0)/(T0-B0),cx0=(L0+R0)/2,cy0=(T0+B0)/2,z=S3.CLOSE[id]>0&&S3.CLOSE[id]<1?S3.CLOSE[id]:S3.CLOSEZ;
+ const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},end=Math.min(2.6,(m.len||1.4)+.15);let last=null;s.closeOn=1;
+ let over=false;const done=()=>{if(!over){over=true;c.left=L0;c.right=R0;c.top=T0;c.bottom=B0;c.updateProjectionMatrix();s.unit=u0;s.closeOn=0;s.closeEnd=null}return false};s.closeEnd=done;
+ K.add(K.group(),(e)=>{if(over)return false;if(st!==s){s.closeOn=0;return false}if(s.space||me.flags.fin||foe.flags.fin||me.won||foe.won)return done();if(last&&(Math.abs(c.left-last[0])>1e-6||Math.abs(c.top-last[1])>1e-6)){over=true;s.closeOn=0;s.closeEnd=null;return false}
+  const k=sm(e.t/.35)*(1-sm((e.t-end+.4)/.4));c.updateMatrixWorld(true);const A=K.chest(me).applyMatrix4(c.matrixWorldInverse);
+  const hh=hh0*(1+(z-1)*k),hw=hh*asp,cx=Math.max(L0+hw,Math.min(R0-hw,cx0+(A.x-cx0)*k)),cy=Math.max(B0+hh,Math.min(T0-hh,cy0+(A.y+.15-cy0)*k));
+  c.left=cx-hw;c.right=cx+hw;c.top=cy+hh;c.bottom=cy-hh;c.updateProjectionMatrix();s.unit=u0*hh/hh0;last=[c.left,c.top];
+  if(e.t>=end)return done();return true})}
 function finPush(s,K,me,foe,z,len){const c=s.cam,L0=c.left,R0=c.right,T0=c.top,B0=c.bottom,u0=s.unit,hh0=(T0-B0)/2,asp=(R0-L0)/(T0-B0),cx0=(L0+R0)/2,cy0=(T0+B0)/2;let last=null;
  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},end=len+.25;
  K.add(K.group(),(e)=>{if(st!==s||s.space)return false;if(last&&(Math.abs(c.left-last[0])>1e-6||Math.abs(c.top-last[1])>1e-6))return false;

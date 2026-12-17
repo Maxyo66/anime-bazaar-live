@@ -54,5 +54,69 @@
   "dhash": "a1b1b1a9696b1343",
   "why": "shows Pochita, duplicates the Pochita card",
   "date": "2026-11-27"
+ },
+ {
+  "item": "blood_whip",
+  "file": "art/review/finder-enemy1-20261127/a/blood_whip/originals/605c82dd4246ca3e.webp",
+  "sha256": "605c82dd4246ca3e2d6380ff5d725ba22ec6a85c9ef2e63153514be8ffb2ace4",
+  "dhash": "1b99d9d070b2ecc4",
+  "why": "Max 11-27: not Muzan using blood brambles, a later scene",
+  "date": "2026-11-27"
+ },
+ {
+  "item": "scar_deconstruct",
+  "file": "art/review/finder-enemy2-20261127/c/scar_deconstruct/originals/1ba2348149b6d298.webp",
+  "sha256": "1ba2348149b6d29839c640c190bcade170f448c913313c1755f440d5222a9656",
+  "dhash": "b6f2f6363c387c59",
+  "why": "Max 11-27: Scar dodging, not using his power",
+  "date": "2026-11-27"
+ },
+ {
+  "item": "symphony_regalia",
+  "file": "art/review/finder-enemy3-20261128/r3_sym/symphony_regalia/originals/c88ce0c739ceadfc.jpg",
+  "sha256": "c88ce0c739ceadfc4183f2c99d4f85905c240a53f57784f531abbd65bdaf97eb",
+  "dhash": "47c54d44db414948",
+  "why": "Max 11-28: not Symphony Regalia (Nonon in a different outfit)",
+  "date": "2026-11-27"
+ },
+ {
+  "item": "fire_rat_robe",
+  "file": "art/review/finder-lastresort-20261128/a/fire_rat_robe/originals/08b27754f6984baa.webp",
+  "sha256": "08b27754f6984baa206bfde65637738a44f5fca223b6b6c507a26feeb3fb9cea",
+  "dhash": "73333125474b3333",
+  "why": "Max 11-28: wanted Inuyasha in the robe, not Kagome",
+  "date": "2026-11-28"
+ },
+ {
+  "item": "subaru_tracksuit",
+  "file": "art/review/finder-lastresort-20261128/b/subaru_tracksuit/originals/c0597d84ac436eb3.webp",
+  "sha256": "c0597d84ac436eb3b56197cb39d0b8c382014a275f70dc3fb2cb73671fb0ca26",
+  "dhash": "b33b37050d058db3",
+  "why": "Max 11-28: too many characters; wants cleaner Subaru-only frame",
+  "date": "2026-11-28"
+ },
+ {
+  "item": "dismantle",
+  "file": "art/review/finder-pages-20261128/p_dismantle/dismantle/originals/31bc6f0d06d13a72.webp",
+  "sha256": "31bc6f0d06d13a7244a7c34614c811be2ee5f5fdcd8dae1e15192441fffee758",
+  "dhash": "20e0f0f1f4e869f2",
+  "why": "Max 11-28: too zoomed out, want a smaller-scale frame where Sukuna is clearly using Dismantle",
+  "date": "2026-11-28"
+ },
+ {
+  "item": "spirit_gun",
+  "file": "art/review/finder-pages-20261128/p_spirit_gun/spirit_gun/originals/2ed0ce638f5fa856.webp",
+  "sha256": "2ed0ce638f5fa8562d6e4421933ea0ee50214d4d9c4025799765b86917d2c48b",
+  "dhash": "1d3b376fe7bfbfbf",
+  "why": "Max 11-28: want Yusuke directly firing the Spirit Gun",
+  "date": "2026-11-28"
+ },
+ {
+  "item": "flare_gun",
+  "file": "fancaps 33794211",
+  "source": "https://fancaps.net/anime/picture.php?/33794211",
+  "sha256": "db10980998171fb76c95f10de3ca76337360c9334462eb1f2dc57448fcca7afa",
+  "dhash": "ef776c8eeceaeb6b",
+  "why": "Max 12-04: the flare gun is cut off in frame (AoT S1 ep17 flare signal)."
  }
 ]

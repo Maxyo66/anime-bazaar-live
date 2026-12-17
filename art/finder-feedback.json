@@ -10,7 +10,11 @@
    "Reject frames with TV-channel or site logos (MBS, TBS, anime1.com), title cards, opening/ending credits, posters with text, game screenshots and manga panels.",
    "Check the wiki's file categories: 'Images of <character>' tells you who is really in the frame (Episode 23-2 was Akira Kuno, not Fuuko).",
    "Equipment cards must show the object itself in frame (Gekota strap), and effect cards must show the effect happening (stand shattering, arm launched, telepathy). A portrait of the character is not enough. (Max 2026-11-27)",
-   "Galleries: leave out cards Max already approved and images he already turned down; show only cards still needing a pick (Max 2026-11-27)."
+   "Galleries: leave out cards Max already approved and images he already turned down; show only cards still needing a pick (Max 2026-11-27).",
+   "Manga panels are allowed only when the scene was never animated (Max 2026-11-27). Anime frames still come first; label manga options clearly.",
+   "When no usable anime frame exists, colored manga panels or colored official artwork are acceptable (Max 2026-11-28). Still never black-and-white when a colored option exists; anime frames still come first.",
+   "Before showing any image, check it literally shows the card name: an ATTACK card shows that attack happening (a claw card shows clawing), a PART card shows that part (a core card shows the core), an EQUIPMENT/REGALIA card shows that equipment being worn or used. A portrait or random scene of the character is not enough. Max should not have to explain this (2026-11-28).",
+   "Last resort (Max 2026-11-28): if nothing else exists after every other search, posters and game art are allowed (finder --last-resort). Still must show the named thing; never fan art."
   ],
   "avoid_name": [
    "poster",
@@ -169,7 +173,7 @@
    "hint": "Satsuki Kiryuin Bakuzan"
   },
   "blood_feed": {
-   "notes": "Max 11-27: wants a clearer depiction of Senketsu feeding on Ryuko's blood.",
+   "notes": "Max 11-27: wants a clearer depiction of Senketsu feeding on Ryuko's blood. | Max 2026-12-09: Max 12-09 (blur-fix gallery): wants Senketsu (the suit) feeding on Ryuko's blood (Kill la Kill ep 1-2). Rejected blur-fix fc17552214.",
    "prefer": [
     "Senketsu",
     "Ryuko",
@@ -271,6 +275,283 @@
    "avoid": [
     "Pochita"
    ]
+  },
+  "conq_haki": {
+   "notes": "Max 2026-11-27: wants newer Conqueror's Haki from the latest One Piece episodes | Max 2026-11-27: wants newer Conquerors Haki from the latest One Piece episodes",
+   "prefer": [
+    "Haoshoku",
+    "Conqueror"
+   ],
+   "hint": "Conqueror Haki Egghead Elbaph anime"
+  },
+  "franky_beam": {
+   "notes": "Max 2026-11-27: wants a better Radical Beam frame from the show itself | Max 2026-11-27: wants a better Radical Beam frame from the show itself",
+   "prefer": [
+    "Radical Beam"
+   ],
+   "hint": "Franky Radical Beam anime"
+  },
+  "max_blue": {
+   "notes": "Max 2026-11-27: Gojo using Blue against Toji | Max 2026-11-27: Gojo using Blue against Toji",
+   "prefer": [
+    "Toji",
+    "Blue"
+   ],
+   "hint": "Gojo Blue Toji"
+  },
+  "vollzanbel": {
+   "notes": "Max 2026-11-27: show the spell itself: the black flame | Max 2026-11-27: show the spell itself: the black flame",
+   "prefer": [
+    "Vollzanbel",
+    "flame"
+   ],
+   "hint": "Vollzanbel black flame"
+  },
+  "chainsaw_rip": {
+   "notes": "Max 2026-11-27: should show the character pulling their pull cord (starter cord) | Max 2026-11-27: should show the character pulling their pull cord (starter cord)",
+   "prefer": [
+    "cord",
+    "pulls"
+   ],
+   "hint": "Denji pulls starter cord"
+  },
+  "kikufuku": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "ki_barrage": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "spirit_fission": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "rct": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "alch_cannon": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "spikes": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "exchange": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "mirror_trans": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "mana_suppress": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "cleaning": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "cloak": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "nape_cut": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "noodles": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "table_flip": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself | Max 2026-12-09 (manga recolor): 'youre coloring outside of the lines' - recolors must be flat, region-by-region, strictly inside the line art (tools/recolor/recolor2.py), no bleed, no airbrush. | Max 2026-12-09: 'you need a lot more attention to detail for the coloring' - every small region gets its own flat colour plus one shade step; check online colourings (DeviantArt/Reddit/Pixiv/X/Tumblr) as colour reference only, never ship fan art. | Max 2026-12-09: remove the SFX text from the recolor; stone in varied greys/browns, distinct sky."
+  },
+  "serious_headbutt": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "waku": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "toast": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "hero_of_hell": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "oleander": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "cordyceps": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "imperial_poison": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "poison_notes": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "fiber_lost": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "fiber_rend": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "meteor_shower": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "justice_strike": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "judgment": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "apocalypse": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "ainz_beryl": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "ainz_lethal": {
+   "notes": "Max 2026-11-27: batch 7 (2026-11-27): two wiki searches found only posters, magazine covers or unrelated frames; needs an anime frame of the move/object itself"
+  },
+  "celljr_beam": {
+   "notes": "Max 2026-11-27: must show a Cell Jr. actually firing a ki blast"
+  },
+  "celljr_regen": {
+   "notes": "Max 2026-11-27: must show a Cell Jr. regenerating"
+  },
+  "ginjo_pressure": {
+   "notes": "Max 2026-11-27: must show Ginjo's Fullbring pressure itself | Max 2026-11-28: Max 2026-11-29: needs visible spiritual pressure emitting from a Fullbring user, not just Ginjo holding his sword"
+  },
+  "marine_rifle": {
+   "notes": "Max 2026-11-27: must show a Marine holding a rifle"
+  },
+  "marine_saber": {
+   "notes": "Max 2026-11-27: must show a Marine holding a saber"
+  },
+  "gift_club": {
+   "notes": "Max 2026-11-27: must show the spiked club itself"
+  },
+  "dio_muda": {
+   "notes": "Max 2026-11-27: must be The World's punch rush while time is stopped (DIO vs Jotaro, Stardust Crusaders ep 47)"
+  },
+  "scar_deconstruct": {
+   "notes": "Max 2026-11-27: must show Scar using his destruction alchemy (right arm glowing/destroying), not dodging"
+  },
+  "symphony_regalia": {
+   "notes": "Max 2026-11-27: must show Nonon's Symphony Regalia itself (the large marching-band/airship Goku Uniform), not her in another outfit"
+  },
+  "fire_rat_robe": {
+   "notes": "Max 2026-11-28: Max 11-28: show Inuyasha himself wearing his iconic red Robe of the Fire-Rat (full outfit visible), not Kagome",
+   "prefer": [
+    "Inuyasha"
+   ],
+   "avoid": [
+    "Kagome"
+   ],
+   "hint": "Inuyasha robe",
+   "pages": [
+    "Inuyasha (character)/Image Gallery"
+   ]
+  },
+  "subaru_tracksuit": {
+   "notes": "Max 2026-11-28: Max 11-28: cleaner frame of Subaru alone in his tracksuit, fewer characters",
+   "prefer": [
+    "Subaru"
+   ],
+   "avoid": [
+    "Echidna"
+   ],
+   "hint": "Subaru tracksuit",
+   "pages": [
+    "Natsuki Subaru/Image Gallery"
+   ]
+  },
+  "dismantle": {
+   "notes": "Max 2026-11-28: Max 11-28: smaller-scale frame where Sukuna is visibly casting Dismantle (his hand/slash on a target), not the city-wide aerial",
+   "prefer": [
+    "Sukuna"
+   ],
+   "hint": "Sukuna Dismantle slash"
+  },
+  "spirit_gun": {
+   "notes": "Max 2026-11-28: Max 11-28: Yusuke himself firing the Spirit Gun from his finger, blast leaving his hand",
+   "prefer": [
+    "Yusuke"
+   ],
+   "hint": "Yusuke Spirit Gun"
+  },
+  "skin_contact": {
+   "notes": "Max 2026-11-28: Max 2026-11-29: must show Fuuko actually making skin contact with someone (touching skin)"
+  },
+  "medicine_chest": {
+   "notes": "Max 2026-11-28: Max 2026-11-29: must show Maomao's actual medicine chest (the box she carries), not the pharmacy cabinets"
+  },
+  "unjust_bind": {
+   "notes": "Max 2026-11-28: Max 2026-11-29: Unjustice Bind is not shown in the anime; don't propose anime frames of other moves"
+  },
+  "scripture_world": {
+   "notes": "Max 2026-11-28: Max 2026-11-29: unclear image; must clearly show Kaire wearing/activating the dragon-pattern World Item dress"
+  },
+  "katana_cord": {
+   "notes": "Max 2026-11-30: frame of hand on cord (CSM ep8 23147452) rejected: hardly discernible what is happening; needs Katana Man clearly pulling the cord on his chest"
+  },
+  "sasha": {
+   "notes": "Max 2026-12-03: Max 2026-12-04: frame 33836389 — pan the crop clearly further right so Sasha's entire body is in frame; a small shift (frac 0.47 to 0.6) did not visibly change it. Show crop options before shipping. | Max 2026-12-03: Max 2026-12-04: approved crop A (x 794 on frame 33836389) after seeing real rendered card options; frame ends at her waist so this is the max."
+  },
+  "flare_gun": {
+   "notes": "Max 2026-12-04: Max 2026-12-04: rejected fancaps 33794211 (AoT S1 ep17, flare gun raised) because the flare gun is cut off; need a frame with the whole flare gun in shot. | Max 2026-12-04: Max 2026-12-04: the flare gun is cut off in the first pick (fancaps 33794211). The whole gun must be in frame."
+  },
+  "blood_hammer": {
+   "notes": "Max 2026-12-04: Max 2026-12-04: Power or the hammer must not be blocked by another character. 22627941 rejected (Denji in front). Use frames where the whole hammer is clear, e.g. CSM ep 2 end (Sea Cucumber smash)."
+  },
+  "observation_haki": {
+   "notes": "Max 2026-12-04: 2026-12-04 batch 4: no usable image. Wiki shots are other characters or tiny gifs; fancaps One Piece 870-871 (Katakuri) have no clear Luffy future-sight frame. Next lead: One Piece ep 868-869 (Luffy awakens future sight)."
+  },
+  "may_chang": {
+   "notes": "Max 2026-12-04: 2026-12-04 batch 4: no usable image. FMA wiki has no alkahestry action shots; FMAB eps 23 and 29 checked. Next lead: FMAB eps where May heals Scar or uses kunai alkahestry (around eps 30-34, 46-47)."
+  },
+  "mutilation": {
+   "notes": "Max 2026-12-04: Max 2026-12-04: Mutilation IS animated: Jinwoo vs Beru (Solo Leveling S2), he says the skill name. Offer those anime frames."
+  },
+  "manchester": {
+   "notes": "Max 2026-12-04: Max 2026-12-04: rejected 12656435 (just a foot). Must show Deku doing the flipping axe kick, body visible. | Max 2026-12-04: Lead 2026-12-04: MHA S4 ep12 and ep21 only show impact/foot. Need flip kick with Deku's full body; not found on fancaps."
+  },
+  "hinata_lions": {
+   "notes": "Max 2026-12-04: Max 2026-12-04: rejected Twin_Lions_Crumbling_Attack.png; Hinata's lion fists not visible. Must show her fists/lion chakra on her hands."
+  },
+  "armament_haki": {
+   "notes": "Max 2026-12-04: Max 2026-12-04: rejected Armament_Hardening.png; haki not visible. Must clearly show black hardened haki on Luffy's limbs. | Max 2026-12-04: Lead 2026-12-04: OP ep617 (fancaps 6446203) Grizzly Magnum black fists, but portrait crop loses Luffy, fists read as black balls; ep1016 Gear4 Kong Gun 20184263 too glowy. Try Fishman Island ep560/Dressrosa base-form hardened arm."
+  },
+  "gear5": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants another FORWARD-FACING Gear 5 Luffy image; maybe the iconic shot of him lying on his back laughing with a hand over his face (One Piece ep 1071/1072 awakening). Rejected blur-fix fc25335057 and fc25335467.",
+   "hint": "One Piece ep 1071 1072 Gear 5 awakening laughing"
+  },
+  "mahito_body": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants Mahito in his FINAL form (Instant Spirit Body of Distorted Killing / true form) against Yuji in their final fight (JJK S2 Shibuya ep 45-46). Rejected blur-fix fc13781672 (ep 13 bulked body).",
+   "hint": "Instant Spirit Body of Distorted Killing Shibuya"
+  },
+  "garou_fist": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants the specific image of the hands flowing like water against a black background (Water Stream Rock Smashing Fist, OPM). Rejected blur-fix fc11561231, fc11561211.",
+   "hint": "Water Stream Rock Smashing Fist hands black background"
+  },
+  "fire_fist": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants a more ZOOMED-IN image of Natsu's Fire Dragon's Iron Fist. Rejected blur-fix fc4912434."
+  },
+  "toga_drain": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants a more CLOSE-UP image of Toga drawing blood. Rejected blur-fix wiki File:Himiko_drains_Ochaco's_blood.png."
+  },
+  "ofa100": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants another image of Deku at One For All 100%. Rejected blur-fix fc10237134."
+  },
+  "ora_rush": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants Star Platinum PUNCHING RAPIDLY (multiple fists visible). Rejected blur-fix fc3027235."
+  },
+  "shoot_style": {
+   "notes": "Max 2026-12-09: Max 12-09 (blur-fix gallery): wants Deku KICKING. Rejected blur-fix fc10245453."
+  },
+  "makima_chain": {
+   "notes": "Max 2026-12-09 (manga recolor): 'youre coloring outside of the lines' - recolors must be flat, region-by-region, strictly inside the line art (tools/recolor/recolor2.py), no bleed, no airbrush. | Max 2026-12-09: 'you need a lot more attention to detail for the coloring' - every small region gets its own flat colour plus one shade step; check online colourings (DeviantArt/Reddit/Pixiv/X/Tumblr) as colour reference only, never ship fan art. | Max 2026-12-10: Max 2026-12-10: picked 'Swap all four' - drop every recolor; find colored art (anime frame or official color art) for this card, or a different enemy/show with colored art that fits the effect. Do not show manga recolors again."
+  },
+  "macht_blade": {
+   "notes": "Max 2026-12-09 (manga recolor): 'youre coloring outside of the lines' - recolors must be flat, region-by-region, strictly inside the line art (tools/recolor/recolor2.py), no bleed, no airbrush. | Max 2026-12-09: 'you need a lot more attention to detail for the coloring' - every small region gets its own flat colour plus one shade step; check online colourings (DeviantArt/Reddit/Pixiv/X/Tumblr) as colour reference only, never ship fan art. | Max 2026-12-09: 'he is forming a sword out of gold' - the blade must read as liquid/forming gold flowing from his hand, not a plain sword. | Max 2026-12-10: Max 2026-12-10: picked 'Swap all four' - drop every recolor; find colored art (anime frame or official color art) for this card, or a different enemy/show with colored art that fits the effect. Do not show manga recolors again."
+  },
+  "macht_curse": {
+   "notes": "Max 2026-12-09 (manga recolor): 'youre coloring outside of the lines' - recolors must be flat, region-by-region, strictly inside the line art (tools/recolor/recolor2.py), no bleed, no airbrush. | Max 2026-12-09: 'you need a lot more attention to detail for the coloring' - every small region gets its own flat colour plus one shade step; check online colourings (DeviantArt/Reddit/Pixiv/X/Tumblr) as colour reference only, never ship fan art. | Max 2026-12-10: Max 2026-12-10: picked 'Swap all four' - drop every recolor; find colored art (anime frame or official color art) for this card, or a different enemy/show with colored art that fits the effect. Do not show manga recolors again."
+  },
+  "psykos_barrage": {
+   "notes": "Max 2026-12-09 (manga recolor): 'youre coloring outside of the lines' - recolors must be flat, region-by-region, strictly inside the line art (tools/recolor/recolor2.py), no bleed, no airbrush. | Max 2026-12-09: 'you need a lot more attention to detail for the coloring' - every small region gets its own flat colour plus one shade step; check online colourings (DeviantArt/Reddit/Pixiv/X/Tumblr) as colour reference only, never ship fan art. | Max 2026-12-10: Max 2026-12-10: picked 'Swap all four' - drop every recolor; find colored art (anime frame or official color art) for this card, or a different enemy/show with colored art that fits the effect. Do not show manga recolors again."
   }
  }
 }

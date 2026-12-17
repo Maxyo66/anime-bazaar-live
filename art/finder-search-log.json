@@ -1,0 +1,464 @@
+{
+ "manchester": [
+  {
+   "source": "MHA S4 ep 12",
+   "result": "found 24009585 in S6 ep 134 (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "MHA S4 ep 13",
+   "result": "found 24009585 in S6 ep 134 (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "MHA S4 ep 21-23",
+   "result": "found 24009585 in S6 ep 134 (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "MHA S6 ep 132-135",
+   "result": "found 24009585 in S6 ep 134 (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "mha wiki: Manchester Smash files",
+   "result": "found 24009585 in S6 ep 134 (picked)",
+   "date": "2026-12-04"
+  }
+ ],
+ "armament_haki": [
+  {
+   "source": "OP ep 316",
+   "result": "Page One Elephant Gun image (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 616-617",
+   "result": "Page One Elephant Gun image (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 1016",
+   "result": "Page One Elephant Gun image (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 561",
+   "result": "Page One Elephant Gun image (picked)",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "onepiece wiki: Armament/Red Hawk/Elephant Gun files",
+   "result": "Page One Elephant Gun image (picked)",
+   "date": "2026-12-04"
+  }
+ ],
+ "mutilation": [
+  {
+   "source": "Solo Leveling S2 ep 12 (Beru fight)",
+   "result": "30051591 picked",
+   "date": "2026-12-04"
+  }
+ ],
+ "observation_haki": [
+  {
+   "source": "OP ep 868",
+   "result": "869 Rusukaina blindfold training: 11285173 Luffy blindfolded dodging lion",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 869",
+   "result": "869 Rusukaina blindfold training: 11285173 Luffy blindfolded dodging lion",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 870-871",
+   "result": "869 Rusukaina blindfold training: 11285173 Luffy blindfolded dodging lion",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "onepiece wiki: observation/future sight files",
+   "result": "869 Rusukaina blindfold training: 11285173 Luffy blindfolded dodging lion",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 1016 Luffy vs Kaido rooftop",
+   "result": "future-sight view found in ep 869 (11285325, 11285323); Wano/Egghead eps show Conqueror's effects only",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 1028",
+   "result": "future-sight view found in ep 869 (11285325, 11285323); Wano/Egghead eps show Conqueror's effects only",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 1033",
+   "result": "future-sight view found in ep 869 (11285325, 11285323); Wano/Egghead eps show Conqueror's effects only",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 1049",
+   "result": "future-sight view found in ep 869 (11285325, 11285323); Wano/Egghead eps show Conqueror's effects only",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 1094 Egghead",
+   "result": "future-sight view found in ep 869 (11285325, 11285323); Wano/Egghead eps show Conqueror's effects only",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP wiki Category:Observation Haki Usage Images",
+   "result": "future-sight view found in ep 869 (11285325, 11285323); Wano/Egghead eps show Conqueror's effects only",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "OP ep 869 future-sight awakening",
+   "result": "future-sight view found in ep 869 (11285325, 11285323); Wano/Egghead eps show Conqueror's effects only",
+   "date": "2026-12-04"
+  }
+ ],
+ "may_chang": [
+  {
+   "source": "FMAB ep 23",
+   "result": "no May action yet; scanning 21-22",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "FMAB ep 29",
+   "result": "no May action yet; scanning 21-22",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "FMAB ep 46",
+   "result": "no May action yet; scanning 21-22",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "FMAB ep 47",
+   "result": "no May action yet; scanning 21-22",
+   "date": "2026-12-04"
+  },
+  {
+   "source": "fma wiki: May files",
+   "result": "no May action yet; scanning 21-22",
+   "date": "2026-12-04"
+  }
+ ],
+ "denji_hell": [
+  {
+   "source": "CSM anime fancaps ep 1",
+   "result": "true-form Chainsaw Man only in black-and-white manga; anime never shows it",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "CSM anime fancaps ep 5",
+   "result": "true-form Chainsaw Man only in black-and-white manga; anime never shows it",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "CSM anime fancaps ep 12",
+   "result": "true-form Chainsaw Man only in black-and-white manga; anime never shows it",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "chainsaw-man wiki: Pochita page",
+   "result": "true-form Chainsaw Man only in black-and-white manga; anime never shows it",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "chainsaw-man wiki: Real Chainsaw Man page",
+   "result": "true-form Chainsaw Man only in black-and-white manga; anime never shows it",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "chainsaw-man wiki search: Hero of Hell",
+   "result": "true-form Chainsaw Man only in black-and-white manga; anime never shows it",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "Chainsaw Man S1 ep 1-12 / Reze movie",
+   "result": "Hero of Hell form is a later manga arc; not animated",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Google Images: chainsaw man anime denji hero of hell",
+   "result": "manga panels and fan art only",
+   "date": "2026-12-09"
+  }
+ ],
+ "fuuko_loop": [
+  {
+   "source": "Undead Unluck anime ep 24 (fancaps, full sheet)",
+   "result": "season ends in loop 100 Autumn fight; no Loop 101 Fuuko",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "undeadunluck.fandom.com Fuuko Izumo gallery",
+   "result": "only Loop 101 image is 242px, blurry",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "Undead Unluck anime ep 1 and ep 4-5 (fancaps)",
+   "result": "loop 100 outfits only",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "Loop 101 manga chapters (colored covers)",
+   "result": "loop 101 arc not animated; color art only as small wiki images",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "Undead Unluck ep 24 end (27289518-530)",
+   "result": "Good Luck beanie Fuuko is the Loop 100 outfit (same beanie in ep 7), not Loop 101",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Google Images: undead unluck anime fuuko loop 101",
+   "result": "manga pages and covers only",
+   "date": "2026-12-09"
+  }
+ ],
+ "deku_cowl": [
+  {
+   "source": "MHA ep 98 (fancaps full sheet)",
+   "result": "green tendrils are Black Whip, not Full Cowl",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "MHA ep 121 (fancaps full sheet)",
+   "result": "close-ups have no Full Cowl sparks; spark frame is sideways and distorted",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "MHA ep 134 (fancaps full sheet)",
+   "result": "Dark Deku look, not Full Cowl",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "MHA ep 98 frames 14650021/26/73 full size",
+   "result": "Black Whip covers face",
+   "date": "2026-12-05"
+  }
+ ],
+ "fuuko_gloveless": [
+  {
+   "source": "Undead Unluck ep 1 (fancaps)",
+   "result": "gloves on in close-ups",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "Undead Unluck ep 4-5 (fancaps)",
+   "result": "Union outfit, gloves not clearly off",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "Undead Unluck ep 24 (fancaps)",
+   "result": "no clear gloveless close-up",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "frame 26471885 full size",
+   "result": "Fuuko tiny and side-on, hands not clearly bare",
+   "date": "2026-12-05"
+  },
+  {
+   "source": "Undead Unluck ep 7 full sheet (fancaps 39343)",
+   "result": "Fuuko wears red gloves in every close-up (26473005); 26473109 passed over by Max before",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Google Images: undead unluck anime fuuko without gloves",
+   "result": "anime frames all show Fuuko gloved",
+   "date": "2026-12-09"
+  }
+ ],
+ "makima_bang": [
+  {
+   "source": "Chainsaw Man ep 9 train scene (fancaps 23185556-578)",
+   "result": "train frames show Makima seated, no finger-gun",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Chainsaw Man ep 9 shrine bang (fancaps 23185740-800)",
+   "result": "anime bang is hands-together gesture; frames 759/767/788/794 already rejected by Max",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Chainsaw Man ep 8 full sheet (fancaps 34436)",
+   "result": "no Makima finger-gun anywhere in ep 8",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Chainsaw Man ep 9 ED credits",
+   "result": "ED only; credits text, excluded",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "CSM ep 9 dense shrine frames 23185730-815 (fancaps)",
+   "result": "anime Bang = hands-together sign; 23185732 is a distinct close shot (face + stacked hands), offered; 759/767/788/794 stay excluded",
+   "date": "2026-12-09"
+  }
+ ],
+ "crossfire_hurricane": [
+  {
+   "source": "JoJo SC ep 5 dense frames 2779150-240 and 2779395-455 (fancaps)",
+   "result": "flame fists and fire, no readable ankh shape",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "JoJo SC ep 22 Judgement fire frames 2791566-598 (fancaps)",
+   "result": "fire burst on Cameo, no ankh shape",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "JoJo SC ep 23 full sheet (fancaps)",
+   "result": "Magician's Red flames only; ankh appears only in ED credits",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "jojowiki File search Crossfire Hurricane / Magician's Red ankh",
+   "result": "only a 300px gif (too small) and a manga jpg",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "JoJo SC ep 5 dense frames 2779186-218 and 2779404-452 (fancaps)",
+   "result": "Magician's Red flame pillar 2779211 soft; Special burst 2779414 = same shot as jojowiki SC CFHS Anime.png",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "jojowiki File:SC CFHS Anime.png (1920x1080, SC ep 5)",
+   "result": "anime frame of the ankh-shaped Crossfire Hurricane Special bursting from the ground; offered",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Google Images: crossfire hurricane ankh anime (3 queries) + Anime Tree ep 5 recap",
+   "result": "plain single-ankh anime frame only in 2000 OVA clips; recap image is the same Special shot",
+   "date": "2026-12-09"
+  }
+ ],
+ "black_powder": [
+  {
+   "source": "Dorohedoro S1 ep 1 full sheet (fancaps 18952)",
+   "result": "sorcerer smoke and smoking mask man, no black powder pouch",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Dorohedoro S1 ep 4 full sheet (fancaps 18951)",
+   "result": "no clear black powder",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Dorohedoro S2 (2026)",
+   "result": "black powder scene is in S2 ep 2; S2 not on fancaps",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "fancaps search Dorohedoro",
+   "result": "only S1 listed",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Google Images: dorohedoro season 2 anime black powder + dorohedoro wiki file search",
+   "result": "S2 (2026) stills show no powder; wiki only has manga BlackPowder.jpg; fancaps lists S1 only",
+   "date": "2026-12-09"
+  }
+ ],
+ "kamish": [
+  {
+   "source": "Solo Leveling S2 ep 13 full sheet (fancaps 44373)",
+   "result": "season ends before Kamish's Wrath daggers appear",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "solo-leveling.fandom.com File search Kamish's Wrath / Kamish",
+   "result": "only Kamish2.jpg (manhwa)",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "fancaps search Solo Leveling",
+   "result": "only S1 and S2 listed; daggers come later in the story",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "web search: Kamish's Wrath anime episode (sportskeeda, daddyjim item page)",
+   "result": "daggers are a gift from Thomas Andre after the Scavenger Guild fight, which comes after Season 2's finale; not animated yet",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "Google Images: solo leveling anime kamish's wrath daggers",
+   "result": "only manhwa art, wiki manhwa image and fan merch",
+   "date": "2026-12-09"
+  }
+ ],
+ "flyer": [
+  {
+   "source": "One Punch Man S1 ep 1 full sheet (fancaps 3048)",
+   "result": "no sale flyer shown",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "One Punch Man S1 ep 3 full sheet",
+   "result": "no sale flyer shown",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "One Punch Man S1 ep 4 full sheet",
+   "result": "Hammerhead map only, no sale flyer",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "One Punch Man S3 ep 4 hot pot episode sheet",
+   "result": "groceries and hot pot, no flyer close-up",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "OPM S1 ep 2 dense 1979938-954 and ep 3 dense 1980834-906 (fancaps) + Google Images",
+   "result": "flyer IS animated: ep 2 floor shot 1979949 shows it upside down and cut off at top; ep 3 sale flash not captured by fancaps; no full-flyer frame",
+   "date": "2026-12-09"
+  }
+ ],
+ "garou_fist": [
+  {
+   "source": "fancaps OPM S1 ep 10 (Bang demo 2036586-2036598)",
+   "result": "only stance frames 2036593/94, hand close-ups not sampled",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "fancaps OPM S2 eps 1-12 auto dark+blue scan",
+   "result": "Garou vs TTM hand shots not found",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "OPM wiki WSRSF image gallery + Episode 10 gallery",
+   "result": "hands only in 500x281 GIFs; HD Bang demo png used",
+   "date": "2026-12-09"
+  },
+  {
+   "source": "sakugabooru one-punch_man",
+   "result": "clips 854x480, below HD",
+   "date": "2026-12-09"
+  }
+ ],
+ "dragon_balls": [
+  {
+   "source": "dragonball wiki: Dragon Ball (object)",
+   "result": "DB ep12 hexagon frame 2960016 is 4:3 and loses balls in a wide crop; DBS ep20 has no ball frames; Daima ep1 gave 2 usable",
+   "date": "2026-12-12"
+  },
+  {
+   "source": "Dragon Ball ep 12 (fancaps 4426)",
+   "result": "DB ep12 hexagon frame 2960016 is 4:3 and loses balls in a wide crop; DBS ep20 has no ball frames; Daima ep1 gave 2 usable",
+   "date": "2026-12-12"
+  },
+  {
+   "source": "Dragon Ball Super ep 20",
+   "result": "DB ep12 hexagon frame 2960016 is 4:3 and loses balls in a wide crop; DBS ep20 has no ball frames; Daima ep1 gave 2 usable",
+   "date": "2026-12-12"
+  },
+  {
+   "source": "Dragon Ball Daima ep 1",
+   "result": "DB ep12 hexagon frame 2960016 is 4:3 and loses balls in a wide crop; DBS ep20 has no ball frames; Daima ep1 gave 2 usable",
+   "date": "2026-12-12"
+  }
+ ]
+}

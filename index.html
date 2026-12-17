@@ -8200,7 +8200,7 @@ Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],
  jericho:['jericho','#4a5a8a'],wind_scar:['windscar','#f0e0a0',{big:true}]});
 // ---- end #102 sigs ----
 // ================= settings =================
-const SET=Object.assign({detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,ambience:true,haptics:false,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
+const SET=Object.assign({closeups:false,detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,ambience:true,haptics:false,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
 SET.animeVoices=SET.animeVoices!==false;
 function applySettings(){
   VFX.setCfg({level:SET.anim,shake:SET.shake,cinematics:SET.cinematics});
@@ -12646,6 +12646,24 @@ const LAND={grass:()=>noise(.09,.07,380),stone:()=>{noise(.06,.08,900);tone(95,.
   metal:()=>{tone(330,.1,'square',.018,.7);noise(.04,.05,2000)},ice:()=>{noise(.05,.05,2600,0,'highpass');tone(950,.05,'sine',.012,.8)}};
 function stageLand(key,v){if(!STG.on||!AUDIO.sfxOn||!AUDIO.ctx||!F||F.skipping||v<1.5)return;const now=performance.now();if(now-(STAU.landAt||0)<160)return;STAU.landAt=now;
   const fn=LAND[(STAU.arena&&STAU.arena.surf)||'stone']||LAND.stone;AUDIO.curPan=sidePan({key});try{fn()}finally{AUDIO.curPan=0}}
+// STAGE-AUDIO-1217 (third batch of Max's rendering list, 12-17):
+//  - footsteps: while a fighter walks or runs, each foot that comes down makes a very quiet sound of the arena's floor
+//    (grass swish, stone tap, wood knock, metal clink, sand scuff, ice crunch), panned to the fighter; spaced out so
+//    fast fights never turn into a rattle, and off during skips
+//  - doppler fly-by: something thrown or fired across the stage gets a soft whoosh whose pitch drops as it passes the
+//    middle of the screen (coming toward you: higher, going away: lower) and that pans along with it
+const STEP={grass:()=>noise(.035,.014,1300),stone:()=>{noise(.02,.012,2600,0,'highpass');tone(150,.03,'sine',.012,.8)},wood:()=>tone(220,.04,'triangle',.016,.8),
+  sand:()=>noise(.05,.016,900),metal:()=>{tone(640,.03,'square',.004,.9);noise(.015,.008,3000,0,'highpass')},ice:()=>noise(.025,.01,4200,0,'highpass')};
+function stageStep(key,spd){if(!STG.on||!AUDIO.sfxOn||!AUDIO.ctx||!F||F.skipping||F.paused)return;const now=performance.now(),k='stepAt'+key;if(now-(STAU[k]||0)<(F.speed>1?320:210))return;STAU[k]=now;
+  const fn=STEP[(STAU.arena&&STAU.arena.surf)||'stone']||STEP.stone;AUDIO.curPan=sidePan({key});try{fn()}finally{AUDIO.curPan=0}}
+function stageFly(x,vx,v){const c=AUDIO.ctx;if(!STG.on||!AUDIO.sfxOn||!c||!F||F.skipping||F.paused||!c.createStereoPanner)return;const now=performance.now();if(now-(STAU.flyAt||0)<300)return;STAU.flyAt=now;
+  const ax=Math.max(.6,Math.abs(vx)),dur=Math.max(.22,Math.min(.75,(1.15-x*Math.sign(vx||1))/ax)),tc=Math.max(0,Math.min(dur,-x/(vx||1e-3))),t=c.currentTime,vol=Math.min(.045,.02+v*.0015);
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),p=c.createStereoPanner();s.buffer=noiseBuf();s.loop=true;f.type='bandpass';f.Q.value=1.6;
+  // approaching: the pitch sits high, then falls through the pass (the doppler shift); the band rises a little with speed
+  const hi=1500+Math.min(1200,v*45),lo=hi*.55;f.frequency.setValueAtTime(hi,t);f.frequency.setValueAtTime(hi,t+tc*.85);f.frequency.exponentialRampToValueAtTime(lo,t+Math.min(dur,tc+.12));
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.max(.05,tc*.9));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  p.pan.setValueAtTime(Math.max(-.7,Math.min(.7,x*.75)),t);p.pan.linearRampToValueAtTime(Math.max(-.7,Math.min(.7,(x+vx*dur)*.75)),t+dur);
+  s.connect(f);f.connect(g);g.connect(p);p.connect(AUDIO.sfxGain||AUDIO.master);s.start(t);s.stop(t+dur+.05)}
 function stopCustomSounds(){CUSTOM_SOUND_STATE.epoch++;for(const v of CUSTOM_SOUND_STATE.voices){try{v.source.stop()}catch(e){}}CUSTOM_SOUND_STATE.voices=[];if(AUDIO.music)AUDIO.music.gain.value=SET.musicVol/100}
 async function customSound(key,{preview=false,light=false,budget=Infinity}={}){
  const state=CUSTOM_SOUND_STATE,epoch=state.epoch;
@@ -14097,7 +14115,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
   const nm=String(F.b.name||'').split(' — ')[0].replace(/ \(.*\)$/,'');
   const okm=STAGE3D.mount(box,{a:STG.figFor(F.a),b:STG.figFor(F.b),skinA:F.a.skin&&F.a.skin.id,skinB:F.b.skin&&F.b.skin.id,ground:STAGE_FIGS.grounds[nm]||'market',fine:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
    speed:()=>!F||F!==fight?0:F.over?1:F.paused?0:(F.speed||1),shield:k=>F===fight&&F[k]?F[k].shield:0});
-  if(okm){row.classList.add('s3on');STG.on=true;STAGE3D.onLand=stageLand;try{stageAudioStart()}catch(e){}}done()}).catch(done)},
+  if(okm){row.classList.add('s3on');STG.on=true;STAGE3D.onLand=stageLand;STAGE3D.onStep=stageStep;STAGE3D.onFly=stageFly;try{stageAudioStart()}catch(e){}}done()}).catch(done)},
  stop(){STG.on=false;STG.delay={};STG.wait=false;STG.pend=[];try{stageAudioStop()}catch(e){}if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
  // play the card on the stage; true = staged (skip the old card animation)
  play(me,foe,it,crit,light,comboKind){if(!STG.on||!window.STAGE3D)return false;const d=STAGE3D.use(me.key,it.def.id,comboKind?{crit,light,comboKind}:{crit,light});if(d<0)return false;STG.tick=F.ticks;STG.delay={a:d,b:d};return true},
@@ -15786,6 +15804,7 @@ function settingsHTML(){
    <div class="sethd">Audio</div>
    ${rng('sfxVol','Sound effects volume')}${rng('musicVol','Music volume')}
    ${chk('ambience','Arena ambience','Quiet wind, rain, fire or city sounds under fights, a little room echo, and footfalls that match the floor.')}
+   ${chk('closeups','Card close-ups','Off by default. When on, the first time a small card (a tea cup, a coin, a book) plays in a fight, the camera leans in on that hero for a moment.')}
    ${chk('haptics','Vibrate on big hits','Phones only: a short buzz on critical hits and knockouts.')}
    <div class="sethd">Privacy</div>
    ${chk('shareStats','Share anonymous run stats','When a run ends, its hero, difficulty, result, final board and fight results are sent without your name or profile, to help balance the game.')}
