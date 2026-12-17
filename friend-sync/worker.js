@@ -12,11 +12,18 @@
 // Private admin view (Claude 2026-11-19, Max): GET /admin serves a page for Max only; GET /admin/players returns every stored
 // profile's share code (the same name, hero records and dailies friends already see) with first/last check-in and board count.
 // Locked by the ADMIN_KEY Worker secret (npx wrangler secret put ADMIN_KEY); without that secret both answer 404. No new data is collected.
+// Crash reports (Claude 2026-12-17, Max): when the game hits a script error it sends the error text, the file:line it came from,
+// a short stack (web addresses cut to bare file names), the build time, the screen it was on and the browser family. No player
+// ID, name, run ID or IP is stored (only a hashed IP for a daily limit, kept one day). Same errors are merged into one row with
+// a count; rows unseen for 90 days are dropped. Only the admin page can read them (GET /admin/errors).
 import { ADMIN_PAGE } from './admin-page.js';
 const ID = /^[A-Za-z0-9_-]{22}$/, SECRET = /^[A-Za-z0-9_-]{43}$/, CODE = /^AB2:[A-Za-z0-9_-]+$/;
 const MAX_CODE = 20000, MAX_BODY = 24000, MAX_IDS = 50, MIN_GAP_MS = 5000, NEW_PER_IP_PER_DAY = 20;
 const BOARD_MAX = 6000, POOL_LIMIT = 40, BOARD_GAP_MS = 2000, BOARD_TTL_MS = 90 * 864e5, DIFFS = ['casual', 'normal', 'hard'];
 const RID = /^[A-Za-z0-9_-]{16,32}$/, RUN_MAX = 40000, RUNS_PER_IP_PER_DAY = 40, RUN_TTL_MS = 180 * 864e5, KINDS = ['pvp', 'monster', 'elite', 'boss', 'calamity', 'trial', 'other'];
+const ERR_MAX = 6000, ERRS_PER_IP_PER_DAY = 30, ERR_TTL_MS = 90 * 864e5, ERR_LIST = 300;
+// cut web/file addresses down to the file name so a local copy's folder path (which can hold a person's name) never gets stored
+const scrub = (v, n) => String(v == null ? '' : v).replace(/(?:https?|file|blob|chrome-extension|moz-extension):\/\/[^\s)'"]*\/([^\/\s)'"?#]*)(?:[?#][^\s)'":]*)?/g, '$1').replace(/[A-Za-z]:\\[^\s)'"]*\\([^\\\s)'"]*)/g, '$1').replace(/[<>]/g, '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').slice(0, n);
 const str = (v, n) => typeof v === 'string' && v.length && v.length <= n && /^[^<>]*$/.test(v);
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -102,6 +109,19 @@ export async function handle(request, store, now = Date.now(), env = {}) {
     const since = /^\d{4}-\d{2}-\d{2}$/.test(sinceRaw) ? Date.parse(sinceRaw + 'T00:00:00Z') : /^\d{10,15}$/.test(sinceRaw) ? Number(sinceRaw) : NaN;
     return json(await store.stats(DIFFS.includes(diff) ? diff : null, Math.max(now - RUN_TTL_MS, Number.isFinite(since) ? since : 0)));
   }
+  if (request.method === 'POST' && parts[0] === 'err' && parts.length === 1) {
+    const text = await request.text();
+    if (text.length > ERR_MAX) return json({ error: 'too large' }, 413);
+    let e; try { e = JSON.parse(text) } catch { return json({ error: 'bad json' }, 400) }
+    if (!e || typeof e.msg !== 'string' || !e.msg.trim()) return json({ error: 'bad body' }, 400);
+    const row = { msg: scrub(e.msg, 300), src: scrub(e.src, 160), stack: scrub(e.stack, 1500), build: scrub(e.build, 40), place: scrub(e.place, 60), hero: str(e.hero, 24) ? e.hero : '', browser: scrub(e.browser, 40) };
+    if (!row.msg.trim()) return json({ error: 'bad body' }, 400);
+    row.sig = (await sha('err:' + row.msg + '|' + row.src)).slice(0, 24);
+    const ipHash = await sha('err:' + (request.headers.get('CF-Connecting-IP') || 'local'));
+    if (await store.errHits(ipHash, now - 864e5) >= ERRS_PER_IP_PER_DAY) return json({ error: 'too many today' }, 429);
+    await store.errPut(row, ipHash, now, now - ERR_TTL_MS, now - 864e5);
+    return json({ ok: true });
+  }
   if (request.method === 'GET' && parts[0] === 'admin') return admin(request, url, parts, store, env);
   return json({ error: 'not found' }, 404);
 }
@@ -115,9 +135,10 @@ async function admin(request, url, parts, store, env) {
   if (key.length < 16) return nope();
   if (parts.length === 1) return new Response(ADMIN_PAGE, { headers: { ...ADMIN_HEADERS, 'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://maxyo66.github.io; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
-  if (parts.length !== 2 || parts[1] !== 'players') return nope();
+  if (parts.length !== 2 || !['players', 'errors'].includes(parts[1])) return nope();
   const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   if (!given || await sha('admin:' + given) !== await sha('admin:' + key)) return new Response(JSON.stringify({ error: 'wrong key' }), { status: 401, headers: { ...ADMIN_HEADERS, 'Content-Type': 'application/json' } });
+  if (parts[1] === 'errors') return new Response(JSON.stringify({ errors: await store.errList(ERR_LIST) }), { headers: { ...ADMIN_HEADERS, 'Content-Type': 'application/json' } });
   const offset = Math.max(0, Math.min(1e6, Math.floor(Number(url.searchParams.get('offset')) || 0)));
   const rows = await store.players(offset, ADMIN_PAGE_SIZE);
   const players = rows.map(r => ({ id: r.id, code: r.code, created: r.created, updated: r.updated, boards: r.boards || 0, lastBoard: r.lastBoard || 0 }));
@@ -138,7 +159,10 @@ export function d1Store(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS run_fights (rid TEXT NOT NULL, day INTEGER NOT NULL, kind TEXT NOT NULL, foe TEXT NOT NULL, won INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS run_fights_rid ON run_fights (rid)'),
     db.prepare('CREATE TABLE IF NOT EXISTS run_pairs (rid TEXT NOT NULL, pair TEXT NOT NULL)'),
-    db.prepare('CREATE INDEX IF NOT EXISTS run_pairs_rid ON run_pairs (rid)')]).catch(e => { ready = null; throw e });
+    db.prepare('CREATE INDEX IF NOT EXISTS run_pairs_rid ON run_pairs (rid)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS errors (sig TEXT PRIMARY KEY, msg TEXT NOT NULL, src TEXT NOT NULL, stack TEXT NOT NULL, build TEXT NOT NULL, place TEXT NOT NULL, hero TEXT NOT NULL, browser TEXT NOT NULL, count INTEGER NOT NULL, first INTEGER NOT NULL, last INTEGER NOT NULL)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS err_hits (ip_hash TEXT NOT NULL, at INTEGER NOT NULL)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS err_hits_ip ON err_hits (ip_hash, at)')]).catch(e => { ready = null; throw e });
   return {
     async get(id) { await init(); return await db.prepare('SELECT * FROM profiles WHERE id = ?').bind(id).first() },
     async put(r) { await init(); await db.prepare('INSERT INTO profiles (id, secret_hash, code, updated, created, ip_hash) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET code = excluded.code, updated = excluded.updated').bind(r.id, r.secret_hash, r.code, r.updated, r.created, r.ip_hash).run() },
@@ -171,15 +195,25 @@ export function d1Store(db) {
         endDays: await q(`SELECT r.day, COUNT(*) AS runs FROM runs r WHERE ${w} AND r.result = 'loss' GROUP BY r.day ORDER BY r.day`),
         latest: ((await db.prepare('SELECT MAX(at) AS t FROM runs').first()) || {}).t || null, // newest run of any filter, so an empty view can say when runs last arrived
       } },
+    async errHits(ipHash, t) { await init(); const r = await db.prepare('SELECT COUNT(*) AS n FROM err_hits WHERE ip_hash = ? AND at > ?').bind(ipHash, t).first(); return r ? r.n : 0 },
+    async errPut(e, ipHash, now, cutoff, hitCutoff) { await init(); await db.batch([
+      db.prepare('INSERT INTO errors (sig, msg, src, stack, build, place, hero, browser, count, first, last) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?) ON CONFLICT(sig) DO UPDATE SET count = count + 1, last = excluded.last, stack = excluded.stack, build = excluded.build, place = excluded.place, hero = excluded.hero, browser = excluded.browser').bind(e.sig, e.msg, e.src, e.stack, e.build, e.place, e.hero, e.browser, now, now),
+      db.prepare('INSERT INTO err_hits (ip_hash, at) VALUES (?, ?)').bind(ipHash, now),
+      db.prepare('DELETE FROM err_hits WHERE at < ?').bind(hitCutoff),
+      db.prepare('DELETE FROM errors WHERE last < ?').bind(cutoff)]) },
+    async errList(limit) { await init(); return (await db.prepare('SELECT sig, msg, src, stack, build, place, hero, browser, count, first, last FROM errors ORDER BY last DESC LIMIT ?').bind(limit).all()).results || [] },
     async newSince(ipHash, t) { await init(); const r = await db.prepare('SELECT COUNT(*) AS n FROM profiles WHERE ip_hash = ? AND created > ?').bind(ipHash, t).first(); return r ? r.n : 0 },
     async players(offset, limit) { await init(); return (await db.prepare('SELECT p.id, p.code, p.created, p.updated, b.n AS boards, b.last AS lastBoard FROM profiles p LEFT JOIN (SELECT owner, COUNT(*) AS n, MAX(at) AS last FROM boards GROUP BY owner) b ON b.owner = p.id ORDER BY p.updated DESC, p.id LIMIT ? OFFSET ?').bind(limit, offset).all()).results || [] },
   };
 }
 
 export function memoryStore() {
-  const m = new Map(), bm = new Map(), rm = new Map();
+  const m = new Map(), bm = new Map(), rm = new Map(), em = new Map(); let hits = [];
   return {
-    rows: m, boards: bm, runs: rm,
+    rows: m, boards: bm, runs: rm, errors: em,
+    async errHits(ipHash, t) { return hits.filter(h => h.ip_hash === ipHash && h.at > t).length },
+    async errPut(e, ipHash, now, cutoff, hitCutoff) { const o = em.get(e.sig); em.set(e.sig, o ? { ...o, ...e, count: o.count + 1, last: now } : { ...e, count: 1, first: now, last: now }); hits = hits.filter(h => h.at >= hitCutoff); hits.push({ ip_hash: ipHash, at: now }); for (const [k, v] of em) if (v.last < cutoff) em.delete(k) },
+    async errList(limit) { return [...em.values()].sort((a, b) => b.last - a.last).slice(0, limit) },
     async runGet(rid) { return rm.get(rid) || null },
     async runsSince(ipHash, t) { return [...rm.values()].filter(x => x.ip_hash === ipHash && x.at > t).length },
     async runPut(r, items, fights, pairs, cutoff) { rm.set(r.rid, { ...r, items, fights, pairs }); for (const [k, v] of rm) if (v.at < cutoff) rm.delete(k) },

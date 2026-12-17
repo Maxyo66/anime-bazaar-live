@@ -34,7 +34,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#2f190c}.rank{color:var(--dim)
  <div id="loginMsg" class="muted" style="margin-top:8px"></div>
 </div>
 <div id="main" hidden>
- <div class="tabs"><button class="tab on" data-tab="players">Players</button><button class="tab" data-tab="balance">Balance</button><span class="sp"></span><button id="reload">Refresh</button></div>
+ <div class="tabs"><button class="tab on" data-tab="players">Players</button><button class="tab" data-tab="balance">Balance</button><button class="tab" data-tab="errors">Crashes</button><span class="sp"></span><button id="reload">Refresh</button></div>
  <div id="tab-players">
  <div class="tiles" id="tiles"></div>
  <div class="card">
@@ -48,6 +48,10 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#2f190c}.rank{color:var(--dim)
  <div id="detail" class="card" hidden></div>
  <div class="note">Each row is one browser profile, so one person on two devices (or after clearing their browser) shows twice. "Last played" is the last time their profile changed, which is usually when they finish a run.
  Titles are runs that reached 10 wins. The "runs finished in the last 24 hours / 7 days" counts come from the anonymous run stats, so they leave out Daily challenges and players who turned stat sharing off; those stats are not linked to these players.</div>
+ </div>
+ <div id="tab-errors" hidden>
+  <div class="card"><div id="eout"><p class="muted">Loading…</p></div>
+  <div class="note">Script errors players' games hit, merged when the same error comes from the same place. Sent only when stat sharing is on; no player name or ID is stored. Rows unseen for 90 days are dropped.</div></div>
  </div>
  <div id="tab-balance" hidden>
   <div class="bar"><span id="diffs" class="bar" style="margin:0"></span><label class="muted">Runs since <input type="date" id="bsince"></label><button id="bsinceClear">All time</button></div>
@@ -103,7 +107,7 @@ async function load(){
   const runsSince=ms=>fetch('/stats?since='+(Date.now()-ms),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>d&&d.runs?+d.runs.runs||0:null).catch(()=>null);
   [recent.d1,recent.d7]=await Promise.all([runsSince(864e5),runsSince(7*864e5)]);
   $('#login').hidden=true;$('#main').hidden=false;render();
-  if(TAB==='players'){let t='players';try{t=localStorage.getItem('abAdminTab')||t}catch(e){}if(t==='balance')showTab(t)}
+  if(TAB==='players'){let t='players';try{t=localStorage.getItem('abAdminTab')||t}catch(e){}if(t==='balance'||t==='errors')showTab(t)}
 }
 function showLogin(msg){$('#main').hidden=true;$('#login').hidden=false;$('#loginMsg').textContent=msg||'';$('#key').focus()}
 function forget(msg){key='';try{localStorage.removeItem(KEY)}catch(e){}showLogin(msg)}
@@ -111,9 +115,20 @@ $('#loginForm').onsubmit=e=>{e.preventDefault();key=$('#key').value.trim();if(!k
 const askLogout=on=>{$('#logout').hidden=on;$('#logoutAsk').hidden=!on};
 $('#logout').onclick=()=>askLogout(true);$('#logoutNo').onclick=()=>askLogout(false);
 $('#logoutYes').onclick=()=>{askLogout(false);forget('Logged out on this computer. Paste the key from your key file to get back in.')};
-$('#reload').onclick=()=>{load().catch(()=>showLogin('Could not reach the server.'));if(TAB==='balance')bload()};
+$('#reload').onclick=()=>{load().catch(()=>showLogin('Could not reach the server.'));if(TAB==='balance')bload();if(TAB==='errors')eload()};
 let TAB='players';
-function showTab(t){TAB=t;for(const b of document.querySelectorAll('.tab'))b.classList.toggle('on',b.dataset.tab===t);$('#tab-players').hidden=t!=='players';$('#tab-balance').hidden=t!=='balance';try{localStorage.setItem('abAdminTab',t)}catch(e){}if(t==='balance')bload()}
+function showTab(t){TAB=t;for(const b of document.querySelectorAll('.tab'))b.classList.toggle('on',b.dataset.tab===t);$('#tab-players').hidden=t!=='players';$('#tab-balance').hidden=t!=='balance';$('#tab-errors').hidden=t!=='errors';try{localStorage.setItem('abAdminTab',t)}catch(e){}if(t==='balance')bload();if(t==='errors')eload()}
+// ---- crash reports (GET /admin/errors) ----
+const eago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+async function eload(){const el=$('#eout');try{const r=await fetch('/admin/errors',{headers:{Authorization:'Bearer '+key},cache:'no-store'});if(r.status===401)return showLogin('That key did not work.');
+  const d=await r.json(),list=d.errors||[];
+  if(!list.length){el.innerHTML='<p class="ok">No crashes reported yet.</p>';return}
+  el.innerHTML='<div class="tiles"><div class="card tile"><b>'+list.length+'</b><span>different errors</span></div><div class="card tile"><b>'+list.reduce((a,e)=>a+e.count,0)+'</b><span>times hit</span></div><div class="card tile nm"><b>'+esc(eago(list[0].last))+'</b><span>newest</span></div></div>'
+   +'<div class="scroll"><table><thead><tr><th class="l">Error</th><th class="l">Where</th><th>Times</th><th>Last seen</th><th>First seen</th></tr></thead><tbody>'
+   +list.map((e,i)=>'<tr data-i="'+i+'"><td class="l" style="white-space:normal"><b class="err">'+esc(e.msg)+'</b><br><span class="muted">'+esc(e.src||'unknown file')+'</span></td><td class="l muted" style="white-space:normal">'+esc([e.place,e.hero?hero(e.hero):'',e.browser,e.build?'build '+e.build:''].filter(Boolean).join(' · '))+'</td><td>'+e.count+'</td><td>'+esc(eago(e.last))+'</td><td>'+esc(eago(e.first))+'</td></tr>'
+     +'<tr class="st" data-s="'+i+'" hidden><td colspan="5" class="l"><pre style="white-space:pre-wrap;margin:0;font-size:12px" class="muted">'+esc(e.stack||'No stack.')+'</pre></td></tr>').join('')+'</tbody></table></div>';
+  for(const tr of el.querySelectorAll('tr[data-i]'))tr.onclick=()=>{const s=el.querySelector('tr[data-s="'+tr.dataset.i+'"]');s.hidden=!s.hidden};
+ }catch(e){el.innerHTML='<p class="err">Could not load crash reports.</p>'}}
 for(const b of document.querySelectorAll('.tab'))b.onclick=()=>showTab(b.dataset.tab);
 
 // ---- balance (same numbers as the old stats.html; GET /stats is anonymous totals) ----

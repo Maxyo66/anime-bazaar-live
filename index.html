@@ -11385,7 +11385,8 @@ const FriendSync=(()=>{
   async function pool(day,diff){if(!on||cloudGame())return [];const c=creds();
     const r=await call('/pool/'+day+'?diff='+encodeURIComponent(diff||'casual')+(c.claimed?'&not='+c.id:''));return r.status===200&&r.data&&Array.isArray(r.data.boards)?r.data.boards:[]}
   function runStats(r){if(!on||cloudGame())return Promise.resolve(false);return call('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)}).then(x=>x.status===200).catch(()=>false)}
-  return {on,push,pull,readyId,creds,board,pool,runStats};
+  function crash(e){if(!on||cloudGame())return Promise.resolve(false);return call('/err',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(e)}).then(x=>x.status===200).catch(()=>false)}
+  return {on,push,pull,readyId,creds,board,pool,runStats,crash};
 })();
 // ================= share codes (progress travels as text, so friends need no write access) =================
 let FRIENDS=store.get('animeBazaarFriends',{});
@@ -13432,6 +13433,21 @@ function historyHTML(){
 // Anonymous run stats (Claude 2026-11-14): one summary per finished run, no name or profile; Settings > Privacy turns it off.
 function statFight(f,w){if(!S||S.daily||!f||!f.stat||!f.stat.kind||!f.stat.foe)return;const L=S.statFights=S.statFights||[];if(L.length<120)L.push({...f.stat,won:w==='a'});
   if(f.a&&f.a.res){const P=S.statPairs=S.statPairs||[];for(const k of Object.keys(f.a.res))if(!P.includes(k)&&P.length<30)P.push(k)}}
+// Crash reports (Claude 2026-12-17, Max): when a script error happens, send the error text, file:line, a short stack, the build
+// time, the screen and the browser family, under the same "Share anonymous run stats" setting. No name, profile or run ID.
+// At most 5 different errors per page load; the same error is only sent once.
+const CrashReport=(()=>{const sent=new Set();let n=0;
+  const browser=()=>{const u=navigator.userAgent||'';return (/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'Other')+(/Mobi|Android|iPhone|iPad/.test(u)?' mobile':'')};
+  const file=f=>String(f||'').split(/[\/\\]/).pop().split(/[?#]/)[0];
+  function report(msg,src,stack){try{
+    msg=String(msg||'').trim().slice(0,300);if(!msg||/^Script error\.?$/i.test(msg)||/AbortError|NotAllowedError|The play\(\) request/.test(msg))return false;
+    if(!SET.shareStats||!FriendSync.on||n>=5)return false;const k=msg+'|'+src;if(sent.has(k))return false;sent.add(k);n++;
+    const run=typeof S!=='undefined'&&S&&typeof S==='object'?S:null;
+    FriendSync.crash({msg,src:String(src||'').slice(0,160),stack:String(stack||'').slice(0,1500),build:String(document.lastModified||'').slice(0,40),
+      place:(typeof SCREEN==='string'?SCREEN:'')+(run&&run.phase?'/'+run.phase:'')+(run&&run.day?' day '+run.day:''),hero:run&&run.hero&&run.hero.id||'',browser:browser()});return true}catch(e){return false}}
+  addEventListener('error',e=>{if(e.target&&e.target!==window)return;report(e.message,file(e.filename)+(e.lineno?':'+e.lineno+':'+e.colno:''),e.error&&e.error.stack)});
+  addEventListener('unhandledrejection',e=>{const r=e.reason;report('Unhandled: '+(r&&r.message||String(r)),'',r&&r.stack)});
+  return {report};})();
 function statSend(){if(!S||S.statSent||S.abandoned||S.daily||!SET.shareStats||!FriendSync.on)return;S.statSent=true;
   const b=crypto.getRandomValues(new Uint8Array(16));let t='';for(const x of b)t+=String.fromCharCode(x);const rid=btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   FriendSync.runStats({rid,hero:S.hero.id,diff:S.diff||'casual',result:S.wins>=WINS_NEEDED?'win':'loss',day:S.day,wins:S.wins,losses:S.losses,items:S.board.slice(0,12).map(i=>({id:i.id,tier:i.tier})),fights:(S.statFights||[]).slice(0,120),pairs:(S.statPairs||[]).slice(0,30)})}
@@ -16061,7 +16077,7 @@ function settingsHTML(){
    ${chk('closeups','Card close-ups','Off by default. When on, the first time a small card (a tea cup, a coin, a book) plays in a fight, the camera leans in on that hero for a moment.')}
    ${chk('haptics','Vibrate on big hits','Phones only: a short buzz on critical hits and knockouts.')}
    <div class="sethd">Privacy</div>
-   ${chk('shareStats','Share anonymous run stats','When a run ends, its hero, difficulty, result, final board and fight results are sent without your name or profile, to help balance the game.')}
+   ${chk('shareStats','Share anonymous run stats','When a run ends, its hero, difficulty, result, final board and fight results are sent without your name or profile, to help balance the game. If the game hits an error, the error message and the screen it happened on are sent the same way, to help fix bugs.')}
    <div class="setrow"><label>Your player profile<span class="small">To keep friends and the rival pool up to date, your player name and records (what an invite link already shows) are stored online. The game's developer can see them too, for example to see who plays the most.</span></label></div>
    <div class="sethd">Credits</div><div class="setrow"><label>Icons<span class="small">Icons by Lorc, Delapouite, Skoll, Sbed, Carl Olsen, John Redman, Willdabeast, Guard13007, Badges and other contributors from game-icons.net, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0), recoloured for this game.</span></label></div>
    <div class="sethd">Help</div>
