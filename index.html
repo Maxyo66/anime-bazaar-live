@@ -1333,6 +1333,28 @@ button .gi,.stat .gi{margin-right:.1em}
 /* NOSELECT-1213 (Max 2026-12-13): the game page can't be highlighted (whole screen turning blue broke drag & drop); real text boxes stay selectable */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]:not([contenteditable="false"]),.selectable,.selectable *{-webkit-user-select:text;user-select:text}
+/*UNSLOP-1217-CSS-START*/
+/* Unslop pass (Max 2026-12-17). Refs: TFT run strip + pair outlines, Persona 5 stamp.
+   Visual overrides skip the Collection UI styles (ramen/manga/neon) so those keep their own look. */
+/* 1. Run strip: one slim bar with dividers instead of ten separate pills */
+body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .runwrap>.top:not(.run-mobile){gap:0;padding:6px 12px}
+body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .runwrap>.top:not(.run-mobile)>.stat{background:none;border:0;border-left:1px solid #e9c77a30;border-radius:0;box-shadow:none;padding:6px 9px;font-size:14px}
+body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .runwrap>.top:not(.run-mobile)>button.stat:hover{background:#ffffff0f}
+body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .runwrap>.top:not(.run-mobile)>.warnbtn{color:#ffad8f}
+body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .runwrap>.top:not(.run-mobile) .who{flex:0 0 auto;margin-left:10px;padding-right:12px}
+body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .runwrap>.top:not(.run-mobile) .topbtns{padding-left:10px;border-left:1px solid #e9c77a30}
+/* 2. Labels: no tracked capitals pills; plain sentence case */
+body:not(.ui-manga):not(.ui-neon):not(.ui-ramen) .choice .kind{text-transform:none;letter-spacing:.2px;font-size:13px;background:none;border:0;padding:0;color:#e9c77a}
+/* 4. Pair outlines from shop offers (TFT): known pairs only */
+.card.uns-pair-ready::after{content:"";position:absolute;right:6px;bottom:22px;width:16px;height:10px;z-index:8;pointer-events:none;
+ background:radial-gradient(circle at 5px 5px,transparent 3px,#ffd23f 3.2px,#ffd23f 4.6px,transparent 5px),radial-gradient(circle at 11px 5px,transparent 3px,#ffd23f 3.2px,#ffd23f 4.6px,transparent 5px);filter:drop-shadow(0 1px 1px #000)}
+/* 6. Ink stamp when a hidden pair is first discovered (shown on the board, never during a fight) */
+#uns-stamp{position:fixed;z-index:460;pointer-events:none;display:none;transform:translate(-50%,-50%) rotate(-4deg);text-align:center}
+#uns-stamp .sb{border:5px double #c9241a;border-radius:9px;padding:8px 12px 10px;background:#f3e6c9;color:#b01d14;box-shadow:0 6px 16px #000b}
+#uns-stamp .s1{font-family:Bangers,Impact,sans-serif;font-size:16px;letter-spacing:1.5px;line-height:1}
+#uns-stamp .s2{font-family:Bangers,Impact,sans-serif;font-size:28px;letter-spacing:.5px;line-height:1.05;color:#7d120c;overflow-wrap:anywhere}
+#uns-stamp .s3{font:700 13px/1.3 Nunito,sans-serif;color:#4a2a1a;margin-top:4px}
+/*UNSLOP-1217-CSS-END*/
 </style>
 </head>
 <body>
@@ -12990,7 +13012,7 @@ function mobileRunTopHTML(h,lk){
 }
 // Written scene/dialogue pools only: no network calls or runtime model.
 const MERCHANT_SCENES={
- urahara:{name:'Urahara Shop',speaker:'Kisuke Urahara',portrait:'art/items/ichigo/urahara.png',greeting:'Welcome! Looking for something useful—or something troublesome?',heroGreeting:'Well, Kurosaki! Looking for something useful—or something troublesome?',returnGreeting:'Back again? Let’s see what catches your eye this time.',purchase:'A good choice. Now, let’s see what you can make it do.',weapon:'That should help you make an impression. Use it wisely.',farewell:'Do come again. I always have a few surprises in stock.'},
+ urahara:{name:'Urahara Shop',speaker:'Kisuke Urahara',portrait:'art/items/ichigo/urahara.png',greeting:'Welcome! Looking for something useful, or something troublesome?',heroGreeting:'Well, Kurosaki! Looking for something useful, or something troublesome?',returnGreeting:'Back again? Let’s see what catches your eye this time.',purchase:'A good choice. Now, let’s see what you can make it do.',weapon:'That should help you make an impression. Use it wisely.',farewell:'Do come again. I always have a few surprises in stock.'},
  verdigris:{name:'Verdigris House Apothecary',icon:'🏮',card:'Remedies only: healing and Regeneration',speaker:'Luomen',portrait:'art/shops/verdigris-luomen.jpg',greeting:'Come in, and mind the drying herbs. What ails you today?',heroGreeting:'Come in, and mind the drying herbs. What ails you today?',returnGreeting:'Ah, you again. I set a few things aside for you.',purchase:'Use it carefully. Every medicine is a poison in the wrong dose.',food:'Eat it slowly. The body heals better when it is not rushed.',weapon:'Not every cure comes in a bottle, I suppose.',stock:'The shelves are full of {tag} today.',farewell:'Take care of yourself out there.'},
  swordsmith:{name:'Swordsmith Village Forge',icon:'⚒️',card:'Swords only, tempered in the village fire',speaker:'Hotaru Haganezuka',portrait:'art/shops/swordsmith-haganezuka.jpg',greeting:'You. Did you come here to break another one of my blades?',heroGreeting:'You. Did you come here to break another one of my blades?',returnGreeting:'Back already? Show me your hands. Fine. Look around.',purchase:'Treat it with respect, or I will chase you to the ends of the earth.',weapon:'Forged in the village fire. Don’t you dare chip it.',stock:'This week the forge turned out {tag}.',farewell:'Go. And bring it back in one piece.'},
  baratie:{name:'The Baratie',icon:'🍽️',card:'Food only, cooked by fighting chefs',speaker:'Sanji',portrait:'art/shops/baratie-ship.jpg',greeting:'Welcome aboard the Baratie! Nobody leaves this ship hungry.',heroGreeting:'Welcome aboard the Baratie! Nobody leaves this ship hungry.',returnGreeting:'Back for seconds? Grab a seat.',purchase:'Good pick. Now get out there and move fast.',food:'Made with care. Eat every bite.',weapon:'Not on the menu, but the cooks here can fight too.',stock:'Today’s special: {tag}.',farewell:'Come back anytime. The kitchen never closes.'},
@@ -13163,8 +13185,8 @@ function stageHTML(){
   }
   if(S.phase==='merchant'){
     const M=S.merchant,rc=rerollCost();
-    return `${merchantSceneHTML()||heroStallHTML(M)}<div class="small">${usePanel()?'Tap to inspect, or drag':'Hover to inspect. Drag'} an item onto your board to buy it.</div><div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:shopPrice110(it),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
-    <div class="btns"><button data-act="reroll" ${S.gold<rc?'disabled':''}>🔄 Reroll (${rc}g)</button><button class="primary" data-act="cont">Leave shop →</button></div>`;
+    return `${merchantSceneHTML()||heroStallHTML(M)}${S.day<=1?`<div class="small">${usePanel()?'Tap to inspect, or drag':'Hover to inspect. Drag'} an item onto your board to buy it.</div>`:''}<div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:shopPrice110(it),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
+    <div class="btns"><button data-act="reroll" ${S.gold<rc?'disabled':''}>🔄 Reroll (${rc}g)</button><button class="primary" data-act="cont">Leave shop</button></div>`;
   }
   if(S.phase==='event'){
     const e=EVENTS[S.event.ev];
@@ -13798,7 +13820,7 @@ function activePairs(inst){ // #99: hidden pairs completed on the player's board
 function discoverBoardPairs(){ // #99: completing a pair on your board discovers it, no fight needed
  try{if(!S||!S.board)return;const ids=S.board.map(x=>ITEMS[x.id]).filter(Boolean),seen=resonanceFound();
   for(const r of RESONANCES)if(pairMatch(ids,r)&&!seen.includes(r.id)){seen.push(r.id);try{store.set('animeBazaarResonance',[...seen])}catch(e){}
-   if(typeof toast==='function')setTimeout(()=>toast(`✨ Hidden pair discovered: ${r.name}! ${r.desc}`),60)}}catch(e){}}
+   if(typeof unsFound==='function')unsFound(r);else if(typeof toast==='function')setTimeout(()=>toast(`✨ Hidden pair discovered: ${r.name}! ${r.desc}`),60)}}catch(e){}}
 function resonanceFound(){try{return store.get('animeBazaarResonance',[])||[]}catch(e){return []}}
 function rewriteStart(me,foe){const liveDefs=me.items.filter(o=>!o.broken).map(o=>o.def);me.res={};
   if(me.items.some(o=>o.def.weights&&!o.broken)){for(const w of me.items)if(isW(w)){w.slow+=2;w.haste=Math.min(6,w.haste+3)}log(me,'🥋 Weighted Gi: Weapons start weighed down, then fly once the weights come off')}
@@ -15991,6 +16013,57 @@ async function handleInviteLink(){
       try{await navigator.clipboard.writeText(link);msg.textContent='Copied! Paste it to '+f.tag+'.'}catch(e){msg.innerHTML='<textarea readonly rows="3" style="width:100%">'+esc(link)+'</textarea>'}}};
 }
 window.addEventListener('hashchange',handleInviteLink);setTimeout(handleInviteLink,300);
+/*UNSLOP-1217-JS-START*/
+// Unslop pass (Max 2026-12-17): pair outlines from shop offers, ink stamp for
+// newly found hidden pairs (queued until the fight is over so the fight centre stays clear). No text pops up during fights.
+const UNS={seen:new WeakSet(),stampQ:[],busy:false};
+function unsMotion(){return SET.anim==='full'&&!(typeof reduceMotion==='function'&&reduceMotion())}
+function unsKnownPairsWith(d,others){const seen=new Set(resonanceFound());return RESONANCES.filter(r=>seen.has(r.id)&&others.some(x=>(pairIs(d,r.a)&&pairIs(x,r.b))||(pairIs(d,r.b)&&pairIs(x,r.a))))}
+function unsShopOffer(inst){return !!(S&&S.phase==='merchant'&&S.merchant&&S.merchant.items&&S.merchant.items.includes(inst))}
+// Pair outlines: hovering a shop offer outlines the board/stash items it makes a known pair with, and hovering an owned item
+// outlines matching offers. Offers that would complete a known pair with something you own carry a small link mark.
+function unsOwned(){return [...(S.board||[]),...(S.stash||[])]}
+function unsMarkReady(){
+ if(!S||S.phase!=='merchant'||!S.merchant)return;const own=unsOwned().map(x=>ITEMS[x.id]).filter(Boolean);
+ for(const c of document.querySelectorAll('.card[data-drag="shop"]')){const inst=TTI.get(+c.dataset.tt);if(inst&&ITEMS[inst.id])c.classList.toggle('uns-pair-ready',unsKnownPairsWith(ITEMS[inst.id],own).length>0)}
+}
+const _unsShowKnown=showKnownResonance;
+showKnownResonance=function(inst){
+ _unsShowKnown(inst);if(SCREEN!=='run'||!S||!inst||!ITEMS[inst.id])return;const d=ITEMS[inst.id];
+ const shopCards=[...document.querySelectorAll('.card[data-drag="shop"]')],ownCards=[...document.querySelectorAll('.board .card[data-drag="inv"],.stash .card[data-drag="inv"]')];
+ const fromShop=unsShopOffer(inst),targets=fromShop?ownCards:(unsOwned().includes(inst)?shopCards:[]);
+ for(const c of targets){const o=TTI.get(+c.dataset.tt);if(!o||o===inst||!ITEMS[o.id])continue;if(unsKnownPairsWith(d,[ITEMS[o.id]]).length){c.classList.add('connection-pair');if(fromShop&&!S.board.includes(o))c.classList.add('connection-pair-stashed')}}
+};
+// Where the stamp may land: only empty space (Max 12-17: nothing may appear over important text).
+// 1) the wider page margin beside the board, 2) the empty board slots right of the last item, else null.
+function unsStampSpot(){
+ const bd=document.querySelector('.board[data-drop]'),col=document.querySelector('.runwrap');if(!bd||!col)return null;
+ const br=bd.getBoundingClientRect(),cr=col.getBoundingClientRect(),cy=Math.max(90,Math.min(innerHeight-90,br.top+br.height/2));
+ const L=cr.left,R=innerWidth-cr.right;if(Math.max(L,R)>=170){const w=Math.max(L,R)-18;return {x:R>=L?cr.right+(R/2):L/2,y:cy,w}}
+ let edge=br.left;for(const c of bd.querySelectorAll('.card'))edge=Math.max(edge,c.getBoundingClientRect().right);
+ const free=br.right-edge;if(free>=230&&br.bottom>0&&br.top<innerHeight)return {x:edge+free/2,y:cy,w:Math.min(free-24,420)};return null;
+}
+function unsStamp(){
+ if(UNS.busy||!UNS.stampQ.length||SCREEN==='combat')return;const r=UNS.stampQ.shift();
+ const spot=unsStampSpot();if(!spot){if(typeof toast==='function')toast(`Hidden pair found: ${r.name}. ${r.desc}`);setTimeout(unsStamp,2400);return}
+ UNS.busy=true;
+ const el=document.getElementById('uns-stamp')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'uns-stamp'}));el.setAttribute('role','status');
+ el.innerHTML=`<div class="sb"><div class="s1">Hidden pair found</div><div class="s2">${esc(r.name)}</div><div class="s3">${esc(r.desc)}</div></div>`;
+ el.style.left=spot.x+'px';el.style.top=spot.y+'px';el.style.width=spot.w+'px';el.style.display='block';
+ const fin=()=>{el.style.display='none';UNS.busy=false;setTimeout(unsStamp,200)};
+ const T=k=>`translate(-50%,-50%) rotate(-4deg) scale(${k})`;
+ if(!unsMotion()||!el.animate){setTimeout(fin,3200);return}
+ el.animate([{transform:T(1.6),opacity:0},{transform:T(.97),opacity:1,offset:.08},{transform:T(1),opacity:1,offset:.12},{transform:T(1),opacity:1,offset:.88},{transform:T(1),opacity:0}],{duration:3400,easing:'ease-out'}).finished.catch(()=>{}).then(fin);
+}
+function unsFound(r){if(!r||UNS.stampQ.some(x=>x.id===r.id))return;UNS.stampQ.push(r);setTimeout(unsStamp,SCREEN==='combat'?0:80)}
+const _unsRender=render;
+render=function(){
+ const r=_unsRender.apply(this,arguments);
+ try{document.body.classList.toggle('uns-run',SCREEN==='run');document.body.classList.toggle('uns-panelmode',typeof usePanel==='function'&&usePanel());
+  if(SCREEN==='run'&&S&&S.phase==='merchant'&&S.merchant){unsMarkReady();}
+  if(SCREEN!=='combat'&&UNS.stampQ.length)setTimeout(unsStamp,350)}catch(e){}
+ return r};
+/*UNSLOP-1217-JS-END*/
 </script>
 <script src="ghost-sync.js" defer></script>
 <script src="collection-browser.js" defer></script>
