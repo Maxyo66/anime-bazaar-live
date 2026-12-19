@@ -10733,7 +10733,7 @@ function baseFxText(fx,inst){
     case 'cleanseBurn':return `"Rest in the flames": remove your Burn`;
     case 'vulcanCharge':return `${kw('Charge')} the item to its right ${fx.v}s (${fx.tool}s if it is a Tool: Company 8's engineer)`;
     case 'fuukoDouble':return `Her touch triggers Unluck: your next self-damage banks double Unluck`;
-    case 'blockFirst':return `Sand decoy: the first enemy hit of the fight is blocked`;
+    case 'blockFirst':return `${({iggy:'Sand decoy: ',tatiana:'Untouchable: '})[inst&&inst.id]||''}${inst&&({iggy:1,tatiana:1})[inst.id]?'the':'The'} first enemy hit of the fight is blocked`; // the owner 12-19: only Iggy's The Fool makes sand decoys (Guts said it too)
     case 'coinCharge':return `${kw('Charge')} the Weapon to its right ${fx.v}s (${fx.rail}s if it is a Railgun: it's her ammo)`;
     case 'teleport':return `Teleport: the first Weapon she Hastes each fight counts twice toward the 3rd-activation discharge`;
     case 'nextSpellDouble':return `He prepared this in advance: your next damaging Spell hits once more`;
