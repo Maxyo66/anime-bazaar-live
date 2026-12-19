@@ -794,14 +794,16 @@ MV.chichi=(K,me)=>{
 // punch, coils around the enemy and rises into the sky with them caught in its body.
 MV.dragon_fist=(K,me,foe)=>{const tw=K.toward(me);const start=me.pos.clone(),end=foe.pos.clone().add(K.V(0,0,-tw*.6));me.flags.hold=K.now()+1.7;K.pose(me,{aR:-1.6,aL:.6,lean:.3},.9);
  K.add(K.group(),(e)=>{me.pos.lerpVectors(start,end,ease(clamp01(e.t/.3)));return e.t<.3});
- const GOLD=0xf2c230,DARK=0xc98e1a,N=22;const segs=[];for(let i=0;i<N;i++){const s=.55*(1-i/N*.6);const m=K.box(s,s,s*1.2,i%2?GOLD:DARK);const fin=K.box(.03,s*.6,s*.5,0xe85a2a,0,s*.6,0);m.add(fin);segs.push(m);K.s.fxRoot.add(m)}
+ const GOLD=0xf2c230,DARK=0xc98e1a,N=22;const segs=[];for(let i=0;i<N;i++){const s=.55*(1-i/N*.6);const m=K.box(s,s,s*1.2,i%2?GOLD:DARK);m.userData.d=s*1.2;const fin=K.box(.03,s*.6,s*.5,0xe85a2a,0,s*.6,0);m.add(fin);segs.push(m);K.s.fxRoot.add(m)}
  const head=K.group(K.box(.42,.32,.5,GOLD,0,0,0),K.box(.34,.12,.34,0xe8b02a,0,-.16,.2),K.box(.08,.06,.02,0xd8102a,-.13,.08,.25),K.box(.08,.06,.02,0xd8102a,.13,.08,.25));
  for(const s of [-1,1]){const h=K.cone(.05,.4,0xfff1c8,s*.14,.28,-.12,4);h.rotation.x=-.9;const w=K.box(.02,.02,.55,0xfff1c8,s*.18,-.05,.4);w.rotation.y=s*.4;head.add(h,w)}head.scale.setScalar(1.5);K.s.fxRoot.add(head);
  const c=()=>foe.pos.clone();const P=u=>{if(u<.25){const k=u/.25;return end.clone().add(K.V(0,1,0)).lerp(c().add(K.V(0,1,tw*1.2)),k)}const k=(u-.25)/.75,a=k*Math.PI*3.2;return c().add(K.V(Math.sin(a)*1.15,1+k*2.6,Math.cos(a)*1.15*tw))};
  const tmp=K.V();K.add(head,(e)=>{const t=e.t-.28;if(t<0){head.visible=false;segs.forEach(s=>s.visible=false);return true}const u=t/1.4;
   if(!e.hit){e.hit=1;K.impact(.16,2.4);K.ring(K.chest(foe),0xffe27a,2,.4,.6);foe.vel.y+=3;foe.hover=1.6}
   head.visible=u<1.15;const hp=P(Math.min(1.1,u));head.position.copy(hp);tmp.copy(P(Math.min(1.1,u+.02)));head.lookAt(tmp);
-  segs.forEach((s,i)=>{const uu=u-.03*(i+1);s.visible=uu>0&&uu<1.1;if(s.visible){s.position.copy(P(uu));tmp.copy(P(uu+.02));s.lookAt(tmp)}});
+  // GAPS-1219 (the owner 12-19, the Rinkaku tails "look like a bunch of dots"; the same here): the body follows a ~25 m spiral, so
+  // the scales sat ~0.7 m apart with gaps between them. Each scale now stretches from its spot to the one ahead of it.
+  segs.forEach((s,i)=>{const uu=u-.03*(i+1);s.visible=uu>0&&uu<1.1;if(s.visible){const a=P(uu),b2=P(Math.min(1.1,uu+.03)),L=a.distanceTo(b2);s.position.copy(a).lerp(b2,.5);s.lookAt(b2);s.scale.z=Math.max(1,L*1.15/s.userData.d)}});
   if(u>1.15){segs.forEach(s=>{K.s.fxRoot.remove(s);s.geometry.dispose()});foe.hover=0;return false}return true});
  K.at(1.75,()=>{foe.hover=0});return .3};
 // Master Roshi: the old master hobbles in on his cane, throws off the act and bulks up into his huge MAX POWER form

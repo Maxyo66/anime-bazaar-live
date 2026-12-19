@@ -688,6 +688,7 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  // Finishers, KO'd bodies and moves that really grab or carry (K.flag(f,'touch',dur)) are left alone
  sepStep(s);
  // a held blade never runs through its holder (stage/sword.js); after the moves' own updaters so it sees the final pose
+ try{bodySep(s)}catch(e){}
  if(window.STAGE3D.bladeGuard)for(const k of ['a','b']){window.STAGE3D.bladeGuard(s.f[k]);window.STAGE3D.hangStep(s.f[k]);if(window.STAGE3D.fistStep)window.STAGE3D.fistStep(s.f[k]);window.STAGE3D.armGround(s.f[k])}
  // nobody goes through the floor: a finished loser's tumbling/lying body (and any rolled or flipped fighter) is lifted so
  // its lowest visible point stays on the ground (a move that really sinks someone into a hole sets flags.sinkOK)
@@ -986,6 +987,24 @@ function unfight(s,moved){const T=s.T,BOX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,
   if(pc.i>=0){m3.setFromMatrix4(inv.copy(m.matrixWorld).invert());const lo=off.clone().applyMatrix3(m3);m.getMatrixAt(pc.i,M);M.elements[12]+=lo.x;M.elements[13]+=lo.y;M.elements[14]+=lo.z;m.setMatrixAt(pc.i,M);m.instanceMatrix.needsUpdate=true}
   else{m3.setFromMatrix4(inv.copy(m.parent.matrixWorld).invert());m.position.add(off.clone().applyMatrix3(m3));m.updateMatrix();m.updateMatrixWorld(true)}}
  s.unfought+=fights.length;return new Set([...later.keys()].map(p=>p.id))}
+// BODYSEP-1219 (the owner 12-19: "elephant hakkushon clips through the enemy", "auras scale clips through herself"; standing rule:
+// no skill may clip through a body). A sweep of every move (tools/stage_clip_sweep.cjs) found ~60 where a body ended up
+// inside another: a summoned friend (Kenpachi, Genos, a clone) or the attacker walking right into the enemy's spot, or a
+// big summon standing on top of them. After the moves have placed everyone each frame, any two bodies that overlap are
+// eased apart until they just touch: a summon is moved off the fighter, and between the two fighters the one that came
+// in (farther from its home spot) steps back. Bodies at clearly different heights (one leaping over) are left alone.
+let BSV=null;
+function bodySep(s){BSV=BSV||new s.T.Vector3();const F=[s.f.a,s.f.b],rad=h=>.24*Math.min(3,Math.max(1,(h||1.75)/1.75));
+ const pushOff=(px,pz,qx,qz,min)=>{let dx=px-qx,dz=pz-qz,d=Math.hypot(dx,dz);if(d>=min)return null;if(d<1e-4){const o=F[0].pos.x-F[1].pos.x,p=F[0].pos.z-F[1].pos.z,l=Math.hypot(o,p)||1;dx=o/l;dz=p/l;d=1e-4}else{dx/=d;dz/=d}return [dx*(min-d),dz*(min-d)]};
+ const ys=(y,h,y2,h2)=>Math.abs(y-y2)<Math.min(h,h2)*.6;
+ // summoned figures (friends, clones, stands, big summons) against both fighters
+ const helpers=[];for(const root of [s.scene,s.fxRoot])for(const o of root.children)if(o.userData&&o.userData.fighter&&o.visible&&o!==F[0].o&&o!==F[1].o&&!o.userData.noSep)helpers.push(o);
+ for(const o of helpers){o.getWorldPosition(BSV);const h=o.userData.h||1.75;for(const f of F){if(!f.o.visible||f.flags.gone)continue;if(!ys(BSV.y,h,f.pos.y,f.h))continue;
+   const p=pushOff(BSV.x,BSV.z,f.pos.x,f.pos.z,rad(h)+rad(f.h));if(!p)continue;o.position.x+=p[0];o.position.z+=p[1];BSV.x+=p[0];BSV.z+=p[1];if(!o.matrixAutoUpdate)o.updateMatrix()}}
+ // the two fighters against each other: whoever came in steps back
+ const [a,b]=F;if(a.o.visible&&b.o.visible&&!a.flags.gone&&!b.flags.gone&&ys(a.pos.y,a.h,b.pos.y,b.h)){
+  const da=a.pos.distanceTo(a.home),db=b.pos.distanceTo(b.home),[m,o]=da>=db?[a,b]:[b,a],p=pushOff(m.pos.x,m.pos.z,o.pos.x,o.pos.z,rad(a.h)+rad(b.h));
+  if(p){m.pos.x+=p[0];m.pos.z+=p[1];m.o.position.x=m.pos.x;m.o.position.z=m.pos.z}}}
 // ---------- context handed to figures, grounds and moves ----------
 function makeK(s){const T=s.T;const K={T,s};
  K.M=c=>s.mat(c);

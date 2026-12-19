@@ -247,10 +247,16 @@ MV.poison_cooking=(K,me,foe)=>{hold(K,me,1.5);const pl=K.group(K.cyl(.15,.12,.02
   K.at(.3,()=>{const c=K.chest(foe).add(K.V(0,.35,0));K.impact(.06,1.4);burst(K,c,0x8a3aaa,12,1.8,.5,.07);for(let i=0;i<5;i++)K.at(i*.1,()=>{const s=egg(K,.12,0x8a3aaa,c.x,c.y,c.z);s.material=K.BM(0x6a2a8a,.5);s.material.depthWrite=false;K.add(s,(e)=>{s.position.y+=e.dt*.6;s.scale.setScalar(1+e.t*2);s.material.opacity=.5*(1-e.t/.7);return e.t<.7})});K.pose(foe,{look:-.3,aR:-1.4,aRz:-.4,aRf:-2.0,aL:-1.4,aLz:.4,aLf:-2.0,lean:-.1},.7)})});return .85};
 // Kakuja (Tokyo Ghoul): Kaneki's kakuja: crimson armoured kagune tendrils with segmented centipede-like plates burst
 // from the hero's lower back, whip over and spear the enemy; the hero feeds on it (regen)
-function kagTail(K,n,col,col2){const g=K.group(),seg=[];for(let i=0;i<n;i++){const r=.09*(1-i/n*.6);const s=egg(K,r,i%2?col:col2,0,0,0,1,1,1.6);g.add(s);seg.push(s)}return {g,seg}}
+function kagTail(K,n,col,col2){const g=K.group(),seg=[];for(let i=0;i<n;i++){const r=.09*(1-i/n*.6);const s=egg(K,r,i%2?col:col2,0,0,0,1,1,1.6);s.userData.r=r;g.add(s);seg.push(s)}return {g,seg}}
+// GAPS-1219 (the owner 12-19: "rinkaku kagunes animation is missing parts of the tails, it looks like a bunch of dots"): the
+// moves lay the scales out as points along a curve up to ~5 m long, but each scale was only ~0.1-0.3 m, so the tail
+// broke into separate beads. Each scale now spans the stretch from the point before it to its own point (a little
+// overlap), so the tail is one unbroken scaled rope however far it reaches.
+function kagBridge(T){const P=T.seg.map(s=>s.position.clone());for(let i=1;i<P.length;i++){const s=T.seg[i],a=P[i-1],b=P[i],L=a.distanceTo(b);
+  s.position.copy(a).lerp(b,.5);if(L>1e-4)s.lookAt(a);s.scale.z=Math.max(1.6,L*1.2/(2*s.userData.r))}}
 MV.kakuja=(K,me,foe)=>{hold(K,me,1.8);const d=dirTo(me,foe),sd=sideOf(d);K.pose(me,{crouch:.35,lean:.3,aR:-.6,aRz:.5,aL:-.6,aLz:-.5,look:.1},1.8);const tails=[0,1,2].map(()=>kagTail(K,18,0xb01020,0x5a0810));
  tails.forEach((T,j)=>prop(K,T.g,1.6,(e)=>{const root=me.pos.clone().addScaledVector(d,-.32).setY(1.0),tg=K.chest(foe).add(K.V(0,(j-1)*.15,0)),k=ease(clamp01((e.t-.15-j*.08)/.35)),bk=clamp01((e.t-1.05)/.4),r=k*(1-bk);
-  T.seg.forEach((s,i)=>{const u=i/(T.seg.length-1);const up=root.clone().addScaledVector(sd,(j-1)*.5*u).add(K.V(0,Math.sin(u*Math.PI)*1.3,0)).addScaledVector(d,-.7*Math.sqrt(u));const C=root.clone().add(K.V(0,2.2,0)).addScaledVector(d,-.3).addScaledVector(sd,(j-1)*.7);const hit=root.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(C,2*u*(1-u)).addScaledVector(tg,u*u);s.position.copy(up.lerp(hit,r));if(i)s.lookAt(T.seg[i-1].position)})}));
+  T.seg.forEach((s,i)=>{const u=i/(T.seg.length-1);const up=root.clone().addScaledVector(sd,(j-1)*.5*u).add(K.V(0,Math.sin(u*Math.PI)*1.3,0)).addScaledVector(d,-.7*Math.sqrt(u));const C=root.clone().add(K.V(0,2.2,0)).addScaledVector(d,-.3).addScaledVector(sd,(j-1)*.7);const hit=root.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(C,2*u*(1-u)).addScaledVector(tg,u*u);s.position.copy(up.lerp(hit,r))});kagBridge(T)}));
  K.at(.55,()=>{const c=K.chest(foe);K.impact(.12,2.6);spray(K,c,0x9a1020,1.6);K.knock(foe,.3,.05)});K.at(1.0,()=>healGlow(K,me,0xc01020,0,.5,.3));K.at(1.6,()=>K.pose(me,REST,.3));return .55};
 // Berserker Armor (Berserk): the cursed armour closes over the hero: dark plates and the snarling wolf-snouted helm
 // with glowing red eyes; it drives them in a frenzy of heavy blows, ignoring wounds
@@ -504,7 +510,7 @@ MV.summon_scroll=(K,me,foe)=>{hold(K,me,1.9);const [cr,cf]=camAxes(K);const P=me
 // tips; they whip in together and crush the enemy (more per food; self damage)
 MV.kagune=(K,me,foe)=>{hold(K,me,1.7);const d=dirTo(me,foe),sd=sideOf(d);K.pose(me,{crouch:.2,lean:.25,aR:-.5,aRz:.4,aL:-.5,aLz:-.4,look:.1},1.4);const tails=[0,1,2,3].map(()=>kagTail(K,16,0xc81828,0xe0283a));
  tails.forEach((T,j)=>prop(K,T.g,1.5,(e)=>{const root=me.pos.clone().addScaledVector(d,-.32).setY(.95),k=ease(clamp01((e.t-.15)/.35)),bk=clamp01((e.t-1.0)/.4),r=k*(1-bk),off=(j-1.5)*.35;
-  T.seg.forEach((s,i)=>{const u=i/(T.seg.length-1);const up=root.clone().addScaledVector(sd,off*u*2).add(K.V(0,u*1.5,0)).addScaledVector(d,-.6*Math.sqrt(u));const C=root.clone().add(K.V(0,2.2,0)).addScaledVector(d,-.3).addScaledVector(sd,off*1.8);const hit=root.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(C,2*u*(1-u)).addScaledVector(K.chest(foe),u*u);s.position.copy(up.lerp(hit,r));if(i)s.lookAt(T.seg[i-1].position)})}));
+  T.seg.forEach((s,i)=>{const u=i/(T.seg.length-1);const up=root.clone().addScaledVector(sd,off*u*2).add(K.V(0,u*1.5,0)).addScaledVector(d,-.6*Math.sqrt(u));const C=root.clone().add(K.V(0,2.2,0)).addScaledVector(d,-.3).addScaledVector(sd,off*1.8);const hit=root.clone().multiplyScalar((1-u)*(1-u)).addScaledVector(C,2*u*(1-u)).addScaledVector(K.chest(foe),u*u);s.position.copy(up.lerp(hit,r))});kagBridge(T)}));
  K.at(.5,()=>{const c=K.chest(foe);K.impact(.14,2.8);spray(K,c,0x9a1020,1.4);K.knock(foe,.4,.1)});return .5};
 // Medical Pod (Dragon Ball): the Saiyan healing tank: the hero floats in a glass pod of green fluid with a breathing
 // mask, bubbles rising, then it drains and they step out restored (heal + regen)

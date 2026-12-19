@@ -45,6 +45,13 @@ F.aura={height:1.62,build:K=>{const {g,b}=shinobi(K,{top:DRESS,pants:DRESSD,slee
  // the scale, hanging from her left hand by its top ring
  // she carries the scale hanging from her fist by its top ring, so it always hangs straight down whatever her arm does
  const sc=scale(K,1);sc.position.set(0,-.42,.02);b.aLf.add(sc);b.scale=sc;
+ // CLIP-1219 (the owner 12-19: "auras scale clips through herself"): the beam used to turn with her forearm, so when she lifted
+ // it before her (or let it hang at her side) one pan swung through her chest or legs. The scale now hangs from her hand
+ // upright with its beam always crosswise to the line from her body to her hand, so both pans stay out beside her.
+ {const T=K.T,hp=new T.Vector3(),gp=new T.Vector3(),pq=new T.Quaternion(),wq=new T.Quaternion(),Y=new T.Vector3(0,1,0),own=sc.updateMatrixWorld.bind(sc);
+  sc.updateMatrixWorld=function(force){const P=sc.parent;if(P){hp.copy(sc.position).applyMatrix4(P.matrixWorld);gp.setFromMatrixPosition(g.matrixWorld);const dx=hp.x-gp.x,dz=hp.z-gp.z;
+    const yaw=dx*dx+dz*dz>.0025?Math.atan2(dx,dz):g.rotation.y+Math.PI/2;P.matrixWorld.decompose(hp,pq,gp);wq.setFromAxisAngle(Y,yaw);sc.quaternion.copy(pq.invert()).multiply(wq);sc.matrixWorldNeedsUpdate=true;force=true}
+   return own(force)}}
  {const q=new K.T.Quaternion(),q2=new K.T.Quaternion(),up=sc.updateMatrixWorld.bind(sc);sc.updateMatrixWorld=function(f){if(this.parent){this.parent.getWorldQuaternion(q);g.getWorldQuaternion(q2);this.quaternion.copy(q.invert().multiply(q2))}up(f)}}g.userData.b=b;return g}};
 
 // ---------- headless soldier ----------

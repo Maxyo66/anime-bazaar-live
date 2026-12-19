@@ -163,11 +163,19 @@ MV.gift_horn=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);
 // head and he lumbers off
 MV.gift_club=(K,me,foe)=>{const o0=me.o;hold(K,me,3.0);
  const f=fwd(K,me),sd=beside(K,me,foe,1).sub(me.pos).setY(0).normalize();
- const to=foe.pos.clone().addScaledVector(f,-1.45).addScaledVector(sd,.2).setY(0),from=to.clone().addScaledVector(sd,3.2).addScaledVector(f,-1.4);
+ const to=foe.pos.clone().addScaledVector(f,-2.8).addScaledVector(sd,.2).setY(0),from=to.clone().addScaledVector(sd,3.2).addScaledVector(f,-1.4);
  const n=spawn(K,'gift_eleph',from,K.toward(me));n.full=true;n.pose={...REST};enterRun(K,n,from,to,.05,.75);const B=n.b,tr=B.trunk;
  const look=()=>{const d=foe.pos.clone().sub(n.o.position);n.o.rotation.y=Math.atan2(d.x,d.z)};
- const bend=(fn)=>tr.forEach((s,i)=>s.rotation.x=fn(i));const ears=(a)=>B.ears&&B.ears.forEach((e,i)=>e.rotation.y=(i?1:-1)*a);
- const rest=i=>i<4?-.05:-.12,up=i=>i===0?-.9:-.32,down=i=>i===0?-1.2:(i<6?-.06:.08),aim=i=>i===0?-1.35:-.04;
+ let bend=(fn)=>tr.forEach((s,i)=>s.rotation.x=fn(i));const ears=(a)=>B.ears&&B.ears.forEach((e,i)=>e.rotation.y=(i?1:-1)*a);
+ const rest=i=>i<4?-.05:-.12,up=i=>i===0?-.9:-.32,down=i=>i===0?-1.2:(i<6?-.06:.3),aim=i=>i===0?-1.35:-.04;
+ // CLIP-1219 (the owner 12-19: "elephant hakkushon clips through the enemy"): he used to square up 1.45 m away with a trunk
+ // about 2.4 m long, so it ran straight through the enemy's head and on past them. He now stands 2.8 m off, the club
+ // curls its end down onto them, and after every pose the trunk curls its outer rings down and back
+ // until no ring is inside the enemy's body, so the club lands on top of them and the sneeze stops at their face.
+ const wp=new K.T.Vector3();const inBody=()=>{n.o.updateMatrixWorld(true);const top=foe.pos.y+foe.h*1.02+.2;
+  for(const s of tr.concat(B.tip?[B.tip]:[])){s.getWorldPosition(wp);const dx=wp.x-foe.pos.x,dz=wp.z-foe.pos.z;if(wp.y<top&&wp.y>foe.pos.y-.05&&dx*dx+dz*dz<.36*.36)return true}return false};
+ const clear=()=>{for(let k=0;k<16&&inBody();k++)for(let i=3;i<tr.length;i++)tr[i].rotation.x+=.07};
+ const bend0=bend;bend=fn=>{bend0(fn);clear()};
  let from0=rest;const lerpB=(a,c,k)=>bend(i=>a(i)+(c(i)-a(i))*k);
  K.add(K.group(),(e)=>{if(!n.o.parent)return false;const t=e.t;if(t>.8&&t<2.7)look();
   if(t>.8&&t<1.2){const k=ease((t-.8)/.4);lerpB(rest,up,k);n.pose={...REST,lean:-.2*k,look:.35*k}}
