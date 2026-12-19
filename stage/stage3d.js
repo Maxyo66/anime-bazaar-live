@@ -21,13 +21,13 @@ S3.active=()=>!!st;
 // ---------- mount / unmount ----------
 S3.mount=function(el,cfg){
  S3.unmount();const T=window.THREE;if(!T)return false;
- const cv=document.createElement('canvas');cv.className='s3-cv';cv.setAttribute('aria-hidden','true');el.appendChild(cv);
+ const cv=document.createElement('canvas');cv.className=cfg.smooth?'s3-cv s3-smooth':'s3-cv';cv.setAttribute('aria-hidden','true');el.appendChild(cv);
  const pops=document.createElement('div');pops.className='s3-pops';el.appendChild(pops);
  let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'low-power'});R.debug.checkShaderErrors=false}catch(e){cv.remove();pops.remove();return false}
- R.shadowMap.enabled=true;R.shadowMap.type=T.BasicShadowMap;R.setPixelRatio(1);
+ R.shadowMap.enabled=true;R.shadowMap.type=cfg.smooth?T.PCFSoftShadowMap:T.BasicShadowMap;R.setPixelRatio(1);
  const scene=new T.Scene();
  const grad=new T.DataTexture(new Uint8Array(TOON),3,1,T.RedFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;
- const LU={abT:{value:0},abCloud:{value:0},abCS:{value:.11},abCO:{value:new T.Vector2(3.1,7.7)},abSunXZ:{value:new T.Vector2()},abRimDir:{value:new T.Vector2(-.7,.7)},abRimCol:{value:new T.Color(0,0,0)},abWind:{value:new T.Vector2()},
+ const LU={abT:{value:0},abCloud:{value:0},abCS:{value:.11},abSoft:{value:cfg.smooth?.05:0},abCO:{value:new T.Vector2(3.1,7.7)},abSunXZ:{value:new T.Vector2()},abRimDir:{value:new T.Vector2(-.7,.7)},abRimCol:{value:new T.Color(0,0,0)},abWind:{value:new T.Vector2()},
   // LOOK2-1214: fighters' feet (grass bends away), practical lights from the arena's own lamps and fires, ground-contact
   // shade on props, leaf backlight
   abFP:{value:[new T.Vector4(0,0,0,0),new T.Vector4(0,0,0,0)]},abPL:{value:[new T.Vector4(0,-99,0,1),new T.Vector4(0,-99,0,1)]},abPC:{value:[new T.Color(0,0,0),new T.Color(0,0,0)]},abAO:{value:0},abBack:{value:0},
@@ -36,14 +36,14 @@ S3.mount=function(el,cfg){
  const mats={},mkT=(c,v)=>{const m=new T.MeshToonMaterial({color:c,gradientMap:grad});m.userData.abKey=c;return lookMat({LU},m,v)},mat=c=>mats[c]||(mats[c]=mkT(c)),matV=(c,v)=>mats[v+':'+c]||(mats[v+':'+c]=mkT(c,v));
  const cam=new T.OrthographicCamera(-1,1,1,-1,.1,100);
  const camBase=new T.Vector3(),camRight=new T.Vector3(),camUp=new T.Vector3();
- const sun=new T.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.002;sun.shadow.normalBias=.09;Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});
+ const sun=new T.DirectionalLight(0xffffff,1);sun.castShadow=true;sun.shadow.mapSize.set(cfg.smooth?4096:1024,cfg.smooth?4096:1024);sun.shadow.bias=-.002;sun.shadow.normalBias=.09;Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:60});
  const hemi=new T.HemisphereLight(0xffffff,0x444444,.5);scene.add(sun,sun.target,hemi);
  // two coloured lights kept in the scene from the start (intensity 0) so energy moves can light up the stage around them
  // without adding lights mid-fight (that would recompile every shader and hitch)
  const lamps=[0,1].map(()=>{const l=new T.PointLight(0xffffff,0,7,1.4);scene.add(l);return {l,until:0}});
  const world=new T.Group(),fxRoot=new T.Group(),decals=new T.Group();scene.add(world,decals,fxRoot);
  st={T,el,cv,pops,R,scene,cam,camBase,camRight,camUp,sun,hemi,lamps,world,fxRoot,decals,mat,matV,mats,grad,cfg,LU,
-  t:0,timers:[],FX:[],POPS:[],AMB:[],stop:0,shake:0,run:true,raf:0,last:performance.now(),unit:.02,rm:!!cfg.reducedMotion,fine:cfg.fine!==false,flags:{}};
+  t:0,timers:[],FX:[],POPS:[],AMB:[],stop:0,shake:0,run:true,raf:0,last:performance.now(),unit:.02,rm:!!cfg.reducedMotion,fine:cfg.fine!==false,smooth:!!cfg.smooth,flags:{}};
  const K=st.K=makeK(st);
  st.groundId=S3.grounds[cfg.ground]?cfg.ground:"market";(S3.grounds[cfg.ground]||S3.grounds.market)(K);
  world.updateMatrixWorld(true);world.traverse(o=>{o.matrixAutoUpdate=false});world.matrixWorldAutoUpdate=false; // static scenery: no per-frame matrix work
@@ -96,12 +96,17 @@ S3.unmount=function(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.ra
  s.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ML=Array.isArray(o.material)?o.material:[o.material];for(const q of ML)if(!Object.values(s.mats).includes(q))q.dispose()}});
  for(const m of Object.values(s.mats))m.dispose();for(const m of s.warm||[])m.dispose();s.grad.dispose();if(s.post){s.post.rt.dispose();s.post.q.geometry.dispose();s.post.q.material.dispose()}s.R.dispose();s.cv.remove();s.pops.remove()};
 function wake(){if(!st)return;const want=st.vis&&!document.hidden;if(want&&!st.run){st.run=true;st.last=performance.now();st.raf=requestAnimationFrame(frame)}else if(!want)st.run=false}
+// SMOOTH-1218 (Max 12-18: "i thought these models were 3d" ... "no pixels"): cfg.smooth draws the stage at full resolution,
+// up to 2x supersampled for clean edges, instead of ~180 pixels tall blown up. s.unit stays the OLD stage pixel either way,
+// so camera shake and everything else tuned in stage pixels keeps its size on screen. The frame governor lowers the
+// supersampling on slow devices (qualSet). Settings > "Pixel look" brings the old picture back.
+function smoothScale(W,H){const lvl=st.q?st.q.lvl:0;return lvl>2?Math.min(1,Math.sqrt(1.1e5/(W*H))):Math.max(1,Math.min([2,1.25,1][lvl]||1,Math.sqrt(3.7e6/(W*H))))}
 function size(){if(!st)return;const W=st.el.clientWidth,H=st.el.clientHeight;if(!W||!H)return;const target=st.fine?(H>420?180:150):100;
- const f=Math.max(1,Math.round(H/target)),fw=Math.ceil(W/f),fh=Math.ceil(H/f);st.R.setSize(fw,fh,false);if(st.post){st.post.rt.setSize(fw,fh);st.post.q.material.uniforms.tx.value.set(1/fw,1/fh)}
+ const f0=Math.max(1,Math.round(H/target)),f=st.smooth?1/smoothScale(W,H):f0,fw=Math.ceil(W/f),fh=Math.ceil(H/f),k=st.smooth?Math.max(1,fh/480):1;st.R.setSize(fw,fh,false);if(st.post){st.post.rt.setSize(fw,fh);st.post.q.material.uniforms.tx.value.set(k/fw,k/fh)}
  const gz=st.gz||1;let hh=3.05;const asp=fw/fh;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;
  // the view's height offset moves in whole stage pixels from the original 1.95, so every figure keeps its old pixel grid
  // alignment (a part-pixel shift changes which fine parts land on a pixel: tests/stage_speckle.cjs)
- const c=st.cam,un=2*hh/fh,oy=1.95*gz-Math.round((1.95-S3.CAMY)*gz/un)*un;c.left=-hh*asp;c.right=hh*asp;c.top=hh+oy;c.bottom=-hh+oy;c.updateProjectionMatrix();st.unit=un;st.W=W;st.H=H}
+ const c=st.cam,un=2*hh/Math.ceil(H/f0),oy=1.95*gz-Math.round((1.95-S3.CAMY)*gz/un)*un;c.left=-hh*asp;c.right=hh*asp;c.top=hh+oy;c.bottom=-hh+oy;c.updateProjectionMatrix();st.unit=un;st.W=W;st.H=H}
 // ---------- look (LOOK-1213, Max 12-13: "implement these into the game where possible") ----------
 // Cheap lighting and game-feel layer on top of every arena, all in one place:
 //  - rim light: fighters get a bright edge on their shadow side, like the light line round anime characters, so they
@@ -166,10 +171,10 @@ const LOOK={
  zombietown:{grade:{tint:[.97,.99,1.04],sat:.94,con:1.05,lift:[.01,.02,.04]},cloud:0}};
 S3.LOOK=LOOK;
 const LOOK_VS_HEAD='#include <common>\nuniform float abT;uniform vec2 abWind;uniform vec4 abFP[2];varying vec3 vAbW;varying vec3 vAbN;';
-const LOOK_FS_HEAD='#include <common>\nuniform float abCloud,abCS,abT,abAO,abBack;uniform vec2 abCO,abSunXZ,abRimDir;uniform vec3 abRimCol;uniform vec4 abPL[2];uniform vec3 abPC[2];uniform vec4 abGobo,abGoboB;uniform vec3 abGoboC,abFillC,abFillD;varying vec3 vAbW;varying vec3 vAbN;\n'+
+const LOOK_FS_HEAD='#include <common>\nuniform float abCloud,abCS,abSoft,abT,abAO,abBack;uniform vec2 abCO,abSunXZ,abRimDir;uniform vec3 abRimCol;uniform vec4 abPL[2];uniform vec3 abPC[2];uniform vec4 abGobo,abGoboB;uniform vec3 abGoboC,abFillC,abFillD;varying vec3 vAbW;varying vec3 vAbN;\n'+
  'float abH(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}\n'+
  'float abN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(abH(i),abH(i+vec2(1,0)),f.x),mix(abH(i+vec2(0,1)),abH(i+vec2(1,1)),f.x),f.y);}\n'+
- 'float abCloudK(){if(abCloud<=0.)return 1.;vec2 p=(vAbW.xz-abSunXZ*vAbW.y)*abCS+abCO;float n=abN(p)*.65+abN(p*2.03+5.3-abCO*1.5)*.35;return 1.-abCloud*step(.585,n);}';
+ 'float abCloudK(){if(abCloud<=0.)return 1.;vec2 p=(vAbW.xz-abSunXZ*vAbW.y)*abCS+abCO;float n=abN(p)*.65+abN(p*2.03+5.3-abCO*1.5)*.35;return 1.-abCloud*(abSoft>0.?smoothstep(.585-abSoft,.585+abSoft,n):step(.585,n));}';
 // LOOK2-1214 colour additions, just before the colour is written:
 //  - practical light (fighters only): the arena's own lanterns, fires and lava light the side of a fighter facing them,
 //    in two toon steps (lit / half lit), fading out over a few metres; steady, never flickering
@@ -224,7 +229,7 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
  try{look2Setup(s,cfg)}catch(e){console.warn('stage look2',e)}
  try{look3Setup(s)}catch(e){console.warn('stage look3',e)}
  // contact shadows: two soft discs under each fighter (outer pale, inner a bit darker), drawn over the floor
- for(const k of ['a','b']){const g=new T.Group();for(const [r,o] of [[.36,.13],[.22,.15]]){const m=new T.Mesh(new T.CircleGeometry(r,14),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.rotation.x=-Math.PI/2;m.castShadow=m.receiveShadow=false;m.userData.acne=1;m.renderOrder=1;g.add(m)}g.userData.amb=1;s.scene.add(g);s.look.shad.push([k,g])}
+ for(const k of ['a','b']){const g=new T.Group();for(const [r,o] of cfg.smooth?[[.42,.04],[.38,.045],[.34,.045],[.29,.045],[.24,.05],[.18,.05]]:[[.36,.13],[.22,.15]]){const m=new T.Mesh(new T.CircleGeometry(r,cfg.smooth?40:14),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.rotation.x=-Math.PI/2;m.castShadow=m.receiveShadow=false;m.userData.acne=1;m.renderOrder=1;g.add(m)}g.userData.amb=1;s.scene.add(g);s.look.shad.push([k,g])}
  // god rays: tall soft shafts behind the fight, slanted along the sun, fading out toward the floor
  if(cfg.rays){const R=cfg.rays,Y=VIEW0.yaw,fw=new T.Vector3(-Math.sin(Y),0,-Math.cos(Y)),rt=new T.Vector3(Math.cos(Y),0,-Math.sin(Y)),tilt=Math.atan2(sp.x*rt.x+sp.z*rt.z,Math.max(1,sp.y))*.8;
   for(let i=0;i<R.n;i++){const w=.7+((i*37)%5)*.22,h=6.5;const g=new T.PlaneGeometry(w,h,1,4);const col=new T.Color(R.c),cols=[];const P=g.attributes.position;for(let j=0;j<P.count;j++){const y=P.getY(j)/h+.5;const k=Math.pow(Math.max(0,y),1.3);cols.push(col.r*k,col.g*k,col.b*k)}g.setAttribute('color',new T.Float32BufferAttribute(cols,3));
@@ -367,15 +372,15 @@ function look3Setup(s){const T=s.T,U=s.LU,L=s.look,c3=LOOK3[s.groundId]||{};L.c3
  // ground mist: one wide quad just above the floor; its shader draws slow drifting blobs in two flat steps (pixel look,
  // no soft gradient bands) and clears a circle round each fighter so feet, shadows and the fight stay readable
  const M=c3.mist;if(M){const col=new T.Color(M.c);const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:false,
-   uniforms:{abT:U.abT,abFP:U.abFP,col:{value:col},k:{value:M.k}},
+   uniforms:{abT:U.abT,abFP:U.abFP,abSoft:U.abSoft,col:{value:col},k:{value:M.k}},
    vertexShader:'varying vec2 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
-   fragmentShader:'uniform float abT,k;uniform vec3 col;uniform vec4 abFP[2];varying vec2 vW;float h(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}'+
+   fragmentShader:'uniform float abT,k,abSoft;uniform vec3 col;uniform vec4 abFP[2];varying vec2 vW;float h(vec2 i){return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453);}'+
     'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'+
     'void main(){vec2 p=vW*.32+vec2(abT*.035,abT*.018);float m=n(p)*.65+n(p*2.1-vec2(abT*.03,0.)+4.7)*.35;'+
     'float cl=0.;for(int i=0;i<2;i++){float r=length(vW-abFP[i].xy);cl=max(cl,abFP[i].w*(1.-smoothstep(.9,2.4,r)));}cl=max(cl,1.-smoothstep(.6,2.,length(vW)));m-=cl*.45;'+
-    'float a=(m>.6?1.:m>.47?.55:0.)*k;if(a<.01)discard;gl_FragColor=vec4(col,a);}'});
+    'float a=(abSoft>0.?smoothstep(.42,.68,m):m>.6?1.:m>.47?.55:0.)*k;if(a<.01)discard;gl_FragColor=vec4(col,a);}'});
   const m=new T.Mesh(new T.PlaneGeometry(34,34),mat);m.rotation.x=-Math.PI/2;m.position.y=.13;m.renderOrder=2;m.castShadow=m.receiveShadow=false;m.userData.acne=1;m.userData.amb=1;m.frustumCulled=false;s.scene.add(m);L.mist=m}
- L.fly=0;s.q={n:0,sum:0,lvl:0,bad:0,t0:0}}
+ L.fly=0;s.q={n:0,sum:0,lvl:0,bad:0,t0:0};if(s.smooth&&S3.smoothLvl>1)qualSet(s,S3.smoothLvl-1)}
 // per step: the mist hides in space views; things thrown or fired across the stage are heard flying past (S3.onFly)
 function look3Step(s,dt){const L=s.look;if(!L||!L.on)return;if(L.mist)L.mist.visible=!s.space&&!s.rm&&!(s.q&&s.q.lvl>0);
  if(!S3.onFly||s.rm||!s.f.a||!s.f.b)return;const A=s.f.a.pos,B=s.f.b.pos,ax=B.x-A.x,az=B.z-A.z,al=Math.hypot(ax,az)||1;
@@ -391,10 +396,13 @@ function look3Step(s,dt){const L=s.look;if(!L||!L.on)return;if(L.mist)L.mist.vis
 // window light, fill, foliage sway, rain ripples. Automated browsers (tests, capture rigs) are never players: skipped
 // there unless S3.qualAuto is set
 S3.qualAuto=null;
-function qualStep(s,raw){const q=s.q;if(!q||!s.look||!s.look.on||q.lvl>=2)return;const auto=S3.qualAuto!=null?S3.qualAuto:!navigator.webdriver;if(!auto)return;
+function qualStep(s,raw){const q=s.q;if(!q||!s.look||!s.look.on||q.lvl>=(s.smooth?3:2))return;const auto=S3.qualAuto!=null?S3.qualAuto:!navigator.webdriver;if(!auto)return;
  if(s.t<1.5||raw<=0||raw>.25||document.hidden)return;q.n++;q.sum+=raw;if(q.sum<1)return;const avg=q.sum/q.n;q.n=0;q.sum=0;
  if(avg>.026){if(++q.bad>=2){q.bad=0;qualSet(s,q.lvl+1)}}else q.bad=0}
-function qualSet(s,lvl){const q=s.q,L=s.look,U=s.LU;if(!q||!L)return;q.lvl=Math.max(q.lvl,Math.min(2,lvl));
+function qualSet(s,lvl){const q=s.q,L=s.look,U=s.LU;if(!q||!L)return;q.lvl=Math.max(q.lvl,Math.min(s.smooth?3:2,lvl));
+ // full-resolution look: each step also draws fewer pixels and a smaller shadow map; step 3 (still slow after step 2) draws as
+ // few pixels as the old pixel look. The next fight of the session starts one step below where this one ended up
+ if(s.smooth){S3.smoothLvl=q.lvl;const n=[4096,2048,1024,1024][q.lvl],sh=s.sun.shadow;if(sh.mapSize.x!==n){sh.mapSize.set(n,n);if(sh.map){sh.map.dispose();sh.map=null}}if(s===st&&!s.closeEnd)size()}
  if(q.lvl>=1){if(s.post)s.post.q.material.uniforms.bloomK.value=0;L.cloud=0;U.abCloud.value=0;for(const r of L.rays){r.o=0;r.m.visible=false}if(L.mist)L.mist.visible=false}
  if(q.lvl>=2){for(const v of U.abPC.value)v.setRGB(0,0,0);L.prac.length=0;L.pracDone=1;U.abGobo.value.x=0;U.abFillC.value.setRGB(0,0,0);U.abWind.value.set(0,0);for(const r of L.ripples||[]){r.m.visible=false;if(r.m.parent)r.m.parent.visible=false}}}
 S3.quality=lvl=>{if(!st)return null;if(lvl!=null)qualSet(st,lvl);return st.q?st.q.lvl:0};
@@ -603,7 +611,27 @@ function withVisualFloorContact(s,draw){
 
 
 
-function lookRender(s){return withoutIdleWeapons(s,()=>withVisualFloorContact(s,()=>{for(const g of s.fxRoot.children)g.userData.regularCeroTrack?.();if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)}))}
+// SMOOTH-1218: at full resolution the energy balls, beams, rings and craters showed their 8-14 straight edges (the pixels used
+// to hide them). Flat-coloured round effect shapes get a rounder copy of the same size the first time they are drawn. Left
+// alone: fighters, lit rocks and props, shapes with 6 sides or fewer (crystals, hex barriers) and shapes a move reshapes itself
+const RNDC=new Map();
+function roundGeo(T,g,mt){const p=g.parameters,ty=g.type;if(!p||!g.attributes.position||g.attributes.color)return null;let q=null;
+ if(ty==='SphereGeometry'&&p.widthSegments>6&&p.widthSegments<24)q={widthSegments:28,heightSegments:18};
+ else if(ty==='IcosahedronGeometry'&&p.detail>0&&p.detail<4)q={detail:5};
+ else if(ty==='CircleGeometry'&&p.segments>6&&p.segments<40)q={segments:48};
+ else if(ty==='RingGeometry'&&p.thetaSegments>6&&p.thetaSegments<48)q={thetaSegments:64};
+ else if(ty==='CylinderGeometry'&&p.radialSegments>6&&p.radialSegments<24)q={radialSegments:32};
+ else if(ty==='TorusGeometry'&&p.tubularSegments>6&&p.tubularSegments<48)q={tubularSegments:64,radialSegments:Math.max(8,p.radialSegments)};
+ else if(ty==='BoxGeometry'&&mt.transparent&&p.width===p.height&&p.height===p.depth&&p.width>=.1&&p.width<=.9)q={ball:p.width*.6,detail:p.width>.3?3:1}; // see-through cubes are smoke and dust puffs
+ if(!q)return null;const key=ty+JSON.stringify(p);let e=RNDC.get(key);
+ if(!e){const make=o=>{const v=Object.assign({},p,o);return v.ball?new T.IcosahedronGeometry(v.ball,v.detail):ty==='BoxGeometry'?new T.BoxGeometry(v.width,v.height,v.depth,v.widthSegments,v.heightSegments,v.depthSegments):ty==='SphereGeometry'?new T.SphereGeometry(v.radius,v.widthSegments,v.heightSegments,v.phiStart,v.phiLength,v.thetaStart,v.thetaLength):ty==='IcosahedronGeometry'?new T.IcosahedronGeometry(v.radius,v.detail):ty==='CircleGeometry'?new T.CircleGeometry(v.radius,v.segments,v.thetaStart,v.thetaLength):ty==='RingGeometry'?new T.RingGeometry(v.innerRadius,v.outerRadius,v.thetaSegments,v.phiSegments,v.thetaStart,v.thetaLength):ty==='CylinderGeometry'?new T.CylinderGeometry(v.radiusTop,v.radiusBottom,v.height,v.radialSegments,v.heightSegments,v.openEnded,v.thetaStart,v.thetaLength):new T.TorusGeometry(v.radius,v.tube,v.radialSegments,v.tubularSegments,v.arc)};
+  if(RNDC.size>300)RNDC.clear();e={was:make({}).attributes.position.array,make:()=>make(q)};RNDC.set(key,e)}
+ const a=g.attributes.position.array;if(a.length!==e.was.length)return null;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-e.was[i])>1e-5)return null;
+ return e.make()}
+function roundFx(s){const T=s.T;const walk=o=>{const u=o.userData;if(u&&(u.fighter||u.stand))return;
+  if(o.isMesh&&!o.isInstancedMesh&&o.geometry&&o.geometry!==u.rndG){if(o.material&&o.material.isMeshBasicMaterial&&!o.material.wireframe){const n=roundGeo(T,o.geometry,o.material);if(n)o.geometry=n}u.rndG=o.geometry}
+  for(const c of o.children)walk(c)};for(const c of s.fxRoot.children)walk(c);for(const c of s.decals.children)walk(c)}
+function lookRender(s){if(s.smooth)roundFx(s);return withoutIdleWeapons(s,()=>withVisualFloorContact(s,()=>{for(const g of s.fxRoot.children)g.userData.regularCeroTrack?.();if(s.post&&!S3.lookOff){const R=s.R;if(s.cutO)cutSync(s);R.setRenderTarget(s.post.rt);R.render(s.scene,s.cam);R.setRenderTarget(null);R.render(s.post.ps,s.post.pc)}else s.R.render(s.scene,s.cam)}))}
 // where a fighter stands across the screen, -1 (left edge) .. 1 (right edge): hit sounds are panned to it
 S3.screenX=key=>{if(!st||!st.f[key])return null;const f=st.f[key];const v=(_v.sx||(_v.sx=new st.T.Vector3())).set(f.pos.x,f.pos.y+(f.h||1.8)*.5,f.pos.z).project(st.cam);return Math.max(-1,Math.min(1,v.x))};
 // the rim sits on each fighter's shadow side: the side facing away from the sun, as the camera sees it

@@ -255,7 +255,7 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
    rel.copy(e.p0).sub(K.V(e.c0.x,-e.grp.position.y,e.c0.z)).applyQuaternion(Q);c.position.copy(cn).add(rel);c.quaternion.copy(Q).multiply(e.q0);c.scale.y=e.sy*sq;c.updateMatrix()}};
  let farHid=0;const bigs=[];const bg0=s.scene.background?s.scene.background.clone():new T.Color(0x111111),bg1=new T.Color(0x04050c);const D=30+3*R;s.cam.far=D+4*R;s.cam.near=.1;
  K.add(K.group(),(e)=>{const u=ease(clamp01(e.t/dur)),H=H0*Math.pow(H1/H0,u),w=(H-H0)/(H1-H0);const c=c0.clone().lerp(Pc.clone().add(up.clone().multiplyScalar(R*(o.lift??.05))),w);
-  s.camBase.copy(c).addScaledVector(dir,D);s.cam.left=-H*asp;s.cam.right=H*asp;s.cam.top=H;s.cam.bottom=-H;s.cam.updateProjectionMatrix();s.unit=2*H/(s.R.domElement.height||180);
+  s.camBase.copy(c).addScaledVector(dir,D);s.cam.left=-H*asp;s.cam.right=H*asp;s.cam.top=H;s.cam.bottom=-H;s.cam.updateProjectionMatrix();s.unit=2*H/(s.smooth?Math.ceil(s.H/Math.max(1,Math.round(s.H/180))):s.R.domElement.height||180);
   if(s.scene.background&&s.scene.background.isColor)s.scene.background.copy(bg0).lerp(bg1,clamp01(w*4));P.root.visible=H>Math.min(H0*1.4,R*.55);if(!farHid&&H>H0*1.4){farHid=1;s.world.children.forEach(c=>{const b=new T.Box3().setFromObject(c),z=b.getSize(K.V());if(z.x>30||z.z>30){c.visible=false;bigs.push(c)}})}
   // the climb out through the sky: a veil of cloud-white haze swells over the view as the stage gives way to the globe,
   // so the hand-over never pops; it peaks exactly at the switch and thins away as the planet comes clear

@@ -1206,6 +1206,7 @@ body.anim-off .home-heroes .hero{transform:none!important}
 @media (max-width:720px){.result.dock{grid-template-columns:1fr;text-align:center;gap:8px;padding:10px}.result.dock h2{font-size:30px}.result.dock .report{display:none}}
 @media (prefers-reduced-motion:reduce){.result.dock{animation:none}}.s3on .s3box{position:absolute;inset:0}
 .s3-cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.s3-cv.s3-smooth{image-rendering:auto}
 .s3-pops{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
 .s3-pop{position:absolute;left:0;top:0;opacity:0;font:700 19px Silkscreen,monospace;color:#fff;white-space:nowrap;will-change:transform,opacity;text-shadow:2px 0 #1a0f14,-2px 0 #1a0f14,0 2px #1a0f14,0 -2px #1a0f14,2px 2px #1a0f14,-2px 2px #1a0f14,2px -2px #1a0f14,-2px -2px #1a0f14}
 .s3-pop.crit{font-size:27px;color:#ffd23f}.s3-pop.crit small{display:block;font-size:12px;text-align:center;color:#fff0d4}
@@ -8339,7 +8340,7 @@ Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],
  jericho:['jericho','#4a5a8a'],wind_scar:['windscar','#f0e0a0',{big:true}]});
 // ---- end #102 sigs ----
 // ================= settings =================
-const SET=Object.assign({closeups:false,detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,ambience:true,haptics:false,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
+const SET=Object.assign({closeups:false,detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,pixelLook:false,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,ambience:true,haptics:false,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
 SET.animeVoices=SET.animeVoices!==false;
 function applySettings(){
   VFX.setCfg({level:SET.anim,shake:SET.shake,cinematics:SET.cinematics});
@@ -15907,7 +15908,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
   // STAGE-PRELOAD-1212 (Max: the stage should show up sooner): all the stage scripts download in parallel and still run
   // in order (async=false), instead of one round trip after another
   const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/exits.js','stage/sword.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js','stage/story.js','stage/neutral.js','stage/neutral108.js','stage/chain.js']);
-  const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src==='stage/levi.js'?src+'?v=levi-recovery-20261214':src==='stage/stage3d.js'?src+'?v=levi-facing-20261214&cero=mouth-stow-20261214&hit=graded-reaction-20261215&floor=posed-contact-20261215':src==='stage/tanjiro.js'?src+'?v=nezuko-swipe-v14-20261215&plant=companion-20261215':src==='stage/naruto.js'?src+'?v=rasengan-footing-20261215&plant=companion-20261215':src==='stage/aizen.js'?src+'?v=cero-mouth-20261214':src==='stage/neutral108.js'?src+'?v=eva-powered-v7-20261215':src==='stage/neutral.js'?src+'?v=eva-cable-dedupe-20261215':src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src==='stage/levi.js'?src+'?v=levi-recovery-20261214':src==='stage/stage3d.js'?src+'?v=smooth-20261218&cero=mouth-stow-20261214&hit=graded-reaction-20261215&floor=posed-contact-20261215':src==='stage/tanjiro.js'?src+'?v=nezuko-swipe-v14-20261215&plant=companion-20261215':src==='stage/naruto.js'?src+'?v=rasengan-footing-20261215&plant=companion-20261215':src==='stage/aizen.js'?src+'?v=cero-mouth-20261214':src==='stage/neutral108.js'?src+'?v=eva-powered-v7-20261215':src==='stage/neutral.js'?src+'?v=eva-cable-dedupe-20261215':src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   STG.loading=Promise.all(all.map(ordered)).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
  // fetch the stage in the background as soon as the game is idle, so the first fight opens with it already loaded
  preload(){if(STG.loading||SET.stage3d===false||SET.anim==='off'||typeof WebGLRenderingContext==='undefined')return;const go=()=>{try{STG.load()}catch(e){}};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:4000});else setTimeout(go,1500)},
@@ -15919,7 +15920,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
   setTimeout(done,8000);
   STG.load().then(ok=>{if(!ok||F!==fight||SCREEN!=='combat'||F.skipping)return done();const row=document.querySelector('.cstage'),box=row&&row.querySelector('.s3box');if(!box)return done();
   const nm=String(F.b.name||'').split(' — ')[0].replace(/ \(.*\)$/,'');
-  const okm=STAGE3D.mount(box,{a:STG.figFor(F.a),b:STG.figFor(F.b),skinA:F.a.skin&&F.a.skin.id,skinB:F.b.skin&&F.b.skin.id,ground:STAGE_FIGS.grounds[nm]||'market',fine:true,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
+  const okm=STAGE3D.mount(box,{a:STG.figFor(F.a),b:STG.figFor(F.b),skinA:F.a.skin&&F.a.skin.id,skinB:F.b.skin&&F.b.skin.id,ground:STAGE_FIGS.grounds[nm]||'market',fine:true,smooth:!SET.pixelLook,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
    speed:()=>!F||F!==fight?0:F.over?1:F.paused?0:(F.speed||1),shield:k=>F===fight&&F[k]?F[k].shield:0});
   if(okm){row.classList.add('s3on');STG.on=true;STAGE3D.onLand=stageLand;STAGE3D.onStep=stageStep;STAGE3D.onFly=stageFly;try{stageAudioStart()}catch(e){}}done()}).catch(done)},
  stop(){STG.on=false;STG.delay={};STG.wait=false;STG.pend=[];try{stageAudioStop()}catch(e){}if(window.STAGE3D&&STAGE3D.active())STAGE3D.unmount()},
@@ -17602,7 +17603,7 @@ function settingsHTML(){
    ${chk('cinematics','Ultimate cut-ins and boss intros','The dramatic banners before big moments.')}
    ${chk('shake','Screen shake','Big hits shake the screen.')}
    ${chk('spriteFx','Effect textures','Hand-drawn flames, smoke, lightning and impact flashes layered on attacks.')}
-   ${chk('animeVoices','Japanese move callouts','Short voiced callouts on a few signature moves, once per fight, when the cooldown leaves room.')}${chk('dmgNumbers','Damage numbers','Floating numbers over the fighters or health bars.')}${chk('stage3d','Pixel battle stage','Fights play out on a small pixel 3D stage where your hero acts out each card. Only for heroes and enemies that already have a stage figure.')}
+   ${chk('animeVoices','Japanese move callouts','Short voiced callouts on a few signature moves, once per fight, when the cooldown leaves room.')}${chk('dmgNumbers','Damage numbers','Floating numbers over the fighters or health bars.')}${chk('pixelLook','Pixel look','Draws the battle stage as chunky pixels, like before. Also lighter on slow devices. Applies from the next fight.')}${chk('stage3d','3D battle stage','Fights play out on a small 3D stage where your hero acts out each card. Only for heroes and enemies that already have a stage figure.')}
    <div class="sethd">Items</div>
    ${chk('rarityTags','Rarity tags on cards','Show Bronze, Silver, Gold, Diamond or Legendary under every card. Off: a small colored gem instead.')}
    ${chk('detailPanel','Item details panel','Click an item to open a panel with its info and buttons (Buy, Sell, Fuse, move). Off: just hover for info and drag to act. Always on for touch screens.')}
