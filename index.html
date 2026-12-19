@@ -12147,6 +12147,7 @@ function genChoices(){
   const bossHour=isBossDay()&&S.hour===HOURS-1&&!S.bossDoneToday;if(bossHour)c=[{type:'boss'}];
   const usedMon=[];
   S.choices=c.map(o=>o.type==='monster'?(()=>{const mon=genMonster(S.day,o.hard,usedMon,o.lineup);usedMon.push(mon.name);return {...o,mon}})():o.type==='boss'?{...o,mon:genBoss(S.day)}:o.type==='event'?{...o,ev:pickEvent()}:o);
+  for(const o of S.choices)if(o.type==='event'&&EVENTS[o.ev]){const t=EVENTS[o.ev].title;(S.offEv=S.offEv||[]).includes(t)||S.offEv.push(t)}
   if(!bossHour&&S.day>=CALAMITY_MIN_DAY&&!S.calamityMet&&R()<CALAMITY_CHANCE){const mon=genCalamity(S.day);S.calamityMet=true;S.calamitiesSeen=[...(S.calamitiesSeen||[]),mon.name];S.choices.push({type:'monster',hard:true,mon});toast(`☄️ A Calamity has appeared: ${mon.name}! Once a run at most.`)}
   if(!bossHour&&S.exp&&S.exp.stage==='trap')S.choices=expTraps();
   else if(!bossHour&&S.exp&&S.exp.stage==='guardian')S.choices=expGuardians();
@@ -12415,6 +12416,7 @@ function rivalGhost(day){const d=S&&S.diff,grp=d==='normal'?'normal':d==='hard'|
 // 78% of the time while the Rival library, tuned to ~75% of your power, beat them 20%. Now every player ghost is test-fought
 // silently against your current board (fixed seeds, the real fight engine, nothing saved). If you'd win less than GHOST_FAIR of
 // those fights it loses health in steps down to GHOST_FAIR_FLOOR, and if it is still too strong the Rival library is used instead.
+// Silent by design (the owner 2026-12-19: "they dont need to know"): the PvP screen does not mention the adjustment.
 const GHOST_FAIR={casual:.75,normal:.7,hard:.6,heat:.55},GHOST_FAIR_STEPS=[1,.85,.72,.6,.5],GHOST_SIMS=4;
 function simGhostWinShare(enemy,n=GHOST_SIMS){if(!S||!S.hero)return 1;const F0=F,R0=R,S0={...S};let won=0;
  try{for(let k=0;k<n;k++){R=mulberry32(48271+k*7919+S.day*131);
@@ -12424,7 +12426,7 @@ function simGhostWinShare(enemy,n=GHOST_SIMS){if(!S||!S.hero)return 1;const F0=F
   fightOpening(A,B);let g=0;while(!F.over&&g++<2000)step();if(F.winner==='a')won++}}
  catch(e){return 1}finally{F=F0;R=R0;for(const k of Object.keys(S))if(!(k in S0))delete S[k];Object.assign(S,S0)}return won/n}
 function fairGhost(o){const need=GHOST_FAIR[S&&S.diff];if(!o||!need)return o;const hp0=o.hp;
- for(const f of GHOST_FAIR_STEPS){o.hp=Math.max(1,Math.round(hp0*f));if(simGhostWinShare(o)>=need){if(f<1)o.powerMatch={kind:'ghost',mult:f};return o}}
+ for(const f of GHOST_FAIR_STEPS){o.hp=Math.max(1,Math.round(hp0*f));if(simGhostWinShare(o)>=need){if(f<1)o.ghostFair=f;return o}}
  o.hp=hp0;return null}
 function genGhost(day){
   const friendB=friendEntries().flatMap(f=>f.boards.filter(b=>b.day===day));
@@ -12787,8 +12789,13 @@ for(const e of EVENTS){if(e.title==='Bulma\'s Dragon Radar'||e.title==='Shenron 
 pickEvent=function(){const sh=EVENTS.findIndex(e=>e.title==='Shenron Rises');if((S.db109||0)>=7)return sh;
   const okE=e=>(!e.req109||e.req109())&&(!e.when109||e.when109());
   const W={common:6,rare:3+.35*S.day,legendary:1+.3*S.day};
-  const ok=EVENTS.map((e,i)=>({e,i})).filter(({e})=>!e.hidden&&okE(e)&&(!e.hero||e.hero===S.hero.id)&&S.day>=(e.minDay||1)&&S.day<=(e.maxDay||99)&&!(S.seenEv||[]).includes(e.title));
-  const pool=ok.length?ok:EVENTS.map((e,i)=>({e,i})).filter(({e})=>!e.hidden&&okE(e)&&(!e.hero||e.hero===S.hero.id));let tot=pool.reduce((a,x)=>a+W[x.e.rarity||'common'],0),r=R()*tot;
+  // the owner 12-19: "i see some of the same rare events in the same run". Picked events never came back, but one that was only
+  // offered (and skipped) could be offered again. Now nothing offered comes back while fresh events remain, and a rare or
+  // legendary event is offered at most once a run, even when the pool runs dry (only commons can be offered again then).
+  const seen=new Set([...(S.seenEv||[]),...(S.offEv||[])]),picked=new Set(S.seenEv||[]),base=e=>!e.hidden&&okE(e)&&(!e.hero||e.hero===S.hero.id),inDay=e=>S.day>=(e.minDay||1)&&S.day<=(e.maxDay||99),com=e=>(e.rarity||'common')==='common';
+  const all=EVENTS.map((e,i)=>({e,i}));
+  const ok=all.filter(({e})=>base(e)&&inDay(e)&&!seen.has(e.title));
+  const pool=[ok,all.filter(({e})=>base(e)&&inDay(e)&&com(e)&&!picked.has(e.title)),all.filter(({e})=>base(e)&&(com(e)||!seen.has(e.title))),all.filter(({e})=>base(e))].find(L=>L.length);let tot=pool.reduce((a,x)=>a+W[x.e.rarity||'common'],0),r=R()*tot;
   for(const x of pool){r-=W[x.e.rarity||'common'];if(r<=0)return x.i}return pool[0].i};
 })();
 // ===== EVENTS118 (Claude 2026-12-17, the owner: "add new events or merchant encounters so runs feel less repetitive") =====
@@ -14886,7 +14893,7 @@ function stageHTML(){
   if(S.phase==='pvp'){
     const o=S.opp;
     return `<h2>⚔️ End of Day ${S.day}: PvP</h2><div class="chead">${avatarHTML({heroId:o.heroId,art:skinArt(o.skin),color:o.color,emblem:o.icon})}<div><div style="font-weight:900">${o.name}</div><div class="small">❤️ ${o.hp}</div></div></div>
-    <div class="board" style="margin:8px 0">${o.items.map(it=>cardHTML(it)).join('')}</div>${o.powerMatch&&o.powerMatch.kind==='ghost'?`<p class="small" style="color:#9cf0b0"><b>⚖️ Matched to your board:</b> this ghost was much stronger than your board, so it has −${Math.round((1-o.powerMatch.mult)*100)}% health.</p>`:''}
+    <div class="board" style="margin:8px 0">${o.items.map(it=>cardHTML(it)).join('')}</div>
     <p class="small">Win: +${3+S.day} gold, +1 XP, +1 trophy. Lose: −${prestigeLoss()} prestige. Rearrange your board before fighting!</p>
     <div class="btns"><button class="primary" data-act="fightPvp">Fight!</button></div>`;
   }
