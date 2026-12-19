@@ -12409,6 +12409,23 @@ function rivalGhost(day){const d=S&&S.diff,grp=d==='normal'?'normal':d==='hard'|
  const log=S.rivalLog=S.rivalLog||[],recent=log.slice(-2),fb=boards.filter(b=>!recent.includes('rival:'+b.heroId)),pool3=fb.length?fb:boards;
  const tgt=boardPower(S.board,S.skills)*RIVAL_TARGET[d],near=pool3.map(b=>({b,d:Math.abs(boardPower(b.items,b.skills)-tgt)})).sort((x,y)=>x.d-y.d).slice(0,3),b=pick(near).b,h=heroById(b.heroId);log.push('rival:'+b.heroId);
  return {name:h.name+' (Rival)',heroId:h.id,icon:h.emblem,color:h.color,hp:b.hp,skills:b.skills,rival:true,items:arrangeBoard(b.items.map(i=>mkInst(i.id,i.tier,i.ench,0)))}}
+// Fair player ghosts (Claude 2026-12-19, the owner: "some of the ghosts, like my goku, are too strong and it shuts down runs").
+// Boards from other players and your own past runs were used at full strength. Board power (slots x tier) can't see what makes
+// a winning run's board strong (HP from levels, skill stacks, item growth, combos), so in a bot test those ghosts beat players
+// 78% of the time while the Rival library, tuned to ~75% of your power, beat them 20%. Now every player ghost is test-fought
+// silently against your current board (fixed seeds, the real fight engine, nothing saved). If you'd win less than GHOST_FAIR of
+// those fights it loses health in steps down to GHOST_FAIR_FLOOR, and if it is still too strong the Rival library is used instead.
+const GHOST_FAIR={casual:.75,normal:.7,hard:.6,heat:.55},GHOST_FAIR_STEPS=[1,.85,.72,.6,.5],GHOST_SIMS=4;
+function simGhostWinShare(enemy,n=GHOST_SIMS){if(!S||!S.hero)return 1;const F0=F,R0=R,S0={...S};let won=0;
+ try{for(let k=0;k<n;k++){R=mulberry32(48271+k*7919+S.day*131);
+  const A=makeSide('a',S.hero.name,'','',maxHp(),S.board.map(i=>({...i})),{...S.skills},S.hero.id),esk={...(enemy.skills||{})};if(S.enemyBurn)esk.burnBonus=(esk.burnBonus||0)+S.enemyBurn;
+  const B=makeSide('b',enemy.name,'','',enemy.hp,enemy.items.map(i=>({...i})),esk,enemy.heroId);
+  F={a:A,b:B,ticks:0,acc:0,last:0,kind:'pvp',onEnd:null,over:false,winner:null,speed:1,skipping:true,sim:true,log:[],projs:0,arena:null};
+  fightOpening(A,B);let g=0;while(!F.over&&g++<2000)step();if(F.winner==='a')won++}}
+ catch(e){return 1}finally{F=F0;R=R0;for(const k of Object.keys(S))if(!(k in S0))delete S[k];Object.assign(S,S0)}return won/n}
+function fairGhost(o){const need=GHOST_FAIR[S&&S.diff];if(!o||!need)return o;const hp0=o.hp;
+ for(const f of GHOST_FAIR_STEPS){o.hp=Math.max(1,Math.round(hp0*f));if(simGhostWinShare(o)>=need){if(f<1)o.powerMatch={kind:'ghost',mult:f};return o}}
+ o.hp=hp0;return null}
 function genGhost(day){
   const friendB=friendEntries().flatMap(f=>f.boards.filter(b=>b.day===day));
   const pool=[...(SHARED[day]||[]),...friendB].map(cleanBoard).filter(ghostBoardCompatible).filter(notMirror),local=(store.get('animeBazaarGhosts',{})[day]||[]).map(cleanBoard).filter(ghostBoardCompatible).filter(notMirror);
@@ -12427,7 +12444,8 @@ function genGhost(day){
     const ttl=s.cos&&s.cos.title?' · '+TITLE_DEFS[s.cos.title].name:'';
     const who=src[0]==='local'?' (your past run)':s.ownerId&&s.ownerId===CLOUD.uid?' (your past run)':s.tag?` (${esc(String(s.tag).slice(0,24))}${ttl})`:s.ownerId?` (${esc(playerName(s.ownerId))}${ttl})`:` (another player${ttl})`;
     const sk=s.cos&&s.cos.skin&&SKINS[s.cos.skin];
-    return {name:h.name+who,heroId:h.id,icon:sk?sk.emblem:h.emblem,color:sk?sk.color:h.color,aura:sk?sk.aura:null,skin:sk||null,cos:s.cos,hp:s.hp,skills:s.skills,items:s.items.map(i=>Object.assign(mkInst(i.id,i.tier,i.ench,i.bonus),{slot:i.slot??undefined}))};
+    const g=fairGhost({name:h.name+who,heroId:h.id,icon:sk?sk.emblem:h.emblem,color:sk?sk.color:h.color,aura:sk?sk.aura:null,skin:sk||null,cos:s.cos,hp:s.hp,skills:s.skills,items:s.items.map(i=>Object.assign(mkInst(i.id,i.tier,i.ench,i.bonus),{slot:i.slot??undefined}))});
+    if(g)return g;
   }
   const rv=rivalGhost(day);if(rv)return rv;
   const recentH=(S.rivalLog||[]).slice(-2).map(k=>k.split(':')[1]),others=HEROES.filter(x=>notMirror({heroId:x.id})),heroes=others.filter(x=>!recentH.includes(x.id)),h=pick(heroes.length?heroes:others.length?others:HEROES),_rl=(S.rivalLog=S.rivalLog||[]).push('gen:'+h.id),pool2=[...heroPool(h.id),...heroPool(h.id),...NEUTRAL],skills={};
@@ -14868,7 +14886,7 @@ function stageHTML(){
   if(S.phase==='pvp'){
     const o=S.opp;
     return `<h2>⚔️ End of Day ${S.day}: PvP</h2><div class="chead">${avatarHTML({heroId:o.heroId,art:skinArt(o.skin),color:o.color,emblem:o.icon})}<div><div style="font-weight:900">${o.name}</div><div class="small">❤️ ${o.hp}</div></div></div>
-    <div class="board" style="margin:8px 0">${o.items.map(it=>cardHTML(it)).join('')}</div>
+    <div class="board" style="margin:8px 0">${o.items.map(it=>cardHTML(it)).join('')}</div>${o.powerMatch&&o.powerMatch.kind==='ghost'?`<p class="small" style="color:#9cf0b0"><b>⚖️ Matched to your board:</b> this ghost was much stronger than your board, so it has −${Math.round((1-o.powerMatch.mult)*100)}% health.</p>`:''}
     <p class="small">Win: +${3+S.day} gold, +1 XP, +1 trophy. Lose: −${prestigeLoss()} prestige. Rearrange your board before fighting!</p>
     <div class="btns"><button class="primary" data-act="fightPvp">Fight!</button></div>`;
   }
@@ -15525,7 +15543,7 @@ function resonanceFound(){try{return store.get('animeBazaarResonance',[])||[]}ca
 function rewriteStart(me,foe){const liveDefs=me.items.filter(o=>!o.broken).map(o=>o.def);me.res={};
   if(me.items.some(o=>o.def.weights&&!o.broken)){for(const w of me.items)if(isW(w)){w.slow+=2;w.haste=Math.min(6,w.haste+3)}log(me,'🥋 Weighted Gi: Weapons start weighed down, then fly once the weights come off')}
   for(const r of RESONANCES)if(pairMatch(liveDefs,r)){me.res[r.id]=true;log(me,`✨ <b>Resonance: ${r.name}</b> · ${r.desc}${r.why?` <i>${r.why}</i>`:''}`);
-   if(me.key==='a'){const seen=resonanceFound();if(!seen.includes(r.id)){try{store.set('animeBazaarResonance',[...seen,r.id])}catch(e){}if(!F.skipping&&typeof toast==='function')toast(`✨ Resonance discovered: ${r.name}! ${r.desc}${r.why?' '+r.why:''}`);if(!F.skipping&&SET.cinematics&&SET.anim==='full'&&(SET.fightSpeed||1)<2)VFX.cutin({emblem:'✨',hero:'RESONANCE DISCOVERED',move:r.name.toUpperCase()+'!',color:'#ffd23f'})}}}
+   if(me.key==='a'&&!F.sim){const seen=resonanceFound();if(!seen.includes(r.id)){try{store.set('animeBazaarResonance',[...seen,r.id])}catch(e){}if(!F.skipping&&typeof toast==='function')toast(`✨ Resonance discovered: ${r.name}! ${r.desc}${r.why?' '+r.why:''}`);if(!F.skipping&&SET.cinematics&&SET.anim==='full'&&(SET.fightSpeed||1)<2)VFX.cutin({emblem:'✨',hero:'RESONANCE DISCOVERED',move:r.name.toUpperCase()+'!',color:'#ffd23f'})}}}
   if(me.heroId==='ichigo'&&me.sk&&me.sk.fbResonance===1)for(const o of me.items)if(o.def.tags.includes('Apparel'))o.cd*=.7;
   me.resMult={};me.resCrit={};me.resHeal={};for(const r of RESONANCES)if(me.res[r.id]&&r.fx)for(const e of r.fx){if(e.k==='heal')me.resHeal[e.item]=(me.resHeal[e.item]||1)*e.v;if(e.k==='crit')me.resCrit[e.item]=(me.resCrit[e.item]||0)+e.v;if(e.k==='mult')me.resMult[e.item]=(me.resMult[e.item]||1)*e.v;if(e.k==='start')for(const o of me.items)if(pairIs(o.def,e.item)&&!o.broken)o.prog=Math.max(o.prog,Math.min(o.cd-.05,e.v))}
   if(me.res.honored_one)for(const o of me.items)if(o.def.tags.includes('Spell'))o.cd*=.85;
@@ -15536,6 +15554,13 @@ function rwShatter(me){if(me.armorUp&&me.shield<=0&&!me.armorShattered){me.armor
 function rwDmgBonus(me,it,fx,v){let b=0;if(fx.perChargeHit&&it.castOpening)b+=fx.perChargeHit*VAL_MULT[it.inst.tier]*(it.chargeHitsCast||0);if(me.hasteDmg&&it.haste>0)b+=me.hasteDmg;if(me.res&&me.res.kaio_kame&&pairIs(it.def,'kamehameha')&&it.haste>0)b+=Math.round(v*.5);if(me.cowlRamp&&isW(it))b+=me.cowlRamp;b+=(it.critGrowN||0)+(it.sharpen||0)+(isW(it)?(me.sysLevel||0)*(me.sysLevelV||0):0)+(it.sysGrow||0);return b}
 // Effects keep a readable pace: 0.6x at fight speed 1, and only the fourth root of faster fight speeds.
 function fxPace(fightSpeed){return (SET.animSpeed||1)*.6*Math.pow(Math.max(1,fightSpeed||1),.25)}
+// Fight opening, shared by real fights and silent ghost test-fights (fairGhost).
+function fightOpening(A,B){for(const side of [A,B])if(side.edgeGuardShield)log(side,`🖤 Armament Haki: +${side.edgeGuardShield} Shield from edge Weapons`);for(const [sd,op] of [[A,B],[B,A]])if(sd.sk&&sd.sk.openFreeze>0){const big=[...op.items].sort((x,y)=>y.def.size-x.def.size||x.idx-y.idx).slice(0,2);for(const it of big)it.freeze=Math.max(it.freeze||0,sd.sk.openFreeze);log(sd,`👑 Conqueror's Haki: ${big.map(i=>i.def.name).join(' and ')} Frozen ${sd.sk.openFreeze}s`)}
+ for(const [me,foe] of [[A,B],[B,A]])for(const it of me.items)if(it.def.opening&&!it.broken){useItem(me,foe,it);log(me,`${itemIcon(it.def)} ${it.def.name}: ${kw('Head Start')}`)}
+ for(const [me,foe] of [[A,B],[B,A]])rewriteStart(me,foe);
+ for(const [me,foe] of [[A,B],[B,A]])if(me.pas&&me.pas.start){me.pas.start(me,foe);log(me,`${me.pas.icon} <b>${me.pas.name}</b>`)}
+ for(const side of [A,B])for(const it of side.items)it.critStart=critChanceOf(side,it,null,true);
+}
 function startCombat(enemy,kind,onEnd,preparePlayer){
   normalizeBoard();const lk=myLook(S.hero.id);const A=makeSide('a',S.hero.name,lk.emblem,lk.color,maxHp(),S.board,S.skills,S.hero.id);A.aura=lk.aura;A.skin=SKINS[META.equip.skins[S.hero.id]]||null;A.cos=META.equip;
   const esk={...(enemy.skills||{})};if(S.enemyBurn)esk.burnBonus=(esk.burnBonus||0)+S.enemyBurn;
@@ -15544,11 +15569,7 @@ function startCombat(enemy,kind,onEnd,preparePlayer){
   F={a:A,b:B,ticks:0,acc:0,last:0,kind,onEnd,over:false,winner:null,speed:SET.fightSpeed||1,skipping:false,log:[],projs:0,arena:kind==='boss'||enemy.calamity?ARENAS[enemy.name]||null:null};
   F.bossTrait=kind==='boss'&&enemy.bossTrait||null;if(F.bossTrait)for(const it of B.items)if(it.def.id===F.bossTrait.item)it.tr=F.bossTrait;
   F.stat={kind:kind==='pvp'?'pvp':kind==='boss'?'boss':enemy.calamity?'calamity':(kind==='heroTrial'||kind==='arc')?'trial':kind==='practice'?null:enemy.hard?'elite':'monster',foe:String(enemy.name||'').split(' — ')[0].replace(/ \(.*\)$/,'').slice(0,60),day:S.day};
-  SCREEN='combat';buildCombat();log(null,`Fight start: ${A.name} vs ${B.name}`);{const st=skillStartText(A);if(st){log(A,`⭐ Skills: ${st}`);const sh=A.sk.startShield||0,rg=A.sk.startRegen||0;[sh>0?['🛡️ +'+Math.round(sh)+' Shield','sh']:null,rg>0?['💚 +'+skNum(rg)+' Regen','heal']:null].filter(Boolean).forEach(([t,c],i)=>setTimeout(()=>{if(F&&F.a===A)pop(A,t,c)},150+i*450))}}for(const side of [A,B])if(side.edgeGuardShield)log(side,`🖤 Armament Haki: +${side.edgeGuardShield} Shield from edge Weapons`);for(const [sd,op] of [[A,B],[B,A]])if(sd.sk&&sd.sk.openFreeze>0){const big=[...op.items].sort((x,y)=>y.def.size-x.def.size||x.idx-y.idx).slice(0,2);for(const it of big)it.freeze=Math.max(it.freeze||0,sd.sk.openFreeze);log(sd,`👑 Conqueror's Haki: ${big.map(i=>i.def.name).join(' and ')} Frozen ${sd.sk.openFreeze}s`)}
-  for(const [me,foe] of [[A,B],[B,A]])for(const it of me.items)if(it.def.opening&&!it.broken){useItem(me,foe,it);log(me,`${itemIcon(it.def)} ${it.def.name}: ${kw('Head Start')}`)}
-  for(const [me,foe] of [[A,B],[B,A]])rewriteStart(me,foe);
-  for(const [me,foe] of [[A,B],[B,A]])if(me.pas&&me.pas.start){me.pas.start(me,foe);log(me,`${me.pas.icon} <b>${me.pas.name}</b>`)}
-  for(const side of [A,B])for(const it of side.items)it.critStart=critChanceOf(side,it,null,true);
+  SCREEN='combat';buildCombat();log(null,`Fight start: ${A.name} vs ${B.name}`);{const st=skillStartText(A);if(st){log(A,`⭐ Skills: ${st}`);const sh=A.sk.startShield||0,rg=A.sk.startRegen||0;[sh>0?['🛡️ +'+Math.round(sh)+' Shield','sh']:null,rg>0?['💚 +'+skNum(rg)+' Regen','heal']:null].filter(Boolean).forEach(([t,c],i)=>setTimeout(()=>{if(F&&F.a===A)pop(A,t,c)},150+i*450))}}fightOpening(A,B);
   if(kind==='pve'&&SET.autoSkipPve){ACT.skip();return}
   if(kind==='boss'&&SET.cinematics&&SET.anim==='full'&&(SET.fightSpeed||1)<2){F.paused=true;VFX.bossIntro({name:enemy.name.toUpperCase(),series:enemy.series||'',icon:enemy.icon,art:(ART.bosses&&ART.bosses[enemy.name])||(ART.monsters&&ART.monsters[enemy.name]),color:enemy.color}).then(()=>{if(F)F.paused=false})}
   requestAnimationFrame(loop);
@@ -15648,7 +15669,7 @@ function advancePreparedMagic(me,foe){
     if(c.born===F.ticks)continue;
     c.left=Number((c.left-TICK).toFixed(4));c.pulse=Number((c.pulse+TICK).toFixed(4));
     if(c.pulse>=c.interval&&c.left>=0){
-      c.pulse=Number((c.pulse-c.interval).toFixed(4));damage(foe,c.damage,'hit',false);c.source.dealt+=c.damage;if(me===F.a&&S)S.maxHit=Math.max(S.maxHit||0,c.damage);
+      c.pulse=Number((c.pulse-c.interval).toFixed(4));damage(foe,c.damage,'hit',false);c.source.dealt+=c.damage;if(me===F.a&&S&&!F.sim)S.maxHit=Math.max(S.maxHit||0,c.damage);
       log(me,`${c.source.def.icon} ${c.source.def.name} contract: ${c.damage} damage`);
     }
     if(c.left<=0){me.contracts=me.contracts.filter(x=>x!==c);if(me.heroId==='ainz'){bankSeal(me,1);log(me,`📜 Contract expired: +1 Seal (${me.seals}/3)`)}}
@@ -15657,7 +15678,7 @@ function advancePreparedMagic(me,foe){
   const d=me.doom;
   if(d&&d.born!==F.ticks&&!d.source.wasFrozenThisTick){
     d.left=Number((d.left-TICK).toFixed(4));
-    if(d.left<=0){me.doom=null;damage(foe,d.damage,'hit',false,true);d.source.dealt+=d.damage;if(me===F.a&&S)S.maxHit=Math.max(S.maxHit||0,d.damage);log(me,`🕰️ Cry of the Banshee resolves: ${d.damage} damage ignoring Shield`)}
+    if(d.left<=0){me.doom=null;damage(foe,d.damage,'hit',false,true);d.source.dealt+=d.damage;if(me===F.a&&S&&!F.sim)S.maxHit=Math.max(S.maxHit||0,d.damage);log(me,`🕰️ Cry of the Banshee resolves: ${d.damage} damage ignoring Shield`)}
   }
 }
 // Crit chance of one combat item (Claude 2026-11-20). peek=true only reads: one-shot bonuses (Saiyan Armor shatter, Pride) are
@@ -15783,7 +15804,7 @@ function convertFx(me,foe,it,fx,m){const k=convRate(fx,it.inst);let base=0,note=
   case 'regen':{const r=Math.max(0,me.regen||0);base=r*k;note=`${r} Regeneration`;break}
   case 'lost':{const l=Math.max(0,me.max-me.hp);base=l*k/100;note=`${Math.round(l)} HP missing`;break}
   case 'chill':{const n=foe.items.filter(o=>!o.broken&&(o.slow>0||o.freeze>0)).length;base=n*k;note=`${n} chilled`;break}}
- if(base<=0)return '';const d=Math.max(1,Math.round(base*m*(isW(it)?weaponDamageMultiplier(me,it):1)));damage(foe,d,'hit',m>1,!!fx.pierce);it.dealt+=d;if(me===F.a&&S)S.maxHit=Math.max(S.maxHit||0,d);return `${d} dmg (${note})`}
+ if(base<=0)return '';const d=Math.max(1,Math.round(base*m*(isW(it)?weaponDamageMultiplier(me,it):1)));damage(foe,d,'hit',m>1,!!fx.pierce);it.dealt+=d;if(me===F.a&&S&&!F.sim)S.maxHit=Math.max(S.maxHit||0,d);return `${d} dmg (${note})`}
 function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.key==='b'&&F&&F.kind!=='pvp'))fx=tierFx(fx,it.inst.tier);if(fx.intent&&F&&F.kind==='heroTrial')return '';if(fx.intentTo&&!(F&&F.kind==='heroTrial'))fx={...fx,to:fx.intentTo};
   if(fx.t==='convert')return convertFx(me,foe,it,fx,m);
   if(fx.t==='empower'){const v=fx.v*VAL_MULT[it.inst.tier]+(fx.growBonus?it.inst.bonus||0:0),n=empowerSide(me,fx.tag,fx.stat,v);return n?`${fx.tag} items +${v} ${fx.stat==='dmg'?'damage':fx.stat}`:''}
@@ -15797,7 +15818,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
   if((fx.cadence&&!(it.castOpening&&it.cadenceCount===fx.cadence))||(fx.onDischarge&&!(it.castOpening&&it.discharge)))return '';
   const v=fxVal(fx,it.inst,me.tagCount,me)+(it.emp&&it.emp[fx.t]||0)+placementBonus(me,it,fx)+bossBonus(me,foe,it,fx)+identBonus(me,foe,it,fx)+studyBonus(me,foe,it,fx)+(it.castOpening&&fx.afterSmall&&it.castAfterSmall?fx.afterSmall*VAL_MULT[it.inst.tier]:0)+(it.castOpening&&fx.markBonus&&it.castBlueMarked?fx.markBonus*VAL_MULT[it.inst.tier]:0)+(it.castOpening&&fx.seqBonus&&it.castPurpleSeq?fx.seqBonus*VAL_MULT[it.inst.tier]:0)+(it.castOpening&&fx.aboveBonus&&it.castAboveHalf?fx.aboveBonus*VAL_MULT[it.inst.tier]:0)+(it.castOpening&&fx.afterHeal&&it.castAfterHeal?fx.afterHeal*VAL_MULT[it.inst.tier]:0)+(it.castOpening&&fx.afterSelf&&it.castAfterSelf?fx.afterSelf*VAL_MULT[it.inst.tier]:0)+(it.castOpening&&fx.syncBonus&&(me.syncUntil||0)>F.ticks?fx.syncBonus*VAL_MULT[it.inst.tier]:0)+(fx.chargedBonus&&it.castPrepared?fx.chargedBonus*VAL_MULT[it.inst.tier]:0)+(fx.fourthBonus&&it.fourthPunch&&it.castOpening?fx.fourthBonus*VAL_MULT[it.inst.tier]:0)+(fx.donorBonus?(it.castDonors||0)*fx.donorBonus*VAL_MULT[it.inst.tier]:0);
   switch(fx.t){
-    case 'dmg':{if(it.def.id==='detroit'&&it.castOpening&&me.res&&me.res.wonder_duo){const wb=Math.round(4*VAL_MULT[it.inst.tier]);foe.burn+=wb;log(me,`💣 Wonder Duo: Detroit Smash Burns ${wb}`)}const d=Math.round((v+rwDmgBonus(me,it,fx,v)+trainedWeaponBonus(me,it)+(fx.readyBonus&&it.castReady?fx.readyBonus*VAL_MULT[it.inst.tier]:0))*m*weaponDamageMultiplier(me,it)*(it.castPrepared&&me.heroId==='goku'&&me.sk.whisTraining===1&&isW(it)?1.15:1)*(it.castBlueMarked&&me.heroId==='gojo'&&me.sk.limitless===1?1.3:1)*(it.fourthPunch&&me.sk.heroForFun===1?1.5:1))+(it.castOpening?it.spellSealBonus||0:0);it.spellSealBonus=0;const prc=!!((me.sureHitUntil>F.ticks*TICK&&it.def.tags.includes('Spell'))||fx.pierce||(fx.pierceCharged&&it.castPrepared)||(fx.critPierce&&m>1));if(fx.critShieldBreak&&m>1&&foe.shield>0){log(me,`🔆 ${it.def.name} blasts away ${Math.round(foe.shield)} Shield`);foe.shield=0}damage(foe,d,'hit',m>1,prc);if(me===F.a&&S)S.maxHit=Math.max(S.maxHit||0,d);it.dealt+=d;return `${d} dmg${prc?' (ignores Shield)':''}`}
+    case 'dmg':{if(it.def.id==='detroit'&&it.castOpening&&me.res&&me.res.wonder_duo){const wb=Math.round(4*VAL_MULT[it.inst.tier]);foe.burn+=wb;log(me,`💣 Wonder Duo: Detroit Smash Burns ${wb}`)}const d=Math.round((v+rwDmgBonus(me,it,fx,v)+trainedWeaponBonus(me,it)+(fx.readyBonus&&it.castReady?fx.readyBonus*VAL_MULT[it.inst.tier]:0))*m*weaponDamageMultiplier(me,it)*(it.castPrepared&&me.heroId==='goku'&&me.sk.whisTraining===1&&isW(it)?1.15:1)*(it.castBlueMarked&&me.heroId==='gojo'&&me.sk.limitless===1?1.3:1)*(it.fourthPunch&&me.sk.heroForFun===1?1.5:1))+(it.castOpening?it.spellSealBonus||0:0);it.spellSealBonus=0;const prc=!!((me.sureHitUntil>F.ticks*TICK&&it.def.tags.includes('Spell'))||fx.pierce||(fx.pierceCharged&&it.castPrepared)||(fx.critPierce&&m>1));if(fx.critShieldBreak&&m>1&&foe.shield>0){log(me,`🔆 ${it.def.name} blasts away ${Math.round(foe.shield)} Shield`);foe.shield=0}damage(foe,d,'hit',m>1,prc);if(me===F.a&&S&&!F.sim)S.maxHit=Math.max(S.maxHit||0,d);it.dealt+=d;return `${d} dmg${prc?' (ignores Shield)':''}`}
     case 'seal':{bankSeal(me,fx.v);return `Seals ${me.seals}/3`}
     case 'contract':{
       const old=me.contracts.find(c=>c.source===it);
@@ -15815,7 +15836,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
     }
     case 'drain':{
       const before=Math.max(0,foe.hp),d=Math.round((fx.v*VAL_MULT[it.inst.tier]+trainedWeaponBonus(me,it))*m*weaponDamageMultiplier(me,it));damage(foe,d,'hit',m>1);
-      const removed=Math.max(0,before-Math.max(0,foe.hp)),h=Math.round(removed*(1+(me.sk.healMult||0)));heal(me,h);it.dealt+=d;if(me===F.a&&S)S.maxHit=Math.max(S.maxHit||0,d);return `${d} damage, ${h} HP recovered from ${removed} HP removed`;
+      const removed=Math.max(0,before-Math.max(0,foe.hp)),h=Math.round(removed*(1+(me.sk.healMult||0)));heal(me,h);it.dealt+=d;if(me===F.a&&S&&!F.sim)S.maxHit=Math.max(S.maxHit||0,d);return `${d} damage, ${h} HP recovered from ${removed} HP removed`;
     }
     case 'unluck':{me.unluck=Math.min(50,Math.max(0,me.unluck||0)+fx.v);return `Unluck +${fx.v} points (${me.unluck}/50)`}
     case 'flank':{const L=targets(me,it,'left'),Rt=targets(me,it,'right');if(!(L.length&&Rt.length&&isW(L[0])&&isW(Rt[0])))return '';const c=FLANK_CRIT[it.inst.tier];for(const w of [L[0],Rt[0]]){w.flankCrit=c;w.flankLeft=fx.d}return `flank: both Weapons +${Math.round(c*100)}% crit ${fx.d}s`}
@@ -15826,7 +15847,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
       if(!spent)return 'No Heat stored';
       const d=Math.round(spent*fx.v*VAL_MULT[it.inst.tier]*m*weaponDamageMultiplier(me,it)),b=Math.round(spent*fx.b*VAL_MULT[it.inst.tier]*m);
       damage(foe,d,'hit',m>1);foe.burn+=b;it.dealt+=d;
-      if(me===F.a&&S)S.maxHit=Math.max(S.maxHit||0,d);
+      if(me===F.a&&S&&!F.sim)S.maxHit=Math.max(S.maxHit||0,d);
       if(me.heroId==='shinra'&&me.sk.adollaGrace===1){
         me.adollaGraceUses=(me.adollaGraceUses||0)+1;me.shield+=Math.round(15*(1+(me.sk.shieldMult||0)));
         for(const w of targets(me,it,'adj').filter(isW))w.prog=Math.min(w.cd,w.prog+1);
@@ -15840,7 +15861,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
       const spent=tm?Math.min(Math.max(0,me.shield),me.stoneUncap?Infinity:fx.cap*VAL_MULT[it.inst.tier]):0;
       if(tm){me.transmutes=(me.transmutes||0)+1;for(const o of me.items)if(!o.broken&&o.def.transmuteBurn)applyFx(me,foe,o,{t:'burn',v:o.def.transmuteBurn},1)}
       me.shield-=spent;const d=Math.round(fx.v*VAL_MULT[it.inst.tier]*m)+spent;damage(foe,d,'hit',m>1);it.dealt+=d;
-      if(me===F.a&&S)S.maxHit=Math.max(S.maxHit||0,d);
+      if(me===F.a&&S&&!F.sim)S.maxHit=Math.max(S.maxHit||0,d);
       if(!tm)applyFx(me,foe,it,{t:'shield',v:fx.v},1);
       if(spent>0&&me.heroId==='edward'&&me.sk.equivalentRebound===1){me.equivalentReboundUses=(me.equivalentReboundUses||0)+1;heal(me,Math.round(8*(1+(me.sk.healMult||0))));const back=Math.round(spent/2);me.shield+=back;log(me,`⚖️ Equivalent Rebound: heal 8 HP, ${back} Shield returned`)}
       return `${d} dmg; ${tm?`${spent} Shield spent`:`Protect: ${Math.round(fx.v*VAL_MULT[it.inst.tier]*(1+(me.sk.shieldMult||0)))} Shield`}`;
