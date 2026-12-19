@@ -47,6 +47,7 @@ S3.mount=function(el,cfg){
  const K=st.K=makeK(st);
  st.groundId=S3.grounds[cfg.ground]?cfg.ground:"market";(S3.grounds[cfg.ground]||S3.grounds.market)(K);
  world.updateMatrixWorld(true);world.traverse(o=>{o.matrixAutoUpdate=false});world.matrixWorldAutoUpdate=false; // static scenery: no per-frame matrix work
+ try{st.unfought=0;let mv=null;for(let i=0;i<8;i++){mv=unfight(st,mv);if(!mv)break}}catch(e){console.warn('stage unfight',e)}
  st.f={a:makeFighter(K,'a',cfg.a),b:makeFighter(K,'b',cfg.b)};
  try{lookSetup(st);rimSweep(st);lookAim(st)}catch(e){console.warn('stage look',e)}
  try{warmUp(st)}catch(e){console.warn('stage warm-up',e)}
@@ -932,6 +933,59 @@ function rxUndo(f){if(f.lfxU){for(const [A,x,z] of f.lfxU){A.rotation.x-=x;A.rot
 // settle back (follow-through), so moves read with weight and snap at pixel size (the owner 12-12: exaggerated natural motion)
 function sprO(o,ax,tg,w,dt,z=.62){const u=o.userData,kv='sv_'+ax;let x=o.rotation[ax],v=u[kv]||0;const n=Math.max(1,Math.ceil(w*dt/.3)),h=dt/n;for(let i=0;i<n;i++){v+=(-w*w*(x-tg)-2*z*w*v)*h;x+=v*h}o.rotation[ax]=x;u[kv]=v}
 function spr(o,ax,tg,w,dt){const u=o.userData,kv='sv_'+ax,e=o.rotation[ax]-tg,v=u[kv]||0,ex=Math.exp(-w*dt),q=v+w*e;o.rotation[ax]=tg+(e+q*dt)*ex;u[kv]=(v-w*q*dt)*ex}
+// FLICKER-1219 (the owner 12-19: "textures are flickering on the namek stage in the background if we could make sure thats not
+// happening elsewhere"). When two flat faces of different colours lie in the same plane and overlap (a grass patch on a
+// grass patch, a door over a window, a plank on a plank), the depth test can't pick one, so as the camera leans the screen
+// shows one, then the other, and the patch blinks. After a ground is built this finds every such pair among its boxes and
+// planes and moves the later piece (the one laid on top) 2 mm off the shared plane, which nobody can see but settles the
+// depth for good. tests/stage_flicker.cjs checks every ground afterwards.
+function unfight(s,moved){const T=s.T,BOX=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].map(n=>{const a=n.findIndex(v=>v!==0),u=(a+1)%3,v=(a+2)%3,c=[];
+  for(const [su,sv] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const q=[0,0,0];q[a]=n[a]*.5;q[u]=su*.5;q[v]=sv*.5;c.push(q)}return {n,c}}),
+ PLANE=[{n:[0,0,1],c:[[-.5,-.5,0],[.5,-.5,0],[.5,.5,0],[-.5,.5,0]]}];
+ const pieces=[],faces=[],M=new T.Matrix4(),W=new T.Matrix4(),pre=new T.Matrix4(),col=new T.Color(),va=new T.Vector3(),vb=new T.Vector3(),vc=new T.Vector3();
+ const key=mt=>!mt?'':(mt.color?mt.color.getHex():'')+(mt.map?':m'+mt.map.id:'');
+ // faces turned away from the camera are never drawn, so they can't blink
+ const v=S3.view,toCam=new T.Vector3(Math.cos(v.pitch)*Math.sin(v.yaw),Math.sin(v.pitch),Math.cos(v.pitch)*Math.cos(v.yaw));
+ s.world.traverse(m=>{if(!m.isMesh||!m.geometry)return;const g=m.geometry,P=g.parameters;let unit;
+  if(g.type==='BoxGeometry'){pre.makeScale(P.width,P.height,P.depth);unit=BOX}else if(g.type==='PlaneGeometry'){pre.makeScale(P.width,P.height,1);unit=PLANE}else return;
+  const n=m.isInstancedMesh?m.count:1;for(let i=0;i<n;i++){if(m.isInstancedMesh){m.getMatrixAt(i,M);W.multiplyMatrices(m.matrixWorld,M).multiply(pre)}else W.multiplyMatrices(m.matrixWorld,pre);
+   let ic=null;if(m.isInstancedMesh&&m.instanceColor){m.getColorAt(i,col);ic=col.getHex()}
+   const pc={m,i:m.isInstancedMesh?i:-1,lvl:0,id:m.id+'/'+i};pieces.push(pc);
+   for(let k=0;k<unit.length;k++){const mt=Array.isArray(m.material)?m.material[unit===BOX?k:0]:m.material;if(!mt||mt.visible===false)continue;
+    const pts=unit[k].c.map(q=>new T.Vector3(q[0],q[1],q[2]).applyMatrix4(W));va.subVectors(pts[1],pts[0]);vb.subVectors(pts[3],pts[0]);const nn=new T.Vector3().crossVectors(va,vb);
+    if(nn.lengthSq()<1e-10)continue;nn.normalize();vc.set(unit[k].n[0],unit[k].n[1],unit[k].n[2]).transformDirection(W);if(nn.dot(vc)<0)nn.negate();if(nn.dot(toCam)<-.1)continue;
+    const c=(ic!==null?ic+'/':'')+key(mt);faces.push({pc,n:nn,d:nn.dot(pts[0]),pts,c})}}});
+ if(faces.length>60000)return 0;
+ // planes: same facing (to ~0.3 degrees) and within .5 mm (depth is exact to a few hundredths of a mm, so farther apart is settled)
+ const bins=new Map();for(const f of faces){const nk=Math.round(f.n.x*200)+','+Math.round(f.n.y*200)+','+Math.round(f.n.z*200);f.nk=nk;f.db=Math.floor(f.d*1000);const k=nk+'|'+f.db;(bins.get(k)||bins.set(k,[]).get(k)).push(f)}
+ const clip=(a,b)=>{let out=a;for(let i=0;i<b.length&&out.length;i++){const [ax,ay]=b[i],[bx,by]=b[(i+1)%b.length],inp=out;out=[];const sd=p=>(bx-ax)*(p[1]-ay)-(by-ay)*(p[0]-ax);
+   for(let j=0;j<inp.length;j++){const P=inp[j],Q=inp[(j+1)%inp.length],sp=sd(P),sq=sd(Q);if(sp>=0)out.push(P);if((sp>=0)!==(sq>=0)){const t=sp/(sp-sq);out.push([P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t])}}}return out};
+ const area=pl=>{let a=0;for(let i=0;i<pl.length;i++){const p=pl[i],q=pl[(i+1)%pl.length];a+=p[0]*q[1]-q[0]*p[1]}return a/2};
+ const flat=(f,u,v)=>{if(!f.p2){let pl=f.pts.map(q=>[q.dot(u),q.dot(v)]);if(area(pl)<0)pl=pl.reverse();f.p2=pl;f.x0=Math.min(...pl.map(p=>p[0]));f.x1=Math.max(...pl.map(p=>p[0]));f.y0=Math.min(...pl.map(p=>p[1]));f.y1=Math.max(...pl.map(p=>p[1]))}return f.p2};
+ const fights=[];
+ for(const [k,L] of bins){const [nk,db]=k.split('|'),L2=L.concat(bins.get(nk+'|'+(+db+1))||[]);if(L2.length<2)continue;
+  const n=L[0].n,ax=Math.abs(n.x)>.9?new T.Vector3(0,1,0):new T.Vector3(1,0,0),u=new T.Vector3().crossVectors(n,ax).normalize(),v=new T.Vector3().crossVectors(n,u);
+  if(moved&&!L2.some(f=>moved.has(f.pc.id)))continue;
+  for(const f of L2){f.p2=null;flat(f,u,v)}const own=new Set(L);
+  const test=(A,B)=>{if(!own.has(A)&&!own.has(B))return;if(moved&&!moved.has(A.pc.id)&&!moved.has(B.pc.id))return;
+   if(A.pc===B.pc||A.c===B.c||Math.abs(A.d-B.d)>=.0005||B.x0>=A.x1-.0005||A.x0>=B.x1-.0005||B.y0>=A.y1-.0005||A.y0>=B.y1-.0005)return;
+   const I=clip(A.p2,B.p2);if(I.length<3||Math.abs(area(I))<1e-4)return;fights.push([A,B])};
+  if(L2.length<48){for(let i=0;i<L2.length;i++)for(let j=i+1;j<L2.length;j++)test(L2[i],L2[j]);continue}
+  // many faces in one plane (a brick wall, a tiled floor): only compare faces that share a grid cell (sized to the faces)
+  const ext=L2.map(f=>Math.max(f.x1-f.x0,f.y1-f.y0)).sort((a,b)=>a-b),cs=Math.max(.05,ext[ext.length>>1]*1.5);
+  const cells=new Map(),big=[],seen=new Set();L2.forEach((f,i)=>{f.ix=i;const cx0=Math.floor(f.x0/cs),cx1=Math.floor(f.x1/cs),cy0=Math.floor(f.y0/cs),cy1=Math.floor(f.y1/cs);
+   if((cx1-cx0+1)*(cy1-cy0+1)>64){big.push(f);return}for(let x=cx0;x<=cx1;x++)for(let y=cy0;y<=cy1;y++){const k=x+','+y;(cells.get(k)||cells.set(k,[]).get(k)).push(f)}});
+  for(const C of cells.values())for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const A=C[i],B=C[j],k=A.ix<B.ix?A.ix*1e6+B.ix:B.ix*1e6+A.ix;if(seen.has(k))continue;seen.add(k);test(A,B)}
+  for(const A of big)for(const B of L2)if(A!==B&&!(big.includes(B)&&B.ix<A.ix))test(A,B)}
+ if(!fights.length)return 0;
+ const ord=new Map();pieces.forEach((p,i)=>ord.set(p,i));const later=new Map();
+ for(const [A,B] of fights){const [lo,hi]=ord.get(A.pc)<ord.get(B.pc)?[A,B]:[B,A];(later.get(hi.pc)||later.set(hi.pc,[]).get(hi.pc)).push([lo.pc,hi.n])}
+ const inv=new T.Matrix4(),m3=new T.Matrix3(),off=new T.Vector3();
+ for(const pc of pieces){const L=later.get(pc);if(!L)continue;let best=null;for(const [lo,n] of L)if(!best||lo.lvl+1>best[0])best=[lo.lvl+1,n];pc.lvl=best[0];
+  off.copy(best[1]).multiplyScalar(.002*pc.lvl);const m=pc.m;
+  if(pc.i>=0){m3.setFromMatrix4(inv.copy(m.matrixWorld).invert());const lo=off.clone().applyMatrix3(m3);m.getMatrixAt(pc.i,M);M.elements[12]+=lo.x;M.elements[13]+=lo.y;M.elements[14]+=lo.z;m.setMatrixAt(pc.i,M);m.instanceMatrix.needsUpdate=true}
+  else{m3.setFromMatrix4(inv.copy(m.parent.matrixWorld).invert());m.position.add(off.clone().applyMatrix3(m3));m.updateMatrix();m.updateMatrixWorld(true)}}
+ s.unfought+=fights.length;return new Set([...later.keys()].map(p=>p.id))}
 // ---------- context handed to figures, grounds and moves ----------
 function makeK(s){const T=s.T;const K={T,s};
  K.M=c=>s.mat(c);
