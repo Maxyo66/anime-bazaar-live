@@ -1,7 +1,7 @@
-// Pixel diorama fight stage (Max 2026-12-09, "Restyle battles as pixel dioramas" thread).
+// Pixel diorama fight stage (the owner 2026-12-09, "Restyle battles as pixel dioramas" thread).
 // Style from x.com/awwbhi2/status/2114406293700321696: a real 3D scene of simple blocks, drawn tiny and blown up with sharp
 // pixels; fixed camera 45 deg around, 30 deg down; one low sun with long shadows; real gravity in metres; big hits freeze
-// for a few frames. Max picked: Stage strip layout, Finer pixels, damage numbers on (player can switch them off), and
+// for a few frames. the owner picked: Stage strip layout, Finer pixels, damage numbers on (player can switch them off), and
 // transformations (first use swaps the model, later uses = power flare).
 // Rules kept: photosensitivity-safe (no full-screen flashes, small shake, translucent glows only), no Japanese text,
 // every card its own move (no recolours), figures and moves match the anime.
@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 const S3={figs:{},moves:{},grounds:{},fighterFor:{},version:1};window.STAGE3D=S3;
-// READ-1217 (Max 12-17: card effects too small to see at fight size): S3.READ[id]=k draws every effect object a card's
+// READ-1217 (the owner 12-17: card effects too small to see at fight size): S3.READ[id]=k draws every effect object a card's
 // move makes (props, projectiles, sparks, rings; anything added with K.add while the move or its timers run, never a summoned figure) k times
 // bigger about its own centre. Moves keep their own code and motion; the scale is re-applied after each update.
 S3.READ={kunai:1.8,shooting_star:1.6,misaka_10032:1.6};
@@ -75,7 +75,7 @@ function noAcne(scene){scene.traverse(m=>{if(!m.isMesh||m.userData.acne)return;m
  // see-through effects (glows, domes, smoke, wind rings) never cast shadows: at this shadow-map resolution a pale
  // translucent shape throws a hard dotted shadow over whatever is under it (Naruto's jacket under the Rasenshuriken)
  // characters never take shadows on their own bodies: their limbs' shadows on the small box faces alias into dot
- // patterns (Max 12-11, Naruto's jacket); anything parented under a fighter counts, props and forms included
+ // patterns (the owner 12-11, Naruto's jacket); anything parented under a fighter counts, props and forms included
  if(m.receiveShadow){let q=m.parent,n=0;while(q&&n<8){if(q.userData&&q.userData.fighter){m.receiveShadow=false;break}q=q.parent;n++}}
  {const ms=[].concat(m.material||[]);if(ms.length&&ms.every(x=>x&&x.transparent&&x.opacity<.99))m.castShadow=false}
  if(m.castShadow&&!m.isInstancedMesh){const p=g.parameters,v=_av||(_av=new THREE.Vector3());if(g.type==='BoxGeometry'&&p){m.getWorldScale(v);const h=p.height*v.y;m.getWorldPosition(v);if(h<.07&&v.y<.2){m.castShadow=false;
@@ -96,7 +96,7 @@ S3.unmount=function(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.ra
  s.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ML=Array.isArray(o.material)?o.material:[o.material];for(const q of ML)if(!Object.values(s.mats).includes(q))q.dispose()}});
  for(const m of Object.values(s.mats))m.dispose();for(const m of s.warm||[])m.dispose();s.grad.dispose();if(s.post){s.post.rt.dispose();s.post.q.geometry.dispose();s.post.q.material.dispose()}s.R.dispose();s.cv.remove();s.pops.remove()};
 function wake(){if(!st)return;const want=st.vis&&!document.hidden;if(want&&!st.run){st.run=true;st.last=performance.now();st.raf=requestAnimationFrame(frame)}else if(!want)st.run=false}
-// SMOOTH-1218 (Max 12-18: "i thought these models were 3d" ... "no pixels"): cfg.smooth draws the stage at full resolution,
+// SMOOTH-1218 (the owner 12-18: "i thought these models were 3d" ... "no pixels"): cfg.smooth draws the stage at full resolution,
 // up to 2x supersampled for clean edges, instead of ~180 pixels tall blown up. s.unit stays the OLD stage pixel either way,
 // so camera shake and everything else tuned in stage pixels keeps its size on screen. The frame governor lowers the
 // supersampling on slow devices (qualSet). Settings > "Pixel look" brings the old picture back.
@@ -107,7 +107,7 @@ function size(){if(!st)return;const W=st.el.clientWidth,H=st.el.clientHeight;if(
  // the view's height offset moves in whole stage pixels from the original 1.95, so every figure keeps its old pixel grid
  // alignment (a part-pixel shift changes which fine parts land on a pixel: tests/stage_speckle.cjs)
  const c=st.cam,un=2*hh/Math.ceil(H/f0),oy=1.95*gz-Math.round((1.95-S3.CAMY)*gz/un)*un;c.left=-hh*asp;c.right=hh*asp;c.top=hh+oy;c.bottom=-hh+oy;c.updateProjectionMatrix();st.unit=un;st.W=W;st.H=H}
-// ---------- look (LOOK-1213, Max 12-13: "implement these into the game where possible") ----------
+// ---------- look (LOOK-1213, the owner 12-13: "implement these into the game where possible") ----------
 // Cheap lighting and game-feel layer on top of every arena, all in one place:
 //  - rim light: fighters get a bright edge on their shadow side, like the light line round anime characters, so they
 //    stand out from the background (only fighters: the shader variant is swapped onto their parts),
@@ -265,7 +265,7 @@ function lookSetup(s){const T=s.T,cfg=LOOK[s.groundId]||{},D=LOOK._,on=!S3.lookO
    'float m1=max(n1.r,max(n1.g,n1.b)),m2=max(n2.r,max(n2.g,n2.b));bl+=n1*max(0.,m1-.78)*smoothstep(.2,.4,m1-min(n1.r,min(n1.g,n1.b)))+n2*max(0.,m2-.78)*smoothstep(.2,.4,m2-min(n2.r,min(n2.g,n2.b)))*.5;}c+=min(bl*bloomK*tint,vec3(.16))*(1.-c*.6);}'+
    // finisher vignette: the frame's edges darken softly while a finisher plays, eased in and out (S3 look2Step)
    'if(vig>0.){vec2 q=(vUv-.5)*vec2(tx.y/tx.x,1.);c*=1.-vig*.36*smoothstep(.45,1.05,length(q));}'+
-   // brightness governor (FLASH-1214, Max: photosensitivity-safe, never a flashbang): the frame's average brightness is
+   // brightness governor (FLASH-1214, the owner: photosensitivity-safe, never a flashbang): the frame's average brightness is
    // measured on a 4x4 grid of the picture; when a blast, a white-out or a snow-white arena pushes it past govT the
    // bright parts of the frame are toned down (darks and mid-tones such as the fighters are kept), so nothing on the
    // stage can fill the screen with white and a pale fighter still stands out from a snow-white floor
@@ -280,7 +280,7 @@ function lookStep(s,dt){const U=s.LU;U.abT.value=s.t;if(!s.look||!s.look.on)retu
  for(const [k,g] of s.look.shad){const f=s.f[k];const vis=f&&f.o&&f.o.visible&&!f.flags.gone&&!(f.flags.fin&&f.o.matrixWorld.elements[5]<.5);g.visible=!!vis;if(!vis)continue;const y=Math.max(0,f.pos.y),sc=(f.h||1.8)/1.8*(1+y*.25),k2=1/(1+y*1.6);g.position.set(f.pos.x,.012,f.pos.z);g.scale.setScalar(sc);g.children[0].material.opacity=.13*k2;g.children[1].material.opacity=.15*k2}
  for(const r of s.look.rays)r.m.material.opacity=r.o*(1+.25*Math.sin(s.t*.78+r.ph));
  for(const k of ['a','b'])sqStep(s,s.f[k],dt);look2Step(s,dt);look3Step(s,dt)}
-// ---------- look, second batch (LOOK2-1214, Max 12-14 "work on them all": the rest of his rendering list that fits a
+// ---------- look, second batch (LOOK2-1214, the owner 12-14 "work on them all": the rest of his rendering list that fits a
 // pixel stage). Everything here is steady or slow (photosensitivity), draws nothing thinner than a stage pixel (no
 // speckle), never warps the picture, and costs a few shader lines, one tiny glow in the existing colour pass and a
 // handful of ripple quads in rain arenas:
@@ -345,7 +345,7 @@ const ARENA_SND={namek:'grass open wind',market:'stone street market',acity:'sto
  wahrwelt:'stone open wind',war:'sand open wind',weise:'stone open wind',xcution:'wood hall drone',yoshiwara:'wood street market',zcity:'stone street wind',zombietown:'stone street night'};
 S3.ARENA_SND=ARENA_SND;
 S3.arena=()=>{if(!st)return null;const w=(ARENA_SND[st.groundId]||'stone open wind').split(' ');return {id:st.groundId,surf:w[0],room:w[1],amb:w[2]}};
-// ---------- look, third batch (LOOK3-1217, Max 12-17 "do all of them": more of his rendering / game-feel list) ----------
+// ---------- look, third batch (LOOK3-1217, the owner 12-17 "do all of them": more of his rendering / game-feel list) ----------
 // Same rules as the first two batches: steady or slow (photosensitivity), nothing thinner than a stage pixel (no speckle),
 // nothing warps the picture, approved arena layouts untouched (these only add light, mist and sound on top).
 //  - window light (gobos): in the indoor halls a row of tall windows throws hard-edged patches of light on the floor,
@@ -641,8 +641,8 @@ function lookAim(s){if(!s.LU||!s.sun)return;s.cam.updateMatrixWorld(true);const 
 // ---------- frame loop ----------
 function frame(now){if(!st||!st.run)return;const s=st;const raw=(now-s.last)/1000,real=Math.min(.05,raw);s.last=now;qualStep(s,raw);
  // fast fights (2x/4x) take a few bigger sub-steps instead of one full step per speed unit, so a frame costs about the
- // same at 4x as at 1x and the stage holds 60 fps (Max 12-12; the springs are exact for any step, timers are time-based)
- // FAST-1213 (Max 12-13: "jitters and lags on higher speeds... extremely jumbled"): at 2x/4x the fight itself still runs
+ // same at 4x as at 1x and the stage holds 60 fps (the owner 12-12; the springs are exact for any step, timers are time-based)
+ // FAST-1213 (the owner 12-13: "jitters and lags on higher speeds... extremely jumbled"): at 2x/4x the fight itself still runs
  // fast, but the stage never plays faster than S3.FASTCAP (1.5x): moves stay readable, and the stage picks which cards
  // to act out (S3.use) instead of playing everything sped up
  const gs=s.cfg.speed?s.cfg.speed():1;s.fast=gs>1.01;
@@ -660,7 +660,7 @@ function sepStep(s){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const fre
  const ok=free(A)&&free(B);const ha=A.h||1.8,hb=B.h||1.8;if(ok&&Math.abs(A.pos.y-B.pos.y)<Math.min(ha,hb)*.7){const dx=B.pos.x-A.pos.x,dz=B.pos.z-A.pos.z,d=Math.hypot(dx,dz),R=.3*(ha+hb)/1.8;
   if(d<R){const ma=A._sp?Math.hypot(A.pos.x-A._sp.x,A.pos.z-A._sp.z):0,mb=B._sp?Math.hypot(B.pos.x-B._sp.x,B.pos.z-B._sp.z):0;let ux=dx,uz=dz;if(d<1e-4){const m=ma>=mb?A:B,o=m.o.rotation.y;ux=Math.sin(o)*(m===A?1:-1);uz=Math.cos(o)*(m===A?1:-1)}const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
    if(ma>=mb){A.pos.x=B.pos.x-ux*R;A.pos.z=B.pos.z-uz*R;A.o.position.x=A.pos.x;A.o.position.z=A.pos.z}else{B.pos.x=A.pos.x+ux*R;B.pos.z=A.pos.z+uz*R;B.o.position.x=B.pos.x;B.o.position.z=B.pos.z}}}
- // torsos too (Max 12-12 clip pass): a lunge or a deep lean carries the chest well past the feet, so two bodies can
+ // torsos too (the owner 12-12 clip pass): a lunge or a deep lean carries the chest well past the feet, so two bodies can
  // overlap with their roots a body-width apart; keep the chests apart, moving whoever moved last
  if(ok&&Math.abs(A.pos.y-B.pos.y)<Math.min(ha,hb)*.7){const ta=torsoW(A.o,A.b,ha,_tsA),tb=torsoW(B.o,B.b,hb,_tsB);if(ta&&tb){const dx=tb.x-ta.x,dz=tb.z-ta.z,d=Math.hypot(dx,dz),Rt=.4*(ha+hb)/3.6;
   if(d<Rt&&d>1e-4){const ma=A._sp?Math.hypot(A.pos.x-A._sp.x,A.pos.z-A._sp.z):0,mb=B._sp?Math.hypot(B.pos.x-B._sp.x,B.pos.z-B._sp.z):0,k=(Rt-d)/d;
@@ -681,7 +681,7 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  for(const k of ['a','b'])fighterStep(s.f[k],dt);
  lookStep(s,dt);
  for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;e.dt=dt;let keep=false;if(e.sc){e.o.scale.copy(e.b);s.rd=e.sc}try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(e.sc){s.rd=1;e.b.copy(e.o.scale);e.o.scale.multiplyScalar(e.sc)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1);if(e.pt)s.pN--}}
- // the two fighters never stand inside each other (Max 12-12: nothing clips through each other): after the moves have
+ // the two fighters never stand inside each other (the owner 12-12: nothing clips through each other): after the moves have
  // placed them, whoever moved into the other this frame is held at body distance (dash-throughs, lunges, knock-backs).
  // Finishers, KO'd bodies and moves that really grab or carry (K.flag(f,'touch',dur)) are left alone
  sepStep(s);
@@ -691,10 +691,10 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  // its lowest visible point stays on the ground (a move that really sinks someone into a hole sets flags.sinkOK)
  for(const k of ['a','b']){const f=s.f[k];if(!f.o.visible||f.flags.sinkOK||!(f.flags.fin||f.o.rotation.x||f.o.rotation.z||(f.b&&f.b.body&&Math.abs(f.b.body.rotation.x)>.55)))continue;f.o.updateMatrixWorld(true);GBX.makeEmpty();
   // the arms (and the blade or prop in the hand) never lift the whole body: armGround/propFloor swing them out of the floor
-  // instead (Max 12-13 audit: a kneeling swordsman beaten by Levi was hoisted a metre up by his own blade tip)
+  // instead (the owner 12-13 audit: a kneeling swordsman beaten by Levi was hoisted a metre up by his own blade tip)
   {const ab=f.b,skipA=ab?[ab.aL,ab.aR].filter(Boolean):[];const walk=o=>{if(!o.visible||skipA.includes(o))return;if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();GB2.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);GBX.union(GB2)}for(const c of o.children)walk(c)};walk(f.o)}const lyingFin=f.flags.fin&&f.o.matrixWorld.elements[5]/(f.o.scale.y||1)<.5;if(!lyingFin&&!GBX.isEmpty()&&GBX.min.y<-.03){f.o.position.y+=-.03-GBX.min.y;f.o.updateMatrixWorld(true)}
   // and a finished body lying still never hovers: once nothing has moved it for .3 s, a small gap under it closes
-  // (gravity), so a pose change on the ground can't leave it floating (Max 12-11: Ed floated after Lust's finish)
+  // (gravity), so a pose change on the ground can't leave it floating (the owner 12-11: Ed floated after Lust's finish)
   if(f.flags.fin&&!GBX.isEmpty()&&f.o.matrixWorld.elements[5]/(f.o.scale.y||1)<.5){const P=f.o.position;if(f._rp&&f._rp.distanceToSquared(P)<1e-8)f._rt=(f._rt||0)+dt;else f._rt=0;
    // the body itself (torso, head, legs) decides where it rests; an arm folded under it doesn't prop it up - the arm is
    // swung out of the ground instead (forward first, then out to the side), like a limp arm sliding out from under a body
@@ -736,7 +736,7 @@ function addShoulders(K,o){const b=o&&o.userData&&o.userData.b;if(!b||!b.body||b
   const x0=W-.012,x1=ax+w*.38,y1=Math.max(T,aTop,py)+.004,y0=py-w*.55;const col=arm.material&&arm.material.color?arm.material.color.getHex():0x888888;
   const sh=K.box(x1-x0,y1-y0,Math.max(d*.92,.08),col,sg*(x0+x1)/2,(y0+y1)/2,a.position.z);if(arm.material&&arm.material.map)sh.material=arm.material;sh.castShadow=true;b.body.add(sh);b.shoulders.push(sh)}}
 S3.addShoulders=addShoulders;
-// SPECKLE GUARD (Max 12-13, "auras model seems to be doing the speckling thing... we should have avoided this by now"):
+// SPECKLE GUARD (the owner 12-13, "auras model seems to be doing the speckling thing... we should have avoided this by now"):
 // a stage pixel is ~3.4 cm wide (180 px tall view), so any long, thin figure part (hair lock, tattoo stripe, strap,
 // trim line, strand tip) narrower than that lands on a pixel in one frame and misses it in the next: the model breaks
 // into dots that flicker as it moves (a 1.5 cm stripe band shows on some frames and not others). Every part at least
@@ -753,7 +753,7 @@ S3.despeck=despeck;
 // the waist, an armour plate or decal raised a centimetre) shows that sliver as a one-pixel line of its side or top face
 // on some frames and not others: the same flicker as a thin stripe. Such a lip is pulled back to the face it sits on
 // (+2 mm, so the two never z-fight); anything raised a full pixel or more keeps its depth. Both parts must be plain
-// boxes, unrotated, under the same parent; mesh.userData.lipOK keeps a part as built. (Max 12-14, "no character
+// boxes, unrotated, under the same parent; mesh.userData.lipOK keeps a part as built. (the owner 12-14, "no character
 // speckling ever")
 const LIP_MIN=.0025,LIP_MAX=.03;
 function unlip(o){const T=THREE,by=new Map();
@@ -819,14 +819,14 @@ const PIV=new (window.THREE?THREE.Vector3:Object)();const GBX=window.THREE?new T
 function fighterStep(f,dt){const s=st;
  // knocked out at the end of the fight: flies off the stage tumbling, nothing pulls it back home
  if(f.flags.gone){if(f.flags.fin){poseStep(f,dt);return}f.vel.y-=5*dt;f.pos.addScaledVector(f.vel,dt);f.o.position.copy(f.pos);f.o.rotation.x+=f.spin*dt;f.o.rotation.z+=dt*4;if(f.pos.length()>40)f.o.visible=false;return}
- // a quick jump (back to the start spot after a move, Max: never a slow backwards walk): an arc from one spot to another
+ // a quick jump (back to the start spot after a move, the owner: never a slow backwards walk): an arc from one spot to another
  if(f.hop){const h=f.hop;h.t+=dt;const k=Math.min(1,h.t/h.d),e=k*k*(3-2*k);f.pos.lerpVectors(h.from,h.to,e);f.pos.y=Math.sin(k*Math.PI)*h.h;f.vel.set(0,0,0);if(k>=1){f.hop=null;f.pos.y=0;K0(s).pose(f,{crouch:.12},.12)}}
  else{
  if(f.hover){f.vel.y+=((f.hover-f.pos.y)*14-f.vel.y*5)*dt}else f.vel.y-=9.8*dt;
  f.pos.addScaledVector(f.vel,dt);
  if(f.pos.y<=0){f.pos.y=0;if(f.vel.y<-3)dust(f.pos,3,.18);f.vel.y=0;f.spin=0;f.vel.x*=Math.exp(-7*dt);f.vel.z*=Math.exp(-7*dt);
   const bz=f.home.z-f.pos.z,bx=f.home.x-f.pos.x,dd=Math.hypot(bx,bz);if(!(f.flags.hold>s.t)){if(f.flags.hold)delete f.flags.hold;
-   // the fight is over: the winner stays where the finisher left them (Max 12-12: no walking back to the start spot
+   // the fight is over: the winner stays where the finisher left them (the owner 12-12: no walking back to the start spot
    // onto the body) - that spot becomes home
    // and a fighter whose next queued move is another close attack stays up close (no hop back just to rush in again)
    if(f.won){f.home.set(f.pos.x,0,f.pos.z)}else if(chainHere(f)){}else if(dd>.45&&Math.hypot(f.vel.x,f.vel.z)<1.6)S3.hopTo(f,f.home);else if(dd>.04&&Math.hypot(f.vel.x,f.vel.z)<1.6){const sp=Math.min(4,dd*8);f.vel.z=bz/dd*sp;f.vel.x=bx/dd*sp}}}
@@ -856,16 +856,16 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
  const air=f.pos.y>.02&&!f.hover&&!f.flags.fin;
  // gait from how far the body really travelled this frame (moves often slide the root directly with zero velocity, which
  // left the legs still and the feet skating): the stride phase advances with distance, so each foot is down while the
- // body passes over it (planted feet), and faster runs take longer, higher strides (Max 12-12: natural, exaggerated motion)
+ // body passes over it (planted feet), and faster runs take longer, higher strides (the owner 12-12: natural, exaggerated motion)
  if(!f._lp)f._lp=f.pos.clone();const mv=Math.hypot(f.pos.x-f._lp.x,f.pos.z-f._lp.z);f._lp.copy(f.pos);const spd=dt>0&&mv<1.5?Math.max(Math.hypot(f.vel.x,f.vel.z),mv/dt):0;
  f._gs=(f._gs||0)+(spd-(f._gs||0))*Math.min(1,dt*10);const walk=Math.min(1,f._gs/1.6),SL=.42*(f.h||1.8)/1.8;f._gp=((f._gp||0)+Math.min(24,f._gs/SL*Math.PI)*dt)%(Math.PI*2);const gA=(.45+.3*Math.min(1,f._gs/5))*walk,gS=Math.sin(f._gp);
- // foot planting (Max 12-13): past the speed a stride can keep up with, a lunge or dash stops cycling the legs (the feet
+ // foot planting (the owner 12-13): past the speed a stride can keep up with, a lunge or dash stops cycling the legs (the feet
  // would skate) and goes into a dash: lead leg forward, back leg trailing, body pitched into it and carried a hand's
  // width off the floor, so no foot is on the ground while the body flies forward; it settles back as the dash slows
  const dsT=(air||f.flags.fin||f.hover)?0:Math.max(0,Math.min(1,(f._gs-4)/3));f._ds=(f._ds||0)+(dsT-(f._ds||0))*Math.min(1,dt*(dsT>(f._ds||0)?30:9));const ds=f._ds,gK=1-ds;
  // LOOK3-1217 footsteps: each time a foot comes down during a real walk or run (not a dash, not in the air) the page hears it
  {const fs=gS>=0;if(fs!==f._fsS){f._fsS=fs;if(walk>.55&&ds<.3&&!air&&!f.flags.gone&&!s.rm&&S3.onStep)try{S3.onStep(f.key,f._gs)}catch(e){}}}
- // anticipation + weight shift (Max 12-12, "exaggerated natural ranges of motion"): when a move snaps an arm to a new key
+ // anticipation + weight shift (the owner 12-12, "exaggerated natural ranges of motion"): when a move snaps an arm to a new key
  // far from the old one (a punch thrown, a staff raised), the arm first draws back a little against the swing - the
  // wind-up (only when the move hasn't already drawn it back itself) - before the spring carries it through and past the key; the torso turns into the blow and leans after it,
  // so the weight visibly goes behind the arm instead of the arm swinging on a still body
@@ -874,7 +874,7 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
  // landing: a body coming down hard soaks it up in the knees (the hips dip and come back), instead of stopping dead
  if(b.lLk){const wasAir=f._wa;f._wa=air;if(wasAir&&!air&&(f._vy||0)<-2.5&&!f.flags.fin){b.thV=(b.thV||0)+Math.min(9,-(f._vy)*1.3)}f._vy=f.vel.y}
  // arms swing against the legs while running (only when the move doesn't place them)
- // hand-target IK (Max 12-13: grabs and grips must land on what they hold): S3.reach(f,arm,fn,dur) makes that arm's hand
+ // hand-target IK (the owner 12-13: grabs and grips must land on what they hold): S3.reach(f,arm,fn,dur) makes that arm's hand
  // go to the world point fn() returns: a two-bone solve (shoulder pitch/abduction + elbow bend) whose result replaces
  // the move's keys for that arm, so the arm still eases there on the same springs
  const RCH=f._rch;if(RCH)for(const a of ['aL','aR']){const r=RCH[a];if(!r)continue;if(s.t>r.until||f.flags.gone){if(r.set){delete p[a];delete p[a+'z'];delete p[a+'f']}delete RCH[a];continue}let P=null;try{P=r.fn()}catch(e){}if(!P)continue;const ik=solveArm(f,a,P);if(ik){p[a]=ik[0];p[a+'z']=ik[1];p[a+'f']=ik[2];r.set=1}}
@@ -913,7 +913,7 @@ function poseStep(f,dt){const s=st;if(window.STAGE3D&&window.STAGE3D.bladeUnguar
  // coat tails / skirt flaps (b.flaps: {g pivot group, ax 'x' (front/back flap, sg +1 back, -1 front) or 'z' (side flap,
  // sg = side), len}): they hang plumb whatever the torso does, and spread out over the floor when the hips drop low
  if(b.flaps&&b.body){f.o.updateMatrixWorld(true);const ln=b.body.rotation.x,tw=b.body.rotation.z||0;
-  // a body lying on the ground: the flaps lie along it (hanging plumb would prop the whole body up on its coat - Max 12-11)
+  // a body lying on the ground: the flaps lie along it (hanging plumb would prop the whole body up on its coat - the owner 12-11)
   const wu=Math.min(1,Math.max(0,(f.o.matrixWorld.elements[5]/(f.o.scale.y||1)-.3)/.4));for(const F of b.flaps){const wy=F.g.getWorldPosition(_fv).y,al=wy-F.len<.04?Math.acos(Math.min(1,Math.max(-1,(wy-.04)/F.len)))+.02:0;
   if(F.ax==='p')F.g.rotation.x=F.sg*al*wu;else if(F.ax==='x')F.g.rotation.x=(-ln+F.sg*al+Math.sin(t*2+F.sg)*.02)*wu;else{F.g.rotation.x=-ln*wu;F.g.rotation.z=(-tw+F.sg*al)*wu}}}}
 const _fv=new (window.THREE?THREE.Vector3:Object)();
@@ -928,7 +928,7 @@ function rxUndo(f){if(f.lfxU){for(const [A,x,z] of f.lfxU){A.rotation.x-=x;A.rot
 // overshoot, instead of the old exponential ease that jumped at full speed in the very first frame of every new pose.
 // The velocity lives in userData.sv_<axis>; anything else that sets the rotation directly just leaves the spring to catch up.
 // the same spring slightly under-damped (zeta .62, ~8% overshoot): arms and torso swing a touch past each key and
-// settle back (follow-through), so moves read with weight and snap at pixel size (Max 12-12: exaggerated natural motion)
+// settle back (follow-through), so moves read with weight and snap at pixel size (the owner 12-12: exaggerated natural motion)
 function sprO(o,ax,tg,w,dt,z=.62){const u=o.userData,kv='sv_'+ax;let x=o.rotation[ax],v=u[kv]||0;const n=Math.max(1,Math.ceil(w*dt/.3)),h=dt/n;for(let i=0;i<n;i++){v+=(-w*w*(x-tg)-2*z*w*v)*h;x+=v*h}o.rotation[ax]=x;u[kv]=v}
 function spr(o,ax,tg,w,dt){const u=o.userData,kv='sv_'+ax,e=o.rotation[ax]-tg,v=u[kv]||0,ex=Math.exp(-w*dt),q=v+w*e;o.rotation[ax]=tg+(e+q*dt)*ex;u[kv]=(v-w*q*dt)*ex}
 // ---------- context handed to figures, grounds and moves ----------
@@ -943,7 +943,7 @@ function makeK(s){const T=s.T;const K={T,s};
  K.limb=(w,h,d,c,x,y)=>{const g=new T.Group();g.position.set(x,y,0);g.add(K.box(w,h,d,c,0,-h/2,0));return g};
  K.group=(...a)=>{const g=new T.Group();if(a.length)g.add(...a);return g};
  K.V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
- // particle budget (Max 12-12, frame drops in heavy spells): small see-through bits (sparks, smoke, motes) are the bulk of
+ // particle budget (the owner 12-12, frame drops in heavy spells): small see-through bits (sparks, smoke, motes) are the bulk of
  // a heavy effect's meshes; past PBUD of them alive at once, new ones are skipped (never uploaded), so a storm of
  // emitters thins out a little at its peak instead of stalling the frame. Big pieces, groups and opaque meshes always go in.
  K.add=(o,upd)=>{let pt=false;if(o.isMesh&&!o.isInstancedMesh&&o.material&&o.material.transparent&&o.geometry){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();pt=g.boundingSphere.radius<.35}
@@ -1018,7 +1018,7 @@ function flatRing(p,c,r1,dur,o=.6){const K=st.K,T=st.T;const m=new T.Mesh(new T.
  K.add(m,(e)=>{const k=e.t/dur;m.scale.setScalar(.2+k*r1);m.material.opacity=o*(1-k);return k<1});return m}
 function scorch(p,r,c=0x2a2018,o=.5,life=6){const K=st.K,T=st.T;const m=new T.Mesh(new T.CircleGeometry(r,10),K.BM(c,o));m.rotation.x=-Math.PI/2;m.position.copy(p).setY(.15);
  K.add(m,(e)=>{if(e.t>life-1)m.material.opacity=o*(life-e.t);return e.t<life});return m}
-// One continuous translucent energy shell around a fighter (Max 2026-12-07: auras are one silhouette, never stacked flames).
+// One continuous translucent energy shell around a fighter (the owner 2026-12-07: auras are one silhouette, never stacked flames).
 function aura(f,dur,peak,col,rimCol=0xffffff){const K=st.K,T=st.T;const m=new T.Mesh(new T.SphereGeometry(1,14,10),K.BM(col,.001));m.material.side=T.DoubleSide;
  const rim=new T.Mesh(new T.SphereGeometry(1.06,14,10),K.BM(rimCol,.001));rim.material.side=T.BackSide;m.add(rim);
  const streaks=[];for(let i=0;i<6;i++){const sk=new T.Mesh(new T.BoxGeometry(.04,.5,.04),K.BM(0xffffff,.001));sk.userData.o=Math.random();sk.userData.a=i/6*6.28;m.add(sk);streaks.push(sk)}
@@ -1029,7 +1029,7 @@ function aura(f,dur,peak,col,rimCol=0xffffff){const K=st.K,T=st.T;const m=new T.
 S3.num=function(key,text,cls,delay=0){if(!st)return;const s=st,f=s.f[key];const crit=cls==='crit';const clean=String(text).replace(/[^\d+\-A-Za-z ]/g,'').trim();
  // hits that land together, or a quick string of small hits on one fighter, merge into one rising total (crits stay apart)
  // at 2x/4x (FAST-1213) the window is wider and crits merge with crits, so a stream of fast hits reads as a few totals
- // NUMS-1214 (Max 12-14: "the flying damage numbers and healing are a little much"): hits merge over .5 s, and heals,
+ // NUMS-1214 (the owner 12-14: "the flying damage numbers and healing are a little much"): hits merge over .5 s, and heals,
  // shields, burn and poison (steady trickles) over a full second, so each fighter shows a few running totals
  const slow=cls==='heal'||cls==='sh'||cls==='shield'||cls==='burn'||cls==='poison';
  const fw=slow?[.5,1]:s.fast?[.4,.7]:[.25,.5],mm=(!crit||s.fast)&&/^([+\-]?)(\d+)$/.exec(clean);
@@ -1049,7 +1049,7 @@ function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 // ---------- playing a card ----------
 // Returns the delay in stage seconds until the move lands (damage numbers wait for it), or -1 when the card has no staged
 // move yet (the game then plays its old card animation).
-// Busy fights (Max 2026-12-09: "it might get cluttered"):
+// Busy fights (the owner 2026-12-09: "it might get cluttered"):
 //  - each fighter acts out ONE body move at a time; a card that fires mid-move waits its turn (S3.meta gives each move's
 //    landing delay d and body time len),
 //  - quick self-cards (meta k:'quick') play straight away as small effects that don't take over the body,
@@ -1062,7 +1062,7 @@ const MAXWAIT=2;
 // a self-buff flourish plays at most once per FASTQUICK s per fighter. Everything else still lands: its numbers pop
 // with a small flinch, merged with the ones around it
 S3.FASTCAP=1.5;const FASTWAIT=1,FASTWAIT_BIG=1.8,FASTQUICK=.9;
-// Chained close attacks (Max 12-13: "it almost seems redundant for the character to jump backwards when they have
+// Chained close attacks (the owner 12-13: "it almost seems redundant for the character to jump backwards when they have
 // another attack queued that makes them jump forwards again"): S3.close lists the moves that rush in to the foe
 // (stage/chain.js, measured by tools/stage_close_probe.cjs). When a fighter's next queued move is one of them, every
 // hop back toward the start spot is skipped and the next move starts from where he stands, so one attack flows into the
@@ -1078,7 +1078,7 @@ S3.hopTo=(f,to,d,h)=>{
  // a hop back that a chained close attack makes needless: stay put (any hop that closes in still happens)
  if(f.key&&st&&f.next&&chainHere(f)){const o=f.key==='a'?st.f.b:st.f.a;const dn=Math.hypot(f.pos.x-o.pos.x,f.pos.z-o.pos.z),dt=Math.hypot(to.x-o.pos.x,to.z-o.pos.z);if(dt>dn+.25)return}
  const from=f.pos.clone().setY(0),dist=from.distanceTo(to);
- // never faster than ~14 m/s on average: a quicker hop crosses metres per frame and reads as a teleport (Max 12-14)
+ // never faster than ~14 m/s on average: a quicker hop crosses metres per frame and reads as a teleport (the owner 12-14)
  f.hop={from,to:to.clone().setY(0),t:0,d:Math.max(d||Math.min(.38,.16+dist*.07),.1+dist*.07),h:h||Math.min(.7,.2+dist*.12)};f.vel.set(0,0,0);f.o.rotation.x=0;f.o.rotation.z=0};
 function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  if(me.next&&me.next.id===id)me.next=null;
@@ -1090,7 +1090,7 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  // measure from home); already hopping back: let the hop land first instead of snapping to its end
  else if(me.hop){const r=me.hop.d-me.hop.t;if(r>.03){s.K.at(r+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return r+.01+md}me.pos.copy(me.hop.to);me.hop=null}
  // (the hop takes longer the further it goes: a flat .22 s hop carried a fighter left behind the foe by a dash 6 m home
- // in a few frames, which read as teleporting back and forth - Max 12-14, Shinra vs Ichigo)
+ // in a few frames, which read as teleporting back and forth - the owner 12-14, Shinra vs Ichigo)
  else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
  if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
 S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
@@ -1105,7 +1105,7 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
  // fast fights: wait for the other fighter's move too (turns), and nothing else may be waiting already
  // (the other side's move only has to have landed its hit: its follow-through and hop home may overlap the next one)
  if(s.fast)start=Math.max(start,Math.min(foe.busy||0,foe.lastUse?foe.lastUse.land+.2:0));const wait=start-s.t;
- // two cards waiting on one fighter: only one of them is staged (Max 12-12: "if two skills queue then only one plays",
+ // two cards waiting on one fighter: only one of them is staged (the owner 12-12: "if two skills queue then only one plays",
  // less clutter); the extra card's numbers still pop with a small flinch
  const fastSkip=s.fast&&(wait>(m.k==='big'?FASTWAIT_BIG:FASTWAIT)||(wait>.02&&Math.max(me.pend||0,foe.pend||0)>s.t));
  if(wait>MAXWAIT||fastSkip||(wait>.02&&(me.pend||0)>s.t)){K.pose(me,{aR:-1.4},.3);return Math.min(wait,.2)}
@@ -1190,11 +1190,11 @@ S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;if(st.closeEnd)st.clo
 // frame with a margin as they move, never shows past the normal view, and eases back out at the end. A finisher that
 // moves the camera itself (a zoom-out, the climb to space) takes over and the push-in steps aside.
 S3.FINPUSH={tanjiro:.7,jinwoo:.72,aizen:.7,father:.72,makima:.72,linie:.72,muzan:.75,ginjo:.72,katana:.72,suirei:.7,accel:.75,nui:.72,dio:.75,victor:.75,toga:.72,nomu:.75,daki:.72};
-// CLOSE-1217 (Max 12-17: small card effects - a tea cup, a coin, a slice of toast, the Six Eyes - are a few pixels at
+// CLOSE-1217 (the owner 12-17: small card effects - a tea cup, a coin, a slice of toast, the Six Eyes - are a few pixels at
 // fight size): the first time one of these cards fires in a fight, the camera eases in on that fighter for the length of
 // the move and back out, so the prop reads at its real size. Never at 2x/4x, never while another camera move (finisher
 // push, space climb, a lean, another close-up) is running, never while the foe is mid-move; later uses play at normal framing.
-// Off by default in the game: players turn it on with Settings > Card close-ups (SET.closeups, Max 12-17).
+// Off by default in the game: players turn it on with Settings > Card close-ups (SET.closeups, the owner 12-17).
 S3.CLOSE={blindfold:1,black_tea:1,toast:1,union_card:1,arcade_coin:1,rct:1,croquettes:1,und_regen:1,fuuko_manga:1,fuuko_touch:1,fuuko_gloves:1,transfusion:1,bunker_gear:1,poison_notes:1,herbal_salve:1,senzu:1,nana_float:1,grimoire:1,gakuran:1,sisters_goggles:1,hysterical_strength:1,guts:1,notebook:1,danger_sense:1,ramen:1,noodles:1,kon:1,ainz_delay:1,stone:1};S3.CLOSEZ=.5;
 function cardPush(s,me,foe,id){if(S3.closeOff||(window.SET&&SET.closeups!==true)||s.fast||s.space||s.closeOn||me.won||foe.won||me.flags.fin||foe.flags.fin)return;me.closeSeen=me.closeSeen||{};if(me.closeSeen[id])return;
  if((foe.busy||0)>s.t+.05||(s.look&&s.look.until>s.t))return;me.closeSeen[id]=1;let m=S3.meta[id]||{len:1.4};if(typeof m==='function')m={len:1.6};
@@ -1221,7 +1221,7 @@ function winPose(s,K,me,foe){me.won=true;const fn=S3.wins[me.fig]||S3.wins[Strin
    me.busy=0;for(const k of Object.keys(me.pose))delete me.pose[k];try{fn(K,me,foe)}catch(e){console.warn('stage win',e)}}
 S3._winPose=(key)=>{if(st)winPose(st,st.K,st.f[key],st.f[key==='a'?'b':'a'])};
 S3.figKind=(key)=>st&&st.f[key]?st.f[key].fig:null;
-// ---------- hit reactions (Max 12-11: every character reacts to a hit in its own way, several ways each, never the same
+// ---------- hit reactions (the owner 12-11: every character reacts to a hit in its own way, several ways each, never the same
 // one twice in a row). A reaction is a kick to the pose springs (head, torso, arms, knees): the body is knocked out of its
 // pose and the springs bring it back, so it layers over whatever the fighter is doing and never fights a move's own keys.
 // Each style is a set of displacements (rad, + lean = forward); push/hop are m/s away from / up off the attacker.

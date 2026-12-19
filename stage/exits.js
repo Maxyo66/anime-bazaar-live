@@ -249,7 +249,7 @@ const KIND={
    K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/dur);n.o.position.copy(a).addScaledVector(d,D*k);const q=n.o.position.clone().setY(.5+Math.random()*.6);streak(K,prev,q,col,.06,.45);prev=q;if(k>=1)gone(n);return k<1})})},
 };
 S3.ex=function(K,n,me,t0,kind,o={}){K.at(t0,()=>{if(!n||!n.o||!n.o.parent||n.gone)return;let t=0;if(o.pre)t=pre(K,n,0,o.pre);if(o.say)o.say(n);
- // a friend always leaves (Max 12-13: Pandora's Actor's double stayed forever): if the exit throws, or something keeps
+ // a friend always leaves (the owner 12-13: Pandora's Actor's double stayed forever): if the exit throws, or something keeps
  // the figure on stage, it is taken off 6 s later
  K.at(t,()=>{if(!n.o.parent||n.gone)return;try{(KIND[kind]||KIND.walk)(K,n,me,o)}catch(e){console.warn('stage exit',e);n.o.parent&&n.o.parent.remove(n.o);return}
   K.at(6,()=>{if(n.o.parent&&!n.stay){console.warn('stage exit backstop',n.fig);K.dust(n.o.position.clone(),2,.15,0xcfcfd8,.3);n.o.parent.remove(n.o)}})})})};

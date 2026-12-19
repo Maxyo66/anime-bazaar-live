@@ -377,7 +377,7 @@ MV.hollow_mask=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.4;
  // it lasts, then cracks and falls away in pieces
  K.at(4.2,()=>{const m=me.b.mask;if(!m||!m.visible||me.fig==='ichigo_vasto')return;m.visible=false;const p=K.head(me).addScaledVector(fwd(K,me),.15);for(let i=0;i<8;i++){const s=fxBox(K,.06,.05,.02,i%3?WHITE:RED,1);s.position.copy(p).add(K.V((Math.random()-.5)*.2,(Math.random()-.5)*.2,0));const v=K.V((Math.random()-.5)*1.5,1+Math.random(),(Math.random()-.5)*1.5);K.add(s,(e,dt)=>{v.y-=9.8*dt;s.position.addScaledVector(v,dt);s.rotation.x+=dt*8;s.material.opacity=1-e.t/.7;return e.t<.7})}});
  K.lamp(GT2,(e)=>e.t<1.4&&[K.chest(me),e.t<.4?0:e.t<1.0?.4:Math.max(0,.4-(e.t-1.0)*1.0)],.45);return 0};
-// Flash Step (anime: Shunpo, he moves faster than the eye; Max 12-14: like his first Bankai fight with Byakuya, ep. 59,
+// Flash Step (anime: Shunpo, he moves faster than the eye; the owner 12-14: like his first Bankai fight with Byakuya, ep. 59,
 // where Ichigo runs rings round Byakuya so fast that a ring of moving afterimage clones surrounds him): he blurs in to
 // the enemy and races round them a turn and a half, every stop leaving an afterimage of himself in a different stance -
 // the clones keep drifting round the enemy as they fade, so for a moment the enemy is ringed by Ichigos - then he flashes

@@ -1,4 +1,4 @@
-// Neutral items on the pixel stage (Max 12-12: "a lot of neutral items dont have animated effects either"). Every
+// Neutral items on the pixel stage (the owner 12-12: "a lot of neutral items dont have animated effects either"). Every
 // neutral card gets its own animation, played by whichever hero uses it: the item itself appears (the card name shown
 // literally, built from the show's design) and does what it does in its show. No recolours of other cards' effects.
 (function(){
@@ -516,7 +516,7 @@ MV.healing_pod=(K,me,foe)=>{hold(K,me,1.9);const pod=K.group();const gl=new K.T.
 MV.ashisogi=(K,me,foe)=>{hold(K,me,1.4);step(K,me,foe,1.0,1.05,1.35);const ab=K.group(K.box(.03,.05,.55,0xe0d8a0,0,0,.4),K.box(.03,.05,.25,0xe0d8a0,.09,0,.55),K.box(.03,.05,.25,0xe0d8a0,-.09,0,.55),egg(K,.07,0xe8d8b0,0,0,.12,1.2,1.2,.5),K.box(.03,.04,.18,0x6a3a8a,0,0,-.02));ab.children[1].rotation.y=-.3;ab.children[2].rotation.y=.3;ab.scale.setScalar(1.8);inHand(K,me,ab,1.3);
  swing(K,me,[[0,REST],[.2,{aR:-2.4,aRz:.5,aRf:-.6,twist:.4}],[.38,{aR:-1.1,aRz:-.6,aRf:-.1,twist:-.4,lean:.3},'snap'],[1.2,REST]],{rate:26});
  K.at(.38,()=>{const c=K.chest(foe);K.impact(.07,1.6);spray(K,c,0x9a1020,.6);for(let i=0;i<5;i++){const s=egg(K,.08,0x7a2a9a,c.x+(Math.random()-.5)*.25,c.y+(Math.random()-.5)*.3,c.z);s.material=K.BM(0x8a3aaa,.7);s.material.depthWrite=false;K.add(s,(e)=>{s.scale.setScalar(1+e.t*1.5);s.material.opacity=.7*(1-e.t/.7);return e.t<.7})}K.pose(foe,{crouch:.2,lean:.2,aR:-.2,aL:-.2,look:-.2},.7)});return .38};
-// empty hands while a neutral item plays (Max 12-12: "if the character ... already have something in their hand. To empty
+// empty hands while a neutral item plays (the owner 12-12: "if the character ... already have something in their hand. To empty
 // it while the neutral item is going on so there are no overlaps of models"): the hero's own weapon or held prop is put
 // away for the whole move and comes back when it ends (fistStep shows the open hand while the grip is hidden)
 const HELD=['grip','grip2','gripR','gripL','dR','dL','para','gun','gR','gL','shield','staff','cane','scythe','book','weapon','sword','excal'];

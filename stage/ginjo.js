@@ -107,7 +107,7 @@ F.jackie={height:1.74,build:K=>{const SV=0xaab0bc,SV2=0x6e747e,SKJ=0x6a4330,SKJ2
   sl(K.box(.36,.12,.225,WHITE,0,.06,0),2),sl(K.box(.37,.045,.235,GLV,0,.13,0),2),K.box(.05,.04,.012,SILV,0,.13,.12));
  b.body.add(sl(K.box(.03,.22,.012,W2,0,.47,.149),3));// jacket opening line between the fronts
  // fur: a thick ruff round the neck and over the shoulders, a row along the jacket hem (one white: clumps alternating
- // two whites broke into flickering speckle at stage size, Max 12-13)
+ // two whites broke into flickering speckle at stage size, the owner 12-13)
  for(let i=0;i<13;i++){const a=i/12*Math.PI*1.2-Math.PI*.1;b.body.add((K.ball(.06,FURJ,Math.cos(a)*.17,.6+Math.sin(i*1.9)*.012,-Math.sin(a)*.12+.01,0)))}
  for(const sd of [-1,1])for(let i=0;i<3;i++)b.body.add((K.ball(.055,FURJ,sd*(.17+i*.045),.585-i*.012,(i-1)*.04,0)));
  for(let i=0;i<9;i++){const x=-.17+i*.0425;b.body.add(K.ball(.042,FURJ,x,.345,.11-Math.abs(x)*.12,0))}

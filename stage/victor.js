@@ -13,7 +13,7 @@ const SK=0xe2c0a0,SK2=0xc49c7c,HB=0x141418,HB2=0x22262a,SHIRT=0xf0f0ea,PANTS=0x1
 
 F.victor={height:1.94,build:K=>{const {g,b}=person(K,{top:SK,pants:PANTS,sleeve:SK,cuff:SK,hand:SK,skin:SK,shoe:SK,hip:.92,legH:.88,neck:.74,eye:GEYE,eh:.028,brow:HB,browTilt:-.24,mouth:0x7a4a3a,mw:.09,bw:.46,bd:.27});
  b.body.add(K.box(.5,.34,.29,SK,0,.42,0),K.box(.21,.13,.02,SK2,-.115,.47,.146),K.box(.21,.13,.02,SK2,.115,.47,.146));for(let i=0;i<3;i++)for(const sd of [-1,1])b.body.add(K.box(.09,.07,.02,SK2,sd*.05,.3-i*.08,.136));
- // bare-chested, as in the anime (Max 12-11): no shirt at all, the muscle shaded in (pecs, abs above, collarbones and
+ // bare-chested, as in the anime (the owner 12-11): no shirt at all, the muscle shaded in (pecs, abs above, collarbones and
  // shoulder blades here); loose dark trousers held with a sash
  b.body.add(K.box(.48,.08,.3,0x2a2a30,0,.07,0));for(const sd of [-1,1]){const c=K.box(.17,.022,.02,SK2,sd*.1,.6,.146);c.rotation.z=sd*.18;b.body.add(c);b.body.add(K.box(.15,.16,.02,SK2,sd*.1,.46,-.146))}b.body.add(K.box(.02,.3,.02,SK2,0,.2,.138));
  for(const k of ['lLk','lRk'])if(b[k])b[k].add(K.box(.2,.5,.22,PANTS,0,-.25,0));for(const l of [b.lL,b.lR])if(l)l.add(K.box(.22,.4,.24,PANTS,0,-.2,0));

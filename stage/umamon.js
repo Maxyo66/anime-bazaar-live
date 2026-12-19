@@ -1,6 +1,6 @@
 // Victor's monsters on the pixel stage (Undead Unluck): the UMA Beasts and Billy. Both fight in Victor's 1865
 // Washington night street.
-// UMA Beasts = UMA Autumn (Max 12-11): the giant pink insectoid UMA of the Autumn quest (see the build below).
+// UMA Beasts = UMA Autumn (the owner 12-11): the giant pink insectoid UMA of the Autumn quest (see the build below).
 // Billy (anime): tall, long dark-brown hair swept back to the shoulders, green-tinted sunglasses, stubble, a black suit
 // jacket over an open white shirt and a loose red tie, a big black revolver in each hand. Unfair Revolvers: both guns
 // levelled, alternating shots. Unfair Gambit: arms folded, and his Unfair turns the world over: a pane of light in

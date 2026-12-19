@@ -93,7 +93,7 @@ function kaidoBuild(K,o={}){const hy=!!o.hybrid;
   for(let i=0;i<pts.length-1;i++){const w=i%2?.05:.042,s=K.box(w,w,pts[i].distanceTo(pts[i+1])+.03,HAIR);s.position.copy(pts[i]).lerp(pts[i+1],.5);s.lookAt(pts[i+1]);b.stache.add(s)}}b.head.add(b.stache);
  {const gt=K.cone(.06,.16,HAIR,0,-.05,.15,4);gt.rotation.x=Math.PI;b.head.add(gt)}
  // Hassaikai in his right hand
- // Hassaikai held IN his fist (Max: not stuck onto the arm like an extension): a grip pivot at the fist, the handle
+ // Hassaikai held IN his fist (the owner: not stuck onto the arm like an extension): a grip pivot at the fist, the handle
  // running through it crosswise with the pommel showing past his knuckles; the wrist angle is posed per move with keys
  // cw (tilt forward/back) and cz (tilt to the side)
  b.grip=K.group();b.grip.position.y=-.42;b.aRf.add(b.grip);b.club=hassaikai(K);b.club.position.y=.12;b.grip.add(b.club);b.grip.rotation.x=-1.57;
@@ -131,7 +131,7 @@ G.onigashima=K=>{const T=K.T,r=K.rnd;K.floor(.075);K.bg(0x1d1433);K.fog(0x1d1433
   const roof=K.box(w+.7,.16,d+.5,0x2a2a40,x+sd*.2,y-.1,0);roof.rotation.z=-sd*.28;K.world(roof);K.world(K.box(.18,.18,d+.55,0x1c1c2a,x+sd*(w/2+.48),y-.25,0));
   for(const z of [-d/2-.25,d/2+.25]){const c=K.box(.5,.1,.14,0x2a2a40,x+sd*(w/2+.5),y-.12,z);c.rotation.z=sd*.5;K.world(c)}};
  tier(-5.3,-.7,1.6,12,-1);tier(5.3,-.7,1.6,12,1);tier(-6.9,-2.1,1.5,11,-1);tier(6.9,-2.1,1.5,11,1);
- // Max 12-12 (stages felt like small dioramas): the castle carries on: more roof tiers stepping down to the sea on both
+ // the owner 12-12 (stages felt like small dioramas): the castle carries on: more roof tiers stepping down to the sea on both
  // sides, the deck running on past the near edge, far towers of the castle town with lit windows and their own fires
  tier(-8.5,-3.5,1.5,22,-1);tier(8.5,-3.5,1.5,22,1);tier(-10.1,-4.9,1.4,26,-1);tier(10.1,-4.9,1.4,26,1);
  {const tower=(x,z,fl,w)=>{for(let i=0;i<fl;i++){const y=-4.2+i*1.5,ww=w*(1-i*.12);K.world(K.box(ww,1.1,ww,0xe0d8c8,x,y+.55,z));const rf=K.box(ww+.8,.16,ww+.8,0x2a2a40,x,y+1.16,z);K.world(rf);
@@ -241,7 +241,7 @@ MV.kaido_sake=(K,me)=>{const gd=gourd(K);gd.visible=false;hold(K,me,{aL:-.6,aLz:
  K.at(.3,()=>{gd.visible=true;hold(K,me,{aL:-2.55,aLz:.3,aLf:-.8,lean:-.3,look:.55},.95)});
  const Q=K.T.Quaternion,up=K.V(0,1,0),q0=new Q().setFromEuler(new K.T.Euler(0,me.face,.3));
  K.add(gd,(e)=>{if(!me.b.aLf)return false;const hp=K.hand(me,'aL',-.05);
-  // drinking (Max: the gourd must reach his lips): the spout is pressed to his mouth, gourd tipped up above it
+  // drinking (the owner: the gourd must reach his lips): the spout is pressed to his mouth, gourd tipped up above it
   const k=e.t<.4?0:e.t<1.1?clamp01((e.t-.4)/.15):clamp01(1-(e.t-1.1)/.15);if(k<=0){gd.position.copy(hp);gd.quaternion.copy(q0);return e.t<1.3}
   me.o.updateMatrixWorld(true);const mouth=me.b.head.localToWorld(K.V(0,.05,.2)),tw=K.toward(me),body=mouth.clone().add(K.V(0,.3,tw*.2)),dir=mouth.clone().sub(body).normalize();
   const qd=new Q().setFromUnitVectors(up,dir);gd.position.copy(hp).lerp(mouth.clone().sub(dir.clone().multiplyScalar(.31)),k);gd.quaternion.copy(q0).slerp(qd,k);return e.t<1.3});

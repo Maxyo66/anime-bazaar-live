@@ -1,4 +1,4 @@
-// Private player list for Max (Claude 2026-11-19). Served by worker.js at GET /admin; the data comes from GET /admin/players,
+// Private player list for the owner (Claude 2026-11-19). Served by worker.js at GET /admin; the data comes from GET /admin/players,
 // which needs the ADMIN_KEY secret. The page itself holds no data and no key. Player names are typed by players, so every
 // value is escaped before it is shown. Decodes AB1/AB2 share codes the same way save-code.js does.
 export const ADMIN_PAGE = String.raw`<!doctype html>

@@ -247,7 +247,7 @@ function legGround(f){const b=f.b;if(!b||!f.o.visible||f.flags&&(f.flags.fin||f.
   else while(lo<0&&it<8&&Math.abs(L.rotation.x)>.02){L.rotation.x*=.8;lo=armLowest(f,L);it++}
   if(L.rotation.x!==r0){L.userData.gr0=r0;L.userData.gr1=L.rotation.x}}}
 function armUnground(f){const b=f.b;if(!b)return;for(const sd of ['aR','aL','lL','lR']){const a=b[sd];if(!a||a.userData.gr1==null)continue;if(a.rotation.x===a.userData.gr1)a.rotation.x=a.userData.gr0;a.userData.gr1=null}}
-// ---------- hands that HOLD what they carry (Max 12-12: "the sword looks attached to the hand, not held") ----------
+// ---------- hands that HOLD what they carry (the owner 12-12: "the sword looks attached to the hand, not held") ----------
 // Every grip group that carries a long object (sword, dagger, staff, scythe...) gets a fist built round the handle:
 // four curled fingers wrapped round the hilt axis, the palm on the wrist side, the thumb laid over the fingers. The fist
 // lives in the grip's own frame, so it turns with the weapon at the wrist; the old block hand on the forearm is hidden
@@ -294,7 +294,7 @@ function fistStep(f){const b=f.b;if(!b||!b.aR||!f.o.visible)return;if(!T)T=windo
   if(F.f2){let two=false;if(on){const p=F.f2.getWorldPosition(V(0,0,0)),q=F.oh.getWorldPosition(V(0,0,0));const d=p.distanceTo(q);two=F.two?d<.2:d<.14}F.two=two;F.f2.visible=two;F.oh.visible=!two}}}
 function isFist(o,fist){while(o){if(o===fist)return true;o=o.parent}return false}
 S3.fistStep=fistStep;
-// held props never rest in the floor (Max 12-12 audit: blades of lying losers and winners' swords poked into the ground):
+// held props never rest in the floor (the owner 12-12 audit: blades of lying losers and winners' swords poked into the ground):
 // when a visible grip's lowest point is under the floor, the grip tips about the hand (display-only, undone next poseStep)
 // just far enough to lie on the ground; the tilt grows .15 rad a frame and relaxes slowly once the floor is clear
 const _pf={},PROPS=[...GRIPS,'para','gun','gR','gL','shield','staff','cane','scythe'];
@@ -309,7 +309,7 @@ function propFloor(f){const b=f.b;if(!b||!f.o.visible||f.flags&&(f.flags.sinkOK|
   else if(A&&lo>.04){const A1=Math.max(0,A-.03);apply(di,A1);if(low()>-.02)A=A1;else apply(di,A)}
   g.userData.pfA=A;g.userData.pfD=di;if(A){g.userData.pf0=q0;g.userData.pf1=g.quaternion.clone()}else g.quaternion.copy(q0)}}
 function propUnfloor(f){const b=f.b;if(!b)return;for(const k of PROPS){const g=b[k];if(!g||!g.isObject3D||!g.userData.pf1)continue;if(g.quaternion.equals(g.userData.pf1))g.quaternion.copy(g.userData.pf0);g.userData.pf1=null}}
-// held props never pass through their holder (Max 12-12: "make sure no skills or characters clip through things or
+// held props never pass through their holder (the owner 12-12: "make sure no skills or characters clip through things or
 // eachother"): a staff, gun, scale or any other prop in a hand whose points sink into the holder's own torso or head
 // tips about the hand, a little more each frame, the way that clears it soonest; it eases back once clear. Display-only,
 // undone before the next poseStep like the floor guard, so the moves' own poses are untouched

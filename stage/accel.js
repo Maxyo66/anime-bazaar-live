@@ -16,7 +16,7 @@ const POCKET={aR:.22,aRz:.16,aRf:-.6,aL:.22,aLz:-.16,aLf:-.6,lean:-.04,look:.08}
 // ---------- Accelerator ----------
 F.accel={height:1.68,build:K=>{const {g,b}=person(K,{top:SHIRT,pants:PANTS,sleeve:SHIRT,cuff:SHIRT,hand:SK,skin:SK,shoe:0x8a8a90,hip:.8,legH:.76,neck:.64,eye:RED,eh:.04,brow:HW2,browTilt:-.12,mouth:0xa86a6a,mw:.06,bw:.33});
  // the zigzag print: rows of white chevrons across the chest and back, and down the sleeves (each at least ~1.3 stage
- // pixels tall and 3 apart, so the print reads as a pattern instead of flickering speckle: Max 12-13; 12-14: three rows of
+ // pixels tall and 3 apart, so the print reads as a pattern instead of flickering speckle: the owner 12-13; 12-14: three rows of
  // two-pixel chevrons, since 1-pixel diagonal stripes still broke into crawling dots as he moved)
  // (each part's chevrons are merged into one mesh: 76 separate little boxes made him the heaviest figure on any stage and
  // dropped the frame rate whenever he fought)

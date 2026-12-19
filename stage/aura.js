@@ -28,7 +28,7 @@ F.aura={height:1.62,build:K=>{const {g,b}=shinobi(K,{top:DRESS,pants:DRESSD,slee
  // hair (anime: long pink hair, wispy bangs, two thick braids falling over the shoulders to the waist, the rest loose
  // down her back): a fitted cap, tapered strands for the bangs and back, the braids as plaited beads
  const {strand}=S3.fr;b.hair=K.group((()=>{const c=K.ball(.2,PINK,0,.31,-.005,1);c.scale.set(1,.5,.95);return c})(),(()=>{const c=K.ball(.19,PINK,0,.21,-.04,1);c.scale.set(1,.78,.86);return c})());
- // (no speckle, Max 12-13: a stage pixel is ~3.4 cm, so every lock stays at least ~1.5 pixels wide to its tip, locks
+ // (no speckle, the owner 12-13: a stage pixel is ~3.4 cm, so every lock stays at least ~1.5 pixels wide to its tip, locks
  // side by side share one colour, and the braids are solid ropes: the old chain of small alternating-colour beads
  // broke into flickering pink and dark dots at fight size)
  for(const [x,y,l,dx] of [[-.12,.33,.13,-.03],[-.08,.345,.11,-.01],[-.035,.35,.1,.02],[.01,.35,.11,.03],[.055,.345,.1,.03],[.1,.335,.12,.02],[.13,.32,.14,.0]])b.hair.add(strand(K,PINK,[[x,y,.125],[x+dx*.5,y-l*.55,.15],[x+dx,y-l,.148]],.045,.028));

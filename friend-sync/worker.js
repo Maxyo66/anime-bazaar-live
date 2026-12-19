@@ -3,16 +3,16 @@
 // its ID (only with the matching secret), and friends download the newest codes for the IDs they added.
 // Stored per ID: the AB2 code (the same profile/boards a player already puts in an invite link), a hash of the
 // secret, update time, and a hash of the uploading IP that limits new IDs per day. Nothing else.
-// Shared rival pool (Claude 2026-11-13, Max): after each finished day a game also uploads that day's board (the same
+// Shared rival pool (Claude 2026-11-13, the owner): after each finished day a game also uploads that day's board (the same
 // snapshot a rival fight uses) under its ID; any game can fetch recent boards for a day and difficulty to fight as rivals.
 // One board per player, day, difficulty and hero (newest wins); boards older than 90 days are dropped.
-// Anonymous run stats (Claude 2026-11-14, Max): when a run ends the game sends a short summary under a random run ID
+// Anonymous run stats (Claude 2026-11-14, the owner): when a run ends the game sends a short summary under a random run ID
 // (hero, difficulty, result, final board, fights won/lost, hidden pairs). No player ID, name or IP is stored (only a
 // hashed IP for a daily limit). GET /stats returns totals only, for balancing (?diff= and ?since= filter them). Runs older than 180 days are dropped.
-// Private admin view (Claude 2026-11-19, Max): GET /admin serves a page for Max only; GET /admin/players returns every stored
+// Private admin view (Claude 2026-11-19, the owner): GET /admin serves a page for the owner only; GET /admin/players returns every stored
 // profile's share code (the same name, hero records and dailies friends already see) with first/last check-in and board count.
 // Locked by the ADMIN_KEY Worker secret (npx wrangler secret put ADMIN_KEY); without that secret both answer 404. No new data is collected.
-// Crash reports (Claude 2026-12-17, Max): when the game hits a script error it sends the error text, the file:line it came from,
+// Crash reports (Claude 2026-12-17, the owner): when the game hits a script error it sends the error text, the file:line it came from,
 // a short stack (web addresses cut to bare file names), the build time, the screen it was on and the browser family. No player
 // ID, name, run ID or IP is stored (only a hashed IP for a daily limit, kept one day). Same errors are merged into one row with
 // a count; rows unseen for 90 days are dropped. Only the admin page can read them (GET /admin/errors).

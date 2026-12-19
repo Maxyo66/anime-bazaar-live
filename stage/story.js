@@ -1,4 +1,4 @@
-// Story-arc enemies on the pixel stage (Max 12-12: "some of the fights are still not animated, I just fought Cell Jr"):
+// Story-arc enemies on the pixel stage (the owner 12-12: "some of the fights are still not animated, I just fought Cell Jr"):
 // the first fight of each hero's story arc. Each group gets its own figures, a move for every card, its home ground and
 // its own KO finisher.
 //

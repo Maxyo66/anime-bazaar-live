@@ -1,5 +1,5 @@
 // Finishers on the pixel stage: when a fight is won the winner ends it with their signature, lore-accurate finishing
-// blow (Max 2026-12-10), the environment taking the damage - enemies smashed through rock and walls, craters, the
+// blow (the owner 2026-12-10), the environment taking the damage - enemies smashed through rock and walls, craters, the
 // stage left wrecked - and for the very strongest the camera pulls all the way out to space to watch the blast (or the
 // planet itself split), staying out there for the victory screen with the debris still drifting.
 // Photosensitivity: no full-screen flashes, glows rise and fall softly, the sky only darkens.
@@ -22,7 +22,7 @@ function chunks(K,p,n,col,spd=4,size=.22,dir=null,keep=true){for(let i=0;i<n;i++
  const v=K.V((Math.random()-.5)*spd,spd*(.5+Math.random()*.8),(Math.random()-.5)*spd);if(dir)v.addScaledVector(dir,spd*.8);const w=K.V(Math.random()*8,Math.random()*8,0);let rest=false;
  // kept rubble lives in the world and its updater ends once it settles (it used to tick for the rest of the fight)
  if(keep)K.world(m);K.add(keep?K.group():m,(e,dt)=>{dt=dt||.016;if(!rest){v.y-=9.8*dt;m.position.addScaledVector(v,dt);m.rotation.x+=w.x*dt;m.rotation.y+=w.y*dt;if(m.position.y<s*.4){m.position.y=s*.4;if(v.y<-2){v.y*=-.3;v.x*=.5;v.z*=.5;w.multiplyScalar(.4)}else{rest=true;m.rotation.x=Math.round(m.rotation.x/(Math.PI/2))*(Math.PI/2);m.rotation.z=0;restOn(K,m)}}}return keep?!rest&&e.t<8:e.t<2.5})}}
-// ---------- breakable structures (Max 2026-12-11) ----------
+// ---------- breakable structures (the owner 2026-12-11) ----------
 // A wall, fence, pillar or cliff face is built from separate pieces (bricks, blocks, planks, panels, rock slabs) and
 // stands on the stage from the start of the fight (S3.finSet places it where that finisher will need it). hit() breaks
 // only what is actually struck: pieces inside the hole tear loose and are thrown along the blow, tumbling, bouncing and
@@ -127,7 +127,7 @@ function snapTree(K,tree,pt,dir){const g=tree.g,cut=Math.max(.3,Math.min(tree.h-
  pebbles(K,pt,14,[tree.wood||0x6a4a30,0x8a6a48],dir,3)}
 // a crater: a dark scorched bowl with a ring of broken rock round its lip and dust
 // is there walkable ground right under p? (a crack or a crater rock must lie on something: never over a drop, an island
-// edge or open air, Max 12-11). Casts down at the stage's own world meshes and wants a floor near ground level.
+// edge or open air, the owner 12-11). Casts down at the stage's own world meshes and wants a floor near ground level.
 // is there walkable ground (a surface top between -.25 and .35) under p? Uses a cached list of world-space boxes (one per
 // mesh, one per instance) rebuilt every quarter second, so cracks and craters can test hundreds of points per frame
 // without ray-casting every instance of the big scatter meshes (that stalled the frame on busy stages like the railyard)
@@ -193,7 +193,7 @@ function planetGeo(K,R,kind,half){const T=K.T;const g=half?new T.SphereGeometry(
  for(let i=0;i<P.count;i+=3){let cx=0,cy=0,cz=0;for(let j=0;j<3;j++){cx+=P.getX(i+j);cy+=P.getY(i+j);cz+=P.getZ(i+j)}cx/=3*R;cy/=3*R;cz/=3*R;const n=noise(cx*2.2,cy*2.2,cz*2.2,kind==='namek'?3:1);
   let h=n>.75?pal.hi:n>.45?pal.land2:n>.2?pal.land:n>-.1?pal.sea:pal.sea2;if(cy<-.86)h=pal.ice;c.setHex(h);for(let j=0;j<3;j++)col.push(c.r,c.g,c.b)}
  ng.setAttribute('color',new T.Float32BufferAttribute(col,3));ng.computeVertexNormals();return ng}
-// FLASH-1214 (Max: photosensitivity-safe, no flashbangs): the cloud veil of the climb to space used to reach 90-95% of
+// FLASH-1214 (the owner: photosensitivity-safe, no flashbangs): the cloud veil of the climb to space used to reach 90-95% of
 // a near-white colour, so Goku's, Saitama's, Frieza's and Boros's finishers whited out the whole screen for a moment.
 // It is capped and toned down to an atmosphere blue haze; tests/stage_flash.cjs keeps every finisher under the limit.
 const VEILMAX=.62,VEILTONE=.8;
@@ -205,7 +205,7 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
  // clouds: flattened puffs on a shell just above the surface (instanced), so a blast can sweep them away
  {const N=150,m=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),K.BM(0xf4f6fa,.85),N),ob=new T.Object3D();P.cloudPts=[];for(let i=0;i<N;i++){const v=K.V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();P.cloudPts.push({v,s:R*(.04+Math.random()*.06)})}
   P.clouds=m;P.cloudUpd=(push)=>{P.cloudPts.forEach((c,i)=>{let v=c.v;if(push)v=push(v,c)||v;ob.position.copy(v).multiplyScalar(R*1.02);ob.lookAt(0,0,0);ob.scale.set(c.s*1.6,c.s,c.s*.3);ob.updateMatrix();m.setMatrixAt(i,ob.matrix)});m.instanceMatrix.needsUpdate=true};P.cloudUpd();m.castShadow=false;P.root.add(m)}
- // the deep sky behind it all (Max 12-11: space must not look empty), on planes square to the view, all still or
+ // the deep sky behind it all (the owner 12-11: space must not look empty), on planes square to the view, all still or
  // drifting very slowly (no twinkle flashes): three layers of stars in a few colours, a dense Milky Way band with a
  // soft glow under it, nebula clouds in soft purple / blue / teal, the moon (or Namek's sister worlds) and a far
  // ringed giant
@@ -238,10 +238,10 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
  P.root.visible=false;K.add(P.root,(e,dt)=>{if(!o.face)P.root.rotation.y+=(dt||.016)*(o.turn??.02);return true});
  // o.face (a point on the stage): as the globe comes clear, the planet turns that spot toward the viewer (o.faceK of
  // the way), so a mark left along the attack's line lies across the planet's face in the same screen direction the
- // attack went, instead of running off over the horizon (Max 12-13: zoom-outs must line up with the attack)
+ // attack went, instead of running off over the horizon (the owner 12-13: zoom-outs must line up with the attack)
  if(o.face){const sn=o.face.clone().sub(Pc).normalize();P.faceAx=sn.clone().cross(dir).normalize();P.faceTh=Math.acos(Math.max(-1,Math.min(1,sn.dot(dir))))*(o.faceK??.8);P.faceQ=new T.Quaternion()}
  const veil=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:o.veilCol??(kind==='namek'?0xe8f4ee:0xeef2f8),transparent:true,opacity:0,depthTest:false,depthWrite:false}));veil.renderOrder=999;veil.castShadow=false;veil.visible=false;veil.material.color.multiplyScalar(VEILTONE);K.add(veil,(e)=>e.t<(dur+.2)||(veil.visible=false));
- // the stage does not linger as a flat block of buildings over the globe (Max 12-12): as the view pulls out, every
+ // the stage does not linger as a flat block of buildings over the globe (the owner 12-12): as the view pulls out, every
  // building, rock and tree of the stage wraps round the curve of the planet (each piece carried to the same arc
  // distance on the sphere and tilted to stand on it, so the far scenery sinks under the horizon), and settles flat
  // into the surface; wide sheets that cannot bend (ground planes, merged tile sets) go out under the veil
@@ -259,7 +259,7 @@ function space(K,o={}){const s=ST(),T=K.T,R=o.R||60,kind=o.planet||'earth',dur=(
   if(s.scene.background&&s.scene.background.isColor)s.scene.background.copy(bg0).lerp(bg1,clamp01(w*4));P.root.visible=H>Math.min(H0*1.4,R*.55);if(!farHid&&H>H0*1.4){farHid=1;s.world.children.forEach(c=>{const b=new T.Box3().setFromObject(c),z=b.getSize(K.V());if(z.x>30||z.z>30){c.visible=false;bigs.push(c)}})}
   // the climb out through the sky: a veil of cloud-white haze swells over the view as the stage gives way to the globe,
   // so the hand-over never pops; it peaks exactly at the switch and thins away as the planet comes clear
-  // the stage does not linger as a little block on the globe (Max 12-12): as the planet comes in, every building,
+  // the stage does not linger as a little block on the globe (the owner 12-12): as the planet comes in, every building,
   // tree and rock of the stage settles flat into the surface (world squashed to nothing) and is gone before the veil clears
   {const x=Math.log(H/(R*.3))/.42,op=Math.min(VEILMAX,o.veil??.9)*Math.exp(-x*x/2);veil.visible=op>.01;veil.material.opacity=op;veil.position.copy(s.camBase).addScaledVector(dir,-2);veil.quaternion.copy(s.cam.quaternion);veil.scale.set(H*asp*2.2,H*2.2,1)}P.stars.visible=H>R*.25;const showStage=H<R*.6;s.world.visible=s.decals.visible=showStage;bendStage(H);if(P.clouds)P.clouds.visible=!showStage;pre.forEach(c=>{if(c!==P.root&&c!==P.stars&&!c.userData.inSpace)c.visible=showStage});s.scene.children.forEach(c=>{if(c.userData.amb&&!c.userData.inSpace)c.visible=showStage});if(!showStage)s.fxRoot.children.forEach(c=>{if(c!==P.root&&c!==P.stars&&c!==veil&&!c.userData.inSpace&&c.visible&&!pre.includes(c))c.visible=false});['a','b'].forEach(k=>{if(s.f[k].o)s.f[k].o.visible=H<R*.35&&!s.f[k].flags.hidden});
   if(o.face&&P.faceAx.lengthSq()>.5){P.faceQ.setFromAxisAngle(P.faceAx,P.faceTh*smooth01((H-R*.25)/(R*1.1)));P.root.quaternion.copy(P.faceQ)}
@@ -325,7 +325,7 @@ function planetBoom(K,P,n,o={}){const T=K.T,R=P.R,life=o.life||3.4,r=o.r||R*.55;
   const v=K.V(Math.cos(a)*sp*.5,sp,Math.sin(a)*sp*.5);c.position.set(0,0,0);g.add(c);K.add(K.group(),(e,dt)=>{dt=dt||.016;v.y-=R*.35*dt;c.position.addScaledVector(v,dt);c.rotation.x+=dt*3;if(c.position.y<0){g.remove(c);return false}return e.t<6})}
  // the scar that stays: dark scorched ground with molten glow cooling at its heart
  // the scar: the scorched crater spreads out under the fireball while it burns and is fully formed as the fireball
- // fades (Max 12-11: it forms as the explosion finishes, it doesn't pop in after); molten glow cooling at its heart
+ // fades (the owner 12-11: it forms as the explosion finishes, it doesn't pop in after); molten glow cooling at its heart
  {const SC=(o.scar||.3),sc=new T.Mesh(new T.SphereGeometry(R*1.003,32,6,0,Math.PI*2,0,.001),K.BM(0x2a1a12,.92)),mo=new T.Mesh(new T.SphereGeometry(R*1.005,24,4,0,Math.PI*2,0,.001),K.BM(0xff7a2a,.85));
   [sc,mo].forEach(m=>{m.quaternion.copy(q);m.castShadow=false;m.visible=false;P.root.add(m)});const c0=new T.Color(0xff8a2a),c1=new T.Color(0x8a2a14);let last=-1;
   K.add(K.group(),(e)=>{const k=(e.t+t0)/life,g2=easeOut(clamp01((k-.22)/.6));if(g2>0){sc.visible=mo.visible=true;const st=Math.round(g2*40);if(st!==last){last=st;const a=Math.max(.001,SC*st/40);sc.geometry.dispose();sc.geometry=new T.SphereGeometry(R*1.003,32,6,0,Math.PI*2,0,a);mo.geometry.dispose();mo.geometry=new T.SphereGeometry(R*1.005,24,4,0,Math.PI*2,0,a*.45)}}
@@ -360,7 +360,7 @@ FIN.goku=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const sd=me.
  // the explosion is already swelling over the land as the view lifts off (it went off the moment the beam hit), so from
  // space it is there from the first frame and the trench under it is swallowed by it
  // the planet turns the stage toward the viewer, so the blast lands off the stage spot in the same screen
- // direction the Kamehameha was fired (Max 12-13)
+ // direction the Kamehameha was fired (the owner 12-13)
  K.at(3.0,()=>{const P=space(K,{planet:s.cfg.ground==='namek'?'namek':'earth',dur:2.6,R:60,face:me.pos.clone().setY(0)});TRN.forEach(m=>m.visible=false);K.at(1.0,()=>planetBoom(K,P,spotN(K,P,far),{r:P.R*.85,life:4.6,scar:.4,t0:.7}))});
  return 4.6};
 // Vegeta: Final Flash (against Cell). Arms flung wide, a gold ball of ki in each palm; he brings the heels of his
@@ -382,7 +382,7 @@ FIN.vegeta=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const R0=r
     const head=from.clone().addScaledVector(dir,Math.max(dFoe,L-.6*rk));
     if(hit&&!C){foe.pos.copy(head).sub(K.V(0,(foe.h||1.8)*.6,0));foe.o.position.copy(foe.pos);foe.o.rotation.x-=dt*4;
      // as the view pulls out, a stand-in of the enemy takes over at the beam head (same pose, same spin) and keeps his
-     // true size, so he shrinks on screen the further out the beam carries him (Max 12-11)
+     // true size, so he shrinks on screen the further out the beam carries him (the owner 12-11)
      if(H>4){foe.flags.hidden=1;foe.o.visible=false;s0=foe.o.scale.x;C=safeClone(foe.o);s.scene.add(C)}}
     if(C){const sc=s0;C.scale.setScalar(sc);C.position.copy(head).addScaledVector(dir,1.05*rk).sub(K.V(0,(foe.h||1.8)*.5*sc,0));C.rotation.x-=dt*3;C.visible=fade>.3}
     if(e.t>=8.4){bm.parent&&bm.parent.remove(bm);if(C&&C.parent)C.parent.remove(C);return false}return true})});
@@ -393,7 +393,7 @@ FIN.vegeta=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const R0=r
  K.at(2.4,()=>{const P=space(K,{planet:s.cfg.ground==='namek'?'namek':'earth',dur:3.2,R:60,veil:.45,lift:.8});
   // where the beam bursts out of the atmosphere: a flare on the limb, then a ring of shock round the exit point
   // the flare sits where the beam's own line leaves the atmosphere, along the way it was fired (not straight over
-  // the stage), so it lines up with the beam still pouring out of the spot (Max 12-13)
+  // the stage), so it lines up with the beam still pouring out of the spot (the owner 12-13)
   K.at(1.6,()=>{const T=K.T,o0=K.chest(me).addScaledVector(f,.6).add(K.V(0,.25,0)),bd=f.clone().add(K.V(0,.42,0)).normalize(),oc=o0.clone().sub(P.Pc),Rr=P.R*1.06,bq=oc.dot(bd),tq=-bq+Math.sqrt(Math.max(0,bq*bq-oc.lengthSq()+Rr*Rr)),ex=o0.clone().addScaledVector(bd,tq),n=ex.clone().sub(P.Pc).normalize();
    const fl=K.glow(1,0xfff0a0,.8);fl.castShadow=false;fl.position.copy(ex);K.add(fl,(e)=>{fl.scale.setScalar(P.R*(.05+.1*easeOut(clamp01(e.t/1.2))));fl.material.opacity=.8*(1-clamp01((e.t-1.5)/2));return e.t<3.5});
    const rg=new T.Mesh(new T.TorusGeometry(1,.02,4,48),K.BM(0xfff0c0,.6));rg.castShadow=false;rg.position.copy(fl.position);rg.quaternion.setFromUnitVectors(K.V(0,0,1),n);K.add(rg,(e)=>{rg.scale.setScalar(P.R*(.05+e.t*.25));rg.material.opacity=.6*(1-e.t/2.4);return e.t<2.4})})});
@@ -401,15 +401,15 @@ FIN.vegeta=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const R0=r
 // a standing structure hit by a blast wave is torn apart, not carried off whole: every big block of it breaks into a
 // grid of chunks in its own colour (the face nearest the blast goes first), every small part (windows, signs, wheels)
 // is ripped off on its own; all of it is thrown down the line, tumbling, falling as it goes, and only leaves the scene
-// once it is far out of the frame (Max 12-11: nothing just vanishes, no ghost of it left standing)
+// once it is far out of the frame (the owner 12-11: nothing just vanishes, no ghost of it left standing)
 // a blast front running out over the stage from C at 'speed' (units/s) out to radius R: every standing world object it
 // reaches is torn apart and thrown outward (instanced bits - windows, lamps, crates - inside it go too), so nothing on
-// the map is left whole once the blast has passed over it (Max 12-11: the city mustn't show intact in the zoom-out)
+// the map is left whole once the blast has passed over it (the owner 12-11: the city mustn't show intact in the zoom-out)
 function blastWorld(K,C,R,speed){const s=ST(),T=K.T,box=new T.Box3(),c=K.V(),sz=K.V();C=C.clone().setY(0);
  for(const o of [...s.world.children]){if(!o.visible)continue;if(o.isInstancedMesh){const M=new T.Matrix4(),P=K.V(),Q=new T.Quaternion(),S=K.V();for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(P,Q,S);if((S.y<.05&&S.x>.3)||(S.x===0&&S.y===0))continue;const dd=Math.hypot(P.x-C.x,P.z-C.z);if(dd>R)continue;const P2=P.clone(),Q2=Q.clone();K.at(dd/speed,()=>{M.compose(P2,Q2,K.V(0,0,0));o.setMatrixAt(i,M);o.instanceMatrix.needsUpdate=true})}continue}
   box.setFromObject(o);if(box.isEmpty())continue;box.getCenter(c);box.getSize(sz);if(((sz.x>9||sz.z>9)&&sz.y<3)||sz.x>30||sz.z>30||box.max.y<.1)continue;const dd=Math.max(0,Math.hypot(c.x-C.x,c.z-C.z)-Math.max(sz.x,sz.z)*.4);if(dd>R)continue;
   const cc=c.clone(),dir=cc.clone().sub(C).setY(0).normalize();K.at(dd/speed,()=>{K.dust(cc.clone().setY(.3),4,.5,0x8a867e,1.2);tearApart(K,o,dir,C)})}}
-// PERF-1214 (Max: fights must run smoothly): a building torn apart used to become hundreds of separate block meshes,
+// PERF-1214 (the owner: fights must run smoothly): a building torn apart used to become hundreds of separate block meshes,
 // one draw call each - Boros's finisher peaked at ~3,700 draw calls. Box-shaped pieces now fly as instances of one
 // shared debris mesh per stage (one draw call for all of them, each keeping its own colour, size and tumble).
 function debris(K){const s=ST(),T=K.T;if(s.debris&&s.debris.im.parent)return s.debris;
@@ -458,7 +458,7 @@ function propField(K,cap=256){const T=K.T,s=ST(),P=new Map(),M=new T.Matrix4(),S
  const F={add(key,build,p,ry,grow){let e=P.get(key);if(!e){const im=new T.InstancedMesh(bakeGeo(K,build()),mat,cap);im.count=0;im.castShadow=false;im.receiveShadow=false;im.frustumCulled=false;root.add(im);e={im,L:[]};P.set(key,e)}
   if(e.L.length<cap)e.L.push({p:p.clone(),q:new T.Quaternion().setFromAxisAngle(Y,ry),t0:K.now(),grow})}};
  K.add(root,()=>{const now=K.now();for(const e of P.values()){const L=e.L;for(let i=0;i<L.length;i++){const it=L[i];S.setScalar(Math.max(.001,it.grow(now-it.t0)));M.compose(it.p,it.q,S);e.im.setMatrixAt(i,M)}e.im.count=L.length;e.im.instanceMatrix.needsUpdate=true}return true});return F}
-// the Serious Punch's swath (Max 12-13: "the ground is only halfway destroyed when saitama wins"): the wind pressure
+// the Serious Punch's swath (the owner 12-13: "the ground is only halfway destroyed when saitama wins"): the wind pressure
 // rips the street down the line to bedrock as ONE continuous gouge with no gaps or pits - widening fast from the fist,
 // jagged broken edges, gouge streaks scored along the line, and the torn-up paving shoved up in heaped, broken lips
 // along both sides, cracks running out past them. It opens segment by segment as the wave passes (dust and flying
@@ -543,7 +543,7 @@ function seriousWave(K,A,f,d,o={}){const s=ST(),T=K.T,sd=K.V(f.z,0,-f.x),SP=26,w
   if(sky)K.at(d+.6,()=>{const bg0=s.scene.background&&s.scene.background.isColor?s.scene.background.clone():null,bg1=new T.Color(0x86bdf0);
    // the opening is the swath's own fan as seen from the camera (same apex, same edges, carried on up the sky), racing
    // out along the line: every puff inside it is shoved sideways (along the street's cross axis) until it sits just
-   // past the fan's edge, heaped there, so the clear sky is exactly as wide as the destruction below it (Max 12-13)
+   // past the fan's edge, heaped there, so the clear sky is exactly as wide as the destruction below it (the owner 12-13)
    const VM=s.cam.matrixWorldInverse.clone(),sc2=p=>{const q=p.clone().applyMatrix4(VM);return [q.x,q.y]},a0=sc2(A),L1=sc2(A.clone().addScaledVector(f,20).addScaledVector(sd,-W(20))),L2=sc2(A.clone().addScaledVector(f,20).addScaledVector(sd,W(20)));
    const e1=[L1[0]-a0[0],L1[1]-a0[1]],e2=[L2[0]-a0[0],L2[1]-a0[1]],o0=sc2(K.V(0,0,0)),u1=sc2(sd.clone()),u=[u1[0]-o0[0],u1[1]-o0[1]],ax=[e1[0]+e2[0],e1[1]+e2[1]],axL=Math.hypot(...ax);ax[0]/=axL;ax[1]/=axL;
    const cr=(a,b)=>a[0]*b[1]-a[1]*b[0],s1=Math.sign(cr(e1,e2));
@@ -639,7 +639,7 @@ FIN['saitama>boros']=(K,me,foe)=>{const s=ST(),T=K.T,f=fwd(K,me),sd=K.V(f.z,0,-f
   // clouds inside the channel are shoved out to its edges and heaped there (bigger, piled puffs) as the front passes
   // the opening fans out from the spot at the same spread as the swath on the ground (half-angle atan .55), racing
   // round the globe along the punch's line: every puff inside the fan is turned about the spot to the fan's edge and
-  // heaped there, leaving a clean wedge of clear sky (Max 12-13)
+  // heaped there, leaving a clean wedge of clear sky (the owner 12-13)
   const HA=Math.atan(.55)+.06,sdL=cut,upd=(prog)=>{pts.forEach((c,i)=>{let v=c.v,sc=1;const r=Math.acos(Math.max(-1,Math.min(1,v.dot(nL))));
     if(r>.004&&r<prog){const x=v.dot(tL),y=v.dot(sdL),b=Math.atan2(y,x),edge=HA*easeOut(Math.min(1,(prog-r)/.5))+Math.min(.25,.05/Math.max(r,.05));
      if(Math.abs(b)<edge){const nb=(b<0?-1:1)*(edge+.02+(edge-Math.abs(b))*.25);v=nL.clone().multiplyScalar(Math.cos(r)).addScaledVector(tL.clone().multiplyScalar(Math.cos(nb)).addScaledVector(sdL,Math.sin(nb)),Math.sin(r));sc=1.3}}
@@ -690,7 +690,7 @@ function topple(K,f,t0,dir,d=.6,o={}){K.at(t0,()=>{f.flags.fin=1;f.flags.gone=1;
 function brace(K,f,t0,d,pose,hold=.6){K.at(Math.max(0,t0),()=>{f.flags.hold=Math.max(f.flags.hold||0,K.now()+d+hold);const p0={...f.pose};K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/d)),tr=e.t>d?Math.sin(e.t*31)*.025:0;
  for(const key in pose)f.pose[key]=lerp(p0[key]||0,pose[key],k)+((key==='lean'||key==='aR'||key==='aL')?tr:0);return e.t<d+hold})})}
 function hold(K,f,t0,dur,pose){K.at(t0,()=>{f.flags.hold=Math.max(f.flags.hold||0,K.now()+dur);K.add(K.group(),(e)=>{Object.assign(f.pose,pose);return e.t<dur})})}
-// ---------- when the canon set piece isn't on this stage (Max 12-13: Denji's finisher just flung Gojo away because the
+// ---------- when the canon set piece isn't on this stage (the owner 12-13: Denji's finisher just flung Gojo away because the
 // car it is built around only stands on Katana Man's street). A finisher written round a real piece of scenery (the
 // car, the fort gate, the rope line, the cliff, the end building) plays its own full version on any other stage with
 // the ground itself: the body is driven back on its feet with its heels ploughing furrows, or thrown down onto its back
@@ -868,9 +868,9 @@ FIN.frieren=(K,me,foe)=>{const T=K.T,TJ=S3.tj||{},FR=S3.fr||{},PURP=0xb07aff,HOT
  return 7.2};
 // Ichigo: Mugetsu (vs Aizen, ep. 309-310). He becomes Final Getsuga Tensho, raises the lengthened black blade and cuts
 // down once. One ragged black slice of darkness leaves the blade and runs along the ground through the enemy and off
-// the edge of the screen, tendrils licking off its edges, black pillars rising in it (Max 12-14: a slice that cuts the
+// the edge of the screen, tendrils licking off its edges, black pillars rising in it (the owner 12-14: a slice that cuts the
 // area in two, not half the screen; the picture is never warped or stretched). Under it the land is torn apart the way
-// the Serious Punch tears it (Max: "copy the same style of destruction as saitama", no zoom-out): a scoured black
+// the Serious Punch tears it (the owner: "copy the same style of destruction as saitama", no zoom-out): a scoured black
 // swath widening down the line, heaped torn ground along both lips, everything standing in the fan ripped loose and
 // thrown away. When the darkness drains away (it fades where it is, it does not close up) the scar is left for good,
 // the enemy lying in it at the far end; in Yukio's game the wireframe tower in the line is sliced through and the
@@ -934,7 +934,7 @@ const leviBeastFinish=(K,me,foe)=>{const f=fwd(K,me),LV=S3.lev,home=me.pos.clone
    {let dy=a+Math.PI/2-me.face;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const kt=Math.min(1,k/.12);me.o.rotation.y=me.face+dy*kt*kt*(3-2*kt)}me.pose.lean=.5;me.pose.crouch=.3;me.pose.aR=-1.2;me.pose.aRz=1.2;me.pose.aL=-1.2;me.pose.aLz=-1.2;
    if(Math.floor(e.t*7)!==Math.floor((e.t-.016)*7)){const p=foe.pos.clone().add(K.V(Math.sin(a)*R*.4,me.pos.y,Math.cos(a)*R*.4));if(LV&&LV.steam)LV.steam(K,p,6,.22);K.impact(.02,.6);
      // every pass leaves a cut on him: a long red gash across the fur where the blades went by, steaming, all the way up
-     // his body as Levi spirals higher (Max 12-11: slices all along the Beast Titan)
+     // his body as Levi spirals higher (the owner 12-11: slices all along the Beast Titan)
      if(!foe.userData)foe.userData={};const bb=foe.userData.bbx||(foe.userData.bbx=new K.T.Box3().setFromObject(foe.o)),rw=Math.min(bb.max.x-bb.min.x,bb.max.z-bb.min.z)*.36;
      const y=Math.max(.5,Math.min(H*.9,me.pos.y)),cp=foe.pos.clone().add(K.V(Math.sin(a)*rw,y,Math.cos(a)*rw));for(let j=0;j<2;j++){const g=K.box(.75,.05,.03,j?0x6a0a12:0xc8102e);g.castShadow=false;g.position.copy(cp).add(K.V(0,j*.07,0));g.rotation.order='YXZ';g.rotation.y=a+Math.PI/2;g.rotation.z=(Math.random()-.5)*.6;foe.o.attach(g)}
      S3.tj&&S3.tj.spray&&S3.tj.spray(K,cp,0xc8102e,.5)}return k<1}));
@@ -946,7 +946,7 @@ const leviBeastFinish=(K,me,foe)=>{const f=fwd(K,me),LV=S3.lev,home=me.pos.clone
  K.at(T0+TL+.42,()=>{const a=me.pos.clone();K.add(K.group(),(e)=>{const k=clamp01(e.t/.6);me.pos.lerpVectors(a,home,k);me.pos.y=a.y*(1-k)+Math.sin(k*Math.PI)*1.2;me.o.position.copy(me.pos);{if(e.y0==null)e.y0=me.o.rotation.y;let dy=me.face-e.y0;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const kk=Math.min(1,k/.7);me.o.rotation.y=e.y0+dy*kk*kk*(3-2*kk)}if(k>=1){me.pos.y=0;me.o.rotation.y=me.face;for(const n of ['lean','crouch','aR','aRz','aL','aLz'])delete me.pose[n]}return k<1})});
  // the fall: the knees go first, then it topples sideways (across the screen) and lies there steaming
  K.at(T0+TL+.5,()=>K.pose(foe,{crouch:.35,lean:.2,look:-.3,aR:.3,aL:.3},4));
- // as it goes over the arms swing out in front (not folded under it, propping the body up off the field - Max 12-12)
+ // as it goes over the arms swing out in front (not folded under it, propping the body up off the field - the owner 12-12)
  K.at(T0+TL+1.0,()=>{const p0={...foe.pose};K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.6));Object.assign(foe.pose,{crouch:lerp(p0.crouch||0,.08,k),lean:lerp(p0.lean||0,.15,k),aR:lerp(p0.aR||0,-1.35,k),aL:lerp(p0.aL||0,-1.55,k),aRz:lerp(p0.aRz||0,.2,k),aLz:lerp(p0.aLz||0,-.2,k),aRf:lerp(p0.aRf||0,-.3,k),aLf:lerp(p0.aLf||0,-.2,k),lL:lerp(p0.lL||0,-.2,k),lR:lerp(p0.lR||0,.15,k)});return e.t<30})});
  topple(K,foe,T0+TL+.9,sd,.85,{shake:.2,amp:3,dust:16,dcol:0x6a5a48,land:()=>{const p=foe.pos.clone().addScaledVector(sd,H*.5);cracks(K,p.setY(0),8,3);steam(K,foe.pos.clone().addScaledVector(sd,H*.4),4.5,2.4)}});
  return T0+TL+2.6};
@@ -1108,7 +1108,7 @@ function sever(K,foe,keys,f){const b=foe.b;if(!b)return;foe.o.updateMatrixWorld(
    return true})})}
 FIN.denji=(K,me,foe)=>{const f=fwd(K,me);const d=MV.chainsaw_rip?MV.chainsaw_rip(K,me,foe)||1.22:1.22;const A=foe.pos.clone(),car=sceneTag('car');
  // he throws both arm blades up crossed in front of his face to stop the saw; the saw rips on up through his middle and
- // carries straight through both upper arms at the shoulder - his arms come off, blades and all, and fly apart (Max 12-11)
+ // carries straight through both upper arms at the shoulder - his arms come off, blades and all, and fly apart (the owner 12-11)
  hold(K,foe,.5,.74,{aR:-1.45,aRz:-.55,aRf:-1.1,aL:-1.45,aLz:.55,aLf:-1.1,lean:-.12,crouch:.12,look:.1});
  K.at(d+.03,()=>sever(K,foe,['aR','aL'],f));
  if(!car){
@@ -1147,7 +1147,7 @@ FIN.denji=(K,me,foe)=>{const f=fwd(K,me);const d=MV.chainsaw_rip?MV.chainsaw_rip
  K.at(d+.42,()=>{const a=foe.pos.clone();K.add(K.group(),(e)=>{const k=easeOut(clamp01(e.t/.25));if(e.t>1.2){foe.pos.copy(bump).addScaledVector(nose.clone().negate(),.5+.16);foe.o.position.copy(foe.pos);return false}return true})});
  hold(K,foe,d+.42,.8,{crouch:.28,lean:-.35,look:-.85,aR:.35,aRz:1.25,aRf:-.3,aL:.3,aLz:-1.2,aLf:-.2,lL:-.15,lR:.3});
  // out cold: his body peels off the crumpled grille, his knees give on the wet road and he keels over onto his side
- // (the brow blade lies flat along the road instead of spearing into it) and stays there, arm blades limp (Max 12-11: no trying to get up, no legs folded through him)
+ // (the brow blade lies flat along the road instead of spearing into it) and stays there, arm blades limp (the owner 12-11: no trying to get up, no legs folded through him)
  K.at(d+1.22,()=>{const r0=foe.o.rotation.x,p0=foe.pos.clone(),p1=p0.clone().addScaledVector(nose,.6).setY(0);K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.3));foe.o.rotation.x=lerp(r0,0,k);foe.pos.copy(p0).lerp(p1,k);foe.o.position.copy(foe.pos);return k<1})});
  kneelFall(K,foe,d+1.24,K.V(nose.z,0,-nose.x),{kneel:.4,wait:.3,fall:.5,dcol:0x3a3a46,pose:{crouch:.6,lean:.5,look:-.55,aR:-.05,aRz:.12,aRf:0,aL:-.05,aLz:-.12,aLf:0,lL:-1.05,lR:.45}});
  // once down he stays exactly in the pose he fell in (no straightening out on the ground afterwards)
@@ -1243,14 +1243,14 @@ FIN.ryuko=(K,me,foe)=>{const fw=fwd(K,me),T=K.T;const d=MV.decapitation?MV.decap
   for(const im of stu){const M=new T.Matrix4(),P=K.V(),Q=new T.Quaternion(),S=K.V();const ids=[];for(let i=0;i<im.count;i++){im.getMatrixAt(i,M);M.decompose(P,Q,S);if(Math.abs(P.x-hx)<1.3&&Math.abs(P.z-zr)<1)ids.push([i,P.clone(),Q.clone(),S.clone()])}
    if(ids.length)K.add(K.group(),(e)=>{const k=easeOut(clamp01(e.t/.4));for(const [i,P0,Q0,S0] of ids){const p=P0.clone();p.z+=toward*.45*k;M.compose(p,Q0,S0);im.setMatrixAt(i,M)}im.instanceMatrix.needsUpdate=true;return k<1})}});
  // Nui is down and stays down: the whole crowd erupts - the students along the rope first, from where she fell, then
- // the packed stands - jumping and throwing their arms up (Max 12-11)
+ // the packed stands - jumping and throwing their arms up (the owner 12-11)
  K.at(d+1.05,()=>{if(!S3.nui||!S3.nui.cheer)return;w.traverse(o=>{if(o.isInstancedMesh&&o.userData.crowd){const near=o.userData.crowd.list.length<100;S3.nui.cheer(K,o,near?K.V(hx,0,zr):null,near?.07:0)}})});
  return d+2.1};
 // Luffy: Gear 5, Bajrang Gun (the end of the Kaido fight). If he isn't in Gear 5 yet he awakens first. Then his right
 // arm shoots up into the sky, swelling as it stretches - one continuous rubber arm from his shoulder - into a fist the
 // size of a house, knuckles, curled fingers and the thumb across them; it hangs over the enemy, comes down and drives
 // them into the ground, then the arm snaps back to him.
-// A clenched fist built like a real hand (Max 12-11: "doesn't look like a hand"). Local frame: the punch travels -y
+// A clenched fist built like a real hand (the owner 12-11: "doesn't look like a hand"). Local frame: the punch travels -y
 // (the knuckles lead), the back of the hand faces +z, the thumb is on -x. The metacarpals run from the wrist (y .75)
 // down to the knuckle row; each finger is three phalanges - the first lies flat across the punching face toward the
 // palm, the second folds back up the palm side, the tip tucks into the palm - with dark creases at every joint and a
@@ -1297,7 +1297,7 @@ FIN.luffy=(K,me,foe)=>{const f=fwd(K,me),s=ST();const R0=rocks();me.flags.hold=K
    lay();return true});K.add(fist,()=>fist.parent!=null&&(fist.visible||true))});
  const slam=()=>{K.impact(.25,4);fly(K,foe,0,.18,line(foe.pos.clone(),foe.pos.clone().add(K.V(0,-(foe.h||2)*.1,0))),{});
   // the blow drives him down into the crater on buckling knees; once the fist lifts off he pitches over sideways and lies
-  // there (Max 12-11: Kaido must not be left standing)
+  // there (the owner 12-11: Kaido must not be left standing)
   foe.flags.sinkOK=1;hold(K,foe,0,30,{crouch:.5,lean:.55,look:.4,aR:-.3,aRz:-1.7,aL:-.9,aLz:-.1});
   topple(K,foe,.5,K.V(f.z,0,-f.x),.75,{ang:Math.PI/2-.08,dust:12,dcol:0x6a5a52,shake:.12,amp:2});K.at(1.35,()=>{foe.flags.sinkOK=0});
   crater(K,P,3.2,0x1a1410,R0);cracks(K,P,14,6);chunks(K,P,30,R0,8,.4);K.flatRing(P.clone().setY(.08),0xf0e8d8,6,.45,.7);
@@ -1373,7 +1373,7 @@ FIN.tanjiro=(K,me,foe)=>{const f=fwd(K,me),TJ=S3.tj;me.flags.hold=K.now()+3.6;co
 // bowl in the battlefield, and the enemy flung out of it across the ground
 // Edward: alchemy - he claps, slaps the ground, and a fist of stone bursts up under the enemy and launches them across
 // the street into a wall
-// Edward (Max 12-11: smoother, and it must read exactly): the clap - his palms meet with a crackle - he drops and slaps
+// Edward (the owner 12-11: smoother, and it must read exactly): the clap - his palms meet with a crackle - he drops and slaps
 // both hands to the street; the transmutation circle flares under them and blue alchemic lightning races along the
 // cobbles to Scar. The street under Scar heaves up into a stone forearm and a clenched stone FIST (knuckles, curled
 // fingers, thumb) that comes up and forward in one uppercut, takes him in the chest and drives him back into the brick
@@ -1486,7 +1486,7 @@ FIN.andy=(K,me,foe)=>{const U=S3.uu,f=fwd(K,me);me.flags.hold=K.now()+4;const n=
    return true})});
  return 4.2};
 // Shinra: a full-throttle rocket kick that launches the enemy into the sky on a trail of fire; they come down far off
-// Shinra: the Shinra Banshoman stomp (Max's idea, 12-11). Devil's Footprints flare, he leaps high; at the top of the
+// Shinra: the Shinra Banshoman stomp (the owner's idea, 12-11). Devil's Footprints flare, he leaps high; at the top of the
 // jump he becomes Shinra Banshoman (as in Fire Force S3 ep 24: charcoal skin with white lines, white hair, black horns
 // ringed in red, pink eyes, red rings at neck and arms, black fins and red-marked banners) - and he drops feet first. The stomp lands just short of the enemy: the ground warps round
 // it, a bowl pressed into the forecourt with its paving heaved up in a ring, ripples running outward through the
@@ -1628,7 +1628,7 @@ FIN.kaido=(K,me,foe)=>{const f=fwd(K,me);foe.flags.fin=1;const d=MV.kd_bagua?MV.
 // each other along a seam of sparks, the cuts of the shrine raining on the sphere's skin, and the sphere cracks and
 // shatters. Then Sukuna raises one hand and draws it across: a single cut through space itself runs the width of the
 // world, through everything standing at that height - the scenery behind is sliced and its upper half slides off - and
-// through the hero, whose body comes apart at the waist (Max 12-11)
+// through the hero, whose body comes apart at the waist (the owner 12-11)
 FIN.sukuna=(K,me,foe)=>{const T=K.T,s=ST(),f=fwd(K,me),sd=K.V(f.z,0,-f.x),A=foe.pos.clone().setY(0),M=me.pos.clone().setY(0);foe.flags.fin=1;me.flags.hold=K.now()+8;
  const gojo=foe.fig==='gojo',mid=M.clone().lerp(A,.5);
  // the seals
@@ -1713,8 +1713,8 @@ SET.akaza=(K,me,foe)=>{const f=akDir(K,me),aim=foe.pos.clone().addScaledVector(f
 // Madara: Tengai Shinsei, as at the war: two meteors, the second falling behind the first all along. The first comes
 // down right on top of the hero: he sees its shadow spread over him, throws his arms up to brace, and it lands on him,
 // driving him into the earth. Then the second breaks out of the cloud and lands squarely on top of the first, which
-// splits under it into great cracked pieces round the bigger rock now sitting on the heap (Max 12-11: both must hit).
-// a landed meteor bursts (Max 12-11: a meteor never just sits there): a white-hot flash of fire at the point of impact, then
+// splits under it into great cracked pieces round the bigger rock now sitting on the heap (the owner 12-11: both must hit).
+// a landed meteor bursts (the owner 12-11: a meteor never just sits there): a white-hot flash of fire at the point of impact, then
 // its broken pieces are thrown out in a ring - never toward the one who called it (avoid) - bounce and lie round the crater
 function meteorBurst(K,A,avoid,R,n=9,sz0=.35){const aw=avoid?Math.atan2(avoid.z-A.z,avoid.x-A.x):null;fireBlast(K,A.clone().setY(.5),1.8,{n:16,puffs:12,smoke:10});
  for(let i=0;i<n;i++){let a=i/n*6.28+Math.random()*.4;if(aw!=null){const da=Math.atan2(Math.sin(a-aw),Math.cos(a-aw));if(Math.abs(da)<.7)a=aw+Math.sign(da||1)*.7}
@@ -1914,7 +1914,7 @@ FIN.beast=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x),R=rocks();foe.flags.
  return d+2.6};
 // the nearest standing house of Shiganshina along the throw: its plastered front over the strike is rebuilt from
 // loose blocks in the plaster colours, so the boulder-blast drives the body into that house's real wall
-// (SET.beast removed: nothing used it, and its fallback put a free-standing stone wall on the field - Max 12-11)
+// (SET.beast removed: nothing used it, and its fallback put a free-standing stone wall on the field - the owner 12-11)
 // Boros: Collapsing Star Roaring Cannon. The column of energy goes straight up off his chest and takes the target
 // with it; from space a blue-white jet climbs out of the atmosphere off the planet's face, the cloud deck around it
 // boiled away in a ring and the land under it glowing (the planet stays whole)
@@ -2063,7 +2063,7 @@ FIN.katana=(K,me,foe)=>{const sd=sideOf(K,me);foe.flags.fin=1;const d=mvRun(K,me
  hold(K,foe,d+.05,.7,{look:-.45,lean:.12,aR:-.95,aRz:-.7,aRf:-1.25,aL:-.35,aLz:.2,aLf:-.4,crouch:0});
  K.at(d+.55,()=>{const T=K.T;const ln=new T.Mesh(new T.BoxGeometry(.5,.025,.02),K.BM(0xd0283a,.9));ln.castShadow=false;const c=K.chest(foe);ln.position.copy(c);ln.rotation.y=foe.o.rotation.y;ln.rotation.z=.5;foe.o.attach(ln);
   K.add(K.group(),(e)=>{ln.scale.x=Math.min(1,e.t/.25);ln.material.opacity=.9*Math.max(.35,1-e.t/3);return ln.parent?true:false})});
- // a beat later the body comes apart where he cut it (Max 12-11): a second stroke he made on the way through shows at
+ // a beat later the body comes apart where he cut it (the owner 12-11): a second stroke he made on the way through shows at
  // the waist, the top slides off down the slope of the first cut and drops, the middle falls the other way, and the
  // legs stand a moment longer before they fold over
  K.at(d+.62,()=>{const T=K.T,c=K.chest(foe),w=foe.pos.clone().add(K.V(0,(foe.h||1.8)*.45,0));const ln=new T.Mesh(new T.BoxGeometry(.5,.025,.02),K.BM(0xd0283a,.9));ln.castShadow=false;ln.position.copy(w);ln.rotation.y=foe.o.rotation.y;foe.o.attach(ln)});
@@ -2159,7 +2159,7 @@ FIN.dio=(K,me,foe)=>{const f=fwd(K,me),sd=sideOf(K,me);foe.flags.fin=1;const d=m
 // Victor: Gigant Deadline. He lifts one hand, fingers spread, and blood bursts from the fingertips as five thin blades
 // of hardened blood that shoot out further than the eye can follow; he sweeps the hand across, and the blades pass
 // through the hero and through every house, lamp and carriage of the street at once. A beat later it all comes apart:
-// the tops of the buildings slide off along the cut, and the hero falls in pieces (Max 12-11)
+// the tops of the buildings slide off along the cut, and the hero falls in pieces (the owner 12-11)
 FIN.victor=(K,me,foe)=>{const T=K.T,A=foe.pos.clone().setY(0),M=me.pos.clone().setY(0),g=A.clone().sub(M).setY(0).normalize(),sd=K.V(g.z,0,-g.x),BL=0x8a0a14,BL2=0xd8283a;foe.flags.fin=1;me.flags.hold=K.now()+7;
  // both hands, as in the anime: he spreads his arms wide, fingers splayed, the blood blades burst from all ten
  // fingertips, and he swings both arms in across his body at once - the blades are rooted in the fingers and follow
@@ -2189,7 +2189,7 @@ FIN.victor=(K,me,foe)=>{const T=K.T,A=foe.pos.clone().setY(0),M=me.pos.clone().s
 // Arthur: Violet Flash - Earth Divider (his finish on Dragon, Fire Force S3 ep 21). He takes the form he fought Dragon
 // in - black hood, a cloak fraying into starry space, the five-studded collar, one cyan eye - and raises Excalibur; the blade grows past the sky. One vertical cut: the enemy is bisected top to bottom and the halves
 // fall apart, the cut runs on down the ground to the horizon and up through the sky, and from space the same violet
-// line crosses the whole planet, which splits in two along it (Max 12-11)
+// line crosses the whole planet, which splits in two along it (the owner 12-11)
 FIN.arthur=(K,me,foe)=>{const T=K.T,s=ST(),f=fwd(K,me),A=foe.pos.clone().setY(0),M=me.pos.clone().setY(0),g=A.clone().sub(M).setY(0).normalize(),sd=K.V(g.z,0,-g.x),VI=0xa67aff,PLB=0xbfe8ff;
  foe.flags.fin=1;me.flags.hold=K.now()+9;const AR=S3.art;const ex=AR?AR.armEx(K,me):null;
  // his form against Dragon (S3 ep 21 frames): a black hood and a black cloak whose edges come apart into starry space
@@ -2224,7 +2224,7 @@ FIN.arthur=(K,me,foe)=>{const T=K.T,s=ST(),f=fwd(K,me),A=foe.pos.clone().setY(0)
  camZoom(K,1.7,1.6,.9,.6);
  // to space: the violet line crosses the planet and it splits in two along it
  // The planet turns the stage spot to face the viewer, so the line crosses the globe at the same angle the cut ran
- // over the ground (Max 12-13: zoom-outs must line up with the direction of the attack), and it splits along that line
+ // over the ground (the owner 12-13: zoom-outs must line up with the direction of the attack), and it splits along that line
  K.at(3.0,()=>{const P=space(K,{dur:2.6,R:60,veilCol:0xe4d8ff,face:A.clone().lerp(M,.5),faceK:1});
   K.at(2.9,()=>{const cam=s.cam,dir=s.camBase.clone().normalize(),R=60,c=K.V(0,-R,0).addScaledVector(dir,R*1.2);
    const q=P.root.quaternion,gW=g.clone().applyQuaternion(q),nW=sd.clone().applyQuaternion(q),cr=K.V(1,0,0).applyQuaternion(cam.quaternion),cu=K.V(0,1,0).applyQuaternion(cam.quaternion);
@@ -2581,7 +2581,7 @@ FIN.chimera=(K,me,foe)=>{const T=K.T,f=fwd(K,me),A=foe.pos.clone().setY(0),M0=me
  const P1=A.clone().addScaledVector(g,.75);// astride the torso (a lying body pivots at the feet, head along +g)
  K.at(.85,()=>{const p0=me.pos.clone();carry(K,me,0,.5,k=>{const p=p0.clone().lerp(P1,k);p.y=Math.sin(k*Math.PI)*2.1;return p})});
  // Edward doesn't just stand there: he claps, slaps both palms to the flagstones and alchemy throws up a stone wall
- // between them - the beast clears it in one bound and comes down on him anyway (Max 12-11: Ed looked frozen)
+ // between them - the beast clears it in one bound and comes down on him anyway (the owner 12-11: Ed looked frozen)
  const ED=S3.ed,dM=A.distanceTo(M0),wallP=A.clone().addScaledVector(g0,-Math.min(1.7,dM*.5));
  TJswing(K,foe,[[0,{}],[.12,{aR:-1.3,aRz:-.45,aRf:-.9,aL:-1.3,aLz:.45,aLf:-.9,lean:.05,look:.05}],[.2,{aR:-1.25,aRz:-.6,aRf:-.8,aL:-1.25,aLz:.6,aLf:-.8},'snap'],
   [.36,{crouch:.5,lean:.7,aR:-.9,aRz:-.2,aRf:-.1,aL:-.9,aLz:.2,aLf:-.1,look:-.2,lL:-.5,lR:.4},'snap'],[.62,{crouch:.45,lean:.65,aR:-.95,aL:-.95,look:.1}],
@@ -2640,7 +2640,7 @@ FIN.lust=(K,me,foe)=>{const T=K.T,f=fwd(K,me),A=foe.pos.clone().setY(0),M0=me.po
   K.dust(a.clone().setY(.05),6,.25,0x6a6058,.8)});
  kneelFall(K,foe,3.55,g.clone(),{kneel:.25,wait:.2,fall:.5,keep:.7,dcol:0x5a5048,pose:{crouch:.6,lean:.6,look:-.55,aR:-.1,aRz:.2,aL:-.1,aLz:-.2,lL:-1.0,lR:.45}});
  // once he is over, the legs straighten out along the stones so the body lies flat on the ground instead of being
- // propped up on folded knees (Max 12-11: Ed floated after Lust's finish)
+ // propped up on folded knees (the owner 12-11: Ed floated after Lust's finish)
  K.at(4.75,()=>{const p0={...foe.pose};K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.35));Object.assign(foe.pose,{crouch:lerp(p0.crouch||0,0,k),lean:lerp(p0.lean||0,.05,k),lL:lerp(p0.lL||0,-.15,k),lR:lerp(p0.lR||0,.1,k),aR:lerp(p0.aR||0,0,k),aL:lerp(p0.aL||0,0,k),aRz:lerp(p0.aRz||0,.15,k),aLz:lerp(p0.aLz||0,-.15,k)});return true})});
  return 5.6};
 // Mystic Beast: Lion Slash - Meteor Shower (the Beast King of the House of Evolution, One-Punch Man). It drops into a
@@ -3214,7 +3214,7 @@ FIN.makima=(K,me,foe)=>{const T=K.T,A=foe.pos.clone().setY(0),h=foe.h||1.75,STN=
  // the pats
  for(let i=0;i<3;i++)K.at(3.6+i*.22,()=>{me.pose.aRf=-.25;K.at(.1,()=>{me.pose.aRf=-.35})});
  // kneeling and bowing, his knees are on the stones and the saws are dug into the paving: the ground clamp must not
- // lift him up onto his saw tips (Max 12-11: Denji floated during this finisher)
+ // lift him up onto his saw tips (the owner 12-11: Denji floated during this finisher)
  K.at(1.7,()=>{foe.flags.sinkOK=1;const y0=foe.pos.y;K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.2));foe.pos.y=lerp(y0,0,k);foe.o.position.y=foe.pos.y;return k<1})});
  // as he tips over the saw-arms go slack along his sides (not propping him up), and he lies on the stones
  K.at(4.8,()=>{K.pose(foe,{crouch:.5,lean:.9,look:-.1,aR:-1.3,aRz:.1,aRf:-.1,aL:-1.3,aLz:-.1,aLf:-.1},.2)});
@@ -3528,7 +3528,7 @@ FIN.handdemon=(K,me,foe)=>{const MZ=S3.mzn,M0=me.pos.clone().setY(0),A=foe.pos.c
  // and slammed face up into the ground
  const S=M0.clone().addScaledVector(d,2.8).addScaledVector(sd,-.25);
  // the hand holds him by the head and drives him over backward: he pivots round his own head, which the hand carries
- // down to the ground at S, so he lands on his back facing the demon, head away from it and feet toward it (Max 12-12:
+ // down to the ground at S, so he lands on his back facing the demon, head away from it and feet toward it (the owner 12-12:
  // he used to land the wrong way round)
  const LL=fh*.92,yawF=Math.atan2(-d.x,-d.z),HS=S.clone().setY(.16);
  K.at(2.2,()=>{const H0=K.head(foe);foe.o.rotation.order='YXZ';K.add(K.group(),(e)=>{const k=clamp01(e.t/.13),kk=k*k,a=(Math.PI/2-.04)*kk;const Hh=H0.clone().lerp(HS,kk);

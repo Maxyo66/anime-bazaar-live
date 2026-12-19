@@ -311,7 +311,7 @@ function rubberArm(K,me,arm,o){const A=me.b[arm];const T=K.T,g=K.group();const g
   const p=sh.clone().lerp(to,k).addScaledVector(side,wob);const L=Math.max(.02,sh.distanceTo(p));lim.position.copy(sh);lim.lookAt(p);lim.scale.z=L;sl.position.copy(sh);sl.lookAt(p);
   fist.position.copy(p);fist.lookAt(to.x,to.y,to.z+K.toward(me)*3);if(o.fistScale)fist.scale.setScalar(o.fistScale(e));last=p;
   if(t>=out+hold+back){A.visible=true;return false}return true});return g}
-// one continuous flame body (Max: fire is ONE flowing shape, never stacked flame pieces): dark-red shell, orange body,
+// one continuous flame body (the owner: fire is ONE flowing shape, never stacked flame pieces): dark-red shell, orange body,
 // yellow core, all stretched upward and flickering together
 function fireBody(K,r){const o=K.glow(r,0xd8401a,.55),m=K.glow(r*.75,0xff8a1a,.85),c=K.glow(r*.45,0xffe060,.95);o.add(m,c);o.scale.y=1.4;o.userData.flick=t=>{const s=1+Math.sin(t*23)*.07+Math.sin(t*37)*.05;o.scale.set(s,1.4*(2-s),s);m.position.y=Math.sin(t*19)*.04*r/.2;c.position.y=r*.1};return o}
 function steamPuff(K,p,col=0xf6f2f2,sz=.12){const s=K.ball(sz*(.7+Math.random()*.6),col,0,0,0,1);s.material=K.BM(col,.6);s.castShadow=false;s.position.copy(p);const v=K.V((Math.random()-.5)*.4,.7+Math.random()*.5,(Math.random()-.5)*.4);
@@ -347,7 +347,7 @@ function gear2On(K,me,dur){if(me.fig==='luffy')K.setFig(me,'luffy_g2');if(me.fig
   if(Math.random()<.35)steamPuff(K,me.pos.clone().add(K.V((Math.random()-.5)*.45,.5+Math.random()*.9,(Math.random()-.5)*.35)),0xfff2f2,.1);return true})}
 
 // ---------- moves ----------
-// Researched on the One Piece wiki and episode guides (Max: every move must move like the anime). Notes per card are
+// Researched on the One Piece wiki and episode guides (the owner: every move must move like the anime). Notes per card are
 // written above each move.
 
 // Gum-Gum Pistol: Luffy turns his right shoulder back, the arm stretches far out BEHIND him (the left hand points at
@@ -378,7 +378,7 @@ MV.jet_gatling=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{lL:-.25,lR:.2}],[1.2,{lL:-.25,
 
 // Red Hawk (wiki: a Gear Second Pistol with Armament Haki; the hardened fist moves so fast it bursts into flame):
 // steaming in Gear Second, Luffy twists back and stretches his haki-black arm far behind him; the moment it is fully
-// stretched back the fist bursts into flame (Max), then he whips it forward and the burning punch explodes on the enemy.
+// stretched back the fist bursts into flame (the owner), then he whips it forward and the burning punch explodes on the enemy.
 MV.red_hawk=(K,me,foe)=>{gear2On(K,me,2.2);hold(K,me,{twist:.95,crouch:.2,lean:-.06,aL:-1.3,aLz:.2,aLf:-.4,aR:.6,lLz:-.3,lRz:.3},.62);let fp=null;
  K.lamp(0xff6a1a,(e)=>e.t<1.6&&[fp||K.hand(me,"aR"),e.t<.3?0:e.t<.5?(e.t-.3)/.2:e.t<1.1?1:Math.max(0,1-(e.t-1.1)/.5)],1.5);
  const g=rubber(K,me,'aR',{col:HAKI,keys:[[0,'rest'],[.3,()=>behind(K,me,'aR',1.4,.1)],[.55,()=>behind(K,me,'aR',1.55,.1)],[.71,()=>K.chest(foe)],[.8,()=>K.chest(foe)],[1.08,'rest']],hit:.71,
@@ -531,7 +531,7 @@ MV.franky_beam=(K,me,foe)=>{
 // Gum-Gum Storm (wiki: he first inflates into a balloon (Gum-Gum Balloon) and twists his body tight, then blows the air
 // out behind him and untwists, flying forward spinning at the enemy, and finishes with a barrage of punches): Luffy
 // puffs up round, winds his body round and round, jets forward spinning on a blast of air, and keeps spinning by the
-// enemy throwing punches out wildly in every direction (Max), many of them slamming into the enemy.
+// enemy throwing punches out wildly in every direction (the owner), many of them slamming into the enemy.
 MV.gomu_storm=(K,me,foe)=>{hold(K,me,{crouch:.1,aL:-.3,aR:-.3,aLz:1.1,aRz:-1.1},.8);
  balloon(K,me,.85,t=>t<.15?t/.15:t<.75?1:Math.max(0,1-(t-.75)/.08),1.45);
  K.add(K.group(),(e)=>{me.pose.twist=Math.min(e.t/.6,1)*2.1;return e.t<.72});me.flags.hold=K.now()+2.2;

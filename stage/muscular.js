@@ -12,7 +12,7 @@ const SK=0xd8a07a,TOP=0x7a2420,PANT=0x24242a,HAIR=0xe8d080,MUS=0xc84a5a,MUS2=0xe
 function fibres(K,len,r,n=7){const g=K.group();for(let i=0;i<n;i++){const a=i/n*Math.PI*2,c=K.cyl(r*.35,r*.3,len,[MUS,MUS2,MUS3][i%3],Math.cos(a)*r*.8,-len/2,Math.sin(a)*r*.8,6);c.rotation.z=Math.cos(a)*.08;g.add(c)}g.userData.grow=k=>g.scale.set(1+k*.9,1+k*.12,1+k*.9);return g}
 F.muscular={height:2.05,build:K=>{const {g,b}=shinobi(K,{top:TOP,pants:PANT,sleeve:SK,cuff:SK,shoe:0x1a1a1e,skin:SK,hip:.92,legH:.9,neck:.8});
  const TOP2=0x5e1a18,SK2=0xc08a66;
- // a huge, top-heavy brawler (Max: he must LOOK muscular): a massive barrel chest and slab pecs under the tight red
+ // a huge, top-heavy brawler (the owner: he must LOOK muscular): a massive barrel chest and slab pecs under the tight red
  // tank top, a narrower waist (V taper), traps rising almost to his ears, round shoulders the size of his head, and
  // arms as thick as other people's legs, corded with fibre even at rest
  b.body.add(K.box(.52,.32,.38,TOP,0,.17,0),K.box(.58,.07,.4,0x1a1a1e,0,.05,0),K.box(.1,.06,.02,0x8a8a90,0,.05,.21));

@@ -1,6 +1,6 @@
-// One-time setup of the automatic friend updates server on Max's own free Cloudflare account (Claude 2026-11-08, #65).
+// One-time setup of the automatic friend updates server on the owner's own free Cloudflare account (Claude 2026-11-08, #65).
 // Run from the game folder:  node friend-sync/deploy.mjs      (or double-click friend-sync/deploy.cmd)
-// 1. Opens the Cloudflare sign-in page so Max can press Allow (wrangler login). No keys are stored in this project.
+// 1. Opens the Cloudflare sign-in page so the owner can press Allow (wrangler login). No keys are stored in this project.
 // 2. Creates the D1 database "anime-bazaar-friends" if it doesn't exist and writes its ID into wrangler.toml.
 // 3. Deploys the Worker and writes its https://….workers.dev address into index.html (FRIEND_SYNC_URL).
 // Running it again later just redeploys the Worker; the stored friend data is kept.

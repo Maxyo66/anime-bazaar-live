@@ -26,7 +26,7 @@ Tests: tests/friend_sync.cjs and tests/global_pool.cjs.
 
 ## Private player list (admin)
 
-- `/admin` on the Worker is a private page for Max with two tabs. Balance: the run stats totals (heroes, items, foes, pairs, end days) with difficulty and runs-since filters. Players: every stored friend-sync profile (player name, runs, titles, best runs, dailies, achievements) with first seen and last played, sortable to see who plays the most and who is best. Click a player for their per-hero records.
+- `/admin` on the Worker is a private page for the owner with two tabs. Balance: the run stats totals (heroes, items, foes, pairs, end days) with difficulty and runs-since filters. Players: every stored friend-sync profile (player name, runs, titles, best runs, dailies, achievements) with first seen and last played, sortable to see who plays the most and who is best. Click a player for their per-hero records.
 - It reads only what the profiles table already holds; nothing new is collected. Run stats stay anonymous and are not linked to players.
 - Locked by a Worker secret: `npx wrangler secret put ADMIN_KEY` (run in friend-sync/, paste a long random key, at least 16 characters). Without the secret, `/admin` answers 404. The page asks for the key once and can remember it in that browser.
 - Settings > Privacy tells players their profile is visible to the developer.

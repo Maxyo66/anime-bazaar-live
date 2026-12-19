@@ -204,7 +204,7 @@ function spray(K,p,col,up=1){const d=fxBox(K,.05,.05,.05,col,.95);const v=K.V((M
 function splash(K,p,n=12,big=1){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=fxBox(K,.07*big,.07*big,.07*big,i%3?WATER2:FOAM,.95);const v=K.V(Math.cos(a)*1.6*big,2+Math.random()*1.5,Math.sin(a)*1.6*big);d.position.copy(p);K.add(d,(e,dt)=>{v.y-=9.8*dt;d.position.addScaledVector(v,dt);return e.t<.6&&d.position.y>.03})}
  K.flatRing(p.clone().setY(.12),WATER2,1.4*big,.35,.5)}
 function embers(K,p,n=8){for(let i=0;i<n;i++)spray(K,p.clone().add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.4,(Math.random()-.5)*.4)),Math.random()<.5?0xffb040:0xff5a1a,.6)}
-// one continuous flame (Max: never stacked fire shapes): a single teardrop silhouette that licks up into tongues,
+// one continuous flame (the owner: never stacked fire shapes): a single teardrop silhouette that licks up into tongues,
 // layered rim / body / core, flickering
 function flameBody(K,R,H,cols=[0xd8401a,0xff8a1a,0xffe060]){const T=K.T,g=K.group();const prof=k=>{const p=[];for(let i=0;i<=12;i++){const t=i/12;p.push(new T.Vector2(Math.max(.001,R*k*Math.sin(Math.PI*Math.pow(t,.55))*Math.pow(1-t,.35)),t*H*k))}return p};
  cols.forEach((c,i)=>{const k=[1,.72,.42][i];const m=new T.Mesh(new T.LatheGeometry(prof(k),8),K.BM(c,[.78,.9,1][i]));m.castShadow=false;m.position.y=(1-k)*H*.12;g.add(m)});
@@ -217,7 +217,7 @@ function arc(K,me,c,R,a0,a1,plane='h',n=24){const tw=K.toward(me),pts=[];for(let
 // flames along the blade (Hinokami Kagura): a fire ribbon parented to the blade for dur seconds
 function bladeFire(K,me,dur,col){const bl=me.b.blade;if(!bl)return;const L=me.b.bladeLen||.74;const pts=[];for(let i=0;i<=6;i++)pts.push(K.V(Math.sin(i)*.02,-.05-i*(L/6),0));
  const rb=ribbon(K,pts,{kind:'fire',r:.075,seg:12});rb.grow(0,1);bl.add(rb);const o0=me.o;K.add(K.group(),(e)=>{const j=1+Math.sin(e.t*31)*.12;rb.scale.set(j,1,j);if(e.t>=dur||me.o!==o0){bl.remove(rb);rb.traverse(m=>{if(m.geometry)m.geometry.dispose()});return false}return true})}
-// keyframed sword work (Max: swings must flow, not snap between held poses): keys [[t,pose],...] from now; every
+// keyframed sword work (the owner: swings must flow, not snap between held poses): keys [[t,pose],...] from now; every
 // pose value glides from key to key on an S-curve and the body follows tightly (prate), so a cut reads as one motion
 const EXG={aR:1,aL:1,lean:.6,twist:.8};
 const backIO=x=>{const c2=1.7*1.525;return x<.5?(Math.pow(2*x,2)*((c2+1)*2*x-c2))/2:(Math.pow(2*x-2,2)*((c2+1)*(x*2-2)+c2)+2)/2};
@@ -229,7 +229,7 @@ function swing(K,me,keys,o={}){
  const o0=me.o,names=new Set();for(const [,p] of keys)for(const k in p)names.add(k);const T0=keys[0][0],T1=keys[keys.length-1][0];
  K.add(K.group(),(e)=>{if(me.o!==o0)return false;const t=e.t;me.prate=o.rate||28;let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;const [ta,pa]=keys[i],[tb,pb]=keys[Math.min(i+1,keys.length-1)];
   let k=tb>ta?clamp01((t-ta)/(tb-ta)):1;const ez=keys[Math.min(i+1,keys.length-1)][2],k0=k;k=ez==='in'?k*k*k:ez==='out'?1-(1-k)*(1-k)*(1-k):k*k*k*(k*(k*6-15)+10);
-  // exaggeration (Max 12-12): a big swing of an arm, the lean or the twist between two keys draws back a little first
+  // exaggeration (the owner 12-12): a big swing of an arm, the lean or the twist between two keys draws back a little first
   // (anticipation) and carries a little past the key before settling (follow-through) - an in-out "back" curve whose
   // strength grows with the size of the swing; small adjustments and authored in/out eases stay as they were
   const kb=EXG&&!ez&&tb-ta>=.06?backIO(k0):null;
@@ -562,7 +562,7 @@ MV.giyu=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.0,.6),ent=spot.clone
 // Kyojuro Rengoku: Flame Breathing, Fifth Form: Flame Tiger: Rengoku strides up, raises his sword high in both hands
 // and swings - a huge tiger made of fire bounds out of the stroke, jaws open, and pounces on the enemy.
 function flameTiger(K){const T=K.T,g=K.group(),parts={},geo=new T.IcosahedronGeometry(1,1);
- // one flame body (Max: never stacked fire shapes): every part is the same three nested layers (dark-red rim, orange
+ // one flame body (the owner: never stacked fire shapes): every part is the same three nested layers (dark-red rim, orange
  // body, yellow core) and they overlap into a single silhouette; tongues of fire lick off the back and tail
  const LAY=[[1,0xc8281a,.55],[.82,0xff7a1a,.9],[.55,0xffd24a,1]];
  const blob=(par,sx,sy,sz,x,y,z,rx=0)=>{const b=K.group();b.position.set(x,y,z);b.rotation.x=rx;for(const [k,c,o] of LAY){const m=new T.Mesh(geo,K.BM(c,o));m.scale.set(sx*k,sy*k,sz*(k*.5+.5));m.castShadow=false;b.add(m)}par.add(b);return b};
@@ -662,7 +662,7 @@ MV.selfless_state=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.
  trail(K,me,.86,1.0,{kind:'calm',r:.06,life:.3,at:.95});
  K.at(.93,()=>{K.impact(.12,1.8);K.knock(foe,1.0,.3)});K.hop(me,home,1.35);return .93};
 // shared with later heroes (keyframed swings, blade trails, water/fire, friends that walk on and off)
-// hand-tuned body motion (Max 12-12 "do the hand tuned pass"): body-only keys (lean, twist, crouch, legs) laid over a
+// hand-tuned body motion (the owner 12-12 "do the hand tuned pass"): body-only keys (lean, twist, crouch, legs) laid over a
 // move whose arms are already keyed, so the whole body works - weight drops back onto the rear leg in the wind-up,
 // the hips turn and the front foot steps into the release, the torso follows through and settles. Every key starts
 // from neutral, so anything a key leaves out goes back to standing

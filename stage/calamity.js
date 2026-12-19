@@ -219,7 +219,7 @@ function yhwachBuild(K){const {g,b}=person(K,{top:YW,pants:YW,sleeve:YW,cuff:YW2
 F.yhwach={height:2.05,rest:{aR:-.3,aRz:.1,aRf:-.5,aL:.1,aLz:-.15,aLf:-.2},build:K=>yhwachBuild(K).g};
 
 // ======================= GROUNDS =======================
-// a tree with a real trunk and branches that carry the foliage (Max 12-07: the tree must be attached to its branches)
+// a tree with a real trunk and branches that carry the foliage (the owner 12-07: the tree must be attached to its branches)
 function tree(K,x,z,o){const g=K.group();g.position.set(x,0,z);K.world(g);const r=K.rnd,h=o.h||5,tr=o.tr||.32;
  g.add(K.cyl(tr*.7,tr,h,o.bark,0,h/2,0,8));g.add(K.cyl(tr*1.3,tr*1.6,.4,o.bark,0,.2,0,8));
  const nb=o.nb||4;for(let i=0;i<nb;i++){const a=i/nb*6.28+r(),L=(o.bl||1.8)*(.8+r()*.4),y0=h*(.62+i*.08),el=.55+r()*.3;
@@ -360,7 +360,7 @@ MV.beerus_hakai=(K,me,foe)=>{const o0=me.o;hold(K,me,2.6);
  K.at(1.05,()=>{K.impact(.1,1.2);K.pose(foe,{crouch:.38,lean:.35,look:.3,aR:.25,aRz:.3,aL:.25,aLz:-.3},.9);K.flag(foe,'hold',.8)});return 1.05};
 
 // Sphere of Destruction: index finger raised, an orb of destruction energy swells over the fingertip (DBS: magenta-
-// violet with a pink sheen and violet crackles - not fire, Max 12-12) and he flicks it down at the enemy; it bursts
+// violet with a pink sheen and violet crackles - not fire, the owner 12-12) and he flicks it down at the enemy; it bursts
 // in a violet shockwave and leaves faint violet motes drifting off them
 MV.beerus_sphere=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.4);
  swing(K,me,[[0,REST],[.3,{aR:-2.95,aRz:-.05,aRf:-.05,aL:.25,aLz:-.1,aLf:-1.3,look:-.25,lean:-.05}],[1.2,{aR:-3.0,aRz:-.05,aRf:-.05,look:-.25}],[1.4,{aR:-1.9,aRz:.05,aRf:-.4,twist:-.25,lean:.15,look:0},'in'],[1.55,{aR:-1.1,aRz:.1,aRf:-.2,twist:-.3,lean:.18},'out'],[2.1,REST]],{hold:.05,rate:24});
@@ -561,7 +561,7 @@ S3.wins.yhwach=(K,me)=>{K.pose(me,{aR:-.2,aRz:.1,aRf:-.4,aL:-.9,aLz:-.9,aLf:-.2,
 // ======================= CALAMITY BOSS FINISHERS (the boss wins) =======================
 const FIN=S3.finish;S3.finCal=S3.finCal||{};const FC=S3.finCal;
 // while a hero's calamity finisher plays, everything it blows up is drawn bigger (CALBIG.B): craters, cracks, rubble, fire,
-// blast domes and shock rings (Max 2026-12-12: Storm-scale spectacle)
+// blast domes and shock rings (the owner 2026-12-12: Storm-scale spectacle)
 const CALBIG={on:0,B:1.6,kit:null};
 const KIT=()=>{if(!CALBIG.on)return S3.finKit;if(!CALBIG.kit){const k0=S3.finKit,B=()=>CALBIG.B;CALBIG.kit=Object.assign(Object.create(k0),{
  crater:(K,p,r=1.4,...a)=>k0.crater(K,p,r*B(),...a),cracks:(K,p,n=7,len=3,...a)=>k0.cracks(K,p,Math.round(n*1.3),len*B(),...a),
@@ -572,7 +572,7 @@ function tintBody(K,f,col,t0,d,amt=1){K.at(t0,()=>{const o=f.o;ownMats(o);const 
 // a ground pose for a beaten body: it lies where it is, face down, along dir
 function liesDown(K,f,t0,dir,o={}){const kit=KIT();kit.topple(K,f,t0,dir,o.d||.55,{ang:o.ang??Math.PI/2-.08,sink:-.12,dust:o.dust??8,dcol:o.dcol,shake:o.shake,amp:o.amp,land:o.land})}
 
-// ======================= STORM-SCALE CINEMATICS (Max 2026-12-12: "think Naruto Ultimate Ninja Storm finishers") =======================
+// ======================= STORM-SCALE CINEMATICS (the owner 2026-12-12: "think Naruto Ultimate Ninja Storm finishers") =======================
 // every calamity finisher plays as a cutscene: letterbox bars slide in, the world's light drops so the energy glows, the
 // camera cuts and swings between close shots and huge wide pull-backs, the decisive hit runs in slow motion, then the
 // bars slide away. CINE.shot moves the real camera (yaw/pitch round the stage, zoom, a focus point it frames and tracks).

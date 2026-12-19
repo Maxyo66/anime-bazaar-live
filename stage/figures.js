@@ -303,7 +303,7 @@ F.dog_black={height:1.2,quad:true,build:K=>dog(K,0x1b1b20,0xd8d8d8)};
 // ---------- grounds ----------
 // Planet Namek (Frieza's arena): green grass plateau over teal water, blue-crowned trees on thin trunks, rock mesas.
 G.namek=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x8fbf8a);K.fog(0x8fbf8a,34,88);K.sun(0xfff1d6,.95,[8,6,5]);K.hemi(0xdff5e6,0x2d4a3c,.45);
- // Max 12-12: the stages felt like small dioramas. Namek is now a wide grassy plateau that runs out past the frame, its
+ // the owner 12-12: the stages felt like small dioramas. Namek is now a wide grassy plateau that runs out past the frame, its
  // far coast dropping to the green sea, and the sea is full of the flat-topped rock pillars and islets the planet is known
  // for, fading into the haze. u = depth toward the camera ((x+z)/sqrt2), v = across the screen ((x-z)/sqrt2).
  const S2=Math.SQRT1_2,W=(u,v)=>[(u+v)*S2,(u-v)*S2],GR=0x5a9440,GR2=0x4f8536,CL=0x8b7a55,CL2=0x76683f,CL3=0x9a8a60,ROCKC=[0x9d8d6c,0x8a7b5c,0xa38e68];
@@ -344,7 +344,7 @@ G.namek=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x8fbf8a);K.fog(0x8fbf8a,34,88
 // Night market street (regular fights): stone plaza, three different stalls with striped awnings and their own goods,
 // paper lanterns on posts, warm lantern light, moonlight.
 G.market=K=>{const T=K.T,r=K.rnd;K.bg(0x15112a);K.fog(0x15112a,34,80);K.sun(0xbcc8ff,.7,[8,6,-5]);K.hemi(0x8c86c8,0x2a1a22,.55);
- // Max 12-12 (stages felt like small dioramas): the night market is now a whole street that runs on past the frame:
+ // the owner 12-12 (stages felt like small dioramas): the night market is now a whole street that runs on past the frame:
  // paving flush with the plaza, stall rows down both sides (every stall its own trade and goods), two-storey shopfronts
  // with lit windows behind them, lantern strings across the street, shoppers in silhouette at the far stalls.
  const gr=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x4e4552));gr.rotation.x=-Math.PI/2;gr.position.y=-.004;gr.receiveShadow=true;K.world(gr);

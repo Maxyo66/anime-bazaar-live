@@ -1,4 +1,4 @@
-// Collection skins on the pixel stage (Max 2026-12-12: an equipped skin shows on the hero's pixel figure in battle).
+// Collection skins on the pixel stage (the owner 2026-12-12: an equipped skin shows on the hero's pixel figure in battle).
 // S3.skins[id] = {base, form?, on?, mod?}: a skin that IS one of the hero's forms (Super Saiyan, Gear 5, Bankai...) starts the
 // fight in that form; any other skin restyles the figure each time it is built (stage3d setFig calls mod(K,o,b) on the fig
 // named by `on`, else `base`). Restyles recolour whole parts (never single pixels: no speckle) and add only chunky,
@@ -45,7 +45,7 @@ function hood(K,b,col,up=true){const hb=lbox(b,'head');if(!hb)return;const T=THR
  const g=K.group();b.head.add(g);if(up){g.add(K.box(s.x+.08,s.y*.55,s.z+.06,col,c.x,hb.max.y-s.y*.2,c.z-.02),K.box(.04,s.y*.8,s.z+.04,col,hb.min.x-.04,c.y+.02,c.z-.02),K.box(.04,s.y*.8,s.z+.04,col,hb.max.x+.04,c.y+.02,c.z-.02),
   K.box(s.x+.08,s.y*.9,.04,col,c.x,c.y+.02,hb.min.z-.04),K.box(s.x*.5,.05,.04,col,c.x,hb.max.y+.02,hb.max.z-.01))}
  return g}
-// ---------- animated ambient effects (Max 2026-12-12: show energy with an animated ambient effect, not static lines) ----------
+// ---------- animated ambient effects (the owner 2026-12-12: show energy with an animated ambient effect, not static lines) ----------
 // chain a per-frame idle step onto the figure (stage3d calls b.skinIdle(f,t,dt) every frame after the fig's own idle)
 function onIdle(b,fn){const prev=b.skinIdle;b.skinIdle=prev?(f,t,dt)=>{prev(f,t,dt);fn(f,t,dt)}:fn}
 // the figure's standing size (root space)

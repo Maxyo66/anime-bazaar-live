@@ -437,7 +437,7 @@ S3.fighterFor.goku='goku';
 S3.fx={side,summon,legs,friend,kiBall,beam,aimAt,ghost,spike,ADD,lerp,clamp01,ease};
 
 // ---------- moves ----------
-// Every Kamehameha Goku fires uses the same signature movement (Max 2026-12-09): a wind-up with the elbows drawn back
+// Every Kamehameha Goku fires uses the same signature movement (the owner 2026-12-09): a wind-up with the elbows drawn back
 // and both hands cupping the orb together at his right hip (left hand crossing over on top), then he swings round and
 // thrusts both arms straight out. kameCharge/kameFire set those poses; kameOrb grows the orb between his palms.
 const kameCharge=(K,me,dur,extra={})=>{const sd=me.home.x>=0?1:-1;K.pose(me,{twist:sd*.95,lLz:-.35,lRz:.35,crouch:.14,aR:.5,aRz:-.2,aRf:-1.3,aL:.35,aLz:1.15,aLf:-.7,lean:-.05,...extra},dur)};

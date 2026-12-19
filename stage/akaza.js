@@ -17,7 +17,7 @@ function akazaBuild(K){const {g,b}=human(K,{hip:.8,leg:PANT,shoe:SKIN,lw:.14,ld:
   const sh=K.group();sh.position.y=-H/2;sh.add(K.box(.2,H*.18,.22,PANT,0,-H*.08,0),K.box(.12,H*.3,.13,SKIN,0,-H*.33,0));sh.add(K.box(.135,.07,.145,LINE,0,-H*.3,0));
   const ft=K.group();ft.position.y=-H/2;ft.add(K.box(.13,.06,.24,SKIN,0,0,.04),K.box(.14,.02,.02,LINE,0,.01,.12),K.box(.14,.02,.02,LINE,0,.01,.06));sh.add(ft);l.add(sh);b[k]=sh;b[k.replace('k','ft')]=ft}
  // bare arms with elbows, dark blue bands on each arm (one bold band per segment: thin close-set bands broke into
- // flickering speckle at stage size, Max 12-13), fists
+ // flickering speckle at stage size, the owner 12-13), fists
  for(const [a,k] of [[b.aL,'aLf'],[b.aR,'aRf']]){a.clear();a.add(K.box(.14,.3,.15,SKIN,0,-.15,0),K.box(.155,.07,.165,LINE,0,-.17,0));const fo=K.group();fo.position.y=-.29;
   fo.add(K.box(.12,.26,.13,SKIN,0,-.13,0),K.box(.135,.07,.145,LINE,0,-.13,0),K.box(.13,.13,.14,SKIN,0,-.33,0),K.box(.14,.07,.15,LINE,0,-.29,0));fo.userData.len=.37;a.add(fo);b[k]=fo}
  // torso: lean muscle with the line markings running across the chest and down the abs, open magenta vest, navy sash

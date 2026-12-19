@@ -1,5 +1,5 @@
 // Staged card moves for the pixel diorama fights. One function per card id: (K, me, foe, o) => seconds until the hit
-// lands (damage numbers wait for it). Every move is its own animation (Max 2026-12-07: never reuse or recolour), drawn
+// lands (damage numbers wait for it). Every move is its own animation (the owner 2026-12-07: never reuse or recolour), drawn
 // from the researched notes of the 2D card animations in index.html. No text, no full-screen flashes.
 (function(){
 'use strict';const S3=window.STAGE3D;if(!S3)return;const MV=S3.moves;

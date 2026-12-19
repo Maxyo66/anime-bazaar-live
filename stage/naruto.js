@@ -701,7 +701,7 @@ function clone(K,me,pos,t0,life,act){let n=null;K.at(t0,()=>{poof(K,pos,.9);n=sp
  K.at(t0+life,()=>{if(n&&n.o.parent){poof(K,n.o.position.clone(),.9);n.o.parent.remove(n.o)}});return ()=>n}
 // drawn 1.6x so a thrown kunai reads at the stage's low resolution
 function kunai(K){const g=K.group(K.cone(.07,.34,0x4a4e5a,0,0,0,4),K.box(.035,.14,.035,0xd8d0b0,0,-.2,0),K.cyl(.04,.04,.02,0x3a3e4a,0,-.3,0,8));g.children[2].rotation.x=Math.PI/2;g.children.forEach(m=>m.castShadow=false);g.scale.setScalar(1.6);return g}
-// a flight point-first from a to b along an arc (Max: throws must read, never snap)
+// a flight point-first from a to b along an arc (the owner: throws must read, never snap)
 function fly(K,o,a,b,dur,arcH,onHit){o.position.copy(a);K.add(o,(e)=>{const k=Math.min(1,e.t/dur),p=a.clone().lerp(b,k);p.y+=Math.sin(k*Math.PI)*arcH;const nx=a.clone().lerp(b,Math.min(1,k+.02));nx.y+=Math.sin(Math.min(1,k+.02)*Math.PI)*arcH;
   o.position.copy(p);if(nx.distanceTo(p)>1e-4)o.quaternion.setFromUnitVectors(K.V(0,1,0),nx.sub(p).normalize());if(k>=1&&!o.userData.hit){o.userData.hit=1;if(onHit)onHit()}return e.t<dur+.25})}
 // Kurama's head made of chakra (one layered silhouette like the fire bodies): orange fur, long ears, red slit eyes,

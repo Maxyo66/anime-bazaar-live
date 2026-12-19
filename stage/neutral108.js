@@ -1,4 +1,4 @@
-// #108 Neutral build payoffs on the pixel stage (Max 12-12: neutral item builds; every new item needs its own animation).
+// #108 Neutral build payoffs on the pixel stage (the owner 12-12: neutral item builds; every new item needs its own animation).
 // One animation per new Large neutral, built from the show's own design, played by whichever hero uses it. Loaded after
 // neutral.js; held weapons are put away for the move like the other neutral items.
 (function(){

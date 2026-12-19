@@ -53,7 +53,7 @@ function windCone(K,p,dir,n=5,col=0xeaf6ff,len=3,r0=.25,r1=1.4){const T=K.T;for(
 // air streaks rushing past a point
 function streaks(K,c,dir,n=8,col=0xffffff,L=1.2){for(let i=0;i<n;i++){const s=fxBox(K,.03,.03,L,col,.8);s.position.copy(c).add(K.V((Math.random()-.5)*1.2,(Math.random()-.3)*1.2,(Math.random()-.5)*1.2));s.lookAt(s.position.clone().add(dir));const v=dir.clone().multiplyScalar(9);K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt);s.material.opacity=.8*(1-e.t/.3);return e.t<.3})}}
 const AS={aR:-1.5,aRz:-.05,aRf:0};
-// a punch thrown with the whole body (Max: punches must look fluid, with real force behind them): from a guard he
+// a punch thrown with the whole body (the owner: punches must look fluid, with real force behind them): from a guard he
 // loads up (fist chambered by the ribs, shoulders turned away, knees sunk, guard hand up), then the hips and
 // shoulders whip round, the weight drives onto the front leg, the fist accelerates into the target ('in' easing),
 // overshoots a touch, settles and comes back to guard. Keys for swing(); o.arm 'L' mirrors it, o.big = heavier

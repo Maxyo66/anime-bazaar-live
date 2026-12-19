@@ -44,7 +44,7 @@ function frBuild(K){const {g,b}=shinobi(K,{top:WH,pants:BLK,sleeve:WH,cuff:WH,sh
   b.hair.add(strand(K,HAIR,[[s*.13,.26,-.17],[s*.18,.19,-.21],[s*.205,.04,-.22],[s*.215,-.22,-.21],[s*.2,-.52,-.19],[s*.18,-.8,-.16],[s*.165,-1.0,-.14]],.068,.014,8));
   b.hair.add(strand(K,HAIRD,[[s*.15,.24,-.16],[s*.21,.14,-.19],[s*.24,-.05,-.19],[s*.245,-.35,-.18],[s*.225,-.62,-.16]],.035,.008))}
  b.head.add(b.hair);
- // the staff (anime, Max 12-12 "the way she holds her staff doesn't look right"): about as tall as she is, a dark
+ // the staff (anime, the owner 12-12 "the way she holds her staff doesn't look right"): about as tall as she is, a dark
  // crimson shaft with gold bands and a gold butt cap, the head a big open gold crescent round a red orb. She grips it
  // a third of the way up in a closed right fist (sword.js builds the fist round the shaft: b.gripR), the forearm
  // brought forward so the staff stands slightly out in front of her, its foot by her right boot and the head up beside

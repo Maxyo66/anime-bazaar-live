@@ -190,8 +190,8 @@ S3.wins.mahito=(K,me)=>{K.pose(me,{aR:-2.4,aRz:-.9,aRf:-.2,aL:-2.4,aLz:.9,aLf:-.
 // ---------- grounds ----------
 // Malevolent Shrine: a black sky with a low blood-red band, a shallow sheet of dark water over the floor (glossy,
 // rippling), bones and skulls scattered in it, the shrine standing far behind with its reflection
-// lit brighter (Max 12-14 polish pass: the arena was 86% black and Gojo/Sukuna vanished in it): a blood-red pool under a
-// dim red sky, same layout as before (Max preferred this shrine over the redraw)
+// lit brighter (the owner 12-14 polish pass: the arena was 86% black and Gojo/Sukuna vanished in it): a blood-red pool under a
+// dim red sky, same layout as before (the owner preferred this shrine over the redraw)
 G.malshrine=K=>{const T=K.T,r=K.rnd;K.floor(.04);K.bg(0x1c0a0c);K.sun(0xffc0a8,.9,[-3,10,4]);K.hemi(0xb05454,0x2a1010,.95);
  const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x2a1214));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
  const water=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshLambertMaterial({color:0x3c1216,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.y=-.02;water.receiveShadow=true;K.world(water);
