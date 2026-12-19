@@ -423,10 +423,61 @@ F.ulq_res={height:1.69,idle:ulIdle,build:K=>{const {g,b}=ulqBase(K,{horn:.3,horn
 // Segunda Etapa: black fur from the waist down ending in clawed feet, long black hair, a long tail, bigger wings, the
 // green lines across his bare white chest, horns pointing forward
 F.ulq_seg={height:1.9,idle:ulIdle,build:K=>{const {g,b}=ulqBase(K,{top:0xf2f2ee,pants:0x141418,horn:.34,horn2:.34,long:.6});
- for(const l of [b.lL,b.lR]){for(let i=0;i<5;i++){const t=K.box(.2,.06,.22,i%2?0x141418:0x22222a,0,-.1-i*.14,0);t.rotation.z=(i%2?.1:-.1);l.add(t)}}
- b.body.add(K.box(.06,.3,.012,0x101012,0,.38,.111));for(const sd of [-1,1]){const gl=K.box(.025,.34,.012,UGR,sd*.09,.33,.112);gl.rotation.z=sd*.2;b.body.add(gl)}
- const tl=K.group();tl.position.set(0,.05,-.12);b.body.add(tl);for(let i=0;i<8;i++){const s=K.box(.07-i*.005,.07-i*.005,.2,0x141418,0,-.05-i*.06,-.1-i*.17);s.rotation.x=.4;tl.add(s)}b.tail=tl;
- wings(K,b,1.35);g.userData.b=b;return g}};
+ // Fully 3D: a lean bare white torso with the hollow hole at his sternum; black-furred arms with long claws; black fur
+ // from the waist down on long digitigrade legs ending in clawed feet; a ruff of black fur spikes round the shoulders;
+ // long black hair, a smooth face with the green tear lines, the helmet's two long horns sweeping up; a long thin tail
+ // with a tuft; and big bat wings - a bone arm to a clawed tip with the membrane scalloped between finger bones
+ const BK=0x141418,BK2=0x22222a,FUR=0x1a1a20;
+ // keep only the rig: every mesh, and any loose group that is not itself a joint, comes off
+ const rig=new Set(Object.values(b).filter(v=>v&&v.isObject3D));
+ const strip=o=>o.children.slice().filter(m=>m.isMesh||!rig.has(m)).forEach(m=>o.remove(m));
+ for(const k of ['body','aL','aR','aLf','aRf','lL','lR','lLk','lRk','lLft','lRft'])strip(b[k]);
+ b.head.children.slice().forEach(c=>{if(!rig.has(c)||c===b.hair)b.head.remove(c)});
+ const B=b.body,spike=(p,x,y,z,rx,rz,l=.12,r=.025,c=FUR)=>{const s=K.cone(r,l,c,x,y,z,5);s.rotation.set(rx,0,rz);p.add(s)};
+ B.add(K.loft([[.02,.12,.09],[.12,.11,.085],[.24,.125,.09],[.36,.15,.1],[.46,.165,.105],[.54,.15,.095],[.6,.1,.07],[.64,.05,.045]],USK,18,.9));
+ B.add(K.ell(.045,.05,.024,0x08080a,0,.42,.098),K.loft([[.6,.07,.06],[.66,.066,.06],[.76,.066,.06]],USK,12));
+ 
+ // black fur from the waist: a shaggy band and spikes hanging over the hips
+ B.add(K.loft([[-.06,.15,.11],[.02,.13,.1],[.08,.12,.09]],FUR,18,.9));
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;spike(B,Math.sin(a)*.14,.02,Math.cos(a)*.1,Math.cos(a)*2.6,-Math.sin(a)*2.6,.15,.04)}
+ // the ruff of black spikes round the shoulders and wing roots
+ for(let k=0;k<8;k++){const a=-1.9+k/7*3.8;spike(B,Math.sin(a)*.13,.58,Math.cos(a)*.08-.02,-Math.cos(a)*.6,-Math.sin(a)*1.1,.13,.035)}
+ // head: smooth face, green eyes and tear lines, long black hair, helmet with two long horns
+ const H=b.head;H.add(K.loft([[.33,.06,.065,-.015],[.3,.1,.1,-.012],[.26,.118,.115,-.006],[.2,.122,.124,0],[.15,.118,.122,0],[.1,.108,.112,.01],[.06,.085,.095,.02],[.025,.055,.07,.03],[.005,.03,.04,.03]],USK,18,.85));
+ for(const sd of [-1,1]){H.add(K.ell(.032,.024,.012,0x3cc476,sd*.05,.17,.115),K.tube([[sd*.05,.15,.118],[sd*.054,.12,.116],[sd*.055,.085,.109]],.02,.018,UGR,6))}
+ const HR=K.group();HR.add(K.loft([[.16,.132,.13,-.015],[.26,.13,.13,-.015],[.32,.1,.1,-.02],[.355,.05,.05,-.02],[.365,0,0,-.02]],UHR,18,.9));
+ for(let k=0;k<11;k++){const a=-1.75+k/10*3.5,sx=Math.sin(a),cz=-Math.cos(a);HR.add(K.tube([[sx*.12,.3,cz*.1],[sx*.15,.15,cz*.14],[sx*.15,-.05,cz*.15],[sx*.14,-.3,cz*.13]],.03,.006,UHR,6))}
+ for(const x of [-.045])HR.add(K.tube([[x,.34,.08],[x+.015,.29,.12],[x+.02,.235,.125]],.03,.018,UHR,6));
+ H.add(HR);b.hair=HR;
+ const HM=K.group();HM.position.set(0,.3,-.01);H.add(HM);HM.add(K.loft([[0,.14,.135],[.05,.12,.12],[.08,.07,.08]],UW,16,.9,false));
+ for(const sd of [-1,1])HM.add(K.tube([[sd*.1,.04,0],[sd*.14,.16,.0],[sd*.15,.32,.02],[sd*.12,.44,.06]],.035,.004,UW,8));
+ // arms: lean, furred black, long clawed hands
+ for(const sd of [-1,1]){const a=b[sd<0?'aL':'aR'],f=b[sd<0?'aLf':'aRf'];a.add(K.loft([[.03,.048,.05],[-.08,.044,.046],[-.22,.036,.038],[-.29,.032,.034]],BK,14));spike(a,sd*.05,-.12,-.02,0,-sd*1.9,.1,.035);
+  f.add(K.loft([[0,.034,.036],[-.14,.032,.034],[-.27,.025,.027]],BK,14),K.ell(.035,.045,.025,BK2,0,-.31,0));for(let k=0;k<4;k++)f.add(K.tube([[(k-1.5)*.014,-.33,.0],[(k-1.5)*.018,-.39,.015],[(k-1.5)*.02,-.43,.04]],.013,.008,0x2a2a30,5))}
+ // legs: black fur, a lean thigh, the shin angled back to a high heel, the clawed foot
+ for(const sd of [-1,1]){const l=b[sd<0?'lL':'lR'],k=b[sd<0?'lLk':'lRk'],ft=b[sd<0?'lLft':'lRft'];
+  l.add(K.loft([[.04,.08,.08],[-.1,.085,.085],[-.26,.065,.07],[-.4,.05,.055]],BK,14));for(let q=0;q<3;q++)spike(l,sd*.08,-.06-q*.12,-.02,.3,-sd*2.6,.15,.04)
+  k.add(K.loft([[0,.05,.055],[-.12,.045,.05,-.04],[-.26,.035,.04,-.05],[-.4,.03,.035,0]],BK,12));for(let q=0;q<2;q++)spike(k,sd*.05,-.06-q*.14,-.03,.3,-sd*2.7,.13,.035)
+  ft.add(K.ell(.05,.035,.08,BK2,0,0,.04));for(let q=0;q<3;q++)ft.add(K.tube([[(q-1)*.03,0,.1],[(q-1)*.04,-.01,.16],[(q-1)*.045,-.035,.19]],.016,.01,0x2a2a30,5))}
+ // tail: long and thin, curling down behind him to the ground, a tuft at the end
+ const tl=K.group();tl.position.set(0,.05,-.12);B.add(tl);const TP=[[0,0,0],[.05,-.2,-.15],[.12,-.5,-.25],[.25,-.78,-.2],[.45,-.86,0],[.6,-.84,.15]];tl.add(K.tube(TP,.03,.008,BK,8,40));
+ for(let q=0;q<3;q++)spike(tl,.6,-.84,.15,(q-1)*.5,-1.3,.11,.03);b.tail=tl;
+ // wings: a bone from the shoulder blade up to the wrist, a long finger to the clawed tip above his head, shorter
+ // fingers fanning down; the membrane stretched between them, scalloped
+ b.wings=[];const WM=K.M(BK).clone();WM.side=K.T.DoubleSide;
+ for(const sd of [-1,1]){const w=K.group();w.position.set(sd*.1,.5,-.12);B.add(w);
+  const R=[0,0,0],E=[sd*.3,.3,-.05],T=[sd*.78,.92,-.08],F1=[sd*.9,.3,-.08],F2=[sd*.62,.06,-.06],F3=[sd*.34,-.06,-.04],W=[sd*.06,-.12,-.02];
+  w.add(K.tube([R,[sd*.15,.2,-.03],E],.03,.022,0x0e0e12,8),K.tube([E,[sd*.48,.66,-.07],T],.022,.008,0x0e0e12,8));
+  for(const F of [F1,F2,F3])w.add(K.tube([E,[(E[0]+F[0])/2,(E[1]+F[1])/2,F[2]],F],.014,.004,0x0e0e12,6));
+  const cl=K.cone(.025,.1,0x2a2a30,T[0],T[1]+.04,T[2],4);cl.rotation.z=-sd*.5;w.add(cl);
+  // membrane: fan triangles from the elbow joint along a scalloped outer edge
+  const edge=[T],seg=(A,Bp,n,d)=>{for(let q=1;q<=n;q++){const u=q/n,s=Math.sin(u*Math.PI)*d;edge.push([A[0]+(Bp[0]-A[0])*u-sd*s*.0,A[1]+(Bp[1]-A[1])*u+s,A[2]])}};
+  seg(T,F1,6,-.06);seg(F1,F2,6,.08);seg(F2,F3,6,.08);seg(F3,W,6,.07);edge.push(R);
+  const pos=[],ix=[];pos.push(...E);edge.forEach(p=>pos.push(...p));for(let q=1;q<edge.length;q++)ix.push(0,q,q+1);ix.pop();ix.pop();ix.pop();
+  for(let q=1;q<edge.length-1;q++){}const geo=new K.T.BufferGeometry();geo.setAttribute('position',new K.T.Float32BufferAttribute(pos,3));
+  const ii=[];for(let q=1;q<edge.length;q++){ii.push(0,q,q+1);ii.push(0,q+1,q)}geo.setIndex(ii);geo.computeVertexNormals();
+  const mm=new K.T.Mesh(geo,WM);mm.castShadow=true;w.add(mm);b.wings.push(w)}
+ g.userData.b=b;return g}};
 // his rest: both hands in his coat pockets, shoulders square, looking straight at the enemy
 const UREST={aR:.12,aRz:.18,aRf:-.55,aL:.12,aLz:-.18,aLf:-.55};
 function ulIdle(f,t,dt){const b=f.b,p=f.pose;const k=1-Math.exp(-10*dt);

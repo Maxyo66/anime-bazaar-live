@@ -1,23 +1,48 @@
 // Arthur Boyle (Fire Force), Shinra's sparring rival: the self-styled Knight King of Company 8. His ground is the yard of
 // Company 8's church headquarters on a clear day.
-// Look (the cards): messy golden hair with two long antenna locks sticking up, blue eyes, a white shirt under a black
-// jacket worn open, black trousers. Excalibur: a chunky metal hilt Vulcan built; Arthur's plasma pours out of it as a
+// Look (the cards): golden hair parted over the brow with one sprig tied up on top, blue eyes, Company 8 bunker gear
+// in black with the grey inner suit and holed grey collar, black gloves. Excalibur: a chunky metal hilt Vulcan built; Arthur's plasma pours out of it as a
 // long crackling white-blue blade. The more he believes he is a knight, the stronger it gets.
 // No text, no flashes.
 (function(){
 'use strict';const S3=window.STAGE3D;if(!S3||!S3.shn||!S3.sai||!S3.tj||!S3.dk||!S3.ed||!S3.fr||!S3.dn||!S3.jw)return;const F=S3.figs,G=S3.grounds,MV=S3.moves;
 const {clamp01,ease}=S3.fx;const {swing,fxBox}=S3.tj;const {fwd}=S3.ed;const {strand}=S3.fr;const {REST}=S3.dk;const {cap,healGlow}=S3.sai;const {glowBox,slash,burnAt}=S3.jw;const {runTo}=S3.dn;const {blast,body}=S3.shn;
 const spotBy=(K,me,foe,d=1.15,x=0)=>S3.tj.spotBy(K,me,foe,d+Math.max(0,(foe.h||1.8)-1.8)*1.2,x);const hold=(K,me,d)=>{me.flags.hold=K.now()+d};
-const SK=0xf4dcc4,HAIR=0xf0c848,HAIR2=0xd8a830,JK=0x1a1a22,JK2=0x262630,SHIRT=0xf2f2f0,PL=0x9ae0ff,PL2=0xe8f8ff;
+const SK=0xf4dcc4,HAIR=0xf0c848,HAIR2=0xe2b63e,JK=0x1a1a22,JK2=0x262630,SHIRT=0xf2f2f0,GREY=0x8a8d96,GREY2=0x6a6d76,PL=0x9ae0ff,PL2=0xe8f8ff;
 
-F.arthur={height:1.8,build:K=>{const {g,b}=body(K,{top:SHIRT,pants:JK,sleeve:JK,cuff:JK,skin:SK,eye:0x3a9ae8,eh:.04,browTilt:-.12,mouth:0xb07060,bw:.37,bd:.23,shoe:0x1a1a1a});
- // white shirt front, black jacket worn open (two front panels and the back), dark belt
- b.body.add(K.box(.39,.52,.25,SHIRT,0,.34,0),K.box(.4,.05,.26,0x2a2a2a,0,.08,0));for(const sd of [-1,1]){const p=K.box(.12,.54,.03,JK,sd*.17,.33,.13);p.rotation.y=sd*.3;b.body.add(p);b.body.add(K.box(.05,.54,.27,JK,sd*.2,.33,0))}b.body.add(K.box(.42,.56,.02,JK,0,.33,-.135),K.box(.3,.08,.27,JK2,0,.62,-.02));
- S3.jj.coatTails(K,b,JK,JK2,.25,.3);
- // golden hair: a full messy mop, fringe over the brow, and two long antenna locks standing up
- const H=K.group(cap(K,HAIR,1.07,.28));for(let i=0;i<9;i++){const x=-.13+i*.033;H.add(strand(K,i%2?HAIR:HAIR2,[[x,.33,.1],[x*1.2,.27,.17],[x*1.3+(i%3-1)*.02,.16,.18]],.05,.012))}
- for(let i=0;i<12;i++){const a=-1.8+i/11*3.6;H.add(strand(K,i%2?HAIR:HAIR2,[[Math.sin(a)*.13,.32,-Math.cos(a)*.08],[Math.sin(a)*.22,.36,-Math.cos(a)*.18],[Math.sin(a)*.26,.22,-Math.cos(a)*.24],[Math.sin(a)*.25,.08,-Math.cos(a)*.24]],.06,.015))}
- for(const sd of [-1,1])H.add(strand(K,HAIR,[[sd*.03,.38,0],[sd*.06,.55,-.02],[sd*.1,.7,-.06],[sd*.15,.78,-.12]],.035,.01));b.hair=H;b.head.add(H);g.userData.b=b;return g}};
+F.arthur={height:1.8,build:K=>{const {g,b}=body(K,{top:JK,pants:JK,sleeve:JK,cuff:JK,skin:SK,eye:0x3a9ae8,eh:.04,browTilt:-.12,mouth:0xb07060,bw:.37,bd:.23,shoe:0x1a1a1a});
+ // Fully 3D, built like Shinra: Company 8 bunker gear (the same lofted coat, trousers, boots and pale blue reflective
+ // bands as Shinra) in Arthur's black, with the grey inner suit showing down the front, the tall grey collar with its
+ // round holes, the hood lying behind the neck, black gloves; a smooth face and golden hair parted over the brow,
+ // falling past the ears, gathered into one sprig standing up on top (as on his card)
+ S3.shn.bunkerLoft(K,b);
+ const RE={0x30343e:JK,0x272b36:0x14141a,0x3d4552:GREY2,0x1a1a1e:0x111114,0x141418:0x101012};
+ for(const p of [b.body,b.aL,b.aR,b.aLf,b.aRf,b.lL,b.lR,b.lLk,b.lRk,b.lLft,b.lRft])p.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){const c=RE[m.material.color.getHex()];if(c!==undefined){m.material=m.material.clone();m.material.color.setHex(c)}}});
+ const B=b.body;B.children.filter(m=>m.isMesh&&m.material.color&&m.material.color.getHex()===GREY2).forEach(m=>B.remove(m));
+ // grey inner suit down the open front, with two rows of buttons; the coat edges either side
+ B.add(K.loft([[.06,.08,.03,.135],[.3,.092,.03,.142],[.5,.095,.03,.14],[.58,.08,.03,.125]],GREY,12,.6));
+ 
+ for(const sd of [-1,1])B.add(K.tube([[sd*.1,.05,.14],[sd*.115,.3,.145],[sd*.12,.5,.14],[sd*.135,.6,.11]],.034,.034,JK,6,20));
+ // tall grey collar ringed with round holes
+ const C=K.loft([[.6,.13,.11,-.005],[.67,.115,.1,-.005],[.76,.1,.09,0],[.8,.1,.09,0]],GREY,20,.8);B.add(C);
+ for(let k=0;k<7;k++){const a=-1.2+k*.4;B.add(K.ell(.02,.022,.008,0x82858e,Math.sin(a)*.1,k%2?.725:.685,Math.cos(a)*.09+.004))}
+ // the hood, bunched behind the neck and shoulders
+ B.add(K.loft([[.56,.2,.07,-.13],[.66,.19,.08,-.14],[.74,.15,.07,-.15],[.79,.08,.04,-.15]],JK,16,.7));
+ // face: smooth skin, blue eyes looking hard, a small frown
+ const H=b.head;H.children.slice().filter(m=>m.isMesh).forEach(m=>H.remove(m));
+ H.add(K.loft([[.334,.057,.063,-.017],[.308,.102,.095,-.013],[.271,.122,.113,-.007],[.216,.130,.128,-.004],[.164,.130,.129,0],[.117,.124,.122,.007],[.075,.105,.108,.02],[.035,.075,.089,.028],[.013,.048,.065,.035],[.001,.034,.041,.034]],SK,20,.85));
+ for(const sd of [-1,1]){H.add(K.ell(.036,.032,.012,0xffffff,sd*.054,.165,.117),K.ell(.027,.03,.012,0x3a8ad0,sd*.05,.163,.125));
+  const br=K.tube([[sd*.022,.205,.128],[sd*.05,.212,.126],[sd*.08,.204,.118]],.016,.014,0xc8a050,5);H.add(br)}
+ H.add(K.ell(.012,.022,.012,0xe8c8ae,0,.13,.135),K.tube([[-.024,.07,.115],[0,.076,.118],[.024,.07,.115]],.012,.012,0xc08a78,5));
+ // hair: a full cap, the parting over the brow, long sides past the ears, and the sprig on top
+ const HR=K.group();
+ HR.add(K.loft([[.2,.14,.14,-.012],[.27,.135,.132,-.012],[.32,.112,.11,-.016],[.355,.07,.072,-.02],[.37,0,0,-.02]],HAIR,20,.9));
+ HR.add(K.loft([[.06,.1,.08,-.06],[.14,.138,.12,-.04],[.21,.142,.138,-.02]],HAIR2,20,.9,false));
+ for(const sd of [-1,1]){for(let k=0;k<4;k++){const x=sd*(.015+k*.022);HR.add(K.tube([[x*.4,.35,.08],[x*1.6+sd*.02,.3,.125],[x*1.8+sd*.035,.22,.125],[sd*(.115+k*.008),.12-k*.012,.09-k*.02]],.034-k*.003,.018,HAIR,7))}
+  HR.add(K.tube([[sd*.12,.27,.0],[sd*.145,.18,.02],[sd*.14,.06,.02]],.035,.012,HAIR,7))}
+ const SP=K.group();SP.position.set(0,.35,-.02);HR.add(SP);SP.add(K.ell(.035,.02,.035,HAIR2,0,0,0));
+ SP.add(K.tube([[0,0,0],[0,.08,-.02],[.03,.15,.0],[.07,.17,.05],[.09,.14,.08]],.03,.006,HAIR,8));
+ b.hair=HR;H.add(HR);g.userData.b=b;return g}};
 
 // Excalibur: the hilt, with a plasma blade that can switch on and off, and grow
 function excalibur(K){const g=K.group(K.box(.08,.08,.3,0x6a6a72,0,0,.02),K.box(.09,.09,.06,0x3a3a42,0,0,-.13),K.box(.22,.06,.08,0x8a8a92,0,0,.19),K.box(.1,.1,.06,0x3a3a42,0,0,.24));

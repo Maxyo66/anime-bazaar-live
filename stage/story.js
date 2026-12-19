@@ -161,10 +161,48 @@ function zarbonMonster(K,o,b){if(b.zm)return;b.zm=K.group();b.head.add(b.zm);
  b.zm.add(egg(K,.18,ZMON,0,.13,.04,1.05,.95,1));for(const [x,y,z,s] of [[-.08,.06,.15,.04],[.08,.06,.15,.04],[-.11,.15,.13,.035],[.11,.15,.13,.035],[0,.02,.17,.035]])b.zm.add(egg(K,s,0x4a7a5a,x,y,z,1,.8,.6));
  for(const sd of [-1,1]){b.zm.add(egg(K,.022,0xf0e060,sd*.06,.17,.17,1.2,.7,.4),K.box(.08,.014,.012,0x1a2a1a,sd*.06,.2,.17));const sp=K.cone(.03,.12,0x6a9a7a,sd*.16,.2,.0);sp.rotation.z=-sd*1.1;b.zm.add(sp)}
  b.zm.add(K.box(.12,.03,.02,0x3a1a2a,0,.04,.185));b.zm.visible=false}
-function dodoriaBuild(K){const PK=0xe87aa0,PK2=0xc85a82,SPK=0xb82a4a;const {g,b}=person(K,{top:0x3a2a4a,pants:0x3a2a4a,sleeve:PK,cuff:PK,hand:PK,skin:PK,shoe:ZAR,hip:.78,legH:.72,neck:.62,white:0xfff0a0,eye:0x1a1a1a,eh:.03,brow:PK2,mouth:0x5a1a2a,mw:.09,bw:.5,bd:.36});
- noTorsoBox(b,.5);b.body.add(egg(K,.33,PK,0,.3,0,1.05,1,.95),egg(K,.31,ZAR,0,.36,.04,1.04,.62,.92),egg(K,.27,ZAR2,0,.14,.02,1.06,.4,.94));
- b.head.children.forEach(m=>{if(m.isMesh)m.visible=false});b.head.add(egg(K,.2,PK,0,.12,0,1.15,.95,1.05));for(const sd of [-1,1])b.head.add(egg(K,.03,0xfff0a0,sd*.07,.17,.185,1,.8,.4),egg(K,.016,0x1a1a1a,sd*.07,.17,.197,1,1,.3));b.head.add(egg(K,.05,0x5a1a2a,0,.06,.2,1.6,.5,.4),egg(K,.04,PK2,0,.11,.215,.8,.6,.5));for(const [x,y,z,rx,rz] of [[0,.32,.0,0,0],[-.12,.28,-.02,0,.6],[.12,.28,-.02,0,-.6],[-.07,.26,-.12,-.6,.3],[.07,.26,-.12,-.6,-.3],[0,.22,-.18,-1.1,0]]){const c=K.cone(.045,.17,SPK,x,y,z);c.rotation.set(rx,0,rz);b.head.add(c)}
- for(const a of [b.aL,b.aR]){a.add(egg(K,.11,PK,0,-.08,0,1.1,1.2,1.1));for(let i=0;i<3;i++){const c=K.cone(.028,.1,SPK,a===b.aL?-.09:.09,-.04-i*.08,-.02);c.rotation.z=a===b.aL?1.2:-1.2;a.add(c)}}
+function dodoriaBuild(K){const PK=0xe87aa0,PK2=0xc85a82,SPK=0xe4749c;const {g,b}=person(K,{top:0x3a2a4a,pants:0x3a2a4a,sleeve:PK,cuff:PK,hand:PK,skin:PK,shoe:ZAR,hip:.78,legH:.72,neck:.62,white:0xfff0a0,eye:0x1a1a1a,eh:.03,brow:PK2,mouth:0x5a1a2a,mw:.09,bw:.5,bd:.36});
+ // Fully 3D (anime model): one big round body in Frieza Force armour - a navy chest plate with white trim, the gold
+ // striped belly panel, huge flared gold shoulder pads with white rims; thick pink arms with spiked forearms and big
+ // fists; wide dark purple trousers; white boots with gold rings and gold toe caps; a round spiked head with small
+ // pointed ears, a sly face with dark lips, and his scouter
+ const NAVY=0x3e4288,NAVY2=0x2c2f66,GOLD=0xd39a44,GOLD2=0xc48b3c,WH=0xf2f2f2,PANT=0x30283a,LIP=0x2c2c40;
+ const strip=o=>o.children.slice().filter(m=>m.isMesh).forEach(m=>o.remove(m));
+ for(const k of ['body','head','aL','aR','aLf','aRf','lL','lR','lLk','lRk','lLft','lRft'])if(b[k])strip(b[k]);
+ b.aL.position.x=-.47;b.aR.position.x=.47;b.aL.position.y=b.aR.position.y=.44;b.lL.position.x=-.21;b.lR.position.x=.21;
+ const B=b.body;
+ // the round belly and chest (pink shows only at the neck), the armour over it
+ B.add(K.loft([[-.1,.22,.17],[-.02,.4,.3],[.1,.47,.35],[.26,.46,.35],[.4,.42,.31],[.52,.33,.25],[.6,.2,.17],[.64,.1,.1]],PK,24));B.add(K.loft([[-.14,.2,.16],[-.06,.44,.31],[.06,.47,.34]],PANT,24));
+ B.add(K.loft([[.08,.475,.355],[.14,.48,.36],[.28,.47,.36],[.42,.43,.32],[.54,.34,.26],[.6,.24,.19]],NAVY,24,.95));
+ B.add(K.loft([[.06,.48,.36],[.11,.49,.37]],WH,24,1,false));
+ // belly panel: a gold arch with stripes, white edge; a white line up the middle of the chest plate
+ const PNL=[[-.17,.1],[-.17,.24],[-.12,.31],[0,.335],[.12,.31],[.17,.24],[.17,.1]];
+ B.add(K.loft([[.11,.17,.04,.345],[.24,.17,.04,.352],[.31,.12,.035,.348],[.335,0,0,.34]],GOLD,14,.5));B.add(K.loft([[.17,.165,.042,.35],[.24,.165,.042,.353]],GOLD2,14,.5));
+ B.add(K.loft([[.085,.205,.03,.34],[.24,.205,.03,.347],[.335,.15,.026,.343],[.37,0,0,.334]],WH,14,.5));
+ 
+ // collar: a white ring round the neck opening
+ B.add(K.loft([[.565,.215,.18],[.625,.2,.17]],WH,20,1,false));
+ // shoulder pads: a broad gold wedge flaring up and out from the neck, ribbed, rimmed in white
+ for(const sd of [-1,1]){const P=K.group();P.position.set(sd*.17,.62,-.02);P.rotation.z=sd*(Math.PI/2-.62);P.scale.set(1,1.12,1);B.add(P);
+  // rows run out along the pad; x across them is the pad's height seen from the front, z its depth
+  const R=[[0,.17,.14],[-.12,.2,.13],[-.28,.18,.11],[-.44,.13,.08],[-.56,.07,.05],[-.62,0,0]];
+  P.add(K.loft(R,GOLD,18,.55));const at=y=>{for(let q=0;q<R.length-1;q++){const a=R[q],c=R[q+1];if(y<=a[0]&&y>=c[0]){const t=(a[0]-y)/(a[0]-c[0]);return [a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t]}}return [0,0]};
+  for(let k=1;k<5;k++){const y=-.12*k,[w,d]=at(y),[w2,d2]=at(y-.045);P.add(K.loft([[y,w*1.02,d*1.03],[y-.045,w2*1.02,d2*1.03]],GOLD2,18,.55,false))}
+  // the white rim: a slightly bigger, thinner white pad behind the gold one, showing round its edge
+  P.add(K.loft(R.map(([y,w,d])=>[y-.01,w+.018,Math.max(0,d-.035)]),WH,18,.55))}
+ // head: round and pink, small pointed ears, spikes, white eyes, a broad dark-lipped mouth
+ const H=b.head;b.head.position.y-=.06;H.add(K.ell(.18,.2,.18,PK,0,.13,.03));H.add(K.ell(.17,.09,.14,PK,0,.02,.06));
+ for(const sd of [-1,1]){const e=K.cone(.035,.1,PK,sd*.17,.18,.0,6);e.rotation.z=-sd*1.1;H.add(e);H.add(K.ell(.044,.036,.015,0xfffbe8,sd*.07,.17,.19),K.ell(.028,.032,.012,0x1a1a1a,sd*.06,.168,.2))}
+ H.add(K.ell(.09,.022,.02,LIP,0,.05,.205),K.ell(.03,.025,.025,PK2,0,.11,.21));
+ for(const [x,y,z,rx,rz] of [[0,.33,.02,0,0],[-.1,.3,.02,0,.5],[.1,.3,.02,0,-.5],[-.06,.27,-.1,-.6,.3],[.06,.27,-.1,-.6,-.3],[0,.22,-.15,-1.1,0],[-.15,.2,-.05,-.4,.9],[.15,.2,-.05,-.4,-.9],[0,.3,.12,.5,0]]){const c=K.cone(.055,.09,SPK,x,y,z,8);c.rotation.set(rx,0,rz);H.add(c)}
+ // arms: thick pink upper arms; spiked forearms; big round fists
+ for(const sd of [-1,1]){const a=b[sd<0?'aL':'aR'],f=b[sd<0?'aLf':'aRf'];a.add(K.loft([[-.02,.1,.1],[-.08,.13,.13],[-.2,.12,.12],[-.3,.1,.1]],PK,16));
+  f.add(K.loft([[.02,.1,.1],[-.1,.12,.12],[-.22,.1,.1]],PK,16),K.ell(.1,.09,.1,PK,0,-.29,.02),K.ell(.05,.03,.04,PK2,0,-.27,.1));for(let k=0;k<3;k++){const c=K.cone(.035,.08,SPK,sd*.11,-.04-k*.07,-.02,6);c.rotation.z=-sd*1.3;f.add(c)}}
+ // legs: wide dark trousers, white boots with a gold ring and gold toe caps
+ for(const sd of [-1,1]){const l=b[sd<0?'lL':'lR'],k=b[sd<0?'lLk':'lRk'],ft=b[sd<0?'lLft':'lRft'];if(k)k.position.x+=sd*.07;if(ft)ft.position.x+=sd*.03;
+  l.add(K.loft([[.06,.2,.19,0,0],[-.08,.23,.21,0,sd*.02],[-.22,.19,.19,0,sd*.045],[-.36,.14,.15,0,sd*.07]],PANT,16));
+  if(k){k.add(K.loft([[.02,.15,.16],[-.12,.13,.14],[-.2,.12,.13]],PANT,16),K.loft([[-.18,.14,.15],[-.36,.13,.14]],WH,16),K.loft([[-.22,.147,.157],[-.295,.147,.157]],GOLD,16))}
+  if(ft){ft.add(K.ell(.13,.07,.17,WH,0,-.02,.05),K.ell(.11,.06,.09,GOLD,0,-.01,.15))}}
  scouter(K,b,1,0xe84a4a);g.scale.setScalar(1.05);g.userData.b=b;return g}
 F.zarbon={height:1.95,build:K=>{const g=zarbonBuild(K);zarbonMonster(K,g,g.userData.b);return g}};
 F.dodoria={height:1.9,build:K=>dodoriaBuild(K)};

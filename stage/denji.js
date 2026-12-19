@@ -169,13 +169,33 @@ MV.toast=(K,me)=>{S3.tj.body(K,me,[[.22,{lean:-.08,crouch:.04}],[.5,{lean:-.05}]
  healGlow(K,me,0xffd080,1.2,.5,.3);return .6};
 
 // ---------- friends ----------
-// Pochita: a small orange devil-dog - a squarish body on four stubby legs, a long chainsaw bar out of his forehead, big
-// round eyes, a pink tongue lolling, and the starter cord for a tail
-F.pochita={height:.6,build:K=>{const g=K.group(),b={};const O=0xe8742a,O2=0xc85a1e;const bd=K.group();bd.position.y=.24;g.add(bd);b.body=bd;
- bd.add(K.box(.36,.26,.42,O,0,0,0),K.box(.3,.06,.36,O2,0,.14,0),K.box(.34,.28,.08,O,0,.02,.24));for(const [x,z] of [[-.12,.14],[.12,.14],[-.12,-.14],[.12,-.14]])bd.add(K.box(.08,.14,.08,O2,x,-.18,z));
- b.head=K.group();b.head.position.set(0,.06,.26);bd.add(b.head);for(const sd of [-1,1]){b.head.add(K.box(.09,.09,.02,WHITE,sd*.08,.04,.04),K.box(.05,.05,.022,0x101014,sd*.08,.04,.045))}b.head.add(K.box(.08,.11,.02,0xff8aa8,0,-.1,.04),K.box(.12,.02,.02,0x3a1a10,0,-.04,.042));
- const saw=chainsaw(K,.42,.12);saw.position.set(0,.14,.0);saw.rotation.x=-2.4;b.head.add(saw);b.saw=saw;
- let par=bd,tl=K.group();tl.position.set(0,.05,-.21);par.add(tl);tl.add(K.box(.02,.02,.24,0x2a2a2e,0,0,-.12),K.box(.1,.03,.035,0x1a1a1e,0,0,-.25));b.tail=tl;g.userData.b=b;return g}};
+// Pochita: a small orange devil-dog. One soft round loaf of a body with the big round head at its front (no neck), four
+// short stubby legs with darker maroon pads and belly, two big round white eyes with black pupils, a little "w" muzzle,
+// the dark saw guide down the middle of his face with the bar poking up out of his forehead, the black starter-handle
+// arch rising behind his head, and the starter cord for a tail
+F.pochita={height:.6,build:K=>{const g=K.group(),b={};const O=0xe0783c,O2=0xc8622c,PAD=0x9a3e30,INK=0x2a1a16,HDL=0x34383e;const bd=K.group();bd.position.y=.24;g.add(bd);b.body=bd;
+ // body: a round loaf, slightly wider at the hips, the maroon belly underneath
+ bd.add(K.loft([[-.16,.0,.0,-.06],[-.14,.15,.15,-.06],[-.07,.225,.23,-.06],[.02,.235,.25,-.06],[.1,.21,.23,-.07],[.15,.14,.17,-.08],[.17,.0,.0,-.08]],O,22));
+ bd.add(K.ell(.15,.05,.2,PAD,0,-.115,-.06));
+ // four stubby legs, rounded, with darker pads at the bottom
+ for(const [x,z] of [[-.14,.1],[.14,.1],[-.15,-.2],[.15,-.2]]){bd.add(K.loft([[-.03,.07,.075,z,x],[-.12,.066,.07,z,x],[-.2,.072,.078,z+.01,x],[-.23,.0,.0,z+.012,x]],O,14));bd.add(K.ell(.07,.02,.08,PAD,x,-.228,z+.014))}
+ // head: big and round, set into the front of the body
+ b.head=K.group();b.head.position.set(0,.06,.2);bd.add(b.head);const h=b.head;
+ h.add(K.loft([[-.16,.0,.0],[-.15,.14,.1],[-.09,.215,.15],[0,.235,.16],[.08,.225,.15],[.15,.17,.12],[.19,.09,.07],[.205,.0,.0]],O,24));
+ // the saw guide: a dark strip down the middle of the face from the crown to the muzzle
+ h.add(K.tube([[0,.23,.02],[0,.2,.1],[0,.14,.15],[0,.07,.165],[0,.0,.168],[0,-.035,.168]],.016,.012,0x3c4246,8));for(let i=0;i<5;i++)h.add(K.ell(.006,.012,.006,0x8a9096,0,.17-i*.045,[.13,.155,.168,.172,.174][i]));
+ // eyes: big white discs, black pupils with a shine
+ for(const sd of [-1,1]){h.add(K.ell(.058,.068,.03,WHITE,sd*.115,.07,.138));h.add(K.ell(.04,.048,.02,0x1c2030,sd*.118,.066,.153));h.add(K.ell(.012,.012,.008,WHITE,sd*.104,.084,.168))}
+ // muzzle: two soft cheek bumps meeting under the guide ("w" mouth), a small pink tongue
+ for(const sd of [-1,1]){h.add(K.ell(.048,.032,.025,O,sd*.04,-.045,.155));h.add(K.tube([[sd*.085,-.04,.165],[sd*.06,-.068,.176],[sd*.02,-.07,.18],[0,-.055,.181]],.0045,.004,INK,6))}
+ h.add(K.ell(.022,.026,.01,0xf08aa0,0,-.092,.166));
+ // the chainsaw bar out of his forehead, standing up and a little forward
+ const saw=chainsaw(K,.12,.045);saw.scale.setScalar(.7);saw.position.set(0,.16,.05);saw.rotation.x=-2.95;saw.children[0].visible=false;h.add(saw);b.saw=saw;
+ // starter handle: a black arch rising behind the head
+ h.add(K.tube([[-.17,.11,-.03],[-.19,.24,-.04],[-.185,.33,-.05],[-.14,.37,-.05],[0,.375,-.05],[.14,.37,-.05],[.185,.33,-.05],[.19,.24,-.04],[.17,.11,-.03]],.03,.03,HDL,10,64));
+ for(const sd of [-1,1])h.add(K.ell(.04,.035,.04,HDL,sd*.17,.11,-.03));for(let i=0;i<4;i++)h.add(K.ell(.012,.008,.006,0xb8bcc4,.06+i*.028,.372,-.02));
+ // tail: the starter cord with its little T grip
+ const tl=K.group();tl.position.set(0,.04,-.3);bd.add(tl);tl.add(K.tube([[0,0,0],[0,.01,-.08],[0,-.01,-.16],[0,0,-.22]],.012,.01,0x2a2a2e,6),K.loft([[-.018,.05,.018,-.24],[.018,.05,.018,-.24]],0x1a1a1e,10));b.tail=tl;g.userData.b=b;return g}};
 // Pochita (the card: Pochita's round face, the saw on his head): he scampers in on his stubby legs, tail-cord wagging,
 // and hops up into Denji's arms; Denji hugs him and warmth glows out of the two of them
 MV.pochita=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),spot=me.pos.clone().addScaledVector(f,.75),ent=beside(K,me,foe,2.6).addScaledVector(f,.6);const n=spawn(K,'pochita',ent,1);n.o.userData.noSep=1;n.o.rotation.y=Math.atan2(spot.x-ent.x,spot.z-ent.z);me.flags.hold=K.now()+2.2;

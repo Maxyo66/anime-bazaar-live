@@ -274,7 +274,7 @@ function fireRing(K,c,R,o={}){const g=K.group();g.position.copy(c);const n=o.n||
 function blast(K,p,R=1.6,o={}){for(let i=0;i<18;i++){const a=Math.random()*6.28,up=Math.random();const m=flame(K,R*(.5+Math.random()*.4),o.col);m.position.copy(p).add(K.V(Math.cos(a)*R*.3,-.2,Math.sin(a)*R*.3));m.rotation.set(Math.sin(a)*(1-up)*1.2,0,-Math.cos(a)*(1-up)*1.2);const s0=m.scale.x;K.add(m,(e)=>{const k=e.t/.7;m.scale.setScalar(s0*(k<.25?k/.25:1-(k-.25)/.75*.9));m.scale.y*=1+Math.sin(e.t*30+i)*.2;return k<1})}
  for(let i=0;i<10;i++)K.at(.1+i*.03,()=>{const s=fxBox(K,.5,.5,.5,o.smoke||0x3a3434,.55);s.position.copy(p).add(K.V((Math.random()-.5)*R,Math.random()*R*.6,(Math.random()-.5)*R));K.add(s,(e)=>{s.scale.setScalar(1+e.t*2.5);s.position.y+=.02;s.material.opacity=.55*(1-e.t/1.2);return e.t<1.2})});
  K.flatRing(p.clone().setY(.08),o.ring||0xff8a3a,R*1.6,.4,.6);K.scorch(p.clone().setY(.03),R*.7)}
-S3.shn={feet,prints,corna,fireRing,blast,flame,bunker,gloves,body,matchboxBuild:K=>matchboxBuild(K)};
+S3.shn={feet,prints,corna,fireRing,blast,flame,bunker,gloves,body,bunkerLoft:(K,b)=>shinraBunker(K,b),matchboxBuild:K=>matchboxBuild(K)};
 
 
 

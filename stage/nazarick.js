@@ -51,16 +51,45 @@ MV.albedo=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,3,-1.2).setY(1.6),spot=me.p
 // halberd (Frost Pain) in his upper right hand
 const IC=0xbfe6ee,IC2=0x8cc4d4,IC3=0x5a94a8,IB=0x3a8adf;
 F.cocytus={height:2.5,build:K=>{const {g,b}=S3.nar.shinobi(K,{top:IC,pants:IC2,sleeve:IC,cuff:IC2,shoe:IC3,skin:IC2,wrap:IC2,wrapLine:IC3,hip:.82,legH:.78,neck:.7});
- b.body.add(K.box(.46,.34,.3,IC,0,.44,0),K.box(.3,.2,.22,IC2,0,.2,0),K.box(.38,.08,.26,IC3,0,.06,0),K.box(.2,.3,.02,IC2,0,.44,.156));for(let i=0;i<3;i++)b.body.add(glowBox(K,.06,.06,.03,IB,0,.52-i*.1,.16));
- for(let i=0;i<5;i++)b.body.add(spike(K,i%2?IC:IC2,[0,.55-i*.11,-.14,0,.5,-1,.22-i*.02,.05]));for(const sd of [-1,1]){const p=K.box(.32,.1,.32,IC,sd*.3,.6,0);p.rotation.z=-sd*.3;b.body.add(p);b.body.add(spike(K,IC2,[sd*.38,.66,-.04,sd*.6,1,-.3,.36,.07]))}
- for(const k of [b.lLk,b.lRk])if(k)k.add(spike(K,IC2,[0,-.05,.1,0,.3,1,.16,.04]));
- // the head: a narrow shell with blue compound eyes and two curved mandibles
- const hd=b.head;hd.add(K.box(.26,.22,.34,IC,0,.15,.04),K.box(.2,.1,.2,IC2,0,.29,-.02),K.box(.14,.08,.14,IC2,0,.04,.2));for(const sd of [-1,1]){hd.add(glowBox(K,.06,.08,.1,IB,sd*.12,.18,.14,1),strand(K,IC3,[[sd*.06,.04,.26],[sd*.14,-.02,.36],[sd*.1,-.08,.46],[sd*.03,-.08,.48]],.035,.012));hd.add(spike(K,IC,[sd*.08,.33,-.05,sd*.3,1,-.8,.3,.04]))}
- // the second pair of arms under the first
- for(const sd of [-1,1]){const a=K.limb(.12,.42,.13,IC,sd*.26,.3);a.rotation.set(-.6,0,sd*.25);const fo=K.group();fo.position.y=-.4;fo.rotation.x=-.9;fo.add(K.box(.11,.34,.12,IC2,0,-.16,0),K.box(.1,.1,.11,IC3,0,-.36,0));a.add(fo);b.body.add(a);b[sd<0?'a2L':'a2R']=a;b[sd<0?'a2Lf':'a2Rf']=fo}
- // the tail
- let par=b.body;b.tail=[];for(let i=0;i<6;i++){const s=K.group();s.position.set(0,i?0:.02,i?-.2:-.16);s.rotation.x=i?.12:.9;s.add(K.box(.12-i*.012,.12-i*.012,.22,i%2?IC:IC2,0,0,-.1));par.add(s);b.tail.push(s);par=s}par.add(spike(K,IC3,[0,0,-.2,0,0,-1,.3,.06]));
- b.grip=K.group();b.grip.position.y=-.36;b.aRf.add(b.grip);const hb=K.group();hb.add(K.cyl(.03,.03,2.2,0xd8f0ff,0,0,.3,6).rotateX(Math.PI/2),K.box(.05,.5,.3,0xe8f8ff,0,-.18,1.15),K.box(.03,.46,.02,0x8ae8ff,0,-.18,1.31),K.cone(.06,.35,0xe8f8ff,0,0,1.5,4).rotateX(Math.PI/2),K.box(.04,.2,.1,0xe8f8ff,0,.15,1.1));
+ // Fully 3D build on the stock joints (the boxes are stripped, the joint groups kept): smooth ice-blue armour plates,
+ // dark segmented joints, the dark round core on the belly, a domed head with the two great ice crystals rising from it,
+ // four long arms with flared bracers and three hooked claws each, armoured thighs over thin digitigrade shins.
+ const L1=0xc6e6ee,L2=0x94c8d6,L3=0x5a92a8,DK=0x3c4652,CORE=0x181c24,CRY=0xdaeeff,CRY2=0x9cc4f0;
+ const strip=o=>o.children.slice().filter(m=>m.isMesh).forEach(m=>o.remove(m));
+ for(const k of ['body','head','aL','aR','aLf','aRf','lL','lR','lLk','lRk','lLft','lRft'])if(b[k])strip(b[k]);
+ b.aL.position.x=-.42;b.aR.position.x=.42;b.aL.position.y=b.aR.position.y=.6;b.lL.position.x=-.17;b.lR.position.x=.17;
+ const B=b.body,claws=(par,y,spread)=>{for(let c=0;c<3;c++){const a=(c-1)*spread;par.add(K.tube([[Math.sin(a)*.05,y,Math.cos(a)*.02],[Math.sin(a)*.11,y-.15,.03+Math.cos(a)*.02],[Math.sin(a)*.1,y-.32,.08],[Math.sin(a)*.03,y-.4,.15]],.036,.006,c===1?L1:L2,7))}par.add(K.ell(.075,.05,.07,L2,0,y+.02,.01))};
+ // pelvis plates, a dark narrow waist, the core
+ B.add(K.loft([[-.08,.14,.1],[.02,.27,.16],[.13,.25,.16],[.2,.17,.12]],L2,18,.8));
+ for(const sd of [-1,1])B.add(K.ell(.15,.14,.13,L1,sd*.15,.04,.04));B.add(K.ell(.1,.1,.06,DK,0,-.04,.06));
+ B.add(K.loft([[.18,.13,.1],[.26,.12,.1],[.33,.15,.11]],DK,14));
+ B.add(K.ell(.07,.07,.03,L1,0,.25,.12),K.ell(.05,.05,.02,CORE,0,.25,.145));
+ // thorax: a broad carapace with a centre seam, a dark band at its lower edge
+ B.add(K.loft([[.28,.22,.15,.01],[.36,.31,.19,.02],[.48,.36,.2,.02],[.58,.34,.18,0],[.66,.26,.14,-.02],[.7,.14,.09,-.03]],L1,22,.8));B.add(K.loft([[.18,.2,.13],[.3,.27,.16]],L2,20,.8));
+ B.add(K.loft([[.28,.225,.155,.012],[.34,.29,.18,.018]],L3,22,.8,false));for(const sd of [-1,1])B.add(K.ell(.1,.07,.1,DK,sd*.3,.38,.02));
+ B.add(K.tube([[0,.38,.2],[0,.5,.215],[0,.62,.19]],.008,.006,L3,5));
+ // shoulder pads with a backward spike, over the upper arms
+ for(const sd of [-1,1]){const sp=K.group();sp.position.set(sd*.42,.68,0);sp.rotation.z=-sd*.45;sp.add(K.ell(.22,.11,.2,L1,0,0,0),K.ell(.2,.06,.18,L3,0,-.06,0));const sk=K.cone(.07,.32,L1,sd*.17,.06,-.08,6);sk.rotation.set(-.7,0,-sd*1.0);sp.add(sk);B.add(sp)}
+ // head: a low dome, as wide as the top of the chest, a ridge over the crown, a dark jaw band, two ice crystals
+ const H=b.head;const HD=K.group();HD.position.set(0,-.2,.05);H.add(HD);HD.add(K.loft([[-.06,.16,.13,.03],[0,.27,.19,.04],[.09,.32,.22,.04],[.2,.31,.21,.03],[.3,.23,.16,.01],[.38,.1,.08,0],[.4,0,0,0]],L1,24));
+ HD.add(K.loft([[-.07,.16,.13,.035],[.01,.275,.195,.045]],L3,24,1,false),K.tube([[0,.36,0],[0,.3,.14],[0,.15,.22],[0,0,.22]],.014,.012,L2,6),K.cone(.045,.08,L1,0,.42,-.01,5));
+ for(const sd of [-1,1]){const c=K.group();c.position.set(sd*.11,.12,.2);c.rotation.set(-.3,sd*.2,-sd*.36);c.scale.set(1,1.15,1);c.add(K.loft([[0,.05,.035],[.12,.13,.055],[.34,.13,.05],[.52,.075,.035],[.62,0,0]],CRY,6,1),K.loft([[.06,.06,.04,.018,-sd*.03],[.34,.06,.03,.018,-sd*.03],[.46,0,0,.018,-sd*.03]],CRY2,6,1),K.loft([[.15,.035,.02,.026,sd*.05],[.3,.03,.02,.026,sd*.05],[.38,0,0,.026,sd*.05]],0xffffff,6,1));HD.add(c);
+  HD.add(K.ell(.045,.03,.02,IB,sd*.13,.03,.23))}
+ // upper arms: segmented, dark joint at the shoulder; forearms: big flared bracers with fins, clawed hands
+ for(const sd of [-1,1]){const a=b[sd<0?'aL':'aR'],f=b[sd<0?'aLf':'aRf'];f.position.x=sd*.12;const ua=K.group();ua.rotation.z=sd*.4;a.add(ua);ua.add(K.ell(.08,.08,.08,DK,0,-.02,0),K.loft([[-.03,.085,.09],[-.15,.1,.1],[-.28,.08,.085]],L2,14),K.ell(.07,.07,.07,DK,0,-.31,0));
+  f.add(K.loft([[0,.09,.09],[-.08,.14,.13],[-.22,.14,.13],[-.32,.09,.1]],L1,16,.85));for(let k=0;k<2;k++){const fin=K.cone(.035,.22-k*.05,L1,sd*.12,-.08-k*.08,-.02,5);fin.rotation.z=-sd*(1.1+k*.2);fin.rotation.x=.3;f.add(fin)}
+  claws(f,-.33,.55)}
+ // the lower pair, hanging inside the upper: same build, a little smaller
+ for(const sd of [-1,1]){const a=K.group();a.position.set(sd*.32,.36,.08);a.rotation.set(-.12,0,sd*.3);a.add(K.ell(.06,.06,.06,DK,0,0,0),K.loft([[-.02,.065,.07],[-.14,.075,.075],[-.26,.06,.065]],L2,14));const fo=K.group();fo.position.y=-.28;fo.rotation.x=-.25;fo.add(K.ell(.055,.055,.055,DK,0,0,0),K.loft([[0,.07,.07],[-.07,.1,.095],[-.18,.1,.095],[-.27,.07,.08]],L1,16,.85));claws(fo,-.3,.5);a.add(fo);B.add(a);b[sd<0?'a2L':'a2R']=a;b[sd<0?'a2Lf':'a2Rf']=fo}
+ // legs: big armoured thighs with dark inner padding, knee plates, thin digitigrade shins, clawed feet
+ for(const sd of [-1,1]){const l=b[sd<0?'lL':'lR'],k=b[sd<0?'lLk':'lRk'],ft=b[sd<0?'lLft':'lRft'];
+  l.add(K.loft([[.02,.16,.14],[-.12,.2,.16],[-.26,.16,.14],[-.37,.11,.1]],L1,16,.85),K.ell(.07,.17,.1,DK,-sd*.1,-.15,.03));
+  if(k){k.add(K.ell(.11,.1,.1,L2,0,0,.03),K.loft([[-.02,.075,.075],[-.14,.065,.07,-.02],[-.3,.06,.065,0],[-.37,.075,.08,.01]],L1,12),K.cone(.04,.14,L2,0,.0,.1,5).rotateX(1.3))}
+  if(ft){ft.add(K.ell(.09,.06,.09,L2,0,0,0));for(let c=0;c<3;c++){const a=(c-1)*.6;ft.add(K.tube([[0,-.01,0],[Math.sin(a)*.12,-.03,.08+Math.cos(a)*.04],[Math.sin(a)*.18,-.045,.17+Math.cos(a)*.03]],.04,.008,L1,6))}ft.add(K.tube([[0,0,-.02],[0,-.03,-.1]],.025,.006,L2,6))}}
+ for(const k of [b.lLk,b.lRk])if(k)k.children.forEach(m=>m.castShadow=true);
+ // the tail: tapering segments
+ let par=B;b.tail=[];for(let i=0;i<6;i++){const t=K.group();t.position.set(0,i?0:.06,i?-.19:-.15);t.rotation.x=i?.12:.9;const r=.075-i*.009;t.add(K.ell(r,r,.12,i%2?L1:L2,0,0,-.09));par.add(t);b.tail.push(t);par=t}const tip=K.cone(.04,.24,L3,0,0,-.22,6);tip.rotation.x=-Math.PI/2;par.add(tip);
+ b.grip=K.group();b.grip.position.y=-.36;b.aRf.add(b.grip);const hb=K.group();hb.add(K.cyl(.03,.03,2.2,0xd8f0ff,0,0,.3,8).rotateX(Math.PI/2),K.box(.05,.5,.3,0xe8f8ff,0,-.18,1.15),K.box(.03,.46,.02,0x8ae8ff,0,-.18,1.31),K.cone(.06,.35,0xe8f8ff,0,0,1.5,6).rotateX(Math.PI/2),K.box(.04,.2,.1,0xe8f8ff,0,.15,1.1));
  hb.traverse(m=>{if(m.isMesh)m.castShadow=false});b.grip.add(hb);b.grip.rotation.x=0;g.scale.setScalar(1.3);g.userData.b=b;return g}};
 // Cocytus (the card: Cocytus looming, halberd raised, frost breath): he strides in, all four arms moving, sets his feet
 // and brings the halberd down two-handed in one huge chop; frost blooms from the blow - a spreading ring of ice spikes

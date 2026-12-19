@@ -639,7 +639,8 @@ function lookAim(s){if(!s.LU||!s.sun)return;s.cam.updateMatrixWorld(true);const 
  {const sp=s.sun.position,c=s.camBase,L2=Math.hypot(sp.x,sp.z)||1,F2=Math.hypot(c.x,c.z)||1;s.LU.abBack.value=s.look&&s.look.on?Math.max(0,-(c.x*sp.x+c.z*sp.z)/(L2*F2))*.12:0} // leaf backlight: the camera looking toward the sun
  const d=new T.Vector3().copy(s.sun.position).normalize().transformDirection(s.cam.matrixWorldInverse);const L=Math.hypot(d.x,d.y);if(L<.15)s.LU.abRimDir.value.set(-.7,.7);else s.LU.abRimDir.value.set(-d.x/L,-d.y/L)}
 // ---------- frame loop ----------
-function frame(now){if(!st||!st.run)return;const s=st;const raw=(now-s.last)/1000,real=Math.min(.05,raw);s.last=now;qualStep(s,raw);
+function frame(now){if(!st||!st.run)return;const s=st;if(s.last&&window.FRAMECAP&&FRAMECAP.skip('stage',now)){s.raf=requestAnimationFrame(frame);return} // FPSCAP-1219: see FRAMECAP in index.html
+ const raw=(now-s.last)/1000,real=Math.min(.05,raw);s.last=now;qualStep(s,raw);
  // fast fights (2x/4x) take a few bigger sub-steps instead of one full step per speed unit, so a frame costs about the
  // same at 4x as at 1x and the stage holds 60 fps (the owner 12-12; the springs are exact for any step, timers are time-based)
  // FAST-1213 (the owner 12-13: "jitters and lags on higher speeds... extremely jumbled"): at 2x/4x the fight itself still runs
@@ -941,6 +942,17 @@ function makeK(s){const T=s.T;const K={T,s};
  K.ball=(r,c,x=0,y=0,z=0,det=0)=>{const m=new T.Mesh(new T.IcosahedronGeometry(r,det),K.M(c));m.position.set(x,y,z);m.castShadow=true;return m};
  K.glow=(r,c,o=1)=>new T.Mesh(new T.IcosahedronGeometry(r,1),K.BM(c,o));
  K.limb=(w,h,d,c,x,y)=>{const g=new T.Group();g.position.set(x,y,0);g.add(K.box(w,h,d,c,0,-h/2,0));return g};
+ // Smooth, fully 3D volumes (toon-shaded like the boxes). loft: rings stacked along y, each [y, half-width x, half-depth z,
+ // z offset, x offset]; e<1 squares the ring a little (cloth, armour), e=1 is round. ell: an ellipsoid. tube: a round
+ // tube through points [[x,y,z],..] tapering from r0 to r1 (handles, horns, tails, cords).
+ K.loft=(rows,c,n=16,e=1,cap=true)=>{const pos=[],ix=[];for(const [y,rx,rz,z=0,x=0] of rows)for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,cs=Math.cos(a),sn=Math.sin(a);pos.push(x+rx*Math.sign(cs)*Math.pow(Math.abs(cs),e),y,z+rz*Math.sign(sn)*Math.pow(Math.abs(sn),e))}
+  for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c2=a+n,d=b+n;if(rows[j+1][0]>rows[j][0])ix.push(a,c2,b,b,c2,d);else ix.push(a,b,c2,b,d,c2)}
+  if(cap){const L=rows.length-1,up=rows[L][0]>rows[0][0],c0=pos.length/3,c1=c0+1;const avg=r=>[(r[4]||0),r[0],(r[3]||0)];pos.push(...avg(rows[0]),...avg(rows[L]));for(let i=0;i<n;i++){const j=(i+1)%n;if(up){ix.push(c0,i,j,c1,L*n+j,L*n+i)}else{ix.push(c0,j,i,c1,L*n+i,L*n+j)}}}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,K.M(c));m.castShadow=m.receiveShadow=true;return m};
+ K.ell=(rx,ry,rz,c,x=0,y=0,z=0,seg=18)=>{const m=new T.Mesh(new T.SphereGeometry(1,seg,Math.max(8,Math.round(seg*.7))),K.M(c));m.scale.set(rx,ry,rz);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
+ K.tube=(pts,r0,r1,c,seg=8,steps=0)=>{/* speckle guard: never thinner than a stage pixel (~3.4 cm across) */r0=Math.max(r0,.022);r1=Math.max(r1,.018);const P=pts.map(p=>new T.Vector3(p[0],p[1],p[2])),cv=new T.CatmullRomCurve3(P),N=steps||Math.max(8,pts.length*6),g=new T.TubeGeometry(cv,N,1,seg,false),pa=g.attributes.position,v=new T.Vector3();
+  for(let i=0;i<=N;i++){const t=i/N,r=r0+(r1-r0)*t,cp=cv.getPointAt(t);for(let j=0;j<=seg;j++){const k=i*(seg+1)+j;v.fromBufferAttribute(pa,k).sub(cp).multiplyScalar(r).add(cp);pa.setXYZ(k,v.x,v.y,v.z)}}
+  g.computeVertexNormals();const m=new T.Mesh(g,K.M(c));m.castShadow=true;return m};
  K.group=(...a)=>{const g=new T.Group();if(a.length)g.add(...a);return g};
  K.V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
  // particle budget (the owner 12-12, frame drops in heavy spells): small see-through bits (sparks, smoke, motes) are the bulk of
@@ -954,7 +966,7 @@ function makeK(s){const T=s.T;const K={T,s};
  // hit-pause and shake: at 2x/4x hits come several times as often, and a full freeze on each one made the stage stop and
  // rush (frozen ~40% of the time at 4x = the stutter): there a hit-pause is shorter, never comes back within .45 s of the
  // last one, and the shake is gentler (FAST-1213)
- K.impact=(hs,sh)=>{if(s.fast){const now=s.last||0;if(hs>0&&now-(s.stopAt||-1e9)>450){s.stop=Math.max(s.stop,hs*.55);s.stopAt=now+hs*550}if(!s.rm)s.shake=Math.max(s.shake,sh*.6);return}
+ K.impact=(hs,sh)=>{s.impactAt=s.t;if(s.fast){const now=s.last||0;if(hs>0&&now-(s.stopAt||-1e9)>450){s.stop=Math.max(s.stop,hs*.55);s.stopAt=now+hs*550}if(!s.rm)s.shake=Math.max(s.shake,sh*.6);return}
   s.stop=Math.max(s.stop,hs);if(!s.rm)s.shake=Math.max(s.shake,sh)};
  K.f=key=>s.f[key];
  K.other=f=>f.key==='a'?s.f.b:s.f.a;
@@ -962,7 +974,7 @@ function makeK(s){const T=s.T;const K={T,s};
  K.chest=f=>f.pos.clone().add(K.V(0,f.h*.62,0));
  K.head=f=>f.pos.clone().add(K.V(0,f.h*.92,0));
  K.toward=f=>Math.sign(K.other(f).pos.z-f.pos.z)||1; // +1 = toward +z
- K.knock=(f,back,up=0,spin=0)=>{if(f.flags&&f.flags.fin)return;f.sqv=(f.sqv||0)+Math.min(3.2,Math.abs(back)*1.1+Math.abs(up)*.7);const d=-K.toward(f);f.vel.z+=d*back;f.vel.y+=up;if(spin)f.spin=spin*d};
+ K.knock=(f,back,up=0,spin=0)=>{f.hitAt=s.t;if(f.flags&&f.flags.fin)return;f.sqv=(f.sqv||0)+Math.min(3.2,Math.abs(back)*1.1+Math.abs(up)*.7);const d=-K.toward(f);f.vel.z+=d*back;f.vel.y+=up;if(spin)f.spin=spin*d};
  K.pose=(f,p,dur)=>{Object.assign(f.pose,p);if(dur){const keys=Object.keys(p);K.at(dur,()=>{for(const k of keys)if(f.pose[k]===p[k])delete f.pose[k]})}};
  K.flag=(f,name,dur)=>{f.flags[name]=s.t+dur};
  K.has=(f,name)=>(f.flags[name]||0)>s.t;
@@ -1092,6 +1104,7 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  // (the hop takes longer the further it goes: a flat .22 s hop carried a fighter left behind the foe by a dash 6 m home
  // in a few frames, which read as teleporting back and forth - the owner 12-14, Shinra vs Ichigo)
  else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
+ {const mt=S3.meta[id],m0=typeof mt==='function'?null:mt;if(!m0||m0.k!=='quick')me.act={id,at:s.t,land:s.t+md,end:s.t+Math.max(md+.3,((m0&&m0.len)||1.4)*.8)}} // TURNS-1219
  if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
 S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
  if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
@@ -1114,8 +1127,19 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
  // big and long moves: the camera leans toward where the move is headed while it plays (LOOK-1213)
  if((m.k==='big'||len>=1.9)&&s.look&&!(S3.CLOSE[id]&&!(me.closeSeen&&me.closeSeen[id]))){s.look.from=start;s.look.until=start+len;s.look.to=foe.pos.clone().sub(me.pos)}
 me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
- if(wait<.02)return runMove(mv,me,foe,o,id);
- K.at(wait,()=>{if(st===s)runMove(mv,me,foe,o,id)});return wait+(m.d||0)};
+ if(wait<.02&&!hitting(s,me,foe))return runMove(mv,me,foe,o,id);
+ if(!(me.pend>s.t))me.pend=Math.max(start,s.t+.001);const until=s.t+(s.fast?FASTWAIT_BIG:MAXWAIT);K.at(Math.max(0,wait),()=>{if(st===s)gate(s,mv,me,foe,o,id,until)});return Math.max(wait,.05)+(m.d||0)};
+// TURNS-1219 (the owner 12-19: "sometimes it seems like the enemy doesnt wait for the attack to finish fully hitting them before
+// starting theirs", and an enemy dash during his tracking attack "looks like a jumbled mess"). At every speed, a move waits
+// while the other fighter's move is still hitting: until that move's first hit has landed, and then as long as hits keep
+// coming (a hit in the last .3 s). Then it starts, so a homing attack never chases a target that is already dashing away.
+// A move only ever waits on one that is actually playing (never on another waiting move); past the usual wait limit it is
+// not acted out, like any card that waits too long; self-buff flourishes (k:'quick') never wait.
+function hitting(s,me,foe){const a=foe&&foe.act;if(!a||s.t>=a.end||foe.flags.gone)return false;return s.t<a.land+.15||s.t-(me.hitAt||-9)<.3||s.t-(s.impactAt||-9)<.3}
+function gate(s,mv,me,foe,o,id,until){if(hitting(s,me,foe)){if(s.t<until){s.K.at(.05,()=>{if(st===s)gate(s,mv,me,foe,o,id,until)});return}
+  // waited as long as a card may: like any card past the wait limit it isn't acted out (its numbers still pop with a flinch)
+  me.pend=0;if(me.busy>s.t)me.busy=s.t;s.K.pose(me,{aR:-1.4},.3);return}
+ const late=Math.max(0,s.t-(me.pend||s.t));if(late>0){if(me.busy)me.busy+=late;if(me.lastUse&&me.lastUse.id===id)me.lastUse.land+=late}me.pend=0;runMove(mv,me,foe,o,id)}
 S3.meta={};
 S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=>(s.f[k].busy||0)-s.t),(s.bigUntil||0)-s.t)};
 S3.hasMove=id=>!!S3.moves[id];

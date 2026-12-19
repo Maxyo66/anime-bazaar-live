@@ -1599,6 +1599,7 @@ const VFX=(()=>{
     FOL.on=1;FOL.v=1;try{e.draw(x,k,e.t)}finally{FOL.on=0}while(x.__sd>0)x.restore();
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=Math.max(0,Math.min(1,FOL.v));ctx.drawImage(lay.c,0,0);ctx.restore()}
   function tick(now){
+    if(window.FRAMECAP&&last&&FRAMECAP.skip('vfx',now)){requestAnimationFrame(tick);return} // FPSCAP-1219
     const dt=Math.max(0,Math.min(.05,(now-last)/1000))*speed;last=now;ctx.clearRect(0,0,W,H);
     // Fight-end fade (Claude 2026-12-09): settled effects used to fade with a canvas filter per effect, which stalled the
     // whole browser for 1-2 s at the end of every fight (4x speed ends fights 4 times as often). Now the canvas element
@@ -8340,14 +8341,25 @@ Object.assign(HERO_SIGS,{walking_mushroom:['dunmeshipot','#c98a4a',{self:true}],
  jericho:['jericho','#4a5a8a'],wind_scar:['windscar','#f0e0a0',{big:true}]});
 // ---- end #102 sigs ----
 // ================= settings =================
-const SET=Object.assign({closeups:false,detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,pixelLook:false,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,ambience:true,haptics:false,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
+// FPSCAP-1219 (the owner 12-19: "all fights in general seem to lag too much during higher speeds than 1x"). On a fast monitor
+// (his is 200 Hz) the pixel stage, the fight loop and the effects layer redrew on every refresh, 200 times a second, which
+// kept the page's main thread 50-90% busy, so anything else running on the PC made fights stutter. Each of those loops now
+// draws on every Nth refresh, the N that lands closest to the Frame rate limit setting (60 by default: every 3rd refresh at
+// 200 Hz = 67 fps, every 2nd at 144 Hz = 72 fps, every one at 60 Hz). Skipped refreshes cost nothing; time still adds up, so
+// the fight runs at exactly the same speed. "Unlimited" restores the old behaviour.
+const FRAMECAP={r:1000/60,k:{},
+ skip(key,now){const e=this.k[key]||(this.k[key]={last:0,c:0}),d=now-e.last;e.last=now;if(d>2&&d<40)this.r=this.r*.9+d*.1;
+  const v=typeof SET!=='undefined'?SET.fightFps:60,cap=v==='max'?0:(+v||60);if(!cap||d>=40){e.c=0;return false}
+  const n=Math.max(1,Math.round(1000/cap/this.r));if(++e.c>=n){e.c=0;return false}return true}};
+window.FRAMECAP=FRAMECAP;
+const SET=Object.assign({closeups:false,fightFps:60,detailPanel:false,logOpen:false,anim:'full',animSpeed:1,shake:true,cinematics:true,fightSpeed:1,autoSkipPve:false,dmgNumbers:true,stage3d:true,pixelLook:false,combatLog:true,sfxVol:70,musicVol:50,animeVoices:true,ambience:true,haptics:false,shareStats:true,spriteFx:true,rarityTags:true,arenaBg:'moving'},store.get('abSettings',{}));
 SET.animeVoices=SET.animeVoices!==false;
 function applySettings(){
   VFX.setCfg({level:SET.anim,shake:SET.shake,cinematics:SET.cinematics});
   document.body.classList.toggle('anim-off',SET.anim==='off');document.body.classList.toggle('no-rtag',!SET.rarityTags);
   // calm arena backgrounds (Claude 2026-12-07): 'still' holds the fight background on one frame without turning off attack effects
   document.body.classList.toggle('arena-still',SET.arenaBg==='still');
-  if(applySettings.arenaBg!==undefined&&applySettings.arenaBg!==SET.arenaBg){try{const cv=document.querySelector('.ar-cv');if(cv)ARENA_SCENES.start(cv)}catch(e){}}applySettings.arenaBg=SET.arenaBg;
+  if(applySettings.arenaBg!==undefined&&applySettings.arenaBg!==SET.arenaBg){try{const cv=document.querySelector('.ar-cv');if(cv)ARENA_SCENES.start(cv)}catch(e){}}applySettings.arenaBg=SET.arenaBg;try{if(typeof ARENA_SCENES!=='undefined'&&ARENA_SCENES.sync)ARENA_SCENES.sync()}catch(e){}
   if(AUDIO.sfxGain)AUDIO.sfxGain.gain.value=SET.sfxVol/100;
   if(AUDIO.music)AUDIO.music.gain.value=SET.musicVol/100;
   store.set('abSettings',SET);
@@ -16167,7 +16179,8 @@ const ARENAS={
 // the owner 2026-12-06 chose the animated code-drawn arena scenes over still pictures (PR 132); the old pictures still sat on
 // the live site and drew over the animated base (the owner 12-13: Wahrwelt was "just a png"), so no arena uses a picture plate
 const ARENA_PLATES={};
-const ARENA_SCENES=(()=>{
+// ARENAWORKER-1219: the scene code is kept as a factory so the same source can also run inside a background worker
+const ARENA_FACTORY=()=>{
  const TAU=Math.PI*2,INK='#120a10';
  const rn=(n,s=0)=>{const x=Math.sin(n*127.1+s*311.7)*43758.5453;return x-Math.floor(x)};
  const sm=(x,s)=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return rn(i,s)*(1-u)+rn(i+1,s)*u};           // smooth value noise
@@ -17312,6 +17325,63 @@ function oniWind(sc,c,W,H,t,L){
  function stop(){if(run)cancelAnimationFrame(run);run=null}
  const scenes={};for(const [k,v] of Object.entries(S))scenes[k]=(c,W,H,t,L)=>{c.save();v.base(c,W,H,t,L);c.restore();c.save();v.fx(c,W,H,t,L);c.restore();c.save();if(MORE[k])MORE[k].call(v,c,W,H,t,L,Math.min(W/960,H/540));c.restore();c.save();atmo(c,W,H,t,k,L);c.restore()};
  return {start,stop,scenes,parts:S,plates:ARENA_PLATES};
+};
+const ARENA_SCENES=ARENA_FACTORY();
+// ARENAWORKER-1219 (the owner 12-19: "the boss fights with the animated backgrounds slow down the game significantly"): the arena
+// scene is drawn by a background worker on its own thread (OffscreenCanvas), so the fight, the pixel stage and the HUD never
+// wait for it. Same scene code, same 30 fps, same resolution and speed guard, so it looks exactly the same. Browsers without
+// OffscreenCanvas (or if the worker can't start) fall back to drawing on the page as before.
+(()=>{const main={start:ARENA_SCENES.start,stop:ARENA_SCENES.stop};let w=null,dead=false,cur=null,ro=null,poll=0,probeCb=null;
+ const able=()=>!dead&&!window.__ARENA_MAIN&&typeof OffscreenCanvas!=='undefined'&&typeof Worker!=='undefined'&&typeof Blob!=='undefined'&&typeof HTMLCanvasElement!=='undefined'&&!!HTMLCanvasElement.prototype.transferControlToOffscreen;
+ const opts=()=>{const lv=typeof SET!=='undefined'?SET.anim:'full',still=typeof SET!=='undefined'&&SET.arenaBg==='still';
+  return {level:lv,reduced:lv==='off'||still||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}};
+ const DRIVER=function(){
+  self.window=self;self.document={createElement:()=>new OffscreenCanvas(1,1),body:null};self.ARENA_PLATES={};self.SET={anim:'full',arenaBg:'moving'};
+  const AS=self.__ARENA_FACTORY(),raf=self.requestAnimationFrame?f=>self.requestAnimationFrame(f):f=>setTimeout(()=>f(performance.now()),16),caf=self.cancelAnimationFrame?h=>self.cancelAnimationFrame(h):h=>clearTimeout(h);
+  // same notches as the page version (see start() above): less detail, then a smaller canvas, then fewer frames a second
+  const TIERS=[{s:1,f:30,d:1},{s:1,f:30,d:0},{s:.75,f:24,d:0},{s:.6,f:20,d:0},{s:.5,f:15,d:0},{s:.4,f:10,d:0}],BUDGET=12;
+  let cv=null,ctx=null,id='',run=0,last=0,t0=0,cw=0,ch=0,o={level:'full',reduced:false},Q=null,gen=0,frames=0;
+  const size=()=>{const k=TIERS[Q.tier].s;cv.width=Math.max(1,Math.round(cw*k));cv.height=Math.max(1,Math.round(ch*k))};
+  const draw=(t,L)=>{const fn=AS.scenes[id];if(!fn)return;ctx.save();try{fn(ctx,cv.width,cv.height,t,L)}catch(e){}ctx.restore();frames++};
+  const cover=()=>{try{const t=new OffscreenCanvas(6,6),x=t.getContext('2d');x.drawImage(cv,0,0,6,6);const d=x.getImageData(0,0,6,6).data;for(let i=3;i<d.length;i+=4)if(d[i]<255)return;postMessage({cover:gen})}catch(e){}};
+  const frame=now=>{run=0;if(!cv||cw<1)return;const tq=TIERS[Q.tier],fps=Math.min(o.level==='lite'?20:30,tq.f);
+   if(now-last>=1000/fps){last=now;if(cv.width!==Math.max(1,Math.round(cw*tq.s)))size();
+    const a=performance.now();draw(o.reduced?4:(now-t0)/1000,o.level==='full'&&tq.d===1);const ms=performance.now()-a;if(!Q.cov){Q.cov=1;cover()}
+    if(!o.reduced&&++Q.n>6){Q.ema=Q.n===7?ms:Q.ema*.9+ms*.1;
+     if(Q.n>36&&Q.ema>BUDGET){if(Q.tier<TIERS.length-1){Q.tier++;Q.n=0;size()}}
+     else if(Q.n>120&&Q.tier>0&&Q.ema<BUDGET*.4){Q.tier--;Q.n=0;size()}}}
+   if(o.reduced)return;run=raf(frame)};
+  const kick=()=>{if(!run&&cv&&cw>0)run=raf(frame)};
+  onmessage=e=>{const m=e.data;
+   if(m.cmd==='start'){if(run)caf(run);run=0;cv=m.canvas;ctx=cv.getContext('2d');id=m.id;gen=m.gen;o=m.o;cw=0;ch=0;last=0;frames=0;t0=performance.now();Q={tier:0,ema:0,n:0}}
+   else if(m.cmd==='size'){if(cv&&m.gen===gen&&(m.w!==cw||m.h!==ch)){const first=cw<1;cw=m.w;ch=m.h;if(first){size();frame(performance.now())}else{if(o.reduced)last=0;kick()}}}
+   else if(m.cmd==='opts'){if(cv&&m.gen===gen&&(m.o.level!==o.level||m.o.reduced!==o.reduced)){o=m.o;last=0;kick()}} // only a real change redraws
+   else if(m.cmd==='stop'){if(run)caf(run);run=0;cv=null;ctx=null}
+   else if(m.cmd==='probe'){const r={w:cv?cv.width:0,h:cv?cv.height:0,tier:Q?Q.tier:-1,frames,ema:Q?Q.ema:0,id};
+    // for the tests: paint one frame of a scene at a fixed time so it can be compared with the page's own copy of the code
+    if(m.paint){const [pid,W,H,t,L]=m.paint,oc=new OffscreenCanvas(W,H),x=oc.getContext('2d');x.save();AS.scenes[pid](x,W,H,t,L);x.restore();r.px=x.getImageData(0,0,W,H).data}
+    postMessage({probe:r})}}};
+ const worker=()=>{if(w)return w;
+  const src='self.__ARENA_FACTORY='+ARENA_FACTORY.toString()+';\n('+DRIVER.toString()+')();';
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));w=new Worker(url);
+  w.onmessage=e=>{const m=e.data;if(m.cover&&cur&&cur.__ag===m.cover&&cur.isConnected){const bg=cur.closest('.arena-bg');if(bg){bg.classList.add('ar-cover');document.body.classList.add('arena-cover')}}
+   if(m.probe&&probeCb){const f=probeCb;probeCb=null;f(m.probe)}};
+  w.onerror=()=>{dead=true;const cv=cur;stopOff();if(cv&&cv.isConnected){const fresh=cv.cloneNode();cv.replaceWith(fresh);main.start(fresh)}};
+  return w};
+ let G=0;
+ const stopOff=()=>{if(ro){ro.disconnect();ro=null}if(poll){clearInterval(poll);poll=0}if(cur&&w)w.postMessage({cmd:'stop'});cur=null};
+ ARENA_SCENES.start=function(cv){
+  if(cv.__ag){if(cv===cur&&w)w.postMessage({cmd:'opts',gen:cv.__ag,o:opts()});return} // already drawn by the worker: just pass on new settings
+  if(!able())return main.start(cv);
+  main.stop();stopOff();let off;try{off=cv.transferControlToOffscreen();worker()}catch(e){dead=true;return main.start(cv)}
+  const g=cv.__ag=++G;cur=cv;w.postMessage({cmd:'start',canvas:off,id:cv.dataset.ar,gen:g,o:opts()},[off]);
+  // the size comes from the ResizeObserver (no forced page layout while the fight is built, as TESTSPEED-1217)
+  ro=new ResizeObserver(()=>{if(cur!==cv)return;const r=cv.getBoundingClientRect();w.postMessage({cmd:'size',gen:g,w:r.width,h:r.height})});ro.observe(cv);
+  poll=setInterval(()=>{if(!cv.isConnected&&cur===cv)stopOff()},500);return null};
+ ARENA_SCENES.stop=function(){main.stop();stopOff()};
+ ARENA_SCENES.sync=function(){if(cur&&w&&cur.isConnected)w.postMessage({cmd:'opts',gen:cur.__ag,o:opts()})};
+ ARENA_SCENES.offthread=()=>!!(cur&&cur.isConnected);
+ ARENA_SCENES.probe=paint=>new Promise(r=>{if(!w)return r(null);probeCb=r;w.postMessage({cmd:'probe',paint})});
 })();
 function arenaHTML(a){
   if(!a)return '';
@@ -17394,6 +17464,7 @@ function updateCombat(){
 }
 function loop(ts){
   if(SCREEN!=='combat'||!F||F.over)return;
+  if(F.last&&FRAMECAP.skip('fight',ts)){requestAnimationFrame(loop);return} // FPSCAP-1219
   const dt=F.last?Math.min(0.1,(ts-F.last)/1000):0;F.last=ts;
   VFX.setSpeed(fxPace(F.speed)*FXQ.rate());
   if(F.paused||STG.wait){updateCombat();requestAnimationFrame(loop);return} // STG.wait: the pixel stage is still loading
@@ -17600,6 +17671,7 @@ function settingsHTML(){
    <div class="setrow"><label>Effects<span class="small">Full: everything. Lite: attack effects only, no cut-ins or shake. Off: no effects.</span></label>${seg('anim',[['full','Full'],['lite','Lite'],['off','Off']])}</div>
    <div class="setrow"><label>Animation speed<span class="small">Effects stay readable at fast fight speeds; this makes them faster still.</span></label>${seg('animSpeed',[[1,'1×'],[1.5,'1.5×'],[2,'2×']])}</div>
    <div class="setrow"><label>Fight backgrounds<span class="small">Moving: the arena behind each fight is animated. Still: it holds one calm picture (attack effects still play).</span></label>${seg('arenaBg',[['moving','Moving'],['still','Still']])}</div>
+   <div class="setrow"><label>Frame rate limit<span class="small">How often fights redraw. 60 keeps fights smooth and leaves your computer room for everything else; Unlimited redraws on every refresh of a fast monitor.</span></label>${seg('fightFps',[[60,'60'],[120,'120'],['max','Unlimited']])}</div>
    ${chk('cinematics','Ultimate cut-ins and boss intros','The dramatic banners before big moments.')}
    ${chk('shake','Screen shake','Big hits shake the screen.')}
    ${chk('spriteFx','Effect textures','Hand-drawn flames, smoke, lightning and impact flashes layered on attacks.')}
