@@ -11352,7 +11352,8 @@ function loadPlayers(){
 // holds) is uploaded. Everything here is best effort: on any failure the game and manual links work as before.
 const FRIEND_SYNC_URL=(window.FRIEND_SYNC_URL_OVERRIDE??'https://anime-bazaar-friends.animebazaar.workers.dev').replace(/\/+$/,'');
 const FriendSync=(()=>{
-  const on=!!FRIEND_SYNC_URL&&typeof fetch==='function'&&!!(window.crypto&&crypto.getRandomValues)&&typeof CompressionStream==='function';
+  // Automated test browsers never register as players (Claude 2026-12-20, the owner); a test that sets its own sync server still can.
+  const on=!!FRIEND_SYNC_URL&&!(navigator.webdriver&&window.FRIEND_SYNC_URL_OVERRIDE==null)&&typeof fetch==='function'&&!!(window.crypto&&crypto.getRandomValues)&&typeof CompressionStream==='function';
   const rand=n=>{const b=crypto.getRandomValues(new Uint8Array(n));let t='';for(const x of b)t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
   const key=()=>'animeBazaarSync:'+profileKey();
   const cloudGame=()=>!!(DB||CLOUD.doc);
