@@ -14865,6 +14865,19 @@ const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.cho
   S.prevHero128=c.some(o=>o.type==='merchant'&&o.kind==='hero');
   const log=S.spec128=S.spec128||[];for(const o of c)if(o.type==='merchant'&&o.kind==='special'&&o.theme&&!log.some(x=>x.t===o.theme&&x.day===S.day))log.push({t:o.theme,day:S.day});
   if(log.length>60)log.splice(0,log.length-60)};
+// ---- the owner 2026-12-20: the same place never shows twice on one path screen (Swordsmith Village forge + Swordsmith shop, or two identical shops) ----
+{const _gd=genChoices;genChoices=function(){_gd.apply(this,arguments);const c=S.choices||[];
+  const key=o=>o.type!=='merchant'?null:o.kind==='forge'?'swordsmith':o.kind==='special'?o.theme:o.kind==='hero'&&o.slice?'hero:'+o.slice.k:o.kind;
+  const taken=()=>new Set(c.map(key).filter(Boolean));
+  for(let i=0;i<c.length;i++){const o=c[i],k=key(o);if(!k)continue;
+    const j=c.slice(0,i).findIndex(x=>key(x)===k);if(j<0)continue;
+    // re-theme the specialty shop (the forge keeps its spot); drop the copy only if no other shop fits
+    const sp=o.kind==='special'?o:c[j].kind==='special'?c[j]:null;
+    if(sp){const t=taken(),alt=Object.keys(SPECIALTY).filter(x=>!t.has(x)&&MERCHANT_SCENES[x]&&S.day>=(SPECIALTY[x].minDay110||1)&&specialtyPool(x).length>=4);
+      if(alt.length){sp.theme=pick(alt);continue}
+      c.splice(c.indexOf(sp),1);i--;continue}
+    c.splice(i--,1)}}}
+window.dedupeShops130=true;
 // ---- F. other shops get stock the hero shop can't offer (stock rolls and rerolls) ----
 const PLAIN=k=>{const sp=SPECIALTY[k];return sp&&!sp.mod110&&!sp.mod118&&!sp.service118};
 const _f=fix110;window.fix110=fix110=function(m){_f(m);if(!m||!tough()||!m.items||!m.items.length)return;const live=m.items.filter(i=>!i.sold&&!i.perk128);
@@ -14899,7 +14912,6 @@ window.DEAL128=DEAL;
 window.dealCard128=theme=>{const d=DEAL[theme];return d?d()[0]:(SPECIALTY[theme]&&SPECIALTY[theme].only)||''};
 window.dealBanner128=M=>{if(!M||!S)return '';let txt='';
   if(M.kind==='special'&&DEAL[M.theme]){const d=DEAL[M.theme]();txt=d[1]+(d[2]?d[2](M):'')}
-  else if(M.kind==='hero'&&M.slice)txt=`Today this stall sells ${M.slice.label.toLowerCase()} from your kit. Rerolls stay in that range.`;
   else if(M.kind==='neutral'&&tough())txt='General goods for any hero. Sometimes a rare item from your kit, at 50% extra.';
   else if(M.kind==='guest'&&tough())txt='One item here is a tier above what shops sell today.';
   return txt?`<div class="deal128" role="note">${esc(txt.trim())}</div>`:''};
@@ -15065,7 +15077,7 @@ function stageHTML(){
       if(c.type==='freeUp')return `<button class="choice event ev-legendary" data-act="choose" data-arg="${i}"><div class="kind">Level reward · free</div>${choiceArt({style:'ema',tone:'legendary',glyph:'forge'})}<h3>Free upgrade</h3><div class="small">Upgrade one item a tier. Doesn't use the hour.</div></button>`;
       if(c.type==='merchant'&&c.kind==='forge')return `<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Specialty Merchant</div>${shopArt(MERCHANT_SCENES.swordsmith,'forge')}<h3>Swordsmith Village Forge</h3><div class="small">Pay to upgrade your items</div></button>`;
       if(c.type==='merchant')return c.kind==='hero'
-        ?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${heroShopArt()}<h3>${esc(heroShopName())}</h3><div class="small">${c.slice?'<b>'+esc(c.slice.label)+'</b> from your kit today':'Hero items for your build'}</div></button>`
+        ?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${heroShopArt()}<h3>${esc(heroShopName())}</h3><div class="small">${c.slice?'<b>'+esc(c.slice.label)+'</b> today':'Hero items for your build'}</div></button>`
         :c.kind==='special'&&MERCHANT_SCENES[c.theme]?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Specialty Merchant</div>${shopArt(MERCHANT_SCENES[c.theme])}<h3>${esc(MERCHANT_SCENES[c.theme].name)}</h3><div class="small"><b>${esc(window.dealCard128?dealCard128(c.theme):SPECIALTY[c.theme].only)}</b> · ${esc(MERCHANT_SCENES[c.theme].speaker)}</div></button>`
         :c.kind==='guest'?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${shopArt(circleShop())}<h3>${esc(circleShop().name)}</h3><div class="small">${esc(circleShop().card)}${c.tag?' · '+esc(tagPlural(c.tag))+' today':''}</div></button>`
         :`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${choiceArt({style:'keeper',glyph:'stall',a1:'#8a5a3a',a2:'#eadcc2'})}<h3>Wandering Merchant</h3><div class="small">${window.TOUGH128&&TOUGH128()?'General goods, sometimes a rare item from your kit':'General goods'}</div></button>`;
