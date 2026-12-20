@@ -8,7 +8,7 @@
 'use strict';const S3=window.STAGE3D;if(!S3||!S3.shn||!S3.sai||!S3.tj||!S3.dk||!S3.ed||!S3.fr||!S3.dn||!S3.jw)return;const F=S3.figs,G=S3.grounds,MV=S3.moves;
 const {clamp01,ease}=S3.fx;const {swing,fxBox}=S3.tj;const {fwd}=S3.ed;const {strand}=S3.fr;const {REST}=S3.dk;const {cap,healGlow}=S3.sai;const {glowBox,slash,burnAt}=S3.jw;const {runTo}=S3.dn;const {blast,body}=S3.shn;
 const spotBy=(K,me,foe,d=1.15,x=0)=>S3.tj.spotBy(K,me,foe,d+Math.max(0,(foe.h||1.8)-1.8)*1.2,x);const hold=(K,me,d)=>{me.flags.hold=K.now()+d};
-const SK=0xf4dcc4,HAIR=0xf0c848,HAIR2=0xe2b63e,JK=0x1a1a22,JK2=0x262630,SHIRT=0xf2f2f0,GREY=0x8a8d96,GREY2=0x6a6d76,PL=0x9ae0ff,PL2=0xe8f8ff;
+const SK=0xf4dcc4,HAIR=0xf0c848,HAIR2=0xd8a830,JK=0x1a1a22,JK2=0x262630,SHIRT=0xf2f2f0,GREY=0x8a8d96,GREY2=0x6a6d76,PL=0x9ae0ff,PL2=0xe8f8ff;
 
 F.arthur={height:1.8,build:K=>{const {g,b}=body(K,{top:JK,pants:JK,sleeve:JK,cuff:JK,skin:SK,eye:0x3a9ae8,eh:.04,browTilt:-.12,mouth:0xb07060,bw:.37,bd:.23,shoe:0x1a1a1a});
  // Fully 3D, built like Shinra: Company 8 bunker gear (the same lofted coat, trousers, boots and pale blue reflective
@@ -18,27 +18,27 @@ F.arthur={height:1.8,build:K=>{const {g,b}=body(K,{top:JK,pants:JK,sleeve:JK,cuf
  S3.shn.bunkerLoft(K,b);
  const RE={0x30343e:JK,0x272b36:0x14141a,0x3d4552:GREY2,0x1a1a1e:0x111114,0x141418:0x101012};
  for(const p of [b.body,b.aL,b.aR,b.aLf,b.aRf,b.lL,b.lR,b.lLk,b.lRk,b.lLft,b.lRft])p.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){const c=RE[m.material.color.getHex()];if(c!==undefined){m.material=m.material.clone();m.material.color.setHex(c)}}});
- const B=b.body;B.children.filter(m=>m.isMesh&&m.material.color&&m.material.color.getHex()===GREY2).forEach(m=>B.remove(m));
+ const B=b.body;
  // grey inner suit down the open front, with two rows of buttons; the coat edges either side
- B.add(K.loft([[.06,.08,.03,.135],[.3,.092,.03,.142],[.5,.095,.03,.14],[.58,.08,.03,.125]],GREY,12,.6));
+ B.add(K.loft([[.06,.06,.02,.135],[.3,.075,.02,.142],[.5,.08,.02,.14],[.58,.07,.02,.125]],GREY,12,.6));
  
- for(const sd of [-1,1])B.add(K.tube([[sd*.1,.05,.14],[sd*.115,.3,.145],[sd*.12,.5,.14],[sd*.135,.6,.11]],.034,.034,JK,6,20));
+ for(const sd of [-1,1])B.add(K.tube([[sd*.08,.05,.15],[sd*.095,.3,.155],[sd*.1,.5,.15],[sd*.12,.6,.12]],.018,.018,JK,6,20));
  // tall grey collar ringed with round holes
  const C=K.loft([[.6,.13,.11,-.005],[.67,.115,.1,-.005],[.76,.1,.09,0],[.8,.1,.09,0]],GREY,20,.8);B.add(C);
- for(let k=0;k<7;k++){const a=-1.2+k*.4;B.add(K.ell(.02,.022,.008,0x82858e,Math.sin(a)*.1,k%2?.725:.685,Math.cos(a)*.09+.004))}
+ for(let k=0;k<7;k++){const a=-1.2+k*.4;B.add(K.ell(.02,.022,.008,0x55575e,Math.sin(a)*.1,k%2?.725:.685,Math.cos(a)*.09+.004))}
  // the hood, bunched behind the neck and shoulders
  B.add(K.loft([[.56,.2,.07,-.13],[.66,.19,.08,-.14],[.74,.15,.07,-.15],[.79,.08,.04,-.15]],JK,16,.7));
  // face: smooth skin, blue eyes looking hard, a small frown
  const H=b.head;H.children.slice().filter(m=>m.isMesh).forEach(m=>H.remove(m));
  H.add(K.loft([[.334,.057,.063,-.017],[.308,.102,.095,-.013],[.271,.122,.113,-.007],[.216,.130,.128,-.004],[.164,.130,.129,0],[.117,.124,.122,.007],[.075,.105,.108,.02],[.035,.075,.089,.028],[.013,.048,.065,.035],[.001,.034,.041,.034]],SK,20,.85));
- for(const sd of [-1,1]){H.add(K.ell(.036,.032,.012,0xffffff,sd*.054,.165,.117),K.ell(.027,.03,.012,0x3a8ad0,sd*.05,.163,.125));
-  const br=K.tube([[sd*.022,.205,.128],[sd*.05,.212,.126],[sd*.08,.204,.118]],.016,.014,0xc8a050,5);H.add(br)}
- H.add(K.ell(.012,.022,.012,0xe8c8ae,0,.13,.135),K.tube([[-.024,.07,.115],[0,.076,.118],[.024,.07,.115]],.012,.012,0xc08a78,5));
+ for(const sd of [-1,1]){H.add(K.ell(.034,.03,.012,0xffffff,sd*.052,.165,.118),K.ell(.022,.025,.01,0x3a9ae8,sd*.05,.163,.126),K.ell(.014,.017,.006,0x10203a,sd*.05,.163,.132));
+  const br=K.tube([[sd*.022,.205,.128],[sd*.05,.212,.126],[sd*.08,.204,.118]],.012,.01,0x9a7a3a,5);H.add(br)}
+ H.add(K.ell(.012,.022,.012,0xe8c8ae,0,.13,.135),K.tube([[-.024,.07,.115],[0,.076,.118],[.024,.07,.115]],.01,.01,0x8a4a40,5));
  // hair: a full cap, the parting over the brow, long sides past the ears, and the sprig on top
  const HR=K.group();
  HR.add(K.loft([[.2,.14,.14,-.012],[.27,.135,.132,-.012],[.32,.112,.11,-.016],[.355,.07,.072,-.02],[.37,0,0,-.02]],HAIR,20,.9));
  HR.add(K.loft([[.06,.1,.08,-.06],[.14,.138,.12,-.04],[.21,.142,.138,-.02]],HAIR2,20,.9,false));
- for(const sd of [-1,1]){for(let k=0;k<4;k++){const x=sd*(.015+k*.022);HR.add(K.tube([[x*.4,.35,.08],[x*1.6+sd*.02,.3,.125],[x*1.8+sd*.035,.22,.125],[sd*(.115+k*.008),.12-k*.012,.09-k*.02]],.034-k*.003,.018,HAIR,7))}
+ for(const sd of [-1,1]){for(let k=0;k<4;k++){const x=sd*(.015+k*.022);HR.add(K.tube([[x*.4,.35,.08],[x*1.6+sd*.02,.3,.125],[x*1.8+sd*.035,.22,.125],[sd*(.115+k*.008),.12-k*.012,.09-k*.02]],.032-k*.003,.008,k%2?HAIR:HAIR2,7))}
   HR.add(K.tube([[sd*.12,.27,.0],[sd*.145,.18,.02],[sd*.14,.06,.02]],.035,.012,HAIR,7))}
  const SP=K.group();SP.position.set(0,.35,-.02);HR.add(SP);SP.add(K.ell(.035,.02,.035,HAIR2,0,0,0));
  SP.add(K.tube([[0,0,0],[0,.08,-.02],[.03,.15,.0],[.07,.17,.05],[.09,.14,.08]],.03,.006,HAIR,8));

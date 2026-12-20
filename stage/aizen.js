@@ -435,7 +435,7 @@ F.ulq_seg={height:1.9,idle:ulIdle,build:K=>{const {g,b}=ulqBase(K,{top:0xf2f2ee,
  b.head.children.slice().forEach(c=>{if(!rig.has(c)||c===b.hair)b.head.remove(c)});
  const B=b.body,spike=(p,x,y,z,rx,rz,l=.12,r=.025,c=FUR)=>{const s=K.cone(r,l,c,x,y,z,5);s.rotation.set(rx,0,rz);p.add(s)};
  B.add(K.loft([[.02,.12,.09],[.12,.11,.085],[.24,.125,.09],[.36,.15,.1],[.46,.165,.105],[.54,.15,.095],[.6,.1,.07],[.64,.05,.045]],USK,18,.9));
- B.add(K.ell(.045,.05,.024,0x08080a,0,.42,.098),K.loft([[.6,.07,.06],[.66,.066,.06],[.76,.066,.06]],USK,12));
+ B.add(K.ell(.035,.04,.02,0x08080a,0,.42,.1),K.loft([[.66,.045,.04],[.74,.04,.038]],USK,12));
  
  // black fur from the waist: a shaggy band and spikes hanging over the hips
  B.add(K.loft([[-.06,.15,.11],[.02,.13,.1],[.08,.12,.09]],FUR,18,.9));
@@ -444,10 +444,10 @@ F.ulq_seg={height:1.9,idle:ulIdle,build:K=>{const {g,b}=ulqBase(K,{top:0xf2f2ee,
  for(let k=0;k<8;k++){const a=-1.9+k/7*3.8;spike(B,Math.sin(a)*.13,.58,Math.cos(a)*.08-.02,-Math.cos(a)*.6,-Math.sin(a)*1.1,.13,.035)}
  // head: smooth face, green eyes and tear lines, long black hair, helmet with two long horns
  const H=b.head;H.add(K.loft([[.33,.06,.065,-.015],[.3,.1,.1,-.012],[.26,.118,.115,-.006],[.2,.122,.124,0],[.15,.118,.122,0],[.1,.108,.112,.01],[.06,.085,.095,.02],[.025,.055,.07,.03],[.005,.03,.04,.03]],USK,18,.85));
- for(const sd of [-1,1]){H.add(K.ell(.032,.024,.012,0x3cc476,sd*.05,.17,.115),K.tube([[sd*.05,.15,.118],[sd*.054,.12,.116],[sd*.055,.085,.109]],.02,.018,UGR,6))}
+ for(const sd of [-1,1]){H.add(K.ell(.026,.016,.01,0xffffff,sd*.045,.17,.115),K.ell(.017,.016,.006,UGR2,sd*.045,.17,.122),K.tube([[sd*.05,.15,.122],[sd*.054,.1,.12],[sd*.056,.05,.105]],.012,.01,UGR,5))}
  const HR=K.group();HR.add(K.loft([[.16,.132,.13,-.015],[.26,.13,.13,-.015],[.32,.1,.1,-.02],[.355,.05,.05,-.02],[.365,0,0,-.02]],UHR,18,.9));
- for(let k=0;k<11;k++){const a=-1.75+k/10*3.5,sx=Math.sin(a),cz=-Math.cos(a);HR.add(K.tube([[sx*.12,.3,cz*.1],[sx*.15,.15,cz*.14],[sx*.15,-.05,cz*.15],[sx*.14,-.3,cz*.13]],.03,.006,UHR,6))}
- for(const x of [-.045])HR.add(K.tube([[x,.34,.08],[x+.015,.29,.12],[x+.02,.235,.125]],.03,.018,UHR,6));
+ for(let k=0;k<11;k++){const a=-1.75+k/10*3.5,sx=Math.sin(a),cz=-Math.cos(a);HR.add(K.tube([[sx*.12,.3,cz*.1],[sx*.15,.15,cz*.14],[sx*.15,-.05,cz*.15],[sx*.14,-.3,cz*.13]],.03,.006,k%2?UHR:0x1c1c22,6))}
+ for(const x of [-.05,0,.05])HR.add(K.tube([[x,.34,.08],[x+.015,.28,.125],[x+.02,.2,.13]],.025,.006,UHR,6));
  H.add(HR);b.hair=HR;
  const HM=K.group();HM.position.set(0,.3,-.01);H.add(HM);HM.add(K.loft([[0,.14,.135],[.05,.12,.12],[.08,.07,.08]],UW,16,.9,false));
  for(const sd of [-1,1])HM.add(K.tube([[sd*.1,.04,0],[sd*.14,.16,.0],[sd*.15,.32,.02],[sd*.12,.44,.06]],.035,.004,UW,8));
