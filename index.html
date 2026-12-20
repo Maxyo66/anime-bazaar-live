@@ -1493,7 +1493,7 @@ window.AB_BANK=new Promise(r=>{let s=null;window.AB_BANK_GO=()=>{if(s)return;if(
  document.addEventListener('dblclick',e=>{if(!editable(e.target))clear()},true);
 })();</script>
 <script src="save-code.js"></script>
-<script src="data/art.js?v=d7074abf34cc"></script>
+<script src="data/art.js?v=65b8a578d33f"></script>
 <script src="data/art-small.js"></script>
 <script src="data/rival-ghosts.js"></script>
 <script>/*NOEMOJI-BLOCK-START*/
@@ -11666,21 +11666,21 @@ const SYNC_SKILL={name:'Senketsu Resolve',icon:'🧵',rarity:'Gold',hero:'ryuko'
 if(!ART.skills.engineRestart&&ART.items.transfusion)ART.skills.engineRestart=ART.items.transfusion;if(!ART.skills.senketsuResolve&&ART.items.senketsu)ART.skills.senketsuResolve=ART.items.senketsu;
 const INSTINCT_SKILL={name:'Hero Instinct',icon:'💚',rarity:'Gold',hero:'deku',k:'heroInstinct',v:1,desc:'Your Weapons deal 30% more damage, 70% more below 50% HP (instead of 20%), and self-damage is cut by 75% instead of 50%.'};
 const ROYAL_SKILL={name:'Royal Pride',icon:'👑',rarity:'Gold',hero:'vegeta',k:'royalPride',v:1,desc:'+12% crit chance, and every critical activation gives 6 Shield.'};
-if(ART.items.blackwhip)ART.skills.heroInstinct=ART.items.blackwhip;if(ART.items.pride)ART.skills.royalPride=ART.items.pride;
+if(!ART.skills.heroInstinct&&ART.items.blackwhip)ART.skills.heroInstinct=ART.items.blackwhip;if(!ART.skills.royalPride&&ART.items.pride)ART.skills.royalPride=ART.items.pride;
 if(ART.heroes&&ART.heroes.goku)ART.monsters['Goku — Pride Under Pressure']=ART.heroes.goku;
 const DRUMS_SKILL={name:'Drums of Liberation',icon:'🥁',rarity:'Gold',hero:'luffy',k:'drums',v:1,desc:'Rhythm has no limit, and every small-to-large Weapon transition heals 8 and Hastes the large Weapon 1s.'};
 const LIMITLESS_SKILL={name:'Limitless Precision',icon:'🔵',rarity:'Gold',hero:'gojo',k:'limitless',v:1,desc:'Blue-marked Red and Purple activations deal 30% more damage and heal 6, every time.'};
-if(ART.items.gear4)ART.skills.drums=ART.items.gear4;if(ART.items.blue)ART.skills.limitless=ART.items.blue;
+if(!ART.skills.drums&&ART.items.gear4)ART.skills.drums=ART.items.gear4;if(!ART.skills.limitless&&ART.items.blue)ART.skills.limitless=ART.items.blue;
 if(ART.bosses&&ART.bosses.Kaido)ART.monsters['Kaido — Onigashima Rooftop']=ART.bosses.Kaido;
 const FLAMME_SKILL={name:"Flamme's Teaching",icon:'📜',rarity:'Gold',hero:'frieren',k:'flamme',v:1,desc:'Analysis starts each fight with 3 items analyzed and can reach 10 instead of 5; Mana Suppression hides twice as much.'};
 const NOTES_SKILL={name:"Apothecary's Notes",icon:'📓',rarity:'Gold',hero:'maomao',k:'apNotes',v:1,desc:'Every tested dose heals 8, and Poison Tolerance takes 70% less Poison damage instead of 40%.'};
-if(ART.items.grimoire)ART.skills.flamme=ART.items.grimoire;if(ART.items.apothecary_kit)ART.skills.apNotes=ART.items.apothecary_kit;
+if(!ART.skills.flamme&&ART.items.grimoire)ART.skills.flamme=ART.items.grimoire;if(!ART.skills.apNotes&&ART.items.apothecary_kit)ART.skills.apNotes=ART.items.apothecary_kit;
 if(ART.monsters&&ART.monsters['Aura the Guillotine'])ART.monsters['Aura — Scale of Obedience']=ART.monsters['Aura the Guillotine'];
 const SUN_RESOLVE_SKILL={name:'Sun Breathing Resolve',icon:'🌞',rarity:'Gold',hero:'tanjiro',k:'sunResolve',v:1,desc:'Every Weapon’s first attack each fight is a guaranteed crit, and every Burn-applying activation heals 5.'};
 const FB_RESONANCE_SKILL={name:'Fullbring Resonance',icon:'📛',rarity:'Gold',hero:'ichigo',k:'fbResonance',v:1,desc:'Your Apparel cool down 30% faster, and every Apparel activation Charges the Weapons beside it 2s.'};
-if(ART.items.hinokami)ART.skills.sunResolve=ART.items.hinokami;if(ART.items.badge)ART.skills.fbResonance=ART.items.badge;
+if(!ART.skills.sunResolve&&ART.items.hinokami)ART.skills.sunResolve=ART.items.hinokami;if(!ART.skills.fbResonance&&ART.items.badge)ART.skills.fbResonance=ART.items.badge;
 const EXCLUSIVE_SKILLS=[SUN_RESOLVE_SKILL,FB_RESONANCE_SKILL,FLAMME_SKILL,NOTES_SKILL,DRUMS_SKILL,LIMITLESS_SKILL,INSTINCT_SKILL,ROYAL_SKILL,ENGINE_SKILL,SYNC_SKILL,LIMITER_SKILL,DISCHARGE_SKILL,SURVEY_DISCIPLINE_SKILL,TRANSPARENT_WORLD_SKILL,KURAMA_LINK_SKILL,BLOOD_PROPULSION_SKILL,ADOLLA_GRACE_SKILL,MONARCH_DOMAIN_SKILL,WHIS_TRAINING_SKILL,EQUIVALENT_REBOUND_SKILL,DARK_WISDOM_SKILL];
-ART.skills.equivalentRebound=ART.items.exchange;
+if(!ART.skills.equivalentRebound)ART.skills.equivalentRebound=ART.items.exchange;
 ART.skills.whisTraining={src:"art/items/goku/whis-training.jpg",focus:"50% 50%"};
 if(!ART.skills.surveyDiscipline&&ART.items.odm)ART.skills.surveyDiscipline=ART.items.odm;
 ART.monsters['Zeke Yeager — Beast Titan trial']=ART.bosses['Zeke Yeager'];
