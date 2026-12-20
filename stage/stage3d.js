@@ -1184,9 +1184,25 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
  // the same card firing again right away (two copies on the board, multi-shot cards) joins the move already on its way
  // instead of playing it twice; its numbers land with that move and merge
  const lu=me.lastUse;if(lu&&lu.id===id&&s.t-lu.at<.6)return Math.max(0,lu.land-s.t);
+ // SAMEJOIN-1220 (the owner 12-20: "two of the same cards activating when the first hasnt finished its animation yet"): the
+ // same card firing again while its first animation is still playing (or still waiting its turn) joins that one instead
+ // of playing a second copy on top of it or right after it; its numbers land with the first and merge. A move counts as
+ // playing until its declared length or half a second after its first hit, whichever is later (friend cards like Zoro
+ // are short for the hero but their friend's hit lands ~1 s in)
+ const pl=me.playing&&me.playing[id];if(pl&&s.t<pl.end)return Math.max(0,pl.land-s.t);
  let m=S3.meta[id]||{len:1.4};if(typeof m==='function')m=m(K,me);
  const busy=Math.max(0,(me.busy||0)-s.t);
- if(m.k==='quick'){if(s.fast){if(s.t-(me.quickAt||-9)<FASTQUICK)return 0;me.quickAt=s.t}const d=runMove(mv,me,foe,{...o,busy:busy>0},id);me.lastUse={id,at:s.t,land:s.t+d};return d}
+ // HELPJOIN-1220 (the owner 12-20: "mako mankanshoku keeps appearing multiple times on screen instead of combining the two
+ // animations into one"). A card that brings a friend or summon on stage joins the one already there instead of bringing
+ // a second copy: while a move of this fighter that brought the same character is still playing, this card is not acted
+ // out again and its numbers land with that move (they merge). Quick flourishes skip the queue, so without this a card on
+ // a short cooldown, or two cards with the same friend, put two Makos side by side.
+ const hc=S3.helpChars(id);
+ if(hc.length){const at=s.t+(m.k==='quick'?0:busy);me.helpLive=(me.helpLive||[]).filter(h=>h.until>s.t);
+  const j=me.helpLive.find(h=>h.until>at&&h.chars.some(c=>hc.includes(c)));if(j)return Math.max(0,j.land-s.t);
+  }
+ const addHelp=at=>{if(hc.length)me.helpLive.push({id,chars:hc,until:at+(m.len||1.4),land:at+(m.d||0)})};
+ if(m.k==='quick'){if(s.fast){if(s.t-(me.quickAt||-9)<FASTQUICK)return 0;me.quickAt=s.t}addHelp(s.t);const d=runMove(mv,me,foe,{...o,busy:busy>0},id);me.lastUse={id,at:s.t,land:s.t+d};(me.playing||(me.playing={}))[id]={end:s.t+Math.max(m.len||1.4,(m.d||0)+.5),land:s.t+d};return d}
  let start=s.t+busy;if(m.k==='big')start=Math.max(start,s.bigUntil||0);
  // fast fights: wait for the other fighter's move too (turns), and nothing else may be waiting already
  // (the other side's move only has to have landed its hit: its follow-through and hop home may overlap the next one)
@@ -1195,11 +1211,12 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
  // less clutter); the extra card's numbers still pop with a small flinch
  const fastSkip=s.fast&&(wait>(m.k==='big'?FASTWAIT_BIG:FASTWAIT)||(wait>.02&&Math.max(me.pend||0,foe.pend||0)>s.t));
  if(wait>MAXWAIT||fastSkip||(wait>.02&&(me.pend||0)>s.t)){K.pose(me,{aR:-1.4},.3);return Math.min(wait,.2)}
+ addHelp(start);
  if(wait>.02){me.pend=start;me.next={id,at:start,close:!!S3.close[id]}}
  const len=m.len||1.4;me.busy=start+len;
  // big and long moves: the camera leans toward where the move is headed while it plays (LOOK-1213)
  if((m.k==='big'||len>=1.9)&&s.look&&!(S3.CLOSE[id]&&!(me.closeSeen&&me.closeSeen[id]))){s.look.from=start;s.look.until=start+len;s.look.to=foe.pos.clone().sub(me.pos)}
-me.lastUse={id,at:s.t,land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
+me.lastUse={id,at:s.t,land:start+(m.d||0)};(me.playing||(me.playing={}))[id]={end:start+Math.max(len,(m.d||0)+.5),land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
  if(wait<.02&&!hitting(s,me,foe))return runMove(mv,me,foe,o,id);
  if(!(me.pend>s.t))me.pend=Math.max(start,s.t+.001);const until=s.t+(s.fast?FASTWAIT_BIG:MAXWAIT);K.at(Math.max(0,wait),()=>{if(st===s)gate(s,mv,me,foe,o,id,until)});return Math.max(wait,.05)+(m.d||0)};
 // TURNS-1219 (the owner 12-19: "sometimes it seems like the enemy doesnt wait for the attack to finish fully hitting them before
@@ -1214,6 +1231,13 @@ function gate(s,mv,me,foe,o,id,until){if(hitting(s,me,foe)){if(s.t<until){s.K.at
   me.pend=0;if(me.busy>s.t)me.busy=s.t;s.K.pose(me,{aR:-1.4},.3);return}
  const late=Math.max(0,s.t-(me.pend||s.t));if(late>0){if(me.busy)me.busy+=late;if(me.lastUse&&me.lastUse.id===id)me.lastUse.land+=late}me.pend=0;runMove(mv,me,foe,o,id)}
 S3.meta={};
+// which friend/summon characters a move brings on stage (HELPJOIN-1220): read once from the move's own code. A move that
+// calls spawn/summon/enter/friend brings the figures it names ('mako2', a list like [['eld',1],['gunther',-1]], or numbered extras 'goon'+i).
+// A character is the figure name without a trailing outfit number (mako2 = mako).
+const HELPC={};const HELPCALL=/\b(?:spawn|summon|enter|friend)\(K,/,HELPLIT=/'([a-z][a-z0-9_]*)'/g;
+S3.helpChars=id=>{if(HELPC[id])return HELPC[id];const mv=S3.moves[id];const out=[];
+ if(mv){const src=String(mv);if(HELPCALL.test(src)){let r;HELPLIT.lastIndex=0;while((r=HELPLIT.exec(src))){const nm=S3.figs[r[1]]?r[1]:src[r.index+r[0].length]==='+'&&(S3.figs[r[1]+'0']||S3.figs[r[1]+'1'])?r[1]:null;if(nm){const c=nm.replace(/\d+$/,'');if(!out.includes(c))out.push(c)}}}}
+ return HELPC[id]=out};
 S3.backlog=()=>{if(!st)return 0;const s=st;return Math.max(0,...['a','b'].map(k=>(s.f[k].busy||0)-s.t),(s.bigUntil||0)-s.t)};
 S3.hasMove=id=>!!S3.moves[id];
 S3.clear=function(){if(!st)return;st.weaponViews=null;for(const e of st.FX){st.fxRoot.remove(e.o);disposeTree(e.o)}st.FX.length=0;st.pN=0;st.timers.length=0;for(const p of st.POPS)p.el.remove();st.POPS.length=0;st.bigUntil=0;for(const k of ['a','b']){st.f[k].busy=0;st.f[k].lastUse=null;st.f[k].next=null;if(st.f[k].rx)st.f[k].rx.read=null}};
