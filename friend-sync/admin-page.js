@@ -167,7 +167,7 @@ function brender(d){
   +card('Day lost runs ended',btable((d.endDays||[]).slice().sort((a,b)=>a.day-b.day),[['Day',x=>x.day,'n'],['Runs',x=>x.runs,'n']]))
   +'</div>'}
 async function bload(){
-  $('#diffs').innerHTML=[['','All'],['casual','Casual'],['normal','Normal'],['hard','Hard']].map(([v,l])=>'<button class="dbtn'+(DIFF===v?' on':'')+'" data-d="'+v+'">'+l+'</button>').join('');
+  $('#diffs').innerHTML=[['','All'],['casual','Casual'],['normal','Normal'],['hard','Hard'],['heat','Heat']].map(([v,l])=>'<button class="dbtn'+(DIFF===v?' on':'')+'" data-d="'+v+'">'+l+'</button>').join('');
   await loadNames();const since=$('#bsince').value,q=new URLSearchParams();if(DIFF)q.set('diff',DIFF);if(since)q.set('since',since);
   try{const r=await fetch('/stats?'+q,{cache:'no-store'});brender(await r.json())}catch(e){$('#bout').innerHTML='<p class="err">Could not reach the stats server.</p>'}}
 $('#diffs').onclick=e=>{const b=e.target.closest('button');if(b){DIFF=b.dataset.d;bload()}};

@@ -11400,7 +11400,19 @@ const FriendSync=(()=>{
   function board(snap){if(!on||cloudGame()||!snap)return Promise.resolve(false);return Promise.resolve(pushing).then(()=>boardNow(snap)).catch(()=>false)}
   async function pool(day,diff){if(!on||cloudGame())return [];const c=creds();
     const r=await call('/pool/'+day+'?diff='+encodeURIComponent(diff||'casual')+(c.claimed?'&not='+c.id:''));return r.status===200&&r.data&&Array.isArray(r.data.boards)?r.data.boards:[]}
-  function runStats(r){if(!on||cloudGame())return Promise.resolve(false);return call('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)}).then(x=>x.status===200).catch(()=>false)}
+  // Finished runs wait in this browser until the server has them (Claude 2026-12-20, the owner): at most 10 runs for 3 days. The run ID
+  // stops double counting, a run the server calls invalid is dropped, and turning the stats switch off discards whatever is waiting.
+  const RUNQ='animeBazaarRunQueue';let sendingRuns=null;
+  const runQ=()=>{const q=store.get(RUNQ,[]);return (Array.isArray(q)?q:[]).filter(x=>x&&x.r&&x.r.rid&&Date.now()-x.t<3*864e5).slice(-10)};
+  async function sendRunsNow(){for(const {r} of runQ()){
+    if(!SET.shareStats){store.set(RUNQ,[]);return}
+    const s=(await call('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(r)})).status;
+    if(s!==200&&s!==400&&s!==413)return;
+    store.set(RUNQ,runQ().filter(x=>x.r.rid!==r.rid))}}
+  function sendRuns(){if(!on||cloudGame())return Promise.resolve();if(!sendingRuns)sendingRuns=sendRunsNow().catch(()=>{}).finally(()=>{sendingRuns=null});return sendingRuns}
+  function runStats(r){if(!on||cloudGame())return Promise.resolve(false);store.set(RUNQ,[...runQ(),{t:Date.now(),r}].slice(-10));
+    return Promise.resolve(sendingRuns).then(sendRuns).then(()=>!runQ().some(x=>x.r.rid===r.rid))}
+  if(on){setTimeout(sendRuns,2500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sendRuns()});addEventListener('online',()=>sendRuns())}
   function crash(e){if(!on||cloudGame())return Promise.resolve(false);return call('/err',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(e)}).then(x=>x.status===200).catch(()=>false)}
   return {on,push,pull,readyId,creds,board,pool,runStats,crash};
 })();
@@ -12134,7 +12146,7 @@ function expWin(mon){const x=mon.exp;
   else{S.reward.items=shuffle(expRelicPool()).slice(0,3).map(id=>mkInst(id,[2,3,4][x.t]));S.reward.note='The Guardian falls. Claim one legendary relic.';S.exp.stage='done';META.counters.expeditions=(META.counters.expeditions||0)+1}}
 function expTicketRoll(mon){if(mon.exp||S.expTicket||S.exp||S.day<3||S.day>=EXP_DAY||R()>=.3)return;S.expTicket=true;S.reward.note=(S.reward.note?S.reward.note+' ':'')+'🗝️ It dropped a Gate Key! On Day 9 it opens the Expedition.'}
 function marketKind(){const guestOk=S.day>=2&&circleOf(S.hero.id)&&guestPool(S.hero.id,null).length;
-  const w=[['hero',40],['neutral',25],...(guestOk?[['guest',15]]:[]),...(S.day>=2?[['special',24]]:[]),...(S.day>=3?[['forge',12]]:[])];
+  const w=[['hero',window.TOUGH128&&TOUGH128()?25:40],['neutral',25],...(guestOk?[['guest',15]]:[]),...(S.day>=2?[['special',24]]:[]),...(S.day>=3?[['forge',12]]:[])];
   let r=R()*w.reduce((a,x)=>a+x[1],0);for(const [k,v] of w){r-=v;if(r<=0)return k}return 'hero'}
 function rollGift(){const d=S.day,k=pick(['gold','gold','gold','xp','xp','hp','hp','item','item']);
   if(k==='gold'){const v=3+Math.floor(d*1.2);return {k,v,label:`+${v} gold, +1 XP`}}
@@ -13541,7 +13553,7 @@ window.guestMix110=(tag)=>{const h=S.hero.id,ctx=activeMerchantContext(h),g=gues
 // two merchants some hours: the second one is always a different kind
 {const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.choices,i=c.findIndex(x=>x.type==='merchant');
   if(i<0||S.day<2||R()>=.35||c.some(x=>x.type==='boss')||c.filter(x=>x.type==='merchant').length>1)return;
-  const k0=c[i].kind,opts=['hero','neutral','special'].filter(k=>k!==k0);const k=k0==='hero'?pick(['neutral','special','special']):opts.includes('hero')?'hero':pick(opts);
+  const k0=c[i].kind,opts=['hero','neutral','special'].filter(k=>k!==k0);const k=k0==='hero'?pick(['neutral','special','special']):opts.includes('hero')&&!(window.TOUGH128&&TOUGH128())?'hero':pick(opts);
   c.splice(i+1,0,k==='special'?{type:'merchant',kind:'special',theme:pickSpecial110()}:{type:'merchant',kind:k})}}
 // framed portraits like the other specialty merchants
 const css=document.createElement('style');const sel=p=>MERCHANTS110.map(k=>`.merchant-${k} ${p}`).join(',');
@@ -13580,8 +13592,8 @@ Object.assign(SPECIALTY,{
 window.MERCHANTS118=['buggy','dofla','satan','izumi','serie'];
 // stock changes (after every roll and reroll), on top of the MERCHANTS110 ones
 {const _f=fix110;window.fix110=fix110=function(m){_f(m);if(!m||m.kind!=='special')return;const sp=SPECIALTY[m.theme];if(!sp||!sp.mod118)return;
-  if(sp.mod118==='mystery')for(const it of m.items){if(it.mystery118)continue;const W=[[0,35],[1,35],[2,22],[3,8]].filter(([t])=>S.day>=TIER_DAY[t]);let r=R()*W.reduce((a,x)=>a+x[1],0),t=0;for(const [k,w] of W){r-=w;if(r<=0){t=k;break}}
-    it.mystery118={t};it.tier=0;it.price110=Math.max(2,price(it.id,Math.min(1,MAX_TIER)))}
+  if(sp.mod118==='mystery')for(const it of m.items){if(it.mystery118)continue;const W=(window.buggyOdds128?buggyOdds128():[[0,35],[1,35],[2,22],[3,8]]).filter(([t])=>t<=MAX_TIER);let r=R()*W.reduce((a,x)=>a+x[1],0),t=0;for(const [k,w] of W){r-=w;if(r<=0){t=k;break}}
+    it.mystery118={t};it.tier=0;it.price110=Math.max(2,Math.round(price(it.id,0)*1.5))}
   if(sp.mod118==='credit')for(const it of m.items){it.credit118=Math.round(price(it.id,it.tier)*1.3);it.price110=0;it.free118=true}
   if(sp.mod118==='clear'){const live=m.items.filter(i=>!i.sold);const d=live.find(i=>i.deal118)||pick(live);for(const it of m.items){it.deal118=it===d;it.price110=Math.max(1,Math.round(price(it.id,it.tier)*(it===d?.5:.9)))}}}}
 // shopPrice110 treats 0 as "no override"; credit items really cost 0 today
@@ -14775,6 +14787,108 @@ const css=document.createElement('style');css.textContent=`
 document.head.appendChild(css);
 })();
 
+// ===== BUILDS128 (Claude 2026-12-20). the owner: the hero shop is the only one worth picking, the perfect build is almost too easy,
+// and the same shops show up day after day. On Normal, Hard and Heat:
+//  - hero shops sell one slice of the kit per visit (Small items, Medium and Large items, or one tag), shown on the path card;
+//  - shop tiers follow the day: a copy of an item you own only shows up when the day rolls your tier (shopItems);
+//  - hero shops are rarer (weight 25) and never offered two hours in a row;
+//  - other shops carry stock the hero shop can't: Wandering Merchant has a rare hero item at +50%, specialty shops
+//    enchant one item for free, the circle shop has one item a tier above the day.
+// On every difficulty: special merchants don't repeat on back-to-back days and cycle through all of them first,
+// Buggy sells real mystery packages, and every special merchant says its deal on the path card and in the shop.
+(()=>{
+const tough=()=>!!S&&S.diff!=='casual';
+window.TOUGH128=tough;
+const SIZE_NAME=['','Small','Medium','Large'];
+// ---- A. hero shop slices ----
+const SLICE_TAGS=['Weapon','Friend','Spell','Tool','Shadow','Undead','Unluck','Toxin'];
+function heroSlices(h){const pool=heroPool(h),out=[];
+  const sm=pool.filter(id=>ITEMS[id].size===1),ml=pool.filter(id=>ITEMS[id].size>=2);
+  if(sm.length>=6)out.push({k:'small',label:'Small items',ids:sm});
+  if(ml.length>=6)out.push({k:'big',label:'Medium and Large items',ids:ml});
+  for(const t of SLICE_TAGS){const ids=pool.filter(id=>ITEMS[id].tags.includes(t));if(ids.length>=7&&ids.length<=pool.length-4)out.push({k:'tag:'+t,label:tagPlural(t),ids})}
+  return out}
+window.heroSlices128=heroSlices;
+function pickSlice(){const all=heroSlices(S.hero.id).filter(s=>s.ids.filter(id=>ownedTier(id)<MAX_TIER).length>=5);if(!all.length)return null;
+  const seen=S.slices128=S.slices128||{},last=S.lastSlice128;let c=all.filter(s=>s.k!==last);if(!c.length)c=all;
+  const lo=Math.min(...c.map(s=>seen[s.k]||0));const s=pick(c.filter(x=>(seen[x.k]||0)===lo));seen[s.k]=(seen[s.k]||0)+1;S.lastSlice128=s.k;return {k:s.k,label:s.label}}
+// the pool a hero merchant sells from (used by ACT.choose)
+window.heroShopPool128=c=>{const full=heroPool(S.hero.id);if(!c||!c.slice)return full;const s=heroSlices(S.hero.id).find(x=>x.k===c.slice.k);return s&&s.ids.length>=4?s.ids:full};
+// ---- C + variety: post-process each hour's choices ----
+const _pick=window.pickSpecial110;
+window.pickSpecial110=pickSpecial110=function(){const log=S.spec128=S.spec128||[];
+  const ok=Object.keys(SPECIALTY).filter(k=>MERCHANT_SCENES[k]&&S.day>=(SPECIALTY[k].minDay110||1)&&specialtyPool(k).length>=4);
+  const recent=new Set(log.filter(x=>x.day>=S.day-1).map(x=>x.t));let c=ok.filter(k=>!recent.has(k));if(!c.length)return _pick();
+  const n=k=>log.filter(x=>x.t===k).length,lo=Math.min(...c.map(n));return pick(c.filter(k=>n(k)===lo))};
+const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.choices||[];
+  if(tough()){
+    // never a hero shop two hours in a row; a replaced one becomes a kind not already offered
+    if(S.prevHero128)for(let i=0;i<c.length;i++)if(c[i].type==='merchant'&&c[i].kind==='hero'){const has=k=>c.some(x=>x.type==='merchant'&&x.kind===k);
+      c[i]=!has('neutral')?{type:'merchant',kind:'neutral'}:S.day>=2&&!has('special')?{type:'merchant',kind:'special',theme:pickSpecial110()}:null}
+    for(let i=c.length-1;i>=0;i--)if(!c[i])c.splice(i,1);
+    if(S.day>=2)for(const o of c)if(o.type==='merchant'&&o.kind==='hero'&&!o.slice)o.slice=pickSlice();
+  }
+  S.prevHero128=c.some(o=>o.type==='merchant'&&o.kind==='hero');
+  const log=S.spec128=S.spec128||[];for(const o of c)if(o.type==='merchant'&&o.kind==='special'&&o.theme&&!log.some(x=>x.t===o.theme&&x.day===S.day))log.push({t:o.theme,day:S.day});
+  if(log.length>60)log.splice(0,log.length-60)};
+// ---- F. other shops get stock the hero shop can't offer (stock rolls and rerolls) ----
+const PLAIN=k=>{const sp=SPECIALTY[k];return sp&&!sp.mod110&&!sp.mod118&&!sp.service118};
+const _f=fix110;window.fix110=fix110=function(m){_f(m);if(!m||!tough()||!m.items||!m.items.length)return;const live=m.items.filter(i=>!i.sold&&!i.perk128);
+  if(m.kind==='special'&&PLAIN(m.theme)&&!m.items.some(i=>i.perk128==='ench')){const it=live.find(i=>!i.ench);if(it){it.ench=fitEnch(ENCH_POOL(),it.id);it.perk128='ench'}}
+  if(m.kind==='guest'&&!m.items.some(i=>i.perk128==='up')&&live.length){const it=live.reduce((a,b)=>a.tier<=b.tier?a:b),t=it.tier+1;if(t<=MAX_TIER&&S.day>=TIER_DAY[t]){it.tier=t;it.perk128='up'}}
+  if(m.kind==='neutral'&&!m.items.some(i=>i.perk128==='rare')&&m.items.length>=4&&!m.items[3].sold&&R()<.5){
+    const own=heroPool(S.hero.id).filter(id=>ownedTier(id)<MAX_TIER&&!m.items.some(x=>x.id===id));
+    if(own.length){const t=rollTier(S.day),fit=own.filter(id=>ownedTier(id)<=t),id=pick(fit.length?fit:own);
+      m.items[3]={...mkInst(id,Math.min(MAX_TIER,Math.max(t,ownedTier(id)))),sold:false,perk128:'rare'};m.items[3].price110=Math.round(price(id,m.items[3].tier)*1.5)}}};
+// ---- clear deals: one line on the path card, the full rule inside the shop ----
+const BUGGY_W=()=>{const d=S.day;return d>=10?[[0,10],[1,35],[2,40],[3,15]]:d>=7?[[0,20],[1,40],[2,30],[3,10]]:d>=4?[[0,30],[1,45],[2,25]]:[[0,45],[1,40],[2,15]]};
+window.buggyOdds128=BUGGY_W;
+const oddsText=()=>BUGGY_W().map(([t,w])=>`${w}% ${TIERS[t]}`).join(', ');
+const PERK_NOTE=()=>tough()?' One item comes with a free enchantment.':'';
+const DEAL={
+ baratie:()=>['Food items only','Food items only, cooked by fighting chefs.'+PERK_NOTE()],
+ swordsmith:()=>['Swords only','Swords only, tempered in the village fire.'+PERK_NOTE()],
+ verdigris:()=>['Healing and Regeneration only','Remedies only: healing and Regeneration.'+PERK_NOTE()],
+ rengoku:()=>['Burn items only','Burn items only.'+PERK_NOTE()],
+ eisen:()=>['Shield items only','Shield items only.'+PERK_NOTE()],
+ iida:()=>['Haste and Charge items only','Haste and Charge items only.'+PERK_NOTE()],
+ hange:()=>['Every item enchanted, 25% extra','Every item comes enchanted and costs 25% more.'],
+ albedo:()=>['Gold tier and up only','Only Gold tier items or better, at their full price.'],
+ nami:()=>['Pays double for one size you sell','Sell items here: ',m=>m&&m.buySize110?`Nami pays double for ${SIZE_NAME[m.buySize110]} items you sell today.`:'Nami pays double for one size of item you sell.'],
+ buggy:()=>['Mystery packages: item and tier hidden','Every package hides its item and tier until you buy it. ',()=>`A package costs a little more than a Bronze item. Today's odds: ${oddsText()}.`],
+ dofla:()=>[`Take it now, pay 30% more on Day ${S.day+2}`,'Every item is free today. ',()=>`On Day ${S.day+2} Doflamingo collects its price plus 30%. Can't pay, and you lose 2 prestige.`],
+ satan:()=>['One item half price, the rest 10% off','One item is half price and everything else is 10% off.'],
+ izumi:()=>[`Trade one item in for one a tier higher (${2+S.day} gold)`,''],
+ serie:()=>[`Pick an enchantment and its item (${6+S.day*2} gold)`,''],
+};
+window.DEAL128=DEAL;
+window.dealCard128=theme=>{const d=DEAL[theme];return d?d()[0]:(SPECIALTY[theme]&&SPECIALTY[theme].only)||''};
+window.dealBanner128=M=>{if(!M||!S)return '';let txt='';
+  if(M.kind==='special'&&DEAL[M.theme]){const d=DEAL[M.theme]();txt=d[1]+(d[2]?d[2](M):'')}
+  else if(M.kind==='hero'&&M.slice)txt=`Today this stall sells ${M.slice.label.toLowerCase()} from your kit. Rerolls stay in that range.`;
+  else if(M.kind==='neutral'&&tough())txt='General goods for any hero. Sometimes a rare item from your kit, at 50% extra.';
+  else if(M.kind==='guest'&&tough())txt='One item here is a tier above what shops sell today.';
+  return txt?`<div class="deal128" role="note">${esc(txt.trim())}</div>`:''};
+// ---- Buggy: real mystery packages ----
+{const _c=cardHTML;cardHTML=function(inst,o={}){if(inst&&inst.mystery118&&!o.sold&&o.price!=null&&ITEMS[inst.id]){const d=ITEMS[inst.id],sz=d.size,kind=d.hero?'Hero item':'Neutral item';
+    return `<div class="card t0 s${sz} wrap128 ${o.sel?'sel':''}" style="--s:${sz};grid-column:span ${sz}" ${o.act?`data-act="${o.act}" data-arg="${o.arg}" tabindex="0" role="button"`:''} ${o.drag?`data-drag="${o.drag}"`:''} aria-label="Mystery package: ${SIZE_NAME[sz]} ${kind.toLowerCase()}, ${o.price} gold">
+      <svg class="wrapbox" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="wb128" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2534f"/><stop offset="1" stop-color="#8e1f2e"/></linearGradient></defs><rect x="9" y="24" width="46" height="32" rx="3" fill="url(#wb128)" stroke="#3a0d14" stroke-width="2"/><rect x="6" y="17" width="52" height="10" rx="2" fill="#f0645c" stroke="#3a0d14" stroke-width="2"/><rect x="28" y="17" width="8" height="39" fill="#ffd54a" stroke="#6a4a08" stroke-width="1.5"/><path d="M32 17c-6-10-17-8-13-1 2 3 8 2 13 1zm0 0c6-10 17-8 13-1-2 3-8 2-13 1z" fill="#ffd54a" stroke="#6a4a08" stroke-width="1.5"/><text x="46" y="48" font-size="16" font-weight="900" fill="#fff3c4" stroke="#3a0d14" stroke-width="1" font-family="system-ui,sans-serif">?</text></svg>
+      <div class="wrapname">Mystery package</div><div class="wrapsub">${SIZE_NAME[sz]} · ${kind}</div><div class="price">💰${o.price}</div></div>`}
+  return _c.apply(this,arguments)}}
+// perk badges on normal cards
+{const _c=cardHTML;cardHTML=function(inst,o={}){let h=_c.apply(this,arguments);if(!inst||o.price==null||o.sold||!inst.perk128)return h;
+  const lab={ench:'Free enchant',up:'Tier above',rare:'Rare find +50%'}[inst.perk128];return h.replace(/<div class="price">/,`<div class="price perk128">${lab} · `)}}
+// detail panel for a package (touch screens / detail panel setting)
+{const _d=detailHTML;detailHTML=function(){const sel=S&&S.sel;if(usePanel()&&sel&&sel.k==='shop'&&S.merchant){const inst=S.merchant.items[sel.i];if(inst&&inst.mystery118&&!inst.sold){const d=ITEMS[inst.id],p=shopPrice110(inst);
+    return `<div class="detail floating"><button class="iconbtn dclose" data-act="closeDetail" aria-label="Close">✕</button><div class="tt"><b>Mystery package</b><div class="small">${SIZE_NAME[d.size]} · ${d.hero?'Hero item':'Neutral item'}</div><p>The item and its tier stay hidden until you buy it. Today's odds: ${oddsText()}.</p></div><div class="btns"><button class="primary" data-act="buy" ${S.gold<p?'disabled':''}>Buy (${p}g)</button></div></div>`}}
+  return _d.apply(this,arguments)}}
+const css=document.createElement('style');
+css.textContent=`.deal128{margin:8px auto 0;max-width:640px;padding:6px 12px;border:1px solid #d5ad71;border-radius:8px;background:#1a1410e6;color:#f3e3c3;font:600 13px/1.35 system-ui,sans-serif;text-align:center}
+.card.wrap128{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:repeating-linear-gradient(45deg,#5a1a24 0 8px,#6a2230 8px 16px);border-color:#ffd54a;cursor:pointer}
+.card.wrap128 .wrapbox{width:min(62%,64px);height:auto;filter:drop-shadow(0 3px 4px #000a)}.card.wrap128 .wrapname{font:800 11px/1.1 system-ui,sans-serif;color:#fff3c4;text-align:center}.card.wrap128 .wrapsub{font:600 9px/1.1 system-ui,sans-serif;color:#f0c9a0;text-align:center}
+.card .price.perk128,.card .price.deal118{background:linear-gradient(#2f7fc9,#1d4f86);color:#fff;border-color:#bfe3ff;text-shadow:0 1px 0 #0008}.card .price.deal118{background:linear-gradient(#d9453b,#8e1f2e);border-color:#ffd0a0}`;
+document.head.appendChild(css);
+})();
 function merchantScene(m=S&&S.merchant){if(m&&m.kind==='special'&&S)return MERCHANT_SCENES[m.theme]||null;if(m&&m.kind==='guest'&&S)return circleShop();if(!m||m.kind!=='hero'||!S)return null;return S.hero.id==='ichigo'?MERCHANT_SCENES.urahara:S.hero.id==='naruto'?MERCHANT_SCENES.ramen:null}
 function merchantSceneKey(m=S&&S.merchant){const c=merchantScene(m);return c?Object.keys(MERCHANT_SCENES).find(k=>MERCHANT_SCENES[k]===c)||'':''}
 function beginMerchantVisit(){const c=merchantScene();if(!c)return;const key=merchantSceneKey();S.merchantVisits=S.merchantVisits||{};const visits=Math.max(0,Number(S.merchantVisits[key])||0);S.merchantVisits[key]=visits+1;S.merchant.dialogue=(visits?c.returnGreeting:c.heroGreeting)+(c.stock&&S.merchant.tag?' '+c.stock.replace('{tag}',tagPlural(S.merchant.tag)):'');S.merchant.reactions=0}
@@ -14865,10 +14979,10 @@ function stageHTML(){
       if(c.type==='freeUp')return `<button class="choice event ev-legendary" data-act="choose" data-arg="${i}"><div class="kind">Level reward · free</div>${choiceArt({style:'ema',tone:'legendary',glyph:'forge'})}<h3>Free upgrade</h3><div class="small">Upgrade one item a tier. Doesn't use the hour.</div></button>`;
       if(c.type==='merchant'&&c.kind==='forge')return `<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Specialty Merchant</div>${shopArt(MERCHANT_SCENES.swordsmith,'forge')}<h3>Swordsmith Village Forge</h3><div class="small">Pay to upgrade your items</div></button>`;
       if(c.type==='merchant')return c.kind==='hero'
-        ?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${heroShopArt()}<h3>${esc(heroShopName())}</h3><div class="small">Hero items for your build</div></button>`
-        :c.kind==='special'&&MERCHANT_SCENES[c.theme]?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Specialty Merchant</div>${shopArt(MERCHANT_SCENES[c.theme])}<h3>${esc(MERCHANT_SCENES[c.theme].name)}</h3><div class="small"><b>${SPECIALTY[c.theme].only}</b> · ${esc(MERCHANT_SCENES[c.theme].speaker)}</div></button>`
+        ?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${heroShopArt()}<h3>${esc(heroShopName())}</h3><div class="small">${c.slice?'<b>'+esc(c.slice.label)+'</b> from your kit today':'Hero items for your build'}</div></button>`
+        :c.kind==='special'&&MERCHANT_SCENES[c.theme]?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Specialty Merchant</div>${shopArt(MERCHANT_SCENES[c.theme])}<h3>${esc(MERCHANT_SCENES[c.theme].name)}</h3><div class="small"><b>${esc(window.dealCard128?dealCard128(c.theme):SPECIALTY[c.theme].only)}</b> · ${esc(MERCHANT_SCENES[c.theme].speaker)}</div></button>`
         :c.kind==='guest'?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${shopArt(circleShop())}<h3>${esc(circleShop().name)}</h3><div class="small">${esc(circleShop().card)}${c.tag?' · '+esc(tagPlural(c.tag))+' today':''}</div></button>`
-        :`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${choiceArt({style:'keeper',glyph:'stall',a1:'#8a5a3a',a2:'#eadcc2'})}<h3>Wandering Merchant</h3><div class="small">General goods</div></button>`;
+        :`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${choiceArt({style:'keeper',glyph:'stall',a1:'#8a5a3a',a2:'#eadcc2'})}<h3>Wandering Merchant</h3><div class="small">${window.TOUGH128&&TOUGH128()?'General goods, sometimes a rare item from your kit':'General goods'}</div></button>`;
       if(c.type==='event'){const e=EVENTS[c.ev],rr=e.rarity||'common';return `<button class="choice event ev-${rr}" data-act="choose" data-arg="${i}"><div class="kind">${e.hero?S.hero.short+' story event':rr==='common'?'Event':rr==='rare'?'Rare Event':'Legendary Event'}</div>${choiceArt({style:'ema',tone:rr,glyph:EVENT_GI[e.title]||giOf(e.icon)||'scroll'})}<h3>${e.title}</h3><div class="small">Something is happening…</div></button>`}
       const m=c.mon;
       const ins=`<button class="inspect" data-act="inspect" data-arg="${i}" aria-label="Inspect ${esc(m.name)}">🔍 Inspect</button>`;
@@ -14879,7 +14993,7 @@ function stageHTML(){
   }
   if(S.phase==='merchant'){
     const M=S.merchant,rc=rerollCost();
-    return `${merchantSceneHTML()||heroStallHTML(M)}${S.day<=1?`<div class="small">${usePanel()?'Tap to inspect, or drag an item onto your board to buy it.':'Hover to inspect. Click an item to buy it, or drag it to the board slot you want.'}</div>`:''}<div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:shopPrice110(it),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
+    return `${merchantSceneHTML()||heroStallHTML(M)}${window.dealBanner128?dealBanner128(M):''}${S.day<=1?`<div class="small">${usePanel()?'Tap to inspect, or drag an item onto your board to buy it.':'Hover to inspect. Click an item to buy it, or drag it to the board slot you want.'}</div>`:''}<div class="row ${merchantScene()?'merchant-stock':'stall-counter'+heroStallClass(M)}" style="padding-top:14px">${M.items.map((it,i)=>cardHTML(it,{act:'selShop',arg:i,drag:it.sold?null:'shop',price:shopPrice110(it),sold:it.sold,sel:S.sel&&S.sel.k==='shop'&&S.sel.i===i})).join('')}</div>
     <div class="btns"><button data-act="reroll" ${S.gold<rc?'disabled':''}>🔄 Reroll (${rc}g)</button><button class="primary" data-act="cont">Leave shop</button></div>`;
   }
   if(S.phase==='event'){
@@ -14913,7 +15027,7 @@ function detailHTML(){
     extra=(twin&&inst.tier<MAX_TIER?`<div class="fusion">🔁 You have two ${TIERS[inst.tier]} copies. They merge into <b>${TIERS[inst.tier+1]}</b> ${S.day>=TIER_DAY[inst.tier+1]?'now':`on Day ${TIER_DAY[inst.tier+1]}`}.</div>`:'')+recipesFor(inst).map(r=>{const other=r.a===inst.id?r.b:r.a,ok=canFuse(inst,r);
       return `<div class="fusion">🧬 <b>Fusion:</b> ${ITEMS[inst.id].name} + ${ITEMS[other].name} → <b>${ITEMS[r.out].name}</b>${r.plus?' (+1 tier)':''} ${ok?`<button class="primary" style="margin-left:6px;padding:4px 10px" data-act="fuse" data-arg="${RECIPES.indexOf(r)}">Fuse</button>`:`<span class="small">(need ${ITEMS[other].name})</span>`}</div>`}).join('');
   }else if(sel&&sel.k==='shop'){
-    inst=S.merchant.items[sel.i];const p=price(inst.id,inst.tier);
+    inst=S.merchant.items[sel.i];const p=shopPrice110(inst);
     acts=inst.sold?'<span class="small">Sold</span>':`<button class="primary" data-act="buy" ${S.gold<p?'disabled':''}>Buy (${p}g)</button>`;
   }else if(sel&&sel.k==='reward'){
     inst=S.reward.items[sel.i];acts=`<button class="primary" data-act="take">Take this</button>`;
@@ -17543,7 +17657,7 @@ const rerollCost=()=>D().reroll?3+2*(S.merchant?S.merchant.rerolls:0)+Math.floor
 const ownedTier=id=>{let t=-1;for(const it of [...S.board,...S.stash])if(it.id===id)t=Math.max(t,it.tier);return t};
 // Claude 2026-11-19 (the owner: rerolls kept showing the same items). `seen` counts how often each item was already shown in this
 // shop visit; each slot picks among the least-shown items, so a paid reroll shows new stock until the whole pool has been seen.
-const shopItems=(pool,seen={},synergy=false)=>{const ids=[...new Set(pool)].filter(id=>ownedTier(id)<MAX_TIER),src=ids.length?ids:pool,out=[];for(let k=0;k<4;k++){const left=src.filter(id=>!out.some(o=>o.id===id)),cand=left.length?left:src,lo=Math.min(...cand.map(id=>seen[id]||0)),eligible=cand.filter(id=>(seen[id]||0)===lo);let choices=eligible;if(synergy&&k===0&&eligible.length>1){const ctx=activeMerchantContext(S.hero.id),scores=eligible.map(id=>merchantAffinity(id,S.board||[],ctx)),best=Math.max(...scores);if(best>0)choices=eligible.filter((id,i)=>scores[i]===best)}const id=pick(choices);out.push({...mkInst(id,Math.min(MAX_TIER,Math.max(rollTier(S.day),ownedTier(id)))),sold:false})}for(const o of out)seen[o.id]=(seen[o.id]||0)+1;return out};
+const shopItems=(pool,seen={},synergy=false)=>{const ids=[...new Set(pool)].filter(id=>ownedTier(id)<MAX_TIER),src=ids.length?ids:pool,out=[],hard=!!(window.TOUGH128&&TOUGH128());if(hard)synergy=false;for(let k=0;k<4;k++){const t0=hard?rollTier(S.day):-1,left=src.filter(id=>!out.some(o=>o.id===id));let cand=left.length?left:src;if(hard){const fit=cand.filter(id=>ownedTier(id)<=t0);if(fit.length)cand=fit}const lo=Math.min(...cand.map(id=>seen[id]||0)),eligible=cand.filter(id=>(seen[id]||0)===lo);let choices=eligible;if(synergy&&k===0&&eligible.length>1){const ctx=activeMerchantContext(S.hero.id),scores=eligible.map(id=>merchantAffinity(id,S.board||[],ctx)),best=Math.max(...scores);if(best>0)choices=eligible.filter((id,i)=>scores[i]===best)}const id=pick(choices);out.push({...mkInst(id,Math.min(MAX_TIER,Math.max(hard?t0:rollTier(S.day),ownedTier(id)))),sold:false})}for(const o of out)seen[o.id]=(seen[o.id]||0)+1;return out};
 const shopSeen=m=>{if(!m.seen){m.seen={};for(const it of m.items||[])m.seen[it.id]=(m.seen[it.id]||0)+1}return m.seen};
 const ACT={
   hero:id=>newRun(id),
@@ -17623,8 +17737,8 @@ const ACT={
     if(c.type==='merchant'&&c.kind==='forge'){S.event=newEvent(FORGE_EV,{forge:true});S.phase='event';return}
     if(c.type==='merchant'&&c.kind==='special'&&window.SERVICE118&&SERVICE118[c.theme]){const sv=SERVICE118[c.theme];S.event=newEvent(EVENTS.findIndex(e=>e.title===sv.ev));S.phase='event';return}
     if(c.type==='merchant'){
-      const pool=c.kind==='hero'?heroPool(S.hero.id):merchantRerollPool(c);
-      const seen=c.kind==='neutral'?(S.neutralSeen=S.neutralSeen||{}):{};S.merchant={kind:c.kind,tag:c.tag||null,theme:c.theme||null,pool,rerolls:0,seen,items:shopItems(pool,seen,c.kind==='guest'||c.kind==='special')};S.phase='merchant';beginMerchantVisit();
+      const pool=c.kind==='hero'?(window.heroShopPool128?heroShopPool128(c):heroPool(S.hero.id)):merchantRerollPool(c);
+      const seen=c.kind==='neutral'?(S.neutralSeen=S.neutralSeen||{}):{};S.merchant={kind:c.kind,tag:c.tag||null,theme:c.theme||null,slice:c.slice||null,pool,rerolls:0,seen,items:shopItems(pool,seen,c.kind==='guest'||c.kind==='special')};S.phase='merchant';beginMerchantVisit();
     }else if(c.type==='event'){
       S.event=newEvent(c.ev);S.phase='event';(S.seenEv=S.seenEv||[]).push(EVENTS[c.ev].title);
     }else{
