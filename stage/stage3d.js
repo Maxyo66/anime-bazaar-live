@@ -20,7 +20,7 @@ S3.has=fig=>!!S3.figs[fig];
 S3.active=()=>!!st;
 // ---------- mount / unmount ----------
 S3.mount=function(el,cfg){
- S3.unmount();const T=window.THREE;if(!T)return false;
+ S3.unmount();try{tagFigs()}catch(e){}const T=window.THREE;if(!T)return false;
  const cv=document.createElement('canvas');cv.className=cfg.smooth?'s3-cv s3-smooth':'s3-cv';cv.setAttribute('aria-hidden','true');el.appendChild(cv);
  const pops=document.createElement('div');pops.className='s3-pops';el.appendChild(pops);
  let R;try{R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'low-power'});R.debug.checkShaderErrors=false}catch(e){cv.remove();pops.remove();return false}
@@ -645,11 +645,11 @@ function frame(now){if(!st||!st.run)return;const s=st;if(s.last&&window.FRAMECAP
  // fast fights (2x/4x) take a few bigger sub-steps instead of one full step per speed unit, so a frame costs about the
  // same at 4x as at 1x and the stage holds 60 fps (the owner 12-12; the springs are exact for any step, timers are time-based)
  // FAST-1213 (the owner 12-13: "jitters and lags on higher speeds... extremely jumbled"): at 2x/4x the fight itself still runs
- // fast, but the stage never plays faster than S3.FASTCAP (1.5x): moves stay readable, and the stage picks which cards
- // to act out (S3.use) instead of playing everything sped up
+ // fast, but the stage plays at S3.FASTCAP (1.5x) while it keeps up: moves stay readable. ORDER-1220: every card is acted
+ // out in order now, so while cards wait the stage speeds up with the backlog (up to the fight's own speed) to keep pace
  const gs=s.cfg.speed?s.cfg.speed():1;s.fast=gs>1.01;
  const sp=gs*(s.slow||1);
- if(sp>0){if(s.stop>0)s.stop-=real;else{const rate=1+Math.min(1,Math.max(0,(S3.backlog()-1)/2)),k=s.fast?Math.min(S3.FASTCAP,1.2*rate)*(s.slow||1):sp*rate,n=Math.min(3,Math.max(1,Math.ceil(real*k/.034))),dt=real*k/n;for(let i=0;i<n;i++)step(dt)}}
+ if(sp>0){if(s.stop>0)s.stop-=real;else{const bl=S3.backlog(),rate=1+Math.min(3,Math.max(0,bl-2)*.8),k=s.fast?Math.min(gs*1.25,S3.FASTCAP*rate)*(s.slow||1):sp*Math.min(3,rate),n=Math.min(3,Math.max(1,Math.ceil(real*k/.034))),dt=real*k/n;for(let i=0;i<n;i++)step(dt)}}
  s.cam.position.copy(s.camBase);if(s.shake>0&&!s.rm){const a=s.shake*s.unit;s.cam.position.addScaledVector(s.camRight,(Math.random()-.5)*2*a).addScaledVector(s.camUp,(Math.random()-.5)*2*a);s.shake=Math.max(0,s.shake-real*14)}
  lookCam(s,real);
  // idle stage (nothing flying, nobody moving) redraws at 30 fps; any action goes back to full rate
@@ -1169,16 +1169,30 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  if(me.next&&me.next.id===id)me.next=null;
  // a close attack starts from wherever he is (right after another one, or part way through a hop back: the hop just
  // stops there and he goes straight in); its own run-in measures from that spot
+ // ORDER-1220: a move that first hops home claims its turn now (sets act for the hop + move), so the other fighter's
+ // queued card can't slip in during the hop and start mid-flight
+ const claim=dl=>{const mt=S3.meta[id],m0=typeof mt==='function'?null:mt;if(!m0||m0.k!=='quick')me.act={id,at:s.t,land:s.t+dl+md,end:s.t+dl+Math.max(md+.3,((m0&&m0.len)||1.4)*.8)}};
  const close=!!S3.close[id]&&onSide(me);
  if(close){if(me.hop){me.hop=null;me.vel.set(0,0,0)}}
  // anything else: still away from his spot when the move starts: jump straight back first, then begin (those moves
  // measure from home); already hopping back: let the hop land first instead of snapping to its end
- else if(me.hop){const r=me.hop.d-me.hop.t;if(r>.03){s.K.at(r+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return r+.01+md}me.pos.copy(me.hop.to);me.hop=null}
+ else if(me.hop){const r=me.hop.d-me.hop.t;if(r>.03){claim(r+.01);s.K.at(r+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return r+.01+md}me.pos.copy(me.hop.to);me.hop=null}
  // (the hop takes longer the further it goes: a flat .22 s hop carried a fighter left behind the foe by a dash 6 m home
  // in a few frames, which read as teleporting back and forth - the owner 12-14, Shinra vs Ichigo)
- else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
+ else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);claim(hd+.01);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
  {const mt=S3.meta[id],m0=typeof mt==='function'?null:mt;if(!m0||m0.k!=='quick')me.act={id,at:s.t,land:s.t+md,end:s.t+Math.max(md+.3,((m0&&m0.len)||1.4)*.8)}} // TURNS-1219
  if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
+// SHORTCAST-1220 (the owner 12-20 wants every card to cast, in order; a 2x/4x fight fires cards faster than full animations
+// can be acted out one at a time): at 2x/4x a card that would have to wait its turn plays a short cast instead of
+// queueing (or, before, being skipped): the caster throws a quick gesture and a bolt in the card's colour hits the foe
+// (no card picture over the head: the owner 12-20 "dont show the cards on their head that adds waaay more clutter"). Short casts follow each other CASTGAP apart in firing order and never move the
+// fighters, so the turn-taking look of full moves stays clean. The colour comes from the game (STG.play: o.color).
+const CASTGAP=.32;
+function shortCast(s,me,foe,o,id){S3.castN=(S3.castN||0)+1;const K=s.K,col=o.color||'#ffe9a8';
+ if(!(me.act&&s.t<me.act.end))K.pose(me,{aR:-1.35,aL:-.3},.32);
+ const from=K.hand(me),to=foe.pos.clone().add(K.V(0,(foe.h||1.8)*.55,0)),b=K.glow(.13,col,.95);b.position.copy(from);
+ K.at(.12,()=>{K.fly(b,from,to,.22,.15,()=>{const fl=K.glow(.35,col,.8);fl.position.copy(to);K.add(fl,e=>{const k=e.t/.25;fl.scale.setScalar(1+k*1.6);fl.material.opacity=.8*(1-k);return k<1});K.impact(.04,.06);if(!foe.flags.gone)K.knock(foe,.5)})});
+ return .34}
 S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
  if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
  // the same card firing again right away (two copies on the board, multi-shot cards) joins the move already on its way
@@ -1202,23 +1216,30 @@ S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];c
   const j=me.helpLive.find(h=>h.until>at&&h.chars.some(c=>hc.includes(c)));if(j)return Math.max(0,j.land-s.t);
   }
  const addHelp=at=>{if(hc.length)me.helpLive.push({id,chars:hc,until:at+(m.len||1.4),land:at+(m.d||0)})};
- if(m.k==='quick'){if(s.fast){if(s.t-(me.quickAt||-9)<FASTQUICK)return 0;me.quickAt=s.t}addHelp(s.t);const d=runMove(mv,me,foe,{...o,busy:busy>0},id);me.lastUse={id,at:s.t,land:s.t+d};(me.playing||(me.playing={}))[id]={end:s.t+Math.max(m.len||1.4,(m.d||0)+.5),land:s.t+d};return d}
+ if(m.k==='quick'){if(s.fast&&s.t-(me.quickAt||-9)<FASTQUICK){
+  // ORDER-1220: a flourish too soon after the last one waits its turn instead of being skipped
+  const at=me.quickAt+FASTQUICK;me.quickAt=at;addHelp(at);(me.playing||(me.playing={}))[id]={end:at+Math.max(m.len||1.4,(m.d||0)+.5),land:at+(m.d||0)};K.at(at-s.t,()=>{if(st===s&&s.winAt==null)runMove(mv,me,foe,{...o,busy:true},id)});return Math.min(at-s.t,MAXWAIT)+(m.d||0)}
+  if(s.fast)me.quickAt=s.t;addHelp(s.t);const d=runMove(mv,me,foe,{...o,busy:busy>0},id);me.lastUse={id,at:s.t,land:s.t+d};(me.playing||(me.playing={}))[id]={end:s.t+Math.max(m.len||1.4,(m.d||0)+.5),land:s.t+d};return d}
  let start=s.t+busy;if(m.k==='big')start=Math.max(start,s.bigUntil||0);
+ if(s.fast&&start-s.t>.6&&!o.noShort){const at=Math.max(s.t,(me.castAt||-9)+CASTGAP);me.castAt=at;addHelp(at);const land=at+.34;(me.playing||(me.playing={}))[id]={end:at+.9,land};
+  if(at<=s.t+.001){shortCast(s,me,foe,o,id);return .34}K.at(at-s.t,()=>{if(st===s&&s.winAt==null)shortCast(s,me,foe,o,id)});return land-s.t} // SHORTCAST-1220
  // fast fights: wait for the other fighter's move too (turns), and nothing else may be waiting already
  // (the other side's move only has to have landed its hit: its follow-through and hop home may overlap the next one)
  if(s.fast)start=Math.max(start,Math.min(foe.busy||0,foe.lastUse?foe.lastUse.land+.2:0));const wait=start-s.t;
- // two cards waiting on one fighter: only one of them is staged (the owner 12-12: "if two skills queue then only one plays",
- // less clutter); the extra card's numbers still pop with a small flinch
- const fastSkip=s.fast&&(wait>(m.k==='big'?FASTWAIT_BIG:FASTWAIT)||(wait>.02&&Math.max(me.pend||0,foe.pend||0)>s.t));
- if(wait>MAXWAIT||fastSkip||(wait>.02&&(me.pend||0)>s.t)){K.pose(me,{aR:-1.4},.3);return Math.min(wait,.2)}
+ // ORDER-1220 (the owner 12-20: "some queued skills wont get casted... make sure that everything casts in order of the first
+ // cooldown up"; he chose every card, in order): no card is dropped any more, however long it waits. Each waits its turn
+ // behind the cards before it (start = when this fighter's queue frees up), and the stage plays faster while cards are
+ // waiting (frame(): catch-up grows with the backlog), so it keeps pace with the fight instead of skipping cards. This
+ // replaces the old MAXWAIT / fast-fight skips (12-12 "only one plays", 12-13 calm show); same card twice and the same
+ // friend still join (HELPJOIN/SAMEJOIN). Its numbers pop when it lands, but never more than MAXWAIT behind the fight.
  addHelp(start);
- if(wait>.02){me.pend=start;me.next={id,at:start,close:!!S3.close[id]}}
+ if(wait>.02){me.pend=Math.max(me.pend||0,start);if(!(me.next&&me.next.at>s.t&&me.next.at<start))me.next={id,at:start,close:!!S3.close[id]}}
  const len=m.len||1.4;me.busy=start+len;
  // big and long moves: the camera leans toward where the move is headed while it plays (LOOK-1213)
  if((m.k==='big'||len>=1.9)&&s.look&&!(S3.CLOSE[id]&&!(me.closeSeen&&me.closeSeen[id]))){s.look.from=start;s.look.until=start+len;s.look.to=foe.pos.clone().sub(me.pos)}
 me.lastUse={id,at:s.t,land:start+(m.d||0)};(me.playing||(me.playing={}))[id]={end:start+Math.max(len,(m.d||0)+.5),land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
  if(wait<.02&&!hitting(s,me,foe))return runMove(mv,me,foe,o,id);
- if(!(me.pend>s.t))me.pend=Math.max(start,s.t+.001);const until=s.t+(s.fast?FASTWAIT_BIG:MAXWAIT);K.at(Math.max(0,wait),()=>{if(st===s)gate(s,mv,me,foe,o,id,until)});return Math.max(wait,.05)+(m.d||0)};
+ if(!(me.pend>s.t))me.pend=Math.max(start,s.t+.001);const until=start+(s.fast?FASTWAIT_BIG:MAXWAIT);K.at(Math.max(0,wait),()=>{if(st===s)gate(s,mv,me,foe,o,id,until,start)});return Math.min(Math.max(wait,.05),MAXWAIT)+(m.d||0)};
 // TURNS-1219 (the owner 12-19: "sometimes it seems like the enemy doesnt wait for the attack to finish fully hitting them before
 // starting theirs", and an enemy dash during his tracking attack "looks like a jumbled mess"). At every speed, a move waits
 // while the other fighter's move is still hitting: until that move's first hit has landed, and then as long as hits keep
@@ -1226,10 +1247,17 @@ me.lastUse={id,at:s.t,land:start+(m.d||0)};(me.playing||(me.playing={}))[id]={en
 // A move only ever waits on one that is actually playing (never on another waiting move); past the usual wait limit it is
 // not acted out, like any card that waits too long; self-buff flourishes (k:'quick') never wait.
 function hitting(s,me,foe){const a=foe&&foe.act;if(!a||s.t>=a.end||foe.flags.gone)return false;return s.t<a.land+.15||s.t-(me.hitAt||-9)<.3||s.t-(s.impactAt||-9)<.3}
-function gate(s,mv,me,foe,o,id,until){if(hitting(s,me,foe)){if(s.t<until){s.K.at(.05,()=>{if(st===s)gate(s,mv,me,foe,o,id,until)});return}
-  // waited as long as a card may: like any card past the wait limit it isn't acted out (its numbers still pop with a flinch)
-  me.pend=0;if(me.busy>s.t)me.busy=s.t;s.K.pose(me,{aR:-1.4},.3);return}
- const late=Math.max(0,s.t-(me.pend||s.t));if(late>0){if(me.busy)me.busy+=late;if(me.lastUse&&me.lastUse.id===id)me.lastUse.land+=late}me.pend=0;runMove(mv,me,foe,o,id)}
+// is a figure of one of these characters on stage now? (figure builds are tagged with their name: tagFigs)
+function helperOut(s,chars){for(const R of [s.scene,s.fxRoot])if(R)for(const o of R.children){const n=o.userData&&o.userData.figName;if(n&&o.visible!==false&&chars.includes(n.replace(/\d+$/,'')))return true}return false}
+function tagFigs(){for(const k in S3.figs){const d=S3.figs[k];if(!d||d.__tag||typeof d.build!=='function')continue;const b0=d.build;d.build=function(...a){const o=b0.apply(this,a);if(o&&o.userData)o.userData.figName=k;return o};d.__tag=1}}
+function gate(s,mv,me,foe,o,id,until,start){if(s.winAt!=null)return; // the fight is won: queued cards stop (the finisher plays)
+ // ORDER-1220: waits while the other fighter's move is still hitting, and while this fighter's own earlier card is still
+ // being acted out (a card ahead of it in the queue that started late); past the wait limit it plays anyway, never skipped
+ const own=me.act&&s.t<me.act.end&&me.act.at<s.t-.001;
+ // ...and while the friend or summon it brings is still on stage from an earlier card (still leaving), so two never stand side by side
+ const hc=S3.helpChars(id),friendOut=hc.length&&helperOut(s,hc);
+ if((hitting(s,me,foe)&&s.t<until+6)||(own&&s.t<until+3)||(friendOut&&s.t<until+3)){s.K.at(.05,()=>{if(st===s)gate(s,mv,me,foe,o,id,until,start)});return}
+ const late=Math.max(0,s.t-(start!=null?start:(me.pend||s.t)));if(late>.001){if(me.busy)me.busy+=late;if(me.lastUse&&me.lastUse.id===id)me.lastUse.land+=late}if(!(me.pend>s.t+.001))me.pend=0;runMove(mv,me,foe,o,id)}
 S3.meta={};
 // which friend/summon characters a move brings on stage (HELPJOIN-1220): read once from the move's own code. A move that
 // calls spawn/summon/enter/friend brings the figures it names ('mako2', a list like [['eld',1],['gunther',-1]], or numbered extras 'goon'+i).
@@ -1292,7 +1320,7 @@ function defaultWin(K,me){K.pose(me,{aR:-2.9,aRf:-.2,look:.15})}
 // S3.finish[fig](K,winner,loser) (stage/finishers.js): the hero's signature finishing blow - it sends the loser flying
 // itself and returns how long it runs before the win pose; without one the loser is simply flung off the stage
 S3.finish={};
-S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;if(st.closeEnd)st.closeEnd();const s=st,K=s.K,me=s.f[key],foe=K.other(me);const wait=Math.min(2,S3.backlog());
+S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;if(st.closeEnd)st.closeEnd();st.winAt=st.t;const s=st,K=s.K,me=s.f[key],foe=K.other(me);const wait=Math.min(2,S3.backlog());
  // a hero beating a Calamity boss gets that hero's own calamity finisher (stage/calamity.js), and a same-show pair its
  // canon one ('hero>boss'); a same-show canon pair of normal fights may have one too (S3.finish['frieren>aura']);
  // everyone else plays their usual finisher

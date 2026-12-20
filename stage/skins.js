@@ -10,7 +10,7 @@
 // recolour: every mesh under the figure (or under the named bones) whose colour is a key of map takes the new colour
 function rc(o,b,map,only){const roots=only?only.map(k=>b[k]).filter(Boolean):[o];const seen=new Set();
  for(const R of roots)R.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color||seen.has(m))return;seen.add(m);const h=m.material.color.getHex();if(!(h in map))return;
-  const mt=m.material.clone();mt.color.setHex(map[h]);if(mt.userData)mt.userData.own=1;m.material=mt})}
+  const mt=m.material.clone();mt.color.setHex(map[h]);if(mt.userData){mt.userData.own=1;/* SKINFIX-1220: the lighting pass (rimSweep) rebuilds toon materials from abKey, so it must name the new colour or the restyle reverts */if(mt.userData.abKey!=null)mt.userData.abKey=map[h]}m.material=mt})}
 // local box of a bone's own meshes (not its child bones)
 function lbox(b,k){const T=THREE,bone=b[k],bx=new T.Box3(),tmp=new T.Box3();if(!bone)return null;const bones=new Set(Object.values(b));
  const walk=(n,M)=>{for(const c of n.children){if(bones.has(c))continue;c.updateMatrix();const MM=M.clone().multiply(c.matrix);if(c.isMesh&&c.geometry){c.geometry.computeBoundingBox();tmp.copy(c.geometry.boundingBox).applyMatrix4(MM);bx.union(tmp)}walk(c,MM)}};
@@ -345,6 +345,29 @@ Object.assign(SK,{
    const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3());
     /* red rims round the eyes */for(const sd of [-1,1])b.head.add(K.box(.07,.012,.012,0xc8202a,c.x+sd*.065,c.y+s.y*.12,hd.max.z+.004));
     /* the long mane of spikes down his back */for(let i=0;i<4;i++){const sp=K.cone(.09,.42,HR,c.x+(i-1.5)*.07,hd.min.y-.05,hd.min.z-.06,4);sp.rotation.x=Math.PI-.25;b.head.add(sp)}}
-   flameAura(K,o,b,0xd8302a,0xffc040,{op:.11,sp:.9})})
+   flameAura(K,o,b,0xd8302a,0xffc040,{op:.11,sp:.9})}),
+ // ---------- PASS-S5-1220: Bazaar Pass Season 5 "Bonds" (re-tuned to the owner's art picks, 2026-12-20) ----------
+ // Gear 4 Boundman (Dressrosa vs Doflamingo): the stage's Gear Fourth figure is Boundman already
+ luffy_boundman:F('luffy','luffy_g4'),
+ // Debt-Ridden Denji (Chainsaw Man ep 1, the owner's pick): the worn olive-brown coat hanging open over a dark tank top,
+ // dark work trousers, and the black eyepatch over his right eye
+ denji_ragged:M('denji',(K,o,b)=>{const CO=0x6a5e3e,TK=0x3a3a3e,DP=0x2e2c28;rc(o,b,{0xf4f2ee:TK,0xd8d4cc:TK,0x18181c:TK},['body']);rc(o,b,{0xf4f2ee:CO,0xd8d4cc:0x5a5034},['aR','aL','aRf','aLf']);rc(o,b,{0x1c1c22:DP},['lL','lR','lLk','lRk']);
+   coat(K,b,CO,{len:.42,trim:0x5a5034});const hd=lbox(b,'head');
+   if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3());b.head.add(K.box(.09,.075,.016,0x101012,c.x-.065,c.y+s.y*.1,hd.max.z+.008))}}),
+ // Garden Party Maomao (Apothecary Diaries, the owner's pick): dressed up by the Jade Pavilion ladies - a pink robe over a white
+ // inner top, pale green collar and sash, gold hairpins with dangling ornaments
+ maomao_garden:M('maomao',(K,o,b)=>{rc(o,b,{0x9ccc98:0xe0809e,0xc8e8c0:0xe0809e,0xd8d4c8:0xe0809e,0xf0eee6:0xf0b0c4,0x4e7468:0xc0587a,0x3e6458:0xb8e890,0x2e4a44:0xd8a040});const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());/* the white inner top under a pale green collar */b.body.add(K.box(s.x*.34,s.y*.42,.014,0xf6f6f2,c.x,bx.max.y-s.y*.3,bx.max.z+.008),K.box(s.x*.5,.05,.016,0xb8e890,c.x,bx.max.y-s.y*.1,bx.max.z+.01))}const hb=lbox(b,'head');
+   if(hb){const cx=(hb.min.x+hb.max.x)/2,cz=(hb.min.z+hb.max.z)/2;for(const sd of [-1,1])b.head.add(K.box(.03,.03,.22,0xe8c050,cx+sd*.09,hb.max.y-.03,cz),K.box(.035,.09,.035,0xf4e0a0,cx+sd*.12,hb.max.y-.1,cz+.08),K.box(.06,.05,.05,0xf48aa8,cx+sd*.1,hb.max.y-.01,cz+.1))}
+   robeSleeves(K,b,0xe0809e,0xb8e890);sashBow(K,b,0xb8e890)}),
+ // Jujutsu Kaisen 0 Gojo: the black blindfold swapped for white bandages wound round his eyes and head
+ gojo_jjk0:M('gojo',(K,o,b)=>{show(b,'eyes',false);show(b,'shades',false);rc(o,b,{0x0b0b0e:0xf2f0ea},['blind']);const hd=lbox(b,'head');
+   if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3());/* a second, slightly tilted wrap below the first, and loose ends at the back */const w=K.box(s.x+.05,.05,s.z+.05,0xe4e0d6,c.x,c.y+s.y*.02,c.z);w.rotation.z=.06;b.head.add(w);
+    for(const sd of [-1,1]){const e=K.box(.04,.16,.02,0xe4e0d6,c.x+sd*.04,c.y-s.y*.05,hd.min.z-.03);e.rotation.z=sd*.25;b.head.add(e)}}}),
+ // Six Paths Sage Mode (vs Madara): the golden Six Paths cloak with the black magatama round the collar, and the
+ // nine black Truth-Seeking Orbs floating in a ring behind his back
+ naruto_sixpaths:F('naruto','naruto_kcm',{on:'naruto_kcm',mod:(K,o,b)=>{rc(o,b,{0xffe070:0xffd040,0xffd860:0xf8c030,0xf08a1a:0x1a1a1e});const bx=lbox(b,'body');
+   if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());/* magatama ring round the collar */for(let i=0;i<6;i++){const a=i/6*Math.PI*2;b.body.add(K.ball(.025,0x141418,c.x+Math.cos(a)*s.x*.3,bx.max.y-.08+Math.sin(a)*.05,bx.max.z+.02,0))}
+    /* the Truth-Seeking Orbs */const R=s.x*.95;for(let i=0;i<9;i++){const a=Math.PI*(.1+.8*i/8);const q=K.ball(.07,0x0c0c10,c.x+Math.cos(a)*R,bx.max.y+.08+Math.sin(a)*R*.55,bx.min.z-.18,1);q.castShadow=false;b.body.add(q)}}
+   flameAura(K,o,b,0xffc020,0xfff6c0,{op:.1,sp:.9,pts:7})}})
 });
 })();
