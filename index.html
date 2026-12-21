@@ -1494,7 +1494,7 @@ body.u17-col:not(.u17-still) .cgrid:not(.wide) .ctile:hover .cprev > *{transform
 <div id="insmark"></div>
 <div id="toast"></div>
 <script>/* LOADSPEED-1209: sound bank loads after the first screen (or earlier if a sound needs it) */
-window.AB_BANK=new Promise(r=>{let s=null;window.AB_BANK_GO=()=>{if(s)return;if(window.CUSTOM_AUDIO_BANK)return r();s=document.createElement("script");s.src="audio/bank.js";s.onload=s.onerror=()=>r();document.head.appendChild(s)};addEventListener("load",()=>setTimeout(window.AB_BANK_GO,200))});</script>
+</script>
 <script>/* NOSELECT-1213: block page highlighting (drag-select, double/triple-click, Ctrl+A) and native drags of
    text/images, so a stray selection can never hijack drag & drop. Text boxes keep normal selecting, typing and Ctrl+A. */
 (()=>{const editable=t=>!!(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"]),.selectable'));
@@ -13160,7 +13160,7 @@ for(const e of EVENTS){if(CHAIN.includes(e.title))continue;const o=e.opts;e.opts
 })();
 
 // ================= audio (synthesized, no files) =================
-const AUDIO={ctx:null,master:null,music:null,sfxOn:store.get('abSfx',true),musicOn:store.get('abMusic',false),last:{}};
+const AUDIO={ctx:null,master:null,music:null,sfxOn:store.get('abSfx',true),musicOn:store.get('abMusic',true),last:{}};
 function ac(){
   if(!AUDIO.ctx){try{const C=window.AudioContext||window.webkitAudioContext;AUDIO.ctx=new C();AUDIO.master=AUDIO.ctx.createGain();AUDIO.master.gain.value=.5;AUDIO.master.connect(AUDIO.ctx.destination);
     AUDIO.music=AUDIO.ctx.createGain();AUDIO.music.gain.value=SET.musicVol/100;AUDIO.music.connect(AUDIO.master);
@@ -13208,33 +13208,110 @@ function sfxDest(){const base=AUDIO.sfxGain||AUDIO.master,p=AUDIO.curPan||0;if(!
 function sidePan(side){try{if(side&&STG.on&&window.STAGE3D&&STAGE3D.screenX){const x=STAGE3D.screenX(side.key);if(x!=null)return Math.max(-.6,Math.min(.6,x*.75))}}catch(e){}return 0}
 function sfx(n,pan=0){
   if(!AUDIO.sfxOn||!AUDIO.ctx||!SFX[n])return;
-  const now=performance.now();if(now-(AUDIO.last[n]||0)<45)return;AUDIO.last[n]=now;AUDIO.curPan=pan;try{SFX[n]()}finally{AUDIO.curPan=0}
+  const now=performance.now();if(now-(AUDIO.last[n]||0)<45)return;AUDIO.last[n]=now;
+  if((n==='win'||n==='lose')&&musicSting(n==='win'?'victory':'defeat'))return void buzz([30,50,70]);
+  AUDIO.curPan=pan;try{if(!sndPlay('sfx/'+n,SND.gain[n]??.5))SFX[n]()}finally{AUDIO.curPan=0}
   if(n==='crit'){stageDuck(.45);buzz(30)}else if(n==='win'||n==='lose')buzz([30,50,70]);
 }
-// Procedural pentatonic loop: calmer in the bazaar, faster with hi-hats during fights
-const MUS={timer:null,next:0,step:0,prog:[57,53,55,52],scale:[0,3,5,7,10,12]};
-const midi=m=>440*Math.pow(2,(m-69)/12);
-function startMusic(){
-  if(MUS.timer||!AUDIO.musicOn||!ac())return;
-  MUS.next=AUDIO.ctx.currentTime+.1;
-  MUS.timer=setInterval(()=>{
-    const c=AUDIO.ctx,fight=SCREEN==='combat',beat=fight?.16:.22;
-    while(MUS.next<c.currentTime+.35){
-      const b=MUS.step%16,root=MUS.prog[Math.floor(MUS.step/16)%4],t=Math.max(0,MUS.next-c.currentTime);
-      if(b%4===0)tone(midi(root-12),beat*3.5,'triangle',.06,0,t,AUDIO.music);
-      if(b%8===4)tone(midi(root-5),beat*2,'triangle',.035,0,t,AUDIO.music);
-      if(Math.random()<(fight?.7:.45))tone(midi(root+12+MUS.scale[Math.floor(Math.random()*MUS.scale.length)]),beat*1.4,'sine',.03,0,t,AUDIO.music);
-      if(fight&&b%2===0)noise(.05,b%4===0?.05:.02,6000,t,'highpass',AUDIO.music);
-      MUS.next+=beat;MUS.step++;
-    }
-  },100);
+// SOUND-1220 (the owner 12-19/20: "we also need to do a music and sound overhaul ... its pretty bad right now"; he picked the
+// first "keyboard" version 12-20 over the orchestra one). Everything here is original: music written for the game and played
+// with the FluidR3 instrument set (MIT licence; tools/sound/compose_keyboard.py), sound effects and attack sounds built for it. Files are fetched after the first click,
+// never before the first screen; until one has loaded the old synth sound plays in its place (and when a file can't load).
+const SND={buf:{},loading:{},primed:false,
+ // the literal paths also tell the playtest packager which files to ship
+ FILES:['audio/sfx/hit.mp3','audio/sfx/hit_2.mp3','audio/sfx/hit_3.mp3','audio/sfx/crit.mp3','audio/sfx/crit_2.mp3','audio/sfx/crit_3.mp3',
+  'audio/sfx/shield.mp3','audio/sfx/shield_2.mp3','audio/sfx/shield_3.mp3','audio/sfx/heal.mp3','audio/sfx/heal_2.mp3',
+  'audio/sfx/heal_3.mp3','audio/sfx/burn.mp3','audio/sfx/burn_2.mp3','audio/sfx/burn_3.mp3','audio/sfx/poison.mp3','audio/sfx/poison_2.mp3',
+  'audio/sfx/poison_3.mp3','audio/sfx/freeze.mp3','audio/sfx/freeze_2.mp3','audio/sfx/freeze_3.mp3','audio/sfx/buy.mp3',
+  'audio/sfx/buy_2.mp3','audio/sfx/buy_3.mp3','audio/sfx/sell.mp3','audio/sfx/sell_2.mp3','audio/sfx/sell_3.mp3','audio/sfx/click.mp3',
+  'audio/sfx/click_2.mp3','audio/sfx/click_3.mp3','audio/sfx/drop.mp3','audio/sfx/drop_2.mp3','audio/sfx/drop_3.mp3','audio/sfx/merge.mp3',
+  'audio/sfx/merge_2.mp3','audio/sfx/merge_3.mp3','audio/sfx/level.mp3','audio/sfx/level_2.mp3','audio/sfx/level_3.mp3',
+  'audio/sfx/storm.mp3','audio/sfx/storm_2.mp3','audio/sfx/storm_3.mp3','audio/music/bazaar.mp3','audio/music/fight.mp3',
+  'audio/music/boss.mp3','audio/music/victory.mp3','audio/music/defeat.mp3','audio/atk/slash.mp3','audio/atk/slash_2.mp3',
+  'audio/atk/slash_3.mp3','audio/atk/punch.mp3','audio/atk/punch_2.mp3','audio/atk/punch_3.mp3','audio/atk/beam.mp3','audio/atk/beam_2.mp3',
+  'audio/atk/beam_3.mp3','audio/atk/orb.mp3','audio/atk/orb_2.mp3','audio/atk/orb_3.mp3','audio/atk/fire.mp3','audio/atk/fire_2.mp3',
+  'audio/atk/fire_3.mp3','audio/atk/water.mp3','audio/atk/water_2.mp3','audio/atk/water_3.mp3','audio/atk/lightning.mp3',
+  'audio/atk/lightning_2.mp3','audio/atk/lightning_3.mp3','audio/atk/ice.mp3','audio/atk/ice_2.mp3','audio/atk/ice_3.mp3',
+  'audio/atk/wind.mp3','audio/atk/wind_2.mp3','audio/atk/wind_3.mp3','audio/atk/earth.mp3','audio/atk/earth_2.mp3','audio/atk/earth_3.mp3',
+  'audio/atk/gravity.mp3','audio/atk/gravity_2.mp3','audio/atk/gravity_3.mp3','audio/atk/explosion.mp3','audio/atk/explosion_2.mp3',
+  'audio/atk/explosion_3.mp3','audio/atk/blood.mp3','audio/atk/blood_2.mp3','audio/atk/blood_3.mp3','audio/atk/bite.mp3',
+  'audio/atk/bite_2.mp3','audio/atk/bite_3.mp3','audio/atk/whip.mp3','audio/atk/whip_2.mp3','audio/atk/whip_3.mp3','audio/atk/poison.mp3',
+  'audio/atk/poison_2.mp3','audio/atk/poison_3.mp3','audio/atk/dark.mp3','audio/atk/dark_2.mp3','audio/atk/dark_3.mp3','audio/atk/holy.mp3',
+  'audio/atk/holy_2.mp3','audio/atk/holy_3.mp3','audio/atk/chainsaw.mp3','audio/atk/chainsaw_2.mp3','audio/atk/chainsaw_3.mp3',
+  'audio/atk/gun.mp3','audio/atk/gun_2.mp3','audio/atk/gun_3.mp3','audio/atk/bow.mp3','audio/atk/bow_2.mp3','audio/atk/bow_3.mp3',
+  'audio/atk/stretch.mp3','audio/atk/stretch_2.mp3','audio/atk/stretch_3.mp3','audio/atk/heal.mp3','audio/atk/heal_2.mp3',
+  'audio/atk/heal_3.mp3','audio/atk/shield.mp3','audio/atk/shield_2.mp3','audio/atk/shield_3.mp3','audio/atk/powerup.mp3',
+  'audio/atk/powerup_2.mp3','audio/atk/powerup_3.mp3','audio/atk/summon.mp3','audio/atk/summon_2.mp3','audio/atk/summon_3.mp3',
+  'audio/atk/food.mp3','audio/atk/food_2.mp3','audio/atk/food_3.mp3','audio/atk/gadget.mp3','audio/atk/gadget_2.mp3',
+  'audio/atk/gadget_3.mp3'],
+ // loudness of each recorded sound effect next to the others (the files are loudness-matched as a set)
+ gain:{hit:.5,crit:.75,shield:.4,heal:.42,burn:.45,poison:.42,freeze:.42,buy:.5,sell:.5,click:.28,drop:.42,merge:.55,level:.55,storm:.65}};
+function sndLoad(key){
+ if(SND.buf[key])return Promise.resolve(SND.buf[key]);if(SND.loading[key])return SND.loading[key];if(!AUDIO.ctx)return Promise.resolve(null);
+ const c=AUDIO.ctx;return SND.loading[key]=fetch('audio/'+key+'.mp3').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()})
+  .then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(b=>SND.buf[key]=b).catch(()=>null);
 }
-function stopMusic(){clearInterval(MUS.timer);MUS.timer=null}
-document.addEventListener('pointerdown',()=>{if(ac()&&AUDIO.musicOn&&SCREEN!=='lab')startMusic()},{capture:true});
+function sndPrime(){
+ if(SND.primed||!AUDIO.ctx)return;SND.primed=true;
+ for(const f of SND.FILES){const k=f.slice(6,-4);if(k.startsWith('sfx/'))sndLoad(k)}
+ musicUpdate();
+ setTimeout(()=>{for(const f of SND.FILES){const k=f.slice(6,-4);if(!k.startsWith('sfx/'))sndLoad(k)}},1200);
+}
+// Sound effects and attack sounds have 3 versions each (sfx/hit, sfx/hit_2, sfx/hit_3): pick a loaded one at random,
+// (round 4, the owner's picks 12-20: Helton Yan's anime/JRPG packs, CC BY 4.0, credited in Settings > Credits; tools/sound/anime/)
+// never the same one twice in a row, so repeated hits don't sound copy-pasted (SOUND-1220 round 3, the owner 12-20).
+SND.last={};
+function sndVariant(key){
+ if(!/^(sfx|atk)\//.test(key))return key;
+ const opts=[key,key+'_2',key+'_3'].filter(k=>SND.buf[k]);if(opts.length<2)return opts[0]||key;
+ const pool=opts.filter(k=>k!==SND.last[key]);const k=pool[Math.floor(Math.random()*pool.length)];SND.last[key]=k;return k;
+}
+// play a loaded recording; false when it isn't loaded yet (the caller falls back to the synth)
+function sndPlay(key,vol=.5,dest,maxDur){
+ key=sndVariant(key);const b=SND.buf[key],c=AUDIO.ctx;if(!b||!c)return false;
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=vol;s.connect(g);g.connect(dest||sfxDest());const t=c.currentTime;
+ if(maxDur&&maxDur<b.duration){const d=Math.max(.05,maxDur);g.gain.setValueAtTime(vol,t+Math.max(0,d-.05));g.gain.linearRampToValueAtTime(0,t+d);s.start(t);s.stop(t+d+.02)}
+ else s.start(t);
+ s.onended=()=>{try{s.disconnect();g.disconnect()}catch(e){}};return s;
+}
+// Music: a bazaar theme in the shop and menus, a fight theme in fights, a boss theme for bosses and calamities, a short win or
+// loss sting when a fight ends; tracks cross-fade when the screen changes. The loops are cut so they repeat without a gap.
+const MUS={want:null,cur:null,src:null,gain:null,hold:0};
+function musicWanted(){
+ if(SCREEN==='lab')return null;
+ if(SCREEN==='combat'&&typeof F!=='undefined'&&F&&!F.over){const k=F.stat&&F.stat.kind;return k==='boss'||k==='calamity'?'boss':'fight'}
+ return 'bazaar';
+}
+function musicUpdate(){
+ if(!AUDIO.ctx)return;if(!AUDIO.musicOn){if(MUS.src)musicFade(null);MUS.want=null;return}
+ if(performance.now()<MUS.hold)return; // let a win/loss sting finish before the bazaar theme comes back
+ const w=musicWanted();if(w===MUS.want)return;MUS.want=w;
+ if(!w){musicFade(null);return}
+ sndLoad('music/'+w).then(b=>{if(MUS.want===w&&b&&AUDIO.musicOn&&MUS.cur!==w)musicFade(b,w)});
+}
+function musicFade(b,name,inT=1.6){
+ const c=AUDIO.ctx;if(!c)return;const t=c.currentTime;
+ if(MUS.src){const {src,gain}=MUS;try{gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(gain.gain.value,t);gain.gain.linearRampToValueAtTime(0,t+1.1)}catch(e){}
+  setTimeout(()=>{try{src.stop();src.disconnect();gain.disconnect()}catch(e){}},1300);MUS.src=MUS.gain=null;MUS.cur=null}
+ if(!b)return;
+ const s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+inT);s.connect(g);g.connect(AUDIO.music);s.start(t);
+ MUS.src=s;MUS.gain=g;MUS.cur=name;
+}
+// win / loss sting: the fight music fades out under it; it plays on the music volume (or the sound volume when music is off)
+function musicSting(name){
+ const b=SND.buf['music/'+name];if(!b||!AUDIO.ctx||!AUDIO.sfxOn&&!AUDIO.musicOn)return false;
+ if(MUS.src)musicFade(null);MUS.want=null;MUS.hold=performance.now()+b.duration*1000*.8;
+ sndPlay('music/'+name,AUDIO.musicOn?1:.5,AUDIO.musicOn?AUDIO.music:AUDIO.sfxGain);return true;
+}
+function startMusic(){musicUpdate()}
+function stopMusic(){MUS.want=null;musicFade(null)}
+setInterval(()=>{if(AUDIO.ctx&&(AUDIO.musicOn||MUS.src))musicUpdate()},500);
+document.addEventListener('pointerdown',()=>{if(ac())musicUpdate()},{capture:true});
 const soundBtns=()=>`<button class="iconbtn" data-act="settings" data-short-label="Settings" aria-label="Settings" title="Settings">⚙️</button><button class="iconbtn" data-act="toggleSfx" data-short-label="SFX" aria-label="Toggle sound effects" title="Sound effects">${AUDIO.sfxOn?'🔊':'🔇'}</button><button class="iconbtn" data-act="toggleMusic" data-short-label="Music" aria-label="Toggle music" title="Music" style="${AUDIO.musicOn?'':'opacity:.5'}">🎵</button>`;
-// Dedicated attack sounds and move callouts. Audio data is in audio/bank.js (window.CUSTOM_AUDIO_BANK).
-const ANIME_VOICE_META={"purple": {"name": "Hollow Purple", "duration": 2.3, "voice": true, "source": "https://www.myinstants.com/ja/instant/hollow-purple-6717/", "status": "Japanese detected; episode unverified"}, "final_flash": {"name": "Final Flash", "duration": 2.65, "voice": true, "source": "https://www.myinstants.com/en/instant/vegeta-final-flash/", "status": "Japanese detected; episode unverified"}, "detroit": {"name": "Detroit Smash", "duration": 4.85, "voice": true, "source": "https://www.myinstants.com/en/instant/midoria-izuku-detroit-smash-18429/", "status": "Japanese detected; episode unverified"}, "shadow_clone": {"name": "Shadow Clone", "duration": 2.0, "voice": true, "source": "https://www.myinstants.com/en/instant/kage-bunshin-no-jutsu-naruto-21667/", "status": "Japanese detected; episode unverified"}};
-const DEMO_SOUND_ID={spiral:'rasengan',beam:'kamehameha',purple:'purple',flame:'hinokami',water:'nichirin',alchemy:'automail',chainsaw:'chainsaw',void:'unlimited_void',heal:'flowers',slash:'blades',impact:'serious_punch',lightning:'thunder_spear'};
+// Attack sounds (SOUND-1220): every move plays the sound of its kind (slash, punch, beam, fire, water, lightning, gravity...),
+// picked from its name, its hero signature and its effects. The four voice clips copied from a soundboard site were removed
+// (they were real lines from the shows, not ours to use), and so was the old base64 sound bank file.
+const DEMO_SOUND_ID={spiral:'orb',beam:'beam',purple:'gravity',flame:'fire',water:'water',alchemy:'earth',chainsaw:'chainsaw',void:'gravity',heal:'heal',slash:'slash',impact:'punch',lightning:'lightning'};
 const CUSTOM_SIGNATURES={
  rasengan:'spiral',rasenshuriken:'spiral',spirit_bomb:'spiral',big_bang:'spiral',
  kamehameha:'beam',super_kame:'beam',final_flash:'beam',galick:'beam',zoltraak:'beam',grand_zoltraak:'beam',thousand_years:'beam',getsuga:'beam',mugetsu:'beam',
@@ -13242,11 +13319,45 @@ const CUSTOM_SIGNATURES={
  nichirin:'water',water_breath:'water',automail:'alchemy',spikes:'alchemy',circle:'alchemy',alchemy_lance:'alchemy',gate_truth:'alchemy',
  chainsaw:'chainsaw',chainsaw_man:'chainsaw',hero_of_hell:'chainsaw',unlimited_void:'void',domain:'void',infinity:'void',flowers:'heal'
 };
-const CUSTOM_SOUND_STATE={ready:null,buffers:{},voices:[],last:{},bus:null,epoch:0,fight:null,spoken:new Set()};
+const SOUND_FAMILY_RULES=[
+ ['chainsaw',/chainsaw|\bsaw\b|pochita/],['stretch',/gum-gum|gum gum|rubber|stretch|gomu/],
+ ['gun',/\bgun|gunshot|shot\b|shotgun|bullet|sniper|rifle|pistol|revolver|bazooka|musket|hinawa|ammo/],['bow',/arrow|\bbow\b|licht|quincy|archer/],
+ ['lightning',/lightning|thunder|volt|electr|railgun|spark|zenitsu|kirin|chidori|shock|static/],
+ ['ice',/\bice|frost|freez|snow|cold|blizzard|hyorinmaru|cocytus|glaci|rukia/],
+ ['fire',/fire|flame|burn|blaze|hinokami|inferno|ember|\bash\b|\bsun\b|heat|amaterasu|snap|benimaru|scorch|magma|lava|vollzanbel|hellfire|pyro|matchbox|ignit|torch|combust/],
+ ['earth',/stone|rock|boulder|earth|ground|quake|alchem|transmut|\bwall|spike|golem|\bsand|mud\b/],
+ ['water',/water|\bwave\b|tide|rain\b|\bsea\b|ocean|aqua|splash|bubble|whirlpool|flood|river|tsunami/],
+ ['wind',/wind|tornado|gust|\bair\b|cyclone|sneeze|typhoon|whirlwind|tatsumaki|hurricane|vacuum/],
+ ['explosion',/explo|blast|bomb|meteor|dust|nuke|detonat|erupt|big bang|missile|grenade|implosion|supernova/],
+ ['gravity',/gravity|lapse|reversal|hollow purple|\bvoid\b|domain|infinity|black hole|spatial|portal|warp|space|unlimited|shrine|distort/],
+ ['beam',/beam|kamehameha|\bray\b|laser|zoltraak|flash|galick|cannon|getsuga|cero|zanbel|pillar|judradjim|crescent|final|spirit gun/],
+ ['orb',/rasen|sphere|\borb|ball|spirit bomb|energy|chakra|\bki\b|bijuu/],
+ ['blood',/blood|bone|kagune|rinkaku|hemo|crimson|vein/],
+ ['bite',/bite|fang|claw|jaw|chomp|shark|beast|wolf|\bdog\b|\bcat\b|\bant\b|maw|teeth|feral|howl|devour|gnaw|wyvern|serpent|snake|dragon|kurama|fox|gamabunta|toad/],
+ ['whip',/whip|chain|rope|thread|fiber|string|tendril|tentacle|\bweb\b|vine|cable|odm|grapple|ribbon|lasso|hook/],
+ ['poison',/poison|toxin|venom|needle|acid|miasma|\bgas\b|toxic|oleander|pufferfish|powder|smoke|herb|potion|dose/],
+ ['dark',/shadow|dark|death|curse|undead|\bsoul|arise|necro|ghost|demon|devil|hollow|grasp|skull|zombie|corpse|grave|reap|doom|nightmare|abyss|despair/],
+ ['holy',/holy|light|angel|goddess|divine|heaven|\bspell|magic|rune|seal|ward|prayer|blessing|sacred|miracle|star|celestial|wish|halo/],
+ ['slash',/slash|blade|sword|katana|\bcut|scissor|zangetsu|knife|knives|dagger|sabre|saber|\baxe|scythe|spear|lance|pierce|stab|rapier|edge|slice|cleave|senbon|naginata|kunai|shuriken|tanto|iaido|sever|rend|carve/],
+ ['punch',/punch|fist|smash|kick|\bora\b|strike|palm|fa jin|knuckle|jab|uppercut|headbutt|stomp|slam|hammer|club|\bbat\b|serious|barrage|pound|elbow|knee|tackle|crush|rush|flurry|throw|suplex|brawl|martial|dao\b/],
+];
+const SOUND_FAMILY={};
+function soundFamily(def){
+ if(!def)return 'punch';if(SOUND_FAMILY[def.id])return SOUND_FAMILY[def.id];
+ const sig=(typeof HERO_SIGS!=='undefined'&&HERO_SIGS[def.id]||[])[0]||'',t=(def.name+' '+sig+' '+String(def.id).replace(/_/g,' ')).toLowerCase();
+ let f=(SOUND_FAMILY_RULES.find(([,r])=>r.test(t))||[])[0];
+ if(!f){const v=(typeof VFX_MAP!=='undefined'&&VFX_MAP[def.id]||[])[0];if(['slash','punch','beam','lightning'].includes(v))f=v;else if(v==='sphere')f='orb'}
+ if(!f){const fx=new Set((def.fx||[]).map(e=>e.t)),tags=def.tags||[];
+  if(!fx.has('dmg'))f=fx.has('heal')||fx.has('regen')?'heal':fx.has('shield')?'shield':fx.has('freeze')?'ice':fx.has('poison')?'poison':fx.has('burn')?'fire':fx.has('haste')||fx.has('charge')||fx.has('empower')?'powerup':fx.has('slow')?'dark':null;
+  if(!f)f=tags.includes('Food')?'food':tags.includes('Apparel')?'shield':tags.includes('Friend')?'summon':tags.includes('Spell')||tags.includes('Relic')?'holy':tags.includes('Tool')?'gadget':'punch'}
+ return SOUND_FAMILY[def.id]=f;
+}
+const CUSTOM_SOUND_STATE={bus:null,epoch:0,voices:[],last:{}};
+// a soft limiter in front of the attack sounds so a busy fight never clips
 function primeCustomAudio(){
- const state=CUSTOM_SOUND_STATE,c=AUDIO.ctx;if(!c)return Promise.resolve();if(state.ready)return state.ready;
- const limiter=c.createDynamicsCompressor();limiter.threshold.value=-16;limiter.knee.value=12;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.16;limiter.connect(AUDIO.sfxGain);state.bus=limiter;
- if(window.AB_BANK_GO)AB_BANK_GO();state.ready=(window.AB_BANK||Promise.resolve()).then(()=>Promise.all(Object.entries(window.CUSTOM_AUDIO_BANK||{}).map(async([key,encoded])=>{try{const raw=atob(encoded),u=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);state.buffers[key]=await c.decodeAudioData(u.buffer)}catch(e){console.warn('Custom sound unavailable:',key)}})));return state.ready;
+ const c=AUDIO.ctx;if(!c)return Promise.resolve();
+ if(!CUSTOM_SOUND_STATE.bus){const l=c.createDynamicsCompressor();l.threshold.value=-16;l.knee.value=12;l.ratio.value=8;l.attack.value=.003;l.release.value=.16;l.connect(AUDIO.sfxGain);CUSTOM_SOUND_STATE.bus=l}
+ sndPrime();return Promise.resolve();
 }
 // STAGE-AUDIO-1214 (the owner's rendering list, second batch 12-14): while the pixel stage is up, each arena gets
 //  - a little room echo: a reverb send off the sound-effects bus, sized by the arena (open field, street, hall, cave),
@@ -13302,31 +13413,24 @@ function stageFly(x,vx,v){const c=AUDIO.ctx;if(!STG.on||!AUDIO.sfxOn||!c||!F||F.
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.max(.05,tc*.9));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   p.pan.setValueAtTime(Math.max(-.7,Math.min(.7,x*.75)),t);p.pan.linearRampToValueAtTime(Math.max(-.7,Math.min(.7,(x+vx*dur)*.75)),t+dur);
   s.connect(f);f.connect(g);g.connect(p);p.connect(AUDIO.sfxGain||AUDIO.master);s.start(t);s.stop(t+dur+.05)}
-function stopCustomSounds(){CUSTOM_SOUND_STATE.epoch++;for(const v of CUSTOM_SOUND_STATE.voices){try{v.source.stop()}catch(e){}}CUSTOM_SOUND_STATE.voices=[];if(AUDIO.music)AUDIO.music.gain.value=SET.musicVol/100}
-async function customSound(key,{preview=false,light=false,budget=Infinity}={}){
- const state=CUSTOM_SOUND_STATE,epoch=state.epoch;
- if(!AUDIO.sfxOn||!AUDIO.ctx)return;await primeCustomAudio();if(!AUDIO.sfxOn||epoch!==state.epoch)return;
- const c=AUDIO.ctx,buffer=state.buffers[key],isVoice=key.startsWith('voice:');if(!buffer)return;
- if(isVoice&&!preview&&(Math.max(buffer.duration||0,ANIME_VOICE_META[key.slice(6)]?.duration||0)>Math.min(2.75,budget)))return;
- if(isVoice&&!preview){if(!SET.animeVoices||light)return;if(state.fight!==F){state.fight=F;state.spoken.clear()}if(state.spoken.has(key)||state.voices.some(v=>v.isVoice))return;}
- const now=c.currentTime;if(!preview&&now-(state.last[key]??-10)<.085)return;
- if(state.voices.length>=8)return;state.last[key]=now;
- const source=c.createBufferSource(),gain=c.createGain();source.buffer=buffer;gain.gain.value=isVoice?.8:light?.24:.46;source.connect(gain);gain.connect(state.bus);
- if(!preview)for(const old of state.voices.filter(v=>v.key===key)){try{old.source.stop()}catch(e){}}
- const voice={source,gain,isVoice,key};state.voices.push(voice);if(isVoice){if(!preview)state.spoken.add(key);if(AUDIO.music)AUDIO.music.gain.setTargetAtTime(SET.musicVol/100*.35,now,.04)}
- source.onended=()=>{source.disconnect();gain.disconnect();state.voices=state.voices.filter(v=>v!==voice);if(isVoice&&AUDIO.music&&!state.voices.some(v=>v.isVoice))AUDIO.music.gain.setTargetAtTime(SET.musicVol/100,c.currentTime,.12)};
- if(!isVoice&&!preview&&Number.isFinite(budget)){const duration=Math.max(.04,Math.min(buffer.duration||budget,budget));gain.gain.setValueAtTime(gain.gain.value,now);gain.gain.setValueAtTime(gain.gain.value,now+Math.max(0,duration-.035));gain.gain.linearRampToValueAtTime(0,now+duration);source.start();source.stop(now+duration)}else source.start();
- if(!preview&&!light)stageDuck(Math.min(.8,buffer.duration||.5));
+function stopCustomSounds(){CUSTOM_SOUND_STATE.epoch++;for(const v of CUSTOM_SOUND_STATE.voices){try{v.stop()}catch(e){}}CUSTOM_SOUND_STATE.voices=[]}
+// play an attack sound by kind ('slash', 'fire'...) or by card id
+function customSound(key,{preview=false,light=false,budget=Infinity}={}){
+ const st=CUSTOM_SOUND_STATE;if(!AUDIO.sfxOn||!AUDIO.ctx||!key)return false;primeCustomAudio();
+ const fam=SND.FILES.includes('audio/atk/'+key+'.mp3')?key:ITEMS[key]?soundFamily(ITEMS[key]):null;if(!fam)return false;
+ const now=AUDIO.ctx.currentTime;if(!preview&&now-(st.last[fam]??-10)<.11)return false;
+ st.voices=st.voices.filter(v=>v._live);if(!preview&&st.voices.length>=6)return false;
+ const src=sndPlay('atk/'+fam,preview?.6:light?.16:.34,st.bus,preview?0:budget);if(!src)return false;
+ st.last[fam]=now;src._live=true;st.voices.push(src);const end=src.onended;src.onended=()=>{src._live=false;end&&end()};
+ if(!preview&&!light)stageDuck(Math.min(.6,src.buffer.duration||.4));
  return true;
 }
 function attackSoundBudget(def,it){
  // Reserve room for double-speed haste, as it can arrive after this cast.
- return Math.max(.04,(it?.cd||def.cd||1)/(2*Math.max(1,F?.speed||1))*.6);
+ return Math.max(.12,(it?.cd||def.cd||1)/(2*Math.max(1,F?.speed||1))*.9);
 }
-async function customAttackSound(def,light=false,it=null){
- const epoch=CUSTOM_SOUND_STATE.epoch,budget=attackSoundBudget(def,it);
- if(SET.animeVoices&&ANIME_VOICE_META[def.id]&&await customSound('voice:'+def.id,{light,budget}))return;
- if(epoch===CUSTOM_SOUND_STATE.epoch&&(window.CUSTOM_AUDIO_BANK||{})[def.id])customSound(def.id,{light,budget});
+function customAttackSound(def,light=false,it=null){
+ if(!def||F&&F.skipping)return;customSound(soundFamily(def),{light,budget:attackSoundBudget(def,it)});
 }
 const FX_DEMOS=[
  ['spiral','Rasengan','naruto','#76d8ff','Spiral chakra rings, curved flight and a radial burst.'],
@@ -13376,7 +13480,7 @@ const FX_DEMOS=[
  ['h:emerald','Kakyoin: Emerald Splash','jotaro','#1fbf6a','A spray of cut emeralds.'],
  ['h:pole','Power Pole','goku','#d43a2a','The red staff extends straight out.']
 ];
-function labHTML(){return `<div class="wrap"><div class="btns"><button data-act="labBack">← Back to game</button>${soundBtns()}<button data-act="labStop">Stop sounds</button></div><h1 class="title" style="font-size:56px">Animation & Sound Lab</h1><p class="small" style="text-align:center">${FX_DEMOS.length} dedicated effects · hand-drawn hero signatures · Japanese callouts</p><div class="lab-stage wood"><div id="lab-source">${avatarHTML({heroId:'naruto',color:'#76d8ff',emblem:'🍥'})}<b>YOUR BOARD</b></div><div id="lab-target">${avatarHTML({name:'Ryomen Sukuna',color:'#c44555',icon:'👺'})}<b>RIVAL</b></div></div><div class="lab-now" aria-live="polite" id="lab-now">Choose an effect below to preview it.</div><div class="lab-grid">${FX_DEMOS.map(([kind,name,hero,color,desc])=>`<button data-act="labPlay" data-arg="${kind}" style="--hc:${color}">${avatarHTML({heroId:hero,color,emblem:'✦'})}<h3>${name}</h3><p class="small">${desc}</p><span class="small">▶ Animation + stereo sound</span></button>`).join('')}</div></div>`}
+function labHTML(){return `<div class="wrap"><div class="btns"><button data-act="labBack">← Back to game</button>${soundBtns()}<button data-act="labStop">Stop sounds</button></div><h1 class="title" style="font-size:56px">Animation & Sound Lab</h1><p class="small" style="text-align:center">${FX_DEMOS.length} dedicated effects · hand-drawn hero signatures · attack sounds by kind of move</p><div class="lab-stage wood"><div id="lab-source">${avatarHTML({heroId:'naruto',color:'#76d8ff',emblem:'🍥'})}<b>YOUR BOARD</b></div><div id="lab-target">${avatarHTML({name:'Ryomen Sukuna',color:'#c44555',icon:'👺'})}<b>RIVAL</b></div></div><div class="lab-now" aria-live="polite" id="lab-now">Choose an effect below to preview it.</div><div class="lab-grid">${FX_DEMOS.map(([kind,name,hero,color,desc])=>`<button data-act="labPlay" data-arg="${kind}" style="--hc:${color}">${avatarHTML({heroId:hero,color,emblem:'✦'})}<h3>${name}</h3><p class="small">${desc}</p><span class="small">▶ Animation + stereo sound</span></button>`).join('')}</div></div>`}
 async function playLab(kind){const demo=FX_DEMOS.find(d=>d[0]===kind);if(!demo)return;ac();stopCustomSounds();await primeCustomAudio();const from=$('#lab-source'),to=$('#lab-target');if(!from||!to)return;$('#lab-now').textContent=demo[1]+' · '+(AUDIO.sfxOn?'Sound on':'Sound muted');VFX.setSpeed(fxPace(1));if(kind==='impact')VFX.punch(to,demo[3],{huge:false});else if(kind==='lightning')VFX.lightning(from,to,demo[3]);else if(kind.startsWith('h:'))HFX.play(kind.slice(2),from,to,demo[3],demo[5]||{});else VFX.signature(kind,from,to,demo[3]);customSound(DEMO_SOUND_ID[kind]||HERO_DEMO_SOUND[kind],{preview:true})}
 const HERO_DEMO_SOUND={'h:stretch':'pistol','h:onepunch':'serious_punch','h:ora':'ora_rush','h:odm':'blades','h:railgun':'railgun','h:xcut':'scissor_blade','h:crescent':'getsuga','h:shadow':'shadow_igris','h:grasp':'ainz_grasp','h:pillar':'fallen_down','h:needle':'oleander','h:smash':'detroit','h:footprint':'devils_footprints','h:blood':'limb_shot','h:meteor':'unluck_meteor','h:zoltraak':'zoltraak','h:chop':'limb_shot','h:clones':'clone_squad','h:aura':'kaioken20','h:dash':'zenitsu','h:pull':'blue','h:push':'red','h:snap':'mustang','h:chomp':'kasaka_fang','h:float':'uraraka','h:ice':'rukia','h:spear':'thunder_spear','h:stomp':'gamabunta','h:deadroad':'limb_shot','h:hammer':'power','h:excalibur':'shinra_arthur','h:rapier':'polnareff','h:emerald':'kakyoin','h:pole':'power_pole'};
 for(const [id,[k,col,ho]] of Object.entries(HERO_SIGS))if(ITEMS[id]&&!FX_DEMOS.some(d=>d[0]==='h:'+k)){FX_DEMOS.push(['h:'+k,ITEMS[id].name,ITEMS[id].hero,col,'Signature attack.',ho||{}]);HERO_DEMO_SOUND['h:'+k]=id}
@@ -17925,7 +18029,7 @@ function settingsHTML(){
    ${chk('cinematics','Ultimate cut-ins and boss intros','The dramatic banners before big moments.')}
    ${chk('shake','Screen shake','Big hits shake the screen.')}
    ${chk('spriteFx','Effect textures','Hand-drawn flames, smoke, lightning and impact flashes layered on attacks.')}
-   ${chk('animeVoices','Japanese move callouts','Short voiced callouts on a few signature moves, once per fight, when the cooldown leaves room.')}${chk('dmgNumbers','Damage numbers','Floating numbers over the fighters or health bars.')}${chk('pixelLook','Pixel look','Draws the battle stage as chunky pixels, like before. Also lighter on slow devices. Applies from the next fight.')}${chk('stage3d','3D battle stage','Fights play out on a small 3D stage where your hero acts out each card. Only for heroes and enemies that already have a stage figure.')}
+   ${chk('dmgNumbers','Damage numbers','Floating numbers over the fighters or health bars.')}${chk('pixelLook','Pixel look','Draws the battle stage as chunky pixels, like before. Also lighter on slow devices. Applies from the next fight.')}${chk('stage3d','3D battle stage','Fights play out on a small 3D stage where your hero acts out each card. Only for heroes and enemies that already have a stage figure.')}
    <div class="sethd">Items</div>
    ${chk('rarityTags','Rarity tags on cards','Show Bronze, Silver, Gold, Diamond or Legendary under every card. Off: a small colored gem instead.')}
    ${chk('detailPanel','Item details panel','Click an item to open a panel with its info and buttons (Buy, Sell, Fuse, move). Off: just hover for info and drag to act. Always on for touch screens.')}
@@ -17941,7 +18045,7 @@ function settingsHTML(){
    <div class="sethd">Privacy</div>
    ${chk('shareStats','Share anonymous run stats','When a run ends, its hero, difficulty, result, final board and fight results are sent without your name or profile, to help balance the game. If the game hits an error, the error message and the screen it happened on are sent the same way, to help fix bugs.')}
    <div class="setrow"><label>Your player profile<span class="small">To keep friends and the rival pool up to date, your player name and records (what an invite link already shows) are stored online. The game's developer can see them too, for example to see who plays the most.</span></label></div>
-   <div class="sethd">Credits</div><div class="setrow"><label>Icons<span class="small">Icons by Lorc, Delapouite, Skoll, Sbed, Carl Olsen, John Redman, Willdabeast, Guard13007, Badges and other contributors from game-icons.net, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0), recoloured for this game.</span></label></div>
+   <div class="sethd">Credits</div><div class="setrow"><label>Icons<span class="small">Icons by Lorc, Delapouite, Skoll, Sbed, Carl Olsen, John Redman, Willdabeast, Guard13007, Badges and other contributors from game-icons.net, licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0), recoloured for this game.</span></label></div><div class="setrow"><label>Sound effects<span class="small">Sound effects by Helton Yan ("Old-School Shonen SFX" and "Pixel Combat"), licensed CC BY 4.0 (creativecommons.org/licenses/by/4.0), trimmed and levelled for this game. A few sounds use public-domain (CC0) Freesound recordings. Music made for this game.</span></label></div>
    <div class="sethd">Help</div>
    <div class="setrow"><label>Tutorial<span class="small">Show the beginner tips again from the start.</span></label><button data-act="tutReplay">Replay tutorial</button></div>
    <div class="btns" style="justify-content:center"><button class="primary" data-act="closeSettings">Done</button></div></div>`;
