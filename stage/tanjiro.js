@@ -13,7 +13,7 @@
 const {side,summon,legs,friend,ghost,spike,ADD,lerp,clamp01,ease}=S3.fx;
 const SKIN=0xf2c9a0,UNI=0x1d1d26,UNID=0x121218,WHITE=0xeeeeea,HAIR=0x24100f,HAIRT=0x7a1e22,GRN=0x2f9a82,BLK=0x16161a,
  BLADE=0x1a1a22,EDGE=0xd8dde8,WOOD=0xb08458,WOODD=0x7a5634,WATER=0x1d5fc0,WATER2=0x4aa0ec,FOAM=0xf4fbff;
-const fxBox=(K,w,h,d,c,o=1)=>{const m=K.box(w,h,d,c);m.material=K.BM(c,o);m.castShadow=false;return m};
+const fxBox=(K,w,h,d,c,o=1)=>S3.kit.bit(K,w,h,d,c,o);
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 // patterned cloth (Tanjiro's checks, Giyu's tortoiseshell, Zenitsu's triangles, Nezuko's hemp-leaf): a tiny canvas
 // texture with nearest-neighbour pixels, shared per pattern
@@ -187,17 +187,15 @@ S3.tj={nichirin,bladeTip,setBlade,patMat,pbox,corpsLimbs,trail:(...a)=>trail(...
 // a flowing ribbon along a curve, drawn layer by layer: water = deep blue body, lighter shallows, a white foam crest;
 // fire = one continuous flame (dark red rim, orange, yellow core). grow(a,b) shows the stretch from a to b (0..1).
 const RAD=6;
-function ribbon(K,pts,o={}){const T=K.T,r=o.r||.12,seg=o.seg||48,g=K.group(),layers=[];const curve=new T.CatmullRomCurve3(pts);
- const L=(rr,col,op,dy)=>{const c=dy?new T.CatmullRomCurve3(pts.map(p=>p.clone().add(K.V(0,dy,0)))):curve;const m=new T.Mesh(new T.TubeGeometry(c,seg,rr,RAD,false),K.BM(col,op));m.castShadow=false;g.add(m);layers.push(m)};
- const C=o.kind==='fire'?[[r*1.45,0xb8201a,.35,0],[r,0xd8401a,.8,0],[r*.68,0xff8a1a,.92,0],[r*.36,0xffe060,1,0]]:o.kind==='petal'?[[r,0xe87ab8,.85,0],[r*.55,0xffd0ea,.95,r*.3]]:o.kind==='calm'?[[r,0x9ad0ff,.55,0],[r*.4,0xffffff,.9,0]]:
-  [[r,WATER,.95,0],[r*.85,0x164e9e,.95,-r*.7],[r*.62,WATER2,.97,r*.36],[r*.32,FOAM,1,r*.78]];
- C.forEach(c=>L(...c));g.grow=(a,b)=>{const s0=Math.floor(clamp01(a)*seg),s1=Math.ceil(clamp01(b)*seg);for(const m of layers)m.geometry.setDrawRange(s0*RAD*6,Math.max(0,s1-s0)*RAD*6)};
- g.curve=curve;g.lay=layers;g.grow(0,0);return g}
+function ribbon(K,pts,o={}){const r=o.r||.12,kind=o.kind||'water',kit=S3.kit,fire=kind==='fire';
+ // FXKIT-1223: one flowing strip (woodblock water with a foam crest, or a licking flame), turned to the camera
+ const cols=o.cols||(fire?kit.FIRE:kind==='petal'?[0xd85aa0,0xf39ac8,0xfff0f8]:kind==='calm'?[0x3f86c8,0x9ad0ff,0xffffff]:kit.WATER);
+ const g=K.group(),m=kit.strip(K,pts,r*(fire?3.1:2.7),fire?'rfire':'rwater',cols,{seg:Math.max(24,o.seg||48)});g.add(m);
+ g.grow=(a,b)=>m.span(clamp01(a),Math.max(clamp01(a),clamp01(b)));g.curve=m.curve;g.strip=m;g.lay=[m];g.grow(0,0);return g}
 // play a ribbon: the head runs along it in dur, the tail follows so the stroke leaves, spraying foam / embers at the head
 function stroke(K,pts,o,dur,life){const rb=ribbon(K,pts,o);const fire=o.kind==='fire';
- K.add(rb,(e)=>{const h=clamp01(e.t/dur),tl=clamp01((e.t-(life-dur))/dur);rb.grow(tl,h);if(fire){const j=1+Math.sin(e.t*40)*.06;}
+ K.add(rb,(e)=>{const h=clamp01(e.t/dur),tl=clamp01((e.t-(life-dur))/dur);rb.grow(tl,h);
   if(!fire&&o.kind!=='petal'&&o.kind!=='calm'&&h<1&&Math.random()<.45){const p=rb.curve.getPoint(h).add(K.V(0,(o.r||.12)*.9,0));const cu=K.group(fxBox(K,.09,.09,.09,FOAM,1),fxBox(K,.06,.06,.06,FOAM,1));cu.children[1].position.set(.06,.06,0);cu.position.copy(p);K.add(cu,(e2)=>{cu.rotation.z+=.2;cu.scale.setScalar(Math.max(.01,1-e2.t/.45));return e2.t<.45})}
-  if(fire)for(let q=0;q<2;q++){const u=clamp01(tl+(h-tl)*Math.random());if(h-tl<.01)break;const p=rb.curve.getPoint(u);const tg=K.cone((o.r||.12)*.55,(o.r||.12)*2.2,q?0xffb040:0xff6a1a,0,0,0,4);tg.material=K.BM(q?0xffb040:0xff6a1a,.9);tg.castShadow=false;tg.position.copy(p).add(K.V(0,(o.r||.12)*.8,0));K.add(tg,(e2)=>{tg.position.y+=.015;tg.scale.setScalar(Math.max(.01,1-e2.t/.28));return e2.t<.28})}
   if(h<1&&Math.random()<.7){const p=rb.curve.getPoint(h);spray(K,p,fire?(Math.random()<.5?0xffb040:0xff6a1a):(Math.random()<.5?FOAM:WATER2),fire?.5:1)}return e.t<life});return rb}
 function spray(K,p,col,up=1){const d=fxBox(K,.05,.05,.05,col,.95);const v=K.V((Math.random()-.5)*2,(.5+Math.random()*1.5)*up,(Math.random()-.5)*2);d.position.copy(p);K.add(d,(e,dt)=>{v.y-=9.8*dt;d.position.addScaledVector(v,dt);return e.t<.45&&d.position.y>.03})}
 // water hitting a target: a crown of foam and blue drops, and a ring on the ground
@@ -206,10 +204,13 @@ function splash(K,p,n=12,big=1){for(let i=0;i<n;i++){const a=i/n*Math.PI*2,d=fxB
 function embers(K,p,n=8){for(let i=0;i<n;i++)spray(K,p.clone().add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.4,(Math.random()-.5)*.4)),Math.random()<.5?0xffb040:0xff5a1a,.6)}
 // one continuous flame (the owner: never stacked fire shapes): a single teardrop silhouette that licks up into tongues,
 // layered rim / body / core, flickering
-function flameBody(K,R,H,cols=[0xd8401a,0xff8a1a,0xffe060]){const T=K.T,g=K.group();const prof=k=>{const p=[];for(let i=0;i<=12;i++){const t=i/12;p.push(new T.Vector2(Math.max(.001,R*k*Math.sin(Math.PI*Math.pow(t,.55))*Math.pow(1-t,.35)),t*H*k))}return p};
+// the flames that are part of a character (a cloaked Naruto, an Infernal) keep the shape they were built with
+function flameBody0(K,R,H,cols=[0xd8401a,0xff8a1a,0xffe060]){const T=K.T,g=K.group();const prof=k=>{const p=[];for(let i=0;i<=12;i++){const t=i/12;p.push(new T.Vector2(Math.max(.001,R*k*Math.sin(Math.PI*Math.pow(t,.55))*Math.pow(1-t,.35)),t*H*k))}return p};
  cols.forEach((c,i)=>{const k=[1,.72,.42][i];const m=new T.Mesh(new T.LatheGeometry(prof(k),8),K.BM(c,[.78,.9,1][i]));m.castShadow=false;m.position.y=(1-k)*H*.12;g.add(m)});
  const tongues=[];for(let i=0;i<5;i++){const a=i/5*Math.PI*2,c=K.cone(R*.22,H*.35,cols[i%2],Math.cos(a)*R*.35,H*.62,Math.sin(a)*R*.35,4);c.material=K.BM(cols[i%2],.85);c.castShadow=false;g.add(c);tongues.push(c)}
  g.userData.flick=t=>{g.children.forEach((m,i)=>{if(i<3)m.scale.set(1+Math.sin(t*23+i)*.06,1+Math.sin(t*17+i*2)*.1,1+Math.cos(t*21+i)*.06)});tongues.forEach((c,i)=>{c.scale.y=.6+Math.abs(Math.sin(t*(9+i)+i*1.7))*.8;c.position.y=H*(.55+Math.sin(t*11+i)*.06)})};return g}
+function flameBody(K,R,H,cols=[0xd8401a,0xff8a1a,0xffe060]){if(S3.figBuild)return flameBody0(K,R,H,cols);const kit=S3.kit,g=K.group(),m=kit.stand('fire',R*4.2,H*1.7,cols,{c:1.5});m.position.y=-H*.12;g.add(m);
+ g.userData.flick=t=>{m.scale.y=H*1.7*(1+Math.sin(t*13)*.05);const q=g.getWorldQuaternion(new K.T.Quaternion()).invert();m.quaternion.copy(q).multiply(new K.T.Quaternion().setFromAxisAngle(K.V(0,1,0),kit.yaw()))};return g}
 // arc points: plane 'h' = flat round him (a = angle from straight ahead), 'v' = up-and-down in the line of attack
 // (a = 0 straight up, PI/2 straight ahead), 'x' = up-and-down across him (cartwheel plane)
 function arc(K,me,c,R,a0,a1,plane='h',n=24){const tw=K.toward(me),pts=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);
@@ -242,7 +243,7 @@ function trail(K,me,t0,t1,o={}){const o0=me.o,pts=[],life=o.life||.45,r=o.r||.15
  const build=()=>{if(pts.length<2)return;if(rb){rb.parent&&rb.parent.remove(rb);rb.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material&&m.material.dispose)m.material.dispose()})}
   const P=pts.length<4?[pts[0],pts[0].clone().lerp(pts[pts.length-1],.5),pts[pts.length-1]]:pts;rb=ribbon(K,P,{...o,seg:Math.min(64,P.length*3)});rb.grow(0,1);holder.add(rb)};
  K.at(t0,()=>K.add(K.group(),(e)=>{seen=hT;if(me.o!==o0&&!done){done=1}const rec=e.t<=t1-t0&&!done;
-  if(rec){const p=me.b.blade?me.b.blade.localToWorld(K.V(0,-(me.b.bladeLen||.74)*at,0)):K.hand(me,'aR');if(o.follow){p.sub(me.pos);holder.position.copy(me.pos)}if(!pts.length||p.distanceTo(pts[pts.length-1])>.05){pts.push(p);tsx.push(e.t);build();
+  if(rec){const p=me.b.blade?me.b.blade.localToWorld(K.V(0,-(me.b.bladeLen||.74)*at,0)):K.hand(me,'aR');if(o.follow){p.sub(me.pos);holder.position.copy(me.pos)}if(!pts.length||p.distanceTo(pts[pts.length-1])>.1){pts.push(p);tsx.push(e.t);build();
     const pw=o.follow?p.clone().add(me.pos):p;if(rb&&Math.random()<.8)spray(K,pw,fire?(Math.random()<.5?0xffb040:0xff6a1a):(Math.random()<.5?FOAM:WATER2),fire?.5:1);if(fire&&rb&&Math.random()<.6)embers(K,pw,1)}}
   if(rec&&rb&&o.keep){let i=0;while(i<tsx.length-2&&tsx[i]<e.t-o.keep)i++;rb.grow(i/tsx.length,1)}
   else if(rb){const k=clamp01((e.t-(t1-t0))/life);if(o.keep){let i=0;while(i<tsx.length-2&&tsx[i]<(t1-t0)-o.keep)i++;const a0=i/tsx.length;rb.grow(a0+(1-a0)*k,1)}else rb.grow(k*k,1);if(k>=1){alive=0;return false}}else{if(e.t>t1-t0+.1){alive=0;return false}}
@@ -250,10 +251,12 @@ function trail(K,me,t0,t1,o={}){const o0=me.o,pts=[],life=o.life||.45,r=o.r||.15
 // a calm walk (legs stepping) while a move slides him along
 function legsWalk(K,me,t0,d){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const w=Math.sin(e.t*9)*.45;me.pose.lL=w;me.pose.lR=-w;if(e.t>=d){delete me.pose.lL;delete me.pose.lR;return false}return true}))}
 const dash=(K,me,from,to,t0,d)=>K.at(t0,()=>K.add(K.group(),(e)=>{me.pos.lerpVectors(from,to,ease(Math.min(1,e.t/d)));me.vel.set(0,0,0);return e.t<d}));
-const spotBy=(K,me,foe,dist=1.15,x=0)=>foe.pos.clone().add(K.V(x,0,-K.toward(me)*dist));
+// callers add (h-1.8)*1.2 for a big target; past 4.5 m that would park the hero a giant's height away, so stand at the
+// giant's feet instead
+const spotBy=(K,me,foe,dist=1.15,x=0)=>foe.pos.clone().add(K.V(x,0,-K.toward(me)*footOf(foe,dist)));
+function footOf(foe,dist){const h=foe.h||1.8,ex=(h-1.8)*1.2;return h>4.5&&dist>ex?dist-ex+(h-1.8)*.24:dist}
 const hold=(K,me,p,d)=>K.pose(me,p,d);
-function bolt(K,a,b,col=0xffe04a,segs=7,w=.07){const g=K.group();let p=a.clone();for(let i=1;i<=segs;i++){const q=i===segs?b.clone():a.clone().lerp(b,i/segs).add(K.V((Math.random()-.5)*.45,(Math.random()-.5)*.35,(Math.random()-.5)*.3));
-  const s=fxBox(K,w,w,p.distanceTo(q)+.02,col,.95);s.position.copy(p).lerp(q,.5);s.lookAt(q);g.add(s);const c=fxBox(K,w*.45,w*.45,p.distanceTo(q)+.02,0xffffff,1);c.position.copy(s.position);c.quaternion.copy(s.quaternion);g.add(c);p=q}return g}
+function bolt(K,a,b,col=0xffe04a,segs=7,w=.07){return S3.kit.zig(K,a,b,col,segs,w)}
 // a friend runs in facing the way they run, and on arriving turns to face the enemy (of the two fighters, the one
 // farther from where the friend came in, i.e. not the one they came to help)
 // unless the move turns them some other way first
@@ -504,7 +507,7 @@ MV.thirteenth=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.25),
  // the blade held straight out from his fist at his side, edge leading, through the whole turn
  S3.sword.cut(K,me,[[0,{h:[.45,.15,-.15],d:[.4,.1,-.9]}],[.3,{h:[.85,.25,.25],d:[.95,.05,.3]}],[.74,{h:[.85,.25,.25],d:[.95,.05,.3]}],[.9,{h:[.2,-.05,.6],d:[0,-.2,1]}]],{blend:.1});
  K.at(.3,()=>{me.vel.y=3.6;K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.42);me.o.rotation.y=rf+k*k*(3-2*k)*Math.PI*2*(K.toward(me)>0?-1:1);if(k>=1){me.o.rotation.y=rf;return false}return true})});
- trail(K,me,.32,.74,{kind:'fire',r:.14,life:.5,at:.95});trail(K,me,.36,.74,{kind:'fire',r:.1,life:.5,at:.45});
+ trail(K,me,.32,.74,{kind:'fire',r:.09,life:.5,at:.95});
  K.lamp(0xff7a2a,(e)=>e.t<1.3&&[spot.clone().add(K.V(0,1.3,0)),e.t<.3?0:e.t<.85?1:Math.max(0,1-(e.t-.85)/.45)],1.3);
  K.at(.52,()=>{K.impact(.1,1.8);K.knock(foe,1.3,.5);embers(K,K.chest(foe),10)});K.hop(me,home,1.0);return .52};
 // Severing Strike - Water Breathing, Fifth Form: Blessed Rain After the Drought (wiki: a merciful strike that kills

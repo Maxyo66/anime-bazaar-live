@@ -48,10 +48,12 @@ function cowl(K,me,t0,dur,col=GREEN,rate=.6){const o0=me.o;K.at(t0,()=>K.add(K.g
 // a quick move of the fighter's home spot to `to` (with the auto-return held off)
 function dashTo(K,me,to,t0,d,len,arc=0){const o0=me.o;me.flags.hold=K.now()+len;const a=K.V();K.at(t0,()=>{a.copy(me.pos);K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=ease(clamp01(e.t/d));me.pos.lerpVectors(a,to,k);if(arc){me.pos.y=Math.sin(k*Math.PI)*arc;me.o.position.y=me.pos.y}me.vel.set(0,0,0);return e.t<d})})}
 // a wind cone: rings of air blown out from p along dir, opening as they go
-function windCone(K,p,dir,n=5,col=0xeaf6ff,len=3,r0=.25,r1=1.4){const T=K.T;for(let i=0;i<n;i++)K.at(i*.04,()=>{const r=new T.Mesh(new T.TorusGeometry(1,.06,4,24),K.BM(col,.7));r.castShadow=false;r.position.copy(p);r.lookAt(p.clone().add(dir));
-  K.add(r,(e)=>{const k=e.t/.4;r.position.copy(p).addScaledVector(dir,k*len);r.scale.setScalar(lerp(r0,r1,k));r.material.opacity=.7*(1-k);return k<1})})}
+function windCone(K,p,dir,n=5,col=0xeaf6ff,len=3,r0=.25,r1=1.4){const kit=S3.kit,d=dir.clone().normalize();
+ // FXKIT-1223: air blown out in a widening cone: broken rings of pressure, a tunnel of racing streaks
+ for(let i=0;i<n;i++)K.at(i*.045,()=>{const m=kit.sprite('ring',1,1,[col],{a:.6});m.position.copy(p);m.lookAt(p.clone().add(d));K.add(m,(e)=>{const k=e.t/.42,r=2.3*lerp(r0,r1,k);m.position.copy(p).addScaledVector(dir,k*len);m.scale.set(r,r,1);kit.set(m,'a',.45+.4*k);m.material.opacity=.95*(1-k*k);return k<1})});
+ kit.streaks(K,p,10+n*4,len*1.15,.3+n*.045,col,{dir:d,cone:.8,len:.5+len*.14,w:.045})}
 // air streaks rushing past a point
-function streaks(K,c,dir,n=8,col=0xffffff,L=1.2){for(let i=0;i<n;i++){const s=fxBox(K,.03,.03,L,col,.8);s.position.copy(c).add(K.V((Math.random()-.5)*1.2,(Math.random()-.3)*1.2,(Math.random()-.5)*1.2));s.lookAt(s.position.clone().add(dir));const v=dir.clone().multiplyScalar(9);K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt);s.material.opacity=.8*(1-e.t/.3);return e.t<.3})}}
+function streaks(K,c,dir,n=8,col=0xffffff,L=1.2){S3.kit.streaks(K,c.clone().addScaledVector(dir.clone().normalize(),-.4),n+5,2.4,.32,col,{dir:dir.clone().normalize(),cone:.4,w:.06,len:L*.75})}
 const AS={aR:-1.5,aRz:-.05,aRf:0};
 // a punch thrown with the whole body (the owner: punches must look fluid, with real force behind them): from a guard he
 // loads up (fist chambered by the ribs, shoulders turned away, knees sunk, guard hand up), then the hips and
@@ -273,10 +275,10 @@ MV.fa_jin=(K,me,foe)=>{const o0=me.o,sp=spotBy(K,me,foe,.95),FA=0xff3a5a;
 // Smokescreen (anime: the sixth user's quirk; thick purple-grey smoke pours from him and blinds everyone around):
 // purple smoke billows out of him and rolls over the whole field; the enemy is lost in it, looking left and right, and
 // out of the smoke he strikes it from the side; the smoke drifts away
+const rr01=Math.random;
 MV.smokescreen=(K,me,foe)=>{const o0=me.o,T=K.T,f=fwd(K,me),sd=K.V(f.z,0,-f.x);const home=me.pos.clone();me.flags.hold=K.now()+2.0;
  swing(K,me,[[0,{aR:-.9,aRz:-.6,aL:-.9,aLz:.6,crouch:.2}],[.4,{aR:-.3,aRz:-1.0,aL:-.3,aLz:1.0,crouch:.25}],[.7,{crouch:.4,lean:.3}],[1.0,{aR:-1.5,aRf:0,twist:-.4,lean:.3}],[1.3,REST]],{hold:.05,rate:24});
- const geo=new T.IcosahedronGeometry(1,1);for(let i=0;i<34;i++)K.at(.1+i*.018,()=>{const m=new T.Mesh(geo,K.BM([0x7a6a8a,0x8a7a98,0x5e5272,0x9a90a8][i%4],.6));m.castShadow=false;m.material.depthWrite=false;const ang=Math.random()*Math.PI*2,r=Math.random()*1.8,d=K.V(Math.cos(ang),0,Math.sin(ang));
-  const c=home.clone().lerp(foe.pos,Math.random()).addScaledVector(d,r*.6);m.position.copy(home).setY(.5);K.add(m,(e)=>{const k=ease(clamp01(e.t/.5));m.position.lerpVectors(home.clone().setY(.6),c.clone().setY(.4+Math.random()*.02+(i%3)*.4),k);const s=(.2+k*.5)*(1+Math.sin(e.t*2+i)*.05);m.scale.set(s*1.4,s*.8,s*1.2);m.material.opacity=.6*(e.t>1.3?Math.max(0,1-(e.t-1.3)/.5):1);return e.t<1.8})});
+ for(let i=0;i<22;i++)K.at(.1+i*.026,()=>{const p=home.clone().lerp(foe.pos,rr01()).add(K.V((rr01()-.5)*2,.35+rr01()*1.3,(rr01()-.5)*2));S3.kit.smoke(K,p,.55+rr01()*.5,1.7,{cols:[0x5a4478,0x9880b8,0xc8b4e0],v:K.V((rr01()-.5)*.4,.15,(rr01()-.5)*.4),o:.92})});
  K.at(.5,()=>K.pose(foe,{look:.3,twist:.5},.3));K.at(.8,()=>K.pose(foe,{look:.3,twist:-.5},.3));
  const side=foe.pos.clone().addScaledVector(sd,.9);dashTo(K,me,side,.75,.15,2.0);K.at(.75,()=>{if(me.o===o0)me.o.visible=false});K.at(.9,()=>{if(me.o===o0){me.o.visible=true;face({o:me.o,b:me.b},foe.pos)}});
  K.at(1.0,()=>{K.impact(.1,1.8);K.knock(foe,.8,.2);K.ring(K.chest(foe),0xffffff,1,.25,.6);spray(K,K.chest(foe),0xffffff,1)});dashTo(K,me,home,1.4,.2,2.0,.3);return 1.0};
@@ -329,7 +331,7 @@ MV.uraraka=(K,me,foe)=>{const f=fwd(K,me),ent=me.pos.clone().add(K.V(1.2,0,0)).a
 MV.bakugo=(K,me,foe)=>{const f=fwd(K,me),ent=me.pos.clone().add(K.V(1.5,0,0)).addScaledVector(f,-1.2),over=foe.pos.clone().addScaledVector(f,-.6).add(K.V(0,1.4,0));const n=spawn(K,'bakugo',ent,K.toward(me));n.rate=28;
  // an explosion: a few offset puffs (orange fire round a yellow core, wrapped in dark smoke that outlives them) and
  // sparks thrown out, so it reads as a blast, not a ball
- const boom=(p,s=1)=>{const T=K.T,geo=new T.IcosahedronGeometry(1,1);const n=s>1?5:2;for(let j=0;j<n;j++){const q=p.clone().add(K.V((Math.random()-.5)*.5*s,(Math.random()-.3)*.5*s,(Math.random()-.5)*.5*s)),d=j*.03;
+ const boom=(p,s=1)=>{const T=K.T,geo=new T.IcosahedronGeometry(1,1);const n=s>1?5:2;if(s>1)S3.kit.blast(K,p,s*.95,.85,S3.kit.FIRE,{nsmoke:8,smoke:[0x2a2224,0x5a4a44,0x8a7a70]});else S3.kit.blast(K,p,s*.62,.3,S3.kit.FIRE,{ground:false,smoke:false});for(let j=0;j<0;j++){const q=p.clone(),d=0;
    for(const [k,c,o,L] of [[1.15,0x2a2224,.55,.7],[.8,0xf06a1a,.9,.3],[.45,0xffe070,1,.22]])K.at(d,()=>{const m=new T.Mesh(geo,K.BM(c,o));m.castShadow=false;m.material.depthWrite=k<.6;m.position.copy(q);m.rotation.set(Math.random()*3,Math.random()*3,0);
     K.add(m,(e)=>{const r=s*.45*k*(.35+Math.min(1,e.t/.15)*.9+(c===0x2a2224?e.t*.8:0));m.scale.setScalar(r);if(c===0x2a2224)m.position.y+=.01;m.material.opacity=o*Math.max(0,1-e.t/L);return e.t<L})})}
   if(s>1)for(let i=0;i<12;i++)spray(K,p,i%2?0xffd040:0xff7a1a,1.4)};

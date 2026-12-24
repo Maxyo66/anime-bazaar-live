@@ -178,10 +178,8 @@ const baseOf=me=>me.ichBase||'ichigo';
 // if no later temporary form has taken over since
 function tempForm(K,me,fig){formTo(K,me,fig);const tok={};me.ichTok=tok;return (to)=>{if(me.ichTok!==tok)return false;me.ichTok=null;if(to)me.ichBase=to;formTo(K,me,baseOf(me));return true}}
 // a smear behind the blade: from t0 to t1 every frame a flat strip joins the last tip point to the new one and fades
-function smear(K,me,t0,t1,col=0xffffff,w=.12,at=.85,life=.22){const o0=me.o;let last=null;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const p=tipOf(K,me,at),q=tipOf(K,me,at*.55);
-  if(last){const m=new K.T.Mesh(new K.T.BufferGeometry(),K.BM(col,.85));const v=new Float32Array([...last[0].toArray(),...last[1].toArray(),...p.toArray(),...last[1].toArray(),...q.toArray(),...p.toArray()]);m.geometry.setAttribute('position',new K.T.BufferAttribute(v,3));
-   m.material.side=K.T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;K.add(m,(e2)=>{m.material.opacity=.85*(1-e2.t/life);if(e2.t>=life){m.geometry.dispose();return false}return true})}
-  last=[p,q];return e.t<t1-t0}))}
+const mixC=(c,t,k)=>{const T=window.THREE,a=new T.Color(c),b=new T.Color(t);return a.lerp(b,k).getHex()};
+function smear(K,me,t0,t1,col=0xffffff,w=.12,at=.85,life=.22){const o0=me.o,dk=new K.T.Color(col),L=dk.r*.3+dk.g*.59+dk.b*.11;K.at(t0,()=>S3.kit.blade(K,()=>me.o===o0?[tipOf(K,me,Math.max(1,at)),tipOf(K,me,.12)]:null,t1-t0,life*1.5,[mixC(col,0x000010,.55),col,L<.12?mixC(col,col===0x08080c?0x8a80a0:0xff2a3a,.55):mixC(col,0xffffff,.75)]))}
 // a crescent of reiatsu (Getsuga Tensho): one continuous crescent, a dark body inside a coloured rim, standing on edge
 // at an angle and flying along dir; it grows as it goes and fades at the end
 function crescent(K,R=1,th=.35,colIn=GT,colRim=GT2){const T=K.T,sh=new T.Shape();const n=24,a0=-1.25,a1=1.25;
@@ -196,8 +194,7 @@ function getsuga(K,from,to,o={}){const d=to.clone().sub(from).setY(0).normalize(
 // ground score left by a wave
 function gouge(K,a,b,col=0x1a1418){const d=b.clone().sub(a).setY(0),L=d.length();const m=fxBox(K,.16,.014,L,col,.85);m.position.copy(a).lerp(b,.5).setY(.07);m.lookAt(b.clone().setY(.07));K.add(m,(e)=>{m.material.opacity=.85*(e.t>1?Math.max(0,1-(e.t-1)/.4):1);return e.t<1.4})}
 // black/red reiatsu flaring round him (Bankai, Hollow): the coloured aura plus streaks rising off his body
-function reiatsu(K,me,t0,dur,col=0x1a0a10,rim=0xd0202a,rate=.7){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;
-  if(Math.random()<rate){const p=me.pos.clone().add(K.V((Math.random()-.5)*.7,Math.random()*me.h,(Math.random()-.5)*.7));const s=fxBox(K,.06,.22+Math.random()*.2,.06,Math.random()<.6?col:rim,.85);s.position.copy(p);K.add(s,(e2)=>{s.position.y+=.025;s.material.opacity=.85*(1-e2.t/.35);return e2.t<.35})}return e.t<dur}))}
+function reiatsu(K,me,t0,dur,col=0x1a0a10,rim=0xd0202a,rate=.7){const o0=me.o;K.at(t0,()=>{if(me.o!==o0)return;K.aura(me,dur,1.25,col,rim,{spiky:1.3,fill:.85});S3.kit.streaks(K,()=>me.pos.clone(),Math.round(24*rate),me.h*.9,dur,rim,{up:1,cycle:.45,w:.045,len:.5})})}
 // a figure's afterimage left where it stood (Flash Step)
 function ghostOf(K,me,life=.3,op=.5,full=false){const T=K.T;me.o.updateMatrixWorld(true);
  // one merged silhouette mesh with one material (cloning every body part gave ~130 transparent meshes per afterimage)
@@ -424,8 +421,8 @@ MV.bankai=(K,me)=>{const o0=me.o,first=me.fig!=='ichigo_bankai';me.flags.hold=K.
  swing(K,me,[[0,{...G0}],[.3,{aR:-1.55,aRz:-.05,aRf:0,sw:0,aL:-1.3,aLz:-.55,aLf:-1.1,twist:-.25,crouch:.18,lean:.05,lL:-.3,lR:.3}],[1.0,{aR:-1.55,aRz:-.05,aRf:0,sw:0,aL:-1.3,aLz:-.55,aLf:-1.1,twist:-.25,crouch:.18}]],{hold:.05,rate:20,release:false});
  reiatsu(K,me,.4,1.1,GT,GT2,1);
  K.at(.55,()=>{const c=me.pos.clone();const T=K.T;// the column: one tall lathe of black smoke with a red edge rising round him
-  const col=new T.Mesh(new T.CylinderGeometry(.6,.9,4,14,1,true),K.BM(0x0c080a,.93));col.material.side=T.DoubleSide;col.material.depthWrite=false;col.castShadow=false;const rim=new T.Mesh(new T.CylinderGeometry(.66,.97,4,14,1,true),K.BM(GT2,.22));rim.material.side=T.DoubleSide;rim.material.depthWrite=false;
-  rim.renderOrder=5;col.renderOrder=6;const g=K.group(col,rim);g.position.copy(c).setY(2);g.scale.set(.2,.1,.2);K.add(g,(e)=>{const k=clamp01(e.t/.25);g.scale.set(.2+k*.9,k,.2+k*.9);g.rotation.y+=.08;const out=e.t>.7?clamp01((e.t-.7)/.4):0;col.material.opacity=.93*(1-out);rim.material.opacity=.22*(1-out);if(Math.random()<.9){const q=fxBox(K,.22,.22,.22,Math.random()<.08?GT2:0x141014,.85);q.position.copy(c).add(K.V((Math.random()-.5)*1.6,Math.random()*3.5,(Math.random()-.5)*1.6));K.add(q,(e2)=>{q.position.y+=.03;q.scale.multiplyScalar(1.02);q.material.opacity=.85*(1-e2.t/.5);return e2.t<.5})}g.scale.x=g.scale.z=(.2+k*.9)*(1+out*.6);return e.t<1.1});
+  const col=new T.Mesh(new T.CylinderGeometry(.42,.62,2.7,14,1,true),K.BM(0x0c080a,.93));col.material.side=T.DoubleSide;col.material.depthWrite=false;col.castShadow=false;const rim=new T.Mesh(new T.CylinderGeometry(.47,.68,2.7,14,1,true),K.BM(GT2,.22));rim.material.side=T.DoubleSide;rim.material.depthWrite=false;
+  rim.renderOrder=5;col.renderOrder=6;const g=K.group(col,rim);g.position.copy(S3.kit.off(c,-.95)).setY(1.35);g.scale.set(.2,.1,.2);K.add(g,(e)=>{const k=clamp01(e.t/.25);g.scale.set(.2+k*.9,k,.2+k*.9);g.rotation.y+=.08;const out=e.t>.7?clamp01((e.t-.7)/.4):0;col.material.opacity=.93*(1-out);rim.material.opacity=.22*(1-out);if(Math.random()<.9){const q=fxBox(K,.22,.22,.22,Math.random()<.08?GT2:0x141014,.85);q.position.copy(c).add(K.V((Math.random()-.5)*1.2,Math.random()*2.4,(Math.random()-.5)*1.2));K.add(q,(e2)=>{q.position.y+=.03;q.scale.multiplyScalar(1.02);q.material.opacity=.85*(1-e2.t/.5);return e2.t<.5})}g.scale.x=g.scale.z=(.2+k*.9)*(1+out*.6);return e.t<1.1});
   K.impact(.12,2.2);K.flatRing(c.setY(.1),GT2,2.2,.5,.6);K.dust(me.pos,16,.45,0x3a2a2e,1.6)});
  K.at(.9,()=>{me.ichBase='ichigo_bankai';me.ichTok=null;formTo(K,me,'ichigo_bankai');const m=me;m.flags.hold=K.now()+.9;K.pose(m,{aR:-1.2,aRz:-.15,aRf:-.2,sw:-.2,aL:-.2,aLz:.25,crouch:.05,look:.05},.9);m.prate=14});
  K.lamp(GT2,(e)=>e.t<1.8&&[K.chest(me),e.t<.5?0:e.t<1.3?.55:Math.max(0,.55-(e.t-1.3)*1.2)],.6);return 0};
@@ -450,9 +447,6 @@ MV.tensa=(K,me,foe)=>{if(me.fig!=='ichigo_bankai'){me.ichBase='ichigo_bankai';me
 MV.mugetsu=(K,me,foe)=>{const back=tempForm(K,me,'ichigo_mugetsu');const o0=me.o,f=fwd(K,me),stay=me.mugStay||0,fin=me.mugFin;me.mugStay=0;me.mugFin=0;me.flags.hold=K.now()+2.7+stay;const T=K.T;
  S3.sword.cut(K,me,[[0,{h:[.38,-.55,.05],d:[.05,-1,.12],aL:0,aLz:.12,look:-.3,crouch:.05}],[.55,{h:[.38,-.55,.05],d:[.05,-1,.12],look:-.25}],[.85,{h:[.15,.78,.1],d:[.05,.85,-.5],aL:-.3,aLz:.3,look:.15,lean:-.12,crouch:.1,ease:'io'}],[1.15,{h:[.15,.82,.04],d:[.05,.7,-.7]}],[1.24,{h:[.12,.62,.42],d:[.03,1,.25],ease:'in'}],[1.3,{h:[.05,.02,.95],d:[-.03,-.3,1],twist:-.35,lean:.42,crouch:.28,look:-.05,lL:-.45,lR:.4,ease:'snap'}],[1.38,{h:[.03,-.2,.86],d:[0,-.62,.78],lean:.46,ease:'out'}],[1.9,{h:[.03,-.22,.84],d:[0,-.64,.76],twist:-.3,lean:.4}],[2.3,{h:[.35,-.42,.3],d:[.1,-.9,.4],twist:0,lean:.1,crouch:.1,lL:0,lR:0,look:0}]],{blend:.1});
  // black reiatsu rising off him: one continuous smoky sheath, plus wisps
- K.at(0,()=>{const P=[];for(let i=0;i<=12;i++){const t=i/12;P.push(new T.Vector2(Math.max(.01,.5*Math.sin(Math.PI*Math.pow(t,.55))*(1-t*.3)),t*me.h*1.5))}
-  const m=new T.Mesh(new T.LatheGeometry(P,16),K.BM(0x060608,.55));m.material.side=T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;
-  K.add(m,(e)=>{if(me.o!==o0)return false;m.position.copy(me.pos);const s=e.t<.25?e.t/.25:e.t>1.25?Math.max(0,1-(e.t-1.25)/.3):1;m.scale.set(s*(1+Math.sin(e.t*7)*.08),.8+s*.25,s*(1+Math.cos(e.t*6)*.08));m.rotation.y=e.t*1.5;m.material.opacity=.5*s;return e.t<1.55})});
  reiatsu(K,me,0,1.4,0x060608,0x1a1420,1);
  // the blade grows out of his hand to twice its length while his arm is raised
  K.at(.6,()=>K.add(K.group(),(e)=>{if(me.o!==o0||!me.b.blade)return false;const k=clamp01(e.t/.45);me.b.blade.scale.y=1+k*1.0;me.b.bladeLen=1.2*(1+k);
@@ -485,8 +479,7 @@ MV.hollow_rampage=(K,me,foe)=>{const back=tempForm(K,me,'ichigo_vasto');const o0
  const orb=K.group(K.glow(.2,GT2,.85),K.glow(.12,0x100508,1));orb.children.forEach(m=>m.castShadow=false);orb.scale.setScalar(.1);orb.position.copy(K.head(me));
  K.at(.15,()=>K.add(orb,(e)=>{if(me.o!==o0)return false;orb.position.copy(K.head(me).addScaledVector(f,.35).add(K.V(0,.15,0)));orb.scale.setScalar(Math.min(1.6,.1+e.t*2.4));orb.rotation.y+=.3;return e.t<.68}));
  K.at(.83,()=>{if(me.o!==o0)return;const a=K.head(me).addScaledVector(f,.35).add(K.V(0,.15,0)),b=K.chest(foe).addScaledVector(f,2.5),T=K.T;const L=a.distanceTo(b);
-  const beam=K.group(new T.Mesh(new T.CylinderGeometry(.32,.26,L,12,1,true),K.BM(GT2,.75)),new T.Mesh(new T.CylinderGeometry(.2,.16,L,12),K.BM(0x0c0508,1)));beam.children.forEach(m=>{m.castShadow=false;m.material.side=T.DoubleSide});beam.position.copy(a).lerp(b,.5);beam.quaternion.setFromUnitVectors(K.V(0,1,0),b.clone().sub(a).normalize());
-  K.add(beam,(e)=>{const s=e.t<.1?e.t/.1:e.t>.45?Math.max(0,1-(e.t-.45)/.2):1;beam.scale.set(s*(1+Math.sin(e.t*50)*.06),1,s*(1+Math.sin(e.t*50)*.06));return e.t<.65});K.impact(.14,2.6)});
+  const pt=()=>K.head(me).addScaledVector(f,.35).add(K.V(0,.15,0));S3.kit.beam(K,pt,b,.34,.65,GT2,0x1a0408,{grow:.12});for(let i=0;i<3;i++)S3.kit.sweep(K,[a,a.clone().lerp(b,.5).add(K.V(0,(i-1)*.3,0)),b],.2,'rfire',[0x100206,0xd01828,0xff9a90],.12,.62);K.impact(.14,2.6)});
  K.at(.92,()=>{const p=K.chest(foe);K.knock(foe,1.6,.4);K.ring(p,GT2,1.4,.3,.6);K.dust(foe.pos,12,.4,0x4a3a3a,1.2)});
  K.lamp(GT2,(e)=>e.t<1.7&&[K.head(me),e.t<.2?0:e.t<1.3?.5:Math.max(0,.5-(e.t-1.3)*1.2)],.55);
  K.at(1.75,()=>back());return .92};
@@ -569,7 +562,7 @@ MV.byakuya=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,1.6,-1.6),spot=FR(K,me,1.5
 // hands for a single Kendo cut that splits whatever is in front of him): Kenpachi strides in grinning, his reiatsu
 // flaring, lifts the sword in both hands and brings it down in one huge cut
 MV.kenpachi=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,1.6,-1.6),spot=spotBy(K,me,foe,1.5,.5);const n=spawn(K,'kenpachi',ent,K.toward(me));n.rate=18;n.full=true;enterRun(K,n,ent,spot,0,.55);
- K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(Math.random()<.7){const p=n.o.position.clone().add(K.V((Math.random()-.5)*.8,Math.random()*2,(Math.random()-.5)*.8));const s=fxBox(K,.07,.3,.07,Math.random()<.5?0xffd040:0xe83a1a,.8);s.position.copy(p);K.add(s,(e2)=>{s.position.y+=.03;s.material.opacity=.8*(1-e2.t/.35);return e2.t<.35})}return e.t<1.6});
+ K.at(.1,()=>K.aura({pos:n.o.position,h:1.9},1.6,1.35,0xc8141e,0xffc83a,{spiky:1.3,fill:.75}));
  K.at(.58,()=>{face(n,foe.pos);// both hands on the hilt the whole time (left just under the right), as in his Kendo cut
   S3.sword.cut(K,n,S3.sword.CUTS.men(0,1.39,{two:1}),{friend:true,blend:.1})});
  K.at(1.08,()=>{const p=K.chest(foe);K.impact(.16,2.8);K.knock(foe,1.5,.4);K.ring(p,0xffd040,1.6,.3,.6);K.dust(foe.pos,16,.45,0x8a8a80,1.4);gouge(K,n.o.position.clone().addScaledVector(f,.5),foe.pos.clone().addScaledVector(f,1.2),0x2a2420)});

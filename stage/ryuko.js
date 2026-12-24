@@ -283,14 +283,14 @@ MV.senjin=(K,me,foe)=>{toKamui(K,me);const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,fo
 // the cloth balloons up and out into a hunched beast three times her height, one huge yellow eye, a maw of white
 // fangs; it roars, lunges and smashes the enemy twice with its claws, then shreds away and drops her, panting
 MV.rampage=(K,me,foe)=>{toKamui(K,me);const o0=me.o,f=fwd(K,me);hold(K,me,3.0);const g=K.group(),body=K.group();g.add(body);body.position.y=.2;
- const B=(w,h,d,c,x,y,z,rx=0,ry=0,rz=0,par=body)=>{const m=K.box(w,h,d,c,x,y,z);m.rotation.set(rx,ry,rz);par.add(m);return m};
- B(1.5,1.5,1.1,NV,0,1.3,0,.35);B(1.2,.6,1.0,NV2,0,.55,-.1,.2);B(1.52,.12,1.12,RED,0,1.0,.06,.35);B(1.52,.12,1.12,RED,0,1.6,-.15,.35);for(let i=0;i<5;i++)B(.2,.6,.12,i%2?RED:NV,-.5+i*.25,2.1,-.55,-.6,0,0);
+ const B=(w,h,d,c,x,y,z,rx=0,ry=0,rz=0,par=body)=>{const m=K.box(w,h,d,c,x,y,z);if(w>.3||h>.3)m.geometry=S3.kit.lump(w*1.12,h*1.12,d*1.12,.72);m.rotation.set(rx,ry,rz);par.add(m);return m};
+ B(1.5,1.5,1.1,NV,0,1.3,0,.35);B(1.2,.6,1.0,NV2,0,.55,-.1,.2);B(1.52,.12,1.12,RED,0,1.0,.06,.35);B(1.52,.12,1.12,RED,0,1.6,-.15,.35);for(let i=0;i<7;i++){const s=K.cone(.17,1.2-Math.abs(i-3)*.14,i%2?RED:NV,-.6+i*.2,2.05-Math.abs(i-3)*.1,-.55,5);s.rotation.set(-.75,0,(3-i)*.16);body.add(s)}for(const q of [-1,1]){const s=K.cone(.2,1.1,RED,q*.95,1.95,-.1,5);s.rotation.z=-q*.75;body.add(s)}
  const head=K.group();head.position.set(0,1.9,.55);body.add(head);B(1.1,.6,.8,NV,0,.15,.1,0,0,0,head);const eye=K.group(B(.36,.28,.04,YEL,-.2,.3,.52,0,0,0,head));head.add(B(.2,.22,.05,RED,-.2,.3,.53,0,0,0,head),B(.05,.2,.06,BLK,-.2,.3,.54,0,0,0,head));
  const jaw=K.group();jaw.position.set(0,-.1,.1);head.add(jaw);B(1.0,.25,.8,NV2,0,-.15,0,0,0,0,jaw);B(.9,.05,.6,0x2a0608,0,0,.1,0,0,0,jaw);
  for(let i=0;i<9;i++){const x=-.4+i*.1;const t=K.cone(.05,.2,WHITE,x,-.0,.5,4);t.rotation.x=Math.PI;head.add(t);jaw.add(K.cone(.05,.18,WHITE,x+.05,.08,.42,4))}
- const arms=[];for(const s of [-1,1]){const a=K.group();a.position.set(s*.85,1.6,.2);body.add(a);B(.4,1.1,.4,NV,0,-.5,0,0,0,0,a);B(.42,.12,.42,RED,0,-.3,0,0,0,0,a);const fa=K.group();fa.position.y=-1.0;a.add(fa);B(.36,.9,.36,NV2,0,-.4,0,0,0,0,fa);for(let k=0;k<3;k++)B(.07,.35,.07,WHITE,-.12+k*.12,-.95,.1,.3,0,0,fa);arms.push([a,fa])}
- g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=false}});g.position.copy(me.pos);g.rotation.y=Math.atan2(f.x,f.z);g.scale.setScalar(.05);let gone=false;
- K.at(.15,()=>{if(me.o!==o0)return;ribbons(K,me,RED,6,.4);K.add(g,(e)=>{if(me.o!==o0&&!gone){gone=true}const t=e.t;const grow=t<.45?ease(t/.45):t>2.25?Math.max(.02,1-(t-2.25)/.3):1;g.scale.setScalar(grow*1.6);
+ const arms=[];for(const s of [-1,1]){const a=K.group();a.position.set(s*.85,1.6,.2);body.add(a);B(.4,1.1,.4,NV,0,-.5,0,0,0,0,a);B(.42,.12,.42,RED,0,-.3,0,0,0,0,a);const fa=K.group();fa.position.y=-1.0;a.add(fa);B(.36,.9,.36,NV2,0,-.4,0,0,0,0,fa);for(let k=0;k<4;k++){const c=K.cone(.075,.55,WHITE,-.17+k*.115,-1.02,.12,5);c.rotation.x=Math.PI-.35;fa.add(c)}arms.push([a,fa])}
+ g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=false}});g.position.copy(me.pos);const yF=Math.atan2(f.x,f.z),yC=S3.kit.yaw(),dY=((yC-yF+9.4248)%6.2832)-3.1416;g.rotation.y=yF;g.scale.setScalar(.05);let gone=false;
+ K.at(.15,()=>{if(me.o!==o0)return;ribbons(K,me,RED,6,.4);K.add(g,(e)=>{if(me.o!==o0&&!gone){gone=true}const t=e.t;const grow=t<.45?ease(t/.45):t>2.25?Math.max(.02,1-(t-2.25)/.3):1;g.scale.setScalar(grow*1.45);g.rotation.y=yF+dY*(t<.95?.72:t<1.2?.72-.3*(t-.95)/.25:.42);
   const lunge=t>.9&&t<2.1?Math.sin(clamp01((t-.9)/.4)*Math.PI/2):t>=2.1?Math.max(0,1-(t-2.1)/.3):0;g.position.copy(me.home).addScaledVector(f,lunge*1.3);body.rotation.x=.15+(t>.45&&t<.9?-.25:0)+lunge*.25;
   jaw.rotation.x=t>.45&&t<.95?.7+Math.sin(t*40)*.06:.1;arms.forEach(([a,fa],i)=>{const ph=i?1.55:1.15;const k=t>ph&&t<ph+.35?Math.sin((t-ph)/.35*Math.PI):0;a.rotation.x=-.4-k*2.2;fa.rotation.x=-.3-k*.6;a.rotation.z=(i?-1:1)*.25});
   body.position.y=.2+Math.sin(t*9)*.04;if(t>2.2&&Math.random()<.6)spray(K,g.position.clone().add(K.V(0,1+Math.random()*2*grow,0)),Math.random()<.5?RED:NV,.6);return t<2.55})});
@@ -337,7 +337,7 @@ MV.kisaragi=(K,me,foe)=>{let o0=me.o;const f=fwd(K,me);hold(K,me,3.3);
   [.95,{h:[.05,.62,.35],d:[0,1,.3],two:1,lean:.05,ease:'in'}],[1.02,{h:[.05,.16,1],d:[0,-.1,1],two:1,lean:.45,crouch:.22,look:.1,ease:'snap'}],[1.2,{h:[.05,.02,.95],d:[0,-.2,1],two:1,lean:.45,crouch:.3,ease:'out'}],
   [1.7,{h:[.12,-.05,.55],d:[0,.1,1],two:0,lean:.3,crouch:.3}],[2.2,{h:[.12,-.1,.5],d:[0,0,1],two:0,lean:0,crouch:.04}]],{blend:0})});
  smear(K,me,1.72,1.9,0xffb040,.35,.9,.4);
- K.at(1.95,()=>{if(me.o!==o0)return;const p=foe.pos.clone();K.impact(.2,3.4);K.knock(foe,2.0,.5,.4);const c=glowBox(K,.5,5,.5,0xffc860,0,0,0,.8);c.castShadow=false;c.position.copy(p).setY(2.5);K.add(c,(e)=>{c.scale.set(1+e.t*2,1,1+e.t*2);c.material.opacity=.8*(1-e.t/.6);return e.t<.6});
+ K.at(1.95,()=>{if(me.o!==o0)return;const p=foe.pos.clone();K.impact(.2,3.4);K.knock(foe,2.0,.5,.4);const c=S3.kit.shaft(.7,5.6,0xffc860,.9);c.castShadow=false;c.position.copy(p).setY(2.5);K.add(c,(e)=>{c.scale.set(1+e.t*2,1,1+e.t*2);c.material.opacity=.8*(1-e.t/.6);return e.t<.6});
   for(let i=0;i<5;i++){const cr=K.box(.25,.06,1.2,0x2a1a10,0,.04,0);cr.castShadow=false;cr.position.copy(p).addScaledVector(f,(i-2)*.7).setY(.04);cr.rotation.y=Math.atan2(f.x,f.z)+(Math.random()-.5)*.3;K.add(cr,(e)=>e.t<1.2)}
   for(let i=0;i<12;i++)spray(K,K.chest(foe),i%3?GOLD:RED,1.2);K.flatRing(p.clone().setY(.05),0xffc860,2.2,.4,.6);K.dust(p,6,.45,0x8a7060,.9)});
  K.at(3.0,()=>{if(back&&back()){o0=me.o;mist(K,me.pos.clone().add(K.V(0,.8,0)),5,0xd84a3a,.3,.5)}});healGlow(K,me,0xffd070,2.2,.8);return 1.95};
@@ -459,7 +459,7 @@ F.tsumugu={height:1.84,build:K=>{const {g,b}=person(K,{top:0x4a5a3a,pants:0x3a3a
 // her Hallelujah speeches - arms flung wide, then a fist pump, then both hands on her cheeks, then a big thumbs up, a
 // shaft of light shining down on her - and Ryuko glows with the warmth of it
 MV.mako=(K,me,foe)=>{const o0=me.o,spot=beside(K,me,foe,1.15),ent=beside(K,me,foe,3.4);const n=enter(K,'mako',ent,spot,0,.4,26);n.full=true;
- K.at(.42,()=>{face(n,K.chest(me).lerp(n.o.position.clone().add(K.V(0,1,0)).add(fwd(K,me)),.5));const sh=glowBox(K,.9,5,.9,0xfff4c8,0,0,0,.25);sh.castShadow=false;sh.position.copy(n.o.position).setY(2.5);K.add(sh,(e)=>{if(!n.o.parent)return false;sh.material.opacity=.25*Math.min(1,e.t*4,(1.5-e.t)*3);return e.t<1.5})});
+ K.at(.42,()=>{face(n,K.chest(me).lerp(n.o.position.clone().add(K.V(0,1,0)).add(fwd(K,me)),.5));const sh=S3.kit.shaft(1.1,5.4,0xfff0a8,.25);sh.castShadow=false;sh.position.copy(n.o.position).setY(2.5);K.add(sh,(e)=>{if(!n.o.parent)return false;sh.material.opacity=.6*Math.min(1,e.t*4,(1.5-e.t)*3);return e.t<1.5})});
  const P=[[.45,{aR:-1.6,aRz:1.2,aL:-1.6,aLz:-1.2,look:-.25,lean:-.1}],[.75,{aR:-1.3,aRz:.2,aRf:-1.8,aL:.1,aLz:-.2,look:0,lean:.1,crouch:.12}],[1.05,{aR:-.9,aRz:-.4,aRf:-1.8,aL:-.9,aLz:.4,aLf:-1.8,look:.1}],[1.35,{aR:-1.5,aRz:.1,aRf:-.6,aL:.1,look:-.1,lean:.05}]];
  P.forEach(([t,p])=>K.at(t,()=>{if(!n.o.parent)return;n.pose=p;sparkle(K,n.o.position.clone().add(K.V(0,1.4,0)),0xfff0a0,3,.4,.4);n.o.position.y=.12;K.at(.08,()=>{if(n.o.parent)n.o.position.y=0})}));
  healGlow(K,me,0xffe8a0,.8,1.0);K.at(1.1,()=>{if(me.o===o0)K.aura(me,.6,.25,0xfff0b0,0xffffff)});S3.ex(K,n,me,1.75,'run',{pre:'hallelujah',speed:7,tick:(n,t)=>{n.o.position.y=Math.abs(Math.sin(t*10))*.2}});return .9};
@@ -559,7 +559,7 @@ MV.tsumugu=(K,me,foe)=>{const f=fwd(K,me),spot=beside(K,me,foe,1.3),ent=beside(K
 MV.junketsu=(K,me)=>{S3.tj.body(K,me,[[.5,{crouch:.15,lean:.12,twist:-.2,lL:-.2,lR:.18}],[1.6,{crouch:.15,lean:.12,twist:-.2,lL:-.2,lR:.18}],[2.0,{}]]);let o0=me.o;hold(K,me,2.6);let back=null;
  K.at(.1,()=>{if(me.o!==o0)return;ribbons(K,me,JW,6,.45);K.lamp(0xc8d8ff,(e)=>e.t<2.2&&[K.chest(me),e.t<.3?e.t:Math.max(0,.3-(e.t-1.6)*.5)],.5)});
  K.at(.5,()=>{if(me.o!==o0)return;back=tempForm(K,me,'ryuko_junketsu');o0=me.o;K.ring(K.chest(me),JB,.9,.3,.7);
-  const sh=new K.T.Mesh(new K.T.IcosahedronGeometry(1.05,1),K.BM(0xe8f0ff,.2));sh.material.flatShading=true;sh.material.depthWrite=false;sh.castShadow=false;K.add(sh,(e)=>{if(me.o!==o0&&!back)return false;sh.position.copy(me.pos).add(K.V(0,.85,0));sh.scale.set(.8,1.1,.8);sh.material.opacity=.2*Math.min(1,e.t*4,(1.9-e.t)*3)+Math.sin(e.t*12)*.03;return e.t<1.9})});
+  const sh=S3.kit.mesh(new S3.kit.T.SphereGeometry(1.05,32,20),S3.kit.bubble(0xe8f0ff,.2));sh.material.flatShading=true;sh.material.depthWrite=false;sh.castShadow=false;K.add(sh,(e)=>{if(me.o!==o0&&!back)return false;sh.position.copy(me.pos).add(K.V(0,.85,0));sh.scale.set(.8,1.1,.8);sh.material.opacity=.2*Math.min(1,e.t*4,(1.9-e.t)*3)+Math.sin(e.t*12)*.03;return e.t<1.9})});
  K.at(.55,()=>K.pose(me,{aR:-.3,aRz:.3,aRf:-.4,aL:-.6,aLz:-.2,aLf:-1.4,look:-.15,lean:-.05,sw:-.9},1.6));
  K.at(2.3,()=>{if(back&&back()){ribbons(K,me,RED,4,.4);mist(K,me.pos.clone().add(K.V(0,.8,0)),4,0xe8f0ff,.3,.4)}});return .6};
 

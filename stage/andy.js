@@ -302,8 +302,8 @@ MV.unluck_ragnarok=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,3.0);const n
  K.lamp(0xe82a2a,(e)=>e.t<3&&[foe.pos.clone().add(K.V(0,3,0)),e.t<.7?0:e.t<1.6?(e.t-.7)*.6:e.t<2.2?.6:Math.max(0,.6-(e.t-2.2)*.7)],.7);
  // the sky splits: a long red tear opening high over the stage
  K.at(.7,()=>{const t=glowBox(K,.3,.3,12,0xff4a3a,0,0,0,.9);t.position.copy(foe.pos).add(K.V(-4,14,-4));t.rotation.y=Math.atan2(f.x,f.z)+1.2;t.rotation.x=.2;K.add(t,(e)=>{t.scale.x=t.scale.y=1+e.t*4;t.material.opacity=.9*Math.min(1,e.t/.3)*(e.t>1.4?Math.max(0,1-(e.t-1.4)/.4):1);return e.t<1.8})});
- K.at(1.1,()=>{const sky=foe.pos.clone().add(K.V(-4,14,-4));meteorAt(K,foe,sky,{R:1.6,d:.75,hs:.3,sh:4.4,kb:2.2,fire:2,ring:5})});
- K.at(1.88,()=>{const c=foe.pos.clone().add(K.V(0,1,0));const sp=new K.T.Mesh(new K.T.IcosahedronGeometry(1,1),K.BM(0xff4a2a,.55));sp.castShadow=false;sp.position.copy(c);K.add(sp,(e)=>{sp.scale.setScalar(1+e.t*6);sp.material.opacity=.55*(1-e.t/.8);return e.t<.8});K.flag(foe,'hold',1.0);foe.vel.set(0,0,0)});
+ K.at(1.1,()=>{const sky=foe.pos.clone().add(K.V(-4,14,-4));meteorAt(K,foe,sky,{R:1.05,d:.75,hs:.3,sh:4.4,kb:2.2,fire:2,ring:5})});
+ K.at(1.88,()=>{const c=foe.pos.clone().add(K.V(0,1,0));const sp=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(0xff4a2a,.55));sp.castShadow=false;sp.position.copy(c);K.add(sp,(e)=>{sp.scale.setScalar(1+e.t*6);sp.material.opacity=.55*(1-e.t/.8);return e.t<.8});K.flag(foe,'hold',1.0);foe.vel.set(0,0,0)});
  K.at(2.5,()=>{bare(n,true,false);bare(n,false,false)});fexit(K,n,me,2.6,'run',{pre:'crouch',speed:7});return 1.85};
 
 // win: Andy throws his head back and laughs, arms wide, blood still steaming off him; Fuuko's beanie flaps in the wind

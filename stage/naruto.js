@@ -689,8 +689,7 @@ S3.nar={shinobi,faceOn,headband,naruBuild};
 
 // ---------- effect helpers ----------
 // a shadow-clone puff: a burst of white smoke balls that swell and thin out
-function poof(K,p,s=1,col=SMOKE){for(let i=0;i<9;i++){const c=K.glow(.16*s,col,.95);c.castShadow=false;const v=K.V((Math.random()-.5)*1.6,Math.random()*1.2,(Math.random()-.5)*1.6).multiplyScalar(s);c.position.copy(p).add(K.V(0,.4*s+Math.random()*.6*s,0));
- K.add(c,(e,dt)=>{c.position.addScaledVector(v,dt);v.multiplyScalar(.9);c.scale.setScalar(1+e.t*3.5);c.material.opacity=.95*(1-e.t/.55);return e.t<.55})}}
+function poof(K,p,s=1,col=SMOKE){const c=new K.T.Color(col);S3.kit.smokes(K,p.clone().add(K.V(0,.35*s,0)),8,.36*s,.9*s,.7,{cols:[c.clone().multiplyScalar(.68).getHex(),c.getHex(),0xffffff]})}
 // the Rasengan: a ball of spinning blue chakra (pale core, translucent shell, three spinning rings of chakra)
 function rasen(K,r=.26,col=CHAKRA,core=CHAKRA2){const g=K.group();const sh=K.glow(r,col,.6),c=K.glow(r*.55,core,1);sh.castShadow=c.castShadow=false;g.add(sh,c);const rings=[];
  for(let i=0;i<3;i++){const t=new K.T.Mesh(new K.T.TorusGeometry(r*.9,r*.09,4,16),K.BM(i?col:0xffffff,.85));t.rotation.set(i*1.1,i*.7,0);g.add(t);rings.push(t)}
@@ -811,13 +810,9 @@ MV.kunai=(K,me,foe)=>{const tw=K.toward(me);swing(K,me,[[0,{aR:-2.2,aRz:.3,aRf:-
   K.add(K.group(),(e)=>{if(e.t>.34&&k.parent){k.position.copy(b);}return e.t<1})});return .44};
 // Nine-Tails Chakra: Kurama's chakra boils out round him, the fox's head rises over his shoulder with a roar, and a huge
 // clawed paw of orange chakra rakes the enemy; the same chakra knits Naruto's wounds
-MV.kurama=(K,me,foe)=>{const tw=K.toward(me),o0=me.o;K.aura(me,1.6,1.5,0xf08a1a,0xffd090);hold(K,me,{crouch:.22,lean:.2,aR:-.4,aRz:.5,aRf:-.6,aL:-.4,aLz:-.5,aLf:-.6,look:.15},1.4);
- const hd=kuramaHead(K);const tails=nineTails(K,.7);const base=()=>me.pos.clone().add(K.V(.0,1.9,-tw*.6));hd.position.copy(base());tails.position.copy(me.pos).add(K.V(0,.9,-tw*.5));tails.rotation.y=tw>0?Math.PI:0;
- K.add(hd,(e)=>{const k=Math.min(1,e.t/.35);hd.position.copy(base());hd.rotation.y=showYaw(K,me);hd.scale.setScalar(.2+ease(k)*1.0);hd.userData.open(e.t>.35&&e.t<.85?Math.sin((e.t-.35)/.5*Math.PI):0);if(e.t>1.3)hd.scale.multiplyScalar(Math.max(.01,1-(e.t-1.3)/.3));return e.t<1.6});
- K.add(tails,(e)=>{tails.userData.wave(e.t);tails.scale.setScalar(Math.min(1,e.t/.3)*(e.t>1.3?Math.max(.01,1-(e.t-1.3)/.3):1));return e.t<1.6});
+MV.kurama=(K,me,foe)=>{K.aura(me,1.7,1.35,0xffa818,0xfff0a0);hold(K,me,{crouch:.22,lean:.2,aR:-.4,aRz:.5,aRf:-.6,aL:-.4,aLz:-.5,aLf:-.6,look:.15},1.4);
+ const prev=me.fig;K.at(.12,()=>setForm(K,me,'naruto_kcm'));K.at(1.7,()=>{if(me.fig==='naruto_kcm'&&prev!=='naruto_kcm')setForm(K,me,prev)});
  K.lamp(0xf08a1a,(e)=>e.t<1.6&&[K.chest(me).add(K.V(0,1,0)),e.t<.3?e.t/.3:e.t<1.2?1:Math.max(0,1-(e.t-1.2)/.4)],1.3);
- K.at(.75,()=>{const c=K.chest(foe).add(K.V(0,.4,0));for(let j=0;j<3;j++){const pts=[];for(let i=0;i<=12;i++){const u=i/12,a=-1.0+u*2.0;pts.push(c.clone().add(K.V(Math.sin(a)*(1.0+j*.22)-.2+j*.1,Math.cos(a)*(1.0+j*.22)*.8-.6+j*.12-u*.5,-tw*.35)))}
-   S3.tj.stroke(K,pts,{kind:'fire',r:.09,seg:20},.12,.45)}});
  K.at(.85,()=>{K.impact(.12,2);K.knock(foe,1.4,.4);embers(K,K.chest(foe),12)});return .85};
 // Multiple Shadow Clone Jutsu: the seal, then smoke all over the field and a crowd of clones; they charge in from every
 // side and pile onto the enemy in one heap, then the whole pile goes up in smoke
@@ -841,8 +836,8 @@ MV.sexy_jutsu=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.15,lean:.1}],[.35,{lean
 // toad draws his sword and cuts across the enemy in one great sweep, then vanishes in smoke
 MV.gamabunta=(K,me,foe)=>{const tw=K.toward(me);swing(K,me,[[0,{crouch:.35,lean:.5,aR:-.5,aRz:.1,aRf:-.3,aL:-.2}],[.4,{crouch:.35,lean:.5,aR:-.5}],[.6,{crouch:0,lean:0,aR:-.3,aRf:-.3}]],{hold:.05});
  K.at(.2,()=>{K.flatRing(me.pos.clone().setY(.14),0x1a1a22,1.4,.4,.8);for(let i=0;i<8;i++){const l=fxBox(K,.04,.012,.5,0x1a1a22,.9);const a=i/8*Math.PI*2;l.position.copy(me.pos).add(K.V(Math.cos(a)*.6,.14,Math.sin(a)*.6));l.rotation.y=-a+Math.PI/2;K.add(l,(e)=>e.t<.6)}});
- const spot=side(K,me,2.0,-.8);let n;K.at(.4,()=>{poof(K,spot,3.4);n=spawn(K,'gamabunta',spot,tw);n.o.scale.setScalar(.01);n.rate=10;
-  K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.scale.setScalar(Math.min(.75,.01+e.t/.25*.75));if(e.t>.4&&e.t<1.1&&Math.random()<.2){const p=n.b.pipe.getWorldPosition(K.V());const sm=fxBox(K,.15,.15,.15,0xd8d8dc,.6);sm.position.copy(p);K.add(sm,(e2)=>{sm.position.y+=.012;sm.scale.setScalar(1+e2.t*3);sm.material.opacity=.6*(1-e2.t/.8);return e2.t<.8})}
+ const spot=side(K,me,2.7,-.6);let n;K.at(.4,()=>{poof(K,spot,4.4);n=spawn(K,'gamabunta',spot,tw);n.o.scale.setScalar(.01);n.rate=10;
+  K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.scale.setScalar(Math.min(1.1,.01+e.t/.25*1.1));if(e.t>.4&&e.t<1.1&&Math.random()<.2){const p=n.b.pipe.getWorldPosition(K.V());const sm=fxBox(K,.15,.15,.15,0xd8d8dc,.6);sm.position.copy(p);K.add(sm,(e2)=>{sm.position.y+=.012;sm.scale.setScalar(1+e2.t*3);sm.material.opacity=.6*(1-e2.t/.8);return e2.t<.8})}
    if(e.t>.3){const d=foe.pos.clone().sub(spot).setY(0).normalize().addScaledVector(K.s.camBase.clone().setY(0).normalize(),.8);n.o.rotation.y=Math.atan2(d.x,d.z)}return e.t<1.4});
   K.at(.3,()=>{n.pose.aR=-2.6;n.pose.aRz=.6});K.at(.6,()=>{n.rate=26;n.pose.aR=-1.4;n.pose.aRz=-1.2})});
  K.at(.95,()=>{const c=foe.pos.clone().add(K.V(0,1.2,0));const pts=S3.tj.arc(K,me,c,1.6,1.4,-1.4,'h',20);S3.tj.stroke(K,pts,{kind:'calm',r:.09,seg:30},.12,.45)});
@@ -851,8 +846,7 @@ MV.gamabunta=(K,me,foe)=>{const tw=K.toward(me);swing(K,me,[[0,{crouch:.35,lean:
 // into a sphere of countless microscopic wind blades and the backlash hurts his own arm): he holds it high over his
 // head, the white blades shrieking round a blue core, hurls it; it flies flat and fast, then bursts into a dome of
 // white wind needles round the enemy
-function shuriken(K){const g=rasen(K,.18,0x8ad8ff,0xffffff);const bl=K.group();for(let i=0;i<4;i++){const b=fxBox(K,.62,.04,.14,0xf4fbff,.85);b.position.x=.38;const w=K.group(b);w.rotation.y=i*Math.PI/2;bl.add(w)}
- const r=new K.T.Mesh(new K.T.TorusGeometry(.62,.03,3,24),K.BM(0xd8f0ff,.6));r.rotation.x=Math.PI/2;bl.add(r);g.add(bl);g.userData.bl=bl;return g}
+function shuriken(K){const g=rasen(K,.18,0x8ad8ff,0xffffff);const bl=K.group();g.add(bl);g.userData.bl=bl;return g} // the spinning disc itself: stage/pictured.js
 MV.rasenshuriken=(K,me,foe)=>{const o0=me.o;const sh=shuriken(K);
  swing(K,me,[[0,{aR:-2.95,aRz:.05,aRf:-.1,aL:-.6,aLz:-.3,look:.15}],[.7,{aR:-3.0,aRf:-.1,twist:.4,lean:-.1}],[.82,{aR:-1.3,aRz:-.3,aRf:0,twist:-.4,lean:.2,crouch:.12}],[1.1,{aR:-.9,twist:-.2,lean:.1}],[1.4,{aR:-.5,aRf:-.8,aL:-1.2,aLz:.5,aLf:-1.3,lean:.1}]],{hold:.1});
  K.add(sh,(e)=>{if(me.o!==o0&&e.t<.8)return false;if(e.t<.8){sh.userData.spin(e.t);sh.userData.bl.rotation.y+=.6;sh.position.copy(K.hand(me,'aR',.4));sh.scale.setScalar(Math.min(1.7,.3+e.t/.4*1.4))}return e.t<.8});
@@ -910,13 +904,13 @@ MV.sage_toads=(K,me,foe)=>{const o0=me.o;const ts=[];hold(K,me,{look:.05,aR:-.3,
 MV.tb_bomb=(K,me,foe)=>{const tw=K.toward(me),o0=me.o;hold(K,me,{crouch:.2,aR:-.5,aRz:.4,aL:-.5,aLz:-.4,look:.1},2.0);
  const fox=K.group();const hd=kuramaHead(K);hd.scale.setScalar(1.25);hd.position.set(0,2.6,.9);fox.add(hd);const bdy=flameBody(K,1.3,2.6,[0xf0a020,0xffcc40,0xfff0a0]);bdy.rotation.x=Math.PI/2;bdy.position.set(0,1.6,-1.2);bdy.children.forEach(m=>{m.material.opacity*=.5;m.material.depthWrite=false});fox.add(bdy);const tl=nineTails(K,1);tl.position.set(0,1.4,-2.4);fox.add(tl);
  for(const [x,z] of [[-.8,.8],[.8,.8],[-.8,-1.4],[.8,-1.4]]){const l=K.ball(.35,0xffc840,x,.7,z,1);l.material=K.BM(0xffc840,.55);l.scale.set(1,2,1);l.castShadow=false;fox.add(l)}
- fox.position.copy(me.pos);fox.rotation.y=showYaw(K,me);fox.scale.setScalar(.01);
+ fox.visible=false;fox.position.copy(me.pos);fox.rotation.y=showYaw(K,me);fox.scale.setScalar(.01);
  K.add(fox,(e)=>{fox.position.copy(me.pos);const k=Math.min(1,e.t/.35);fox.scale.setScalar(e.t<1.6?.01+ease(k)*.99:Math.max(.01,1-(e.t-1.6)/.3));bdy.userData.flick(e.t);tl.userData.wave(e.t);hd.userData.open(e.t>.45&&e.t<1.15?1:Math.max(0,1-(e.t-1.15)*4));return e.t<1.9});
- const ball=K.group(K.glow(.3,0x14101e,1),K.glow(.42,0x5a3a9a,.45));ball.children.forEach(m=>m.castShadow=false);let src=null;
- K.at(.45,()=>{K.add(ball,(e)=>{fox.updateMatrixWorld(true);src=hd.localToWorld(K.V(0,-.2,.9));if(e.t<.6){ball.position.copy(src);ball.scale.setScalar(.2+e.t/.6*.9);for(let q=0;q<2;q++){const s=fxBox(K,.05,.05,.05,q?0x3a8aff:0xff3a3a,1);const st=src.clone().add(K.V((Math.random()-.5)*2,(Math.random()-.5)*1.5,(Math.random()-.5)*2));K.add(s,(e2)=>{s.position.lerpVectors(st,src,Math.min(1,e2.t/.25));return e2.t<.25})}return true}
+ const ball=K.group(K.glow(.6,0x140a1e,1),K.glow(.84,0x5a3a9a,.45));ball.children.forEach(m=>m.castShadow=false);let src=null;
+ K.at(.45,()=>{K.add(ball,(e)=>{fox.updateMatrixWorld(true);src=me.pos.clone().add(K.V(0,3.15,0)).addScaledVector(K.chest(foe).sub(K.chest(me)).setY(0).normalize(),1.25);if(e.t<.6){ball.position.copy(src);ball.scale.setScalar(.2+e.t/.6*.9);for(let q=0;q<2;q++){const s=fxBox(K,.05,.05,.05,q?0x3a8aff:0xff3a3a,1);const st=src.clone().add(K.V((Math.random()-.5)*2,(Math.random()-.5)*1.5,(Math.random()-.5)*2));K.add(s,(e2)=>{s.position.lerpVectors(st,src,Math.min(1,e2.t/.25));return e2.t<.25})}return true}
    const k=Math.min(1,(e.t-.6)/.22),b=K.chest(foe);ball.position.lerpVectors(src,b,k);return k<1})});
  K.lamp(0xffc040,(e)=>e.t<2&&[me.pos.clone().add(K.V(0,2.4,0)),e.t<.35?e.t/.35*.7:e.t<1.27?.8:e.t<1.6?1:Math.max(0,1-(e.t-1.6)/.4)],1.5);
- K.at(1.27,()=>{const c=K.chest(foe);K.impact(.2,3.2);K.knock(foe,2.2,1);const d=K.glow(1,0xfff4d8,.7);d.castShadow=false;d.position.copy(c);const d2=K.glow(1,0xb89aff,.4);d2.castShadow=false;d2.position.copy(c);
+ K.at(1.27,()=>{const c=K.chest(foe);K.impact(.2,3.2);K.knock(foe,2.2,1);const d=K.glow(1,0xfff4d8,0);d.visible=false;d.castShadow=false;d.position.copy(c);const d2=K.glow(1,0xb89aff,0);d2.visible=false;d2.castShadow=false;d2.position.copy(c);
   K.add(d,(e)=>{const k=e.t/.6;d.scale.setScalar(.3+Math.min(1,k*2)*2.2);d.material.opacity=.7*(1-k);return e.t<.6});K.add(d2,(e)=>{const k=e.t/.7;d2.scale.setScalar(.4+Math.min(1,k*2)*2.8);d2.material.opacity=.4*(1-k);return e.t<.7});K.scorch(foe.pos,1.6,0x2a2030,.6,8);K.dust(foe.pos,12,.3)});return 1.27};
 // Kurama Chakra Cloak (Nine-Tails Chakra Mode): he clenches his fists, golden chakra roars up round him like a flame and
 // sets into the cloak with its black seal markings; later uses flare the cloak
@@ -937,7 +931,7 @@ MV.kakashi=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.0,.4),ent=spot.cl
  K.at(.38,()=>{face(n,foe.pos);n.pose.aR=-2.5;n.pose.aRz=-.4;n.pose.aRf=-1.6;const hb=n.b.head.children.find(c=>c.isGroup);if(hb)K.add(K.group(),(e)=>{hb.position.y=.215+Math.min(1,e.t/.2)*.09;hb.rotation.z=-.22*(1-Math.min(1,e.t/.2));return e.t<.25});
   const eye=fxBox(K,.06,.04,.02,0xd8101a,1);eye.position.set(-.065,.165,.14);n.b.head.add(eye)});
  K.at(.55,()=>{n.pose.aR=-1.5;n.pose.aRz=0;n.pose.aRf=-.2;const c=K.chest(foe);const sw=K.group();for(let i=0;i<3;i++){const pts=[];for(let j=0;j<=30;j++){const u=j/30,a=u*Math.PI*3+i*2.1,r=1.2*(1-u)+.05;pts.push(K.V(Math.cos(a)*r,Math.sin(a)*r,0))}
-   const rb=ribbon(K,pts,{kind:'calm',r:.05,seg:40});rb.lay.forEach((m,k)=>m.material.color.setHex(k?0x8a6ab0:0x2a1a3a));rb.grow(0,1);sw.add(rb)}sw.position.copy(c);sw.lookAt(K.chest(me));
+   const rb=ribbon(K,pts,{kind:'calm',r:.07,seg:40,cols:[0x1a1028,0x3a2454,0xb08ae0]});rb.grow(0,1);sw.add(rb)}sw.position.copy(c);sw.lookAt(K.chest(me));
   K.add(sw,(e)=>{sw.rotation.z-=.25;sw.scale.setScalar(e.t<.15?e.t/.15:e.t>.55?Math.max(.01,1-(e.t-.55)/.2):1);return e.t<.75});
   K.add(K.group(),(e)=>{foe.o.rotation.z=Math.sin(e.t*30)*.08*(1-e.t/.6);if(e.t>=.6)foe.o.rotation.z=0;return e.t<.6})});
  K.at(.95,()=>{K.impact(.1,1.8);K.knock(foe,.9,.3)});K.at(1.2,()=>{n.pose.aR=0;n.pose.aRf=0});S3.ex(K,n,me,1.3,'smoke',{pre:'salute',col:0xe4e6ea});return .95};

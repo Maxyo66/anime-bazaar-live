@@ -2341,15 +2341,13 @@ FIN.kisame=(K,me,foe)=>{const N=S3.nin,T=K.T;camZoom(K,.3,1.3,.9);const f=fwd(K,
  return 4.9};
 // a fire blast: tongues of flame leaping out of the hit point, hot puffs that swell and darken into rolling smoke,
 // and a warm light that dies away (shared by explosion finishers; each one sets its own size and timing)
-function fireBlast(K,p,s=1,o={}){const N=S3.nin,T=K.T,TG=N.tongues(K);const mat=K.s.ntgMat||(K.s.ntgMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));const g0=p.clone().setY(.04);
- for(let i=0;i<(o.n||14);i++){const m=new T.Mesh(TG[i%4],mat);m.castShadow=false;const an=Math.random()*6.28,rr=Math.random()*.6*s;m.position.set(g0.x+Math.cos(an)*rr,o.air?p.y-.3*s:.04,g0.z+Math.sin(an)*rr);m.rotation.y=Math.random()*6.28;m.scale.setScalar(.01);const h=(1.1+Math.random()*1.1)*s,ph=Math.random()*6;
-  K.add(m,(e)=>{const g=e.t<.12?e.t/.12:1-clamp01((e.t-.25)/.5);const fl=1+Math.sin(e.t*30+ph)*.15;m.scale.set(1.6*s*g,h*g*fl,1.6*s*g);m.rotation.z=Math.sin(e.t*14+ph)*.15;return e.t<.75})}
- for(let i=0;i<(o.puffs??10);i++){const fb=N.puff(K,i%3?0xff8a2a:0xffc860,.9);const d=K.V(Math.random()-.5,Math.random()*.8,Math.random()-.5).normalize();const r0=(.22+Math.random()*.2)*s,dist=(.35+Math.random()*.5)*s;
-  K.add(fb,(e)=>{const k=clamp01(e.t/.55);fb.position.copy(p).addScaledVector(d,dist*ease(Math.min(1,e.t/.25)));fb.position.y+=e.t*.5;fb.scale.setScalar(r0*(1+k*1.3));fb.material.color.setHex(k<.3?(i%3?0xff8a2a:0xffc860):(k<.6?0xa0401a:0x3a3230));fb.material.opacity=.75*(1-clamp01((e.t-.25)/.45));return e.t<.7})}
- for(let i=0;i<(o.smoke??8);i++){const sm=N.puff(K,i%2?0x3a3432:0x4e4844,.7);sm.position.copy(p).add(K.V((Math.random()-.5)*.6*s,.3*s+Math.random()*.4*s,(Math.random()-.5)*.6*s));K.add(sm,(e,dt)=>{if(e.t<.35){sm.visible=false;return true}sm.visible=true;const k=e.t-.35;sm.position.y+=.6*dt;sm.position.x+=.15*dt;sm.scale.setScalar((.3+k*.6)*s);sm.material.opacity=.5*(1-k/1.4);return k<1.4})}
+function fireBlast(K,p,s=1,o={}){const kit=S3.kit,q=o.air?p.clone():K.V(p.x,Math.max(p.y,.35*s),p.z);
+ // FXKIT-1223: one boiling fireball with standing flames round it, not a pile of separate tongues
+ kit.blast(K,q,s*.95,.75,kit.FIRE,{ground:!o.air,nsmoke:Math.min(9,o.smoke??7),smoke:o.smoke===0?false:[0x3a3432,0x6a5e58,0x9a8e86]});
+ if(!o.air)for(let i=0;i<4;i++){const a=i/4*6.283+.5;kit.flame(K,K.V(p.x+Math.cos(a)*s*.55,.03,p.z+Math.sin(a)*s*.55),s*1.1,s*(1.3+Math.random()*.6),.85+Math.random()*.3)}
  K.lamp(0xff9040,(e)=>e.t<.7&&[p,.7*s*(1-e.t/.7)],.5)}
 // small flames left burning on a body or on the ground, dying down
-function embersOn(K,getP,dur=2.5,s=.5){const N=S3.nin,T=K.T,TG=N.tongues(K);const mat=K.s.ntgMat;const ms=[];for(let i=0;i<4;i++){const m=new T.Mesh(TG[i%4],mat);m.castShadow=false;m.userData.o=K.V((Math.random()-.5)*.5,0,(Math.random()-.5)*.5);ms.push(m);K.add(m,(e)=>{const p=getP();m.position.copy(p).add(m.userData.o);const g=1-clamp01(e.t/dur);m.scale.set(1.2*s*g,(.8+Math.sin(e.t*20+i)*.15)*s*g,1.2*s*g);return e.t<dur})}}
+function embersOn(K,getP,dur=2.5,s=.5){const N=S3.nin,T=K.T,TG=N.tongues(K);const mat=K.s.ntgMat||(K.s.ntgMat=S3.kit.tongueMat());const ms=[];for(let i=0;i<4;i++){const m=new T.Mesh(TG[i%4],mat);m.castShadow=false;m.userData.o=K.V((Math.random()-.5)*.5,0,(Math.random()-.5)*.5);ms.push(m);K.add(m,(e)=>{const p=getP();m.position.copy(p).add(m.userData.o);const g=1-clamp01(e.t/dur);m.scale.set(1.2*s*g,(.8+Math.sin(e.t*20+i)*.15)*s*g,1.2*s*g);return e.t<dur})}}
 
 // Marine Captain: Bombardment. He draws his saber and raises it high as a signal; out of the night sky the warship's
 // cannonballs come arcing in, one after another, black iron trailing smoke. The first two walk in across the roof
@@ -3566,5 +3564,5 @@ FIN.daki=(K,me,foe)=>{const MZ=S3.mzn,f=fwd(K,me),sd=K.V(f.z,0,-f.x),up=K.V(0,1,
    if(k>=1){if(me.b.obi)me.b.obi.visible=true;return false}return true})})});
  return 3.9};
 // the toolkit for the calamity finishers (calamity.js)
-S3.finKit={fly,chunks,debris,restOn,pebbles,haze,onGround,crater,cracks,wreck,bloom,space,camZoom,toss,planetBoom,kiBeam,blastWorld,tearApart,topple,brace,hold,sever,clothesBurst,bigFist,smash,dissolve,steam,faceOf,sliceWorld,meteorBurst,safeClone,safeMat,splitBody,turnE,carry,kneelFall,waveMesh,fireBlast,embersOn,domainArm,akDir,mvRun,sideOf,glowStrip,sceneTag,sceneNear,fwd,TJswing};
+S3.finKit={bakedMesh,fly,chunks,debris,restOn,pebbles,haze,onGround,crater,cracks,wreck,bloom,space,camZoom,toss,planetBoom,kiBeam,blastWorld,tearApart,topple,brace,hold,sever,clothesBurst,bigFist,smash,dissolve,steam,faceOf,sliceWorld,meteorBurst,safeClone,safeMat,splitBody,turnE,carry,kneelFall,waveMesh,fireBlast,embersOn,domainArm,akDir,mvRun,sideOf,glowStrip,sceneTag,sceneNear,fwd,TJswing};
 })();

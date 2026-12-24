@@ -119,12 +119,16 @@ function beastBuild(K){SEED=7;const g=K.group(),b={};const hip=.62;b.legH=.58;co
  for(let i=0;i<6;i++){const x=-.1+i*.04;tuft(K,acc,pick(FUR,FUR2),K.V(x,.3,.08),K.V(0,.6,.8).normalize(),K.V(x*.6,-.25,1).normalize(),.075,.05)}
  flush(K,acc,b.hair);
  for(const bn of bones)bake(K,bn,bones);
- g.scale.setScalar(1.9);g.userData.b=b;return g}
+ g.scale.setScalar(3.7);g.userData.b=b;return g}
 // hunched, long arms hanging forward, the knuckles almost at the ground; a slow heave of breath through the shoulders
 function beastIdle(f,t,dt){const b=f.b,p=f.pose;if(!b.aR)return;const k=1-Math.exp(-10*dt);const br=Math.sin(t*1.6)*.03;
  for(const [a,sd] of [['aR',1],['aL',-1]]){if(p[a]==null)b[a].rotation.x+=((-.25+br)-b[a].rotation.x)*k;if(p[a+'z']==null)b[a].rotation.z+=(sd*.16-b[a].rotation.z)*k;if(p[a+'f']==null)b[a+'f'].rotation.x+=(-.35-b[a+'f'].rotation.x)*k}
  if(b.jaw)b.jaw.rotation.x+=((p.jaw??0)-b.jaw.rotation.x)*k}
-F.beast={height:3.4,idle:beastIdle,build:K=>beastBuild(K)};
+// TITANSIZE-1223 (the owner: things are the size they are in the show): the Titans tower over people. The Beast Titan (17 m in
+// the story) and the Female Titan (14 m) are drawn at 6.6 to 7 m, close to four times a person, so the hero beside them can still be seen; Pure Titans
+// (3 to 15 m), the Jaw (5 m) and the Cart (4 m) are at about their own true heights. def.top is the real top of the head:
+// the camera pulls back and up until it fits (stage3d.js mount)
+F.beast={height:6.65,back:1.3,top:6.95,idle:beastIdle,build:K=>beastBuild(K)};
 
 // ---------- the Pure Titans ----------
 // naked, sexless, badly proportioned, each one different: built at human size and scaled up
@@ -161,9 +165,9 @@ function ptBuild(K,o){const S=o.skin,S2=o.skin2;const {g,b}=S3.human(K,{hip:o.hi
  b.body.add(K.box(.02,.02,.012,S2,0,.2,bd+bel*.75+.004));
  if(o.hair==='long')for(let i=0;i<8;i++){const x=-.14+i*.04;H.add(strand(K,o.hc,[[x,.3,-.08],[x*1.2,.1,-.18],[x*1.3,-.25,-.18]],.04,.015))}
  g.scale.setScalar(o.scale);g.userData.b=b;return g}
-F.ptitan_a={height:2.6,build:K=>ptBuild(K,{skin:0xd8a890,skin2:0xc08a74,hip:.7,lw:.16,aw:.15,al:.62,sx:.27,sy:.6,neck:.66,bw:.46,bd:.3,belly:.14,hs:1.5,grin:.26,hair:'short',hc:0x4a3a2a,scale:1.45})};
-F.ptitan_b={height:2.9,build:K=>ptBuild(K,{skin:0xe8c0a4,skin2:0xd0a088,hip:.92,lw:.11,aw:.1,al:.72,sx:.24,sy:.6,neck:.68,bw:.3,bd:.2,hs:1.0,grin:.2,hair:'long',hc:0x2a2420,scale:1.55})};
-F.ptitan_c={height:2.3,build:K=>ptBuild(K,{skin:0xcc9a80,skin2:0xb48068,hip:.62,lw:.2,aw:.17,al:.5,sx:.34,sy:.56,neck:.66,bw:.56,bd:.42,belly:.08,hs:1.2,grin:.24,hair:'bald',scale:1.35})};
+F.ptitan_a={height:4.7,back:.8,top:5.35,build:K=>ptBuild(K,{skin:0xd8a890,skin2:0xc08a74,hip:.7,lw:.16,aw:.15,al:.62,sx:.27,sy:.6,neck:.66,bw:.46,bd:.3,belly:.14,hs:1.5,grin:.26,hair:'short',hc:0x4a3a2a,scale:2.62})};
+F.ptitan_b={height:5.05,build:K=>ptBuild(K,{skin:0xe8c0a4,skin2:0xd0a088,hip:.92,lw:.11,aw:.1,al:.72,sx:.24,sy:.6,neck:.68,bw:.3,bd:.2,hs:1.0,grin:.2,hair:'long',hc:0x2a2420,scale:2.7})};
+F.ptitan_c={height:4.2,build:K=>ptBuild(K,{skin:0xcc9a80,skin2:0xb48068,hip:.62,lw:.2,aw:.17,al:.5,sx:.34,sy:.56,neck:.66,bw:.56,bd:.42,belly:.08,hs:1.2,grin:.24,hair:'bald',scale:2.46})};
 
 // ---------- Shiganshina ----------
 // the open field inside Wall Maria outside Shiganshina's inner gate where the Beast Titan stood: trampled grass and
@@ -206,6 +210,8 @@ G.shiganshina=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0xb4bec4);K.sun(0xffe8c8
 const FR=(K,me,dx=1.2,df=0)=>me.pos.clone().add(K.V(dx,0,0)).addScaledVector(fwd(K,me),df);
 // a boulder: a lumpy rock of a few overlapping blocks
 function boulder(K,s=.45){const g=K.group();for(let i=0;i<4;i++){const m=K.box(s*(.8+Math.random()*.3),s*(.7+Math.random()*.3),s*(.8+Math.random()*.3),i%2?ROCK:ROCK2,(Math.random()-.5)*s*.3,(Math.random()-.5)*s*.3,(Math.random()-.5)*s*.3);m.rotation.set(Math.random(),Math.random(),Math.random());g.add(m)}return g}
+// how much bigger than a person-sized user this Titan is (1 when a hero plays the card), for the rocks it handles
+const TZ=me=>Math.max(1,(me.h||1.8)/3.4);
 const handW=(K,me,k='R')=>{me.o.updateMatrixWorld(true);return me.b['hand'+k].localToWorld(K.V(0,-.12,.06))};
 // a pitch (Zeke threw like a baseball pitcher): left knee up, the throwing arm far back, then the step and the whip of
 // the arm over the top, the body folding after it. Keys for swing(); release at t0+.42
@@ -214,21 +220,21 @@ const pitchKeys=(t0,o={})=>[[t0,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,
  [t0+.44,{aR:-2.0,aRz:-.1,aRf:-.3,aL:-.4,aLz:-.4,aLf:-.6,twist:-.6,lean:.35,lL:-.5,lR:.4,crouch:.15},'in'],[t0+.6,{aR:-.9,aRz:-.5,aRf:-.2,twist:-.75,lean:.45}],[t0+(o.end||.95),{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,twist:0,lean:0,crouch:0,lL:0,lR:0}]];
 // Boulder Barrage (the card: the Beast Titan hurling rocks across the field): three boulders in quick succession, each
 // scooped off the pile at his side and pitched overhand; they arc in and smash down round the enemy
-MV.boulder=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x);me.flags.hold=K.now()+2.3;
+MV.boulder=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x),Z=TZ(me);me.flags.hold=K.now()+2.3;
  const keys=[];[0,.62,1.24].forEach((t,i)=>{for(const k of pitchKeys(t,{end:.6}))keys.push(k)});keys.push([2.1,{aR:-.3,aRz:.12,aRf:-.4,twist:0,lean:0,crouch:0,lL:0,lR:0}]);swing(K,me,keys.sort((a,b)=>a[0]-b[0]),{hold:.1,rate:22});
- [0,.62,1.24].forEach((t,i)=>{const rk=boulder(K,.42);rk.visible=false;let fly=false;K.at(t+.05,()=>{if(me.o!==o0)return;rk.visible=true;K.add(rk,(e)=>{if(fly||me.o!==o0)return false;rk.position.copy(handW(K,me));return e.t<.4})});
-  K.at(t+.43,()=>{if(me.o!==o0)return;fly=true;const a=handW(K,me),b=foe.pos.clone().addScaledVector(sd,(i-1)*.45).add(K.V(0,.3,0));const r2=boulder(K,.42);r2.position.copy(a);
+ [0,.62,1.24].forEach((t,i)=>{const rk=boulder(K,.42*Z);rk.visible=false;let fly=false;K.at(t+.05,()=>{if(me.o!==o0)return;rk.visible=true;K.add(rk,(e)=>{if(fly||me.o!==o0)return false;rk.position.copy(handW(K,me));return e.t<.4})});
+  K.at(t+.43,()=>{if(me.o!==o0)return;fly=true;const a=handW(K,me),b=foe.pos.clone().addScaledVector(sd,(i-1)*.45*Z).add(K.V(0,.3*Z,0));const r2=boulder(K,.42*Z);r2.position.copy(a);
    K.add(r2,(e)=>{const k=clamp01(e.t/.34);r2.position.lerpVectors(a,b,k);r2.position.y+=Math.sin(k*Math.PI)*1.2;r2.rotation.x+=.3;r2.rotation.z+=.2;
     if(k>=1){K.impact(.06,1.8);K.knock(foe,.4,.15);K.dust(b,10,.35,0x9a8a6a,1.4);for(let j=0;j<6;j++){const c=K.box(.12,.1,.12,ROCK);c.position.copy(b);const v=K.V((Math.random()-.5)*3,1.5+Math.random()*2,(Math.random()-.5)*3);K.add(c,(e2,dt)=>{v.y-=9.8*dt;c.position.addScaledVector(v,dt);c.rotation.x+=dt*6;return c.position.y>.06&&e2.t<1})}}return k<1})})});
  return .77};
 // Crushed-Rock Volley (the card: a hail of rock flying over the field at the scouts): the Beast Titan takes a boulder
 // in both hands and crushes it to gravel, rears back into a full pitcher's wind-up and hurls the whole fistful; the
 // gravel spreads like buckshot and rakes the ground all round the enemy
-MV.zeke_volley=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x);me.flags.hold=K.now()+2.0;
+MV.zeke_volley=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x),Z=TZ(me);me.flags.hold=K.now()+2.0;
  swing(K,me,[[0,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4}],[.25,{aR:-1.3,aRz:-.45,aRf:-.9,aL:-1.3,aLz:.45,aLf:-.9,lean:.15,crouch:.1}],[.55,{aR:-1.35,aRz:-.55,aRf:-1.0,aL:-1.35,aLz:.55,aLf:-1.0,lean:.2}],...pitchKeys(.7,{end:1.6})],{hold:.1,rate:20});
- const rk=boulder(K,.6);rk.visible=false;K.at(.1,()=>{if(me.o!==o0)return;rk.visible=true;K.add(rk,(e)=>{if(me.o!==o0)return false;rk.position.copy(handW(K,me).lerp(handW(K,me,'L'),.5));if(e.t>.35)rk.scale.setScalar(Math.max(.01,1-(e.t-.35)/.12));return e.t<.47})});
- K.at(.5,()=>{if(me.o!==o0)return;const p=handW(K,me).lerp(handW(K,me,'L'),.5);K.impact(.05,1.4);K.dust(p,8,.3,0x8a8478,.8);for(let i=0;i<10;i++){const c=K.box(.08,.08,.08,i%2?ROCK:ROCK2);c.position.copy(p);const v=K.V((Math.random()-.5)*2,.5+Math.random(),(Math.random()-.5)*2);K.add(c,(e,dt)=>{v.y-=9.8*dt;c.position.addScaledVector(v,dt);return c.position.y>.06&&e.t<.8})}});
- K.at(1.12,()=>{if(me.o!==o0)return;const a=handW(K,me);for(let i=0;i<28;i++){const b=foe.pos.clone().addScaledVector(sd,(Math.random()-.5)*3).addScaledVector(f,(Math.random()-.5)*2.4).setY(.05),s=.08+Math.random()*.12;const c=K.box(s,s*.8,s,i%2?ROCK:ROCK2);c.position.copy(a);const dl=.2+Math.random()*.1;
+ const rk=boulder(K,.6*Z);rk.visible=false;K.at(.1,()=>{if(me.o!==o0)return;rk.visible=true;K.add(rk,(e)=>{if(me.o!==o0)return false;rk.position.copy(handW(K,me).lerp(handW(K,me,'L'),.5));if(e.t>.35)rk.scale.setScalar(Math.max(.01,1-(e.t-.35)/.12));return e.t<.47})});
+ K.at(.5,()=>{if(me.o!==o0)return;const p=handW(K,me).lerp(handW(K,me,'L'),.5);K.impact(.05,1.4);K.dust(p,8,.3,0x8a8478,.8);for(let i=0;i<10;i++){const c=K.box(.08*Z,.08*Z,.08*Z,i%2?ROCK:ROCK2);c.position.copy(p);const v=K.V((Math.random()-.5)*2,.5+Math.random(),(Math.random()-.5)*2);K.add(c,(e,dt)=>{v.y-=9.8*dt;c.position.addScaledVector(v,dt);return c.position.y>.06&&e.t<.8})}});
+ K.at(1.12,()=>{if(me.o!==o0)return;const a=handW(K,me);for(let i=0;i<28;i++){const b=foe.pos.clone().addScaledVector(sd,(Math.random()-.5)*3).addScaledVector(f,(Math.random()-.5)*2.4).setY(.05),s=(.08+Math.random()*.12)*Math.min(2,Z);const c=K.box(s,s*.8,s,i%2?ROCK:ROCK2);c.position.copy(a);const dl=.2+Math.random()*.1;
    K.add(c,(e)=>{const k=clamp01(e.t/dl);c.position.lerpVectors(a,b,k);c.position.y+=Math.sin(k*Math.PI)*.6;c.rotation.x+=.4;if(k>=1){if(Math.random()<.5)K.dust(b,2,.2,0x9a8a6a,.6)}return k<1})}});
  for(const [t,dy] of [[1.38,.1],[1.46,-.2],[1.54,.3]])K.at(t,()=>{const p=K.chest(foe).add(K.V(0,dy,0));K.impact(.05,1.6);K.knock(foe,.35,.05);spray(K,p,0x8a8478,1);blood(K,p,2)});
  return 1.38};
@@ -236,19 +242,19 @@ MV.zeke_volley=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x);me.flag
 // Titans lumber in from behind him, each its own shape, grab and swing at the enemy one after another, and then, as
 // Titans do when they die, collapse and steam away
 MV.pure_titans=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x);const L=[['ptitan_a',1.4,.0],['ptitan_b',-1.5,.35],['ptitan_c',.3,.7]];
- L.forEach(([fig,x,t0],i)=>{const ent=me.pos.clone().addScaledVector(sd,x*1.4).addScaledVector(f,-2.2),spot=foe.pos.clone().addScaledVector(f,-1.35-(i===1?.3:0)).addScaledVector(sd,x*.55);
+ L.forEach(([fig,x,t0],i)=>{const ent=me.pos.clone().addScaledVector(sd,x*2.2).addScaledVector(f,-3.2),spot=foe.pos.clone().addScaledVector(f,-2.0-(i===1?.4:i===2?.9:0)).addScaledVector(sd,x*1.25);
   const n=spawn(K,fig,ent,1);n.rate=12;n.full=true;n.o.visible=false;K.at(t0,()=>{n.o.visible=true});enterRun(K,n,ent,spot,t0,.75);
   K.at(t0,()=>K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.pose.look=Math.sin(e.t*7)*.15;n.pose.twist=Math.sin(e.t*5)*.12;return e.t<.75}));
   K.at(t0+.78,()=>{face(n,foe.pos);n.pose=i===2?{aR:-2.6,aRz:.3,aL:-2.6,aLz:-.3,lean:-.2}:{aR:-1.9,aRz:i?.6:-.6,aRf:-.4,aL:-.4,lean:.1,twist:i?.5:-.5}});
-  K.at(t0+.95,()=>{n.pose=i===2?{aR:-1.0,aRz:0,aL:-1.0,aLz:0,lean:.6,crouch:.2}:{aR:-1.2,aRz:i?-.5:.5,aRf:-.1,lean:.4,twist:i?-.5:.5};const p=K.chest(foe);K.impact(.07,1.8);K.knock(foe,.45,.1);K.dust(foe.pos,6,.3,0x9a8a6a,1);blood(K,p,3)});
-  K.at(t0+1.3,()=>{n.pose={...REST,crouch:.6,lean:.5};const o=n.o;K.add(K.group(),(e)=>{if(!o.parent)return false;o.rotation.x=Math.min(1.3,e.t*1.8)*(f.z>0?-1:1)*0;o.position.y=-e.t*.6;if(Math.random()<.7)steam(K,o.position.clone().add(K.V((Math.random()-.5),.6+Math.random()*1.2,(Math.random()-.5))),1,.3);
+  K.at(t0+.95,()=>{n.pose=i===2?{aR:-1.35,aRz:0,aL:-1.35,aLz:0,lean:1.0,crouch:.22,look:-.5}:{aR:-1.3,aRz:i?-.4:.4,aRf:-.1,lean:.95,crouch:.2,look:-.5,twist:i?-.35:.35};const p=K.chest(foe);K.impact(.07,1.8);K.knock(foe,.45,.1);K.dust(foe.pos,6,.3,0x9a8a6a,1);blood(K,p,3)});
+  K.at(t0+1.3,()=>{n.pose={...REST,crouch:.6,lean:.5};const o=n.o;K.add(K.group(),(e)=>{if(!o.parent)return false;o.rotation.x=Math.min(1.3,e.t*1.8)*(f.z>0?-1:1)*0;o.position.y=-e.t*1.5;if(Math.random()<.7)steam(K,o.position.clone().add(K.V((Math.random()-.5)*2.4,.8+Math.random()*4.4,(Math.random()-.5)*2.4)),2,.7);
     o.traverse(m=>{if(m.isMesh&&m.material&&!m.userData.fade){m.material=m.material.clone();m.material.transparent=true;m.userData.fade=1}if(m.isMesh)m.material.opacity=Math.max(0,1-e.t/1.0)});if(e.t>1.0){o.parent.remove(o);return false}return true})})});
  return .95};
 // Royal Scream (the card: Zeke's scream lighting up the night): he rears up, throws his head back and screams with the
 // jaw wide - rings of sound roll off him, and out on the horizon the lightning of new Titans transforming flickers
 MV.zeke_scream=(K,me)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.8;
  swing(K,me,[[0,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,look:0,jaw:0,lean:0}],[.3,{aR:.25,aRz:1.25,aRf:-.7,aL:.25,aLz:-1.25,aLf:-.7,look:-.6,jaw:.7,lean:-.3,crouch:.1}],[1.3,{look:-.65,jaw:.75,lean:-.32}],[1.7,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,look:0,jaw:0,lean:0,crouch:0}]],{hold:.1,rate:16});
- for(let i=0;i<5;i++)K.at(.35+i*.18,()=>{if(me.o!==o0)return;K.ring(K.head(me).add(K.V(0,.2,0)),0xfff0d0,1.6+i*.3,.45,.45)});
+ for(let i=0;i<5;i++)K.at(.35+i*.18,()=>{if(me.o!==o0)return;K.ring(K.head(me).add(K.V(0,.2,0)),0xfff0d0,(1.6+i*.3)*TZ(me),.45,.45)});
  for(let i=0;i<5;i++)K.at(.45+i*.2,()=>{const x=-14+Math.random()*12,z=-18+Math.random()*10;const top=K.V(x,14,z),bot=K.V(x+Math.random()*2-1,0,z);const g=S3.tj.bolt?null:null;
   const segs=[];let p=top.clone();for(let j=1;j<=6;j++){const q=j===6?bot:top.clone().lerp(bot,j/6).add(K.V((Math.random()-.5)*1.4,0,(Math.random()-.5)*1.4));const s=fxBox(K,.25,.25,p.distanceTo(q),0xfff0a0,.9);s.position.copy(p).lerp(q,.5);s.lookAt(q);segs.push(s);p=q}
   const grp=K.group(...segs);K.add(grp,(e)=>{grp.visible=Math.sin(e.t*50)>-.4;segs.forEach(s=>s.material.opacity=.9*(1-e.t/.35));return e.t<.35});K.dust(bot,4,1,0xd8d0b8,2)});
@@ -258,25 +264,25 @@ MV.zeke_scream=(K,me)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.8;
 // bristles up as he does
 MV.zeke_roar=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+1.6;
  swing(K,me,[[0,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,look:0,jaw:0,lean:0}],[.3,{aR:.3,aRz:.5,aRf:-.3,aL:.3,aLz:-.5,aLf:-.3,lean:.45,crouch:.2,look:.2,jaw:.1}],[.5,{jaw:.8,lean:.55,look:.15}],[1.2,{jaw:.8,lean:.55}],[1.5,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,look:0,jaw:0,lean:0,crouch:0}]],{hold:.1,rate:20});
- K.at(.5,()=>{if(me.o!==o0)return;const p=K.head(me).addScaledVector(f,.4);windCone(K,p,K.chest(foe).sub(p).normalize(),7,0xf4ecd8,K.chest(foe).distanceTo(p)+.6,.4,1.6);K.impact(.06,1.6)});
+ K.at(.5,()=>{if(me.o!==o0)return;const p=K.head(me).addScaledVector(f,.4*TZ(me));windCone(K,p,K.chest(foe).sub(p).normalize(),7,0xf4ecd8,K.chest(foe).distanceTo(p)+.6,.4,1.6);K.impact(.06,1.6)});
  K.at(.7,()=>{K.knock(foe,.5,0);K.pose(foe,{crouch:.3,lean:-.2,aR:-1.5,aRz:-.6,aRf:-1.6,aL:-1.5,aLz:.6,aLf:-1.6,look:.1},.9);K.dust(foe.pos,12,.35,0xa89a7a,1.5);streaks(K,K.chest(foe),f,10,0xf4ecd8);
-  const T=K.T,m=new T.Mesh(new T.SphereGeometry(.7,12,9),K.BM(0xd8eaff,.2));m.material.depthWrite=false;m.castShadow=false;m.position.copy(K.chest(foe));K.add(m,(e)=>{m.position.copy(K.chest(foe));m.scale.setScalar(Math.min(1,e.t/.15));m.material.opacity=.2*(e.t>.7?Math.max(0,1-(e.t-.7)/.3):1);return e.t<1})});
+  const T=K.T,m=S3.kit.mesh(new S3.kit.T.SphereGeometry(.7,32,20),S3.kit.bubble(0xd8eaff,.2));m.material.depthWrite=false;m.castShadow=false;m.position.copy(K.chest(foe));K.add(m,(e)=>{m.position.copy(K.chest(foe));m.scale.setScalar(Math.min(1,e.t/.15));m.material.opacity=.2*(e.t>.7?Math.max(0,1-(e.t-.7)/.3):1);return e.t<1})});
  K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;me.b.hair.scale.setScalar(1+Math.min(1,e.t/.2)*.15*(e.t>1?Math.max(0,1-(e.t-1)/.2):1));return e.t<1.2}));return .7};
 // Beast Titan (the card: the Beast Titan standing in the forest, steam rising): Zeke's transformation renewing the
 // Titan - a bolt of lightning drops onto him, steam bursts off his whole body and every wound closes in it; he stands
 // up out of the steam bigger, fur thick
 MV.beast_titan=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.8;
  swing(K,me,[[0,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,crouch:0,lean:0}],[.25,{crouch:.35,lean:.3,aR:.2,aL:.2}],[.9,{crouch:.35,lean:.3}],[1.3,{crouch:0,lean:-.1,aR:-.6,aRz:.6,aL:-.6,aLz:-.6,look:-.2,jaw:.4}],[1.7,{aR:-.3,aRz:.12,aRf:-.4,aL:-.3,aLz:-.12,aLf:-.4,lean:0,look:0,jaw:0}]],{hold:.1,rate:18});
- K.at(.25,()=>{if(me.o!==o0)return;const top=me.pos.clone().add(K.V(.3,12,0)),bot=me.pos.clone().add(K.V(0,me.h*.9,0));const segs=[];let p=top.clone();for(let j=1;j<=7;j++){const q=j===7?bot:top.clone().lerp(bot,j/7).add(K.V((Math.random()-.5)*.8,0,(Math.random()-.5)*.8));const s=fxBox(K,.18,.18,p.distanceTo(q),0xfff0a0,.95);s.position.copy(p).lerp(q,.5);s.lookAt(q);segs.push(s);p=q}
-  const grp=K.group(...segs);K.add(grp,(e)=>{grp.visible=Math.sin(e.t*50)>-.3;segs.forEach(s=>s.material.opacity=.95*(1-e.t/.3));return e.t<.3});K.impact(.08,2);K.flatRing(me.pos.clone().setY(.08),0xffe8a0,2.4,.4,.5)});
- K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;for(let i=0;i<2;i++)steam(K,me.pos.clone().add(K.V((Math.random()-.5)*1.4,Math.random()*me.h,(Math.random()-.5)*1.4)),1,.35);return e.t<1.1}));
- K.at(.9,()=>{for(let i=0;i<10;i++){const s=fxBox(K,.08,.08,.08,0xfff0c0,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*1.2,Math.random()*me.h,(Math.random()-.5)*1.2));K.add(s,(e)=>{s.position.y+=.015;s.material.opacity=.9*(1-e.t/.8);return e.t<.8})}});
+ K.at(.25,()=>{if(me.o!==o0)return;const top=me.pos.clone().add(K.V(.3,15,0)),bot=me.pos.clone().add(K.V(0,me.h*.9,0));const segs=[];let p=top.clone();for(let j=1;j<=7;j++){const q=j===7?bot:top.clone().lerp(bot,j/7).add(K.V((Math.random()-.5)*.8,0,(Math.random()-.5)*.8));const s=fxBox(K,.18,.18,p.distanceTo(q),0xfff0a0,.95);s.position.copy(p).lerp(q,.5);s.lookAt(q);segs.push(s);p=q}
+  const grp=K.group(...segs);K.add(grp,(e)=>{grp.visible=Math.sin(e.t*50)>-.3;segs.forEach(s=>s.material.opacity=.95*(1-e.t/.3));return e.t<.3});K.impact(.08,2);K.flatRing(me.pos.clone().setY(.08),0xffe8a0,2.4*TZ(me),.4,.5)});
+ K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;for(let i=0;i<2;i++)steam(K,me.pos.clone().add(K.V((Math.random()-.5)*1.4*TZ(me),Math.random()*me.h,(Math.random()-.5)*1.4*TZ(me))),1,.35*TZ(me));return e.t<1.1}));
+ K.at(.9,()=>{for(let i=0;i<10;i++){const s=fxBox(K,.08,.08,.08,0xfff0c0,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*1.2*TZ(me),Math.random()*me.h,(Math.random()-.5)*1.2*TZ(me)));K.add(s,(e)=>{s.position.y+=.015;s.material.opacity=.9*(1-e.t/.8);return e.t<.8})}});
  K.lamp(0xfff0c0,(e)=>e.t<1.8&&[K.chest(me),e.t<.25?0:e.t<1.2?.4:Math.max(0,.4-(e.t-1.2)*.7)],.4);return 0};
 // mid-fight (story, half health): the Beast Titan's scream - the same scream, the enemy's side is slowed
 S3.hooks=S3.hooks||{};S3.hooks.beast_scream=(K,me)=>{MV.zeke_scream(K,me);K.at(.6,()=>{const o=K.other?K.other(me):null;if(o)K.pose(o,{crouch:.2,aR:-1.6,aRz:-.4,aRf:-1.8,aL:-1.6,aLz:.4,aLf:-1.8},.9)})};
 Object.assign(S3.meta,{boulder:{d:.77,len:2.2},zeke_volley:{k:'big',d:1.38,len:2.0},pure_titans:{k:'big',d:.95,len:2.6},zeke_scream:{d:0,len:1.8},beast_roar:{d:.7,len:1.6},beast_titan:{d:0,len:1.8}});
 // win: he tosses a boulder up and catches it in one hand like a ball, and stands weighing it, looking down at them
-S3.wins=S3.wins||{};S3.wins.beast=(K,me)=>{const rk=boulder(K,.45);K.pose(me,{aR:-1.1,aRz:.3,aRf:-1.3,aL:-.3,aLz:-.12,aLf:-.4,look:.15,lean:.1});
- K.at(.2,()=>{let st=0;const a=handW(K,me);rk.position.copy(a);K.add(rk,(e)=>{if(e.t<.7){rk.position.copy(handW(K,me));rk.position.y+=Math.sin(Math.min(1,e.t/.7)*Math.PI)*1.6;rk.rotation.x+=.1}else rk.position.copy(handW(K,me));return e.t<12})})};
+S3.wins=S3.wins||{};S3.wins.beast=(K,me)=>{const rk=boulder(K,.45*TZ(me));K.pose(me,{aR:-1.1,aRz:.3,aRf:-1.3,aL:-.3,aLz:-.12,aLf:-.4,look:.15,lean:.1});
+ K.at(.2,()=>{let st=0;const a=handW(K,me);rk.position.copy(a);K.add(rk,(e)=>{if(e.t<.7){rk.position.copy(handW(K,me));rk.position.y+=Math.sin(Math.min(1,e.t/.7)*Math.PI)*1.6*TZ(me);rk.rotation.x+=.1}else rk.position.copy(handW(K,me));return e.t<12})})};
 S3.zk={surfOf,shell,tuft,fur,flush,bake};
 })();

@@ -364,7 +364,7 @@ MV.beerus_hakai=(K,me,foe)=>{const o0=me.o;hold(K,me,2.6);
 // in a violet shockwave and leaves faint violet motes drifting off them
 MV.beerus_sphere=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.4);
  swing(K,me,[[0,REST],[.3,{aR:-2.95,aRz:-.05,aRf:-.05,aL:.25,aLz:-.1,aLf:-1.3,look:-.25,lean:-.05}],[1.2,{aR:-3.0,aRz:-.05,aRf:-.05,look:-.25}],[1.4,{aR:-1.9,aRz:.05,aRf:-.4,twist:-.25,lean:.15,look:0},'in'],[1.55,{aR:-1.1,aRz:.1,aRf:-.2,twist:-.3,lean:.18},'out'],[2.1,REST]],{hold:.05,rate:24});
- const ball=S3.fx.kiBall(K,.06,0x8a2ac0,0xf0a0f0);const cor=[];for(let i=0;i<6;i++){const c=K.glow(.07,i%2?0xffc8f8:0xb04ae0,.6);c.castShadow=false;ball.add(c);cor.push(c)}
+ const ball=S3.kit.kiBall(.1,0xd81ab0,0xffb8f0,0x1a0420);const cor=[];for(let i=0;i<6;i++){const c=K.glow(.07,i%2?0xffc8f8:0xb04ae0,.6);c.castShadow=false;ball.add(c);cor.push(c)}
  K.at(.35,()=>{if(me.o!==o0)return;K.add(ball,(e)=>{if(me.o!==o0)return false;if(ball.userData.go)return !!ball.parent;const s=.4+5*ease(clamp01(e.t/.8));ball.scale.setScalar(s);ball.position.copy(K.hand(me,'aR')).add(K.V(0,.1+.06*s,0));cor.forEach((c,i)=>{const a=e.t*3+i*1.05;c.position.set(Math.cos(a)*.07,Math.sin(a*1.3)*.05,Math.sin(a)*.07);c.scale.setScalar(.8+.4*Math.sin(e.t*12+i))});return !ball.userData.done})});
  K.lamp(0xc05aff,(e)=>e.t<2.2&&[ball.position.clone(),e.t<.4?0:e.t<1.4?.5:Math.max(0,.5-(e.t-1.4)*.8)],.7);
  K.at(1.42,()=>{if(me.o!==o0)return;ball.userData.go=1;const a=ball.position.clone(),b=K.chest(foe),kit0=S3.finKit;K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);ball.position.lerpVectors(a,b,k);ball.position.y+=Math.sin(k*Math.PI)*.4;if(k>=1){ball.userData.done=1;ball.parent&&ball.parent.remove(ball);
@@ -386,7 +386,7 @@ MV.beerus_reflex=(K,me,foe)=>{const o0=me.o,sd=sideOf(K,me),home=me.pos.clone();
 MV.whis_rewind=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);hold(K,me,3.2);const side=(me.home.x>=0?1:-1)*(Math.sign(sd.x)||1);
  const spot=me.pos.clone().addScaledVector(sd,side*1.25).addScaledVector(f,-.5);spot.y=0;
  const n=S3.tj.spawn(K,'whis',spot.clone().add(K.V(0,7,0)),K.toward(me));n.full=1;n.o.rotation.y=Math.atan2(me.pos.x-spot.x,me.pos.z-spot.z);
- const beam=new K.T.Mesh(new K.T.CylinderGeometry(.55,.55,14,16,1,true),BM(K,0xc8e8ff,.001));beam.castShadow=false;beam.position.copy(spot).setY(7);K.add(beam,(e)=>{beam.material.opacity=.28*Math.min(1,e.t/.3,Math.max(0,(3.1-e.t)/.3))*(e.t>.9&&e.t<2.3?.35:1);return e.t<3.1});
+ const beam=S3.kit.shaft(1.5,14,0xc8e8ff,.001);beam.position.copy(spot).setY(7);K.add(beam,(e)=>{beam.material.opacity=.8*Math.min(1,e.t/.3,Math.max(0,(3.1-e.t)/.3))*(e.t>.9&&e.t<2.3?.35:1);return e.t<3.1});
  K.add(K.group(),(e)=>{const k=clamp01(e.t/.8);if(e.t<2.4)n.o.position.y=7*(1-ease(k));else n.o.position.y=7*ease(clamp01((e.t-2.4)/.7));return e.t<3.1});
  K.add(K.group(),()=>{if(!n.o.parent||!n.b.staff)return false;const st=n.b.staff,q=new K.T.Quaternion();st.parent.updateMatrixWorld(true);st.parent.getWorldQuaternion(q);st.quaternion.copy(q.invert());return true});
  K.at(.9,()=>{n.pose={aL:-.1,aLz:-.05,aLf:-.1,aR:-.5,aRz:.2,aRf:-.6}});
@@ -579,7 +579,7 @@ function liesDown(K,f,t0,dir,o={}){const kit=KIT();kit.topple(K,f,t0,dir,o.d||.5
 const CINE={};const SS=()=>S3._st&&S3._st();
 function cineState(){const s=SS();if(!s)return null;if(!s.cine){const V=S3.VIEW0||{yaw:Math.PI/4,pitch:Math.PI/6};s.cine={yaw:V.yaw,pitch:V.pitch,z:1,w:0,at:new THREE.Vector3(),tok:0}}return s.cine}
 function cineApply(s,c){if(s.space)return;const v=S3.view;v.yaw=c.yaw;v.pitch=c.pitch;S3.aimCam();const cam=s.cam;cam.updateMatrixWorld();
- const sz=s.R.getSize(new THREE.Vector2()),gz=s.gz||1,asp=sz.x/sz.y;let hh=3.05;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;const cy0=(S3.CAMY||1.95)*gz,u0=2*hh/sz.y;
+ const sz=s.R.getSize(new THREE.Vector2()),gz=s.gz||1,asp=sz.x/sz.y;let hh=3.05;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;const cy0=(S3.CAMY||1.95)*gz+(s.cyUp||0),u0=2*hh/sz.y;
  const rx=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),uy=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
  const fx=c.at.dot(rx),fy=c.at.dot(uy),cx=fx*c.w,cy=cy0+(fy-cy0)*c.w,H=hh*c.z;cam.left=cx-H*asp;cam.right=cx+H*asp;cam.top=cy+H;cam.bottom=cy-H;cam.updateProjectionMatrix();s.unit=u0*c.z;s.dirty=1}
 // o: {yaw (offset from the default), pitch (absolute, radians), z (zoom: <1 closer, >1 wider), at: Vector3 or ()=>Vector3, w (how

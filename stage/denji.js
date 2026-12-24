@@ -481,8 +481,8 @@ F.reze={height:1.7,build:K=>{const D=0x18181e,CA=0x3a3a42,CA2=0x55555e,OR=0xff8a
 // becomes the bomb; an explosion under her feet hurls her up into the air, where she hangs on bursts of fire from her
 // soles and thrusts her palm down - three blasts, each a house-sized fireball, burst on the enemy one after another;
 // then she rides a last blast down to land beside Denji
-function boom(K,p,r=1.4){K.impact(.14,2.8);const fb=kiBall(K,r*.4,0xff6a1a,0xfff0a0);fb.position.copy(p);K.add(fb,(e)=>{fb.scale.setScalar(.5+e.t*5);fb.traverse(m=>{if(m.material)m.material.opacity=Math.max(0,.9-e.t*2.2)});return e.t<.42});
- burnAt(K,p.clone().setY(.05),r*.7,1.2);for(let i=0;i<10;i++){const s=fxBox(K,.3,.3,.3,i%3?0x1a1a1e:0x3a3036,.7);s.position.copy(p).add(K.V((Math.random()-.5)*r*.6,(Math.random()-.3)*r*.6,(Math.random()-.5)*r*.6));const v=K.V((Math.random()-.5)*1.2,.8+Math.random()*.8,(Math.random()-.5)*1.2);K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt||.016);s.scale.setScalar(1+e.t*3);s.material.opacity=.7*(1-e.t/1.2);return e.t<1.2})}
+function boom(K,p,r=1.4){K.impact(.14,2.8);S3.kit.blast(K,p,r*.95,.8,S3.kit.FIRE,{nsmoke:8,smoke:[0x1a1a1e,0x4a4046,0x7a7074]});
+ burnAt(K,p.clone().setY(.05),r*.7,1.2);
  K.lamp(0xff7a2a,(e)=>e.t<.9&&[p,Math.max(0,.6-e.t*.7)],.7);K.scorch(p.clone().setY(.03),r*.7);K.dust(p,4,.3,0x5a5a62,.8)}
 MV.reze=(K,me,foe)=>{const f=fwd(K,me),spot=beside(K,me,foe,1.15),ent=beside(K,me,foe,3.3);const n=enter(K,'reze',ent,spot,0,.5,22);n.full=true;n.rate=30;const air=spot.clone().lerp(foe.pos,.45).setY(2.8);
  K.at(.5,()=>{face(n,K.chest(foe));n.pose={aL:-2.2,aLz:.6,aLf:-2.0,look:.1}});K.at(.62,()=>{n.o.updateMatrixWorld(true);K.ring(n.b.head.localToWorld(K.V(0,0,.15)),0xffb060,.3,.2,.7)});

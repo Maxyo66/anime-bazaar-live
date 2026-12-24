@@ -36,7 +36,7 @@ F.accel={height:1.68,build:K=>{const {g,b}=person(K,{top:SHIRT,pants:PANTS,sleev
 // even look up; bolts and shrapnel fly at him and each one hits an invisible shell a hand's width off his skin - a pale
 // ripple spreads over it - and bounces straight back the way it came
 MV.accel_reflect=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.9);K.pose(me,{...POCKET,look:.15},1.7);
- const shell=new K.T.Mesh(new K.T.IcosahedronGeometry(.95,1),K.BM(0xe8f0ff,.0));shell.castShadow=false;shell.material.depthWrite=false;let hitT=-9;
+ const shell=S3.kit.mesh(new S3.kit.T.SphereGeometry(.95,32,20),S3.kit.bubble(0xe8f0ff,.0));shell.castShadow=false;shell.material.depthWrite=false;let hitT=-9;
  K.add(shell,(e)=>{if(me.o!==o0)return false;shell.position.copy(K.chest(me)).add(K.V(0,-.1,0));shell.scale.set(1,1.25,1);const k=e.t-hitT;shell.material.opacity=k<.3?.22*(1-k/.3):.0;shell.rotation.y+=.01;return e.t<1.8});
  for(let i=0;i<5;i++)K.at(.2+i*.26,()=>{if(me.o!==o0)return;const c=K.chest(me),src=K.chest(foe).add(K.V((Math.random()-.5)*.8,(Math.random()-.3)*.6,(Math.random()-.5)*.8));const dir=c.clone().sub(src).normalize();const hit=c.clone().addScaledVector(dir,-.95).add(K.V(0,(Math.random()-.5)*.5,0));
   const bolty=i%2===0;const p=bolty?null:fxBox(K,.12,.1,.14,0x8a8a86,1);

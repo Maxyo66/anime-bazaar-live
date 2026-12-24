@@ -56,10 +56,11 @@ function fistFx(K,glove=RED,sleeve=YEL,op=.85){const g=K.group();const s=fxBox(K
 function sparkle(K,p,col,n=6,r=.4,life=.6){for(let i=0;i<n;i++){const s=fxBox(K,.06,.06,.06,col,.95);s.position.copy(p).add(K.V((Math.random()-.5)*r*2,(Math.random()-.3)*r,(Math.random()-.5)*r*2));s.rotation.set(.7,.7,0);const v=.4+Math.random()*.5;
   K.add(s,(e,dt)=>{s.position.y+=v*dt;s.rotation.y+=dt*6;const k=e.t/life;s.scale.setScalar(k<.3?k/.3:1-(k-.3)/.7);return k<1})}}
 // heal glow: soft rising motes of col round the fighter, and a lamp
-function healGlow(K,me,col,t0,dur,peak=.35){K.at(t0,()=>{K.add(K.group(),(e)=>{if(Math.random()<.5){const s=fxBox(K,.05,.1,.05,col,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*.8,.2+Math.random()*1.2,(Math.random()-.5)*.8));K.add(s,(e2)=>{s.position.y+=.012;s.material.opacity=.9*(1-e2.t/.7);return e2.t<.7})}return e.t<dur});
+function healGlow(K,me,col,t0,dur,peak=.35){K.at(t0,()=>{const c=new K.T.Color(col).lerp(new K.T.Color(0xffffff),.35).getHex(),at=()=>me.pos.clone().add(K.V(0,.9,0));
+ S3.kit.streaks(K,at,16,1.1,dur,c,{up:1.2,dir:K.V(0,1,0),cone:.25,cycle:.8,w:.07,len:.5});S3.kit.halo(K,at,1.5,dur,col,{o:.42});
  K.lamp(col,(e)=>e.t<dur&&[K.chest(me),Math.sin(clamp01(e.t/dur)*Math.PI)*peak],peak)})}
 // steam puffs (hot pot)
-function puff(K,p,col=0xf4f4f0,s=.12){const m=fxBox(K,s,s,s,col,.6);m.position.copy(p);const v=K.V((Math.random()-.5)*.2,.5+Math.random()*.3,(Math.random()-.5)*.2);K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt);m.scale.setScalar(1+e.t*2);m.material.opacity=.6*(1-e.t/.8);return e.t<.8})}
+function puff(K,p,col=0xf4f4f0,s=.12){const c=new K.T.Color(col);return S3.kit.smoke(K,p,s*1.3,.8,{cols:[c.clone().multiplyScalar(.72).getHex(),col,0xffffff],o:.8,v:K.V((Math.random()-.5)*.2,.5+Math.random()*.3,(Math.random()-.5)*.2)})}
 const sideOf=(K,me)=>{const f=fwd(K,me);return K.V(f.z,0,-f.x)};
 
 // ---------- the hero's own moves ----------
@@ -75,7 +76,7 @@ MV.normal_punch=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),a=me.pos.clone(),sp=spotB
 MV.cnp=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me),sp=spotBy(K,me,foe,.95);moveTo(K,me,sp,0,.18,1.5);
  const keys=[[0,{crouch:.15,lean:.1,aR:-.9,aRf:-1.4,aL:-.9,aLf:-1.4}]];for(let i=0;i<14;i++){const t=.2+i*.06,R=i%2===0;keys.push([t,R?{aR:-1.6,aRf:0,aRz:0,aL:-1.0,aLf:-1.5,twist:-.25,lean:.25}:{aL:-1.6,aLf:0,aLz:0,aR:-1.0,aRf:-1.5,twist:.25,lean:.25}])}
  keys.push([1.15,{aR:-1.6,aRf:0,aL:-.8,aLf:-1.4,twist:-.4,lean:.35}],[1.45,REST]);swing(K,me,keys,{hold:.05,rate:60});
- K.at(.2,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;for(let j=0;j<2;j++){const a=me.pos.clone().add(K.V(0,me.h*.72,0)).addScaledVector(sd,(Math.random()-.5)*.7).add(K.V(0,(Math.random()-.5)*.5,0)).addScaledVector(f,.25);
+ K.at(.2,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;for(let j=0;j<0;j++){const a=me.pos.clone().add(K.V(0,me.h*.72,0)).addScaledVector(sd,(Math.random()-.5)*.7).add(K.V(0,(Math.random()-.5)*.5,0)).addScaledVector(f,.25);
    const b=K.chest(foe).addScaledVector(sd,(Math.random()-.5)*.5).add(K.V(0,(Math.random()-.5)*.6,0)).addScaledVector(f,-.2);const fi=fistFx(K);fi.position.copy(a);fi.lookAt(b);
    K.add(fi,(e2)=>{const k=clamp01(e2.t/.07);fi.position.lerpVectors(a,b,k);if(e2.t>.07)fi.traverse(m=>{if(m.material)m.material.opacity=.85*(1-(e2.t-.07)/.1)});return e2.t<.17})}
   if(Math.random()<.3)spray(K,K.chest(foe).addScaledVector(f,-.2),0xffffff,.8);return e.t<.95}));
@@ -281,7 +282,7 @@ MV.silverfang=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.4,-.8),spot=spotBy(K,
 // hang, then drive into the enemy from every side, and a green grip holds it in place
 MV.tatsumaki=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.2,-1.4).setY(1.2),spot=FR(K,me,1.5,-.3).setY(.5);const n=spawn(K,'tatsumaki',ent,1);n.rate=18;n.full=true;const GR=0x5aff9a;
  K.at(0,()=>K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.5);n.o.position.lerpVectors(ent,spot,ease(k));n.o.position.y+=Math.sin(e.t*3)*.04;if(k<1)n.o.rotation.y=Math.atan2(spot.x-ent.x,spot.z-ent.z);
-   if(Math.random()<.5){const s=fxBox(K,.05,.12,.05,GR,.8);s.position.copy(n.o.position).add(K.V((Math.random()-.5)*.6,.2+Math.random()*1.1,(Math.random()-.5)*.6));K.add(s,(e2)=>{s.position.y+=.01;s.material.opacity=.8*(1-e2.t/.5);return e2.t<.5})}return e.t<2.1}));
+   return e.t<2.1}));
  K.at(.5,()=>{face(n,K.chest(foe));n.pose={aR:-2.2,aRz:-.4,aRf:-.3,aL:-.3,aLz:.2,lean:-.05}});K.lamp(GR,(e)=>e.t<2&&n.o.parent&&[n.o.position.clone().add(K.V(0,.8,0)),e.t<.4?0:.35],.35);
  const rocks=[];K.at(.55,()=>{for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=K.group(K.box(.3+Math.random()*.2,.25+Math.random()*.15,.3+Math.random()*.2,i%2?0x8a867c:0x6a665e));const sh=fxBox(K,.52,.44,.52,GR,.16);r.add(sh);const p0=foe.pos.clone().add(K.V(Math.cos(a)*1.3,.05,Math.sin(a)*1.3)),p1=p0.clone().add(K.V(0,1.4+Math.random()*.6,0));r.position.copy(p0);rocks.push(r);K.dust(p0,2,.2,0x8a8478,.6);
   K.add(r,(e)=>{if(e.t<.4){r.position.lerpVectors(p0,p1,ease(e.t/.4))}else if(e.t<.62){r.rotation.y+=.05;r.rotation.x+=.03}else{const k=clamp01((e.t-.62)/.12);r.position.lerpVectors(p1,K.chest(foe),k*k)}return e.t<.76})}});
@@ -292,7 +293,7 @@ MV.tatsumaki=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.2,-1.4).setY(1.2),spot
 // raises one hand; a green psychic barrier closes round him and a ring of green pressure settles on the enemy
 MV.fubuki=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.4,-1.3),spot=FR(K,me,1.35,-.3);const n=enter(K,'fubuki',ent,spot,0,.5,20);n.full=true;const GR=0x6aff9a;
  K.at(.5,()=>{face(n,me.pos.clone().addScaledVector(f,2));n.pose={aR:-1.2,aRz:-.7,aRf:-1.6,aL:-1.2,aLz:.7,aLf:-1.6}});
- K.at(.85,()=>{n.pose={aR:-1.5,aRz:-.3,aRf:-.2,aL:-1.15,aLz:.7,aLf:-1.6,lean:.05};const s=new K.T.Mesh(new K.T.IcosahedronGeometry(1,1),K.BM(GR,.0));s.material.depthWrite=false;s.scale.set(.75,1.05,.75);
+ K.at(.85,()=>{n.pose={aR:-1.5,aRz:-.3,aRf:-.2,aL:-1.15,aLz:.7,aLf:-1.6,lean:.05};const s=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(GR,.0));s.material.depthWrite=false;s.scale.set(.75,1.05,.75);
   K.add(s,(e)=>{s.position.copy(me.pos).add(K.V(0,.9,0));const k=e.t;s.material.opacity=k<.2?k/.2*.22:k>.9?Math.max(0,.22*(1-(k-.9)/.3)):.22;s.rotation.y+=.01;return k<1.2});K.flatRing(me.pos.clone().setY(.06),GR,1.1,.5,.6);
   K.add(K.group(),(e)=>{if(Math.random()<.5){const s2=fxBox(K,.05,.14,.05,GR,.8);s2.position.copy(n.o.position).add(K.V((Math.random()-.5)*.7,.3+Math.random()*1.2,(Math.random()-.5)*.7));K.add(s2,(e2)=>{s2.position.y+=.01;s2.material.opacity=.8*(1-e2.t/.5);return e2.t<.5})}return e.t<1})});
  K.at(1.05,()=>{K.flatRing(foe.pos.clone().setY(.06),GR,1.3,.5,.5);K.ring(K.chest(foe),GR,.8,.3,.4);K.pose(foe,{crouch:.12},.5)});K.lamp(GR,(e)=>e.t<1.9&&[n.o.position.clone().add(K.V(0,.9,0)),e.t<.8?0:Math.max(0,.3-Math.max(0,e.t-1.5))],.3);
@@ -300,7 +301,6 @@ MV.fubuki=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.4,-1.3),spot=FR(K,me,1.35
 // Metal Bat (the card: Metal Bat in a red haze of fighting spirit, bat in hand): he strides in swinging the bat,
 // cracks it down on the enemy's head, then brings it round in a full home-run swing, the red haze round him growing
 MV.metal_bat=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.4,-1.0),spot=spotBy(K,me,foe,1.0,.35);const n=enter(K,'metalbat',ent,spot,0,.5,26);n.full=true;
- K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(Math.random()<.4+e.t*.3){const s=fxBox(K,.08,.16,.08,Math.random()<.5?0xd8282a:0xff5a3a,.5);s.position.copy(n.o.position).add(K.V((Math.random()-.5)*.8,.2+Math.random()*1.5,(Math.random()-.5)*.8));K.add(s,(e2)=>{s.position.y+=.015;s.material.opacity=.5*(1-e2.t/.4);return e2.t<.4})}return e.t<1.7});
  K.at(.5,()=>{face(n,K.chest(foe));n.pose={aR:-2.9,aRz:-.2,aRf:-.6,gx:-2.4,aL:-2.7,aLz:.3,aLf:-.8,lean:-.15,crouch:.1}});
  K.at(.72,()=>{n.pose={aR:-1.2,aRz:-.1,aRf:-.2,gx:-1.6,aL:-1.1,aLz:.3,aLf:-.4,lean:.4,crouch:.2,lL:-.4,lR:.3}});K.at(.8,()=>{K.impact(.08,2);K.knock(foe,.5,0);K.ring(K.head(foe),0xff6a4a,.6,.2,.3);spray(K,K.head(foe),0xffffff,1)});
  K.at(1.0,()=>{n.pose={aR:-1.4,aRz:.9,aRf:-.3,gx:-1.5,aL:-1.3,aLz:.9,aLf:-.6,twist:.9,lean:0,crouch:.15}});K.at(1.15,()=>{n.pose={aR:-1.4,aRz:-.9,aRf:-.1,gx:-1.5,aL:-1.3,aLz:-.5,aLf:-.4,twist:-1.0,lean:.15,crouch:.15}});

@@ -113,7 +113,7 @@ MV.curse_bite=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,
 // Curtain (the card: a column of black rising into a red evening sky): black liquid pours down out of the sky in
 // streams and closes into a dark dome over the whole stage, dimming it; inside, the curse is hidden and shielded
 MV.curse_veil=(K,me)=>{const o0=me.o;hold(K,me,1.4);swing(K,me,[[0,REST],[.3,{aR:-2.6,aRz:-.4,aL:-2.6,aLz:.4,look:-.4,lean:-.15}],[1.0,{aR:-2.6,aRz:-.4,aL:-2.6,aLz:.4,look:-.4,lean:-.15}],[1.3,REST]],{hold:.05,rate:18});
- const c=me.pos.clone();for(let i=0;i<14;i++)K.at(.2+i*.03,()=>{const a=i/14*6.28,p=c.clone().add(K.V(Math.cos(a)*9,0,Math.sin(a)*9));const s=K.box(.25,1,.25,0x0a0a10,0,0,0);s.material=K.BM(0x0a0a10,.9);s.castShadow=false;s.position.copy(p).setY(18);K.add(s,(e)=>{const k=clamp01(e.t/.5);s.scale.y=1+k*30;s.position.y=18-k*15;s.material.opacity=.9*(1-clamp01((e.t-1.4)/.4));return e.t<1.8})});
+ const c=me.pos.clone();for(let i=0;i<14;i++)K.at(.2+i*.03,()=>{const a=i/14*6.28,p=c.clone().add(K.V(Math.cos(a)*9,0,Math.sin(a)*9));const s=K.box(.25,1,.25,0x0a0a10,0,0,0);s.material=K.BM(0x0a0a10,.9);s.castShadow=false;s.visible=false;s.position.copy(p).setY(18);K.add(s,(e)=>{const k=clamp01(e.t/.5);s.scale.y=1+k*30;s.position.y=18-k*15;s.material.opacity=.9*(1-clamp01((e.t-1.4)/.4));return e.t<1.8})});
  const dome=new K.T.Mesh(new K.T.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI/2),K.BM(0x0a0a14,.0));dome.material.side=K.T.DoubleSide;dome.material.depthWrite=false;dome.castShadow=false;dome.position.copy(c);dome.scale.setScalar(10);
  K.at(.6,()=>K.add(dome,(e)=>{dome.material.opacity=Math.min(.3,e.t*.5)*(1-clamp01((e.t-1.2)/.6));return e.t<1.8}));K.at(.8,()=>{if(me.o===o0)K.aura(me,.6,.3,0x2a2a3a,0x8a8aa0)});return .8};
 

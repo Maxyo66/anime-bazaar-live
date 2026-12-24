@@ -6,7 +6,7 @@
 'use strict';const S3=window.STAGE3D;if(!S3||!S3.jj||!S3.sai||!S3.tj||!S3.dk||!S3.ed||!S3.fr||!S3.dn||!S3.jw||!S3.lev)return;const F=S3.figs,MV=S3.moves;
 const {clamp01,ease,kiBall}=S3.fx;const {swing,spray,spawn,face,fxBox}=S3.tj;const {fwd}=S3.ed;const {strand}=S3.fr;
 const {streaks,REST}=S3.dk;const {sparkle,person,cap,healGlow}=S3.sai;const {glowBox,tongueG}=S3.jw;
-const flame=(K,sc)=>{const mat=new K.T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.95,depthWrite:false});const m=new K.T.Mesh(tongueG(K,(Math.random()-.5)*.3,2,Math.random()*9),mat);m.scale.setScalar(sc);m.castShadow=false;return m};const {enter}=S3.lev;
+const flame=(K,sc)=>{const mat=S3.kit.tongueMat();const m=new K.T.Mesh(tongueG(K,(Math.random()-.5)*.3,2,Math.random()*9),mat);m.scale.setScalar(sc);m.castShadow=false;return m};const {enter}=S3.lev;
 const {standOut,standIn,standGlow,rush,POCKET}=S3.jj;
 const beside=(K,me,foe,d)=>S3.dn.beside(K,me,foe,d);
 const SK=0xf0d4bc,SK2=0xd8b496,BLK=0x16161c,WHITE=0xffffff,GOLD=0xe0b840;

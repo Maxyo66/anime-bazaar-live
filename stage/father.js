@@ -40,7 +40,7 @@ MV.father_core=(K,me)=>{const o0=me.o;hold(K,me,1.6);
  const st=glowBox(K,.14,.14,.05,0xff2a3a,0,0,0,.95);K.at(.2,()=>{if(me.o!==o0)return;K.add(st,(e)=>{if(me.o!==o0)return false;st.position.copy(K.chest(me)).addScaledVector(fwd(K,me),.15);st.scale.setScalar(1+Math.sin(e.t*12)*.2+e.t*.6);st.material.opacity=.95*(1-clamp01((e.t-1.1)/.3));return e.t<1.4})});
  for(let i=0;i<8;i++)K.at(.25+i*.1,()=>{if(me.o===o0)zap(K,K.chest(me).add(K.V(0,(Math.random()-.4)*.8,0)),.5,5,RED,.16)});
  const N=18,c=me.pos.clone();for(let i=0;i<N;i++){const sl=soulG(K,1.3);const a0=i/N*6.28,hy=.3+(i%3)*.55;K.at(.35+i*.015,()=>{if(me.o!==o0)return;K.add(sl,(e)=>{const R=.25+.75*ease(clamp01(e.t/.4));const a=a0+e.t*1.2;sl.position.set(c.x+Math.cos(a)*R,hy+Math.sin(e.t*4+i)*.05,c.z+Math.sin(a)*R);sl.lookAt(c.x+Math.cos(a)*3,hy,c.z+Math.sin(a)*3);sl.scale.setScalar(Math.max(.01,1-clamp01((e.t-1.0)/.3)));return e.t<1.3})})}
- const dome=new K.T.Mesh(new K.T.SphereGeometry(1.15,16,10,0,Math.PI*2,0,Math.PI/2),K.BM(0xc81a2a,0));dome.material.depthWrite=false;dome.castShadow=false;dome.position.copy(c);K.at(.5,()=>K.add(dome,(e)=>{dome.material.opacity=Math.min(.22,e.t*.6)*(1-clamp01((e.t-.7)/.3));return e.t<1.0}));
+ const dome=S3.kit.mesh(new S3.kit.T.SphereGeometry(1.15,32,20,0,Math.PI*2,0,Math.PI/2),S3.kit.bubble(0xc81a2a,0));dome.material.depthWrite=false;dome.castShadow=false;dome.position.copy(c);K.at(.5,()=>K.add(dome,(e)=>{dome.material.opacity=Math.min(.22,e.t*.6)*(1-clamp01((e.t-.7)/.3));return e.t<1.0}));
  healGlow(K,me,0xff5a5a,.3,.9);K.lamp(0xd81a2a,(e)=>e.t<1.6&&[K.chest(me),e.t<.4?e.t/.4*.4:Math.max(0,.4-(e.t-1)*.7)],.5);return .5};
 
 // Instant Alchemy (the card: Father with power gathering in his open hand): no circle, no clap - he only lifts a hand;

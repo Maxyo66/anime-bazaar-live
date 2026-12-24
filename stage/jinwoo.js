@@ -69,7 +69,7 @@ F.jinwoo={height:1.8,idle:jwIdle,build:K=>jwBuild(K).g};
 // a seam of shadow light: a thin glowing line between two points on a part (basic material, no shadow)
 function seam(K,par,col,a,c,w=.03){const A=K.V(...a),C=K.V(...c);const m=new K.T.Mesh(new K.T.BoxGeometry(w,w,A.distanceTo(C)+.01),K.BM(col));m.position.copy(A).lerp(C,.5);m.castShadow=false;
  const q=new K.T.Object3D();q.position.copy(m.position);q.lookAt(C);m.quaternion.copy(q.quaternion);par.add(m);return m}
-const glowBox=(K,w,h,d,col,x,y,z,o=1)=>{const m=new K.T.Mesh(new K.T.BoxGeometry(w,h,d),K.BM(col,o));m.position.set(x,y,z);m.castShadow=false;return m};
+const glowBox=(K,w,h,d,col,x,y,z,o=1)=>{if(w>=.25&&w===h&&h===d&&o<1){const c=S3.kit.cloud(w,col,o);c.position.set(x,y,z);return c}const m=new K.T.Mesh(new K.T.BoxGeometry(w,h,d),K.BM(col,o));m.position.set(x,y,z);m.castShadow=false;return m};
 // a pool of shadow on the ground: a black disc with a violet-blue rim, opening and closing; smoke curls off it
 function pool(K,p,r=.8,dur=1.5,col=0x6a6aff){const T=K.T,g=K.group();const d=new T.Mesh(new T.CircleGeometry(1,22),K.BM(0x05050a,.94));d.rotation.x=-Math.PI/2;d.castShadow=false;
  const rim=new T.Mesh(new T.RingGeometry(.84,1,22),K.BM(col,.75));rim.rotation.x=-Math.PI/2;rim.position.y=.006;rim.castShadow=false;g.add(d,rim);g.position.copy(p).setY(.04);g.scale.setScalar(.01);
@@ -252,10 +252,8 @@ function tongueG(K,bend,lobes,seed){const T=K.T,P=[];for(let k=0;k<=10;k++){cons
  const pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new T.Color(),S=[[0,0xfff4c0],[.22,0xffc040],[.5,0xff7418],[.78,0xe0400e],[1,0x9a1806]].map(([t,h])=>[t,new T.Color(h)]);
  for(let v=0;v<pos.count;v++){const y=pos.getY(v),a=Math.atan2(pos.getZ(v),pos.getX(v)),w=1+.35*Math.sin(a*lobes+seed+y*9);pos.setX(v,pos.getX(v)*w+bend*y*y);pos.setZ(v,pos.getZ(v)*w+Math.sin(seed)*.12*y*y);
   let i=0;while(i<S.length-2&&y>S[i+1][0])i++;c.copy(S[i][1]).lerp(S[i+1][1],Math.min(1,(y-S[i][0])/(S[i+1][0]-S[i][0])));col.set([c.r,c.g,c.b],v*3)}g.setAttribute('color',new T.BufferAttribute(col,3));return g}
-// a short-lived fire on the ground at p: a crowd of flickering tongues that dies down after life seconds
-function burnAt(K,p,s,life){const T=K.T;for(let i=0;i<8;i++){const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.9,depthWrite:false});mat.userData.own=true;const m=new T.Mesh(tongueG(K,(Math.random()-.5)*.3,2+i%3,i*1.3),mat);m.castShadow=false;
-  const a=Math.random()*6.28,r=i?Math.random()*.4*s:0,h=(i?.5+Math.random()*.6:1.2)*s,w=(1.3+Math.random())*s,ph=Math.random()*6;m.position.copy(p).add(K.V(Math.cos(a)*r,0,Math.sin(a)*r)).setY(.02);m.scale.set(.01,.01,.01);
-  K.add(m,(e)=>{const k=Math.min(1,e.t/.15)*(e.t>life-.3?Math.max(0,(life-e.t)/.3):1),f=1+Math.sin(e.t*11+ph)*.15+Math.sin(e.t*17+ph)*.08;m.scale.set(w*k,h*k*f,w*k);m.rotation.z=Math.sin(e.t*4+ph)*.12;return e.t<life})}}
+// a short-lived fire on the ground at p: one continuous flame body that dies down after life seconds
+function burnAt(K,p,s,life){const kit=S3.kit;kit.flame(K,p.clone().setY(.02),s*1.9,s*1.75,life,{});kit.halo(K,p.clone().setY(s*.5),s*1.7,life,0xff8a30,{o:.4})}
 // a ghostly dragon's head of violet light (Kamish), jaws that open
 function dragonHead(K,col=0x8a5aff,lit=0xd8c4ff){const g=K.group();const B=(par,w,h,d,x,y,z,rx=0,ry=0,c=col,o=.5)=>{const m=glowBox(K,w,h,d,c,x,y,z,o);m.rotation.set(rx,ry,0);par.add(m);return m};
  // skull, a long tapering snout, heavy brow ridges over slit eyes, nostrils
@@ -270,9 +268,12 @@ function dragonHead(K,col=0x8a5aff,lit=0xd8c4ff){const g=K.group();const B=(par,
  const jaw=K.group();jaw.position.set(0,-.24,.1);g.add(jaw);B(jaw,.5,.14,.6,0,-.04,.32);B(jaw,.4,.12,.55,0,-.04,.85,.05);for(const sd of [-1,1])for(let i=0;i<4;i++)B(jaw,.05,.15,.05,sd*.17,.08,.3+i*.22,0,0,0xf4eeff,.9);
  B(jaw,.36,.03,.9,0,.04,.6,0,0,0x3a1a5a,.7);g.jaw=jaw;return g}
 // a slash of light at p: a thin crescent streak across the target at angle a (seen from the camera's side)
-function slash(K,p,dir,a,col,L=1.4,life=.28,w=.07){const s=K.group();const m=glowBox(K,w,w,L,col,0,0,0,.95),c=glowBox(K,w*.4,w*.4,L*.96,WHITE,0,0,0,1);s.add(m,c);s.position.copy(p);
- const sd=K.V(dir.z,0,-dir.x).normalize(),d=sd.multiplyScalar(Math.cos(a)).add(K.V(0,Math.sin(a),0));s.lookAt(p.clone().add(d));
- K.add(s,(e)=>{const k=e.t/life;s.scale.z=Math.min(1,e.t/.06);m.material.opacity=.95*(1-k);c.material.opacity=1-k;return k<1});return s}
+function slash(K,p,dir,a,col,L=1.4,life=.28,w=.07){const s=K.group(),kit=S3.kit;
+ // FXKIT-1223: a lens-shaped cut (thin at both ends, white edge) that opens from one end to the other
+ const mk=(c,o,ww)=>{const T=K.T,h=new T.Shape();h.moveTo(-.5,0);h.quadraticCurveTo(0,ww,.5,0);h.quadraticCurveTo(0,-ww*.55,-.5,0);const m=new T.Mesh(new T.ShapeGeometry(h,10),K.BM(c,o));m.material.transparent=true;m.material.depthWrite=false;m.material.side=T.DoubleSide;m.castShadow=false;m.renderOrder=4;m.rotation.y=-Math.PI/2;return m};
+ const sd=K.V(dir.z,0,-dir.x).normalize(),d=sd.multiplyScalar(Math.cos(a)).add(K.V(0,Math.sin(a),0)).normalize();const X=d.clone(),Z=kit.toCam();Z.addScaledVector(X,-Z.dot(X)).normalize();const Y=K.V().crossVectors(Z,X);s.quaternion.setFromRotationMatrix(new K.T.Matrix4().makeBasis(X,Y,Z));
+ const lum=new K.T.Color(col),halo=mk(col,.55,w*3.6/L),m=mk(col,.95,w*2.2/L),c=mk(lum.clone().lerp(new K.T.Color(0xffffff),.85).getHex(),1,w*1.05/L);for(const q of [halo,m,c]){q.rotation.y=0;s.add(q)}s.position.copy(p);s.scale.set(.01,L,1);
+ K.add(s,(e)=>{const k=e.t/life,g=Math.min(1,e.t/.07);s.scale.set(L*1.25*g+.001,L*1.25*(1-k*.75),1);s.position.copy(p).addScaledVector(X,-(1-g)*L*.6);halo.material.opacity=.55*(1-k);m.material.opacity=.95*(1-k*k);c.material.opacity=1-k*k;return k<1});return s}
 
 // ---------- Jinwoo's own moves ----------
 const J0={...REST,sw:-1.35,swl:-1.35};
@@ -408,8 +409,6 @@ MV.daily_quest=(K,me)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=
 // one after another - knights and spearmen, eyes lighting blue - and go down on one knee to their king
 MV.arise=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.12,lean:.05}],[.6,{lean:-.15,lL:-.1,lR:.1}],[1.2,{lean:-.12}],[1.6,{}]]);const o0=me.o,f=fwd(K,me),sd=sideOf(K,me);me.flags.hold=K.now()+3.0;eyesFor(K,me,o0,2.9);
  swing(K,me,[[0,J0],[.3,{aR:-1.0,aRz:-.3,aRf:-1.4,look:-.05,lean:-.05}],[.6,{aR:-2.0,aRz:-.4,aRf:-.6,look:-.15,lean:-.1},'in'],[1.0,{aR:-1.3,aRz:.4,aRf:-.2,look:.05,lean:0}],[2.6,{aR:-1.2,aRz:.4,aRf:-.2}],[2.9,J0]],{hold:.05,rate:22});
- K.at(.1,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;for(let j=0;j<2;j++){const a=Math.random()*6.28,r=.4+Math.random()*1.8,p=me.pos.clone().add(K.V(Math.cos(a)*r,.05,Math.sin(a)*r));const s=fxBox(K,.1,.25,.1,Math.random()<.5?0x2a1a4a:0x6a3ac8,.75);s.position.copy(p);
-  const w=Math.random()*6;K.add(s,(e2,dt)=>{s.position.y+=dt*1.6;s.position.x+=Math.sin(e2.t*5+w)*dt*.6;s.scale.set(1+e2.t,1+e2.t*2,1+e2.t);s.material.opacity=.75*(1-e2.t/.9);return e2.t<.9})}return e.t<2.2}));
  K.lamp(VIO,(e)=>e.t<2.9&&[K.chest(me),e.t<.4?e.t*.8:e.t<2.4?.32:Math.max(0,.32-(e.t-2.4))],.4);K.at(.6,()=>{K.flatRing(me.pos.clone().setY(.06),VIO2,3.2,.6,.6);K.impact(.04,1.4)});
  const spots=[[1.0,-.7],[1.9,-.1],[.3,-1.4],[1.5,-1.4],[2.6,-.8]];spots.forEach(([x,z],i)=>K.at(.65+i*.12,()=>{if(me.o!==o0)return;const p=me.pos.clone().add(K.V(x,0,0)).addScaledVector(f,z);const n=shadowAt(K,i%2?'sspear':'ssoldier',p,p.clone().addScaledVector(f,1),2.25-i*.12,.6);n.full=true;n.rate=10;
   K.at(.75,()=>{if(n.o.parent)n.pose={crouch:.42,lean:.35,look:.2,aR:-.4,aRz:.1,aRf:-1.1,gx:-.2,aL:-.3,aLz:-.2,aLf:-.6,lL:-.9,lR:.3}})}));
@@ -469,7 +468,7 @@ MV.shadow_tank=(K,me,foe)=>{const f=fwd(K,me),p=FR(K,me,1.5,.2),hit=spotBy(K,me,
   if(t>1.7&&t<2.05){const k=clamp01((t-1.7)/.3);n.o.position.lerpVectors(hit,p,ease(k));n.o.position.y=0;n.o.rotation.y=Math.atan2(p.x-hit.x,p.z-hit.z);b.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*18+(i%2?Math.PI:0)+(i>1?1:0))*.7)}
   if(t>=2.05&&t<2.1){b.legs.forEach(l=>l.rotation.x=0);face(n,foe.pos)}
   b.body.rotation.x=rear;b.jaw.rotation.x=jaw;b.head.rotation.x=hd;
-  if(Math.random()<.5){n.o.updateMatrixWorld(true);const q=b.body.localToWorld(K.V((Math.random()-.5)*.9,.3+Math.random()*.4,(Math.random()-.5)*1.8));const s=fxBox(K,.06,.18,.06,Math.random()<.5?0x9a6aff:0x6a3ac8,.8);s.position.copy(q);K.add(s,(e2,dt)=>{s.position.y+=dt*.9;s.material.opacity=.8*(1-e2.t/.4);return e2.t<.4})}return t<2.6});
+  return t<2.6});
  K.at(.7,()=>{if(n.o.parent){K.ring(n.o.position.clone().add(K.V(0,1.4,0)).addScaledVector(f,.8),0xc8a8ff,1.1,.3,.5);K.impact(.03,1.2)}});
  K.at(1.55,()=>{K.impact(.12,2.6);K.knock(foe,1.2,.2);K.dust(foe.pos,10,.3,0x6a6a72,1.2);for(let i=0;i<3;i++)K.at(i*.1,()=>K.flatRing(foe.pos.clone().setY(.06),0x9ab8ff,.7+i*.3,.4,.6));K.pose(foe,{crouch:.25,lean:.15},.9)});return 1.55};
 // Tusk (the card: the high orc shaman in a blaze of fire): the hunched orc rises leaning on his staff, lifts it high

@@ -61,7 +61,7 @@ F.headless={height:1.8,build:K=>{const {g,b}=shinobi(K,{top:ARM,pants:ARMD,sleev
  for(const a of [b.aL,b.aR])a.add(K.box(.2,.14,.22,0x7a7e88,0,-.02,0));
  b.head.visible=false;b.body.add(K.cyl(.12,.14,.08,ARMD,0,.64,0,8),K.cyl(.085,.085,.012,0x0c0a10,0,.685,0,8));
  b.body.add(K.box(.48,.7,.03,0x4a2a34,0,.12,-.16));
- const sw=K.group(K.box(.07,1.0,.025,0xc8ccd4,0,-.66,0),K.box(.26,.05,.07,ARMD,0,-.15,0),K.box(.05,.16,.05,0x2a2220,0,-.06,0));b.aRf.add(sw);b.sword=sw;g.userData.b=b;return g}};
+ const sw=K.group(K.box(.07,1.0,.025,0xc8ccd4,0,-.66,0),K.box(.26,.05,.07,ARMD,0,-.15,0),K.box(.05,.16,.05,0x2a2220,0,-.06,0));/* in the hand, pointing ahead (it used to start at the elbow and run down through the forearm) */sw.position.set(0,-.27,.02);sw.rotation.x=-1.1;b.aRf.add(sw);b.sword=sw;g.userData.b=b;return g}};
 
 // ---------- the fields outside Graf Granat ----------
 // a broad autumn meadow on the hill before the town: the walled town with its towers and red roofs behind, a dirt
@@ -107,7 +107,7 @@ G.granat=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0xa8b8c4);K.sun(0xfff0d8,.8,[
  for(let i=0;i<14;i++){const x=-5.6-r()*2.6,z=-6.5+i*1.0+(r()-.5)*.5,sz=.8+r()*.5;K.world(K.cyl(.08*sz,.11*sz,1.2*sz,0x5a3e2a,x,-.3+.6*sz,z,6));for(let j=0;j<3;j++)K.world(K.ball((.38+r()*.15)*sz,[0xd8a02a,0xc8781e,0xb86a1a,0x8a8a3a][(i+j)%4],x+(r()-.5)*.4,-.3+(1.3+j*.18)*sz,z+(r()-.5)*.4,1))}
  for(let i=0;i<6;i++)K.world(K.box(2.4,.03,1.6,[0xa89a4a,0x7a8a3a,0xb8a050][i%3],-10+(i%2)*2.6,-.28,-5+i*2));
  // a low mist creeping round the army's feet
- const mist=K.group();{for(let i=0;i<8;i++){const m=new T.Mesh(new T.IcosahedronGeometry(1,1),K.BM(0xd8dce4,.16));m.material.depthWrite=false;m.castShadow=false;m.scale.set(1.6,.3,.9);m.position.set(-4+i*1.2,.25,-7.6+(r()-.5));mist.add(m)}
+ const mist=K.group();{for(let i=0;i<8;i++){const m=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(0xd8dce4,.16));m.material.depthWrite=false;m.castShadow=false;m.scale.set(1.6,.3,.9);m.position.set(-4+i*1.2,.25,-7.6+(r()-.5));mist.add(m)}
   K.ambient(mist,(t)=>{mist.children.forEach((m,i)=>{m.position.x=((-4+i*1.2+t*.15)%10+10)%10-5;m.material.opacity=.13+Math.sin(t*.7+i)*.04})})}
  // ambient: grass and leaves drifting on the wind, clouds sliding by
  {const lv=K.group();const L=[];for(let i=0;i<24;i++){const m=new T.Mesh(new T.BoxGeometry(.06,.012,.05),K.BM([0xd8a02a,0xc8781e,0xe0b848][i%3],.95));m.castShadow=false;lv.add(m);L.push([m,r()*20,r()*6,r()])}

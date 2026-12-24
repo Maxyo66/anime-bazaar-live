@@ -20,11 +20,11 @@ const FEX={krillin:['kiFly',{h:5,dist:6,d:1.0,ki:{id:'krillin'},tilt:false,say:n
  nami:['walk',{speed:3.8}],usopp:['run',{speed:12}],franky:['walk',{speed:3,bob:.05,dust:true,rate:8}],bulma:['walk',{speed:3.6}],nappa:['kiFly',{h:4,dist:8,d:1.1,ki:{id:'nappa',width:1.19}}]};
 // glowing energy ball: soft halo + bright core
 const ADD=(m,K)=>{m.material.blending=K.T.AdditiveBlending;m.material.depthWrite=false;m.material.transparent=true;return m};
-function kiBall(K,r,col,core){const o=K.glow(r,col,.85),c=K.glow(r*.6,core),h=ADD(K.glow(r*1.7,col,.25),K);o.add(c,h);return o}
+function kiBall(K,r,col,core){return S3.kit.kiBall(r,col,core)}
 // a beam along +z from its origin, length set by scale.z: translucent body + bright core + rounded head
-function beam(K,r,col,core){const T=K.T,g=K.group();const mk=(rr,c,o)=>{const geo=new T.CylinderGeometry(rr,rr,1,10,1,true);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);const m=new T.Mesh(geo,K.BM(c,o));return m};
- const body=mk(r,col,.72),cor=mk(r*.55,core,1),outer=ADD(mk(r*1.7,col,.18),K);body.add(outer);g.add(body,cor);const head=K.glow(r*1.6,col,.88);head.add(K.glow(r*.9,core),ADD(K.glow(r*2.6,col,.25),K));g.add(head);g.userData={body,cor,head};
- g.setLen=L=>{body.scale.z=cor.scale.z=Math.max(.001,L);head.position.z=L};g.setR=k=>{body.scale.x=body.scale.y=cor.scale.x=cor.scale.y=k;head.scale.setScalar(k)};g.setLen(.01);return g}
+function beam(K,r,col,core){const g=K.group();r*=1.35;const body=K.tubeGlow(r,col,.92),cor=K.tubeGlow(r*.55,core,1),outer=K.tubeGlow(r*1.4,col,.3);body.add(outer);g.add(body,cor);
+ const head=K.glow(r*1.12,col,.92);head.add(K.glow(r*.8,core),K.glow(r*1.35,col,.22));head.children.concat(head).forEach(m=>{m.geometry.scale(1,1,1.7)});g.add(head);const mz=K.glow(r*1.02,col,.95);g.add(mz);g.userData={body,cor,head};
+ g.setLen=L=>{body.scale.z=cor.scale.z=Math.max(.001,L);head.position.z=L};g.setR=k=>{body.scale.x=body.scale.y=cor.scale.x=cor.scale.y=k;head.scale.setScalar(k);mz.scale.setScalar(k)};g.setLen(.01);return g}
 const aimAt=(o,from,to)=>{o.position.copy(from);o.lookAt(to)};
 function ghost(o,K,op){const c=new K.T.Color();o.traverse(m=>{if(m.isMesh){c.copy(m.material.color).lerp(new K.T.Color(0xffffff),.35);m.material=K.BM(c.getHex(),op);m.castShadow=false;m.material.depthWrite=false;m.castShadow=false}});return o}
 
@@ -448,14 +448,14 @@ function kameOrb(K,me,t0,t1,size,col){const ball=kiBall(K,.05,col,0xe8f6ff);K.ad
 // thrusts both hands forward and a blue beam with a round head crosses the field and slams the enemy back.
 MV.kamehameha=(K,me,foe)=>{const tw=K.toward(me),sd=me.home.x>=0?1:-1;
  K.lamp(0x4aa0ff,(e)=>e.t<2.1&&[ (e.t<1.3?K.chest(me):K.chest(me).lerp(K.chest(foe),.5)), e.t<1?e.t*.5:e.t<1.3?.5+(e.t-1)*1.6:e.t<1.75?1:Math.max(0,1-(e.t-1.75)/.35)]);
- kameCharge(K,me,1);kameOrb(K,me,0,1,3.3,0x2f86ff);
+ kameCharge(K,me,1);kameOrb(K,me,0,1,5,0x2f86ff);
  // then he swings round and thrusts both arms straight out, palms together, as the beam fires
- K.at(1,()=>{kameFire(K,me,1.15);const from=K.chest(me).add(K.V(0,-.05,tw*.6)),to=K.chest(foe);const bm=beam(K,.24,0x2f86ff,0xf2faff);aimAt(bm,from,to);const L=from.distanceTo(to);
+ K.at(1,()=>{kameFire(K,me,1.15);const from=K.chest(me).add(K.V(0,-.05,tw*.6)),to=K.chest(foe);const bm=beam(K,.36,0x2f86ff,0xf2faff);aimAt(bm,from,to);const L=from.distanceTo(to);
   K.add(bm,(e)=>{const k=clamp01(e.t/.3);bm.setLen(L*k);bm.setR(e.t<.75?1+Math.sin(e.t*40)*.06:Math.max(.01,1-(e.t-.75)/.25));if(e.t>=.3&&!e.hit){e.hit=1;K.impact(.12,2);K.knock(foe,2.4,.6);K.ring(to,0x9fd0ff,2.2,.5,.6);K.dust(foe.pos,8,.24)}return e.t<1})});
  return 1.3};
 // Ki Charge: fists clenched at his sides, Goku powers up. One white ki aura wraps him, pebbles lift off the ground around
 // his feet and the ground under him cracks into a dust ring.
-MV.ki_charge=(K,me)=>{K.pose(me,{aL:.25,aR:.25,aLz:-.35,aRz:.35,crouch:.1},1);K.aura(me,1.1,1.15,0xf4f8ff,0xbfe0ff);
+MV.ki_charge=(K,me)=>{K.pose(me,{aL:.25,aR:.25,aLz:-.35,aRz:.35,crouch:.1},1);K.aura(me,1.1,1.3,0xffb41a,0xfff2a0);
  for(let i=0;i<7;i++){const r=K.box(.12+Math.random()*.08,.1,.13,0x8a7d62);const a=Math.random()*6.28,d=.5+Math.random()*.5;r.position.copy(me.pos).add(K.V(Math.cos(a)*d,.05,Math.sin(a)*d));const sp=.8+Math.random()*.8;
   K.add(r,(e,dt)=>{if(e.t<.9){r.position.y=.05+e.t*sp;r.rotation.x+=dt*3}else r.position.y=Math.max(.05,r.position.y-dt*5);return e.t<1.2})}
  K.flatRing(me.pos.clone().setY(.17),0xcfc6b0,1.8,.6,.5);return 0};
@@ -486,12 +486,12 @@ MV.nimbus=(K,me)=>{const cl=K.group();for(const [x,y,z,r] of [[0,0,0,.32],[.3,.0
 // sphere above him that swells to several times his size; he hurls it and it sinks onto the enemy, pressing them into
 // the ground until it bursts into a wide, slow dome of light.
 MV.spirit_bomb=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lL:-.15,lR:.15,crouch:.06}],[1.9,{lL:-.18,lR:.18,crouch:.08}],[2.15,{lL:-.3,lR:.22,twist:-.2}],[2.6,{lL:-.25,lR:.18}],[2.9,{}]],{own:true});
- let sbPos=null;K.lamp(0x9fd8ff,(e)=>e.t<3.8&&[sbPos||K.head(me),e.t<1.9?e.t/1.9*.8:e.t<3.1?.8+(e.t-1.9)*.17:Math.max(0,1-(e.t-3.1)/.7)],2.6);K.pose(me,{aL:-3,aR:-3,aLz:.25,aRz:-.25},2.3);const core=K.glow(.5,0xdff4ff,.9),sh=K.glow(1,0x8fd0ff,.5);sh.add(core);core.scale.setScalar(.75);
+ let sbPos=null;K.lamp(0x9fd8ff,(e)=>e.t<3.8&&[sbPos||K.head(me),e.t<1.9?e.t/1.9*.8:e.t<3.1?.8+(e.t-1.9)*.17:Math.max(0,1-(e.t-3.1)/.7)],2.6);K.pose(me,{aL:-3,aR:-3,aLz:.25,aRz:-.25},2.3);const core=K.glow(.5,0xf4fcff,1),sh=K.glow(1,0x7cc8ff,.62);sh.add(core);core.scale.setScalar(1.72);const cor=S3.kit.sprite('rays',4.4,4.4,[0x5ab4ff,0xc8ecff,0xffffff],{a:46,b:.4,c:2}),hz=S3.kit.sprite('halo',6,6,[0x6abcff],{o:.6});K.add(cor,e=>{const s=sh.scale.x*4.1;cor.position.copy(S3.kit.off(sh.position,-.4));cor.scale.set(s,s,1);hz.position.copy(cor.position);hz.scale.set(s*1.5,s*1.5,1);return e.t<3.15});K.add(hz,e=>e.t<3.15);
  const top=()=>K.head(me).add(K.V(0,.35+sh.scale.x*1,0));
  for(let i=0;i<26;i++){K.at(i*.06,()=>{const m=K.glow(.09,0xc8ecff,.9);const a=Math.random()*6.28,from=me.pos.clone().add(K.V(Math.cos(a)*6,2+Math.random()*3,Math.sin(a)*6));K.add(m,(e)=>{const k=clamp01(e.t/.6);m.position.lerpVectors(from,top(),k*k);return k<1})})}
- let from;K.add(sh,(e)=>{const t=e.t;sbPos=sh.position;if(t<1.9){sh.scale.setScalar(.05+ease(clamp01(t/1.9))*1.55);sh.position.copy(top());core.material.opacity=.8+Math.sin(t*20)*.1}
+ let from;K.add(sh,(e)=>{const t=e.t;sbPos=sh.position;if(t<1.9){sh.scale.setScalar(.05+ease(clamp01(t/1.9))*1.7);sh.position.copy(top());core.material.opacity=.8+Math.sin(t*20)*.1}
   else if(t<2.6){if(!from){from=sh.position.clone();K.pose(me,{aL:-1.9,aR:-1.9,lean:.15},.5)}const k=ease((t-1.9)/.7);sh.position.lerpVectors(from,K.chest(foe).add(K.V(0,.6,0)),k)}
-  else if(t<3.1){if(!e.hit){e.hit=1;K.impact(.2,3);K.knock(foe,.6,-1);K.scorch(foe.pos,1.4,0x2a2a3a,.45,6)}sh.position.copy(K.chest(foe)).add(K.V(0,.4-(t-2.6)*.8,0));sh.scale.setScalar(1.6+(t-2.6)*.5)}
+  else if(t<3.1){if(!e.hit){e.hit=1;K.impact(.2,3);K.knock(foe,.6,-1);K.scorch(foe.pos,1.9,0x2a2a3a,.45,6)}sh.position.copy(K.chest(foe)).add(K.V(0,.4-(t-2.6)*.8,0));sh.scale.setScalar(1.6+(t-2.6)*.5)}
   else{if(!e.burst){e.burst=1;K.flatRing(foe.pos.clone().setY(.18),0xcfeaff,4.5,.9,.55);K.dust(foe.pos,12,.3)}const k=(t-3.1)/.6;sh.scale.setScalar(1.85+k*1.6);sh.material.opacity=.5*(1-k);core.material.opacity=.9*(1-k);return k<1}return true});
  return 2.6};
 // Weighted Gi: Goku pulls off his heavy weighted undershirt and wristbands and drops them; they hit the ground with a
@@ -559,9 +559,12 @@ MV.super_saiyan=(K,me)=>{if(me.fig==='goku'){K.pose(me,{aL:.3,aR:.3,aLz:-.6,aRz:
  K.pose(me,{aL:.2,aR:.2,aLz:-.45,aRz:.45,crouch:.08},.7);K.aura(me,.9,1.25,0xffd84a,0xfff4b0);K.at(.15,()=>{K.flatRing(me.pos.clone().setY(.17),0xffe27a,2.2,.5,.5);K.dust(me.pos,6,.22)});return 0};
 // Afterimage Technique: Goku blurs to the side so fast that a see-through copy of him is left standing in his spot; the
 // copy flickers and thins away while he is already somewhere else.
-MV.zanzoken=(K,me)=>{const copy=ghost(summon(K,me.fig,me.pos.clone(),K.toward(me)).o,K,.7);const dx=me.home.x>=0?-1.1:1.1;
+MV.zanzoken=(K,me)=>{// the card: a whole ring of him at once (each image fades in, holds its own stance, then thins away)
+ const zc=me.home.clone().addScaledVector(K.V(0,0,1),K.toward(me)*1.2);for(let i=0;i<7;i++)K.at(.06+i*.07,()=>{const a=i/7*Math.PI*2+.4,p=zc.clone().add(K.V(Math.cos(a)*2.1,0,Math.sin(a)*2.1)),n=summon(K,me.fig,p,1),g=ghost(n.o,K,.75);n.o.rotation.y=Math.atan2(zc.x-p.x,zc.z-p.z);const b=n.b,q=i%3;if(b.aR){b.aR.rotation.x=[-1.3,-.5,-1.6][q];b.aL.rotation.x=[-.6,-1.3,.3][q];b.lL&&(b.lL.rotation.x=[-.25,.2,-.4][q],b.lR.rotation.x=[.25,-.2,.35][q])}
+  S3.kit.streaks(K,p.clone().add(K.V(0,.9,0)),8,.7,.25,0xe8f0ff,{flat:1,w:.025,len:.5});K.add(g,e=>{const o=.75*Math.min(1,e.t/.1)*(1-clamp01((e.t-.75)/.45));g.traverse(m=>{if(m.isMesh)m.material.opacity=o});return e.t<1.2})});
+ const copy=ghost(summon(K,me.fig,me.pos.clone(),K.toward(me)).o,K,.7);const dx=me.home.x>=0?-1.1:1.1;
  me.pos.x=me.home.x+dx;me.flags.hold=K.now()+.8;K.at(.8,()=>{delete me.flags.hold});
- K.add(copy,(e)=>{copy.visible=e.t<.35||Math.floor(e.t*18)%2===0;copy.traverse(m=>{if(m.isMesh)m.material.opacity=.7*(1-e.t/1)});copy.scale.x=1+e.t*.15;return e.t<1});return 0};
+ K.add(copy,(e)=>{copy.traverse(m=>{if(m.isMesh)m.material.opacity=.7*(1-e.t/1)});copy.scale.x=1+e.t*.15;return e.t<1});return 0};
 // Krillin's Destructo Disc: palm tracks the charge, then the wrist snaps through and the disc crosses the hit point.
 MV.krillin=(K,me,foe)=>{
  const T=K.T,spot=side(K,me,1.2,.15),disc=K.group(),radius=.61;
@@ -624,8 +627,8 @@ MV.piccolo=(K,me,foe)=>{const spot=side(K,me,1.4,.3);let tip=null;
  const n=friend(K,me,'piccolo',spot,1.9,(n,t)=>{if(t<1.1){n.b.aR.rotation.x=-2.75;n.b.aR.rotation.z=-.3}else{n.b.aR.rotation.x=-1.55;n.b.aR.rotation.z=0}});
  K.at(.4,()=>{const sp=K.glow(.04,0xfff2a0);K.add(sp,(e)=>{n.o.updateMatrixWorld(true);tip=n.b.aR.localToWorld(K.V(0,-.78,0));sp.position.copy(tip);sp.scale.setScalar(1+Math.min(1,e.t/1.1)*5*(1+Math.sin(e.t*50)*.2));
    if(e.t<1.1&&Math.random()<.4){const j=K.box(.03,.03,.35,0xfff8c0);j.position.copy(tip).add(K.V((Math.random()-.5)*.25,(Math.random()-.5)*.25,(Math.random()-.5)*.25));j.rotation.set(Math.random()*3,Math.random()*3,0);K.add(j,(e2)=>e2.t<.06)}return e.t<1.15})});
- K.at(1.55,()=>{n.o.updateMatrixWorld(true);const from=n.b.aR.localToWorld(K.V(0,-.78,0)),to=K.chest(foe);const bm=beam(K,.075,0xffe46a,0xffffff);aimAt(bm,from,to);const L=from.distanceTo(to);
-  const coil=K.group();for(let i=0;i<40;i++){const s=K.box(.06,.06,.12,0xb46aff);s.material=K.BM(0xc68aff,.9);s.castShadow=false;coil.add(s)}aimAt(coil,from,to);
+ K.at(1.55,()=>{n.o.updateMatrixWorld(true);const from=n.b.aR.localToWorld(K.V(0,-.78,0)),to=K.chest(foe);const bm=beam(K,.12,0xffe46a,0xffffff);aimAt(bm,from,to);const L=from.distanceTo(to);
+  const coil=K.group();aimAt(coil,from,to);
   K.add(bm,(e)=>{const len=L*clamp01(e.t/.18);bm.setLen(len);coil.children.forEach((s,i)=>{const z=i/40*L;s.visible=z<len;const a=z*7-e.t*25;s.position.set(Math.cos(a)*.2,Math.sin(a)*.2,z);s.rotation.z=a});
    const r=e.t<.6?1:Math.max(.01,1-(e.t-.6)/.2);bm.setR(r);coil.scale.set(r,r,1);
    if(e.t>=.18&&!e.hit){e.hit=1;K.impact(.12,2.2);K.knock(foe,2,.4);K.ring(to,0xd8a6ff,1.6,.4,.6)}return e.t<.8});K.add(coil,(e)=>e.t<.8)});

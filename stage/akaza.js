@@ -8,7 +8,7 @@
 'use strict';const S3=window.STAGE3D;if(!S3||!S3.human||!S3.fx)return;const F=S3.figs,G=S3.grounds,MV=S3.moves,human=S3.human;
 const {ADD,lerp,clamp01,ease}=S3.fx;
 const SKIN=0xf3e6e2,LINE=0x2a3ab8,HAIR=0xf07aa8,HAIR2=0xd8588a,VEST=0xb8347a,TRIM=0x4a1640,PANT=0xe8e0d0,SASH=0x2a2c58,WAVE=0xd8f0ff,COMP=0x8ad8ff;
-const fxBox=(K,w,h,d,c,o=1)=>{const m=K.box(w,h,d,c);m.material=K.BM(c,o);m.castShadow=false;return m};
+const fxBox=(K,w,h,d,c,o=1)=>S3.kit.bit(K,w,h,d,c,o);
 
 // ---------- figure ----------
 function akazaBuild(K){const {g,b}=human(K,{hip:.8,leg:PANT,shoe:SKIN,lw:.14,ld:.16,lx:.1,arm:SKIN,aw:.13,al:.54,sx:.3,sy:.6,neck:.72,hand:SKIN});
@@ -72,7 +72,7 @@ G.mugen=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x1b2344);K.sun(0xffd0b8,.95,[
 
 // ---------- helpers ----------
 // a shockwave: a pale ring (Destructive Death), facing along dir, growing as it flies
-function wave(K,r,col=WAVE,o=.9){const m=new K.T.Mesh(new K.T.TorusGeometry(r,.07,5,20),K.BM(col,o));m.castShadow=false;const g=K.group(m);g.userData.m=m;return g}
+function wave(K,r,col=WAVE,o=.9){const m=S3.kit.mesh(S3.kit.quad(false),S3.kit.mat('ring',[col],{a:.7,o}));m.scale.set(r*3.1,r*3.1,1);m.material.side=2;const g=K.group(m);g.userData.m=m;return g}
 function shoot(K,me,foe,from,dur,r,onHit){const w=wave(K,r);const to=K.chest(foe);w.position.copy(from);w.lookAt(to);let hit=false;
  K.add(w,(e)=>{const k=clamp01(e.t/dur);w.position.lerpVectors(from,to.clone().add(to.clone().sub(from).normalize().multiplyScalar(1.2)),k);w.scale.setScalar(.6+k*1.1);w.userData.m.material.opacity=.9*(k<.85?1:(1-k)/.15);
   if(k>.72&&!hit){hit=true;onHit&&onHit()}return k<1});return w}

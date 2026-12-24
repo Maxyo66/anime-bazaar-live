@@ -520,9 +520,9 @@ MV.ulq_lanza=(K,me,foe)=>{let o0=me.o;const f=fwd(K,me);hold(K,me,2.0);const fir
   K.at(.2,()=>{if(me.o!==o0)return;sp.visible=true;sp.scale.setScalar(.01);K.add(sp,(e)=>{if(me.o!==o0)return false;if(thrown)return false;const h=K.hand(me,'aR');sp.position.copy(h);sp.scale.setScalar(Math.max(.01,ease(clamp01(e.t/.25))));sp.lookAt(K.chest(foe));sp.position.addScaledVector(fwd(K,me),.1);return true})});
   K.at(.66,()=>{if(me.o!==o0)return;thrown=true;const a=K.hand(me,'aR'),c=K.chest(foe);const s2=lanzaG(K);s2.position.copy(a);s2.lookAt(c);K.add(s2,(e)=>{const k=clamp01(e.t/.14);s2.position.lerpVectors(a,c,k);return k<1})});
   K.at(.8,()=>{const c=K.chest(foe);K.impact(.3,5);K.knock(foe,1.6,.45,.3);K.lamp(0x3aff9a,(e)=>e.t<1.3&&[c,.6*(1-e.t/1.3)],.6);
-   const dome=new K.T.Mesh(new K.T.IcosahedronGeometry(1,2),new K.T.MeshBasicMaterial({color:0x3aff9a,transparent:true,opacity:.55,depthWrite:false}));const core=new K.T.Mesh(new K.T.IcosahedronGeometry(1,2),new K.T.MeshBasicMaterial({color:0xd8ffe8,transparent:true,opacity:.8,depthWrite:false}));dome.position.copy(c);core.position.copy(c);
+   const dome=S3.kit.mesh(new K.T.SphereGeometry(1,32,20),S3.kit.bubble(0x3aff9a,.8)),core=S3.kit.mesh(new K.T.SphereGeometry(.01,8,6),S3.kit.bubble(0xd8ffe8,.1));dome.position.copy(c);core.position.copy(c);
    K.add(dome,(e)=>{const k=ease(clamp01(e.t/.35));dome.scale.setScalar(.3+k*3.6);dome.material.opacity=.55*(1-clamp01((e.t-.35)/.6));return e.t<.95});K.add(core,(e)=>{core.scale.setScalar(.2+e.t*3.2);core.material.opacity=.8*(1-clamp01(e.t/.45));return e.t<.45});
-   const col=new K.T.Mesh(new K.T.CylinderGeometry(1,1.3,1,12,1,true),new K.T.MeshBasicMaterial({color:0x2ae88a,transparent:true,opacity:.4,depthWrite:false,side:K.T.DoubleSide}));col.position.copy(foe.pos);K.add(col,(e)=>{col.scale.set(1.4+e.t,6*ease(clamp01(e.t/.3)),1.4+e.t);col.position.y=col.scale.y/2;col.material.opacity=.4*(1-clamp01((e.t-.3)/.5));return e.t<.8});
+   
    K.dust(foe.pos,16,.5,0x4a4a50,2.2);K.flatRing(foe.pos.clone().setY(.03),0x2a3a30,2.6,.6,.7);for(let i=0;i<12;i++)spray(K,c,0x9a1020,1.3)})});
  return T+.8};
 // Resurreccion: Segunda Etapa (the card: Ulquiorra in his second release, black-winged, long-haired, glowing green):

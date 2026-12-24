@@ -145,8 +145,8 @@ function showCircle(K,c,t0,dur,spin=.6,keep){c.scale.setScalar(.01);K.at(t0,()=>
 const camYaw=(K,p)=>{const st=S3._st&&S3._st();if(!st||!st.cam)return Math.PI/4;return Math.atan2(st.cam.position.x-p.x,st.cam.position.z-p.z)};
 const flatC=(K,p,r,col,o)=>{const c=mcircle(K,r,col,o);const w=K.group();w.position.copy(p);c.rotation.x=-Math.PI/2;w.add(c);w.inner=c;return w};
 // dark mist that boils up and drifts away
-function mist(K,p,n,col=0x1a1424,r=.6,life=.9){for(let i=0;i<n;i++){const m=new K.T.Mesh(new K.T.IcosahedronGeometry(.18+Math.random()*.16,0),K.BM(col,.7));m.castShadow=false;m.position.copy(p).add(K.V((Math.random()-.5)*r*2,Math.random()*.4,(Math.random()-.5)*r*2));
- const v=K.V((Math.random()-.5)*.4,.5+Math.random()*.6,(Math.random()-.5)*.4);K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt);m.scale.setScalar(1+e.t*1.4);m.material.opacity=.7*(1-e.t/life);return e.t<life})}}
+function mist(K,p,n,col=0x1a1424,r=.6,life=.9){const c=new K.T.Color(col),w=new K.T.Color(0xffffff),cols=[c.clone().multiplyScalar(.55).getHex(),col,c.clone().lerp(w,.45).getHex()];
+ for(let i=0;i<n;i++)S3.kit.smoke(K,p.clone().add(K.V((Math.random()-.5)*r*2,Math.random()*.4,(Math.random()-.5)*r*2)),.34+Math.random()*.26,life*(.9+Math.random()*.4),{cols,v:K.V((Math.random()-.5)*.4,.4+Math.random()*.5,(Math.random()-.5)*.4)})}
 // the foe clutches at its chest and doubles over
 const clutch=(K,foe,dur=.7)=>K.pose(foe,{aR:-1.1,aRz:-.5,aRf:-1.2,aL:-1.1,aLz:.5,aLf:-1.2,lean:.4,crouch:.18},dur);
 const palmOf=(K,me,sd='R',ex=.12)=>K.hand(me,'a'+sd,ex);
@@ -192,8 +192,8 @@ MV.ainz_skull=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{lean:-.12,crouch:.08}],[.7,{lea
  swing(K,me,[[0,REST],[.2,{aR:-2.4,aRz:.4,aRf:-.3,look:.1}],[.7,{aR:-2.4,aRz:.4,aRf:-.3}],[.95,REST]],{hold:.05,rate:20});
  const fc=flatC(K,at.clone().setY(.06),1.0,0x6affc8,{runes:18,star:5,op:.7});showCircle(K,fc,0,1.0,1.5);
  const n=spawn(K,'eskull',at,1);n.o.rotation.y=Math.atan2(foe.pos.x-at.x,foe.pos.z-at.z);n.o.scale.setScalar(.01);
- K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01((e.t-.15)/.5);n.o.scale.setScalar(Math.max(.01,ease(k))*(e.t>2.2?Math.max(.01,1-(e.t-2.2)/.35):1));n.o.position.y=-.6+ease(k)*.8+Math.sin(e.t*2.5)*.06;
-  {const y1=Math.atan2(foe.pos.x-n.o.position.x,foe.pos.z-n.o.position.z),y2=camYaw(K,n.o.position);n.o.rotation.y=y1+Math.sin(e.t*1.7)*.05}if(Math.random()<.6){const s=fxBox(K,.06,.06,.06,0x8affd8,.9);s.position.copy(n.o.position).add(K.V((Math.random()-.5)*1.6,.3+Math.random()*1.8,(Math.random()-.5)*1.6));K.add(s,(e2)=>{s.position.y+=.015;s.material.opacity=.9*(1-e2.t/.5);return e2.t<.5})}
+ K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01((e.t-.15)/.5);n.o.scale.setScalar(1.3*Math.max(.01,ease(k))*(e.t>2.2?Math.max(.01,1-(e.t-2.2)/.35):1));n.o.position.y=-.6+ease(k)*.8+Math.sin(e.t*2.5)*.06;
+  {const y1=Math.atan2(foe.pos.x-n.o.position.x,foe.pos.z-n.o.position.z),y2=camYaw(K,n.o.position);const dy=Math.atan2(Math.sin(y2-y1),Math.cos(y2-y1));n.o.rotation.y=y1+dy*.92+Math.sin(e.t*1.7)*.05}if(Math.random()<.6){const s=fxBox(K,.06,.06,.06,0x8affd8,.9);s.position.copy(n.o.position).add(K.V((Math.random()-.5)*1.6,.3+Math.random()*1.8,(Math.random()-.5)*1.6));K.add(s,(e2)=>{s.position.y+=.015;s.material.opacity=.9*(1-e2.t/.5);return e2.t<.5})}
   if(n.b.jaw){const open=[[.85,1.05],[1.2,1.4],[1.55,1.75]].some(([a,b2])=>e.t>a-.12&&e.t<b2);n.b.jaw.rotation.x+=((open?.45:0)-n.b.jaw.rotation.x)*.25}if(e.t>2.55)n.o.parent.remove(n.o);return e.t<2.6});
  const mouth=()=>{n.o.updateMatrixWorld(true);return n.b.jaw.localToWorld(K.V(0,.05,.5))};
  [[.9,0xff6a1a,0xffe08a],[1.25,0x6ac8ff,0xe8f8ff],[1.6,0xffe04a,0xffffff]].forEach(([t,c,c2],i)=>{K.at(t,()=>{if(!n.o.parent)return;const a=mouth(),b2=K.chest(foe).add(K.V(0,(i-1)*.15,0));const o=kiBall(K,.16,c,c2);o.position.copy(a);
@@ -209,8 +209,8 @@ MV.ainz_negative=(K,me,foe)=>{const o0=me.o,T=K.T;me.flags.hold=K.now()+1.8;glow
  K.at(.1,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.8){const s=fxBox(K,.06,.06,.06,Math.random()<.5?VIO:0x1a0a2a,.85);const a=Math.random()*6.28;s.position.copy(K.chest(me)).add(K.V(Math.cos(a)*.9,(Math.random()-.5)*1.2,Math.sin(a)*.9));const c=K.chest(me);K.add(s,(e2)=>{s.position.lerp(c,.12);s.material.opacity=.85*(1-e2.t/.3);return e2.t<.3})}return e.t<.45}));
  const L=me.pos.distanceTo(foe.pos)+1.6;
  K.at(.55,()=>{if(me.o!==o0)return;const c=me.pos.clone();const mk=(col,op,s)=>{const m=new T.Mesh(new T.SphereGeometry(1,22,14,0,Math.PI*2,0,Math.PI/2),K.BM(col,op));m.material.side=T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;m.scale.setScalar(s);return m};
-  const d=K.group(mk(0x4a1aa0,.28,1),mk(0x12061e,.3,.94),mk(0xa070ff,.16,1.02));d.children[1].renderOrder=2;d.children[0].renderOrder=3;d.children[2].renderOrder=4;d.position.copy(c);K.add(d,(e)=>{const k=ease(clamp01(e.t/.55));d.scale.setScalar(.2+k*L);d.rotation.y+=.02;
-   const fade=e.t<.75?1:Math.max(0,1-(e.t-.75)/.5);d.children[0].material.opacity=.28*fade;d.children[1].material.opacity=.3*fade;d.children[2].material.opacity=.16*fade;return e.t<1.25});
+  const d=K.group(mk(0x4a1aa0,.0,1),mk(0x12061e,.0,.94),mk(0xa070ff,.0,1.02));d.children[1].renderOrder=2;d.children[0].renderOrder=3;d.children[2].renderOrder=4;d.position.copy(c);K.add(d,(e)=>{const k=ease(clamp01(e.t/.55));d.scale.setScalar(.2+k*L);d.rotation.y+=.02;
+   const fade=e.t<.75?1:Math.max(0,1-(e.t-.75)/.5);d.visible=false;return e.t<1.25});
   const fr=K.flatRing(c.clone().setY(.08),VIO2,L,.55,.6);K.impact(.06,1.4);for(let i=0;i<10;i++){const a=i/10*6.28;K.dust(c.clone().add(K.V(Math.cos(a)*1.2,0,Math.sin(a)*1.2)),1,.2,0x3a2a4a,.8)}});
  K.lamp(0x7a3ad8,(e)=>e.t<1.8&&[me.pos.clone().add(K.V(0,1,0)),e.t<.5?e.t/.5*.4:e.t<1.1?.4:Math.max(0,.4-(e.t-1.1)*.6)],.5);
  K.at(.78,()=>{K.impact(.1,1.8);K.knock(foe,1.8,.4,.5);for(let i=0;i<8;i++)spray(K,K.chest(foe),i%2?VIO:0x2a0a3a,.8)});K.at(1.7,()=>glowEyes(me,false));return .78};
@@ -248,7 +248,7 @@ function berylOverlay(K,me){const o=ghostMesh(K,me.o,.55,.0);o.material=K.BM(0x4
 MV.ainz_beryl=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.4,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.7,{}]]);const o0=me.o,T=K.T;me.flags.hold=K.now()+1.8;glowEyes(me,true);
  swing(K,me,[[0,REST],[.25,{aR:-.6,aRz:.6,aRf:-.6,aL:-.6,aLz:-.6,aLf:-.6,look:-.1,lean:-.05}],[1.4,{aR:-.6,aRz:.6,aRf:-.6,aL:-.6,aLz:-.6,aLf:-.6}],[1.7,REST]],{hold:.05,rate:16});
  let ov=null;K.at(.1,()=>{if(me.o!==o0)return;ov=berylOverlay(K,me);const y0=me.pos.y;ov.material.clippingPlanes=null;K.add(ov,(e)=>{if(me.o!==o0)return false;ov.position.copy(me.o.position);ov.rotation.copy(me.o.rotation);const k=clamp01(e.t/.4);ov.scale.set(1,Math.max(.01,k),1);ov.material.opacity=(.25+Math.sin(e.t*9)*.08)*(e.t>1.35?Math.max(0,1-(e.t-1.35)/.3):1);return e.t<1.65})});
- K.at(.35,()=>{if(me.o!==o0)return;const sh=new T.Mesh(new T.IcosahedronGeometry(1,0),K.BM(0x3aff8a,.12));sh.material.depthWrite=false;sh.castShadow=false;sh.scale.set(.75,1.15,.75);K.add(sh,(e)=>{if(me.o!==o0)return false;sh.position.copy(me.pos).add(K.V(0,1.05,0));sh.rotation.y+=.01;sh.material.opacity=(.1+((e.t*7)%1<.12?.12:0))*(e.t>1.2?Math.max(0,1-(e.t-1.2)/.3):1);return e.t<1.5})});
+ K.at(.35,()=>{if(me.o!==o0)return;const sh=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(0x3aff8a,.12));sh.material.depthWrite=false;sh.castShadow=false;sh.scale.set(.75,1.15,.75);K.add(sh,(e)=>{if(me.o!==o0)return false;sh.position.copy(me.pos).add(K.V(0,1.05,0));sh.rotation.y+=.01;sh.material.opacity=(.1+((e.t*7)%1<.12?.12:0))*(e.t>1.2?Math.max(0,1-(e.t-1.2)/.3):1);return e.t<1.5})});
  K.at(.4,()=>{for(let i=0;i<10;i++){K.at(i*.08,()=>{if(me.o!==o0)return;const s=fxBox(K,.05,.05,.05,0x9affc0,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*.6,Math.random()*2,(Math.random()-.5)*.6));K.add(s,(e)=>{s.position.y+=.01;s.material.opacity=.9*(1-e.t/.4);return e.t<.4})})}});
  K.lamp(0x3aff8a,(e)=>e.t<1.8&&[K.chest(me),e.t<.4?e.t/.4*.25:e.t<1.3?.25:Math.max(0,.25-(e.t-1.3)*.5)],.3);K.at(1.7,()=>glowEyes(me,false));return .5};
 

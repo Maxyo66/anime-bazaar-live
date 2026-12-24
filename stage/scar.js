@@ -48,7 +48,7 @@ G.eastcity=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x3a4250);K.sun(0xd8e0f0,.7
  {const w=new T.Mesh(new T.PlaneGeometry(3,40),K.M(0x2a3a4a));w.rotation.x=-Math.PI/2;w.position.set(5.6,-.25,0);K.world(w)}
  // gas lamps: iron posts with glowing heads
  const glows=[];for(const [x,z] of [[-2.9,-3.6],[-2.9,2.6],[3.4,-1.0],[3.4,4.8],[-2.9,6.2]]){K.world(K.cyl(.05,.07,2.2,0x1e1e22,x,1.1,z,6));K.world(K.box(.24,.3,.24,0x1e1e22,x,2.3,z));K.world(K.box(.18,.22,.18,0xffd890,x,2.3,z));
-  const gl=new T.Mesh(new T.IcosahedronGeometry(.32,1),K.BM(0xffd890,.18));gl.castShadow=false;gl.position.set(x,2.3,z);glows.push(gl)}
+  const gl=S3.kit.mesh(new S3.kit.T.SphereGeometry(.32,32,20),S3.kit.bubble(0xffd890,.18));gl.castShadow=false;gl.position.set(x,2.3,z);glows.push(gl)}
  // barrels, crates, a bench by the walls; puddles in the street
  for(const [x,z] of [[-3.5,-2.4],[-3.4,1.9]]){K.world(K.cyl(.22,.22,.5,0x6a4a2a,x,.41,z,8));K.world(K.cyl(.23,.23,.04,0x2a2a2e,x,.5,z,8))}
  K.world(K.box(.5,.4,.5,0x7a5a3a,-3.4,.36,5.1));K.world(K.box(1,.08,.3,0x5a3a2a,3.2,.5,2.0));K.world(K.box(.06,.34,.06,0x2a2a2e,2.8,.32,2.0));K.world(K.box(.06,.34,.06,0x2a2a2e,3.6,.32,2.0));

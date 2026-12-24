@@ -15,7 +15,7 @@ const SK=0xf2d2b8,SK2=0xd8b496,BLK=0x16161c,WHITE=0xffffff,COAT=0x30343e,COAT2=0
 const dirTo=(K,n,foe)=>{const d=foe.pos.clone().sub(n.o.position).setY(0);return d.lengthSq()>1e-6?d.normalize():K.V(0,0,1)};
 const nHand=(K,n,arm='aR',ex=0)=>{n.o.updateMatrixWorld(true);return n.b[arm+'f'].localToWorld(K.V(0,-.4-ex,0))};
 const nChest=(K,n)=>n.o.position.clone().add(K.V(0,(n.h||1.8)*.62,0));
-const fmat=(K,col)=>col?new K.T.MeshBasicMaterial({color:col,transparent:true,opacity:.85,depthWrite:false}):new K.T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.95,depthWrite:false});
+const fmat=(K,col)=>S3.figBuild?(col?new K.T.MeshBasicMaterial({color:col,transparent:true,opacity:.85,depthWrite:false}):new K.T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.95,depthWrite:false})):S3.kit.tongueMat(col);
 const flame=(K,sc,col)=>{const m=new K.T.Mesh(tongueG(K,(Math.random()-.5)*.3,2,Math.random()*9),fmat(K,col));m.scale.setScalar(sc);m.castShadow=false;return m};
 
 // a uniformed body: Company 8 bunker gear (coat + reflective bands) or plain clothes
@@ -269,11 +269,11 @@ function prints(K,p,f){for(const sd of [-1,1]){const q=p.clone().add(K.V(-f.z*sd
 // the corna sign: index and little finger up, the middle two folded
 function corna(K,who,arm='aR',on=true){const fa=who.b&&who.b[arm+'f'];if(!fa)return;if(fa.userData.corna){fa.remove(fa.userData.corna);fa.userData.corna=null}if(!on)return;const g=K.group(K.box(.1,.08,.1,GLOVE,0,-.46,0),K.box(.026,.12,.026,GLOVE,-.035,-.55,0),K.box(.026,.1,.026,GLOVE,.038,-.54,0),K.box(.06,.035,.04,GLOVE,0,-.5,.05));fa.add(g);fa.userData.corna=g}
 // a fire ring: a flat circle of flame tongues, standing up or lying flat
-function fireRing(K,c,R,o={}){const g=K.group();g.position.copy(c);const n=o.n||16;for(let i=0;i<n;i++){const a=i/n*6.28;const m=flame(K,o.s||.6,o.col);m.position.set(Math.cos(a)*R,Math.sin(a)*R,0);m.rotation.z=a-Math.PI/2+(o.spin||0);g.add(m)}if(o.q)g.quaternion.copy(o.q);return g}
+function fireRing(K,c,R,o={}){const g=K.group();g.position.copy(c);const col=o.col&&new K.T.Color(o.col),pts=[];for(let i=0;i<=40;i++){const a=i/40*6.2832+(o.spin||0);pts.push(K.V(Math.cos(a)*R,Math.sin(a)*R,0))}g.add(S3.kit.strip(K,pts,(o.s||.6)*.62,'rfire',col?[col.clone().multiplyScalar(.5).getHex(),o.col,col.clone().lerp(new K.T.Color(0xffffff),.7).getHex()]:S3.kit.FIRE,{seg:64}));if(o.q)g.quaternion.copy(o.q);return g}
 // a big flame explosion: a dome of tongues bursting out + smoke
-function blast(K,p,R=1.6,o={}){for(let i=0;i<18;i++){const a=Math.random()*6.28,up=Math.random();const m=flame(K,R*(.5+Math.random()*.4),o.col);m.position.copy(p).add(K.V(Math.cos(a)*R*.3,-.2,Math.sin(a)*R*.3));m.rotation.set(Math.sin(a)*(1-up)*1.2,0,-Math.cos(a)*(1-up)*1.2);const s0=m.scale.x;K.add(m,(e)=>{const k=e.t/.7;m.scale.setScalar(s0*(k<.25?k/.25:1-(k-.25)/.75*.9));m.scale.y*=1+Math.sin(e.t*30+i)*.2;return k<1})}
- for(let i=0;i<10;i++)K.at(.1+i*.03,()=>{const s=fxBox(K,.5,.5,.5,o.smoke||0x3a3434,.55);s.position.copy(p).add(K.V((Math.random()-.5)*R,Math.random()*R*.6,(Math.random()-.5)*R));K.add(s,(e)=>{s.scale.setScalar(1+e.t*2.5);s.position.y+=.02;s.material.opacity=.55*(1-e.t/1.2);return e.t<1.2})});
- K.flatRing(p.clone().setY(.08),o.ring||0xff8a3a,R*1.6,.4,.6);K.scorch(p.clone().setY(.03),R*.7)}
+function blast(K,p,R=1.6,o={}){const c=o.col?new K.T.Color(o.col):null;S3.kit.blast(K,p,R*.95,.8,c?[c.clone().multiplyScalar(.5).getHex(),o.col,c.clone().lerp(new K.T.Color(o.col===0x8a1a10?0xff8a30:0xffffff),.7).getHex()]:S3.kit.FIRE,{nsmoke:7,smoke:[o.smoke||0x3a3434,0x6a605c,0xa09890]});
+ S3.kit.flame(K,p.clone().setY(.02),R*1.8,R*1.5,1,{cols:c?[c.clone().multiplyScalar(.5).getHex(),o.col,c.clone().lerp(new K.T.Color(o.col===0x8a1a10?0xff8a30:0xffffff),.7).getHex()]:null});
+ K.scorch(p.clone().setY(.03),R*.7)}
 S3.shn={feet,prints,corna,fireRing,blast,flame,bunker,gloves,body,bunkerLoft:(K,b)=>shinraBunker(K,b),matchboxBuild:K=>matchboxBuild(K)};
 
 
@@ -337,11 +337,11 @@ MV.bunker_gear=(K,me)=>{const o0=me.o;hold(K,me,1.3);swing(K,me,[[0,REST],[.2,{a
 // the devil's head of Corna: darkened flame shaped into a horned demon's skull with huge jaws - an upper jaw and a lower
 // jaw on their own hinges, rows of fangs, glaring eyes, horns, and dark fire licking off every edge
 function demonHead(K){const g=K.group(),D=0x9a1a12,D2=0x4a0a08,R=0xe0401a,FANG=0xffe8b0,BM=(c,o=.95)=>new K.T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:true});
- const bx=(w,h,d,c,x,y,z,p)=>{const m=new K.T.Mesh(new K.T.BoxGeometry(w,h,d),BM(c));m.position.set(x,y,z);m.castShadow=false;(p||g).add(m);return m};
+ const bx=(w,h,d,c,x,y,z,p)=>{const m=new K.T.Mesh(w*h>.3||d>1?S3.kit.lump(w*1.08,h*1.15,d*1.08,.66):new K.T.BoxGeometry(w,h,d),BM(c));m.position.set(x,y,z);m.castShadow=false;(p||g).add(m);return m};
  const up=K.group(),lo=K.group();up.position.set(0,.2,-1.0);lo.position.set(0,.2,-1.0);g.add(up,lo);
  // skull and upper jaw: a wide wedge running forward to the snout, brow ridge, horns, eyes
  bx(2.6,1.3,1.4,D2,0,1.0,.2,up);bx(2.4,.4,2.4,D,0,.35,1.6,up);bx(2.2,.3,.5,D,0,.55,2.6,up);bx(2.7,.25,.5,R,0,1.55,.9,up);
- for(const sd of [-1,1]){bx(.45,.22,.12,0xffd040,sd*.62,1.25,1.16,up);bx(.2,.12,.14,0x1a0404,sd*.62,1.25,1.2,up);const h1=bx(.32,1.0,.32,D2,sd*1.15,1.9,.1,up);h1.rotation.z=-sd*.5;const h2=bx(.22,.8,.22,D,sd*1.55,2.6,-.1,up);h2.rotation.z=-sd*.9;bx(.12,.9,1.8,D,sd*1.15,.4,1.5,up)}
+ for(const sd of [-1,1]){{const ey=bx(.72,.2,.12,0xffd040,sd*.64,1.22,1.2,up);ey.rotation.z=sd*.42;const br=bx(.95,.26,.3,D2,sd*.66,1.42,1.22,up);br.rotation.z=sd*.42}{const hn=new K.T.TubeGeometry(new K.T.CatmullRomCurve3([K.V(sd*.85,1.4,.2),K.V(sd*1.5,2,.1),K.V(sd*1.75,2.8,.1),K.V(sd*1.35,3.6,.35)]),18,.3,8),A=hn.attributes.position,c=new K.T.CatmullRomCurve3([K.V(sd*.85,1.4,.2),K.V(sd*1.5,2,.1),K.V(sd*1.75,2.8,.1),K.V(sd*1.35,3.6,.35)]);for(let i=0;i<A.count;i++){const u=Math.floor(i/9)/18,q=c.getPoint(u),k=1-u*.97;A.setXYZ(i,q.x+(A.getX(i)-q.x)*k,q.y+(A.getY(i)-q.y)*k,q.z+(A.getZ(i)-q.z)*k)}const h1=new K.T.Mesh(hn,BM(D2));h1.castShadow=false;up.add(h1)}bx(.12,.9,1.8,D,sd*1.15,.4,1.5,up)}
  for(let i=0;i<9;i++){const x=-1.0+i*.25,big=i===1||i===7;const t=new K.T.Mesh(new K.T.ConeGeometry(big?.13:.09,big?.75:.42,4),BM(FANG));t.rotation.x=Math.PI;t.position.set(x,.1-(big?.3:.16),2.55-Math.abs(x)*.25);t.castShadow=false;up.add(t)}
  // lower jaw: a heavy bony slab with its own fangs pointing up
  bx(2.3,.35,2.4,D,0,-.25,1.5,lo);bx(2.0,.3,.4,D2,0,-.2,2.6,lo);for(const sd of [-1,1])bx(.12,.6,1.8,D2,sd*1.1,0,1.4,lo);
@@ -371,7 +371,7 @@ MV.corna=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,me,2.
  K.hop(me,home,1.26,.52,.75);
  const hd=demonHead(K),{up,lo,fl}=hd.userData;let go=false;
  K.at(1.24,()=>{go=true;const c=foe.pos.clone();const Y=(S3.view&&S3.view.yaw!=null)?S3.view.yaw:Math.PI/4;const cd=K.V(Math.sin(Y),0,Math.cos(Y));const fd=cd.clone().multiplyScalar(.75).addScaledVector(f,-.25).normalize();hd.position.copy(c).addScaledVector(fd,-1.7).setY(.05);hd.rotation.y=Math.atan2(fd.x,fd.z);hd.scale.setScalar(.01);
-  K.add(hd,(e)=>{const t=e.t;const s=t<.3?ease(t/.3):t<.55?1:t<.6?1.05:1;hd.scale.setScalar(Math.max(.01,s*1.25));hd.userData.throat.material.opacity=.9*(.75+.25*Math.sin(t*20));
+  K.add(hd,(e)=>{const t=e.t;const s=t<.3?ease(t/.3):t<.55?1:t<.6?1.05:1;hd.scale.setScalar(Math.max(.01,s*.95));hd.userData.throat.material.opacity=.9*(.75+.25*Math.sin(t*20));
    const open=t<.3?ease(t/.3):t<.42?1:Math.max(0,1-(t-.42)/.08);up.rotation.x=-.95*open;lo.rotation.x=.3*open;fl.forEach((m,i)=>m.scale.y=(.7+.3*Math.sin(t*28+i))*(1+(t>.5?(t-.5)*2:0)));
    if(t>.5&&!hd.userData.bit){hd.userData.bit=1;K.impact(.16,3);K.flag(foe,'hold',.5);foe.vel.set(0,0,0);K.pose(foe,{crouch:.3,lean:.3},.5)}return t<.72})});
  K.lamp(0xd8281a,(e)=>e.t<2.85&&[K.chest(foe),e.t<1.2?0:e.t<1.8?(e.t-1.2)*.8:Math.max(0,.5-(e.t-1.96)*.6)],.7);
@@ -408,8 +408,8 @@ MV.hysterical_strength=(K,me)=>{const o0=me.o;hold(K,me,1.6);swing(K,me,[[0,REST
 // black sun with a burning rim opens high behind him, and a pitch-black double of Shinra rises out of his shadow, wild
 // and grinning, standing over him like a guard before it sinks away
 MV.adolla_link=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.0);swing(K,me,[[0,REST],[.3,{crouch:.45,lean:.25,look:.35,aR:.4,aL:.4}],[1.6,{crouch:.45,lean:.25,look:.35}],[1.9,REST]],{hold:.05,rate:18});
- K.at(.2,()=>{if(me.o!==o0)return;const c=me.pos.clone().addScaledVector(f,-3.2).add(K.V(0,7,0));const sun=K.group();sun.position.copy(c);const disc=new K.T.Mesh(new K.T.CircleGeometry(2.2,28),K.BM(0x050508,1));const rim=new K.T.Mesh(new K.T.RingGeometry(2.2,2.6,36),K.BM(0xfff0c8,.9));rim.position.z=-.01;sun.add(rim,disc);sun.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material.side=K.T.DoubleSide}});
-  K.add(sun,(e)=>{sun.lookAt(K.s.cam.position);const k=Math.min(1,e.t/.4,(1.7-e.t)/.3);sun.scale.setScalar(Math.max(.01,k));rim.material.opacity=.9*k;return e.t<1.7})});
+ K.at(.2,()=>{if(me.o!==o0)return;const c=me.pos.clone().addScaledVector(S3.kit.toCam(),-3).setY(2.6);const sun=K.group();sun.position.copy(c);const disc=new K.T.Mesh(new K.T.CircleGeometry(2.2,28),K.BM(0x050508,1));const rim=new K.T.Mesh(new K.T.RingGeometry(2.2,2.6,36),K.BM(0xfff0c8,.9));rim.position.z=-.01;sun.add(rim,disc);sun.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material.side=K.T.DoubleSide}});
+  K.add(sun,(e)=>{sun.lookAt(K.s.cam.position);const k=Math.min(1,e.t/.4,(1.7-e.t)/.3);sun.scale.setScalar(Math.max(.01,k*.8));rim.material.opacity=.9*k;return e.t<1.7})});
  // the double: a black copy of his own figure, rising behind him with wild ragged edges
  K.at(.4,()=>{if(me.o!==o0)return;const sh=S3.sai.ghostMesh(K,me.o,.95,0);sh.material=K.BM(0x08080c,.95);sh.material.depthWrite=false;const base=me.pos.clone().addScaledVector(f,-.9);sh.scale.setScalar(1.35);sh.position.copy(base).setY(-1.6);sh.quaternion.copy(me.o.quaternion);
   const spikes=K.group();for(let i=0;i<12;i++){const s=K.box(.05,.4+Math.random()*.4,.05,0x08080c,(Math.random()-.5)*.8,.6+Math.random()*1.6,(Math.random()-.5)*.3);s.rotation.z=(Math.random()-.5)*1.4;spikes.add(s)}spikes.traverse(m=>{if(m.isMesh)m.castShadow=false});sh.add(spikes);

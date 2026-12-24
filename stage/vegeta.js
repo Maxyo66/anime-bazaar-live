@@ -9,7 +9,7 @@
 const {side,summon,legs,friend,kiBall,beam,aimAt,ghost,spike,ADD,lerp,clamp01,ease}=S3.fx;
 const SKIN=0xf1d1b4,NAVY=0x1f2a6b,WH=0xf2f2ee,YEL=0xe6c03a;
 // fx boxes that glow (no shadows: a lit shape casting a dark shadow reads as a stick on the ground)
-const fxBox=(K,w,h,d,c,o=1)=>{const m=K.box(w,h,d,c);m.material=K.BM(c,o);m.castShadow=false;return m};
+const fxBox=(K,w,h,d,c,o=1)=>S3.kit.bit(K,w,h,d,c,o);
 
 // ---------- figures ----------
 // arms with elbows: upper arm, forearm (pose keys aLf/aRf), glove
@@ -122,7 +122,7 @@ function bulmaFoot(K,l,y,z,knee,x=0){
   const j=i*3,u=clamp01(-base[j+1]/.57),bend=4*u*(1-u);
   p.setXYZ(i,base[j]+x*u,base[j+1]+y*u,base[j+2]+z*u+knee*bend);
  }
- p.needsUpdate=true;skin.computeVertexNormals();leg.foot.position.set(x,y,z);
+ leg.bent=[y,z,knee];p.needsUpdate=true;skin.computeVertexNormals();leg.foot.position.set(x,y,z);
 }
 function bulmaCapsule(K){
  const C=0xf6f1e8,R=0xe94350,D=0x445464;
@@ -542,9 +542,8 @@ MV.ssb_evo=(K,me)=>{const sparks=(n,d)=>{for(let i=0;i<n;i++)K.at(d+i*.08,()=>{c
 // Continuous Energy Bullet: Vegeta fires a storm of yellow ki blasts from alternating palms, standing his ground, and the
 // impacts pile up into a growing cloud of smoke that hides the enemy, then thins away.
 MV.ki_barrage=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{lL:-.25,lR:.22}],[.25,{twist:.18,lL:-.25,lR:.22}],[.45,{twist:-.18,lL:-.25,lR:.22}],[.65,{twist:.18,lL:-.25,lR:.22}],[.85,{twist:-.18,lL:-.25,lR:.22}],[1.05,{twist:.15,lL:-.25,lR:.22}],[1.3,{lL:-.2,lR:.16}],[1.8,{}]],{own:true});const N=12;K.lamp(0xffd24a,(e)=>e.t<2&&[K.chest(me).lerp(K.chest(foe),.5),e.t<.2?e.t*4:e.t<1.3?.8:Math.max(0,.8-(e.t-1.3))],1.8);
- for(let i=0;i<N;i++)K.at(i*.09,()=>{const arm=i%2?'aR':'aL';K.pose(me,{[arm]:-1.55,[arm+'f']:0,[arm==='aL'?'aR':'aL']:-.6,[arm==='aL'?'aRf':'aLf']:-1.2,lean:.08},.12);const from=K.hand(me,arm),to=K.chest(foe).add(K.V((Math.random()-.5)*.6,(Math.random()-.5)*.6,0));const b=kiBall(K,.09,0xffd24a,0xffffff);
-  K.fly(b,from,to,.22,0,()=>{K.impact(.01,.5);const smoke=K.ball(.25+Math.random()*.15,0x8a8478,0,0,0,1);smoke.castShadow=false;smoke.position.copy(to);const v=K.V((Math.random()-.5)*.6,.3+Math.random()*.3,(Math.random()-.5)*.6);
-   K.add(smoke,(e,dt)=>{smoke.position.addScaledVector(v,dt);smoke.scale.setScalar((1+e.t*1.4)*(e.t<1?1:Math.max(.01,1-(e.t-1)/.4)));return e.t<1.4})})});
+ for(let i=0;i<N;i++)K.at(i*.09,()=>{const arm=i%2?'aR':'aL';K.pose(me,{[arm]:-1.55,[arm+'f']:0,[arm==='aL'?'aR':'aL']:-.6,[arm==='aL'?'aRf':'aLf']:-1.2,lean:.08},.12);const from=K.hand(me,arm),to=K.chest(foe).add(K.V((Math.random()-.5)*.6,(Math.random()-.5)*.6,0));const b=kiBall(K,.09,0xff5ad0,0xffffff);
+  K.fly(b,from,to,.22,0,()=>{K.impact(.01,.5);S3.kit.smokes(K,to,1,.2,.3,.6,{cols:[0x6a5a70,0xa898b0,0xdcd0e0]})})});
  return .32};
 // Forced Spirit Fission: Vegeta lunges in and drives his open hand into the enemy's chest; a pale ghostly copy of the
 // enemy is wrenched out of their back and torn apart into wisps.
@@ -592,7 +591,7 @@ MV.pride=(K,me)=>{S3.tj.body(K,me,[[.2,{lean:-.2,crouch:.12}],[.9,{lean:-.25,cro
 // Final Flash: Vegeta flings both arms wide to the sides with palms open while yellow energy gathers in both hands, then
 // slaps his palms together in front of him and releases a colossal yellow beam, the thickest of all his attacks, that
 // bathes the whole stage in yellow light and blasts the enemy back.
-MV.final_flash=(K,me,foe)=>{const tw=K.toward(me);K.pose(me,{aL:-1.4,aR:-1.4,aLz:1.4,aRz:-1.4,aLf:0,aRf:0,lLz:-.4,lRz:.4,crouch:.15,lean:-.1},1.2);
+MV.final_flash=(K,me,foe)=>{const tw=K.toward(me);K.pose(me,{aL:-1.4,aR:-1.4,aLz:-1.4,aRz:1.4,aLf:0,aRf:0,lLz:-.4,lRz:.4,crouch:.15,lean:-.1},1.2);
  K.lamp(0xffe24a,(e)=>e.t<2.6&&[e.t<1.2?K.chest(me):K.chest(me).lerp(K.chest(foe),.5),e.t<1.2?e.t*.45:e.t<1.4?.55+(e.t-1.2)*2.25:e.t<2.1?1:Math.max(0,1-(e.t-2.1)/.5)],3.2);
  const balls=[kiBall(K,.06,0xffe24a,0xffffff),kiBall(K,.06,0xffe24a,0xffffff)];balls.forEach((b,i)=>K.add(b,(e)=>{b.position.copy(K.hand(me,i?'aR':'aL'));b.scale.setScalar(1+Math.min(1,e.t/1.2)*3);return e.t<1.25}));
  K.at(1.2,()=>{K.pose(me,{aL:-1.5,aR:-1.5,aLz:.4,aRz:-.4,aLf:-.15,aRf:-.15,lLz:-.4,lRz:.4,crouch:.15,lean:.12},1.1);const from=K.chest(me).add(K.V(0,0,tw*.55)),to=K.chest(foe);const bm=beam(K,.45,0xffd83a,0xfffbe8);aimAt(bm,from,to);const L=from.distanceTo(to);
@@ -748,7 +747,7 @@ MV.majin=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{lL:-.18,lR:.18}],[1.1,{lL:-.2,lR:.2}
 MV.final_explosion=(K,me,foe)=>{K.pose(me,{aL:.4,aR:.4,aLz:-.5,aRz:.5,aLf:-1.4,aRf:-1.4,crouch:.22,lean:.2},1.3);
  K.lamp(0xffc83a,(e)=>e.t<3&&[K.chest(me).add(K.V(0,.5,0)),e.t<1.2?e.t*.4:e.t<2.1?.5+(e.t-1.2)*.55:Math.max(0,1-(e.t-2.1)/.9)],3.4);
  for(let i=0;i<10;i++)K.at(.1+i*.1,()=>{const r=fxBox(K,.04,.04,.6,0xfff0a0,.8);const a=Math.random()*6.28,el=(Math.random()-.3);K.add(r,(e)=>{r.position.copy(K.chest(me));r.rotation.set(el,a,0);r.translateZ(.3+e.t*.8);r.material.opacity=.8*(1-e.t/.25);return e.t<.25})});
- K.at(1.2,()=>{K.pose(me,{aL:-.3,aR:-.3,aLz:-1.3,aRz:1.3,aLf:0,aRf:0,crouch:0,lean:-.2},.8);const dome=new K.T.Mesh(new K.T.SphereGeometry(1,24,16),K.BM(0xffc94a,.5)),core=new K.T.Mesh(new K.T.SphereGeometry(.85,20,12),K.BM(0xfff2c0,.7));dome.castShadow=core.castShadow=false;dome.material.depthWrite=false;dome.add(core);
+ K.at(1.2,()=>{K.pose(me,{aL:-.3,aR:-.3,aLz:-1.3,aRz:1.3,aLf:0,aRf:0,crouch:0,lean:-.2},.8);const dome=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(0xffc94a,.5)),core=S3.kit.mesh(new S3.kit.T.SphereGeometry(.85,32,20),S3.kit.bubble(0xfff2c0,.7));dome.castShadow=core.castShadow=false;dome.material.depthWrite=false;dome.add(core);
   K.add(dome,(e)=>{dome.position.copy(me.pos).add(K.V(0,.6,0));const k=ease(clamp01(e.t/.9));dome.scale.set(.4+k*4.2,.4+k*2.6,.4+k*4.2);dome.material.opacity=.5*(e.t<.9?1:Math.max(0,1-(e.t-.9)/.5));core.material.opacity=.7*(e.t<.6?1:Math.max(0,1-(e.t-.6)/.4));
    if(e.t>.45&&!e.hit){e.hit=1;K.impact(.2,3);K.knock(foe,3,1.5,3);K.scorch(me.pos,2.4,0x2a1a10,.5,6)}return e.t<1.4});
   K.at(1,()=>{K.pose(me,{crouch:.3,lL:-1.2,lR:.3,aL:.2,aR:-.4,lean:.25},1.2)})});return 1.65};

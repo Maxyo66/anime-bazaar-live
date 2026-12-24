@@ -185,10 +185,7 @@ G.xcution=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x140c1e);K.sun(0xd8c8ff,.8,
 
 // ---------- moves ----------
 // green reiatsu flaring round him: ONE continuous flame-like sheath (a lathe), not stacked shapes, plus rising motes
-function greenAura(K,me,t0,dur,peak=1){const o0=me.o;K.at(t0,()=>{const T=K.T;const P=[];for(let i=0;i<=10;i++){const t=i/10;P.push(new T.Vector2(Math.max(.01,.58*Math.sin(Math.PI*Math.pow(t,.6))),t*me.h*1.25))}
-  const m=new T.Mesh(new T.LatheGeometry(P,14,0,Math.PI*2),K.BM(GRN,.17));m.material.side=T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;m.position.copy(me.pos);
-  K.add(m,(e)=>{if(me.o!==o0)return false;m.position.copy(me.pos);const s=e.t<.2?e.t/.2:e.t>dur-.3?Math.max(0,(dur-e.t)/.3):1;m.scale.set(s*(1+Math.sin(e.t*9)*.06)*peak,.9+s*.15,s*(1+Math.cos(e.t*8)*.06)*peak);m.rotation.y=e.t*2;m.material.opacity=.17*s;
-   if(Math.random()<.6){const q=fxBox(K,.05,.18,.05,Math.random()<.5?GRN:GRN2,.85);q.position.copy(me.pos).add(K.V((Math.random()-.5)*.7,Math.random()*me.h,(Math.random()-.5)*.7));K.add(q,(e2)=>{q.position.y+=.025;q.material.opacity=.85*(1-e2.t/.35);return e2.t<.35})}return e.t<dur})})}
+function greenAura(K,me,t0,dur,peak=1){const o0=me.o;K.at(t0,()=>{if(me.o===o0)K.aura(me,dur,1.05*peak,0x2a9a5a,0xc8ffd8,{spiky:1.1,fill:.3})})}
 // Cross of Scaffold (sparring; anime: in the training fights inside Yukio's game Ginjo spars loose and fast, testing
 // Ichigo with quick cuts): a quick step in, a flat backhand slash, then a forehand cut back the other way
 MV.ginjo_blade=(K,me,foe)=>{const sp=spotBy(K,me,foe,1.5);dashTo(K,me,sp,.06,.16,1.1);

@@ -110,12 +110,8 @@ MV.rinnegan=(K,me,foe)=>{const o0=me.o;hold(K,me,{look:.12,aR:-.2,aL:-.2},1.4);
 function rock(K,r){const g=K.group();const m=new K.T.Mesh(new K.T.IcosahedronGeometry(r,1),K.M(0x5a4a44));const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const v=K.V(p.getX(i),p.getY(i),p.getZ(i));v.multiplyScalar(.85+Math.random()*.3);p.setXYZ(i,v.x,v.y,v.z)}m.geometry.computeVertexNormals();
  const h=new K.T.Mesh(new K.T.IcosahedronGeometry(r*.92,1),K.BM(0xff6a2a,.55));h.position.y=-r*.25;h.scale.y=.6;h.castShadow=false;g.add(m,h);return g}
 MV.meteor=(K,me,foe)=>{swing(K,me,[[0,{aR:-2.9,aRz:-.1,aRf:-.1,look:.35,lean:-.1}],[1.5,{aR:-2.9,look:.35,lean:-.1}],[1.8,{aR:-.3,look:0,lean:0}]],{hold:.1,rate:16});
- const big=rock(K,1.8);const from=foe.pos.clone().add(K.V(-2,11,-K.toward(me)*3)),to=foe.pos.clone().add(K.V(0,.8,0));big.position.copy(from);
- K.add(big,(e)=>{const k=Math.min(1,e.t/1.55),q=k*k;big.position.lerpVectors(from,to,q);big.rotation.x+=.01;big.rotation.z+=.006;if(k>.2&&Math.random()<.5){const s=fxBox(K,.25,.25,.25,0x6a5a50,.7);s.position.copy(big.position).add(K.V((Math.random()-.5)*2,1.5,(Math.random()-.5)*2));K.add(s,(e2)=>{s.material.opacity=.7*(1-e2.t/.5);s.scale.setScalar(1+e2.t*2);return e2.t<.5})}
-  if(k>=1){big.position.y=to.y-(e.t-1.55)*7.5;big.children[1].material.opacity=Math.max(0,.55-(e.t-1.55)*2)}return e.t<1.95});
  K.lamp(0xff6a2a,(e)=>e.t<2.2&&[foe.pos.clone().add(K.V(0,2,0)),e.t<1?e.t*.4:e.t<1.6?.4+(e.t-1)*1:Math.max(0,1-(e.t-1.6)/.5)],1.5);
- K.at(1.55,()=>{K.impact(.25,3.6);K.knock(foe,2.4,1.2);const p=foe.pos.clone();K.scorch(p,2,0x2a2018,.7,9);K.flatRing(p.clone().setY(.15),0xc8a070,3.4,.6,.8);K.dust(p,18,.45,0x8a7058,1.4);
-  for(let i=0;i<16;i++){const c=new K.T.Mesh(new K.T.IcosahedronGeometry(.14+Math.random()*.2,0),K.M(i%3?0x5a4a44:0x6a5040));c.castShadow=false;const v=K.V((Math.random()-.5)*6,3+Math.random()*3,(Math.random()-.5)*6);c.position.copy(p).add(K.V(0,.3,0));K.add(c,(e,dt)=>{v.y-=9.8*dt;c.position.addScaledVector(v,dt);c.rotation.x+=dt*5;return e.t<1.2&&c.position.y>-.1})}});return 1.55};
+ K.at(1.55,()=>{K.impact(.25,1.8);K.knock(foe,2.4,1.2);const p=foe.pos.clone();K.scorch(p,2,0x2a2018,.7,9);});return 1.55};
 MV.meteor_echo=MV.meteor;
 S3.mdRock=rock;
 Object.assign(S3.meta,{susanoo:{d:0,len:2},madara_fire:{k:'big',d:.85,len:1.8},rinnegan:{d:.55,len:1.5},meteor:{k:'big',d:1.55,len:2.4},meteor_echo:{k:'big',d:1.55,len:2.4}});

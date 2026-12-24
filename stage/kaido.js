@@ -14,7 +14,7 @@
 const {ADD,lerp,clamp01,ease}=S3.fx;
 const SKIN=0xd99c74,COAT=0x4c4fa2,COAT2=0x6d70c4,COATD=0x34367a,PANTS=0x7c8a6c,PANTSD=0x66735a,BOOT=0x1a1a1e,ROPE=0xe9e1c8,HAIR=0x121216,HORN=0xd9d5cb,
  CLUB=0x1d1d24,STUD=0x5c5c68,TAT=0x9a3a32,TATB=0xd8782a,SCALE=0x3f6fb4,SCALE2=0x5a8ad0,BELLY=0xd8d2b4;
-const fxBox=(K,w,h,d,c,o=1)=>{const m=K.box(w,h,d,c);m.material=K.BM(c,o);m.castShadow=false;return m};
+const fxBox=(K,w,h,d,c,o=1)=>S3.kit.bit(K,w,h,d,c,o);
 // a curved horn: tapered segments bending from out-to-the-side, to forward, to up
 function horn(K,sd,len=.34,col=HORN){const g=K.group();let p=K.V(0,0,0),dir=K.V(sd,.15,.2).normalize();const n=4;
  for(let i=0;i<n;i++){const r0=.055*(1-i/n)+.012,r1=.055*(1-(i+1)/n)+.008,L=len/n;const c=K.cyl(r1,r0,L+.01,col,0,0,0,6);const nd=dir.clone();
@@ -174,8 +174,7 @@ function fireStream(K,r){// one continuous flame jet: dark-red shell, orange bod
  const T=K.T,g=K.group();const mk=(rr,c,o)=>{const geo=new T.CylinderGeometry(rr*1.5,rr*.45,1,10,1,true);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);return new T.Mesh(geo,K.BM(c,o))};
  const sh=mk(r,0xc8301a,.55),bd=mk(r*.72,0xff7a1a,.85),co=mk(r*.4,0xffe070,.95);sh.material.side=bd.material.side=T.DoubleSide;g.add(sh,bd,co);const head=K.glow(r*1.9,0xff8a2a,.8);head.add(K.glow(r*1.1,0xffe070,.95));g.add(head);
  g.setLen=L=>{for(const m of [sh,bd,co])m.scale.z=Math.max(.001,L);head.position.z=L};g.flick=t=>{const s=1+Math.sin(t*27)*.08+Math.sin(t*41)*.05;sh.scale.x=sh.scale.y=s;bd.scale.x=bd.scale.y=2-s;head.scale.setScalar(1+Math.sin(t*23)*.1)};g.setLen(.01);return g}
-function bolt(K,from,to,col,w=.07,segs=7){const g=K.group();let a=from.clone();for(let i=1;i<=segs;i++){const b=from.clone().lerp(to,i/segs);if(i<segs){b.x+=(Math.random()-.5)*.45;b.y+=(Math.random()-.5)*.3;b.z+=(Math.random()-.5)*.3}
-  const s=fxBox(K,w,w,a.distanceTo(b)+.02,col,.95);s.position.copy(a).lerp(b,.5);s.lookAt(b);g.add(s);a=b}return g}
+function bolt(K,from,to,col,w=.07,segs=7){return S3.kit.zig(K,from,to,col,segs,w)}
 // lightning crackling along the club (Thunder Bagua): short bolts from points on the club
 function clubSpark(K,me,col,n=2){const c=me.b.club;if(!c)return;me.o.updateMatrixWorld(true);for(let i=0;i<n;i++){const a=c.localToWorld(K.V(0,-.3-Math.random()*.9,0)),b=a.clone().add(K.V((Math.random()-.5)*.7,(Math.random()-.5)*.7,(Math.random()-.5)*.7));
  const g=bolt(K,a,b,col,.05,3);K.add(g,(e)=>e.t<.08)}}

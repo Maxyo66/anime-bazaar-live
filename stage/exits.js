@@ -212,7 +212,7 @@ const KIND={
  kiFly(K,n,me,o){KIND.fly(K,n,me,{...o,lift:false,trail:null,tick:(n,t,k)=>{if(o.tick)o.tick(n,t,k);kiFlight(K,n,t,k,o.ki||{})}})},
  // psychic / zero-gravity float: drifts up slowly with a soft glow round them, turning lazily
  float(K,n,me,o){o.d=o.d||1.6;o.h=o.h||5;o.dist=o.dist||4;o.ease='in';o.tilt=false;o.lift=false;const col=o.col||0x7af0a0;
-  const r=new K.T.Mesh(new K.T.IcosahedronGeometry(.55,1),K.BM(col,.18));r.castShadow=false;r.scale.set(1,(n.h||1.7)/1.1,1);K.add(r,(e)=>{if(!n.o.parent)return false;r.position.copy(n.o.position).add(K.V(0,(n.h||1.7)*.5,0));return true});
+  const r=S3.kit.mesh(new S3.kit.T.SphereGeometry(.55,32,20),S3.kit.bubble(col,.18));r.castShadow=false;r.scale.set(1,(n.h||1.7)/1.1,1);K.add(r,(e)=>{if(!n.o.parent)return false;r.position.copy(n.o.position).add(K.V(0,(n.h||1.7)*.5,0));return true});
   const tick=o.tick;o.tick=(n2,t,k)=>{n.o.rotation.y+=(o.spin||.6)*.016;if(tick)tick(n2,t,k)};KIND.fly(K,n,me,o)},
  // ODM gear (Attack on Titan): two anchors fire up and out, the cables snap taut, and they are reeled off into the air
  // with bursts of gas, the body swinging from the lines

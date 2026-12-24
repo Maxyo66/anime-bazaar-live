@@ -489,7 +489,7 @@ MV.inumaki=(K,me,foe)=>{const p=side(K,me,1.2,.2);const n=summon(K,'inumaki',p.c
 
 // Domain Amplification: a clear pale-blue shell closes around the enemy; the sparks of their technique inside it go out
 // one by one, and the shell holds them still, then shrinks away.
-MV.domain_amp=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.12,lean:.05,lL:-.12,lR:.12}],[.6,{crouch:.1,lean:.05,lL:-.12,lR:.12}],[.9,{}]]);const T=K.T;const sh=new T.Mesh(new T.SphereGeometry(1,14,10),K.BM(0xbfe6ff,.22));sh.material.side=T.DoubleSide;const sparks=[];
+MV.domain_amp=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.12,lean:.05,lL:-.12,lR:.12}],[.6,{crouch:.1,lean:.05,lL:-.12,lR:.12}],[.9,{}]]);const T=K.T;const sh=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(0xbfe6ff,.22));sh.material.side=T.DoubleSide;const sparks=[];
  for(let i=0;i<6;i++){const s=K.glow(.05,0xffc86b);sh.add(s);sparks.push(s);s.position.set(Math.cos(i)*.4,Math.sin(i*2)*.4,Math.sin(i)*.4)}
  K.pose(me,{aL:-1.4},.6);foe.flags.hold=K.now()+1.6;
  K.add(sh,(e)=>{sh.position.copy(K.chest(foe));const k=e.t<.3?e.t/.3:e.t>1.5?Math.max(.01,1-(e.t-1.5)/.3):1;sh.scale.set(.75*k,1.05*k,.75*k);
@@ -513,7 +513,7 @@ MV.frieza_ki=(K,me,foe)=>{me.vel.y=3.6;me.hover=.75;let n=0;
  return .73};
 // Supernova: Frieza raises one finger and a huge orange-red sphere of energy grows above it, then he hurls it down at the
 // enemy. It meets Infinity (or the ground) in a ring of dust and a scorch mark, no bright flash.
-MV.supernova=(K,me,foe)=>{me.hover=.15;K.pose(me,{aR:-3});const o=K.glow(.1,0xff7a2a);const shell=K.glow(.12,0xb8321a,.55);o.add(shell);shell.scale.setScalar(1.18);let st=0,from,to;
+MV.supernova=(K,me,foe)=>{me.hover=.15;K.pose(me,{aR:-3});const o=K.group(),sun=S3.kit.mesh(new K.T.SphereGeometry(.17,32,22),S3.kit.magma([0xb81404,0xf4500c,0xffd050])),hal=S3.kit.facing(S3.kit.sprite('halo',.75,.75,[0xff4a10,0xffa040],{o:.75}));o.add(hal,sun);let st=0,from,to;
  K.at(.4,()=>K.add(o,(e,dt)=>{if(st===0){o.position.copy(K.hand(me)).add(K.V(0,.15+Math.min(.4,e.t*.4),0));o.scale.setScalar(Math.min(7,1+e.t*6));o.rotation.y+=dt*2;if(e.t>1.25){st=1;e.t0=e.t;from=o.position.clone();K.pose(me,{aR:-1.2});to=K.blocked(foe)?K.chest(foe).add(K.V(0,.4,-K.toward(foe)*1.1)):foe.pos.clone().add(K.V(0,.3,0))}}
   else if(st===1){const k=clamp01((e.t-e.t0)/.7);o.position.lerpVectors(from,to,k*k);o.rotation.y+=dt*3;
    if(k>=1){st=2;e.t0=e.t;K.impact(.13,2.5);const p=foe.pos.clone();for(let i=0;i<3;i++)K.at(i*.12,()=>K.flatRing(p.clone().setY(.16),0xd8b48a,3.2+i,.7));if(K.blocked(foe))K.ring(to,0x9fd8ff,1.4,.6);else K.knock(foe,2,2);

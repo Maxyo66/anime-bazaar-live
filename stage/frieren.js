@@ -60,11 +60,11 @@ F.frieren={height:1.6,rest:{aR:-.12,aRz:.14,aRf:-.55},build:K=>frBuild(K).g};
 function staffAim(K,me,t0,t1){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0||!me.b.staff)return false;const k=e.t<.12?ease(e.t/.12):e.t>t1-t0?1-ease(clamp01((e.t-(t1-t0))/.15)):1;me.b.staff.rotation.x=k*Math.PI;const tl=me.b.staff.userData.tilt;if(tl){tl.position.y=.34*k;tl.rotation.x=.5*(1-k);tl.rotation.z=-.06*(1-k)}return e.t<t1-t0+.15}))}
 const tipOf=(K,f)=>{f.o.updateMatrixWorld(true);return f.b.staff.userData.head.getWorldPosition(K.V())};
 // a vertical magic circle standing in the air, facing along dir
-function vcircle(K,p,dir,r,col=MAG){const g=K.group(),c=tcircle(K,r,col);c.rotation.x=Math.PI/2;g.add(c);const inner=tcircle(K,r*.55,col);inner.rotation.x=Math.PI/2;g.add(inner);g.position.copy(p);g.lookAt(p.clone().add(dir));g.userData.op=o=>{c.userData.op(o);inner.userData.op(o)};g.userData.spin=t=>{c.rotation.y=t*1.5;inner.rotation.y=-t*2.2};return g}
+function vcircle(K,p,dir,r,col=MAG){const g=K.group(),m=S3.kit.sprite('glyph',r*3.4,r*3.4,[0x5a8ae0,col,0xffffff],{a:6,b:.6});m.material.side=2;g.add(m);g.position.copy(p);g.lookAt(p.clone().add(dir));g.userData.op=o=>{m.material.opacity=o};g.userData.spin=()=>{};return g}
 // a Zoltraak beam from a to b: white core, pale blue sheath, a short life
-function beam(K,a,b,r=.09,col=MAG2,life=.28,core=0xffffff){const g=K.group(),L=a.distanceTo(b);const o=new K.T.Mesh(new K.T.CylinderGeometry(r*2.2,r*2.2,L,10),K.BM(col,.45)),c=new K.T.Mesh(new K.T.CylinderGeometry(r,r,L,8),K.BM(core,1));
- [o,c].forEach(m=>{m.castShadow=false;m.rotation.x=Math.PI/2;g.add(m)});g.position.copy(a).lerp(b,.5);g.lookAt(b);
- K.add(g,(e)=>{const k=e.t<.05?e.t/.05:Math.max(0,1-(e.t-.05)/(life-.05));g.scale.set(k,k,1);return e.t<life});return g}
+function beam(K,a,b,r=.09,col=MAG2,life=.28,core=0xffffff){const g=K.group(),L=a.distanceTo(b);
+ const T=[[3,col,.34],[1.9,col,.85],[1,core,1]].map(([k,c,o])=>{const m=K.tubeGlow(r*k,c,o);m.scale.z=L;g.add(m);return m}),mz=K.glow(r*2.4,col,.9);g.add(mz);g.position.copy(a);g.lookAt(b);
+ K.add(g,(e)=>{const q=clamp01(e.t/.06),k=e.t<.06?1:Math.max(0,1-Math.pow((e.t-.06)/(life-.06),2));for(const m of T)m.scale.set(Math.max(.01,k),Math.max(.01,k),L*q+.01);mz.scale.setScalar(Math.max(.01,k)*(1+e.t));return e.t<life});return g}
 const heal=(K,p,n=10,col=0x8af0aa)=>{for(let i=0;i<n;i++)K.at(i*.06,()=>{const s=fxBox(K,.05,.05,.05,col,.9);s.position.copy(p).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.6,(Math.random()-.5)*.4));K.add(s,(e)=>{s.position.y+=.012;s.material.opacity=.9*(1-e.t/.5);return e.t<.5})})};
 const AIM={aR:-1.5,aRz:-.05,aRf:0,aL:-1.3,aLz:.5,aLf:-.4,look:0,twist:.15};
 
@@ -83,7 +83,7 @@ F.stark={height:1.74,build:K=>{const R=0xc8282a;const {g,b}=person(K,{top:R,pant
  for(let i=0;i<3;i++)ax.add(K.box(.07,.03,.07,0x3a2a1a,0,-.1-i*.08,0));b.aRf.add(ax);ax.position.y=-.05;ax.rotation.x=Math.PI;b.axe=ax;return g}};
 // Eisen: a dwarf: winged horned helmet, a huge blond beard down to his waist, red cape, a double-bladed axe
 F.eisen={height:1.2,build:K=>{const {g,b}=shinobi(K,{top:0x8a6a3a,pants:0x5a4a3a,sleeve:0x8a6a3a,shoe:0x3a2a1a,skin:SKIN,hip:.46,legH:.42,neck:.6});
- b.body.add(K.box(.44,.56,.3,0x8a6a3a,0,.3,0),K.box(.5,.9,.04,0xb8281e,0,.15,-.18),K.box(.3,.62,.06,0xe8c060,0,.2,.17),K.box(.2,.2,.07,0xe8c060,0,-.1,.17));
+ b.body.add(K.box(.44,.56,.3,0x8a6a3a,0,.3,0),K.box(.5,.9,.04,0xb8281e,0,.15,-.18),K.box(.3,.62,.06,0xe8c060,0,.2,.17),K.box(.2,.2,.07,0xe8c060,0,-.1,.17));for(const m of b.body.children.slice(-2))m.userData.noDrape=true;/* the beard is hair, not cloth */
  b.head.add(K.box(.3,.27,.27,SKIN,0,.14,0),K.box(.32,.14,.3,0xc8c8d0,0,.3,0),K.box(.3,.12,.06,0xe8c060,0,.08,.15));for(const s of [-1,1]){b.head.add(spike(K,0xf0f0e8,[s*.16,.32,0,s,.9,0,.2,.05]))}
  for(const x of [-.065,.065])b.head.add(K.box(.04,.03,.02,0x2a2a2a,x,.2,.137));g.scale.setScalar(1.0);
  // Eisen's axe (anime: a great double-bitted war axe, haft about as long as he is tall): long haft, two broad bits
@@ -137,7 +137,7 @@ MV.barrier_break=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:-.15,crouch:.04,lL:.12,
 // Defensive Magic (anime: a clear bubble of pale blue light closes round Frieren and those she protects): a sphere of
 // light grows round her from the staff, its surface rippling, and holds, then fades
 MV.def_magic=(K,me)=>{S3.tj.body(K,me,[[.15,{crouch:.14,lean:.1,lL:-.15,lR:.15}],[1.1,{crouch:.14,lean:.1,lL:-.15,lR:.15}],[1.4,{}]]);const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.0,aRf:-.6,aL:-.8,aLz:.4,aLf:-.5}],[1.1,{aR:-1.0,aRf:-.6,aL:-.8,aLz:.4}],[1.3,REST]],{hold:.05,rate:16});
- const sh=K.group();const s1=new T.Mesh(new T.SphereGeometry(1,18,12),K.BM(0x9ad0ff,.22));s1.material.depthWrite=false;s1.castShadow=false;const s2=new T.Mesh(new T.SphereGeometry(1.01,18,12),K.BM(0xdff2ff,.35));s2.material.wireframe=true;s2.castShadow=false;sh.add(s1,s2);
+ const sh=K.group();const s1=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(0x9ad0ff,.22));s1.material.depthWrite=false;s1.castShadow=false;const s2=S3.kit.mesh(new S3.kit.T.SphereGeometry(1.01,32,20),S3.kit.bubble(0xdff2ff,.35));s2.material.wireframe=true;s2.castShadow=false;sh.add(s1,s2);
  K.at(.15,()=>K.add(sh,(e)=>{if(me.o!==o0)return false;sh.position.copy(me.pos).add(K.V(0,.7,0));const s=e.t<.25?ease(e.t/.25):1;sh.scale.set(s*.95,s*1.0,s*.95);s2.rotation.y=e.t*.6;const f=e.t>1.0?Math.max(0,1-(e.t-1.0)/.3):1;s1.material.opacity=.22*f*(1+Math.sin(e.t*6)*.15);s2.material.opacity=.35*f;return e.t<1.3}));
  K.at(.4,()=>K.flatRing(me.pos.clone().setY(.1),MAG2,1.1,.3,.5));return 0};
 // Judradjim (anime: the destructive lightning spell; at the exam Frieren loosed wild purple lightning that tore the
@@ -153,25 +153,10 @@ MV.judradjim=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:-.15,crouch:.08,lL:.12,lR:-
 // staff two-handed and a torrent of hellfire roars out of the orb, black smoke-flame wrapped round a deep red body round
 // a hot core, swelling as it goes until it is far bigger than the enemy, then rolls on past and burns down to embers
 MV.vollzanbel=(K,me,foe)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,crouch:.1}],[.25,{aR:-1.45,aRz:-.05,aRf:0,aL:-1.35,aLz:.45,aLf:-.35,look:-.05,lean:.15,crouch:.2,twist:.15}],[1.35,{aR:-1.45,aRf:0,aL:-1.35,aLz:.45,lean:.15,crouch:.2}],[1.55,REST]],{hold:.05,rate:18});staffAim(K,me,.15,1.35);
- const T=K.T,geo=new T.IcosahedronGeometry(1,1),cg=new T.ConeGeometry(1,1,5);cg.translate(0,.5,0);
- // black outer skin, deep crimson, red, a hot orange-red core
- const LAY=[[1,0x120406,.45],[.82,0x4a0608,.6],[.62,0xa00c10,.88],[.38,0xe8301a,.95]];
- // the two inner layers are OPAQUE and share one material each: only the outer smoke skins blend, so a whole stream of
- // billows is a few dozen translucent layers instead of ~100 big overlapping ones (the fill-rate cost behind the frame drop)
- const SOLID=[new T.MeshBasicMaterial({color:0xa00c10}),new T.MeshBasicMaterial({color:0xe8301a})];
- const billow=(org,dir,S=1)=>{const g=K.group(),ms=[];for(const [k,c,o] of LAY){const m=new T.Mesh(geo,k<.7?SOLID[k<.5?1:0]:K.BM(c,o));m.castShadow=false;if(k>=.7)m.material.depthWrite=false;m.scale.set(k*(.8+Math.random()*.4),k*(.8+Math.random()*.4),k*(.8+Math.random()*.4));m.rotation.set(Math.random()*3,Math.random()*3,0);if(k<1)m.position.set((Math.random()-.5)*.3,(Math.random()-.5)*.3,(Math.random()-.5)*.3);g.add(m);ms.push(m)}
-  for(let i=0;i<1;i++){const t=new T.Mesh(cg,K.BM(i?0x2a0606:0x8a0a0a,.85));t.castShadow=false;t.position.set((Math.random()-.5)*.8,.5,(Math.random()-.5)*.8);t.rotation.z=(Math.random()-.5)*.6;g.add(t);ms.push(t)}
-  g.position.copy(org);g.scale.setScalar(.05);const v=dir.clone().multiplyScalar(9+Math.random()*1.5);v.x+=(Math.random()-.5)*1.2;v.y+=(Math.random()-.3)*1.2;const ph=Math.random()*6,len=1.0;
-  K.add(g,(e,dt)=>{g.position.addScaledVector(v,dt);v.multiplyScalar(Math.pow(.42,dt));if(g.position.y<.9)g.position.y+=dt*1.2;
-   const k=Math.min(1,e.t/len),r=(.2+k*1.9)*S;g.scale.set(r*(1+Math.sin(e.t*19+ph)*.08),r*(.9+Math.sin(e.t*23+ph)*.1),r*(1+Math.cos(e.t*17+ph)*.08));g.rotation.y+=dt*2.5;
-   ms.slice(4).forEach((t,i)=>{t.scale.set(.2,.5+Math.abs(Math.sin(e.t*13+i*2+ph))*.6,.2)});
-   const f=e.t>len-.35?Math.max(0,(len-e.t)/.35):1;ms[0].material.opacity=.45*f;ms[1].material.opacity=.6*f;const cs=Math.max(.01,f*f);for(const q of [ms[2],ms[3]]){if(!q.userData.s0)q.userData.s0=q.scale.clone();q.scale.copy(q.userData.s0).multiplyScalar(cs)}ms.slice(4).forEach(t=>t.material.opacity=.85*f*f);
-   if(e.t>.35&&Math.random()<dt*1.5){const sm=new T.Mesh(geo,K.BM(0x1a0a0a,.55));sm.castShadow=false;sm.material.depthWrite=false;sm.position.copy(g.position).add(K.V(0,r*.8,0));sm.scale.setScalar(r*.45);K.add(sm,(e2,dt2)=>{sm.position.y+=dt2*1.5;sm.scale.multiplyScalar(1+dt2*.9);sm.material.opacity=.55*(1-e2.t/1.0);return e2.t<1.0})}
-   return e.t<len})};
  // emission is timed (one billow pair every 45 ms), not per frame, so the stream costs the same at any frame rate or fight
  // speed (it used to spawn every update step: ~500 translucent meshes at once at 4x, a visible frame drop)
  K.at(.35,()=>{if(me.o!==o0)return;let nx=0,ne=0;K.add(K.group(),(e)=>{if(me.o!==o0)return false;const a=tipOf(K,me),d=K.chest(foe).sub(a);d.y=0;d.normalize();a.addScaledVector(d,.2);
-   while(e.t<.85&&e.t>=nx){nx+=.06;billow(a,d.clone().add(K.V(0,-.04,0)),1.3);if(Math.random()<.3)billow(a,d.clone().add(K.V(0,.02,0)),1.3)}while(e.t>=ne){ne+=.06;embers(K,a.clone().addScaledVector(d,1+Math.random()*3.5).add(K.V(0,Math.random()*1.5,0)),1)}return e.t<.9})});
+   while(e.t>=ne){ne+=.06;embers(K,a.clone().addScaledVector(d,1+Math.random()*3.5).add(K.V(0,Math.random()*1.5,0)),1)}return e.t<.9})});
  for(let i=0;i<4;i++)K.at(.62+i*.16,()=>{K.impact(i===3?.14:.05,i===3?2.4:1.2);K.knock(foe,i===3?.9:.2,i===3?.3:0)});
  K.at(1.15,()=>{K.scorch(foe.pos,1.4,0x1a0808,.6,8);K.flatRing(foe.pos.clone().setY(.1),0x8a0a0a,1.8,.3,.6)});
  K.lamp(0xc8140c,(e)=>e.t<1.9&&[K.chest(me).lerp(K.chest(foe),.6),e.t<.35?0:e.t<.55?(e.t-.35)*5:e.t<1.3?1.0:Math.max(0,1.0-(e.t-1.3)*1.8)],1.3);return .62};
@@ -187,8 +172,8 @@ MV.sorganeil=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:.08,twist:-.15,crouch:.05,
 // Flower Field Spell (anime: the magic to make flowers bloom, Himmel's favourite; blue moon-weed fills a field): she
 // kneels and touches the staff to the ground, and a field of little blue flowers ripples out round her, petals lifting
 MV.flowers=(K,me)=>{const o0=me.o;swing(K,me,[[0,{crouch:.45,lean:.35,aR:-.9,aRz:-.55,aRf:-.2,aL:-.4,look:-.2}],[1.2,{crouch:.45,lean:.35,aR:-.9,aRz:-.55}],[1.4,REST]],{hold:.05,rate:14});
- const fl=K.group();const P=[0x7aa8ff,0x9ab8ff,0xa8c8ff,0xe8f0ff,0x6a98f0];const N=60,items=[];for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,r=.25+Math.sqrt(Math.random())*1.5;const g=K.group(K.box(.02,.14,.02,0x4a8a3a,0,.07,0),K.box(.08,.04,.08,P[i%5],0,.15,0),K.box(.035,.045,.035,0xf8f0a0,0,.17,0));g.position.set(Math.cos(a)*r,.05,Math.sin(a)*r);g.rotation.y=Math.random()*3;g.scale.setScalar(.01);fl.add(g);items.push([g,r])}
- K.at(.3,()=>K.add(fl,(e)=>{fl.position.copy(me.pos).setY(0);for(const [g,r] of items){const k=clamp01((e.t-r*.35)/.25);const f=e.t>1.6?Math.max(.01,1-(e.t-1.6)/.4):1;g.scale.setScalar(Math.max(.01,ease(k)*1.2*f));g.rotation.z=Math.sin(e.t*3+r*4)*.15}return e.t<2.0}));
+ const fl=K.group();const P=[0x7aa8ff,0x9ab8ff,0xa8c8ff,0xe8f0ff,0x6a98f0];const N=90,items=[];for(let i=0;i<N;i++){const a=Math.random()*Math.PI*2,r=.3+Math.sqrt(Math.random())*2.1;const g=K.group(K.box(.02,.14,.02,0x4a8a3a,0,.07,0),K.box(.08,.04,.08,P[i%5],0,.15,0),K.box(.035,.045,.035,0xf8f0a0,0,.17,0));g.position.set(Math.cos(a)*r,.05,Math.sin(a)*r);g.rotation.y=Math.random()*3;g.scale.setScalar(.01);fl.add(g);items.push([g,r])}
+ K.at(.3,()=>K.add(fl,(e)=>{fl.position.copy(me.pos).setY(0);for(const [g,r] of items){const k=clamp01((e.t-r*.35)/.25);const f=e.t>1.6?Math.max(.01,1-(e.t-1.6)/.4):1;g.scale.setScalar(Math.max(.01,ease(k)*2*f));g.rotation.z=Math.sin(e.t*3+r*4)*.15}return e.t<2.0}));
  for(let i=0;i<14;i++)K.at(.5+i*.06,()=>{const p=me.pos.clone().add(K.V((Math.random()-.5)*2.4,.2,(Math.random()-.5)*2.4));const s=fxBox(K,.05,.012,.05,P[i%5],.95);s.position.copy(p);K.add(s,(e)=>{s.position.y+=.012;s.position.x+=Math.sin(e.t*4+i)*.006;s.rotation.y+=.1;s.material.opacity=.95*(1-e.t/.9);return e.t<.9})});
  K.at(.6,()=>heal(K,K.chest(me),10));return 0};
 // Mimic (anime: Frieren can never resist a treasure chest, and the mimic always gets her: she ends up stuck in it head
@@ -241,7 +226,7 @@ MV.thousand_years=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),T=K.T;swing(K,me,[[0,{l
    // which pan is Frieren's: the one nearer her
    sc.updateMatrixWorld(true);const pF=pans[0].getWorldPosition(K.V()).distanceTo(me.pos)<pans[1].getWorldPosition(K.V()).distanceTo(me.pos)?0:1;arm.rotation.z=pF===0?tip:-tip;pans.forEach(p=>p.rotation.z=-arm.rotation.z);
    const a=pans[pF].localToWorld(K.V(0,-.5,0)),b=pans[1-pF].localToWorld(K.V(0,-.55,0));big.position.copy(a);small.position.copy(b);big.scale.setScalar(Math.min(1,e.t/.3)*(1+Math.sin(e.t*5)*.06));
-   const f2=e.t>1.4?Math.max(0,1-(e.t-1.4)/.3):1;sc.traverse(m=>{if(m.isMesh&&m!==big&&m!==small){m.material=m.material.userData.own?m.material:Object.assign(m.material.clone(),{transparent:true});m.material.userData.own=1;m.material.opacity=f2}});big.material.opacity=.75*f2;small.material.opacity=.9*f2;return e.t<1.7&&me.o===o0});K.add(big,(e)=>e.t<1.7);K.add(small,(e)=>e.t<1.7)});
+   const f2=e.t>1.4?Math.max(0,1-(e.t-1.4)/.3):1;sc.traverse(m=>{if(m.isMesh&&m!==big&&m!==small){if(!m.userData.own){m.userData.own=1;m.material=Array.isArray(m.material)?m.material.map(q=>Object.assign(q.clone(),{transparent:true})):Object.assign(m.material.clone(),{transparent:true})}for(const q of [].concat(m.material))q.opacity=f2}});big.material.opacity=.75*f2;small.material.opacity=.9*f2;return e.t<1.7&&me.o===o0});K.add(big,(e)=>e.t<1.7);K.add(small,(e)=>e.t<1.7)});
  K.at(.95,()=>{K.impact(.1,1.8);K.knock(foe,.3,-.3);K.pose(foe,{crouch:.6,lean:.5,look:-.4,aR:-.3,aL:-.3},.9);K.flatRing(foe.pos.clone().setY(.1),0xdff0ff,1.2,.3,.6)});
  K.lamp(0xdff0ff,(e)=>e.t<1.9&&[mid.clone().add(K.V(0,1.5,0)),e.t<.2?0:e.t<1.4?.7:Math.max(0,.7-(e.t-1.4)*1.6)],1);return .95};
 // Grimoire (anime: Frieren collects grimoires of ordinary spells; she reads with the book held open in both hands): a
@@ -315,7 +300,7 @@ MV.replica_sword=(K,me,foe)=>{const f=fwd(K,me),st=me.pos.clone().add(K.V(.9,0,0
  n.o.traverse(m=>{if(m.isMesh)m.material.opacity=0});K.add(K.group(),(e)=>{if(!n.o.parent)return false;const o=e.t<.25?e.t/.25*.65:e.t>1.1?Math.max(0,.65-(e.t-1.1)/.3*.65):.65;n.o.traverse(m=>{if(m.isMesh)m.material.opacity=o});if(e.t>=1.4){n.o.parent.remove(n.o);return false}return true});
  K.at(.1,()=>{face(n,foe.pos);S3.sword.cut(K,n,[[0,{h:[.12,-.05,.55],d:[0,.25,1]}],[.2,{h:[.42,.6,0],d:[.3,.7,-.65],twist:.4,crouch:.15,aL:-.8,aLz:.4,ease:'io'}],[.36,{h:[.43,.62,-.02],d:[.3,.68,-.67]}],[.5,{h:[.35,.45,.4],d:[.3,1,.15],ease:'in'}],[.56,{h:[-.05,.05,.95],d:[-.55,-.35,.8],twist:-.6,crouch:.3,lean:.4,aL:-.3,ease:'snap'}],[.66,{h:[-.42,-.3,.45],d:[-.6,-.65,.3],twist:-.7,ease:'out'}],[1.2,{h:[-.4,-.32,.45],d:[-.6,-.66,.3]}]],{grip:n.b.sword,friend:true,blend:.05,release:false})});
  K.at(.45,()=>{const a=n.o.position.clone();K.add(K.group(),(e)=>{n.o.position.lerpVectors(a,hit,ease(clamp01(e.t/.15)));legs(n.b,e.t,1);return e.t<.15})});
- trail(K,{o:n.o,b:n.b,pos:n.o.position,pose:n.pose},.55,.68,{kind:'calm',r:.08,at:.95});
+ trail(K,{o:n.o,b:n.b,pos:n.o.position,pose:n.pose},.55,.68,{kind:'calm',cols:[0x7aa8e8,0xdcecff,0xffffff],r:.08,at:.95});
  K.at(.66,()=>{K.impact(.1,2);K.knock(foe,.9,.2);K.ring(K.chest(foe),0xbfe0ff,1.2,.25,.6);spray(K,K.chest(foe),0xffffff,1)});return .66};
 // Methode: Restraint Magic (anime: the First-Class mage's binding spell, glowing cyan ribbons that wind round the target
 // and pin it): Methode steps up beside Frieren and sweeps her hand; cyan bands of light whip out, coil round the enemy

@@ -83,7 +83,7 @@ function standIn(K,n,user,t0,d=.3,linger=.75){const tok=n.tok;K.at(t0,()=>{if(!n
  // lingers where it is for a moment (a following move takes it over from here), then slides home through the body and fades
  K.at(linger,()=>{if(!n.o.parent||n.tok!==tok)return;n.gone=true;n.home=true;const a=n.o.position.clone();K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(n.tok!==tok){n.home=false;return false}const k=ease(clamp01(e.t/d));n.o.position.lerpVectors(a,(user.pos||user.o.position).clone().setY(.1),k);S3.ex.fadeTo(n,.08+k*.92);if(k>=1){n.o.parent.remove(n.o);return false}return true})})})}
 // a faint coloured glow round a Stand (its spirit energy)
-function standGlow(K,n,col,dur){const g=new K.T.Mesh(new K.T.SphereGeometry(1,12,8),K.BM(col,.12));g.castShadow=false;g.material.depthWrite=false;g.scale.set(.55,(n.h||2)*.56,.4);
+function standGlow(K,n,col,dur){const g=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(col,.12));g.castShadow=false;g.material.depthWrite=false;g.scale.set(.55,(n.h||2)*.56,.4);
  g.position.copy(n.o.position);K.add(g,(e)=>{if(!n.o.parent)return false;g.position.copy(n.o.position).add(K.V(0,(n.h||2)*.5,0));g.material.opacity=.1+Math.sin(e.t*6)*.03;return e.t<dur})}
 // the rush: real arms alternate as fast as they can go, and round them a blur of afterimage fists - a forearm and a big
 // fist each, shooting out and back at its own phase - pound the target; little shock rings pop on it
@@ -100,7 +100,7 @@ function rush(K,n,foe,t0,dur,o={}){const col=o.ghost||o.skin||0xb89ae8,fist=o.gh
 // time stop: a dome of slowed light spreads out of the user across the stage; inside it every colour sinks toward a
 // pale grey-violet, the target hangs in a grey shell, motes in the air stop dead; then the dome shrinks back and time
 // runs on (soft opacity ramps only, never a flash)
-function timeStop(K,user,foe,t0,dur,o={}){const T=K.T,col=o.col||0xb0a8d0;K.at(t0,()=>{const c=K.chest(user);const sp=new T.Mesh(new T.SphereGeometry(1,24,16),K.BM(col,.0));sp.material.side=T.DoubleSide;sp.material.depthWrite=false;sp.castShadow=false;sp.position.copy(c);sp.renderOrder=6;
+function timeStop(K,user,foe,t0,dur,o={}){const T=K.T,col=o.col||0xb0a8d0;K.at(t0,()=>{const c=K.chest(user);const sp=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(col,.0));sp.material.side=T.DoubleSide;sp.material.depthWrite=false;sp.castShadow=false;sp.position.copy(c);sp.renderOrder=6;
   K.add(sp,(e)=>{const g=e.t<.6?ease(e.t/.6):e.t>dur-.4?Math.max(.01,1-ease((e.t-dur+.4)/.4)):1;sp.scale.setScalar(Math.max(.01,g*16));sp.material.opacity=e.t<.6?.3*(1-e.t/.6)+.05:e.t>dur-.4?.05+.25*clamp01((e.t-dur+.4)/.4)*(1-clamp01((e.t-dur+.2)/.2)):.05;return e.t<dur});
   K.lamp(o.lamp||0x8a86a8,(e)=>e.t<dur&&[c.clone().add(K.V(0,3,0)),e.t<.5?e.t/.5*.7:e.t<dur-.4?.7:Math.max(0,.7-(e.t-dur+.4)/.4*.7)],.4);
   if(foe&&foe.o){const gh=ghostMesh(K,foe.o,.5,0);gh.material=K.BM(o.shell||0xc4c2d4,.5);gh.material.depthWrite=false;gh.renderOrder=5;gh.scale.setScalar(1.02);K.at(.35,()=>K.add(gh,(e)=>{gh.material.opacity=e.t<dur-.7?.45:Math.max(0,.45-(e.t-dur+.7)*2);return e.t<(o.shellEnd||dur-.4)}));

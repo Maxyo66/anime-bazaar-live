@@ -93,21 +93,16 @@ const L0={aR:-.35,aRz:.16,aRf:-.6,aL:-.35,aLz:-.16,aLf:-.6,sw:2.75,swl:2.75,twis
 const FR=(K,me,dx=1.2,df=0)=>me.pos.clone().add(K.V(dx,0,0)).addScaledVector(fwd(K,me),df);
 const tipOf=(K,me,side='R',at=1)=>{me.o.updateMatrixWorld(true);const bl=side==='R'?me.b.blade:me.b.bladeL;return bl?bl.localToWorld(K.V(0,-.72*at,0)):K.hand(me,side==='R'?'aR':'aL')};
 // a pale wake behind one blade (side 'R' / 'L') from t0 to t1
-function smear(K,me,side,t0,t1,col=0xeef6ff,at=1,life=.2){const o0=me.o;let last=null;K.at(t0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const p=tipOf(K,me,side,at),q=tipOf(K,me,side,at*.35);
-  if(last){const m=new K.T.Mesh(new K.T.BufferGeometry(),K.BM(col,.8));const v=new Float32Array([...last[0].toArray(),...last[1].toArray(),...p.toArray(),...last[1].toArray(),...q.toArray(),...p.toArray()]);m.geometry.setAttribute('position',new K.T.BufferAttribute(v,3));
-   m.material.side=K.T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;K.add(m,(e2)=>{m.material.opacity=.8*(1-e2.t/life);if(e2.t>=life){m.geometry.dispose();return false}return true})}
-  last=[p,q];return e.t<t1-t0}))}
+function smear(K,me,side,t0,t1,col=0xeef6ff,at=1,life=.2){const o0=me.o;K.at(t0,()=>S3.kit.blade(K,()=>me.o===o0?[tipOf(K,me,side,at*1.05),tipOf(K,me,side,-.1)]:null,t1-t0,life*1.6,[0x2a6ac8,0x9ad4ff,0xffffff]))}
 // the anchor launcher on his hip (sd -1 left, 1 right) in world space
 const hip=(K,f,sd=1)=>{f.o.updateMatrixWorld(true);return f.b.body.localToWorld(K.V(sd*.2,.09,.08))};
 // a cable from a to b (functions giving world points) for dur seconds, with the anchor's barbed head at b
 function wire(K,fa,fb,t0,dur){K.at(t0,()=>{const w=fxBox(K,.04,.04,1,0x24242a,1),hd=fxBox(K,.09,.09,.14,0x6a6e78,1);const p0=fa(),q0=fb();if(!p0||!q0)return;w.position.copy(p0);hd.position.copy(q0);
   const out=.07;K.add(w,(e)=>{const p=fa(),q=fb();if(!p||!q)return false;const k=clamp01(e.t/out),qq=p.clone().lerp(q,k);w.position.copy(p).lerp(qq,.5);w.scale.z=Math.max(.01,p.distanceTo(qq));w.lookAt(qq);hd.position.copy(qq);hd.lookAt(qq.clone().add(qq.clone().sub(p)));return e.t<dur});K.add(hd,(e)=>e.t<dur)})}
 // a puff of gas from the mobility gear (white, swelling, drifting, fading)
-function gas(K,p,n=1,s=.09){for(let i=0;i<n;i++){const m=fxBox(K,s,s,s,0xf2f2ee,.65);m.position.copy(p).add(K.V((Math.random()-.5)*.12,(Math.random()-.5)*.12,(Math.random()-.5)*.12));const v=K.V((Math.random()-.5)*.6,.25+Math.random()*.3,(Math.random()-.5)*.6);
-  K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt);m.scale.setScalar(1+e.t*5);m.material.opacity=.65*(1-e.t/.45);return e.t<.45})}}
+function gas(K,p,n=1,s=.09){for(let i=0;i<n;i++)S3.kit.smoke(K,p.clone().add(K.V((Math.random()-.5)*.12,(Math.random()-.5)*.12,(Math.random()-.5)*.12)),s*2.1,.6,{cols:[0xa8b0bc,0xe8ecf0,0xffffff],v:K.V((Math.random()-.5)*.5,.2+Math.random()*.3,(Math.random()-.5)*.5),o:.8})}
 // titan steam: big soft white puffs rising off a wound
-function steam(K,p,n=6,s=.2){for(let i=0;i<n;i++){const m=fxBox(K,s,s,s,0xf4f2ee,.55);m.position.copy(p).add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.3,(Math.random()-.5)*.4));const v=K.V((Math.random()-.5)*.4,.8+Math.random()*.8,(Math.random()-.5)*.4);m.rotation.set(Math.random()*3,Math.random()*3,0);
-  K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt);v.multiplyScalar(.97);m.scale.setScalar(1+e.t*3);m.material.opacity=.55*(1-e.t/1.1);return e.t<1.1})}}
+function steam(K,p,n=6,s=.2){for(let i=0;i<n;i++)S3.kit.smoke(K,p.clone().add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.3,(Math.random()-.5)*.4)),s*1.8,1.1,{cols:[0xb0a8a4,0xf0ece6,0xffffff],v:K.V((Math.random()-.5)*.4,.8+Math.random()*.7,(Math.random()-.5)*.4),o:.75})}
 const blood=(K,p,n=6)=>{for(let i=0;i<n;i++)spray(K,p,i%2?0x8a1414:0xb02020,.8)};
 // fly on the mobility gear: from wherever he is at t0 to `to` (a world point, y = height) over d seconds along an arc
 // that rises h above the straight line; the cable runs from his hip to o.anchor (a point or a function) and gas puffs
@@ -171,10 +166,7 @@ MV.thunder_spear=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,1.6).
   K.at(.15,()=>{K.impact(.04,1);K.knock(foe,.15,0);spray(K,b,0x8a1414,1)})});
  zip(K,me,spotBy(K,me,foe,2.6).setY(.4),.62,.22,{h:.3,face:false});drop(K,me,me.home.clone(),.86,.25);
  K.at(1.0,()=>{const p=spear.position.clone();K.impact(.12,2.6);K.knock(foe,1.1,.3);K.ring(p,0xffb040,1.5,.3,.7);
-  const T=K.T,fb=new T.Mesh(new T.SphereGeometry(.75,12,9),K.BM(0xffb040,.95)),core=new T.Mesh(new T.SphereGeometry(.45,10,8),K.BM(0xfff2b0,1));fb.position.copy(p);core.position.copy(p);fb.castShadow=core.castShadow=false;fb.renderOrder=5;core.renderOrder=6;
-  K.add(fb,(e)=>{fb.scale.setScalar(.4+e.t*3);fb.material.opacity=.95*(1-e.t/.45);fb.material.color.lerpColors(new T.Color(0xffc050),new T.Color(0xc0401a),clamp01(e.t/.4));return e.t<.45});K.add(core,(e)=>{core.scale.setScalar(.5+e.t*2.4);core.material.opacity=1-e.t/.25;return e.t<.25});
-  for(let i=0;i<10;i++){const m=fxBox(K,.26,.26,.26,i%2?0x2a2624:0x3e3834,.85);m.position.copy(p).add(K.V((Math.random()-.5)*.6,(Math.random()-.5)*.5,(Math.random()-.5)*.6));const v=K.V((Math.random()-.5)*1.6,.6+Math.random()*1.2,(Math.random()-.5)*1.6);
-   K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt);v.multiplyScalar(.95);m.scale.setScalar(1+e.t*2.5);m.material.opacity=.85*(1-e.t/1.2);return e.t<1.2})}
+  S3.kit.blast(K,p,1.6,.85,[0xb02a06,0xff8a18,0xfff0b0],{smoke:[0x2a2624,0x4e4642,0x8a8078],nsmoke:9});
   for(let i=0;i<14;i++)spray(K,p,Math.random()<.5?0xffb040:0xff6a1a,1.4);K.scorch&&K.scorch(foe.pos.clone().setY(.06),1,0x2a1a14,.5,3)});
  K.lamp(0xffa040,(e)=>e.t<1.6&&[K.chest(foe),e.t<1.0?0:Math.max(0,.55-(e.t-1.0)*.9)],.6);return 1.0};
 // Cleaning Kit (the card: the squad on their knees scrubbing the floor, Levi with his kerchief): blades away, kerchief
@@ -291,9 +283,8 @@ MV.flare_gun=(K,me,foe)=>{S3.tj.body(K,me,[[.12,{lean:-.1,twist:.15,lL:.12,lR:-.
  swing(K,me,[[0,{...L0}],[.25,{aR:-1.75,aRz:.05,aRf:-.05,look:.05,twist:-.15,aL:-.3,aLz:-.2,aLf:-.6}],[.55,{aR:-1.8}],[.62,{aR:-2.15,aRf:-.2},'out'],[.9,{aR:-1.8,aRf:-.05}],[1.4,L0]],{hold:.1,rate:26});
  K.at(.55,()=>{if(me.o!==o0)return;me.o.updateMatrixWorld(true);const a=gun.localToWorld(K.V(0,.04,.25)),hd=K.head(foe).addScaledVector(f,-.1);K.ring(a,0xffd0a0,.25,.15,.8);gas(K,a,3,.08);
   const fl=fxBox(K,.12,.12,.12,0xff4a3a,1),fg=K.glow?K.glow(.16,0xff5a3a,.7):null;fl.position.copy(a);if(fg){fg.position.copy(a);K.add(fg,(e)=>{fg.position.copy(fl.position);return e.t<.35})}
-  K.add(fl,(e)=>{const k=clamp01(e.t/.32);fl.position.lerpVectors(a,hd,k);fl.position.y+=Math.sin(k*Math.PI)*.35;const s=fxBox(K,.16,.16,.16,Math.random()<.5?0xd83a30:0xe85a48,.75);s.position.copy(fl.position);K.add(s,(e2,dt)=>{s.position.y+=dt*.25;s.scale.setScalar(1+e2.t*2.5);s.material.opacity=.75*(1-e2.t/1.4);return e2.t<1.4});return k<1})});
- K.at(.88,()=>{const hd=K.head(foe);K.impact(.05,1.2);K.ring(hd,0xff6a4a,.9,.25,.6);K.pose(foe,{look:.3,lean:-.15,aR:-2.2,aRz:-.4,aRf:-1.6},.8);for(let i=0;i<16;i++){const s=fxBox(K,.3,.3,.3,i%2?0xc83a30:0xe0645a,.7);s.position.copy(hd).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.4,(Math.random()-.5)*.5));const v=K.V((Math.random()-.5)*1.2,(Math.random()-.2)*.8,(Math.random()-.5)*1.2);
-   K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt);v.multiplyScalar(.94);s.scale.setScalar(1+e.t*1.6);s.material.opacity=.7*(1-e.t/1.8);return e.t<1.8})}for(let i=0;i<8;i++)spray(K,hd,0xff8a40,.8)});
+  K.add(fl,(e)=>{const k=clamp01(e.t/.32);fl.position.lerpVectors(a,hd,k);fl.position.y+=Math.sin(k*Math.PI)*.35;S3.kit.smoke(K,fl.position,.3,1.5,{cols:[0x8a1c18,0xe04a3c,0xff9a88],v:K.V((Math.random()-.5)*.25,.22,(Math.random()-.5)*.25),o:.9});return k<1})});
+ K.at(.88,()=>{const hd=K.head(foe);K.impact(.05,1.2);K.ring(hd,0xff6a4a,.9,.25,.6);K.pose(foe,{look:.3,lean:-.15,aR:-2.2,aRz:-.4,aRf:-1.6},.8);for(let i=0;i<11;i++)S3.kit.smoke(K,hd.clone().add(K.V((Math.random()-.5)*1.1,(Math.random()-.5)*.9,(Math.random()-.5)*1.1)),.5+Math.random()*.3,1.8,{cols:[0x8a1c18,0xe04a3c,0xff9a88],v:K.V((Math.random()-.5)*.25,.22,(Math.random()-.5)*.25),o:.9});for(let i=0;i<8;i++)spray(K,hd,0xff8a40,.8)});
  K.lamp(0xff5a3a,(e)=>e.t<2&&[K.head(foe),e.t<.6?0:e.t<1.2?.4:Math.max(0,.4-(e.t-1.2)*.5)],.4);
  K.at(1.3,()=>{if(me.o!==o0)return;b.aRf.remove(gun);b.gripR.visible=true});return .88};
 
@@ -438,10 +429,9 @@ MV.mikasa=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x),ent=me.pos.clone().a
 MV.armin=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.6,-1.5),spot=FR(K,me,1.4,-.3);const n=enter(K,'armin',ent,spot,0,.4,22);n.full=true;
  K.at(.4,()=>{face(n,foe.pos);n.pose={aR:-1.55,aRz:.1,aRf:0,aL:-.3,aLz:-.2,aLf:-.9,look:.05,lean:.1}});
  for(const [t,dx] of [[.55,-1.4],[.7,1.4]])K.at(t,()=>{const a=me.pos.clone().add(K.V(dx,.2,0)),b=foe.pos.clone().add(K.V(dx*.4,foe.h*.7,0));const s=fxBox(K,.08,.08,.08,0x6aff8a,1);s.position.copy(a);
-  K.add(s,(e)=>{const k=clamp01(e.t/.5);s.position.lerpVectors(a,b,k);s.position.y+=Math.sin(k*Math.PI)*2.2;const m=fxBox(K,.15,.15,.15,0x6ab86a,.6);m.position.copy(s.position);K.add(m,(e2,dt)=>{m.position.y+=dt*.2;m.scale.setScalar(1+e2.t*2.5);m.material.opacity=.6*(1-e2.t/1.5);return e2.t<1.5});return k<1})});
- K.at(1.15,()=>{const c=foe.pos.clone().add(K.V(0,foe.h*.6,0));K.pose(foe,{look:.2,lean:-.1},.8);for(let i=0;i<18;i++){const m=fxBox(K,.32,.32,.32,i%2?0x5aa85a:0x7ac47a,.6);m.position.copy(c).add(K.V((Math.random()-.5)*1.4,(Math.random()-.5)*foe.h*.6,(Math.random()-.5)*1.4));const v=K.V((Math.random()-.5)*.6,.1,(Math.random()-.5)*.6);
-  K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt);m.scale.setScalar(1+e.t*1.2);m.material.opacity=.6*(1-e.t/1.8);return e.t<1.8})}});
- K.at(1.0,()=>{const T=K.T,m=new T.Mesh(new T.SphereGeometry(.65,14,10),K.BM(0xb8f0c8,.18));m.material.depthWrite=false;m.castShadow=false;m.position.copy(K.chest(me));K.add(m,(e)=>{m.position.copy(K.chest(me));m.scale.setScalar(Math.min(1,e.t/.2)*(1+Math.sin(e.t*6)*.03));m.material.opacity=.18*(e.t>1?Math.max(0,1-(e.t-1)/.3):1);return e.t<1.3})});
+  K.add(s,(e)=>{const k=clamp01(e.t/.5);s.position.lerpVectors(a,b,k);s.position.y+=Math.sin(k*Math.PI)*2.2;S3.kit.smoke(K,s.position,.3,1.5,{cols:[0x2a7a38,0x5ac060,0xb8f0b0],v:K.V((Math.random()-.5)*.25,.22,(Math.random()-.5)*.25),o:.9});return k<1})});
+ K.at(1.15,()=>{const c=foe.pos.clone().add(K.V(0,foe.h*.6,0));K.pose(foe,{look:.2,lean:-.1},.8);for(let i=0;i<13;i++)S3.kit.smoke(K,c.clone().add(K.V((Math.random()-.5)*1.6,(Math.random()-.5)*foe.h*.7,(Math.random()-.5)*1.6)),.5+Math.random()*.35,1.8,{cols:[0x2a7a38,0x5ac060,0xb8f0b0],v:K.V((Math.random()-.5)*.25,.22,(Math.random()-.5)*.25),o:.9})});
+ K.at(1.0,()=>{const T=K.T,m=S3.kit.mesh(new S3.kit.T.SphereGeometry(.65,32,20),S3.kit.bubble(0xb8f0c8,.18));m.material.depthWrite=false;m.castShadow=false;m.position.copy(K.chest(me));K.add(m,(e)=>{m.position.copy(K.chest(me));m.scale.setScalar(Math.min(1,e.t/.2)*(1+Math.sin(e.t*6)*.03));m.material.opacity=.18*(e.t>1?Math.max(0,1-(e.t-1)/.3):1);return e.t<1.3})});
  K.lamp(0x8ad890,(e)=>e.t<2.4&&[K.chest(foe),e.t<1.1?0:e.t<2?.3:Math.max(0,.3-(e.t-2)*.8)],.3);
  K.at(1.9,()=>{n.pose={...REST};S3.ex(K,n,me,0,"odm",{pre:"nod",d:1.0})});return 1.15};
 // Sasha Braus (the card: Sasha drawing her bow in the forest): she stands well back, draws to her cheek and looses -

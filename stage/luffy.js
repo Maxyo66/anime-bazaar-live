@@ -11,7 +11,7 @@
 'use strict';const S3=window.STAGE3D;if(!S3||!S3.human||!S3.fx)return;const F=S3.figs,MV=S3.moves,human=S3.human;
 const {side,summon,legs,friend,kiBall,beam,aimAt,ghost,spike,ADD,lerp,clamp01,ease}=S3.fx;
 const SKIN=0xf1c9a0,RED=0xc8232c,REDD=0x9a1a22,SASH=0xf0c234,SHORTS=0x3d5fa8,HAIR=0x141418,STRAW=0xf2cf63,BAND=0xd0242c,HAKI=0x1b1a26;
-const fxBox=(K,w,h,d,c,o=1)=>{const m=K.box(w,h,d,c);m.material=K.BM(c,o);m.castShadow=false;return m};
+const fxBox=(K,w,h,d,c,o=1)=>S3.kit.bit(K,w,h,d,c,o);
 const flick=(op,sp=9)=>(f,t)=>{if(f.b.halo)f.b.halo.material.opacity=op+Math.sin(t*sp)*.03};
 
 // ---------- figures ----------
@@ -303,8 +303,8 @@ const clothOf=me=>me&&me.fig==='luffy_g5'?0xf4f4f8:RED;
 const shoulder=(K,me,arm)=>{me.o.updateMatrixWorld(true);return me.b[arm].getWorldPosition(K.V())};
 // A rubber arm that shoots out from the shoulder to a target and snaps back with a wobble. The real arm hides while it
 // is out. to(e) returns the target point; fist = fist size; col/fistCol colour the stretched arm and fist (haki = black).
-function rubberArm(K,me,arm,o){const A=me.b[arm];const T=K.T,g=K.group();const geo=new T.CylinderGeometry(o.r||.055,o.r||.055,1,6,1);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
- const lim=new T.Mesh(geo,K.M(o.col||SKIN));lim.castShadow=true;const sl=new T.Mesh(geo,K.M(o.sleeve||clothOf(me)));sl.scale.set(1.5,1.5,.16);sl.castShadow=true;const fs=(o.fist||1)*.17;const fist=K.box(fs,fs,fs*1.15,o.fistCol||o.col||SKIN);
+function rubberArm(K,me,arm,o){const A=me.b[arm];const T=K.T,g=K.group();const geo=new T.CylinderGeometry((o.r||.055)*1.35,(o.r||.055)*1.35,1,12,1);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
+ const lim=new T.Mesh(geo,K.M(o.col||SKIN));lim.castShadow=true;const sl=new T.Mesh(geo,K.M(o.sleeve||clothOf(me)));sl.scale.set(1.5,1.5,.16);sl.castShadow=true;const fs=(o.fist||1)*.17;const fist=S3.kit.fist(K,o.fistCol||o.col||SKIN,o.fistCol||o.col||0xf6cfa6);fist.children[0].scale.setScalar(fs*2.1);
  g.add(lim,sl,fist);const out=o.out||.14,hold=o.hold||.08,back=o.back||.28;let hit=false,last=null;const side=K.V((Math.random()-.5),0,0);
  K.add(g,(e)=>{const t=e.t;if(me.b[arm]!==A){g.visible=false;return false}A.visible=false;const sh=shoulder(K,me,arm),to=o.to(e);let k,wob=0;
   if(t<out)k=ease(t/out);else if(t<out+hold){k=1;if(!hit){hit=true;o.onHit&&o.onHit(to)}}else{const q=(t-out-hold)/back;k=Math.max(0,1-q);wob=Math.sin(q*Math.PI*3)*(1-q)*.25}
@@ -313,19 +313,17 @@ function rubberArm(K,me,arm,o){const A=me.b[arm];const T=K.T,g=K.group();const g
   if(t>=out+hold+back){A.visible=true;return false}return true});return g}
 // one continuous flame body (the owner: fire is ONE flowing shape, never stacked flame pieces): dark-red shell, orange body,
 // yellow core, all stretched upward and flickering together
-function fireBody(K,r){const o=K.glow(r,0xd8401a,.55),m=K.glow(r*.75,0xff8a1a,.85),c=K.glow(r*.45,0xffe060,.95);o.add(m,c);o.scale.y=1.4;o.userData.flick=t=>{const s=1+Math.sin(t*23)*.07+Math.sin(t*37)*.05;o.scale.set(s,1.4*(2-s),s);m.position.y=Math.sin(t*19)*.04*r/.2;c.position.y=r*.1};return o}
-function steamPuff(K,p,col=0xf6f2f2,sz=.12){const s=K.ball(sz*(.7+Math.random()*.6),col,0,0,0,1);s.material=K.BM(col,.6);s.castShadow=false;s.position.copy(p);const v=K.V((Math.random()-.5)*.4,.7+Math.random()*.5,(Math.random()-.5)*.4);
- K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt);s.scale.setScalar(1+e.t*2.2);s.material.opacity=.6*Math.max(0,1-e.t/.8);return e.t<.8});return s}
-function lightning(K,from,to,col=0xfff3a0,segs=7,w=.06){const g=K.group();const pts=[from.clone()];for(let i=1;i<segs;i++){const p=from.clone().lerp(to,i/segs);p.x+=(Math.random()-.5)*.5;p.z+=(Math.random()-.5)*.3;pts.push(p)}pts.push(to.clone());
- for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const s=fxBox(K,w,w,a.distanceTo(b)+.02,col,.95);s.position.copy(a).lerp(b,.5);s.lookAt(b);g.add(s)}return g}
+function fireBody(K,r){const kit=S3.kit,o=K.group(),m=kit.stand('fire',r*3.4,r*4.6,kit.FIRE,{c:1.7}),c=K.glow(r*.62,0xffd84a,.95);m.position.y=-r*1.1;o.add(m,c);o.userData.flick=t=>{o.scale.setScalar(1+Math.sin(t*23)*.05);m.rotation.y=kit.yaw()};return o}
+function steamPuff(K,p,col=0xf6f2f2,sz=.12){return S3.kit.smoke(K,p,sz*1.7,1,{cols:[0xd8c8cc,col,0xffffff],o:.72,v:K.V((Math.random()-.5)*.7,1+Math.random()*.6,(Math.random()-.5)*.7)})}
+function lightning(K,from,to,col=0xfff3a0,segs=7,w=.06){return S3.kit.zig(K,from,to,col,segs,w)}
 // keep a pose until the next pose takes over (K.pose with a duration would drop it early)
 const hold=(K,me,p,d)=>K.pose(me,p,d);
 
 // rubber arm on a path: keys = [[time, 'rest' | e=>point], ...]; the arm is a stretched limb from the shoulder to the
 // fist, the real arm hides until the last key. hit = time to call onHit(fist point). rs/fs = arm radius / fist size over
 // time. Coming back to 'rest' it wobbles like rubber.
-function rubber(K,me,arm,o){const A=me.b[arm],T=K.T,g=K.group(),R=o.r||.055;const geo=new T.CylinderGeometry(1,1,1,6,1);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
- const lim=new T.Mesh(geo,K.M(o.col||SKIN)),sl=new T.Mesh(geo,K.M(o.sleeve||clothOf(me))),fist=K.box(.17,.17,.2,o.fistCol||o.col||SKIN);lim.castShadow=sl.castShadow=true;g.add(lim,sl,fist);
+function rubber(K,me,arm,o){const A=me.b[arm],T=K.T,g=K.group(),R=o.r||.055;const geo=new T.CylinderGeometry(1.35,1.35,1,14,1);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
+ const lim=new T.Mesh(geo,K.M(o.col||SKIN)),sl=new T.Mesh(geo,K.M(o.sleeve||clothOf(me))),fist=S3.kit.fist(K,o.fistCol||o.col||SKIN,o.fistCol||o.col||0xf6cfa6);fist.children[0].scale.setScalar(.36);lim.castShadow=sl.castShadow=true;g.add(lim,sl,fist);
  const ks=o.keys,end=ks[ks.length-1][0];let hit=false;const P=(k,e)=>k==='rest'?K.hand(me,arm):k(e);
  K.add(g,(e)=>{const t=e.t;if(me.b[arm]!==A){g.visible=false;return false}A.visible=false;const sh=shoulder(K,me,arm);let i=0;while(i<ks.length-2&&t>=ks[i+1][0])i++;
   const [t0,ka]=ks[i],[t1,kb]=ks[i+1],q=clamp01((t-t0)/Math.max(1e-3,t1-t0)),p=P(ka,e).lerp(P(kb,e),o.lin?q:ease(q));
@@ -396,7 +394,7 @@ MV.gear3=(K,me,foe)=>{const A=me.b.aR;hold(K,me,{twist:.3,aR:-1.6,aRz:.35,aRf:-2
  let black=false;K.at(.5,()=>{const g=rubber(K,me,'aR',{r:.07,keys:[[0,'rest'],[.35,()=>shoulder(K,me,'aR').add(K.V(0,.9,-K.toward(me)*.5))],[.7,()=>behind(K,me,'aR',1.6,.5)],[.9,()=>K.chest(foe).add(K.V(0,.2,0))],[1.2,()=>K.chest(foe).add(K.V(0,.2,0))],[1.6,'rest']],
   rs:t=>t<.3?1+t/.3*3.2:t<1.35?4.2:Math.max(1,4.2-(t-1.35)/.25*3.2),fs:t=>t<.3?1+t/.3*4.5:t<1.35?5.5:Math.max(1,5.5-(t-1.35)/.25*4.5),hit:.9,
   onHit:p=>{K.impact(.22,3.2);K.knock(foe,3,1.2,2);K.ring(p,0xffffff,2.8,.45,.6);K.scorch(foe.pos,1.5,0x2a2018,.55,6);K.dust(foe.pos,14,.32);K.flatRing(foe.pos.clone().setY(.17),0xd8c8a8,3,.5,.6)}});
-  K.at(.42,()=>{black=true;g.children[0].material=g.children[2].material=K.M(HAKI);K.impact(.03,.8);K.ring(g.children[2].position,0x2a2238,1.4,.4,.6)})});
+  K.at(.42,()=>{black=true;g.children[0].material=K.M(HAKI);g.children[2].children[0].geometry.dispose();g.children[2].children[0].geometry=S3.kit.fist(K,HAKI,0x3a3148).children[0].geometry;K.impact(.03,.8);K.ring(g.children[2].position,0x2a2238,1.4,.4,.6)})});
  K.at(.7,()=>hold(K,me,{twist:.7,aL:-1,aLf:-.4,crouch:.14,lean:-.1,lLz:-.3,lRz:.3},.6));K.at(1.28,()=>hold(K,me,{twist:-.4,crouch:.2,lean:.2,aL:.3,lLz:-.3,lRz:.3},.9));return 1.4};
 
 // Gear Fourth (wiki: he bites his forearm and blows air into his muscles, then coats his body with haki and steams;
@@ -476,7 +474,7 @@ MV.crew_rally=(K,me)=>{S3.tj.body(K,me,[[.2,{crouch:.15,lean:.1}],[.4,{lean:-.2,
 MV.nami=(K,me,foe)=>{const spot=side(K,me,1.25,.35);const p=foe.pos.clone();let cl=null;
  friend(K,me,'nami',spot,1.6,(n,t)=>{n.b.aR.rotation.x=-1.4;n.b.aR.rotation.y=t*14});
  K.at(.55,()=>{cl=K.group();for(let i=0;i<6;i++){const c=K.ball(.22+Math.random()*.1,0x4a4a5a,(i-2.5)*.22,Math.random()*.15,(Math.random()-.5)*.3,1);c.castShadow=false;cl.add(c)}
-  K.add(cl,(e)=>{const k=Math.min(1,e.t/.5);cl.position.copy(K.chest(me)).lerp(p.clone().add(K.V(0,2.4,0)),k);cl.scale.setScalar(.4+k*.8);if(e.t>1.3)cl.scale.multiplyScalar(Math.max(.01,1-(e.t-1.3)/.4));return e.t<1.7})});
+  K.add(cl,(e)=>{const k=Math.min(1,e.t/.5);cl.position.copy(K.chest(me)).lerp(p.clone().add(K.V(0,(foe.h||1.8)+.95,0)),k);cl.scale.setScalar(.4+k*.8);if(e.t>1.3)cl.scale.multiplyScalar(Math.max(.01,1-(e.t-1.3)/.4));return e.t<1.7})});
  K.lamp(0xfff07a,(e)=>e.t<1.8&&[p.clone().add(K.V(0,1.2,0)),e.t<1.25?0:Math.max(0,1-(e.t-1.25)/.5)],2.4);
  K.at(1.25,()=>{for(const dx of [0,.25]){const b=lightning(K,p.clone().add(K.V(dx,2.3,0)),K.chest(foe).add(K.V(dx*.3,0,0)),0xfff07a,7,.09);K.add(b,(e)=>e.t<.2)}K.impact(.1,1.6);K.knock(foe,.6,.4);K.scorch(p,.6,0x2a2a2a,.5,5);K.pose(foe,{aL:.6,aR:.6,lean:-.2},.5)});return 1.25};
 // Usopp, Pop Green: Usopp, crouched far back by Luffy's side, draws his huge Kabuto slingshot and fires a seed in a long

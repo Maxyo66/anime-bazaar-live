@@ -25,8 +25,7 @@ const coin=K=>{const c=K.cyl(.13,.13,.035,0xf0c858,0,0,0,10);c.castShadow=false;
 function crackle(K,me,dur=.6,col=EL,r=.6){const o0=me.o;K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.5)zap(K,me.pos.clone().add(K.V(0,.4+Math.random()*1.0,0)),r*.7,1,Math.random()<.5?col:WHITE,.12);return e.t<dur})}
 const bangs=(K,me)=>{me.o.updateMatrixWorld(true);return me.b.head.localToWorld(K.V(0,.3,.12))};
 // a forked bolt that flickers for life seconds
-function strike(K,a,b,col=EL,w=.08,life=.25,forks=2){for(let i=0;i<=forks;i++){const g=i?bolt(K,a.clone().lerp(b,.3+Math.random()*.4),b.clone().add(K.V((Math.random()-.5)*.8,(Math.random()-.5)*.6,(Math.random()-.5)*.8)),i%2?WHITE:col,5,w*.6):bolt(K,a,b,col,8,w);
-  g.traverse(m=>{if(m.isMesh)m.castShadow=false});K.add(g,(e)=>{g.visible=Math.sin(e.t*80+i)>-.4;return e.t<life})}}
+function strike(K,a,b,col=EL,w=.08,life=.25,forks=2){S3.kit.bolt(K,a,b,Math.max(.22,life*1.25),{w:w*1.5,col:col===WHITE?0xc8ecff:col,core:0xffffff,forks:Math.min(5,forks+1),jag:.2})}
 const shocked=(K,foe,d=.5)=>{const c=K.chest(foe);zap(K,c,.6,6,EL,.16);K.ring(c,EL,.5,.2,.6);K.pose(foe,{lean:-.15,look:-.2},d)};
 const leave=(K,n,me,t0,d=.7)=>{K.at(t0,()=>{if(!n.o.parent)return;n.pose={...REST};const a=n.o.position.clone().setY(0),b=a.clone().add(a.clone().sub(me.pos).setY(0).normalize().multiplyScalar(3.2));bye(K,n,a,b,0,d)})};
 const hold=(K,me,d)=>{me.flags.hold=K.now()+d};
@@ -352,9 +351,9 @@ MV.electro_bolt=(K,me,foe)=>{const o0=me.o;hold(K,me,1.0);swing(K,me,[[0,REST],[
 // of the sky onto the enemy, splitting into a crown of branches as it hits
 MV.billion_volts=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.075,lean:-.05,lL:-.15,lR:.15}],[1.3,{crouch:.085,lean:.1,lL:-.22,lR:.2}],[1.7,{lean:.05}],[2.0,{}]],{own:true});const o0=me.o;hold(K,me,2.0);
  swing(K,me,[[0,REST],[.35,{aR:-.5,aRz:1.0,aRf:-.2,aL:-.5,aLz:-1.0,aLf:-.2,look:-.2,lean:-.08}],[1.0,{aR:-.6,aRz:1.1,aRf:-.2,aL:-.6,aLz:-1.1,aLf:-.2,look:-.25,lean:-.1}],[1.15,{aR:-2.8,aRz:.2,aRf:-.1,aL:-.4,aLz:-.6,look:-.3}],[1.3,{aR:-1.2,aRz:-.1,aRf:-.1,lean:.15,look:0},'out'],[1.8,REST]],{hold:.05,rate:26});
- K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.8){const a=me.pos.clone().add(K.V((Math.random()-.5)*2.4,Math.random()*2.6,(Math.random()-.5)*2.4));strike(K,K.chest(me),a,Math.random()<.5?EL:WHITE,.08,.12,1)}return e.t<.95}));
+ K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;return e.t<.95}));
  K.lamp(0x8ac8ff,(e)=>e.t<2&&[K.chest(me),e.t<.3?0:e.t<1.2?Math.min(.4,(e.t-.3)*.6):Math.max(0,.4-(e.t-1.2)*.5)],.45);
- K.at(1.3,()=>{if(me.o!==o0)return;const tp=K.chest(foe),sky=tp.clone().add(K.V(-.4,5,0));strike(K,sky,foe.pos.clone().setY(.1),EL,.28,.45,6);strike(K,sky,tp,WHITE,.14,.35,3);beam(K,sky,foe.pos.clone().setY(0),.22,0x9adcff,.3,WHITE);K.impact(.2,3.2);K.knock(foe,1.4,.6,.6);shocked(K,foe,.6);K.flatRing(foe.pos.clone().setY(.08),EL,1.8,.4,.7);K.scorch(foe.pos.clone().setY(.03),1.0);
+ K.at(1.3,()=>{if(me.o!==o0)return;const tp=K.chest(foe),sky=tp.clone().add(K.V(-.4,5,0));strike(K,sky,foe.pos.clone().setY(.1),EL,.28,.45,6);strike(K,sky,tp,WHITE,.14,.35,3);K.impact(.2,3.2);K.knock(foe,1.4,.6,.6);shocked(K,foe,.6);K.flatRing(foe.pos.clone().setY(.08),EL,1.8,.4,.7);K.scorch(foe.pos.clone().setY(.03),1.0);
   K.lamp(0xc8e8ff,(e)=>e.t<.6&&[tp,Math.max(0,.6-e.t)],.6)});return 1.3};
 
 // Lightning Spear (the card: Misaka's arm flung out straight, a spear of lightning leaving her fingers): she snaps her
@@ -362,14 +361,14 @@ MV.billion_volts=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.075,lean:-.05,lL:-.1
 // with static
 MV.lightning_spear=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.3);
  swing(K,me,[[0,REST],[.25,{aL:-.6,aLz:-.8,aLf:-1.3,twist:.45,look:.1}],[.42,{aL:-1.57,aLz:-.1,aLf:0,twist:-.4,lean:.08},'out'],[.9,{aL:-1.57,aLz:-.1,aLf:0,twist:-.4}],[1.2,REST]],{hold:.05,rate:32});
- K.at(.42,()=>{if(me.o!==o0)return;const a=K.hand(me,'aL'),b2=K.chest(foe).addScaledVector(f,.5);beam(K,a,b2,.14,EL2,.4,WHITE);for(let i=0;i<3;i++)K.at(i*.06,()=>strike(K,a,b2,i%2?WHITE:EL,.09,.14,2));
+ K.at(.42,()=>{if(me.o!==o0)return;const a=K.hand(me,'aL'),b2=K.chest(foe).addScaledVector(f,.5);
   const tip=K.cone(.22,.7,WHITE,0,0,0,4);tip.castShadow=false;tip.material=K.BM(0xe8f6ff,.9);tip.position.copy(K.chest(foe));tip.lookAt(b2);tip.rotateX(Math.PI/2);K.add(tip,(e)=>{tip.material.opacity=.9*(1-e.t/.3);return e.t<.3});
   K.impact(.1,2);K.knock(foe,.6,.1);K.flag(foe,'hold',.7);foe.vel.set(0,0,0);K.pose(foe,{lean:-.2,look:-.3,aR:-.3,aRz:.6,aL:-.3,aLz:-.6},.7);crackle(K,foe,.7,EL,.6)});return .42};
 
 // Iron Sand Sword (the card: Misaka leaping at Accelerator, a long black blade of iron sand swinging from her hand):
 // she sweeps a hand over the ground and black iron sand streams up into her fist, forming a long buzzing blade that
 // whips out in a long arc through the enemy - then the sand collapses into a dark wall in front of her
-MV.iron_sand=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.9);S3.dn.runTo&&S3.dn.runTo(K,me,spotBy(K,me,foe,2.1),.05,.25,1.7);K.at(1.4,()=>{if(me.o===o0)K.hop(me,me.home.clone(),0,.3,.35)});const seg=[];const N=16;const blade=K.group();for(let i=0;i<N;i++){const s=K.box(.13,.13,.2,i%2?0x1a1a20:0x2a2a32,0,0,0);s.castShadow=false;blade.add(s);seg.push(s)}blade.visible=false;
+MV.iron_sand=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.9);S3.dn.runTo&&S3.dn.runTo(K,me,spotBy(K,me,foe,2.1),.05,.25,1.7);K.at(1.4,()=>{if(me.o===o0)K.hop(me,me.home.clone(),0,.3,.35)});const seg=[];const N=16;const blade=K.group();for(let i=0;i<N;i++){const s=K.box(.05,.05,.2,0x121218,0,0,0);s.castShadow=false;blade.add(s);seg.push(s)}blade.visible=false;
  swing(K,me,[[0,REST],[.3,{aR:-.3,aRz:.3,aRf:-.2,crouch:.095,lean:.33,look:.3}],[.65,{aR:-2.5,aRz:.6,aRf:-.3,crouch:.05,lean:-.05,twist:.4}],[.85,{aR:-1.2,aRz:-.7,aRf:-.1,twist:-.5,lean:.2,crouch:.12},'out'],[1.3,{aR:-.8,aRz:-.4,aRf:-.4,twist:-.2}],[1.7,REST]],{hold:.05,rate:28});
  K.at(.2,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.8){const a=me.pos.clone().addScaledVector(f,.4).add(K.V((Math.random()-.5)*.8,.05,(Math.random()-.5)*.8));const s=fxBox(K,.05,.05,.05,0x1a1a20,.95);s.position.copy(a);K.add(s,(e2)=>{s.position.lerp(K.hand(me,'aR'),.25);return e2.t<.3})}return e.t<.4}));
  K.at(.45,()=>{blade.visible=true;K.add(blade,(e)=>{if(me.o!==o0)return false;me.o.updateMatrixWorld(true);const h=K.hand(me,'aR');const fa=me.b.aRf;const dir=fa.localToWorld(K.V(0,-1,0)).sub(fa.localToWorld(K.V(0,0,0))).normalize();

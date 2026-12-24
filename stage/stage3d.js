@@ -52,7 +52,11 @@ S3.mount=function(el,cfg){
  try{lookSetup(st);rimSweep(st);lookAim(st)}catch(e){console.warn('stage look',e)}
  try{warmUp(st)}catch(e){console.warn('stage warm-up',e)}
  // a true giant on the stage (UMA Autumn...): the camera pulls back so its whole body fits, keeping real proportions
- st.gz=Math.max(1,...['a','b'].map(k=>((st.f[k].def&&st.f[k].def.height)||1.8)/5.6));if(st.gz>1)size();
+ st.gz=Math.max(1,...['a','b'].map(k=>{const d=st.f[k].def;return d&&d.top?1:((d&&d.height)||1.8)/5.6}));
+ // a Titan standing at the far side reaches higher up the picture than one at the near side: widen and raise the view
+ // just enough that its head (def.top) and the feet of the fighter in front of it are both inside the frame
+ if(['a','b'].some(k=>st.f[k].def&&st.f[k].def.top)){const up=(f,y)=>.866*y-.354*f.home.z,F=[st.f.a,st.f.b],hi=Math.max(...F.map(f=>.866*((f.def&&f.def.top)||(f.h||1.8)*1.1)-.354*Math.min(f.home.z,f.def&&f.def.top?-1:9)))+.3,lo=Math.min(...F.map(f=>up(f,0)))-.4;st.gz=Math.max(st.gz,(hi-lo)/6.1);st.cyUp=Math.max(0,(hi+lo)/2-S3.CAMY*st.gz)}
+ if(st.gz>1)size();
  // set dressing for each fighter's finisher (a wall to be smashed through, a tree, a pillar...): it stands on the stage
  // from the start of the fight, so nothing pops into being when the finisher runs (stage/finishers.js S3.finSet)
  if(S3.finSet)for(const k of ['a','b']){const me=st.f[k],foe=st.f[k==='a'?'b':'a'];const fs=S3.finSet[me.fig]||S3.finSet[String(me.fig).split('_')[0]];if(fs)try{me.finProp=fs(K,me,foe)}catch(e){console.warn('stage finSet',e)}}
@@ -93,7 +97,7 @@ function dragCam(s){const cv=s.cv;cv.style.cursor='grab';cv.style.touchAction='p
  cv.addEventListener('dblclick',()=>{if(st!==s||s.finLock)return;Object.assign(S3.view,VIEW0);aimCam(s);save()})}
 S3.aimCam=()=>{if(st)aimCam(st)};S3.sizeCam=()=>{if(st)size()};S3.VIEW0=VIEW0;
 S3.resetView=()=>{Object.assign(S3.view,VIEW0);try{localStorage.removeItem('ab_s3view')}catch(e){}if(st)aimCam(st)};
-S3.unmount=function(){if(!st)return;const s=st;st=null;cancelAnimationFrame(s.raf);s.ro.disconnect();s.io.disconnect();document.removeEventListener('visibilitychange',s.onVis);
+S3.unmount=function(){if(!st)return;const s=st;st=null;if(S3.clipUndo)S3.clipUndo();cancelAnimationFrame(s.raf);s.ro.disconnect();s.io.disconnect();document.removeEventListener('visibilitychange',s.onVis);
  s.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ML=Array.isArray(o.material)?o.material:[o.material];for(const q of ML)if(!Object.values(s.mats).includes(q))q.dispose()}});
  for(const m of Object.values(s.mats))m.dispose();for(const m of s.warm||[])m.dispose();s.grad.dispose();if(s.post){s.post.rt.dispose();s.post.q.geometry.dispose();s.post.q.material.dispose()}s.R.dispose();s.cv.remove();s.pops.remove()};
 function wake(){if(!st)return;const want=st.vis&&!document.hidden;if(want&&!st.run){st.run=true;st.last=performance.now();st.raf=requestAnimationFrame(frame)}else if(!want)st.run=false}
@@ -107,7 +111,7 @@ function size(){if(!st)return;const W=st.el.clientWidth,H=st.el.clientHeight;if(
  const gz=st.gz||1;let hh=3.05;const asp=fw/fh;if(hh*asp<4.6)hh=4.6/asp;hh*=gz;
  // the view's height offset moves in whole stage pixels from the original 1.95, so every figure keeps its old pixel grid
  // alignment (a part-pixel shift changes which fine parts land on a pixel: tests/stage_speckle.cjs)
- const c=st.cam,un=2*hh/Math.ceil(H/f0),oy=1.95*gz-Math.round((1.95-S3.CAMY)*gz/un)*un;c.left=-hh*asp;c.right=hh*asp;c.top=hh+oy;c.bottom=-hh+oy;c.updateProjectionMatrix();st.unit=un;st.W=W;st.H=H}
+ const c=st.cam,un=2*hh/Math.ceil(H/f0),oy=1.95*gz-Math.round((1.95-S3.CAMY)*gz/un)*un+Math.round((st.cyUp||0)/un)*un;c.left=-hh*asp;c.right=hh*asp;c.top=hh+oy;c.bottom=-hh+oy;c.updateProjectionMatrix();st.unit=un;st.W=W;st.H=H}
 // ---------- look (LOOK-1213, the owner 12-13: "implement these into the game where possible") ----------
 // Cheap lighting and game-feel layer on top of every arena, all in one place:
 //  - rim light: fighters get a bright edge on their shadow side, like the light line round anime characters, so they
@@ -334,6 +338,7 @@ function look2Step(s,dt){const U=s.LU,L=s.look;if(!L||!L.on)return;const FP=U.ab
 function warmUp(s){const T=s.T,g=new T.Group(),geo=new T.PlaneGeometry(.01,.01);const M=[new T.MeshBasicMaterial({color:0xffffff}),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}),
   new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,fog:false,depthWrite:false}),new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true}),
   new T.MeshLambertMaterial({color:0xffffff}),new T.MeshToonMaterial({color:0xffffff,gradientMap:s.grad,transparent:true,opacity:.6})];
+ if(S3.kitWarm)M.push(...S3.kitWarm());
  for(const m of M)g.add(new T.Mesh(geo,m));const pm=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true}),lm=new T.LineBasicMaterial({color:0xffffff,transparent:true});g.add(new T.Points(geo,pm),new T.Line(geo,lm));M.push(pm,lm);
  g.position.set(0,-40,0);s.scene.add(g);s.R.compile(s.scene,s.cam);s.scene.remove(g);geo.dispose();s.warm=M}
 // the arena's sound for index.html: floor surface (landing thuds), room size (reverb) and ambience
@@ -677,7 +682,7 @@ function sepStep(s){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const fre
  // Stands punch from up close but never stand inside a body either
  for(const n of s.fxRoot.children){const u=n.userData;if(!u||!u.stand||!n.visible)continue;const hn=u.h||1.8;for(const F of [A,B]){if(!F.o.visible||F.flags.gone||(F.flags.touch&&F.flags.touch>s.t))continue;const hf=F.h||1.8;
   const tn=torsoW(n,u.b,hn,_tsN),tf=torsoW(F.o,F.b,hf,_tsA);if(tn&&tf){const ex=tn.x-tf.x,ez=tn.z-tf.z,e=Math.hypot(ex,ez),Rt=.34*(hn+hf)/3.6;if(e<Rt&&e>1e-4){n.position.x+=ex*(Rt-e)/e;n.position.z+=ez*(Rt-e)/e}}}}}
-function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
+function step(dt){const s=st;s.t+=dt;if(S3.clipUndo)S3.clipUndo();if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
  for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);s.rd=t.rd||1;try{t.fn()}catch(e){console.warn('stage timer',e)}s.rd=1}
  for(const k of ['a','b'])fighterStep(s.f[k],dt);
@@ -716,6 +721,8 @@ function step(dt){const s=st;s.t+=dt;if(!s.rm)for(const a of s.AMB)a(s.t,dt);
    if(f._rt>.3&&gap>.02&&(gap<.4*Math.max(1,f.o.scale.y||1)||(f._lift||0)>.02)){const dy=Math.min(gap-.0,Math.max(.004,gap*.25),gap<.4*Math.max(1,f.o.scale.y||1)?9:f._lift);f._lift=Math.max(0,(f._lift||0)-dy);P.y-=dy;if(f.pos)f.pos.y=P.y;f.o.updateMatrixWorld(true)}(f._rp||(f._rp=P.clone())).copy(P)}}
  // held props tip up out of the floor last, once the body and its arms have settled for this frame (stage/sword.js)
  if(window.STAGE3D.propBody)for(const k of ['a','b'])window.STAGE3D.propBody(s.f[k]);if(window.STAGE3D.propFloor)for(const k of ['a','b'])window.STAGE3D.propFloor(s.f[k]);
+ // CLIP-1223: swords, arms and clothes against the wearer's own body, for fighters and friends alike (stage/clip.js)
+ if(S3.clipStep)S3.clipStep(s);
  for(let i=s.POPS.length-1;i>=0;i--){const p=s.POPS[i];if(p.wait>0){p.wait-=dt;continue}p.t+=dt;p.vy-=6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.t>1.05){p.el.remove();s.POPS.splice(i,1)}}
  if(s.tick)s.tick(dt,s.t)}
 function disposeTree(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){const ML=Array.isArray(x.material)?x.material:[x.material];for(const q of ML)if(q.userData.own)q.dispose()}})}
@@ -796,7 +803,7 @@ function addNeck(K,o){despeck(o);if(!o.userData.unlip){o.userData.unlip=1;unlip(
  const fw=(fb.max.x-fb.min.x)*face.scale.x,fd=(fb.max.z-fb.min.z)*face.scale.z,nw=Math.min(.16,Math.max(.07,fw*.38)),nd=Math.min(.15,Math.max(.065,fd*.36));
  const n=K.box(nw,gap+.05,nd,face.material.color.getHex(),b.head.position.x,mid,b.head.position.z+face.position.z-.01);n.castShadow=true;b.body.add(n);b.neck=n}
 S3.addNeck=addNeck;
-function setFig(K,f,fig){const old=f.o;const def=S3.figs[fig]||S3.figs._missing;const o=def.build(K);{const SD=f.skin&&S3.skins&&S3.skins[f.skin];if(SD&&SD.mod&&(SD.on||SD.base)===fig)try{SD.mod(K,o,o.userData.b||{})}catch(e){console.warn('stage skin',f.skin,e)}}addNeck(K,o);o.userData.fighter=1;o.traverse(m=>{if(m.isMesh){m.receiveShadow=false;
+function setFig(K,f,fig){const old=f.o;const def=S3.figs[fig]||S3.figs._missing;const o=def.build(K);{const SD=f.skin&&S3.skins&&S3.skins[f.skin];if(SD&&SD.mod&&(SD.on||SD.base)===fig)try{S3.figBuild=(S3.figBuild||0)+1;try{SD.mod(K,o,o.userData.b||{})}finally{S3.figBuild--}}catch(e){console.warn('stage skin',f.skin,e)}}addNeck(K,o);o.userData.fighter=1;o.traverse(m=>{if(m.isMesh){m.receiveShadow=false;
   // only parts big enough to show in the shadow cast one (eyes, buttons, studs, hair tips and trim drew a second time in the
   // shadow pass for nothing: a detailed fighter has hundreds of them, which is what dropped the frame rate on busy stages)
   const gm=m.geometry;if(gm&&!gm.boundingSphere)gm.computeBoundingSphere();const sc=Math.max(m.scale.x,m.scale.y,m.scale.z);m.castShadow=!gm||!gm.boundingSphere||gm.boundingSphere.radius*sc>.07}});
@@ -1084,6 +1091,7 @@ function makeK(s){const T=s.T;const K={T,s};
  K.lamp=(col,upd,peak=2.2)=>{const L=s.lamps.reduce((a,b)=>a.until<=b.until?a:b);const c=new T.Color(col);L.until=Infinity;L.c=c;L.k=0;
   K.add(K.group(),(e)=>{const r=upd(e);if(!r){L.l.intensity=0;L.k=0;L.until=s.t;return false}L.l.position.copy(r[0]);L.l.color.copy(c);L.k=Math.max(0,Math.min(1,r[1]));L.l.intensity=peak*L.k;return true})};
  K.fly=(o,from,to,dur,arc=0,onHit)=>{let hit=false;K.add(o,(e)=>{const k=Math.min(1,e.t/dur);o.position.lerpVectors(from,to,k);o.position.y+=Math.sin(k*Math.PI)*arc;if(k>=1&&!hit){hit=true;onHit&&onHit();return false}return true})};
+ if(S3.kitK)S3.kitK(K,s); // FXKIT-1223: anime-style energy, rings and auras (stage/fxkit.js)
  return K}
 // ---------- small reusable bits (each move still builds its own look) ----------
 function dustOff(P,v,rr){for(const k in st.f){const f=st.f[k];if(!f||!f.o||!f.o.visible||!f.pos)continue;const H=f.h||1.8;if(P.y>H*1.05)continue;const dx=P.x-f.pos.x,dz=P.z-f.pos.z,r=Math.hypot(dx,dz),R=.3*H/1.8+rr;if(r>=R)continue;const ux=r>1e-4?dx/r:Math.sign(v.x||1),uz=r>1e-4?dz/r:0;P.x=f.pos.x+ux*R;P.z=f.pos.z+uz*R;const vn=v.x*ux+v.z*uz;if(vn<0){v.x-=2*vn*ux;v.z-=2*vn*uz}}}
@@ -1092,7 +1100,7 @@ function dustPool(){const K=st.K,T=st.T;if(st.dustP&&st.dustP.im.parent)return s
  const L=[],M=new T.Matrix4(),Q=new T.Quaternion(),S=new T.Vector3(),c=new T.Color(),P={im,L,N};
  K.add(im,(e,dt)=>{dt=dt||.016;let n=0;for(let i=0;i<L.length;i++){const d=L[i];d.t+=dt;if(d.t>=.9)continue;d.v.y-=4*dt;d.p.addScaledVector(d.v,dt);if(d.p.y<.05){d.p.y=.05;d.v.multiplyScalar(.6)}dustOff(d.p,d.v,d.rr);const k=1-d.t/.9;S.setScalar(Math.max(.01,k*(1+d.t))*d.r);M.compose(d.p,Q,S);im.setMatrixAt(n,M);c.setHex(d.c);im.setColorAt(n,c);L[n++]=d}
   L.length=n;im.count=n;im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true;return true});st.dustP=P;return P}
-function dust(p,n=6,sz=.25,col=0xcab79a,spread=.6){const K=st.K,T=st.T;const DP=st.K&&st.fxRoot?dustPool():null;for(let i=0;i<n;i++){
+function dust(p,n=6,sz=.25,col=0xcab79a,spread=.6){if(sz>.55){spread=Math.max(spread,sz*.9);sz=.42}const K=st.K,T=st.T;const DP=st.K&&st.fxRoot?dustPool():null;for(let i=0;i<n;i++){
  if(DP&&DP.L.length<DP.N){DP.L.push({p:p.clone().add(K.V((Math.random()-.5)*spread,Math.random()*.2,(Math.random()-.5)*spread)),v:K.V((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2),r:sz*(.6+Math.random()*.6),rr:sz*.6,c:col,t:0});continue}
  const m=new T.Mesh(new T.IcosahedronGeometry(sz*(.6+Math.random()*.6),0),K.M(col));
  m.position.copy(p).add(K.V((Math.random()-.5)*spread,Math.random()*.2,(Math.random()-.5)*spread));const v=K.V((Math.random()-.5)*2.2,1+Math.random()*1.5,(Math.random()-.5)*2.2);
@@ -1181,7 +1189,7 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  // in a few frames, which read as teleporting back and forth - the owner 12-14, Shinra vs Ichigo)
  else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);claim(hd+.01);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
  {const mt=S3.meta[id],m0=typeof mt==='function'?null:mt;if(!m0||m0.k!=='quick')me.act={id,at:s.t,land:s.t+md,end:s.t+Math.max(md+.3,((m0&&m0.len)||1.4)*.8)}} // TURNS-1219
- if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
+ if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];if(S3.pictured&&S3.pictured[id])try{S3.pictured[id](st.K,me,foe,typeof d==='number'?d:0,o)}catch(e){console.warn('stage picture',id,e)}startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
 // SHORTCAST-1220 (the owner 12-20 wants every card to cast, in order; a 2x/4x fight fires cards faster than full animations
 // can be acted out one at a time): at 2x/4x a card that would have to wait its turn plays a short cast instead of
 // queueing (or, before, being skipped): the caster throws a quick gesture and a bolt in the card's colour hits the foe
@@ -1249,7 +1257,7 @@ me.lastUse={id,at:s.t,land:start+(m.d||0)};(me.playing||(me.playing={}))[id]={en
 function hitting(s,me,foe){const a=foe&&foe.act;if(!a||s.t>=a.end||foe.flags.gone)return false;return s.t<a.land+.15||s.t-(me.hitAt||-9)<.3||s.t-(s.impactAt||-9)<.3}
 // is a figure of one of these characters on stage now? (figure builds are tagged with their name: tagFigs)
 function helperOut(s,chars){for(const R of [s.scene,s.fxRoot])if(R)for(const o of R.children){const n=o.userData&&o.userData.figName;if(n&&o.visible!==false&&chars.includes(n.replace(/\d+$/,'')))return true}return false}
-function tagFigs(){for(const k in S3.figs){const d=S3.figs[k];if(!d||d.__tag||typeof d.build!=='function')continue;const b0=d.build;d.build=function(...a){const o=b0.apply(this,a);if(o&&o.userData)o.userData.figName=k;return o};d.__tag=1}}
+function tagFigs(){for(const k in S3.figs){const d=S3.figs[k];if(!d||d.__tag||typeof d.build!=='function')continue;const b0=d.build;d.build=function(...a){S3.figBuild=(S3.figBuild||0)+1;try{const o=b0.apply(this,a);if(o&&o.userData)o.userData.figName=k;return o}finally{S3.figBuild--}};d.__tag=1}}
 function gate(s,mv,me,foe,o,id,until,start){if(s.winAt!=null)return; // the fight is won: queued cards stop (the finisher plays)
  // ORDER-1220: waits while the other fighter's move is still hitting, and while this fighter's own earlier card is still
  // being acted out (a card ahead of it in the queue that started late); past the wait limit it plays anyway, never skipped

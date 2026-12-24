@@ -230,7 +230,7 @@ MV.alch_cannon=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+2.4;
  const lift=(e)=>{if(me.o!==o0)return;const y=Math.max(0,cy+TOP);me.pos.y=y;me.vel.set(0,0,0);me.o.position.y=y};
  K.at(.36,()=>{const a=palm(K,me);zap(K,a,.6,7);K.flatRing(base.clone().setY(.1),ALC,1.6,.35,.6);
   K.add(cn,(e)=>{const t=e.t;cy=t<.55?-H*(1-ease(t/.55)):t<1.4?0:-H*1.08*ease(clamp01((t-1.4)/.45));cn.position.y=cy;lift(e);
-   if(t<.55&&Math.random()<.5){K.dust(base.clone().add(K.V((Math.random()-.5)*2,0,(Math.random()-.5)*2)).setY(.05),1,.3,0xa09888,.8);K.impact(.01,.6)}
+   if(t<.55&&Math.random()<.5){K.dust(base.clone().add(K.V((Math.random()-.5)*2,0,(Math.random()-.5)*2)).setY(.05),1,.3,0xa09888,.8);K.impact(0,.6)}
    if(t>1.4&&t<1.85&&Math.random()<.4)K.dust(base.clone().setY(.05),1,.3,0xa09888,.8);if(t>=1.85){me.pos.y=0;return false}return true})});
  K.at(.36,()=>{K.add(K.group(),(e)=>{if(me.o!==o0)return false;bar.rotation.x=e.t<.6?-.65:lerp(-.65,-.35,ease(clamp01((e.t-.6)/.3)));return e.t<.9})});
  const muzzle=()=>{cn.updateMatrixWorld(true);return bar.localToWorld(K.V(0,0,1.1))};
@@ -301,7 +301,7 @@ MV.automail=(K,me,foe)=>{me.flags.hold=K.now()+1.0;const o0=me.o,f=fwd(K,me);con
 // prongs): clap, palm to the ground, the spear rises beside his hand; he pulls it free, spins it once over his head,
 // then lunges and drives it into the enemy
 MV.alchemy_lance=(K,me,foe)=>{me.flags.hold=K.now()+1.3;const o0=me.o,f=fwd(K,me);const sp=K.group(K.cyl(.035,.035,1.7,0x9a9a96,0,0,0,6),K.cone(.08,.32,0xc8ccd4,0,1.0,0,4),K.box(.3,.05,.05,0xc8ccd4,0,.82,0),K.cone(.04,.14,0xc8ccd4,-.16,.88,0,4),K.cone(.04,.14,0xc8ccd4,.16,.88,0,4),K.box(.09,.09,.09,0x6a6a66,0,-.86,0));
- sp.children.forEach(m=>m.castShadow=false);
+ sp.children.forEach(m=>m.castShadow=false);sp.scale.set(1.9,1.35,1.9);
  swing(K,me,[[0,PRE],[.12,CLAP],[.22,CLAP],[.36,{crouch:.45,lean:.5,aR:-.6,aRz:.2,aRf:-.2,aL:-.3,look:-.2}],[.55,{crouch:0,lean:0,aR:-2.9,aRz:.1,aRf:0,aL:-.4,look:.1}],[.85,{aR:-2.9,aRf:0}],[.95,{aR:-.9,aRz:.1,aRf:-1.4,aL:-1.1,aLz:.3,aLf:-.6,lean:.1,twist:.4}],[1.08,{aR:-1.5,aRz:0,aRf:0,aL:-1.4,aLf:-.2,lean:.45,crouch:.25,twist:-.1}],[1.35,UP]],{hold:.05});clapAt(K,me,.12);
  const gp=me.pos.clone().addScaledVector(K.V(f.z,0,-f.x),.35).addScaledVector(f,.3);
  K.at(.36,()=>{zap(K,gp.clone().setY(.08),.35,4);sp.position.copy(gp).setY(-.8);sp.quaternion.identity();K.add(sp,(e)=>{if(me.o!==o0)return false;
@@ -388,10 +388,7 @@ MV.flame_snap=(K,me,foe)=>{const {n,spot,ent}=royIn(K,me,foe);
  K.at(.4,()=>{n.pose={aR:-1.5,aRz:-.15,aRf:-.35,aL:-.15,look:.05}});K.at(.58,()=>{n.rate=40;n.pose={aR:-1.52,aRz:-.15,aRf:-.05,aL:-.15,look:.05}});
  K.at(.6,()=>{const a=fingers(K,n),b=K.chest(foe);zap(K,a,.12,3,0xffd040,.08);const sk=K.glow(.07,0xfff0a0,1);sk.castShadow=false;sk.position.copy(a);
   K.add(sk,(e)=>{const k=clamp01(e.t/.12);sk.position.lerpVectors(a,b,k);const t=fxBox(K,.035,.035,.035,0xffc040,1);t.position.copy(sk.position);K.add(t,(e2)=>{t.material.opacity=1-e2.t/.18;return e2.t<.18});return k<1})});
- const fire=K.group(),T=K.T,geo=new T.IcosahedronGeometry(1,1);const LAY=[[1,0xb8280e,.55],[.8,0xff6a14,.85],[.55,0xffc838,.95],[.3,0xfff0a0,1]];const B=[];
- for(let i=0;i<7;i++){const g=K.group();for(const [k,c,o] of LAY){const m=new T.Mesh(geo,K.BM(c,o));m.castShadow=false;m.material.depthWrite=k<.6;m.scale.setScalar(k);g.add(m)}const a=i/7*Math.PI*2;g.userData.d=i?K.V(Math.cos(a)*.45,.2+Math.random()*.5,Math.sin(a)*.45):K.V(0,.4,0);fire.add(g);B.push(g)}
- K.at(.73,()=>{K.add(fire,(e)=>{fire.position.copy(foe.pos).add(K.V(0,.7,0));const s=e.t<.15?.2+ease(e.t/.15)*.9:1.1+e.t*.2;B.forEach((g,i)=>{g.position.copy(g.userData.d).multiplyScalar(.5*s*(1+e.t*.5));g.position.y+=e.t*1.0;g.scale.setScalar((i?.6:.8)*s*(1+Math.sin(e.t*18+i)*.07));const f=e.t>.45?Math.max(0,1-(e.t-.45)/.35):1;g.children.forEach((m,q)=>m.material.opacity=[.55,.85,.95,1][q]*Math.pow(f,1+q))});
-   if(e.t>.3&&Math.random()<.5){const sm=new T.Mesh(geo,K.BM(0x3a2a26,.5));sm.castShadow=false;sm.material.depthWrite=false;sm.position.copy(fire.position).add(K.V((Math.random()-.5)*.8,1+e.t,(Math.random()-.5)*.8));sm.scale.setScalar(.3);K.add(sm,(e2,dt)=>{sm.position.y+=dt*1.2;sm.scale.multiplyScalar(1+dt);sm.material.opacity=.5*(1-e2.t/.9);return e2.t<.9})}return e.t<.8});
+ K.at(.73,()=>{
   K.impact(.14,2.4);K.knock(foe,1.0,.3);K.ring(K.chest(foe),0xffa040,1.6,.3,.6);K.scorch(foe.pos,1.1,0x2a1a10,.6,6);embers(K,K.chest(foe),12)});
  K.lamp(0xff8a2a,(e)=>e.t<1.7&&[K.chest(foe),e.t<.73?0:e.t<1.2?1.3:Math.max(0,1.3-(e.t-1.2)/.4*1.3)],1.6);
  K.at(1.2,()=>{n.rate=14;n.pose=Object.assign({},REST)});bye(K,n,spot,ent,1.3,.45);return .73};
@@ -405,7 +402,7 @@ MV.ignition_gloves=(K,me,foe)=>{const {n,spot,ent}=royIn(K,me,foe);
  K.at(.4,()=>K.add(c,(e)=>{if(!n.o.parent)return false;n.o.updateMatrixWorld(true);c.position.copy(n.b.aRf.localToWorld(K.V(0,-.42,-.075)));c.lookAt(K.s.cam.position);c.material.opacity=.35+.6*clamp01((e.t-.3)/.15);cr.material.opacity=c.material.opacity;c.scale.setScalar(1+Math.sin(e.t*12)*.12);return e.t<1.0}));
  K.at(.85,()=>{n.rate=34;n.pose={aR:-1.45,aRz:-.2,aRf:-.4,aL:-.2,look:.05}});K.at(.95,()=>{n.pose={aR:-1.5,aRz:-.25,aRf:-.1,aL:-.2,look:.05}});
  K.at(.97,()=>{const a=fingers(K,n);for(let i=0;i<4;i++)spray(K,a.clone(),i%2?0xffd040:0xff6a1a,.5);const fl=flameBody(K,.08,.24);fl.position.copy(a);fly(K,fl,a,K.chest(foe),.22,.35,()=>{fl.parent&&fl.parent.remove(fl)});K.add(K.group(),(e)=>{fl.userData.flick(e.t);return e.t<.22})});
- const fb=flameBody(K,.32,.85);K.at(1.19,()=>{K.add(fb,(e)=>{fb.position.copy(K.chest(foe)).add(K.V(0,-.3,0));fb.userData.flick(e.t);fb.scale.setScalar(e.t<.1?e.t/.1:Math.max(.01,1-(e.t-.4)/.25));return e.t<.65});K.knock(foe,.15,0);embers(K,K.chest(foe),5)});
+ K.at(1.19,()=>{K.knock(foe,.15,0);embers(K,K.chest(foe),5)});
  K.at(1.35,()=>{n.rate=14;n.pose=Object.assign({},REST)});bye(K,n,spot,ent,1.45,.45);return 1.19};
 
 // Roy Mustang (Brotherhood: the Flame Alchemist; a snap of the ignition glove and a long stream of fire snakes through
