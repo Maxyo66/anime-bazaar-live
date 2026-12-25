@@ -403,7 +403,7 @@ MV.gear3=(K,me,foe)=>{const A=me.b.aR;hold(K,me,{twist:.3,aR:-1.6,aRz:.35,aRf:-2
 // arm and fires King Kong Gun, a gigantic black fist. Afterwards he deflates, slumped and steaming, out of breath.
 MV.gear4=(K,me,foe)=>{const prev=me.fig==='luffy_g4'?'luffy':(me.fig==='luffy_g2'?'luffy':me.fig);hold(K,me,{twist:.2,aR:-1.45,aRz:.55,aRf:-1.55,aL:.1,look:.1,crouch:.08},.6);
  for(let i=0;i<4;i++)K.at(.25+i*.07,()=>steamPuff(K,K.head(me).add(K.V(0,-.1,K.toward(me)*.2)),0xf4f4ff,.07));
- K.at(.55,()=>{K.setFig(me,'luffy_g4');K.impact(.06,1.2);K.flatRing(me.pos.clone().setY(.17),0xd8c8a8,2.4,.5,.5);K.dust(me.pos,8,.26);me.hover=.35;me.flags.hold=K.now()+2;hold(K,me,{aL:-.5,aR:-.5,aLz:.5,aRz:-.5,aLf:-.6,aRf:-.6},.5)});
+ K.at(.55,()=>{K.setFig(me,'luffy_g4');K.impact(.06,1.2);K.flatRing(me.pos.clone().setY(.17),0xd8c8a8,2.4,.5,.5);K.dust(me.pos,8,.26);me.hover=.35;me.flags.hold=K.now()+2;hold(K,me,{aL:-.5,aR:-.5,aLz:-.5,aRz:.5,aLf:-.6,aRf:-.6},.5)});
  for(let i=0;i<10;i++)K.at(.6+i*.12,()=>steamPuff(K,me.pos.clone().add(K.V((Math.random()-.5)*.8,1.6+Math.random()*.4,(Math.random()-.5)*.6)),0xfff4ec,.14));
  K.add(K.group(),(e)=>{if(e.t>.6&&e.t<1.35)me.hover=.3+Math.abs(Math.sin(e.t*7))*.45;return e.t<1.35});
  K.at(1.05,()=>hold(K,me,{twist:.6,aR:.4,aRf:-1.9,aL:-.7,lean:-.1},.35));
@@ -530,7 +530,7 @@ MV.franky_beam=(K,me,foe)=>{
 // out behind him and untwists, flying forward spinning at the enemy, and finishes with a barrage of punches): Luffy
 // puffs up round, winds his body round and round, jets forward spinning on a blast of air, and keeps spinning by the
 // enemy throwing punches out wildly in every direction (the owner), many of them slamming into the enemy.
-MV.gomu_storm=(K,me,foe)=>{hold(K,me,{crouch:.1,aL:-.3,aR:-.3,aLz:1.1,aRz:-1.1},.8);
+MV.gomu_storm=(K,me,foe)=>{hold(K,me,{crouch:.1,aL:-.3,aR:-.3,aLz:-1.1,aRz:1.1},.8);
  balloon(K,me,.85,t=>t<.15?t/.15:t<.75?1:Math.max(0,1-(t-.75)/.08),1.45);
  K.add(K.group(),(e)=>{me.pose.twist=Math.min(e.t/.6,1)*2.1;return e.t<.72});me.flags.hold=K.now()+2.2;
  const home=me.pos.clone(),stop=foe.pos.clone().add(K.V(0,0,-K.toward(me)*1.1));

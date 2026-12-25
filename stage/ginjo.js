@@ -204,7 +204,7 @@ MV.ginjo_cross=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);const sp=spotBy(K,me,foe,1
 // around him): he lifts the sword out to the side and the green pressure swells up round him, then rolls out over
 // the ground in a wave that shoves the enemy back
 MV.ginjo_pressure=(K,me,foe)=>{const o0=me.o;me.flags.hold=K.now()+1.3;
- swing(K,me,[[0,{...G0}],[.3,{aR:-.3,aRz:-1.2,aRf:-.2,sw:-1.3,aL:-.3,aLz:1.0,aLf:-.3,look:.15,lean:-.1,crouch:.1}],[.9,{aR:-.35,aRz:-1.25,aL:-.35,aLz:1.05,look:.1}],[1.25,G0]],{hold:.1,rate:20});
+ swing(K,me,[[0,{...G0}],[.3,{aR:-.3,aRz:1.2,aRf:-.2,sw:-.35,aL:-.3,aLz:-1.0,aLf:-.3,look:.15,lean:-.1,crouch:.1}],[.9,{aR:-.35,aRz:1.25,aL:-.35,aLz:-1.05,look:.1}],[1.25,G0]],{hold:.1,rate:20});
  greenAura(K,me,.15,1.1,1.1);
  K.at(.5,()=>{if(me.o!==o0)return;const c=me.pos.clone().setY(.08);K.flatRing(c,GRN,3.2,.5,.65);K.flatRing(c,GRN2,2.4,.4,.5);K.impact(.08,1.6);K.dust(me.pos,12,.35,0x3a5a44,1.4)});
  K.at(.68,()=>{K.knock(foe,.9,0);K.pose(foe,{crouch:.3,lean:-.2,aR:-.6,aL:-.6},.5)});
@@ -287,15 +287,15 @@ MV.xc_boots=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,1.6,-1.6),spot=spotBy(K,m
  K.at(1.0,()=>{for(let i=0;i<10;i++){const s=fxBox(K,.04,.07,.04,SLD,1);s.material=K.M(SLD);const off=K.V((Math.random()-.5)*.36,.25+Math.random()*1.0,(Math.random()-.5)*.26),dl=i*.11;s.visible=false;
    K.add(s,(e,dt)=>{if(e.t<dl)return true;if(!s.visible){s.visible=true;s.position.copy(n.o.position).add(off)}s.position.y-=dt*(1.2+(e.t-dl)*6);return s.position.y>.04&&e.t-dl<.8})}});
  // the stamp: knee up, then down hard - cracks run out from the boot, rock chunks and dust jump up, a dark stain
- K.at(1.05,()=>swing(K,n,[[0,{crouch:.14,aR:-.3,aRz:-.4,aL:-.3,aLz:.4,lR:0,lRk:0,lean:0}],[.16,{lR:-1.15,lRk:1.35,crouch:.06,aR:-.55,aRz:-.55,aL:-.55,aLz:.55,lean:.05},'out'],[.22,{lR:-1.2,lRk:1.4}],[.3,{lR:-.05,lRk:.05,crouch:.24,lean:.12,aR:-.2,aRz:-.7,aL:-.2,aLz:.7},'in'],[.42,{lR:0,lRk:0,crouch:.2}]],{hold:.05,rate:30,release:false}));
+ K.at(1.05,()=>swing(K,n,[[0,{crouch:.14,aR:-.3,aRz:.4,aL:-.3,aLz:-.4,lR:0,lRk:0,lean:0}],[.16,{lR:-1.15,lRk:1.35,crouch:.06,aR:-.55,aRz:.55,aL:-.55,aLz:-.55,lean:.05},'out'],[.22,{lR:-1.2,lRk:1.4}],[.3,{lR:-.05,lRk:.05,crouch:.24,lean:.12,aR:-.2,aRz:.7,aL:-.2,aLz:-.7},'in'],[.42,{lR:0,lRk:0,crouch:.2}]],{hold:.05,rate:30,release:false}));
  K.at(1.35,()=>{const c=n.o.position.clone().setY(.03);K.impact(.05,1.2);K.dust(c,5,.11,0x5a4c3e,.8);K.scorch(c,.75,0x14100c,.55,4);
   for(let i=0;i<7;i++){const a=i/7*Math.PI*2+Math.random()*.4,L=.7+Math.random()*.6;const cr=fxBox(K,L,.012,.05,0x0e0c0a,1);cr.material=K.M(0x0e0c0a);cr.castShadow=false;cr.rotation.y=-a;cr.position.copy(c).add(K.V(Math.cos(a)*L/2,.02,Math.sin(a)*L/2));cr.scale.x=.01;
    K.add(cr,(e)=>{cr.scale.x=Math.min(1,e.t/.12);if(e.t>1.4)cr.scale.y=cr.scale.z=Math.max(.01,1-(e.t-1.4)/.4);return e.t<1.8})}
   for(let i=0;i<8;i++){const sz=.045+Math.random()*.05;const r=K.ball(sz,i%2?0x4a3e34:0x5e5044);r.position.copy(c).add(K.V((Math.random()-.5)*.9,.05,(Math.random()-.5)*.9));const v=K.V((Math.random()-.5)*2.0,1.8+Math.random()*1.8,(Math.random()-.5)*2.0);
    K.add(r,(e,dt)=>{v.y-=9.8*dt;r.position.addScaledVector(v,dt);r.rotation.x+=dt*5;r.rotation.z+=dt*4;if(r.position.y<sz){r.position.y=sz;v.multiplyScalar(.3);v.y=Math.abs(v.y)*.3}if(e.t>.6)r.scale.setScalar(Math.max(.01,1-(e.t-.6)/.25));return e.t<.85})}});
  // the kick: knee chambered high, then the leg drives out level with the enemy's chest; she leans back, arms out
- K.at(1.5,()=>{face(n,foe.pos);swing(K,n,[[0,{lR:0,lRk:0,crouch:.2,lean:.12,aR:-.2,aRz:-.7,aL:-.2,aLz:.7}],[.16,{lR:-1.55,lRk:1.75,crouch:.08,lean:-.08,twist:.1,aR:-.7,aRz:-.4,aRf:-1.0,aL:-.7,aLz:.4,aLf:-1.0},'out'],
-   [.26,{lR:-1.9,lRk:.05,lean:-.32,twist:.15,crouch:.1,aR:-.35,aRz:-.85,aRf:-.3,aL:-.6,aLz:.75,aLf:-.4},'in'],[.36,{lR:-1.88,lRk:.05,lean:-.34}],[.52,{lR:-1.0,lRk:1.2,lean:-.1,twist:.05,crouch:.12}],[.72,{lR:0,lRk:0,lean:0,twist:0,crouch:.1,aR:-.2,aRz:-.3,aRf:0,aL:-.2,aLz:.3,aLf:0}]],{hold:.08,rate:32})});
+ K.at(1.5,()=>{face(n,foe.pos);swing(K,n,[[0,{lR:0,lRk:0,crouch:.2,lean:.12,aR:-.2,aRz:.7,aL:-.2,aLz:-.7}],[.16,{lR:-1.55,lRk:1.75,crouch:.08,lean:-.08,twist:.1,aR:-.7,aRz:-.4,aRf:-1.0,aL:-.7,aLz:.4,aLf:-1.0},'out'],
+   [.26,{lR:-1.9,lRk:.05,lean:-.32,twist:.15,crouch:.1,aR:-.35,aRz:.85,aRf:-.3,aL:-.6,aLz:-.75,aLf:-.4},'in'],[.36,{lR:-1.88,lRk:.05,lean:-.34}],[.52,{lR:-1.0,lRk:1.2,lean:-.1,twist:.05,crouch:.12}],[.72,{lR:0,lRk:0,lean:0,twist:0,crouch:.1,aR:-.2,aRz:.3,aRf:0,aL:-.2,aLz:-.3,aLf:0}]],{hold:.08,rate:32})});
  K.at(1.76,()=>{const p=K.chest(foe);K.impact(.12,2.2);K.knock(foe,1.2,.3);K.ring(p,0xd8c8a8,1.2,.25,.6);spray(K,p,SLD2,1.1);spray(K,p,0x4a3828,.8);streaks(K,p,f,8,0xe8d8b8)});
  // she runs off away from the enemy and out to her own side of the fight line, never back through the hero
  K.at(2.3,()=>{n.pose={...REST};const p=n.o.position.clone().setY(0),ax=me.pos.clone().sub(foe.pos).setY(0).normalize(),rel=p.clone().sub(foe.pos.clone().setY(0));const side=rel.clone().addScaledVector(ax,-rel.dot(ax));if(side.lengthSq()<1e-4)side.set(ax.z,0,-ax.x);side.normalize();

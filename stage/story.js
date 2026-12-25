@@ -76,7 +76,7 @@ MV.celljr_kame=(K,me,foe)=>{const o0=me.o;hold(K,me,2.4);const home=me.pos.clone
 // Cell Jr. Brood (heal): it hunches, its wings flare open, and the cuts on it close: pale-blue light runs over its body
 // from the feet up while it laughs; a second junior drops in beside it to guard it
 MV.celljr_regen=(K,me,foe)=>{const o0=me.o;hold(K,me,1.8);
- swing(K,me,[[0,REST],[.2,{crouch:.35,lean:.35,aR:-.3,aRz:-.5,aL:-.3,aLz:.5,wing:.2,look:.2}],[.55,{crouch:.2,lean:-.15,aR:-.6,aRz:-.9,aL:-.6,aLz:.9,wing:1,look:-.2},'io'],[1.3,{crouch:.05,lean:-.1,wing:.9,aRz:-.7,aLz:.7}],[1.75,{...REST,wing:0}]],{rate:12});
+ swing(K,me,[[0,REST],[.2,{crouch:.35,lean:.35,aR:-.3,aRz:-.5,aL:-.3,aLz:.5,wing:.2,look:.2}],[.55,{crouch:.2,lean:-.15,aR:-.6,aRz:.9,aL:-.6,aLz:-.9,wing:1,look:-.2},'io'],[1.3,{crouch:.05,lean:-.1,wing:.9,aRz:.7,aLz:-.7}],[1.75,{...REST,wing:0}]],{rate:12});
  healGlow(K,me,0x9ad8ff,1.1,1.0,.3);K.at(.3,()=>{if(me.o!==o0)return;sparkle(K,K.chest(me),0xc8ecff,10,.45,.7)});
  const n=junior(K,me,beside(K,me,foe,.75),.25);K.at(.6,()=>{if(n.o.parent){face(n,foe.pos);n.pose={aR:-1.5,aRz:-.3,aL:-1.5,aLz:.3,crouch:.2,lean:.15}}});S3.ex(K,n,me,1.6,'run');
  return .6};
@@ -209,7 +209,7 @@ F.dodoria={height:1.9,build:K=>dodoriaBuild(K)};
 // Zarbon's Monster Form: he lets the transformation take him, the body swells and the face turns monstrous, then he
 // charges and drives a huge right into the enemy, and his face settles back
 MV.zd_monster=(K,me,foe)=>{const o0=me.o;hold(K,me,2.2);const b=me.b,home=me.pos.clone();
- swing(K,me,[[0,REST],[.2,{crouch:.3,lean:.35,aR:-.4,aRz:-.6,aL:-.4,aLz:.6,look:.3}],[.6,{crouch:.15,lean:-.2,aR:-.9,aRz:-1.1,aL:-.9,aLz:1.1,look:-.25},'io'],[.85,{lean:.4,aR:.6,aL:-.6,crouch:.2}],[1.05,{lean:.45,aR:-1.65,aRf:0,twist:-.6,aL:.3,lL:.3,lR:-.5},'snap'],[1.45,{lean:.2,aR:-1.4,twist:-.3}],[2.0,REST]],{rate:14});
+ swing(K,me,[[0,REST],[.2,{crouch:.3,lean:.35,aR:-.4,aRz:.3,aL:-.4,aLz:-.3,look:.3}],[.6,{crouch:.15,lean:-.2,aR:-.9,aRz:1.1,aL:-.9,aLz:-1.1,look:-.25},'io'],[.85,{lean:.4,aR:.6,aRz:.25,aL:-.6,aLz:-.3,crouch:.2}],[1.05,{lean:.45,aR:-1.65,aRz:0,aRf:0,twist:-.6,aL:.3,lL:.3,lR:-.5},'snap'],[1.45,{lean:.2,aR:-1.4,twist:-.3}],[2.0,REST]],{rate:14});
  K.at(.4,()=>{if(me.o!==o0)return;if(b.zm){b.zm.visible=true}const s0=me.o.scale.x;K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.3);me.o.scale.setScalar(s0*(1+.14*ease(k)));return k<1});K.impact(.06,1.4);K.dust(me.pos,6,.25)});
  K.at(.85,()=>{if(me.o!==o0)return;const a=me.pos.clone(),to=spotBy(K,me,foe,.85);K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.2);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);return k<1})});
  K.at(1.05,()=>{if(me.o!==o0)return;const c=K.chest(foe);K.impact(.14,2.8);K.ring(c,0xffffff,.5,.16,.24);spray(K,c,0x9a1020,2);K.knock(foe,1.1,.25);K.pose(foe,{lean:-.5,look:.4,aR:.4,aL:.4},.5)});
@@ -227,8 +227,8 @@ MV.zd_orders=(K,me,foe)=>{const o0=me.o;hold(K,me,1.6);const b=me.b;
 MV.zd_blast=(K,me,foe)=>{const o0=me.o;hold(K,me,1.9);const to=beside(K,me,foe,.95),sd=side(K,me),from=to.clone().addScaledVector(sd,me.pos.x*sd.x+me.pos.z*sd.z>=0?2.4:-2.4);
  const n=spawn(K,'dodoria',from,K.toward(me));n.full=true;n.pose={...REST};enterRun(K,n,from,to,.05,.4);
  swing(K,me,[[0,REST],[.3,{aR:-.4,aRz:-.3,look:.15,lean:-.05}],[1.5,REST]],{rate:10});
- K.at(.5,()=>{if(!n.o.parent)return;face(n,foe.pos);n.pose={crouch:.25,lean:-.3,look:.35,aR:-.5,aRz:-.7,aL:-.5,aLz:.7}});
- K.at(.8,()=>{if(!n.o.parent)return;n.pose={crouch:.15,lean:.25,look:-.15,aR:-.3,aRz:-.9,aL:-.3,aLz:.9};n.o.updateMatrixWorld(true);const p=n.b.head.localToWorld(K.V(0,.07,.2)),q=K.chest(foe);
+ K.at(.5,()=>{if(!n.o.parent)return;face(n,foe.pos);n.pose={crouch:.25,lean:-.3,look:.35,aR:-.5,aRz:.7,aL:-.5,aLz:-.7}});
+ K.at(.8,()=>{if(!n.o.parent)return;n.pose={crouch:.15,lean:.25,look:-.15,aR:-.3,aRz:.9,aL:-.3,aLz:-.9};n.o.updateMatrixWorld(true);const p=n.b.head.localToWorld(K.V(0,.07,.2)),q=K.chest(foe);
   const bm=beam(K,.09,0xe8304a,0xffd0d0);aimAt(bm,p,q);const L=p.distanceTo(q);K.add(bm,(e)=>{bm.setLen(Math.min(L,e.t*30));bm.setR(e.t<.35?1:Math.max(.01,1-(e.t-.35)/.15));return e.t<.5});
   K.at(L/30,()=>{K.impact(.1,2);K.ring(q,0xff6a5a,.5,.16,.3);K.knock(foe,.35,.06);for(let i=0;i<8;i++){const s=fxBox(K,.08,.12,.08,i%2?0xff8a3a:0xffc860,.85);s.castShadow=false;s.position.copy(q).add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.5,0));K.add(s,(e,dt)=>{s.position.y+=dt*.7;s.scale.y=1+e.t*2;s.material.opacity=.85*(1-e.t/.5);return e.t<.5})}})});
  K.at(1.3,()=>{if(n.o.parent)n.pose={...REST}});S3.ex(K,n,me,1.45,'run');return .82};
@@ -246,7 +246,7 @@ const ST3=()=>S3._st();
 // slams them face-down, then Dodoria finishes it with his mouth blast from point blank; the scouter beeps the power
 // reading down to nothing (Namek: Zarbon crushing Vegeta, Dodoria's ambush)
 FIN.zarbon=(K,me,foe)=>{const b=me.b,f=fwd(K,me),sd=side(K,me),C=foe.pos.clone().setY(0);me.flags.hold=K.now()+6;foe.flags.fin=1;
- K.pose(me,{crouch:.3,lean:.35,aR:-.6,aRz:-.8,aL:-.6,aLz:.8,look:.3},.4);
+ K.pose(me,{crouch:.3,lean:.35,aR:-.6,aRz:.8,aL:-.6,aLz:-.8,look:.3},.4);
  K.at(.35,()=>{if(b.zm)b.zm.visible=true;const s0=me.o.scale.x;K.add(K.group(),(e)=>{const k=clamp01(e.t/.35);me.o.scale.setScalar(s0*(1+.16*ease(k)));return k<1});K.impact(.08,1.6);K.dust(me.pos,8,.3)});
  K.at(.8,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(f,-.55);K.add(K.group(),(e)=>{const k=clamp01(e.t/.22);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);return k<1})});
  // the bear hug: both arms round the hero's chest, squeezing; the hero arches back, arms pinned
@@ -259,8 +259,8 @@ FIN.zarbon=(K,me,foe)=>{const b=me.b,f=fwd(K,me),sd=side(K,me),C=foe.pos.clone()
  // Dodoria steps in and fires point blank
  const to=C.clone().addScaledVector(sd,1.7).addScaledVector(f,-.4),from=to.clone().addScaledVector(sd,2.6);let n={o:{parent:null}};K.at(2.75,()=>{n=spawn(K,'dodoria',from,K.toward(me));n.full=true;n.pose={...REST};enterRun(K,n,from,to,.02,.45)});
  K.at(3.0,()=>{const a=me.pos.clone(),bk=me.pos.clone().addScaledVector(f,-.9);K.pose(me,{lean:-.1,aR:-.3,aL:-.3,crouch:0},.3);K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);me.pos.lerpVectors(a,bk,ease(k));me.vel.set(0,0,0);return k<1})});
- K.at(3.4,()=>{if(!n.o.parent)return;face(n,foe.pos);n.pose={crouch:.25,lean:-.3,look:.35,aR:-.5,aRz:-.7,aL:-.5,aLz:.7}});
- K.at(3.7,()=>{if(!n.o.parent)return;n.pose={crouch:.15,lean:.45,look:-.4,aR:-.3,aRz:-.9,aL:-.3,aLz:.9};n.o.updateMatrixWorld(true);const p=n.b.head.localToWorld(K.V(0,.07,.2)),q=foe.pos.clone().add(K.V(0,.2,0));const bm=beam(K,.11,0xe8304a,0xffd0d0);aimAt(bm,p,q);const L=p.distanceTo(q);
+ K.at(3.4,()=>{if(!n.o.parent)return;face(n,foe.pos);n.pose={crouch:.25,lean:-.3,look:.35,aR:-.5,aRz:.7,aL:-.5,aLz:-.7}});
+ K.at(3.7,()=>{if(!n.o.parent)return;n.pose={crouch:.15,lean:.45,look:-.4,aR:-.3,aRz:.9,aL:-.3,aLz:-.9};n.o.updateMatrixWorld(true);const p=n.b.head.localToWorld(K.V(0,.07,.2)),q=foe.pos.clone().add(K.V(0,.2,0));const bm=beam(K,.11,0xe8304a,0xffd0d0);aimAt(bm,p,q);const L=p.distanceTo(q);
   K.add(bm,(e)=>{bm.setLen(Math.min(L,e.t*30));bm.setR(e.t<.45?1:Math.max(.01,1-(e.t-.45)/.15));return e.t<.6});K.at(L/30,()=>{K.impact(.16,3.2);K.ring(q,0xff6a5a,.8,.2,.4);K.dust(q.clone().setY(0),10,.3,0x8a7a6a,1);const S=S3.fin||{};if(S.crater)S.crater(K,q.clone().setY(0),1.4);for(let i=0;i<12;i++){const s=fxBox(K,.1,.16,.1,i%2?0xff8a3a:0xffc860,.85);s.castShadow=false;s.position.copy(q).add(K.V((Math.random()-.5)*.6,(Math.random())*.3,(Math.random()-.5)*.6));K.add(s,(e,dt)=>{s.position.y+=dt*.8;s.scale.y=1+e.t*2;s.material.opacity=.85*(1-e.t/.7);return e.t<.7})}})});
  // the scouter reading drains: Zarbon taps it, the bars fall away one by one; he settles back to his normal face
  K.at(4.4,()=>{K.pose(me,{aL:-2.5,aLz:.7,aLf:-2.2,look:.1,lean:-.05},.3);if(n.o.parent)n.pose={aR:-2.4,aRz:.4,aL:-2.4,aLz:-.4,lean:-.2}});

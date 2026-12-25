@@ -392,7 +392,7 @@ MV.adolla_burst=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(
 // Rapid: Full Throttle (the card: Shinra's foot blazing inside rings of fire): he winds his right leg back, fire spins up
 // it in rings, the jets roar - and he whips a full-power flaming roundhouse that launches a wheel of fire into the enemy
 MV.full_throttle=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.8);feet(K,me,0,1.4,{s:1.2});
- swing(K,me,[[0,REST],[.25,{twist:.3,lean:-.05,lR:.8,lRk:-1.2,aR:-.5,aRz:-.5,aL:-.8,aLz:.6,crouch:.15,look:-.05}],[.75,{twist:.38,lean:-.1,lR:.9,lRk:-1.3,aR:-.5,aRz:-.5,aL:-.8,aLz:.6,crouch:.18,look:-.05}],[.92,{twist:-.35,lean:-.25,lR:-1.6,lRk:-.1,aR:.4,aRz:.8,aL:-.7,aLz:-.7,crouch:.05},'out'],[1.4,REST]],{hold:.05,rate:28});
+ swing(K,me,[[0,REST],[.25,{twist:.3,lean:-.05,lR:.8,lRk:1.2,aR:-.5,aRz:.5,aL:-.8,aLz:-.6,crouch:.15,look:-.05}],[.75,{twist:.38,lean:-.1,lR:.9,lRk:1.3,aR:-.5,aRz:.5,aL:-.8,aLz:-.6,crouch:.18,look:-.05}],[.92,{twist:-.35,lean:-.25,lR:-1.6,lRk:.1,aR:.4,aRz:.8,aL:-.7,aLz:-.7,crouch:.05},'out'],[1.4,REST]],{hold:.05,rate:28});
  for(let i=0;i<4;i++)K.at(.25+i*.12,()=>{if(me.o!==o0)return;me.o.updateMatrixWorld(true);const k=me.b.lRk;if(!k)return;const r=fireRing(K,K.V(0,0,0),.22,{n:10,s:.28});k.add(r);r.position.set(0,-.1-i*.09,0);r.rotation.x=Math.PI/2;K.add(K.group(),(e)=>{r.rotation.z+=.3;if(e.t>.6||me.o!==o0){r.parent&&r.parent.remove(r);return false}return true})});
  K.at(.92,()=>{if(me.o!==o0)return;const c=K.chest(me).addScaledVector(f,.6);const q=new K.T.Quaternion().setFromUnitVectors(K.V(0,0,1),f);const r=fireRing(K,c,.7,{n:18,s:.55,q});const tg=K.chest(foe);K.add(r,(e)=>{const k=clamp01(e.t/.25);r.position.lerpVectors(c,tg,k);r.scale.setScalar(1+k*.6);r.rotateZ(.25);return k<1})});
  K.at(1.17,()=>{const p=K.chest(foe);K.impact(.18,3.2);K.knock(foe,2.0,.5,.4);blast(K,p,1.3);K.ring(p,0xffb040,1.1,.3,.8)});return 1.17};
@@ -492,8 +492,8 @@ const P=(n,p)=>{n.pose=Object.assign({aR:0,aRz:0,aRf:0,aL:0,aLz:0,aLf:0,lean:0,c
 
 // Captain Obi (the card: Obi flexing, all muscle, flames behind him): the only non-powered captain runs in, plants his
 // feet, flexes - then charges and drives a straight right into the enemy with pure strength
-MV.obi=(K,me,foe)=>{const n=fIn(K,me,foe,'obi',1.1);K.at(.5,()=>{face(n,K.chest(foe));P(n,{aR:-1.6,aRz:-1.4,aRf:-2.2,aL:-1.6,aLz:1.4,aLf:-2.2,crouch:.08})});
- K.at(1.0,()=>{const a=n.o.position.clone(),d=dirTo(K,n,foe),b2=foe.pos.clone().addScaledVector(d,-1.0);P(n,{aR:.5,aRf:-1.6,aL:-.8,aLf:-1.5,lean:.35,crouch:.15});K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.25));n.o.position.lerpVectors(a,b2,k);return e.t<.25});
+MV.obi=(K,me,foe)=>{const n=fIn(K,me,foe,'obi',1.1);K.at(.5,()=>{face(n,K.chest(foe));P(n,{aR:-1.6,aRz:1.4,aRf:-2.2,aL:-1.6,aLz:-1.4,aLf:-2.2,crouch:.08})});
+ K.at(1.0,()=>{const a=n.o.position.clone(),d=dirTo(K,n,foe),b2=foe.pos.clone().addScaledVector(d,-1.0);P(n,{aR:.5,aRz:0,aRf:-1.6,aL:-.8,aLz:0,aLf:-1.5,lean:.35,crouch:.15});K.add(K.group(),(e)=>{const k=ease(clamp01(e.t/.25));n.o.position.lerpVectors(a,b2,k);return e.t<.25});
   K.at(.25,()=>{P(n,{aR:-1.6,aRf:0,aL:-.4,aLf:-1.6,lean:.4,twist:-.5,crouch:.1});K.at(.06,()=>{const p=K.chest(foe);K.impact(.14,2.8);K.knock(foe,1.8,.4,.3);K.ring(p,0xffd8a0,.7,.25,.8);streaks(K,p,dirTo(K,n,foe),.5)})});
   K.at(.7,()=>{const c=n.o.position.clone();K.add(K.group(),(e)=>{n.o.position.lerpVectors(c,a,ease(clamp01(e.t/.3)));return e.t<.3});P(n,{})})});
  S3.ex(K,n,me,2.2,'run',{pre:'flex',speed:6});return 1.31};

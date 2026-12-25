@@ -368,7 +368,7 @@ FIN.goku=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const sd=me.
 // the sky. It never stops: as the camera pulls out to space the same beam keeps pouring from the stage spot, out
 // through the atmosphere and on into space with the enemy at its head, a flare where it bursts off the planet.
 FIN.vegeta=(K,me,foe)=>{const f=fwd(K,me),s=ST();const {kiBall}=S3.fx;const R0=rocks();me.flags.hold=K.now()+9;
- K.pose(me,{aL:-1.4,aR:-1.4,aLz:1.4,aRz:-1.4,aLf:0,aRf:0,lLz:-.4,lRz:.4,crouch:.15,lean:-.1},1.4);
+ K.pose(me,{aL:-1.4,aR:-1.4,aLz:-1.4,aRz:1.4,aLf:0,aRf:0,lLz:-.4,lRz:.4,crouch:.15,lean:-.1},1.4);
  const balls=['aL','aR'].map(h=>{const b=kiBall(K,.06,0xffe24a,0xffffff);K.add(b,(e)=>{b.position.copy(K.hand(me,h));b.scale.setScalar(1+Math.min(1,e.t/1.4)*4);return e.t<1.45});return b});
  K.lamp&&K.lamp(0xffe24a,(e)=>e.t<8&&[K.chest(me),e.t<1.4?e.t*.6:1.1],5);
  K.at(.7,()=>{cracks(K,me.pos,7,1.8);K.impact(.04,1.2)});

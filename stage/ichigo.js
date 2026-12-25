@@ -546,7 +546,7 @@ MV.yoruichi=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x),spot=foe.pos.clone
  swing(K,n,[[0,{crouch:.38,lean:.3,aR:-.9,aRz:-.2,aRf:-1.5,aL:-.7,aLz:.2,aLf:-1.4,twist:.55,lL:-.35,lR:.35,look:-.05}],
   [.2,{aR:-1.55,aRz:-.05,aRf:-.05,aL:-.4,aLz:.4,aLf:-1.3,twist:-.45,lean:.42,crouch:.26,lL:-.55,lR:.45},'in'],[.27,{lean:.46,twist:-.55},'out'],
   [.42,{aR:-.9,aRz:-.3,aRf:-1.4,aL:-.9,aLf:-1.4,twist:.7,lean:.05,crouch:.2,lL:-.2,lR:.2}],
-  [.56,{twist:-.9,lean:-.25,lR:-1.2,crouch:.12,aL:-.5,aLz:.7,aR:-.4,aRz:-.7},'in'],[.64,{twist:-1.4,lean:-.38,lR:-1.7},'out'],[.86,{twist:-.4,lean:0,lR:-.2,crouch:.25}],[1.0,{...REST,crouch:.15}]],{hold:.1,rate:34});
+  [.56,{twist:-.9,lean:-.25,lR:-1.2,crouch:.12,aL:-.5,aLz:-.7,aR:-.4,aRz:.7},'in'],[.64,{twist:-1.4,lean:-.38,lR:-1.7},'out'],[.86,{twist:-.4,lean:0,lR:-.2,crouch:.25}],[1.0,{...REST,crouch:.15}]],{hold:.1,rate:34});
  K.at(.2,()=>{const p=K.chest(foe);K.impact(.07,1.5);K.knock(foe,.35,.1);K.ring(p,0xd8e8ff,.8,.2,.6)});K.at(.62,()=>{const p=K.chest(foe);K.impact(.09,1.9);K.knock(foe,.9,.3);K.ring(p,0xffffff,1.1,.25,.6);streaks(K,p,f,8,0xd8e8ff)});
  S3.ex(K,n,me,1.05,'shunpo',{dist:10,d:.12,col:0xe0d0f0});return .62};
 // Byakuya: Senbonzakura (anime: "Scatter" - his blade dissolves into a thousand tiny pink blades like cherry petals that

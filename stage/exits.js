@@ -34,17 +34,17 @@ const PRE={
  thumb:[.5,{aR:-1.5,aRz:-.2,aRf:-.6}],
  nod:[.4,(n,e)=>({look:Math.sin(e*9)*.25})],
  point:[.5,{aR:-1.55,aRz:.0,aRf:-.1,look:.05}],
- flex:[.6,{aR:-1.6,aRz:-1.4,aRf:-2.2,aL:-1.6,aLz:1.4,aLf:-2.2,crouch:.08}],
+ flex:[.6,{aR:-1.6,aRz:1.4,aRf:-2.2,aL:-1.6,aLz:-1.4,aLf:-2.2,crouch:.08}],
  fist:[.45,{aR:-2.8,aRz:-.2,aRf:-.2}],
- shrug:[.5,{aR:-.3,aRz:-.7,aRf:-1.6,aL:-.3,aLz:.7,aLf:-1.6,look:-.1}],
+ shrug:[.5,{aR:-.3,aRz:.7,aRf:-1.6,aL:-.3,aLz:-.7,aLf:-1.6,look:-.1}],
  hips:[.5,{aR:-.2,aRz:-.8,aRf:-1.9,aL:-.2,aLz:.8,aLf:-1.9,look:.1}],
  crouch:[.25,{crouch:.22,lean:.3,aR:.6,aL:.6}],
  glasses:[.55,{aR:-2.0,aRz:-.15,aRf:-2.6,look:.05}],
  coin:[.6,(n,e)=>({aR:-1.4-(e>.25?.5:0),aRz:-.1,aRf:-1.3,look:-.2-Math.min(e,.3)})],
  sip:[.7,{aR:-2.2,aRz:-.45,aRf:-2.4,look:-.3}],
  cig:[.7,{aR:-1.8,aRz:-.35,aRf:-2.5,look:-.05}],
- cackle:[.55,(n,e)=>({aR:-2.8,aRz:-.5,aL:-2.8,aLz:.5,look:-.3+Math.sin(e*20)*.08,lean:-.15})],
- hallelujah:[.6,{aR:-2.4,aRz:-1.0,aL:-2.4,aLz:1.0,look:-.25,lean:-.1}],
+ cackle:[.55,(n,e)=>({aR:-2.8,aRz:.5,aL:-2.8,aLz:-.5,look:-.3+Math.sin(e*20)*.08,lean:-.15})],
+ hallelujah:[.6,{aR:-2.4,aRz:1.0,aL:-2.4,aLz:-1.0,look:-.25,lean:-.1}],
 };
 function pre(K,n,t0,name){const P=PRE[name];if(!P)return 0;const [d,p]=P;const full0=n.full;n.full=true;
  if(typeof p==='function')K.at(t0,()=>K.add(K.group(),(e)=>{if(!n.o.parent||n.gone)return false;n.pose={...REST,...p(n,e.t)};return e.t<d}));else K.at(t0,()=>{if(n.o.parent)n.pose={...REST,...p}});

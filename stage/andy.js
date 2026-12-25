@@ -47,7 +47,7 @@ function rider(K,me){const fb=me.b&&me.b.fk;if(!fb)return null;const n={rider:tr
 const nW=(K,n)=>{const v=K.V();n.o.updateMatrixWorld(true);n.o.getWorldPosition(v);return v};
 const fface=(n,p)=>{if(!n.rider)face(n,p)};
 // her little reaction once a trick is done (a wave, a heart, a shrug...) and back to resting her hands on his head
-const GEST={heart:{aR:-1.9,aRz:-.5,aRf:-1.4,aL:-1.9,aLz:.5,aLf:-1.4,look:0},wave:{aR:-2.7,aRz:-.3,aRf:-.4,look:0},thumb:{aR:-1.6,aRz:-.3,aRf:-1.3,look:-.05},shrug:{aR:-.4,aRz:-.9,aRf:-1.4,aL:-.4,aLz:.9,aLf:-1.4,look:-.1},bow:{look:.5,lean:.35},crouch:{look:.3,lean:.3,aR:-.9,aRz:-.2,aRf:-1.5,aL:-.9,aLz:.2,aLf:-1.5}};
+const GEST={heart:{aR:-1.9,aRz:-.5,aRf:-1.4,aL:-1.9,aLz:.5,aLf:-1.4,look:0},wave:{aR:-2.7,aRz:-.3,aRf:-.4,look:0},thumb:{aR:-1.6,aRz:-.3,aRf:-1.3,look:-.05},shrug:{aR:-.4,aRz:.9,aRf:-1.4,aL:-.4,aLz:-.9,aLf:-1.4,look:-.1},bow:{look:.5,lean:.35},crouch:{look:.3,lean:.3,aR:-.9,aRz:-.2,aRf:-1.5,aL:-.9,aLz:.2,aLf:-1.5}};
 const fexit=(K,n,me,t,kind,o={})=>{if(!n.rider)return S3.ex(K,n,me,t,kind,o);K.at(t,()=>{n.pose=GEST[o.pre]||{}});K.at(t+.5,()=>{n.pose={}})};
 // Andy's katana: a long black-scabbarded blade (Fuuko's card "Andy": Andy in a suit, a katana over his shoulder)
 const katana=K=>{const g=K.group(K.box(.07,.07,.26,0x1a1a1e,0,0,.02),K.box(.16,.04,.14,0xc8a040,0,0,.16),K.box(.075,.025,1.0,0xe8ecf4,0,0,.73),K.box(.03,.027,1.0,0xb8c0cc,-.024,0,.73),K.box(.075,.025,.08,0xe8ecf4,.0,0,1.27));g.userData.edge=K.V(1,0,0);g.traverse(m=>{if(m.isMesh)m.castShadow=false});return g};

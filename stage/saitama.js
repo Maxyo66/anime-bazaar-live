@@ -309,10 +309,10 @@ MV.metal_bat=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.4,-1.0),spot=spotBy(K,
 // plants himself between Saitama and the enemy, arms spread - no chance against it, standing there anyway - and the
 // justice in it covers Saitama like a guard; then he pedals off
 MV.mumen=(K,me,foe)=>{const f=fwd(K,me),sd=sideOf(K,me),ent=me.pos.clone().add(K.V(2.6,0,0)).addScaledVector(f,-1.4),spot=me.pos.clone().addScaledVector(f,.95).add(K.V(.15,0,0));const n=spawn(K,'mumen',ent,1);n.rate=22;n.full=true;const bike=n.o.userData.bike;
- const ride={crouch:.05,lean:.35,aR:-1.3,aRf:-.3,aL:-1.3,aLf:-.3,lL:-1.0,lR:-1.0};const bk=K.group();bk.add(bike);K.add(bk,(e)=>!!n.o.parent||e.t<.1);
+ const ride={crouch:.05,lean:.35,aR:-1.3,aRz:0,aRf:-.3,aL:-1.3,aLz:0,aLf:-.3,lL:-1.0,lR:-1.0};const bk=K.group();bk.add(bike);K.add(bk,(e)=>!!n.o.parent||e.t<.1);
  K.add(K.group(),(e)=>{if(!n.o.parent)return false;const t=e.t;if(t<.6){const k=ease(t/.6);n.o.position.lerpVectors(ent,spot,k);n.o.position.y=.28;n.o.rotation.y=Math.atan2(spot.x-ent.x,spot.z-ent.z);n.pose={...ride,lL:-1.0+Math.sin(t*16)*.5,lR:-1.0-Math.sin(t*16)*.5}}
    if(t<1.55||t>1.65){bk.position.copy(n.o.position).setY(0);bk.rotation.y=n.o.rotation.y}if(t>=.6&&t<.75)n.o.position.y=.28*(1-(t-.6)/.15);return t<2.4});
- K.at(.75,()=>{n.o.position.y=0;n.o.position.addScaledVector(sd,.35);face(n,K.chest(foe));n.pose={aR:-.3,aRz:-1.3,aRf:-.1,aL:-.3,aLz:1.3,aLf:-.1,crouch:.12,lL:-.35,lR:.3,look:-.05};K.dust(n.o.position,3,.15,0xb0aaa0,.5)});
+ K.at(.75,()=>{n.o.position.y=0;n.o.position.addScaledVector(sd,.35);face(n,K.chest(foe));n.pose={aR:-.3,aRz:1.3,aRf:-.1,aL:-.3,aLz:-1.3,aLf:-.1,crouch:.12,lL:-.35,lR:.3,look:-.05};K.dust(n.o.position,3,.15,0xb0aaa0,.5)});
  K.at(.95,()=>{K.aura(me,.9,1.0,0xd8ffd8,0xffffff);K.flatRing(me.pos.clone().setY(.06),0xe8ffe0,1.1,.4,.5);sparkle(K,K.chest(me),0xffffff,5,.5,.6)});
  K.at(1.6,()=>{n.o.position.copy(bk.position).setY(.28);n.o.rotation.y=bk.rotation.y;n.pose={...ride}});
  K.at(1.65,()=>{const a=n.o.position.clone(),b=ent.clone().setY(.28);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.7);n.o.position.lerpVectors(a,b,ease(k));n.o.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);n.pose={...ride,lL:-1.0+Math.sin(e.t*16)*.5,lR:-1.0-Math.sin(e.t*16)*.5};if(k>=1)n.o.parent.remove(n.o);return k<1})});return 0};

@@ -117,7 +117,7 @@ MV.musc_barrage=(K,me,foe)=>{const sp=spotBy(K,me,foe,1.0);dashTo(K,me,sp,.1,.18
   for(let i=0;i<8;i++){const s=K.box(.12+Math.random()*.1,.08,.1,[0x6a6a72,0x5a5a62][i%2]);s.castShadow=false;s.position.copy(c).add(K.V((Math.random()-.5)*.6,.1,(Math.random()-.5)*.6));const v=K.V((Math.random()-.5)*3,2.5+Math.random()*2,(Math.random()-.5)*3);K.add(s,(e,dt)=>{v.y-=9.8*dt;s.position.addScaledVector(v,dt);s.rotation.x+=dt*6;return e.t<.9&&s.position.y>-.1})}});return .92};
 // Muscle Fiber Armor (anime: at full power his fibres cover him entirely, a red armour of muscle over his whole
 // body): he roars, and fibres burst out and wrap his arms and chest until he is armoured in red muscle, then they hold
-MV.musc_fiber=(K,me)=>{swell(K,me,.15,1.3,.4,.9,true);swing(K,me,[[0,{crouch:.3,aR:-.6,aRz:-.5,aRf:-1.5,aL:-.6,aLz:.5,aLf:-1.5,look:-.2}],[.45,{crouch:.35,aR:-.4,aRz:-.9,aRf:-1.2,aL:-.4,aLz:.9,aLf:-1.2,look:.25,lean:-.15}],[1.3,{crouch:.35,aR:-.4,aRz:-.9,aRf:-1.2,aL:-.4,aLz:.9,aLf:-1.2}],[1.6,REST]],{hold:.05,rate:18});
+MV.musc_fiber=(K,me)=>{swell(K,me,.15,1.3,.4,.9,true);swing(K,me,[[0,{crouch:.3,aR:-.6,aRz:-.5,aRf:-1.5,aL:-.6,aLz:.5,aLf:-1.5,look:-.2}],[.45,{crouch:.35,aR:-.4,aRz:.9,aRf:-1.2,aL:-.4,aLz:-.9,aLf:-1.2,look:.25,lean:-.15}],[1.3,{crouch:.35,aR:-.4,aRz:.9,aRf:-1.2,aL:-.4,aLz:-.9,aLf:-1.2}],[1.6,REST]],{hold:.05,rate:18});
  K.at(.4,()=>{K.impact(.06,1.2);K.flatRing(me.pos.clone().setY(.1),MUS2,1.4,.3,.5);K.dust(me.pos,10,.35,0x6a6a70,1);for(let i=0;i<10;i++)spray(K,K.chest(me),MUS,1)});
  K.lamp(0xc83a4a,(e)=>e.t<1.7&&[K.chest(me),e.t<.3?0:e.t<1.3?.4:Math.max(0,.4-(e.t-1.3)*1.4)],.5);return 0};
 // Bloodlust (anime: Muscular loves to fight and kill; he laughs with his head thrown back, grinning, eager): he throws

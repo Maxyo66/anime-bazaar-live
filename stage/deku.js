@@ -162,8 +162,8 @@ MV.detroit=(K,me,foe)=>{const sp=spotBy(K,me,foe,.9),f=fwd(K,me);cowl(K,me,0,.9,
 MV.shoot_style=(K,me,foe)=>{const o0=me.o,sp=spotBy(K,me,foe,.8),y0=me.o.rotation.y;me.flags.hold=K.now()+1.25;cowl(K,me,0,1.0,GREEN,.55);dashTo(K,me,sp,.04,.2,1.25);
  // legs and arms: run in, plant, chamber the knee, snap the leg out straight as the body whips round, retract, land
  swing(K,me,[[0,{lean:.25,crouch:.12,aR:-.6,aRf:-1.3,aL:.3,aLf:-1.2}],[.24,{lean:.1,crouch:.35,aR:-.9,aRz:-.4,aRf:-1.2,aL:-.9,aLz:.4,aLf:-1.2,lL:-.2,lR:.2}],
-  [.38,{crouch:.05,lean:-.1,lR:-.8,lRz:.7,lRk:1.9,lL:.1,aR:-.5,aRz:-.9,aRf:-.6,aL:-1.0,aLz:1.0,aLf:-.8,look:.05}],
-  [.5,{lR:-.5,lRz:1.55,lRk:0,lL:.15,lean:-.15,aR:-.4,aRz:-1.2,aRf:-.3,aL:-.8,aLz:.6,aLf:-1.2},'in'],[.6,{lRz:1.6,lean:-.2},'out'],
+  [.38,{crouch:.05,lean:-.1,lR:-.8,lRz:.7,lRk:1.9,lL:.1,aR:-.5,aRz:.9,aRf:-.6,aL:-1.0,aLz:-1.0,aLf:-.8,look:.05}],
+  [.5,{lR:-.5,lRz:1.55,lRk:0,lL:.15,lean:-.15,aR:-.4,aRz:1.2,aRf:-.3,aL:-.8,aLz:-.6,aLf:-1.2},'in'],[.6,{lRz:1.6,lean:-.2},'out'],
   [.78,{lR:-.5,lRz:.5,lRk:1.6,lean:0,crouch:.1}],[.92,{lR:0,lRz:0,lRk:.3,crouch:.32,lean:.15,aR:-.9,aRz:-.3,aRf:-1.3,aL:-.9,aLz:.3,aLf:-1.3}],[1.15,REST]],{hold:.05,rate:34});
  // the whole body: a hop, the hips turn away (wind), then whip round through a full turn while the body tilts away
  // from the kick so the extended leg sweeps flat across into the side of the head
@@ -180,8 +180,8 @@ MV.manchester=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),tw=K.toward(me);me.flags.ho
  const top=foe.pos.clone().addScaledVector(f,-1.05),hitP=foe.pos.clone().addScaledVector(f,-.72),land=foe.pos.clone().addScaledVector(f,-.85);
  swing(K,me,[[0,{crouch:.1,aR:-.4,aL:-.4}],[.1,{crouch:.42,lean:.25,aR:.5,aL:.5,aRf:-.3,aLf:-.3}],[.18,{crouch:0,lean:-.1,aR:-2.7,aL:-2.7,aRf:-.2,aLf:-.2,lL:.2,lR:.2}],
   [.3,{lL:-1.3,lR:-1.3,lLk:2.2,lRk:2.2,aR:-1.2,aL:-1.2,aRf:-1.6,aLf:-1.6,lean:.3}],[.44,{lL:-1.2,lR:-1.2,lLk:2.0,lRk:2.0}],
-  [.52,{lR:-2.9,lRk:0,lL:.35,lLk:.9,aR:-.5,aRz:-.9,aRf:-.3,aL:-.5,aLz:.9,aLf:-.3,lean:-.15,look:-.1}],[.62,{lR:-2.95,lean:-.2}],
-  [.72,{lR:-1.15,lRk:0,lL:.4,lean:.35,aR:.4,aL:.4,aRz:-.4,aLz:.4,look:-.2},'in'],[.78,{lR:-.9,lean:.42},'out'],[.95,{lR:-.2,lRk:.6,lL:-.1,lLk:.6,crouch:.4,lean:.3,aR:-.6,aL:-.6,aRz:-.3,aLz:.3}],[1.2,REST]],{hold:.05,rate:36});
+  [.52,{lR:-2.9,lRk:0,lL:.35,lLk:.9,aR:-.5,aRz:.9,aRf:-.3,aL:-.5,aLz:-.9,aLf:-.3,lean:-.15,look:-.1}],[.62,{lR:-2.95,lean:-.2}],
+  [.72,{lR:-1.15,lRk:0,lL:.4,lean:.35,aR:.4,aL:.4,aRz:.4,aLz:-.4,look:-.2},'in'],[.78,{lR:-.9,lean:.42},'out'],[.95,{lR:-.2,lRk:.6,lL:-.1,lLk:.6,crouch:.4,lean:.3,aR:-.6,aL:-.6,aRz:-.3,aLz:.3}],[1.2,REST]],{hold:.05,rate:36});
  // the flight path: up and forward in a tucked flip (one full turn), hang at the top with the leg raised, then drop
  // heel-first onto the head and on down to the ground
  K.at(.16,()=>{a.copy(me.pos);K.add(K.group(),(e)=>{if(me.o!==o0)return false;const t=.16+e.t,hy=Math.max(.9,K.head(foe).y+.12);me.vel.set(0,0,0);me.flags.flip=1;
@@ -245,7 +245,7 @@ MV.blackwhip=(K,me,foe)=>{const o0=me.o,T=K.T;swing(K,me,[[0,{aR:-1.2,aRz:-.3,aR
 // Float (anime: the seventh user Nana Shimura's quirk; he lifts off and hangs in the air, Blackwhip trailing from his
 // arms as he moves): he crouches, lifts off the ground and floats up, drifting, black whips trailing from his arms,
 // green light under his feet, then sinks back down
-MV.nana_float=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+2.0;swing(K,me,[[0,{crouch:.3}],[.25,{crouch:0,lL:-.3,lR:.15,aR:-.5,aRz:-.6,aL:-.5,aLz:.6,look:.1}],[1.5,{lL:-.3,lR:.15,aR:-.5,aRz:-.6,aL:-.5,aLz:.6}],[1.8,REST]],{hold:.05,rate:12});
+MV.nana_float=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+2.0;swing(K,me,[[0,{crouch:.3}],[.25,{crouch:0,lL:-.3,lR:.15,aR:-.5,aRz:.6,aL:-.5,aLz:-.6,look:.1}],[1.5,{lL:-.3,lR:.15,aR:-.5,aRz:.6,aL:-.5,aLz:-.6}],[1.8,REST]],{hold:.05,rate:12});
  const y0=me.pos.y;K.at(.2,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=e.t<.4?ease(e.t/.4):e.t>1.2?1-ease(clamp01((e.t-1.2)/.35)):1;me.pos.y=y0+k*1.3+Math.sin(e.t*3)*.06*k;me.o.position.y=me.pos.y;me.vel.set(0,0,0);
   if(Math.random()<.5&&k>.2){const p=footOf(K,me,Math.random()<.5?'L':'R');const s=fxBox(K,.06,.06,.06,GREEN,.8);s.position.copy(p);K.add(s,(e2)=>{s.position.y-=.01;s.material.opacity=.8*(1-e2.t/.4);return e2.t<.4})}
   if(e.t>=1.55){me.pos.y=y0;return false}return true}));
@@ -265,7 +265,7 @@ MV.danger_sense=(K,me)=>{const o0=me.o,f=fwd(K,me),sd=K.V(f.z,0,-f.x);me.flags.h
 // of speed and force, red-pink streaks flaring from his limbs): he spins and bounces on the spot building up energy,
 // red streaks gathering round his arms and legs, then releases it in one explosive spinning kick
 MV.fa_jin=(K,me,foe)=>{const o0=me.o,sp=spotBy(K,me,foe,.95),FA=0xff3a5a;
- swing(K,me,[[0,{crouch:.3,aR:-.8,aRf:-1.2,aL:-.8,aLf:-1.2}],[.15,{crouch:.1,twist:1.5}],[.3,{crouch:.3,twist:3.1}],[.45,{crouch:.1,twist:4.7}],[.6,{crouch:.35,twist:6.28,lean:.1}],[.72,{twist:4.2,lR:-1.6,lean:-.3,crouch:.05,aR:-.6,aRz:-.8,aL:-.6,aLz:.8}],[.95,{twist:4.2,lR:0,lean:0}],[1.05,{twist:6.28}],[1.15,REST]],{hold:.05,rate:34});
+ swing(K,me,[[0,{crouch:.3,aR:-.8,aRf:-1.2,aL:-.8,aLf:-1.2}],[.15,{crouch:.1,twist:1.5}],[.3,{crouch:.3,twist:3.1}],[.45,{crouch:.1,twist:4.7}],[.6,{crouch:.35,twist:6.28,lean:.1}],[.72,{twist:4.2,lR:-1.6,lean:-.3,crouch:.05,aR:-.6,aRz:.8,aL:-.6,aLz:-.8}],[.95,{twist:4.2,lR:0,lean:0}],[1.05,{twist:6.28}],[1.15,REST]],{hold:.05,rate:34});
  K.at(1.12,()=>{if(me.o===o0){me.pose.twist=0;if(me.b.body)me.b.body.rotation.y-=Math.PI*2}});
  K.at(0,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.8){const arm=['aR','aL'][Math.floor(Math.random()*2)];const p=Math.random()<.5?K.hand(me,arm):footOf(K,me,Math.random()<.5?'L':'R');const d=K.V((Math.random()-.5),(Math.random()-.2),(Math.random()-.5)).normalize();
    const s=fxBox(K,.04,.04,.35,FA,.9);s.position.copy(p).addScaledVector(d,.15);s.lookAt(p.clone().addScaledVector(d,1));K.add(s,(e2)=>{s.scale.z=1+e2.t*6;s.material.opacity=.9*(1-e2.t/.2);return e2.t<.2})}
@@ -277,7 +277,7 @@ MV.fa_jin=(K,me,foe)=>{const o0=me.o,sp=spotBy(K,me,foe,.95),FA=0xff3a5a;
 // out of the smoke he strikes it from the side; the smoke drifts away
 const rr01=Math.random;
 MV.smokescreen=(K,me,foe)=>{const o0=me.o,T=K.T,f=fwd(K,me),sd=K.V(f.z,0,-f.x);const home=me.pos.clone();me.flags.hold=K.now()+2.0;
- swing(K,me,[[0,{aR:-.9,aRz:-.6,aL:-.9,aLz:.6,crouch:.2}],[.4,{aR:-.3,aRz:-1.0,aL:-.3,aLz:1.0,crouch:.25}],[.7,{crouch:.4,lean:.3}],[1.0,{aR:-1.5,aRf:0,twist:-.4,lean:.3}],[1.3,REST]],{hold:.05,rate:24});
+ swing(K,me,[[0,{aR:-.9,aRz:-.6,aL:-.9,aLz:.6,crouch:.2}],[.4,{aR:-.3,aRz:1.0,aL:-.3,aLz:-1.0,crouch:.25}],[.7,{crouch:.4,lean:.3}],[1.0,{aR:-1.5,aRz:0,aRf:0,aLz:-.3,twist:-.4,lean:.3}],[1.3,REST]],{hold:.05,rate:24});
  for(let i=0;i<22;i++)K.at(.1+i*.026,()=>{const p=home.clone().lerp(foe.pos,rr01()).add(K.V((rr01()-.5)*2,.35+rr01()*1.3,(rr01()-.5)*2));S3.kit.smoke(K,p,.55+rr01()*.5,1.7,{cols:[0x5a4478,0x9880b8,0xc8b4e0],v:K.V((rr01()-.5)*.4,.15,(rr01()-.5)*.4),o:.92})});
  K.at(.5,()=>K.pose(foe,{look:.3,twist:.5},.3));K.at(.8,()=>K.pose(foe,{look:.3,twist:-.5},.3));
  const side=foe.pos.clone().addScaledVector(sd,.9);dashTo(K,me,side,.75,.15,2.0);K.at(.75,()=>{if(me.o===o0)me.o.visible=false});K.at(.9,()=>{if(me.o===o0){me.o.visible=true;face({o:me.o,b:me.b},foe.pos)}});
@@ -335,8 +335,8 @@ MV.bakugo=(K,me,foe)=>{const f=fwd(K,me),ent=me.pos.clone().add(K.V(1.5,0,0)).ad
    for(const [k,c,o,L] of [[1.15,0x2a2224,.55,.7],[.8,0xf06a1a,.9,.3],[.45,0xffe070,1,.22]])K.at(d,()=>{const m=new T.Mesh(geo,K.BM(c,o));m.castShadow=false;m.material.depthWrite=k<.6;m.position.copy(q);m.rotation.set(Math.random()*3,Math.random()*3,0);
     K.add(m,(e)=>{const r=s*.45*k*(.35+Math.min(1,e.t/.15)*.9+(c===0x2a2224?e.t*.8:0));m.scale.setScalar(r);if(c===0x2a2224)m.position.y+=.01;m.material.opacity=o*Math.max(0,1-e.t/L);return e.t<L})})}
   if(s>1)for(let i=0;i<12;i++)spray(K,p,i%2?0xffd040:0xff7a1a,1.4)};
- K.at(0,()=>{n.pose={aR:.6,aRz:-.4,aL:.6,aLz:.4,lean:.4};K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.4);const p=ent.clone().lerp(over,ease(k));n.o.position.copy(p);face(n,foe.pos);if(Math.random()<.5)boom(K.hand({o:n.o,b:n.b},'aR'),.25);if(Math.random()<.5)boom(K.hand({o:n.o,b:n.b},'aL'),.25);return e.t<.4})});
- K.at(.4,()=>{n.pose={aR:-1.4,aRz:-1.0,aL:-1.4,aLz:1.0,lean:.6};K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.rotation.y+=.6;if(Math.random()<.6)boom(K.hand({o:n.o,b:n.b},Math.random()<.5?'aR':'aL'),.3);return e.t<.3})});
+ K.at(0,()=>{n.pose={aR:.6,aRz:.4,aL:.6,aLz:-.4,lean:.4};K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.4);const p=ent.clone().lerp(over,ease(k));n.o.position.copy(p);face(n,foe.pos);if(Math.random()<.5)boom(K.hand({o:n.o,b:n.b},'aR'),.25);if(Math.random()<.5)boom(K.hand({o:n.o,b:n.b},'aL'),.25);return e.t<.4})});
+ K.at(.4,()=>{n.pose={aR:-1.4,aRz:1.0,aL:-1.4,aLz:-1.0,lean:.6};K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.rotation.y+=.6;if(Math.random()<.6)boom(K.hand({o:n.o,b:n.b},Math.random()<.5?'aR':'aL'),.3);return e.t<.3})});
  K.at(.72,()=>{const p=K.chest(foe);boom(p,2.0);K.impact(.18,2.8);K.knock(foe,1.4,.5);K.scorch(foe.pos,1.1,0x2a2020,.6,6);embers(K,p,10);K.dust(foe.pos,12,.4,0x6a6a6a,1.2)});
  K.at(.8,()=>{const a=n.o.position.clone();K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.45);n.o.position.lerpVectors(a,ent.clone().add(K.V(0,.0,0)),ease(k));n.o.position.y=a.y*(1-k)+Math.sin(k*Math.PI)*.6;n.o.rotation.y=Math.atan2(ent.x-a.x,ent.z-a.z);if(Math.random()<.4)boom(K.hand({o:n.o,b:n.b},'aR'),.25);if(k>=1){n.o.parent.remove(n.o);return false}return true})});
  K.lamp(0xff7a1a,(e)=>e.t<1.3&&[K.chest(foe),e.t<.72?.25:e.t<.9?1.1:Math.max(0,1.1-(e.t-.9)*3)],1.2);return .72};
@@ -361,7 +361,7 @@ MV.todoroki=(K,me,foe)=>{const f=fwd(K,me),spot=me.pos.clone().add(K.V(1.3,0,0))
 MV.iida=(K,me,foe)=>{const f=fwd(K,me),ent=me.pos.clone().add(K.V(1.5,0,0)).addScaledVector(f,-2.2),hit=spotBy(K,me,foe,1.0,.2);const n=spawn(K,'iida',ent,K.toward(me));n.rate=26;
  const exhaust=(d)=>K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.updateMatrixWorld(true);for(const p of n.b.pipes||[]){if(Math.random()<.5){const w=p.localToWorld(K.V(0,-.1,0));const s=fxBox(K,.05,.05,.05,Math.random()<.5?0x6ab8ff:0xd8f0ff,.9);s.position.copy(w);K.add(s,(e2)=>{s.position.addScaledVector(f,-.02);s.material.opacity=.9*(1-e2.t/.25);return e2.t<.25})}}return e.t<d});
  K.at(0,()=>exhaust(.75));enterRun(K,n,ent,hit,0,.3);
- K.at(.32,()=>{face(n,foe.pos);n.pose={twist:1.2,aR:-.5,aRz:-.6,aL:-.5,aLz:.6,crouch:.1}});K.at(.42,()=>{n.rate=40;n.pose={twist:-1.4,lR:-1.7,lean:-.35,aR:-.6,aRz:-.8,aL:-.6,aLz:.8}});
+ K.at(.32,()=>{face(n,foe.pos);n.pose={twist:1.2,aR:-.5,aRz:.6,aL:-.5,aLz:-.6,crouch:.1}});K.at(.42,()=>{n.rate=40;n.pose={twist:-1.4,lR:-1.7,lean:-.35,aR:-.6,aRz:.8,aL:-.6,aLz:-.8}});
  K.at(.48,()=>{const p=K.chest(foe);K.impact(.12,2.2);K.knock(foe,1.2,.3);K.ring(p,0x6ab8ff,1.2,.25,.6);streaks(K,p,f,10,0xd8f0ff)});
  K.at(.75,()=>{n.rate=16;n.pose=Object.assign({},REST)});K.at(.8,()=>exhaust(.4));S3.ex(K,n,me,.85,'run',{speed:15,lean:.5,tick:(n)=>{if(Math.random()<.7)S3.ex.puff(K,n.o.position.clone().add(K.V(0,.3,0)),0xc8d8f0,.09,.4,K.V(0,.3,0))}});return .48};
 

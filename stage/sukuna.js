@@ -185,7 +185,7 @@ MV.mahito_body=(K,me,foe)=>{const f=fwd(K,me),first=me.fig!=='mahito_final',T=fi
 S3.wins=S3.wins||{};
 S3.wins.sukuna=(K,me)=>{fingers(K,me,true);K.pose(me,{aR:-1.9,aRz:-.4,aRf:-2.2,aL:-.2,aLz:-.6,aLf:-1.6,look:-.25,lean:-.1,twist:.2})};
 S3.wins.curse=(K,me)=>{K.pose(me,{aR:-1.2,aRz:1.0,aL:-1.2,aLz:-1.0,look:-.4,lean:-.15})};
-S3.wins.mahito=(K,me)=>{K.pose(me,{aR:-2.4,aRz:-.9,aRf:-.2,aL:-2.4,aLz:.9,aLf:-.2,look:-.2,lean:-.12})};
+S3.wins.mahito=(K,me)=>{K.pose(me,{aR:-2.4,aRz:.9,aRf:-.2,aL:-2.4,aLz:-.9,aLf:-.2,look:-.2,lean:-.12})};
 
 // ---------- grounds ----------
 // Malevolent Shrine: a black sky with a low blood-red band, a shallow sheet of dark water over the floor (glossy,
