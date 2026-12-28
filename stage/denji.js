@@ -252,7 +252,7 @@ MV.power=(K,me,foe)=>{const f=fwd(K,me),spot=beside(K,me,foe,1.15),ent=beside(K,
 // the enemy, a huge hammer of blood swelling in her hands, and slams it down on its head; the blood splashes out in a
 // ring and pulls back into her
 MV.blood_hammer=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,2.4,-.6),top=foe.pos.clone().addScaledVector(f,-.4).setY(2.6),land=spotBy(K,me,foe,1.0,.2);const n=spawn(K,'power',ent,1);n.rate=30;n.full=true;n.o.rotation.y=Math.atan2(top.x-ent.x,top.z-ent.z);let w=null;
- bloodBurst(K,K.chest(me),5);K.at(.1,()=>{w=bloodWeapon(K,'hammer');w.rotation.x=Math.PI/2;w.scale.setScalar(.01);n.b.grip.add(w);K.add(K.group(),(e)=>{if(!w.parent)return false;w.scale.setScalar(Math.max(.01,ease(clamp01(e.t/.4))*1.3));return e.t<.4})});
+ bloodBurst(K,K.chest(me),5);K.at(.1,()=>{w=bloodWeapon(K,'hammer');w.userData.blunt=1;w.rotation.x=Math.PI/2;w.scale.setScalar(.01);n.b.grip.add(w);K.add(K.group(),(e)=>{if(!w.parent)return false;w.scale.setScalar(Math.max(.01,ease(clamp01(e.t/.4))*1.3));return e.t<.4})});
  n.pose={aR:-2.9,aRz:.2,aRf:-.3,gx:-.5,aL:-2.9,aLz:-.2,aLf:-.3,lean:-.2};K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.6);n.o.position.lerpVectors(ent,top,ease(k));n.o.position.y=top.y*Math.sin(k*Math.PI/2);return e.t<.6});
  K.at(.6,()=>{n.pose={aR:-1.0,aRz:-.3,aRf:-.1,gx:.6,aL:-1.0,aLz:.3,aLf:-.1,lean:.5,crouch:.2};const a=n.o.position.clone();K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.18);n.o.position.lerpVectors(a,land,k*k);return k<1})});
  K.at(.78,()=>{const p=foe.pos.clone();K.impact(.18,3.2);K.knock(foe,.5,.1);K.pose(foe,{crouch:.32,lean:.22,look:.25},.5);K.flatRing(p.clone().setY(.08),BLD2,1.8,.4,.7);bloodBurst(K,K.head(foe),16);K.dust(p,6,.3,0x5a5a62,1.2)});
@@ -439,7 +439,7 @@ F.beam={height:1.84,build:K=>{const G1=0x7a94a8,G2=0x5a7488,BLY=0xe8ecf0;const {
 // ripples spreading behind it and spray peeling off its front edge; he bursts up out of the water under the enemy in a
 // column of spray, jaws wide, bites, arcs over in a leap and dives back in with a second splash; the ripples run out,
 // slap back off each other and settle, and the ground is ground again
-MV.beam=(K,me,foe)=>{const f=fwd(K,me),ent=beside(K,me,foe,1.2),tgt=foe.pos.clone().addScaledVector(f,-.15),back=tgt.clone().addScaledVector(f,-1.6);const n=spawn(K,'beam',ent,1);n.rate=26;n.full=true;n.o.rotation.y=Math.atan2(tgt.x-ent.x,tgt.z-ent.z);
+MV.beam=(K,me,foe)=>{const f=fwd(K,me),ent=beside(K,me,foe,1.2),tgt=foe.pos.clone().addScaledVector(f,-.6),back=tgt.clone().addScaledVector(f,-1.6);const n=spawn(K,'beam',ent,1);n.rate=26;n.full=true;n.o.rotation.y=Math.atan2(tgt.x-ent.x,tgt.z-ent.z);
  const run=ent.clone().lerp(tgt,.16);const lq=liquid(K,ent,tgt,{w:3.6,life:3.4,pad:3.6});
  // two running steps, then the dive
  n.pose={aR:.5,aL:-.5,lL:-.5,lR:.5,lean:.3};K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.25);n.o.position.lerpVectors(ent,run,k);const w=Math.sin(e.t*24)*.6;n.pose.lL=w;n.pose.lR=-w;n.pose.aR=-w;n.pose.aL=w;return e.t<.25});

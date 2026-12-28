@@ -237,7 +237,7 @@ MV.titan_steam=(K,me,foe)=>{const o0=me.o;hold(K,me,2.4);
  K.at(.2,()=>{if(me.o!==o0)return;S3.sai.healGlow(K,me,0xf0e8e0,0,1.4,.25);K.add(K.group(),(e)=>{if(me.o!==o0)return false;for(let j=0;j<2;j++)if(Math.random()<.8){const s=fxBox(K,.22,.22,.22,j?0xf4f0ec:0xe0dcd8,.55);s.castShadow=false;s.position.copy(me.pos).add(K.V((Math.random()-.5)*.36*me.h,.4+Math.random()*(me.h||2.6)*.8,(Math.random()-.5)*.3*me.h));const v=K.V((Math.random()-.5)*.3,.9+Math.random()*.5,(Math.random()-.5)*.3);
    K.add(s,(e2,dt)=>{s.position.addScaledVector(v,dt);s.scale.setScalar(1+e2.t*2.2);s.rotation.y+=.02;s.material.opacity=.55*(1-e2.t/1.1);return e2.t<1.1})}return e.t<1.8})});
  return .9};
-MV.titan_grab=(K,me,foe)=>{const o0=me.o;hold(K,me,3.0);let held=0;
+MV.titan_grab=(K,me,foe)=>{const o0=me.o;hold(K,me,3.0);let held=0;K.flag(me,'touch',1.0);
  K.at(.05,()=>{if(me.o!==o0)return;runTo(K,me,spotBy(K,me,foe,1.55),0,.6,2.6)});lumber(K,me,.05,.6,3);
  // reach down and across, the hand coming round the enemy's side; lift to the mouth; squeeze; drop
  swing(K,me,[[0,{lean:.08}],[.7,{lean:.85,crouch:.2,look:-.5,aR:-1.5,aRz:-.15}],[.9,{lean:1.0,crouch:.25,look:-.5,aR:-1.3,aRz:-.1}],[1.35,{lean:0,crouch:0,look:.05,aR:-1.75,aRz:-.4,aRf:-.35}],[2.0,{lean:.05,look:.05,aR:-1.8,aRz:-.4,aRf:-.5}],[2.15,{aR:-1.6,aRz:-.2,aRf:-.1,look:0}],[2.6,REST]],{rate:14});

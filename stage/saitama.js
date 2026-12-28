@@ -214,7 +214,7 @@ F.fubuki={height:1.72,build:K=>{const DG=0x1e3a2a,FUR=0xf4f2ee,FUR2=0xdcdad4,BK=
 F.metalbat={height:1.82,build:K=>{const BK=0x18181c,RD=0xb8222a;const {g,b}=person(K,{top:RD,pants:0x222226,sleeve:BK,cuff:BK,hand:0xf0d0b4,skin:0xf0d0b4,shoe:0x3a2a1e,hip:.82,legH:.78,neck:.68,eye:0x2a2a2a,brow:BK,browTilt:.25,mouth:0x8a4a3a});
  b.body.add(K.box(.39,.55,.24,BK,0,.3,-.01),K.box(.4,.3,.25,BK,0,-.08,-.01));for(const sd of [-1,1])b.body.add(K.box(.1,.8,.03,BK,sd*.13,.15,.125));b.body.add(K.box(.18,.5,.012,RD,0,.33,.124));
  const H=K.group(cap(K,BK));H.add(strand(K,BK,[[0,.34,.06],[0,.42,.16],[0,.4,.26],[0,.34,.3]],.11,.05));for(const sd of [-1,1])H.add(strand(K,BK,[[sd*.08,.32,.06],[sd*.07,.4,.15],[sd*.06,.37,.24]],.07,.03));b.hair=H;b.head.add(H);
- b.grip=K.group();b.grip.position.set(0,-.34,.02);b.aRf.add(b.grip);const bat=K.group(K.cyl(.032,.03,.22,0x3a3a40,0,.02,0,8),K.cyl(.04,.05,.6,0xc8ccd4,0,-.38,0,8),K.ball(.05,0xc8ccd4,0,-.68,0,1));bat.rotation.x=Math.PI;b.grip.add(bat);b.grip.rotation.x=-1.4;return g}};
+ b.grip=K.group();b.grip.position.set(0,-.34,.02);b.aRf.add(b.grip);const bat=K.group(K.cyl(.032,.03,.22,0x3a3a40,0,.02,0,8),K.cyl(.04,.05,.6,0xc8ccd4,0,-.38,0,8),K.ball(.05,0xc8ccd4,0,-.68,0,1));bat.rotation.x=Math.PI;bat.userData.blunt=1;b.grip.add(bat);b.grip.rotation.x=-1.4;return g}};
 // Mumen Rider: a green bicycle helmet, dark goggles, light-brown armour over the chest and shoulders on a black suit,
 // black gauntlets and knee pads; and his bicycle
 F.mumen={height:1.72,build:K=>{const BK=0x1c1c20,AR=0xa8784a,AR2=0x8a5e38,GH=0x3aa84a;const {g,b}=person(K,{top:BK,pants:BK,sleeve:BK,cuff:BK,hand:BK,skin:0xf2d4bc,shoe:BK,hip:.78,legH:.74,neck:.66,eye:0x3a2a1a,brow:0x2a1a10,mouth:0x9a5a4a});

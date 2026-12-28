@@ -33,8 +33,8 @@ F.andy={height:1.92,build:K=>{const {g,b}=person(K,{top:SK,pants:PANTS,sleeve:SK
   sw.position.set(.25,.6,0);sw.rotation.set(-.15,0,-.75);sw.traverse(m=>{if(m.isMesh)m.castShadow=false});b.body.add(sw);b.shSword=sw}
  // Fuuko rides on his shoulders the whole fight (one Fuuko, never a second one walking in): her figure sits astride the
  // back of his neck, legs over his shoulders, gloved hands resting on his head
- if(F.fuuko){const fg=F.fuuko.build(K),fb=fg.userData.b;fb.root=fg;fg.position.set(0,-.08,-.28);b.body.add(fg);b.fk=fb;
-  for(const l of ['lL','lR'])if(fb[l]){const sd=Math.sign(fb[l].position.x)||1;fb[l].rotation.set(-1.5,0,sd*.5);if(fb[l+"k"])fb[l+"k"].rotation.x=1.5}fkApply(fb,FREST,1)}
+ if(F.fuuko){const fg=F.fuuko.build(K),fb=fg.userData.b;fb.root=fg;fg.position.set(0,.1,-.38);b.body.add(fg);b.fk=fb;
+  for(const l of ['lL','lR'])if(fb[l]){const sd=Math.sign(fb[l].position.x)||1;fb[l].rotation.set(-1.7,0,sd*.75);if(fb[l+"k"])fb[l+"k"].rotation.x=1.2}if(fb.sk){fb.sk.scale.y=.5;fb.sk.position.y=.04}/* the skirt rides up over raised thighs */fkApply(fb,FREST,1)}
  g.userData.b=b;return g}};
 // Fuuko's riding pose and how it follows: target keys like a friend's pose (arms, elbows, look, lean)
 const FREST={aR:-.55,aRz:-.1,aRf:-.9,aL:-.55,aLz:.1,aLf:-.9,look:.2,lean:-.04};
@@ -54,14 +54,13 @@ const katana=K=>{const g=K.group(K.box(.07,.07,.26,0x1a1a1e,0,0,.02),K.box(.16,.
 
 // ---------- Fuuko ----------
 F.fuuko={height:1.58,build:K=>{const {g,b}=person(K,{top:FJ,pants:FSK,sleeve:FJ,cuff:GLV,hand:GLV,skin:FSK,shoe:0x3a2a22,hip:.72,legH:.68,neck:.6,eye:0x8a3a1a,eh:.05,brow:FH,mouth:0xc87070,mw:.05,bw:.34,bd:.22});
- b.body.add(K.box(.35,.42,.23,FJ,0,.28,0),K.box(.12,.4,.012,0xf8f8f8,0,.3,.118),K.box(.05,.22,.014,TIE,0,.36,.124),K.box(.07,.04,.016,TIE,0,.47,.125));const sk=K.box(.37,.22,.25,0x2a2a34,0,-.04,0);b.body.add(sk);
- for(const k of ['lLk','lRk'])if(b[k])b[k].add(K.box(.14,.2,.16,0x2a2a30,0,-.56,0));
+ b.body.add(K.box(.35,.42,.23,FJ,0,.28,0),K.box(.12,.4,.012,0xf8f8f8,0,.3,.118),K.box(.05,.22,.014,TIE,0,.36,.124),K.box(.07,.04,.016,TIE,0,.47,.125));const sk=b.sk=K.box(.37,.22,.25,0x2a2a34,0,-.04,0);b.body.add(sk);
  const H=K.group(cap(K,FH,1.04,.27));for(let i=0;i<9;i++){const x=-.13+i*.033;H.add(strand(K,i%2?FH:FH2,[[x,.32,.11],[x*1.2,.26,.15],[x*1.25,.17,.155]],.04,.02))}for(let i=0;i<9;i++){const a=-1.5+i/8*3;H.add(strand(K,FH,[[Math.sin(a)*.15,.3,-Math.cos(a)*.1],[Math.sin(a)*.18,.14,-Math.cos(a)*.15],[Math.sin(a)*.17,.03,-Math.cos(a)*.14]],.05,.03))}
  // the red beanie with its folded brim and the white patch on the front
  const bn=K.group(K.cyl(.18,.2,.18,BEAN,0,.35,0,12),K.cyl(.21,.21,.07,0xb81e22,0,.28,0,12),K.ball(.18,BEAN,0,.43,0,1),K.box(.12,.06,.02,0xf4f0e8,.03,.3,.205));bn.children[2].scale.y=.5;H.add(bn);
  b.hair=H;b.head.add(H);for(const sd of [-1,1])b.head.add(K.box(.035,.018,.01,0xf0a0a0,sd*.085,.1,.138));
  // her gloves: b.gL/b.gR are the red glove covers (hidden when she bares a hand)
- for(const [f,k] of [[b.aLf,'gL'],[b.aRf,'gR']]){const gl=K.box(.13,.13,.14,GLV,0,-.38,0);f.add(gl);b[k]=gl}g.userData.b=b;return g}};
+ for(const [f,k] of [[b.aLf,'gL'],[b.aRf,'gR']]){const gl=K.box(.13,.13,.14,GLV,0,-.38,0);gl.userData.blunt=true;f.add(gl);b[k]=gl}g.userData.b=b;return g}};
 // bare a hand: glove off (skin shows), and back on
 const bare=(n,R,on)=>{const gl=n.b&&n.b[R?'gR':'gL'];if(gl)gl.visible=!on;const f=n.b&&n.b[R?'aRf':'aLf'];if(f)f.traverse(m=>{if(m.isMesh&&m!==gl&&m.material&&m.material.color&&m.userData.hand==null){m.userData.hand=m.material.color.getHex()}})};
 // Fuuko comes in beside Andy
@@ -145,7 +144,7 @@ MV.fuuko_touch=(K,me,foe)=>{const n=fuukoIn(K,me,foe,.85);K.at(.5,()=>{fface(n,K
 // that splits the enemy
 MV.death_blow=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.0);const bl=K.group(K.box(.06,.08,1.5,BLD,0,0,.75),K.box(.08,.04,1.5,0xe82a3a,0,.05,.75),K.box(.14,.14,.14,BLD2,0,0,0));bl.traverse(m=>{if(m.isMesh)m.castShadow=false});
  K.at(.2,()=>{if(me.o!==o0)return;blood(K,K.chest(me),8,.8);me.b.aRf.add(bl);bl.position.set(0,-.4,0);bl.rotation.x=-1.57});
- S3.sword.cut(K,me,[[.2,{h:[.3,-.2,.5],d:[0,.2,1]}],[.55,{h:[.25,.75,-.15],d:[-.1,.4,-.9],two:1,ease:'io',lean:-.18,crouch:.05}],[.85,{h:[.1,.6,-.1],d:[0,.2,-1],two:1}],[1.0,{h:[.05,.2,.95],d:[0,-.3,1],two:1,ease:'snap',lean:.3,crouch:.25}],[1.15,{h:[0,-.45,.6],d:[0,-.95,.3],two:1,ease:'out',lean:.3,crouch:.25}],[1.7,{h:[.36,-.6,.04],d:[0,-1,.1]}]],{grip:bl,style:{w:.85}});
+ S3.sword.cut(K,me,[[.2,{h:[.3,-.2,.5],d:[0,.2,1]}],[.55,{h:[.25,.75,-.15],d:[-.1,.4,-.9],two:1,ease:'io',lean:-.18,crouch:.05}],[.85,{h:[.1,.6,-.1],d:[0,.2,-1],two:1}],[1.0,{h:[.05,.2,.95],d:[0,-.3,1],two:1,ease:'snap',lean:.3,crouch:.25}],[1.15,{h:[.12,-.3,.7],d:[.1,-.85,.5],two:1,ease:'out',lean:.3,crouch:.25}],[1.7,{h:[.46,-.5,.2],d:[.3,-.9,.3]}]],{grip:bl,style:{w:.85}});
  K.at(1.0,()=>{if(me.o!==o0)return;redMoon(K,K.chest(me).addScaledVector(f,.6),K.chest(foe),{R:1.6,th:.45,tilt:1.5,dur:.3,over:2});K.lamp(0xe8203a,(e)=>e.t<.9&&[K.chest(foe),e.t<.3?e.t/.3*.5:Math.max(0,.5-(e.t-.3))],.5)});
  K.at(1.28,()=>{const p=K.chest(foe);K.impact(.2,3.4);K.knock(foe,2.2,.6,.5);bloodBurst(K,p,14,f);K.ring(p,0xe82a3a,1.0,.3,.8)});K.at(1.75,()=>{if(bl.parent)bl.parent.remove(bl)});return 1.28};
 
@@ -183,7 +182,7 @@ MV.regen_cannon=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.0);swing(K,me
 // rains down onto the enemy as they drop back down, freezing it in the shock
 MV.unluck_undead=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,me,3.0);const n=fuukoIn(K,me,foe,.8);
  if(!n.rider)K.at(.5,()=>{if(!n.o.parent)return;n.pinned=true;const a=nW(K,n);K.add(K.group(),(e)=>{if(!n.o.parent||me.o!==o0)return false;const back=me.pos.clone().addScaledVector(f,-.3).add(K.V(0,1.0,0));if(e.t<.25){n.o.position.lerpVectors(a,back,ease(e.t/.25));n.o.position.y+=Math.sin(e.t/.25*Math.PI)*.4}else n.o.position.copy(back);n.o.rotation.y=me.o.rotation.y;n.pose={crouch:.3,aR:-1.6,aRz:-.4,aL:-1.6,aLz:.4,lL:-1,lR:-1};return e.t<2.3})});
- if(n.rider)K.at(.6,()=>{n.pose={aR:-.9,aRz:-.3,aRf:-1.2,aL:-.9,aLz:.3,aLf:-1.2,lean:.4,look:.1}});
+ if(n.rider)K.at(.6,()=>{n.pose={aR:-.9,aRz:-.3,aRf:-1.2,aL:-.9,aLz:.3,aLf:-1.2,lean:.02,look:.25}});
  swing(K,me,[[0,REST],[.7,{crouch:.3,lean:.1,aR:.3,aL:.3}],[.85,{crouch:0,lean:-.1,aR:-.4,aL:-.4}],[2.3,{aR:-.4,aL:-.4}],[2.7,REST]],{hold:.05,rate:22});
  K.at(.85,()=>{if(me.o!==o0)return;bloodBurst(K,me.pos.clone().add(K.V(0,.2,0)),14);K.add(K.group(),(e)=>{if(me.o!==o0)return false;const y=e.t<.5?Math.sin(e.t/.5*Math.PI/2)*5:e.t<1.1?5:Math.max(0,5*(1-ease(clamp01((e.t-1.1)/.5))));me.pos.copy(home);me.pos.y=y;me.vel.set(0,0,0);me.o.position.copy(me.pos);if(e.t<.5&&Math.random()<.8)spray(K,me.pos.clone(),BLD,-.6);return e.t<1.6})});
  K.at(1.4,()=>{bare(n,true,true);unluckTell(K,K.chest(foe));sparkle(K,nW(K,n).add(K.V(0,.5,0)),0xff6a7a,6,.3,.5)});
@@ -193,7 +192,7 @@ MV.unluck_undead=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold
 // Arm Launcher (the card: Andy's arm torn off and flying like a rocket): he grabs his right arm at the shoulder, rips it
 // off and throws it - it shoots across the stage fist first on a jet of blood and smashes into the enemy; the arm
 // regrows from the stump
-MV.arm_launch=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.7);swing(K,me,[[0,REST],[.25,{aR:-.3,aRz:.2,aL:-1.3,aLz:-.9,aLf:-1.4,twist:.4,look:-.1}],[.45,{aL:-1.2,aLz:-.5,aLf:-.2,twist:-.3,lean:.12},'out'],[1.2,{aL:-.5,aLz:-.2}],[1.4,REST]],{hold:.05,rate:26});
+MV.arm_launch=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.7);swing(K,me,[[0,REST],[.25,{aR:-.3,aRz:.2,aL:-1.3,aLz:-.9,aLf:-1.4,twist:.4,look:-.1}],[.45,{aL:-1.2,aLz:-.5,aLf:-.2,twist:-.3,lean:.12},'out'],[1.2,{aL:-.5,aLz:-.5}],[1.4,REST]],{hold:.05,rate:26});
  const arm=K.group(K.box(.18,.6,.2,SK,0,-.3,0),K.box(.17,.17,.18,SK,0,-.66,0),K.box(.19,.06,.19,BLD,0,0,0));arm.traverse(m=>{if(m.isMesh)m.castShadow=false});
  K.at(.45,()=>{if(me.o!==o0)return;me.b.aR.visible=false;blood(K,K.chest(me).add(K.V(0,.25,0)),10,1);const a=K.hand(me,'aL'),tg=K.chest(foe);arm.position.copy(a);
   K.add(arm,(e)=>{const k=clamp01(e.t/.25);arm.position.lerpVectors(a,tg,k);arm.lookAt(tg);arm.rotateX(Math.PI/2);if(Math.random()<.9){const s=fxBox(K,.08,.08,.08,Math.random()<.5?BLD:0xe82a3a,.9);s.position.copy(arm.position).addScaledVector(f,-.3);K.add(s,(e2)=>{s.position.addScaledVector(f,-.02);s.material.opacity=.9*(1-e2.t/.3);return e2.t<.3})}

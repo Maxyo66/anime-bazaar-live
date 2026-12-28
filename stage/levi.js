@@ -381,7 +381,8 @@ MV.oluo=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x),ent=FR(K,me,1.6,-1.2).
 // Eld & Gunther (the card: the two of them in their cloaks): a pincer - one swings in high from each side, they cross
 // over the enemy at the same moment, an X of blade light across it, and swing out the far sides
 MV.eld_gunther=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x),c=K.chest(foe);const A=[['eld',1],['gunther',-1]].map(([fig,s])=>{const ent=me.pos.clone().addScaledVector(sd,s*2.2).addScaledVector(f,.6).setY(1.6);const n=spawn(K,fig,ent,1);n.rate=26;n.full=true;return [n,s,ent]});
- for(const [n,s,ent] of A){const mid=c.clone().addScaledVector(sd,s*.6).addScaledVector(f,-.3*(foe.h/1.8)),out=foe.pos.clone().addScaledVector(sd,-s*2.2).addScaledVector(f,.8).setY(1.2);
+ for(const [n,s,ent] of A){const lane=(s>0?-.6:-1.2)*(foe.h/1.8), // they cross in front of him, each in a lane of their own (WALK-1224)
+   mid=c.clone().addScaledVector(sd,s*.6).addScaledVector(f,lane),out=foe.pos.clone().addScaledVector(sd,-s*2.2).addScaledVector(f,lane).setY(1.2);
   flyIn(K,n,ent,mid,0,.32,.6,K.head(foe));K.at(.05,()=>{n.pose={aR:-2.4,aRz:s*.5,aRf:-.3,aL:-2.4,aLz:-s*.5,aLf:-.3,gx:-1.6,lL:-1.0,lR:-.6,lean:.35}});
   K.at(.3,()=>{n.pose={aR:-.6,aRz:-.7,aRf:-.1,aL:-.6,aLz:.7,aLf:-.1,lean:.6,twist:s*.4}});flyIn(K,n,mid,out,.36,.4,.4);
   K.at(.8,()=>{n.pose={...REST};bye(K,n,out,out.clone().addScaledVector(sd,-s*1.8).setY(1.8),0,.4)})}
@@ -448,11 +449,11 @@ MV.sasha=(K,me,foe)=>{const f=fwd(K,me),ent=FR(K,me,3.2,-1.6),spot=FR(K,me,2.0,-
 // Erwin's Charge (the card: Erwin leading the charge, shouting): Erwin gallops across the field past Levi, his one arm
 // raised with the sword, roaring the order to advance; the charge sweeps Levi and his friends forward (haste)
 MV.erwin=(K,me)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x);const a=me.pos.clone().add(K.V(2.4,0,0)).addScaledVector(f,-3.2),b=me.pos.clone().add(K.V(2.4,0,0)).addScaledVector(f,3.2);
- const hr=spawn(K,'horse',a,1),n=spawn(K,'erwin',a,1);n.rate=24;const yaw=Math.atan2(f.x,f.z);hr.o.rotation.y=yaw;n.o.rotation.y=yaw;hr.o.scale.setScalar(1.05);
- n.pose={aL:-2.9,aLz:-.2,aLf:-.2};K.at(0,()=>{n.b.lL.rotation.set(-1.3,0,-.45);n.b.lR.rotation.set(-1.3,0,.45);if(n.b.lLk)n.b.lLk.rotation.x=1.6;if(n.b.lRk)n.b.lRk.rotation.x=1.6;n.b.head.add(K.box(.1,.06,.02,0x4a1010,0,.06,.142))});
+ const hr=spawn(K,'horse',a,1),n=spawn(K,'erwin',a,1);if(S3.standUser)S3.standUser.set(n.o,hr);hr.o.userData.mount=n.o;n.o.position.y+=.62;n.rate=24;const yaw=Math.atan2(f.x,f.z);hr.o.rotation.y=yaw;n.o.rotation.y=yaw;hr.o.scale.setScalar(1.05);
+ n.pose={aL:-2.9,aLz:-.2,aLf:-.2};const astride=()=>{n.b.lL.rotation.set(-1.0,0,-.95);n.b.lR.rotation.set(-1.0,0,.95);if(n.b.lLk)n.b.lLk.rotation.set(1.0,0,.8);if(n.b.lRk)n.b.lRk.rotation.set(1.0,0,-.8);/* astride: knees out round the saddle, shins down its sides */n.b.head.add(K.box(.1,.06,.02,0x4a1010,0,.06,.142))};astride();
  K.at(0,()=>K.add(K.group(),(e)=>{if(!hr.o.parent)return false;const k=clamp01(e.t/1.5);hr.o.position.lerpVectors(a,b,k);const g=e.t*13;hr.b.body.position.y=1.05+Math.abs(Math.sin(g))*.08;hr.b.body.rotation.x=Math.sin(g)*.06;
    hr.b.legs.forEach((l,i)=>{const ph=g+[0,.6,2.6,3.2][i];l.rotation.x=Math.sin(ph)*.7;l.userData.lo.rotation.x=Math.max(0,Math.cos(ph))*1.1});
-   n.o.position.copy(hr.o.position).add(K.V(0,hr.b.body.position.y-.5,0)).addScaledVector(f,-.05);n.b.body.rotation.x=.25+Math.sin(g)*.05;
+   n.o.position.copy(hr.o.position).add(K.V(0,hr.b.body.position.y-.5,0)).addScaledVector(f,-.16);n.b.body.rotation.x=.25+Math.sin(g)*.05;
    if(Math.random()<.6)K.dust(hr.o.position.clone().addScaledVector(f,-.5),1,.25,0xb8a888,.6);if(k>=1){hr.o.parent.remove(hr.o);n.o.parent&&n.o.parent.remove(n.o)}return k<1}));
  K.at(.55,()=>{for(const p of [K.chest(me)]){K.ring(p,0xffe8a0,.9,.3,.6);streaks(K,p,f,10,0xfff0c0)}});
  K.lamp(0xffd890,(e)=>e.t<1.8&&[K.chest(me),e.t<.4?0:e.t<1.2?.35:Math.max(0,.35-(e.t-1.2)*.6)],.35);return 0};

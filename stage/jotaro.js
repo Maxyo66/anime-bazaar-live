@@ -71,17 +71,24 @@ F.starplat={height:2.05,build:spBuild};
 // move calls its Stand while the last one is still out (or lingering after its move), that same Stand glides to the new
 // spot and plays the new move, instead of a second one coming out. After a move sends it back it lingers a moment, so
 // moves in a row chain on one Stand; only when no move takes it over does it slide home into its user.
+// It never passes through its user (TOUCH-1225): it fades in beside their shoulder, a little behind, and glides round them.
+const SIDE_R=.8;
+function round(a,b,c,k,out){const ax=a.x-c.x,az=a.z-c.z,bx=b.x-c.x,bz=b.z-c.z,dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,u=l?clamp01(-(ax*dx+az*dz)/l):0;out.lerpVectors(a,b,k);
+ if(Math.hypot(ax+dx*u,az+dz*u)>=Math.min(SIDE_R,Math.hypot(ax,az),Math.hypot(bx,bz))-.01)return out;
+ const a0=Math.atan2(ax,az);let d=Math.atan2(bx,bz)-a0;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const r=Math.max(SIDE_R*.9,Math.hypot(ax,az)*(1-k)+Math.hypot(bx,bz)*k),w=a0+d*k;out.x=c.x+Math.sin(w)*r;out.z=c.z+Math.cos(w)*r;return out}
+// the spot at the user's shoulder on the side of point p
+function shoulder(K,base,f,p){const sx=f.z,sz=-f.x,s=(p.x-base.x)*sx+(p.z-base.z)*sz<0?-1:1;return base.clone().add(K.V(sx*s-f.x*.45,0,sz*s-f.z*.45).normalize().multiplyScalar(SIDE_R))}
 function standOut(K,user,fig,foe,o={}){const f=o.f||fwd(K,user),sd=K.V(f.z,0,-f.x),Y=(S3.view&&S3.view.yaw!=null)?S3.view.yaw:Math.PI/4,r=K.V(Math.cos(Y),0,-Math.sin(Y));if(sd.dot(r)<0)sd.negate();
  const key='stand_'+fig,live=user[key],keep=live&&live.o&&live.o.parent&&!live.home;
- const from=keep?live.o.position.clone():(user.pos||user.o.position).clone(),base=(user.pos||user.o.position).clone(),to=o.to||base.clone().addScaledVector(f,o.fwd??.75).addScaledVector(sd,o.side??.35);
- let n;if(keep){n=live;n.gone=false;n.pinned=false;n.noFace=false;n.pose={...REST}}else{n=spawn(K,fig,from.clone(),1);n.o.userData.noSep=1;n.o.userData.stand=1;n.full=true;S3.ex.fadeTo(n,1);n.o.rotation.y=Math.atan2(f.x,f.z);user[key]=n}
+ const base=(user.pos||user.o.position).clone(),to=o.to||base.clone().addScaledVector(f,o.fwd??.75).addScaledVector(sd,o.side??.35),from=keep?live.o.position.clone():shoulder(K,base,f,to);
+ let n;if(keep){n=live;n.gone=false;n.pinned=false;n.noFace=false;n.pose={...REST}}else{n=spawn(K,fig,from.clone(),1);n.o.userData.noSep=1;n.o.userData.stand=1;(S3.standUser||(S3.standUser=new WeakMap())).set(n.o,user);n.full=true;S3.ex.fadeTo(n,1);n.o.rotation.y=Math.atan2(f.x,f.z);user[key]=n}
  n.rate=o.rate||26;n.float=o.y??.18;const tok=n.tok=(n.tok||0)+1,y0=from.y;const d=keep?Math.max(o.d||.28,.25):(o.d||.28);
- K.add(K.group(),(e)=>{if(!n.o.parent||n.tok!==tok)return false;const k=ease(clamp01(e.t/d));if(!n.pinned){n.o.position.lerpVectors(from,to,k);n.o.position.y=y0+(n.float-y0)*k+Math.sin(e.t*2.4)*.035*k}if(!keep)S3.ex.fadeTo(n,1-Math.min(1,e.t/d)*.92);if(foe&&!n.noFace)face(n,K.chest(foe));return !n.gone});
+ K.add(K.group(),(e)=>{if(!n.o.parent||n.tok!==tok)return false;const k=ease(clamp01(e.t/d));if(!n.pinned){round(from,to,base,k,n.o.position);n.o.position.y=y0+(n.float-y0)*k+Math.sin(e.t*2.4)*.035*k}if(!keep)S3.ex.fadeTo(n,1-Math.min(1,e.t/d)*.92);if(foe&&!n.noFace)face(n,K.chest(foe));return !n.gone});
  const H=n.b&&n.b.hair;if(!keep&&H&&o.wind!==false)K.add(K.group(),(e)=>{if(!n.o.parent)return false;H.rotation.x=Math.sin(e.t*5)*.05-.04;return true});return n}
-// ...and goes back into its user: slides home through the body and fades out
+// ...and goes back to its user: glides home to their shoulder and fades out there
 function standIn(K,n,user,t0,d=.3,linger=.75){const tok=n.tok;K.at(t0,()=>{if(!n.o.parent||n.tok!==tok)return;n.pose={...REST};
- // lingers where it is for a moment (a following move takes it over from here), then slides home through the body and fades
- K.at(linger,()=>{if(!n.o.parent||n.tok!==tok)return;n.gone=true;n.home=true;const a=n.o.position.clone();K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(n.tok!==tok){n.home=false;return false}const k=ease(clamp01(e.t/d));n.o.position.lerpVectors(a,(user.pos||user.o.position).clone().setY(.1),k);S3.ex.fadeTo(n,.08+k*.92);if(k>=1){n.o.parent.remove(n.o);return false}return true})})})}
+ // lingers where it is for a moment (a following move takes it over from here), then glides home and fades
+ K.at(linger,()=>{if(!n.o.parent||n.tok!==tok)return;n.gone=true;n.home=true;const a=n.o.position.clone(),h=(user.pos||user.o.position).clone(),to=shoulder(K,h,fwd(K,user),a).setY(.1);K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(n.tok!==tok){n.home=false;return false}const k=ease(clamp01(e.t/d));round(a,to,h,k,n.o.position);S3.ex.fadeTo(n,.08+k*.92);if(k>=1){n.o.parent.remove(n.o);return false}return true})})})}
 // a faint coloured glow round a Stand (its spirit energy)
 function standGlow(K,n,col,dur){const g=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(col,.12));g.castShadow=false;g.material.depthWrite=false;g.scale.set(.55,(n.h||2)*.56,.4);
  g.position.copy(n.o.position);K.add(g,(e)=>{if(!n.o.parent)return false;g.position.copy(n.o.position).add(K.V(0,(n.h||2)*.5,0));g.material.opacity=.1+Math.sin(e.t*6)*.03;return e.t<dur})}

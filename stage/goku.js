@@ -26,7 +26,7 @@ function beam(K,r,col,core){const g=K.group();r*=1.35;const body=K.tubeGlow(r,co
  const head=K.glow(r*1.12,col,.92);head.add(K.glow(r*.8,core),K.glow(r*1.35,col,.22));head.children.concat(head).forEach(m=>{m.geometry.scale(1,1,1.7)});g.add(head);const mz=K.glow(r*1.02,col,.95);g.add(mz);g.userData={body,cor,head};
  g.setLen=L=>{body.scale.z=cor.scale.z=Math.max(.001,L);head.position.z=L};g.setR=k=>{body.scale.x=body.scale.y=cor.scale.x=cor.scale.y=k;head.scale.setScalar(k);mz.scale.setScalar(k)};g.setLen(.01);return g}
 const aimAt=(o,from,to)=>{o.position.copy(from);o.lookAt(to)};
-function ghost(o,K,op){const c=new K.T.Color();o.traverse(m=>{if(m.isMesh){c.copy(m.material.color).lerp(new K.T.Color(0xffffff),.35);m.material=K.BM(c.getHex(),op);m.castShadow=false;m.material.depthWrite=false;m.castShadow=false}});return o}
+function ghost(o,K,op){o.userData.ghost=1;const c=new K.T.Color();o.traverse(m=>{if(m.isMesh){c.copy(m.material.color).lerp(new K.T.Color(0xffffff),.35);m.material=K.BM(c.getHex(),op);m.castShadow=false;m.material.depthWrite=false;m.castShadow=false}});return o}
 
 // Krillin flight: load onto planted feet, release upward, then tuck into the travel line.
 function krillinFlight(K){

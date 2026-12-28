@@ -725,11 +725,11 @@ function setForm(K,me,fig){if(me.fig===fig)return false;K.setFig?K.setFig(me,fig
 // with the Uzumaki combo (one kicks it up from below, the other drops on it from above), then burst into smoke
 MV.shadow_clone=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.18,lean:.1,lL:-.15,lR:.15}],[.4,{crouch:.18,lean:.1,lL:-.15,lR:.15}],[.65,{}]]);const tw=K.toward(me);swing(K,me,[[0,SIGN],[.4,SIGN],[.55,{aR:-.3,aRz:0,aRf:-.4,aL:-.3,aLz:0,aLf:-.4,look:0}]],{hold:.05,rate:20});
  // the clone throw: two clones grab a third by the arms, swing it back, then hurl it fist-first at the enemy
- const dir=foe.pos.clone().sub(me.pos).setY(0).normalize(),perp=K.V(dir.z,0,-dir.x),base=me.pos.clone().addScaledVector(dir,.95),yaw=Math.atan2(dir.x,dir.z);
- for(const s of [1,-1]){const st=base.clone().addScaledVector(perp,s*.42);clone(K,me,st,.28,.6,(n)=>{S3.supportCompanionOnDraw?.(K,n.o,"naruto-clone-holder",()=>true);n.o.rotation.y=yaw;n.rate=24;n.pose={aR:-2.4,aL:-2.4,aRz:s*.3,aLz:s*.3,lean:-.15,crouch:.15};
+ const dir=foe.pos.clone().sub(me.pos).setY(0).normalize(),perp=K.V(dir.z,0,-dir.x),base=me.pos.clone().addScaledVector(dir,1.35),yaw=Math.atan2(dir.x,dir.z);
+ for(const s of [1,-1]){const st=base.clone().addScaledVector(perp,s*.52);clone(K,me,st,.28,.6,(n)=>{S3.supportCompanionOnDraw?.(K,n.o,"naruto-clone-holder",()=>true);n.o.rotation.y=yaw;n.rate=24;n.pose={aR:-2.4,aL:-2.4,aRz:s*.3,aLz:s*.3,lean:-.15,crouch:.15};
   K.at(.14,()=>{n.pose.aR=n.pose.aL=-1.0;n.pose.lean=.3;n.pose.crouch=.05});K.at(.32,()=>{n.pose.aR=n.pose.aL=-.3;n.pose.lean=0;n.pose.crouch=0})})}
  const hold=base.clone().addScaledVector(dir,-.35).add(K.V(0,.25,0)),end=foe.pos.clone().addScaledVector(dir,-1.55).add(K.V(0,.85,0));
- clone(K,me,hold.clone(),.3,.42,(n)=>{n.o.rotation.y=yaw;n.pose={aR:-3.0,aL:-3.0,lL:-.3,lR:.2};n.rate=30;
+ clone(K,me,hold.clone(),.3,.42,(n)=>{n.o.userData.touch=K.now()+.25;/* held by the other two */n.o.rotation.y=yaw;n.pose={aR:-3.0,aL:-3.0,lL:-.3,lR:.2};n.rate=30;
   K.add(K.group(),(e)=>{if(!n.o.parent)return false;
    if(e.t<.12){n.o.rotation.x=-.5*tw;n.o.position.copy(hold)}                                   // swung back, tipped up
    else{const k=Math.min(1,(e.t-.12)/.22);const p=hold.clone().lerp(end,k);p.y+=Math.sin(k*Math.PI)*.35;n.o.position.copy(p);n.o.rotation.x=lerp(-.5,Math.PI/2,Math.min(1,k*2))*tw;
@@ -818,7 +818,7 @@ MV.kurama=(K,me,foe)=>{K.aura(me,1.7,1.35,0xffa818,0xfff0a0);hold(K,me,{crouch:.
 // side and pile onto the enemy in one heap, then the whole pile goes up in smoke
 MV.clone_squad=(K,me,foe)=>{S3.tj.body(K,me,[[.5,{crouch:.15,lean:.1}],[.7,{lean:-.15,lL:-.12,lR:.12}],[1.1,{lean:-.05}],[1.4,{}]]);swing(K,me,[[0,SIGN],[.5,SIGN],[.7,{aR:-2.6,aRz:.2,aRf:-.3,aL:-.3,aLz:0,aLf:-.3,look:.1}],[1.1,{aR:-.4,aRz:0,aRf:-.3,look:0}]],{hold:.05,rate:20});
  const fc=foe.pos.clone();const N=8;for(let i=0;i<N;i++){const a=i/N*Math.PI*2+.3,st=fc.clone().add(K.V(Math.cos(a)*2.6,0,Math.sin(a)*2.6*.9));st.x=Math.max(-3.4,Math.min(3.4,st.x));
-  clone(K,me,st,.3+i*.03,.95-i*.02,(n)=>{let planting=true;S3.supportCompanionOnDraw?.(K,n.o,"naruto-clone-squad",()=>planting);n.o.rotation.y=Math.atan2(fc.x-st.x,fc.z-st.z);const tgt=fc.clone().add(K.V(Math.cos(a)*.45,0,Math.sin(a)*.45));
+  clone(K,me,st,.3+i*.03,.95-i*.02,(n)=>{let planting=true;S3.supportCompanionOnDraw?.(K,n.o,"naruto-clone-squad",()=>planting);n.o.rotation.y=Math.atan2(fc.x-st.x,fc.z-st.z);const tgt=fc.clone().add(K.V(Math.cos(a),0,Math.sin(a)).multiplyScalar(.6+.42*Math.max(1,(foe.h||1.8)/1.8))); // eight round him with room for eight bodies (WALK-1224)
    K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=Math.min(1,Math.max(0,e.t-.15)/.35);n.o.position.lerpVectors(st,tgt,ease(k));n.o.position.y=Math.sin(k*Math.PI)*(.6+i%3*.3);planting=k===0||k>=1;const pre=clamp01((e.t-.04)/.11),land=clamp01((e.t-.49)/.17);n.pose.crouch=e.t<.15?.29*pre:e.t>.49?.30*(1-land):.08;n.pose.lean=e.t<.48?.28:.12;n.pose.lLk=e.t<.15?.47*pre:e.t>.49?.55*(1-land):.39;n.pose.lRk=n.pose.lLk*.85;n.pose.lL=-.27*Math.sin(k*Math.PI);n.pose.lR=.16*Math.sin(k*Math.PI);n.pose.aR=-2.2;n.pose.aL=-2.0;return e.t<.8})})}
  K.at(.85,()=>{K.impact(.1,1.8);K.knock(foe,.4,.8);for(let i=0;i<4;i++)poof(K,fc.clone().add(K.V((Math.random()-.5),0,(Math.random()-.5))),1.2)});return .85};
 // Sexy Jutsu (Naruto's prank transformation): the seal, a big puff of smoke, and in his place a giggling blonde girl with
@@ -891,7 +891,7 @@ MV.sbb_rasengan=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.3)
 // two puffs and the elders are on his shoulders; they puff out their throats and sing, rings of sound roll across, and
 // the enemy freezes, swaying
 MV.sage_toads=(K,me,foe)=>{const o0=me.o;const ts=[];hold(K,me,{look:.05,aR:-.3,aRz:-.2,aL:-.3,aLz:.2},1.6);
- for(const [fig,x] of [['fukasaku',-.2],['shima',.2]])K.at(.1,()=>{if(me.o!==o0)return;const n=spawn(K,fig,me.pos.clone(),K.toward(me));const sh=me.b.aL&&me.b.aR?(x<0?me.b.aL:me.b.aR):null;poof(K,K.head(me),.5);ts.push(n);
+ for(const [fig,x] of [['fukasaku',-.2],['shima',.2]])K.at(.1,()=>{if(me.o!==o0)return;const n=spawn(K,fig,me.pos.clone(),K.toward(me));if(S3.standUser)S3.standUser.set(n.o,me);const sh=me.b.aL&&me.b.aR?(x<0?me.b.aL:me.b.aR):null;poof(K,K.head(me),.5);ts.push(n);
   K.add(K.group(),(e)=>{if(!n.o.parent||me.o!==o0){n.o.parent&&n.o.parent.remove(n.o);return false}me.o.updateMatrixWorld(true);const p=me.b.body.localToWorld(K.V(x*1.25,.66,-.02));n.o.position.copy(p);n.o.rotation.y=me.o.rotation.y;
    const sing=e.t>.4&&e.t<1.2;n.b.body.scale.set(1,1,1+(sing?Math.abs(Math.sin(e.t*14))*.25:0));if(e.t>1.5){poof(K,p,.5);n.o.parent.remove(n.o);return false}return true})});
  for(let i=0;i<5;i++)K.at(.45+i*.15,()=>{const r=new K.T.Mesh(new K.T.TorusGeometry(.25,.035,4,20),K.BM(i%2?0xf8e8a0:0xffffff,.8));r.castShadow=false;const a=K.head(me),b=K.chest(foe);r.position.copy(a);r.lookAt(b);

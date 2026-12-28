@@ -97,7 +97,7 @@ function dragCam(s){const cv=s.cv;cv.style.cursor='grab';cv.style.touchAction='p
  cv.addEventListener('dblclick',()=>{if(st!==s||s.finLock)return;Object.assign(S3.view,VIEW0);aimCam(s);save()})}
 S3.aimCam=()=>{if(st)aimCam(st)};S3.sizeCam=()=>{if(st)size()};S3.VIEW0=VIEW0;
 S3.resetView=()=>{Object.assign(S3.view,VIEW0);try{localStorage.removeItem('ab_s3view')}catch(e){}if(st)aimCam(st)};
-S3.unmount=function(){if(!st)return;const s=st;st=null;if(S3.clipUndo)S3.clipUndo();cancelAnimationFrame(s.raf);s.ro.disconnect();s.io.disconnect();document.removeEventListener('visibilitychange',s.onVis);
+S3.unmount=function(){if(!st)return;const s=st;st=null;if(S3.touchUndo)S3.touchUndo();if(S3.clipUndo)S3.clipUndo();cancelAnimationFrame(s.raf);s.ro.disconnect();s.io.disconnect();document.removeEventListener('visibilitychange',s.onVis);
  s.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ML=Array.isArray(o.material)?o.material:[o.material];for(const q of ML)if(!Object.values(s.mats).includes(q))q.dispose()}});
  for(const m of Object.values(s.mats))m.dispose();for(const m of s.warm||[])m.dispose();s.grad.dispose();if(s.post){s.post.rt.dispose();s.post.q.geometry.dispose();s.post.q.material.dispose()}s.R.dispose();s.cv.remove();s.pops.remove()};
 function wake(){if(!st)return;const want=st.vis&&!document.hidden;if(want&&!st.run){st.run=true;st.last=performance.now();st.raf=requestAnimationFrame(frame)}else if(!want)st.run=false}
@@ -663,7 +663,7 @@ function frame(now){if(!st||!st.run)return;const s=st;if(s.last&&window.FRAMECAP
 const _tsA={v:null},_tsB={v:null},_tsN={v:null};
 // a figure's torso centre in world space (the body group's chest, so leans and lunges count)
 function torsoW(o,b,h,c){if(!b||!b.body||!o.visible)return null;const T=window.THREE;if(!c.v)c.v=new T.Vector3();o.updateMatrixWorld(true);return b.body.localToWorld(c.v.set(0,.19*(h||1.8),0))}
-function sepStep(s){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const free=f=>f.o.visible&&!(f.flags.fin||f.flags.gone||f.won||(f.flags.touch&&f.flags.touch>s.t));
+function sepStep(s,went){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const free=f=>f.o.visible&&!(f.flags.fin||f.flags.gone||f.won||(f.flags.touch&&f.flags.touch>s.t));
  const ok=free(A)&&free(B);const ha=A.h||1.8,hb=B.h||1.8;if(ok&&Math.abs(A.pos.y-B.pos.y)<Math.min(ha,hb)*.7){const dx=B.pos.x-A.pos.x,dz=B.pos.z-A.pos.z,d=Math.hypot(dx,dz),R=.3*(ha+hb)/1.8;
   if(d<R){const ma=A._sp?Math.hypot(A.pos.x-A._sp.x,A.pos.z-A._sp.z):0,mb=B._sp?Math.hypot(B.pos.x-B._sp.x,B.pos.z-B._sp.z):0;let ux=dx,uz=dz;if(d<1e-4){const m=ma>=mb?A:B,o=m.o.rotation.y;ux=Math.sin(o)*(m===A?1:-1);uz=Math.cos(o)*(m===A?1:-1)}const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
    if(ma>=mb){A.pos.x=B.pos.x-ux*R;A.pos.z=B.pos.z-uz*R;A.o.position.x=A.pos.x;A.o.position.z=A.pos.z}else{B.pos.x=A.pos.x+ux*R;B.pos.z=A.pos.z+uz*R;B.o.position.x=B.pos.x;B.o.position.z=B.pos.z}}}
@@ -675,14 +675,15 @@ function sepStep(s){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;const fre
  for(const f of [A,B]){if(!f._sp)f._sp=f.pos.clone();else f._sp.copy(f.pos)}
  // summoned friends and creatures (figures added as effects) are kept out of both fighters' bodies too; Stands, riders
  // and anything that really holds someone set userData.noSep. Finishers stage their own contact, so they're left alone
- if(A.flags.fin||B.flags.fin||!s.fxRoot)return;for(const n of s.fxRoot.children){const u=n.userData;if(!u||!u.fighter||u.noSep||!n.visible)continue;const hn=u.h||1.8;
+ // (stage/walk.js has already kept everybody clear of everybody when it ran: went)
+ if(went||A.flags.fin||B.flags.fin||!s.fxRoot)return;for(const n of s.fxRoot.children){const u=n.userData;if(!u||!u.fighter||u.noSep||!n.visible)continue;const hn=u.h||1.8;
   for(const F of [A,B]){if(!F.o.visible||F.flags.gone||(F.flags.touch&&F.flags.touch>s.t))continue;const hf=F.h||1.8;if(Math.abs(n.position.y-F.pos.y)>Math.min(hn,hf)*.7)continue;const dx=n.position.x-F.pos.x,dz=n.position.z-F.pos.z,d=Math.hypot(dx,dz),R=.28*(hn+hf)/1.8;
    if(d<R&&d>.12){n.position.x=F.pos.x+dx/d*R;n.position.z=F.pos.z+dz/d*R}
    const tn=torsoW(n,u.b,hn,_tsN),tf=torsoW(F.o,F.b,hf,_tsA);if(tn&&tf){const ex=tn.x-tf.x,ez=tn.z-tf.z,e=Math.hypot(ex,ez),Rt=.38*(hn+hf)/3.6;if(e<Rt&&e>1e-4){n.position.x+=ex*(Rt-e)/e;n.position.z+=ez*(Rt-e)/e}}}}
  // Stands punch from up close but never stand inside a body either
  for(const n of s.fxRoot.children){const u=n.userData;if(!u||!u.stand||!n.visible)continue;const hn=u.h||1.8;for(const F of [A,B]){if(!F.o.visible||F.flags.gone||(F.flags.touch&&F.flags.touch>s.t))continue;const hf=F.h||1.8;
   const tn=torsoW(n,u.b,hn,_tsN),tf=torsoW(F.o,F.b,hf,_tsA);if(tn&&tf){const ex=tn.x-tf.x,ez=tn.z-tf.z,e=Math.hypot(ex,ez),Rt=.34*(hn+hf)/3.6;if(e<Rt&&e>1e-4){n.position.x+=ex*(Rt-e)/e;n.position.z+=ez*(Rt-e)/e}}}}}
-function step(dt){const s=st;s.t+=dt;if(S3.clipUndo)S3.clipUndo();if(!s.rm)for(const a of s.AMB)a(s.t,dt);
+function step(dt){const s=st;s.t+=dt;if(S3.touchUndo)S3.touchUndo();if(S3.clipUndo)S3.clipUndo();if(S3.walkUndo)S3.walkUndo();if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
  for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);s.rd=t.rd||1;try{t.fn()}catch(e){console.warn('stage timer',e)}s.rd=1}
  for(const k of ['a','b'])fighterStep(s.f[k],dt);
@@ -691,9 +692,11 @@ function step(dt){const s=st;s.t+=dt;if(S3.clipUndo)S3.clipUndo();if(!s.rm)for(c
  // the two fighters never stand inside each other (the owner 12-12: nothing clips through each other): after the moves have
  // placed them, whoever moved into the other this frame is held at body distance (dash-throughs, lunges, knock-backs).
  // Finishers, KO'd bodies and moves that really grab or carry (K.flag(f,'touch',dur)) are left alone
- sepStep(s);
+ // ...and whoever is on their way past somebody goes round them, not through them (stage/walk.js, WALK-1224)
+ let went=false;if(S3.walkStep)try{went=S3.walkStep(s,dt)}catch(e){if(!s.wwarn){s.wwarn=1;console.warn('stage walk',e)}}
+ sepStep(s,went);
  // a held blade never runs through its holder (stage/sword.js); after the moves' own updaters so it sees the final pose
- try{bodySep(s)}catch(e){}
+ if(!went||s.f.a.flags.fin||s.f.b.flags.fin)try{bodySep(s)}catch(e){}
  if(window.STAGE3D.bladeGuard)for(const k of ['a','b']){window.STAGE3D.bladeGuard(s.f[k]);window.STAGE3D.hangStep(s.f[k]);if(window.STAGE3D.fistStep)window.STAGE3D.fistStep(s.f[k]);window.STAGE3D.armGround(s.f[k])}
  // nobody goes through the floor: a finished loser's tumbling/lying body (and any rolled or flipped fighter) is lifted so
  // its lowest visible point stays on the ground (a move that really sinks someone into a hole sets flags.sinkOK)
@@ -723,6 +726,8 @@ function step(dt){const s=st;s.t+=dt;if(S3.clipUndo)S3.clipUndo();if(!s.rm)for(c
  if(window.STAGE3D.propBody)for(const k of ['a','b'])window.STAGE3D.propBody(s.f[k]);if(window.STAGE3D.propFloor)for(const k of ['a','b'])window.STAGE3D.propFloor(s.f[k]);
  // CLIP-1223: swords, arms and clothes against the wearer's own body, for fighters and friends alike (stage/clip.js)
  if(S3.clipStep)S3.clipStep(s);
+ // TOUCH-1225: and nobody's arms, shoulders, legs or hair inside anybody else (stage/touch.js)
+ if(S3.touchStep)try{S3.touchStep(s,dt)}catch(e){if(!s.twarn){s.twarn=1;console.warn('stage touch',e)}}
  for(let i=s.POPS.length-1;i>=0;i--){const p=s.POPS[i];if(p.wait>0){p.wait-=dt;continue}p.t+=dt;p.vy-=6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.t>1.05){p.el.remove();s.POPS.splice(i,1)}}
  if(s.tick)s.tick(dt,s.t)}
 function disposeTree(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){const ML=Array.isArray(x.material)?x.material:[x.material];for(const q of ML)if(q.userData.own)q.dispose()}})}
@@ -1189,7 +1194,7 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  // in a few frames, which read as teleporting back and forth - the owner 12-14, Shinra vs Ichigo)
  else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);claim(hd+.01);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
  {const mt=S3.meta[id],m0=typeof mt==='function'?null:mt;if(!m0||m0.k!=='quick')me.act={id,at:s.t,land:s.t+md,end:s.t+Math.max(md+.3,((m0&&m0.len)||1.4)*.8)}} // TURNS-1219
- if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];if(S3.pictured&&S3.pictured[id])try{S3.pictured[id](st.K,me,foe,typeof d==='number'?d:0,o)}catch(e){console.warn('stage picture',id,e)}startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
+ if(S3.touchRun)S3.touchRun(st,me,foe,id);if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];if(S3.pictured&&S3.pictured[id])try{S3.pictured[id](st.K,me,foe,typeof d==='number'?d:0,o)}catch(e){console.warn('stage picture',id,e)}startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
 // SHORTCAST-1220 (the owner 12-20 wants every card to cast, in order; a 2x/4x fight fires cards faster than full animations
 // can be acted out one at a time): at 2x/4x a card that would have to wait its turn plays a short cast instead of
 // queueing (or, before, being skipped): the caster throws a quick gesture and a bolt in the card's colour hits the foe
@@ -1201,7 +1206,7 @@ function shortCast(s,me,foe,o,id){S3.castN=(S3.castN||0)+1;const K=s.K,col=o.col
  const from=K.hand(me),to=foe.pos.clone().add(K.V(0,(foe.h||1.8)*.55,0)),b=K.glow(.13,col,.95);b.position.copy(from);
  K.at(.12,()=>{K.fly(b,from,to,.22,.15,()=>{const fl=K.glow(.35,col,.8);fl.position.copy(to);K.add(fl,e=>{const k=e.t/.25;fl.scale.setScalar(1+k*1.6);fl.material.opacity=.8*(1-k);return k<1});K.impact(.04,.06);if(!foe.flags.gone)K.knock(foe,.5)})});
  return .34}
-S3.use=function(key,id,o={}){if(!st)return -1;const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
+S3.use=function(key,id,o={}){if(!st)return -1;if(S3.touchUndo)S3.touchUndo();if(S3.walkUndo)S3.walkUndo();const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
  if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
  // the same card firing again right away (two copies on the board, multi-shot cards) joins the move already on its way
  // instead of playing it twice; its numbers land with that move and merge
@@ -1336,7 +1341,7 @@ S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;if(st.closeEnd)st.clo
  const fin=(isCal&&(FC[mb+'>'+fb]||FC[mb]))||S3.finish[mb+'>'+fb]||S3.finish[me.fig]||S3.finish[mb];
  // the finisher is framed for the standard view: ease the camera back to it and lock dragging until the stage is torn down
  if(fin){s.finLock=1;{const v=S3.view,y0=v.yaw,p0=v.pitch;K.add(K.group(),e=>{const q=Math.min(1,e.t/.35),k=q*q*(3-2*q);v.yaw=y0+(VIEW0.yaw-y0)*k;v.pitch=p0+(VIEW0.pitch-p0)*k;if(!s.space)aimCam(s);return q<1})}
-  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len>0&&S3.FINPUSH[me.fig]||len>0&&S3.FINPUSH[mb])finPush(s,K,me,foe,S3.FINPUSH[me.fig]||S3.FINPUSH[mb],len);if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
+  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;if(S3.touchRun)S3.touchRun(s,me,foe,'win:'+me.fig);try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len>0&&S3.FINPUSH[me.fig]||len>0&&S3.FINPUSH[mb])finPush(s,K,me,foe,S3.FINPUSH[me.fig]||S3.FINPUSH[mb],len);if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
    K.at(len,()=>{if(st!==s||s.space)return;winPose(s,K,me,foe)})});return}
  K.at(wait+.1,()=>{if(st!==s)return;foe.flags.gone=1;const d=-K.toward(foe);
   // fling along the screen (camera right) toward the loser's own side, so the flight always reads on screen whatever the view angle

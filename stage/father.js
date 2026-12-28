@@ -175,7 +175,7 @@ F.lust={height:1.8,build:K=>{const {g,b}=person(K,{top:LD,pants:LD,sleeve:LB,cuf
  const H=K.group(cap(K,LB,1.06,.24));for(let i=0;i<14;i++){const a=-1.7+i/13*3.4;H.add(strand(K,i%2?LB:0x24202a,[[Math.sin(a)*.14,.28,-Math.cos(a)*.1],[Math.sin(a)*.2+.03*Math.sin(i),.0,-Math.cos(a)*.18],[Math.sin(a)*.19-.03*Math.sin(i),-.35,-Math.cos(a)*.2],[Math.sin(a)*.2,-.7,-Math.cos(a)*.18],[Math.sin(a)*.17,-.95,-Math.cos(a)*.15]],.05,.015))}
  H.add(strand(K,LB,[[.04,.3,.13],[.14,.2,.16],[.17,.02,.15],[.16,-.2,.12]],.045,.015));b.head.add(H);b.hair=H;g.userData.b=b;return g}};
 // her nails: five long thin black blades growing out of her fingertips
-function lanceG(K){const g=K.group(),bl=[];for(let i=0;i<5;i++){const m=K.box(.05,.035,1,0x101014,(i-2)*.05,0,.5);m.add(K.box(.012,.037,1,0xb0b0c0,.026,0,0));g.add(m);bl.push(m)}g.userData.bl=bl;g.traverse(m=>{if(m.isMesh)m.castShadow=false});return g}
+function lanceG(K){const g=K.group(),bl=[];for(let i=0;i<5;i++){const m=K.box(.05,.035,1,0x101014,(i-2)*.05,0,.5);m.add(K.box(.012,.037,1,0xb0b0c0,.026,0,0));g.add(m);bl.push(m)}g.userData.bl=bl;g.userData.held=1;g.traverse(m=>{if(m.isMesh)m.castShadow=false});return g}
 // Ultimate Lance (the card: Lust's fingers shooting out as blades): she points her hand at the enemy and her nails shoot
 // out across the stage as five long black blades - they skewer the enemy, then snap back to her fingertips
 MV.lust_lance=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.4);

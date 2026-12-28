@@ -61,7 +61,7 @@ function erase(K,a,b,life=.5){const g=K.group();const core=glowBox(K,.16,.5,1,0x
 // enemy's shield is scraped out of existence - then a second swipe erases the space between them, the enemy is yanked
 // straight into reach (the space closes) and The Hand clubs it
 MV.okuyasu=(K,me,foe)=>{const ent=beside(K,me,foe,3.2),spot=beside(K,me,foe,1.15);const n=enter(K,'okuyasu',ent,spot,0,.5,22);n.full=true;let st=null;
- K.at(.5,()=>{face(n,K.chest(foe));n.pose={aR:-.3,aRz:.3,aRf:-1.0,aL:-.3,aLz:-.3,aLf:-1.0,lean:.05,look:-.05};st=standOut(K,n,'thehand',foe,{f:dirTo(K,n,foe),fwd:.8,side:0,d:.2})});
+ K.at(.5,()=>{face(n,K.chest(foe));n.pose={aR:-.3,aRz:.3,aRf:-1.0,aL:-.3,aLz:-.3,aLf:-1.0,lean:.05,look:-.05};st=standOut(K,n,'thehand',foe,{f:dirTo(K,n,foe),fwd:1.15,side:.2,d:.2})});
  // a hexagon shell round the enemy, then the swipe scrapes a black stripe through it and it's gone
  const sh=K.group();for(let i=0;i<10;i++){const a=i/10*6.28;const h=new K.T.Mesh(new K.T.CylinderGeometry(.25,.25,.03,6),K.BM(0x9ad0ff,.4));h.rotation.x=Math.PI/2;h.rotation.z=a;h.position.set(Math.cos(a)*.7,1.0+Math.sin(i*1.7)*.4,Math.sin(a)*.7);h.lookAt(0,1,0);h.castShadow=false;sh.add(h)}
  K.at(.6,()=>{sh.position.copy(foe.pos);K.add(sh,(e)=>e.t<.45)});
@@ -89,7 +89,7 @@ F.echoes3={height:1.05,build:K=>{const W=0xeeeee8,G=0x4ab858;const {g,b}=standBo
 // its fist into it - "Three Freeze" - and the enemy becomes so heavy it sinks into the ground, cracks spreading round
 // its feet; it can barely lift its arms
 MV.koichi=(K,me,foe)=>{const ent=beside(K,me,foe,3.0),spot=beside(K,me,foe,1.1);const n=enter(K,'koichi',ent,spot,0,.5,24);n.full=true;let st=null;
- K.at(.5,()=>{face(n,K.chest(foe));n.pose={aR:-1.57,aRz:0,aRf:-.1,look:.05};st=standOut(K,n,'echoes3',foe,{f:dirTo(K,n,foe),fwd:.4,side:-.35,y:.7,d:.2})});
+ K.at(.5,()=>{face(n,K.chest(foe));n.pose={aR:-1.57,aRz:0,aRf:-.1,look:.05};st=standOut(K,n,'echoes3',foe,{f:dirTo(K,n,foe),fwd:.75,side:.35,y:.7,d:.2})});
  K.at(.75,()=>{if(!st||!st.o.parent)return;st.pinned=true;const a=st.o.position.clone(),p=foe.pos.clone().addScaledVector(dirTo(K,n,foe),-.95).add(K.V(0,.6,0));K.add(K.group(),(e)=>{if(!st.o.parent)return false;st.o.position.lerpVectors(a,p,ease(clamp01(e.t/.25)));st.o.position.y+=Math.sin(e.t*8)*.03;return e.t<1.1});st.pose={aR:-.8,aRz:.4,aRf:-1.8,twist:.5}});
  K.at(1.05,()=>{if(!st||!st.o.parent)return;st.pose={aR:-1.4,aRz:-.1,aRf:-.1,twist:-.5,lean:.25};const c=K.chest(foe);K.impact(.1,1.6);K.ring(c,0x8aff9a,.5,.2,.7);
   // three freeze: the enemy is pressed down, the ground cracks in a ring, heavy green weight-lines bear down on it

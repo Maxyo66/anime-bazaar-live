@@ -315,7 +315,7 @@ MV.hinokami=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.3);me.
 // high kick into the enemy, her blood splashed on it bursts into pink flame (Blood Demon Art: Exploding Blood), then she
 // runs back to stand guard in front of her brother, arms spread, before shrinking back into the box.
 const nezukoStockAssist=(K,me,foe)=>{const tw=K.toward(me);me.o.updateMatrixWorld(true);const bx=me.b.box;const from=bx?bx.getWorldPosition(K.V()):me.pos.clone().add(K.V(0,1,-tw*.3));
- const n=spawn(K,'nezuko',from,tw);n.o.scale.setScalar(.25);const land=me.pos.clone().add(K.V(.75,0,tw*.2)),kick=spotBy(K,me,foe,.8,.1),guard=me.pos.clone().add(K.V(.15,0,tw*.75));
+ const n=spawn(K,'nezuko',from,tw);if(S3.standUser)S3.standUser.set(n.o,me);n.o.scale.setScalar(.25);const land=me.pos.clone().add(K.V(.75,0,tw*.2)),kick=spotBy(K,me,foe,.8,.1),guard=me.pos.clone().add(K.V(.15,0,tw*.75));
  K.add(K.group(),(e)=>{const t=e.t,b=n.b;if(t<.35){const k=t/.35;n.o.position.lerpVectors(from,land,k);n.o.position.y=from.y*(1-k)+Math.sin(k*Math.PI)*.6;n.o.scale.setScalar(.25+.75*k)}
   else if(t<.65){n.o.position.lerpVectors(land,kick,ease((t-.35)/.3));n.o.position.y=0;face(n,foe.pos);legs(b,t,1)}
   else if(t<1.05){legs(b,0,0);n.o.position.copy(kick);face(n,foe.pos);b.lR.rotation.x=t<.8?lerp(0,-2.3,(t-.65)/.15):-2.3;b.lL.rotation.x=.2;b.body.rotation.x=-.25;if(!e.hit&&t>.82){e.hit=1;K.impact(.1,1.8);K.knock(foe,1.5,.5);
@@ -414,7 +414,7 @@ function nezukoContact(K,n,foe,heel,history){
 
 MV.nezuko=(K,me,foe)=>{
  if(me.fig!=='tanjiro')return nezukoStockAssist(K,me,foe);const tw=K.toward(me);me.o.updateMatrixWorld(true);const bx=me.b.box;const from=bx?bx.getWorldPosition(K.V()):me.pos.clone().add(K.V(0,1,-tw*.3));
- const n=spawn(K,'nezuko',from,tw);n.o.scale.setScalar(.25);const land=me.pos.clone().add(K.V(.75,0,tw*.2)),kick=spotBy(K,me,foe,.32,.042),guard=me.pos.clone().add(K.V(.15,0,tw*.75));
+ const n=spawn(K,'nezuko',from,tw);if(S3.standUser)S3.standUser.set(n.o,me);n.o.scale.setScalar(.25);const land=me.pos.clone().add(K.V(.75,0,tw*.2)),kick=spotBy(K,me,foe,.56,.042),guard=me.pos.clone().add(K.V(.15,0,tw*.75));
  let planting=false;S3.supportCompanionOnDraw?.(K,n.o,"nezuko-grounded-assist",()=>planting);const heelTrail=[];K.add(K.group(),(e)=>{const t=e.t,b=n.b;planting=t>=.65&&t<1.05?"left-sole":(t>=.35&&t<.642)||(t>=1.052&&t<2.049);if(t<.35){const k=t/.35;n.o.position.lerpVectors(from,land,k);n.o.position.y=from.y*(1-k)+Math.sin(k*Math.PI)*.6;n.o.scale.setScalar(.25+.75*k)}
   else if(t<.65){n.o.position.lerpVectors(land,kick,ease((t-.35)/.3));n.o.position.y=0;face(n,foe.pos);legs(b,t,1)}
   else if(t<1.05){legs(b,0,0);n.o.position.copy(kick);face(n,foe.pos);const lift=ease(clamp01((t-.65)/.092)),snap=ease(clamp01((t-.75)/.085)),settle=ease(clamp01((t-.91)/.14));b.lR.rotation.x=(-1.84*lift-.58*snap)*(1-.84*settle);if(b.lRk)b.lRk.rotation.x=(1.12*lift-.99*snap)*(1-settle);b.lL.rotation.x=.14*lift;b.body.rotation.x=-.24*snap*(1-settle);// Subtle open hand counter-rake, timed to the authored kick; elbow stays

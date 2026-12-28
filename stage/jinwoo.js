@@ -411,7 +411,7 @@ MV.arise=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.12,lean:.05}],[.6,{lean:-.15
  swing(K,me,[[0,J0],[.3,{aR:-1.0,aRz:-.3,aRf:-1.4,look:-.05,lean:-.05}],[.6,{aR:-2.0,aRz:-.4,aRf:-.6,look:-.15,lean:-.1},'in'],[1.0,{aR:-1.3,aRz:.4,aRf:-.2,look:.05,lean:0}],[2.6,{aR:-1.2,aRz:.4,aRf:-.2}],[2.9,J0]],{hold:.05,rate:22});
  K.lamp(VIO,(e)=>e.t<2.9&&[K.chest(me),e.t<.4?e.t*.8:e.t<2.4?.32:Math.max(0,.32-(e.t-2.4))],.4);K.at(.6,()=>{K.flatRing(me.pos.clone().setY(.06),VIO2,3.2,.6,.6);K.impact(.04,1.4)});
  const spots=[[1.0,-.7],[1.9,-.1],[.3,-1.4],[1.5,-1.4],[2.6,-.8]];spots.forEach(([x,z],i)=>K.at(.65+i*.12,()=>{if(me.o!==o0)return;const p=me.pos.clone().add(K.V(x,0,0)).addScaledVector(f,z);const n=shadowAt(K,i%2?'sspear':'ssoldier',p,p.clone().addScaledVector(f,1),2.25-i*.12,.6);n.full=true;n.rate=10;
-  K.at(.75,()=>{if(n.o.parent)n.pose={crouch:.42,lean:.35,look:.2,aR:-.4,aRz:.1,aRf:-1.1,gx:-.2,aL:-.3,aLz:-.2,aLf:-.6,lL:-.9,lR:.3}})}));
+  K.at(.75,()=>{if(n.o.parent)n.pose={crouch:.42,lean:.35,look:.2,aR:-.4,aRz:.5,aRf:-1.1,gx:.2,aL:-.3,aLz:-.2,aLf:-.6,lL:-.9,lR:.3}})}));
  K.at(.7,()=>{if(me.o!==o0)return;K.aura(me,1.8,1.0,VIO,0xd8c8ff)});return 0};
 // Shadow Extraction (the card: black shadow peeling up off a fallen monster's body, lines of blue light in it): he
 // holds his hand out over the enemy's shadow on the ground; a black copy of the enemy tears itself up out of it, smoke
@@ -433,9 +433,9 @@ MV.shadow_exchange=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me),home=m
  const S=[[1.2,-.4],[2.4,.4],[.9,.9]];const ns=S.map(([x,z],i)=>{const p=me.pos.clone().add(K.V(x,0,0)).addScaledVector(f,z);return [p,shadowAt(K,'ssoldier',p,p.clone().addScaledVector(f,1),2.4,.55)]});
  const swap=shadowAt(K,'ssoldier',far,far.clone().addScaledVector(f,1),2.4,.55);
  const melt=(t0,from,to)=>{K.at(t0,()=>{if(me.o!==o0)return;pool(K,from,.6,.7);K.add(K.group(),(e)=>{if(me.o!==o0)return false;const t=e.t;if(t<.22){me.pos.copy(from);me.pos.y=-1.9*ease(t/.22)}else{const k=clamp01((t-.22)/.22);me.pos.copy(to);me.pos.y=-1.9*(1-ease(k))}me.o.position.y=me.pos.y;me.vel.set(0,0,0);return t<.44})})};
- K.at(.55,()=>{if(swap.o.parent){swap.o.position.copy(home);swap.o.position.y=-1.9;rise(K,swap,.3)}});melt(.5,home,far);K.at(.72,()=>pool(K,far,.6,.5));
+ K.at(.55,()=>{if(swap.o.parent){swap.o.position.copy(home);swap.o.position.y=-1.9;K.at(.2,()=>{if(swap.o.parent)rise(K,swap,.3)})}});melt(.5,home,far);K.at(.72,()=>pool(K,far,.6,.5));
  K.at(1.05,()=>{if(me.o!==o0)return;K.aura(me,.7,.9,BLU,0xffffff);for(const [,n] of ns)if(n.o.parent){streaks(K,n.o.position.clone().add(K.V(0,1,0)),f,3,BLU2,.8)}});
- K.at(1.45,()=>{if(swap.o.parent){swap.o.position.copy(far);swap.o.position.y=-1.9;rise(K,swap,.3)}});melt(1.4,far,home);K.at(1.62,()=>pool(K,home,.6,.5));return 0};
+ K.at(1.45,()=>{if(swap.o.parent){swap.o.position.copy(far);swap.o.position.y=-1.9;K.at(.2,()=>{if(swap.o.parent)rise(K,swap,.3)})}});melt(1.4,far,home);K.at(1.62,()=>pool(K,home,.6,.5));return 0};
 
 // ---------- the shadows' moves ----------
 // Igris (the card: the black helm, white-blue light seething from the visor): a pool opens beside the enemy, the
@@ -444,7 +444,7 @@ MV.shadow_exchange=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me),home=m
 MV.shadow_igris=(K,me,foe)=>{const f=fwd(K,me),sd=sideOf(K,me),p=foe.pos.clone().addScaledVector(f,-1.25).addScaledVector(sd,.55);const n=shadowAt(K,'sigris',p,foe.pos,2.1,.75);n.full=true;n.rate=26;
  // a knight's two-handed cut: the longsword raised to the high guard over the right shoulder (vom Tag), a step, and a
  // heavy diagonal down through the enemy (Zornhau), the follow-through ending low at the left, then back to the plough guard
- K.at(.5,()=>{face(n,foe.pos);S3.sword.cut(K,n,[[0,{h:[.12,-.05,.55],d:[0,.25,1],two:1}],[.15,{h:[.3,.65,0],d:[.25,.7,-.65],two:1,crouch:.15,twist:.6,lean:-.05,lL:-.35,lR:.25,ease:'io'}],[.32,{h:[.31,.66,-.02],d:[.25,.68,-.68],two:1}],[.42,{h:[.25,.5,.4],d:[.25,1,.15],two:1,ease:'in'}],[.47,{h:[-.05,.05,.95],d:[-.5,-.35,.8],two:1,crouch:.3,twist:-.55,lean:.4,lL:-.5,lR:.35,ease:'snap'}],[.56,{h:[-.4,-.3,.45],d:[-.6,-.65,.3],two:1,ease:'out'}],[.85,{h:[-.35,-.28,.45],d:[-.55,-.6,.4],two:1}],[1.0,{h:[.2,-.25,.35],d:[.1,-.3,.95],two:1,crouch:0,twist:0,lean:0,lL:0,lR:0}]],{friend:true,blend:.1,release:false})});
+ K.at(.5,()=>{face(n,foe.pos);S3.sword.cut(K,n,[[0,{h:[.12,-.05,.55],d:[0,.25,1],two:1}],[.15,{h:[.32,.62,.2],d:[.25,.7,-.65],two:1,crouch:.15,twist:.6,lean:-.05,lL:-.35,lR:.25,ease:'io'}],[.32,{h:[.33,.63,.18],d:[.25,.68,-.68],two:1}],[.42,{h:[.25,.5,.4],d:[.25,1,.15],two:1,ease:'in'}],[.47,{h:[-.05,.05,.95],d:[-.5,-.35,.8],two:1,crouch:.3,twist:-.55,lean:.4,lL:-.5,lR:.35,ease:'snap'}],[.56,{h:[-.4,-.3,.45],d:[-.6,-.65,.3],two:1,ease:'out'}],[.85,{h:[-.35,-.28,.45],d:[-.55,-.6,.4],two:1}],[1.0,{h:[.2,-.25,.35],d:[.1,-.3,.95],two:1,crouch:0,twist:0,lean:0,lL:0,lR:0}]],{friend:true,blend:.1,release:false})});
  
  K.at(.97,()=>{K.impact(.1,2.2);const c=K.chest(foe).addScaledVector(f,-.15);slash(K,c,f,-1.0,0x9ad8ff,2.2,.4,.09);for(let i=0;i<6;i++)spray(K,c,i%2?0xd8e8ff:0xc81a28,1);K.knock(foe,1.4,.4)});
  return .97};
@@ -507,15 +507,15 @@ MV.beru=(K,me,foe)=>{const f=fwd(K,me),p=FR(K,me,1.3,.3),hit=spotBy(K,me,foe,.85
 // its wings to slow into a hover beside Jinwoo; he leaps onto its neck and it beats away low over the battlefield in a
 // wide banking circle, then slows and drops him back at his spot before climbing away - and every one of his shadows is
 // quicker for it. The flight follows one smooth curve at a smoothly changing speed, the body banks into the turns
-MV.kaisel=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone(),T=K.T;me.flags.hold=K.now()+3.3;const n=spawn(K,'kaisel',home.clone().add(K.V(-7,6,0)).addScaledVector(f,-3),1);const b=n.b;
- const mid=home.clone().lerp(foe.pos,.5),R=Math.max(2.4,home.distanceTo(foe.pos)*.5+.9),a0=Math.atan2(home.x-mid.x,home.z-mid.z),dir=K.toward(me)>0?1:-1;
+MV.kaisel=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone(),T=K.T;me.flags.hold=K.now()+3.4;const n=spawn(K,'kaisel',home.clone().add(K.V(-7,6,0)).addScaledVector(f,-3),1);if(S3.standUser)S3.standUser.set(n.o,me);const b=n.b;
+ const mid=home.clone().lerp(foe.pos,.5),R=Math.max(2.4,home.distanceTo(foe.pos)*.5+.9)+Math.max(0,(foe.h||1.8)-2)*1.6,a0=Math.atan2(home.x-mid.x,home.z-mid.z),dir=K.toward(me)>0?1:-1;
  const ring=k=>{const a=a0+(.35+k*1.3)*Math.PI*dir;return mid.clone().add(K.V(Math.sin(a)*R,.5+Math.sin(k*Math.PI)*1.2,Math.cos(a)*R))};
- const hov=home.clone().add(K.V(-.15,.25,0)).addScaledVector(f,-.15);
+ const hov=home.clone().add(K.V(-1.15,.1,0)).addScaledVector(f,-.1);
  const pts=[home.clone().add(K.V(-7,6,0)).addScaledVector(f,-3),home.clone().add(K.V(-2.8,2.0,0)).addScaledVector(f,-1.3),hov.clone().addScaledVector(f,-.2),hov.clone().addScaledVector(f,.15),ring(.15),ring(.4),ring(.65),ring(.9),hov.clone().addScaledVector(f,-.1).add(K.V(0,.1,0)),hov.clone().add(K.V(0,.2,0)).addScaledVector(f,.25),home.clone().add(K.V(-8,7,0)).addScaledVector(f,3)];
- const knots=[0,.5,.88,1.15,1.45,1.78,2.1,2.42,2.72,2.92,3.5],curve=new T.CatmullRomCurve3(pts,false,'centripetal');
+ const knots=[0,.5,.88,1.15,1.45,1.78,2.1,2.38,2.64,3.02,3.6],curve=new T.CatmullRomCurve3(pts,false,'centripetal');
  // time -> curve position: piecewise linear through the knots, then smoothed twice so speed never jumps
  const L=curve.getLengths(400),tot=L[L.length-1],uOf=i=>{let best=0,bd=1e9;for(let j=0;j<=400;j++){const q=curve.getPointAt(j/400),d=q.distanceToSquared(pts[i]);if(d<bd){bd=d;best=j/400}}return best};const ku=pts.map((_,i)=>i===0?0:i===pts.length-1?1:uOf(i));
- const N=Math.ceil(3.5*60),U=new Float32Array(N+1);for(let i=0;i<=N;i++){const t=i/60;let j=0;while(j<knots.length-2&&t>knots[j+1])j++;U[i]=ku[j]+(ku[j+1]-ku[j])*clamp01((t-knots[j])/(knots[j+1]-knots[j]))}
+ const N=Math.ceil(3.6*60),U=new Float32Array(N+1);for(let i=0;i<=N;i++){const t=i/60;let j=0;while(j<knots.length-2&&t>knots[j+1])j++;U[i]=ku[j]+(ku[j+1]-ku[j])*clamp01((t-knots[j])/(knots[j+1]-knots[j]))}
  for(let pass=0;pass<2;pass++){const C=U.slice();for(let i=0;i<=N;i++){let s=0,c=0;for(let j=-9;j<=9;j++){const q=i+j;if(q>=0&&q<=N){s+=C[q];c++}}U[i]=s/c}}
  const uAt=t=>{const x=Math.min(N,Math.max(0,t*60)),i=Math.floor(x),fr=x-i;return U[i]+(U[Math.min(N,i+1)]-U[i])*fr};
  let yaw=Math.atan2(f.x,f.z),roll=0,pitch=0,ph=0;const seat=()=>{n.o.updateMatrixWorld(true);return b.neck[0].localToWorld(K.V(0,.18,.05))};let rideFrom=null;
@@ -524,11 +524,12 @@ MV.kaisel=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone(),T=K.T;me.fl
   const turn=dy*Math.min(1,dt*4);yaw+=turn;n.o.rotation.y=yaw;roll+=((Math.max(-.55,Math.min(.55,-turn/dt*.22)))-roll)*Math.min(1,dt*4);b.body.rotation.z=roll;pitch+=((-tg.y*.5)-pitch)*Math.min(1,dt*4);b.body.rotation.x=pitch;
   const amp=sp<2?.6:sp>5&&Math.abs(tg.y)<.2?.22:.42,fq=sp<2?9:6.5;ph+=dt*fq;b.wL.rotation.z=Math.sin(ph)*amp+.1;b.wR.rotation.z=-Math.sin(ph)*amp-.1;b.neck.forEach((q,i)=>q.rotation.y=Math.sin(t*2.2+i*.7)*.06);
   // the rider: a leap up onto the neck, riding there, a hop back down at the end
-  if(me.o===o0){if(t>.92&&t<1.18){if(!rideFrom)rideFrom=me.pos.clone();const k=(t-.92)/.26,q=seat();me.pos.lerpVectors(rideFrom,q,k*k*(3-2*k));me.pos.y=lerp(rideFrom.y,q.y-.55,k)+Math.sin(k*Math.PI)*.5;me.o.position.copy(me.pos);me.vel.set(0,0,0)}
-   else if(t>=1.18&&t<2.88){const q=seat();me.pos.copy(q);me.pos.y-=.55;me.o.position.copy(me.pos);me.vel.set(0,0,0);me.o.rotation.y=yaw}}
-  if(t>1.3&&t<2.6&&sp>3&&Math.random()<.5)streaks(K,me.pos.clone().add(K.V(0,1,0)),tg.clone().negate(),1,0xdce8ff,1.2);if(t>3.5){n.o.parent.remove(n.o);return false}return true});
- K.pose(me,{crouch:.35,lean:.25,aR:-.6,aRz:.3,aRf:-.8,aL:-.6,aLz:-.3,aLf:-.8,lL:-.9,lR:-.9},2.9);K.at(.9,()=>K.dust(home,4,.2,0x6a6a72,.6));
- K.at(1.95,()=>{K.dust(foe.pos,6,.3,0x6a6a72,1.2);K.knock(foe,.2,0)});K.at(2.88,()=>{if(me.o!==o0)return;me.o.rotation.y=Math.atan2(f.x,f.z);K.hop(me,home,0,.35,.4);K.aura(me,.8,.9,BLU,0xffffff)});return 0};
+  n.o.userData.mount=t>1.12&&t<2.7?me.o:null;
+  if(me.o===o0){if(t>.92&&t<1.18){if(!rideFrom)rideFrom=me.pos.clone();const k=(t-.92)/.26,q=seat();me.pos.lerpVectors(rideFrom,q,k*k*(3-2*k));me.pos.y=lerp(rideFrom.y,q.y-.34,k)+Math.sin(k*Math.PI)*.85;me.o.position.copy(me.pos);me.vel.set(0,0,0)}
+   else if(t>=1.18&&t<2.7){const q=seat();me.pos.copy(q);me.pos.y-=.34;me.o.position.copy(me.pos);me.vel.set(0,0,0);me.o.rotation.y=yaw}}
+  if(t>1.3&&t<2.6&&sp>3&&Math.random()<.5)streaks(K,me.pos.clone().add(K.V(0,1,0)),tg.clone().negate(),1,0xdce8ff,1.2);if(t>3.6){n.o.parent.remove(n.o);return false}return true});
+ K.pose(me,{crouch:.35,lean:.25,aR:-.6,aRz:.3,aRf:-.8,aL:-.6,aLz:-.3,aLf:-.8,lL:-.9,lR:-.9},2.9);K.at(1.05,()=>{if(me.o!==o0)return;const sg=Math.sign(me.b.lL.position.x)||-1;K.pose(me,{crouch:0,lean:.12,aR:-.35,aRz:.42,aRf:-.6,aL:-.35,aLz:-.42,aLf:-.6,lL:-.75,lLz:sg*.95,lR:-.75,lRz:-sg*.95,lLk:.9,lRk:.9},1.8)});/* TOUCH-1225: astride the neck, a leg down each side */K.at(.9,()=>K.dust(home,4,.2,0x6a6a72,.6));
+ K.at(1.95,()=>{K.dust(foe.pos,6,.3,0x6a6a72,1.2);K.knock(foe,.2,0)});K.at(2.7,()=>{if(me.o!==o0)return;me.o.rotation.y=Math.atan2(f.x,f.z);const a=me.pos.clone();a.y+=.34;K.add(K.group(),(e)=>{if(me.o!==o0||me.flags.gone)return false;const k=clamp01(e.t/.42);me.pos.lerpVectors(a,home,k);me.pos.y=lerp(a.y,0,k*k)+Math.sin(k*Math.PI)*.7;me.o.position.copy(me.pos);me.vel.set(0,0,0);if(k>=1)K.dust(home,4,.2,0x6a6a72,.6);return k<1});/* off the neck, up and over, from where he sat (a plain hop starts on the ground) */K.aura(me,.8,.9,BLU,0xffffff)});return 0};
 // Bellion (the card: the Grand Marshal, towering, violet light pouring off his armour): the biggest pool yet opens and
 // the Grand Marshal rises out of it; he lifts his sword and the blade comes apart - a long chain of violet-edged
 // segments that lashes out across the field like a whip, coils through the enemy, and snaps back together

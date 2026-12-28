@@ -443,7 +443,7 @@ MV.hiraishin=(K,me,foe)=>{hold(K,me,1.4);const d=dirTo(me,foe),sd=sideOf(d);cons
  K.at(1.1,()=>{S3.hopTo?S3.hopTo(me,me.home,.2):me.pos.copy(me.home)});return 0};
 // Lake Tōya Bokutō (Gintama): Gintoki's wooden sword from a souvenir shop: a lazy swagger, then a fast, heavy
 // overhead whack with a loud crack of wood (more when hasted)
-MV.bokuto=(K,me,foe)=>{hold(K,me,1.3);step(K,me,foe,.95,1.0,1.25);const bk=K.group(K.box(.04,.05,.8,0xb08a5a,0,0,.45),K.box(.12,.02,.12,0x2a2a2a,0,0,.06),K.box(.035,.045,.2,0x8a6a40,0,0,-.04));inHand(K,me,bk,1.2);
+MV.bokuto=(K,me,foe)=>{hold(K,me,1.3);step(K,me,foe,.95,1.0,1.25);const bk=K.group(K.box(.04,.05,.8,0xb08a5a,0,0,.45),K.box(.12,.02,.12,0x2a2a2a,0,0,.06),K.box(.035,.045,.2,0x8a6a40,0,0,-.04));bk.userData.blunt=1;inHand(K,me,bk,1.2);
  swing(K,me,[[0,REST],[.15,{aR:-.3,aRz:.4,aRf:-1.8,lean:-.1}],[.32,{aR:-2.9,aRz:.1,aRf:-.4,aL:-2.6,aLz:-.1,aLf:-.5,lean:-.15}],[.45,{aR:-1.1,aRf:-.1,aL:-1.1,aLf:-.2,lean:.4,crouch:.3},'snap'],[1.1,REST]],{rate:26});
  K.at(.45,()=>{const c=K.chest(foe).add(K.V(0,.4,0));K.impact(.1,2.2);burst(K,c,0xd8b080,6,1.8,.3,.04);K.ring(c,0xffffff,.4,.05,.15);K.pose(foe,{crouch:.25,lean:.3,look:-.35},.45);K.knock(foe,.15,0)});return .45};
 // Fairy Tail Guild Mark (Fairy Tail): the guild's fairy emblem glows on the hero's shoulder; the mark flashes up large

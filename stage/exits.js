@@ -10,8 +10,9 @@ function legs(b,t,amt,rate=16){if(b.lL&&b.lR){b.lL.rotation.x=Math.sin(t*rate)*.
 function gone(n){n.gone=true;if(n.o.parent)n.o.parent.remove(n.o)}
 function camYaw(){return(S3.view&&S3.view.yaw!=null)?S3.view.yaw:Math.PI/4}
 // the way out: away from the hero, bent toward the screen's side so the exit stays readable; o.dir overrides
-function outDir(K,n,me,o){if(o.dir)return o.dir.clone().setY(0).normalize();const a=n.o.position.clone().setY(0),d=a.sub(me.pos.clone().setY(0));if(d.lengthSq()<.01){const Y=camYaw();d.set(Math.cos(Y),0,-Math.sin(Y))}d.normalize();
- const Y=camYaw(),r=K.V(Math.cos(Y),0,-Math.sin(Y));if(d.dot(r)<0)r.negate();return d.multiplyScalar(.55).addScaledVector(r,.45).normalize()}
+function outDir(K,n,me,o){if(o.dir)return way(n,o.dir.clone().setY(0).normalize());const a=n.o.position.clone().setY(0),d=a.sub(me.pos.clone().setY(0));if(d.lengthSq()<.01){const Y=camYaw();d.set(Math.cos(Y),0,-Math.sin(Y))}d.normalize();
+ const Y=camYaw(),r=K.V(Math.cos(Y),0,-Math.sin(Y));if(d.dot(r)<0)r.negate();return way(n,d.multiplyScalar(.55).addScaledVector(r,.45).normalize())}
+const way=(n,d)=>S3.clearWay?S3.clearWay(n.o,n.o.position,d):d; // never out through somebody (WALK-1224)
 function faceDir(n,d){n.o.rotation.y=Math.atan2(d.x,d.z)}
 function glowBit(K,r,col,op=.9){const m=K.glow(r,col,op);m.castShadow=false;return m}
 function puff(K,p,col,r,life,v){const m=glowBit(K,r,col,.85);m.position.copy(p);K.add(m,(e,dt)=>{m.position.addScaledVector(v,dt);v.multiplyScalar(Math.pow(.05,dt));const k=e.t/life;m.scale.setScalar(1+k*1.8);m.material.opacity=.85*(1-k);return k<1})}
@@ -20,8 +21,12 @@ function dustKick(K,p,col=0xcfc4b0,n=6,s=1){for(let i=0;i<n;i++){const a=Math.ra
 function ghost(K,n,life=.35,op=.45){if(!S3.sai||!S3.sai.ghostMesh||!n.o.parent)return;const m=S3.sai.ghostMesh(K,n.o,op,.2);K.add(m,(e)=>{m.material.opacity=op*(1-e.t/life);return e.t<life})}
 // fade every material of the friend (cloned first so shared materials elsewhere stay solid)
 // (multi-material meshes - Pandora's Actor's coat - fade every material; a throw here used to strand the friend on stage)
-function fadeTo(n,k){n.o.traverse(m=>{if(!m.isMesh||!m.material)return;const arr=Array.isArray(m.material);if(!m.userData.exM){m.material=arr?m.material.map(x=>x.clone()):m.material.clone();m.userData.exM=1;m.userData.op0=arr?m.material.map(x=>x.opacity):m.material.opacity;for(const x of arr?m.material:[m.material])x.transparent=true;m.castShadow=false}
- if(arr)m.material.forEach((x,i)=>x.opacity=m.userData.op0[i]*(1-k));else m.material.opacity=m.userData.op0*(1-k)})}
+// see-through from 0 (solid) to 1 (gone). The copies keep the stage's lighting shader and are marked as finished ones:
+// before 12-25 the look pass took them for unfinished ones and put the shared solid material back a frame later, so nobody
+// really faded and the shared material got the fade instead. All but solid counts as solid, so a Stand is never see-through
+const ownMat=x=>{const v=x.isMeshToonMaterial&&x.userData.abKey!=null&&!x.userData.abVar&&S3._st&&S3._st();if(v&&v.look&&v.look.on&&v.matV)x=v.matV(x.userData.abKey,'rim');const c=x.clone();c.onBeforeCompile=x.onBeforeCompile;c.customProgramCacheKey=x.customProgramCacheKey;c.userData=Object.assign({},x.userData,{own:true});if(c.userData.abKey!=null&&!c.userData.abVar)c.userData.abVar='fade';return c};
+function fadeTo(n,k){n.o.traverse(m=>{if(!m.isMesh||!m.material)return;const arr=Array.isArray(m.material);if(!m.userData.exM){m.userData.op0=arr?m.material.map(x=>x.opacity):m.material.opacity;m.userData.tr0=arr?m.material.map(x=>x.transparent):m.material.transparent;m.material=arr?m.material.map(ownMat):ownMat(m.material);m.userData.exM=1;m.castShadow=false}
+ const set=(x,o,t)=>{x.opacity=k<.1?o:o*(1-k);const w=k>=.1||t;if(x.transparent!==w){x.transparent=w;x.needsUpdate=true}};if(arr)m.material.forEach((x,i)=>set(x,m.userData.op0[i],m.userData.tr0[i]));else set(m.material,m.userData.op0,m.userData.tr0)})}
 function streak(K,a,b,col,w=.06,life=.3){const T=K.T,d=b.clone().sub(a),L=d.length();if(L<.05)return;const m=new T.Mesh(new T.BoxGeometry(w,w,L),K.BM(col,.6));m.castShadow=false;m.position.copy(a).addScaledVector(d,.5);m.lookAt(b);K.add(m,(e)=>{const k=e.t/life;m.material.opacity=.6*(1-k);m.scale.x=m.scale.y=1-k*.7;return k<1})}
 
 // ----- gestures before leaving -----

@@ -168,6 +168,12 @@ F.ichigo_mugetsu={height:1.81,idle:ichIdle,build:K=>ichBuild(K,{form:'mugetsu'})
 F.ichigo_vasto={height:1.86,idle:ichIdle,build:K=>ichBuild(K,{form:'vasto'})};
 
 // ---------- helpers ----------
+// SETTLE-1221 (the owner 12-21: "ichigos sword clips through his head after he swings his getsuga"): when a cut lets go of
+// the arm, the idle eases each joint's angles separately, and that path swings Zangetsu through his body. Instead,
+// turn the arm and the sword together to the stance over a short time, along the shortest rotation (slerp).
+function settle(K,me,dur=.4){const b=me.b,o0=me.o,T=K.T,tg=STANCE[me.fig]||STANCE.ichigo;if(!b.aR||!b.grip)return;const qa0=b.aR.quaternion.clone(),qa1=new T.Quaternion().setFromEuler(new T.Euler(tg.aR,0,tg.aRz,'XYZ')),qg0=b.grip.quaternion.clone(),qg1=new T.Quaternion().setFromEuler(new T.Euler(tg.sw,0,0,'XYZ')),f0=b.aRf.rotation.x,q=new T.Quaternion(),eu=new T.Euler();
+ const keys=['aR','aRy','aRz','aRf','sw','swz','swy'];K.add(K.group(),(e)=>{if(me.o!==o0){keys.forEach(k=>delete me.pose[k]);return false}const u=clamp01(e.t/dur),k=u*u*(3-2*u);q.copy(qa0).slerp(qa1,k);eu.setFromQuaternion(q,'XYZ');me.pose.aR=eu.x;me.pose.aRy=eu.y;me.pose.aRz=eu.z;me.pose.aRf=f0+(tg.aRf-f0)*k;
+  q.copy(qg0).slerp(qg1,k);b.grip.quaternion.copy(q);eu.setFromQuaternion(q,'XYZ');me.pose.sw=eu.x;me.pose.swz=eu.z;me.pose.swy=eu.y;if(u>=1){keys.forEach(k=>delete me.pose[k]);return false}return true})}
 const tipOf=(K,me,at=1)=>{me.o.updateMatrixWorld(true);const bl=me.b.blade;return bl?bl.localToWorld(K.V(0,-(me.b.bladeLen||1)*at,0)):K.hand(me,'aR')};
 const bigForm=f=>f.fig==='ichigo_bankai'||f.fig==='ichigo_mugetsu';
 // change form (returns true if it changed); the new model keeps position and turn
@@ -358,7 +364,7 @@ MV.zangetsu=(K,me,foe)=>{const sp=spotBy(K,me,foe,1.25);dashTo(K,me,sp,.12,.2,1.
 // at Bankai strength it is black with a red rim, ep. 59): he raises Zangetsu high over his right shoulder, his
 // reiatsu builds on the blade, and he swings it down - a black crescent edged in red tears along the ground into the enemy
 MV.getsuga=(K,me,foe)=>{const o0=me.o;
- S3.sword.cut(K,me,[[0,{h:[.12,-.05,.55],d:[0,.25,1]}],[.3,{h:[.3,.62,.05],d:[.2,.8,-.55],twist:.55,lean:-.15,crouch:.25,aL:-1.2,aLz:.3,aLf:-1.1,lL:-.35,lR:.25,look:.1,ease:'io'}],[.5,{h:[.32,.66,0],d:[.22,.75,-.62],twist:.6}],[.58,{h:[.3,.5,.38],d:[.25,1,.15],twist:.3,ease:'in'}],[.64,{h:[-.02,.05,.95],d:[-.5,-.35,.8],twist:-.45,lean:.42,crouch:.2,aL:-.6,aLz:.3,aLf:-.5,lL:-.55,lR:.5,look:-.05,ease:'snap'}],[.74,{h:[-.42,-.3,.48],d:[-.6,-.65,.3],twist:-.65,lean:.48,ease:'out'}],[.95,{h:[-.45,-.42,.35],d:[-.55,-.8,.2],twist:-.55,lean:.35}],[1.3,{h:[.25,.55,-.1],d:[-.2,.35,-.9],twist:0,lean:0,crouch:0,aL:-.12,aLz:-.1,aLf:-.3,lL:0,lR:0,look:0}]],{blend:.1});
+ S3.sword.cut(K,me,[[0,{h:[.12,-.05,.55],d:[0,.25,1]}],[.3,{h:[.3,.62,.05],d:[.2,.8,-.55],twist:.55,lean:-.15,crouch:.25,aL:-1.2,aLz:.3,aLf:-1.1,lL:-.35,lR:.25,look:.1,ease:'io'}],[.5,{h:[.32,.66,0],d:[.22,.75,-.62],twist:.6}],[.58,{h:[.55,.45,.55],d:[.25,1,.15],twist:.3,ease:'in'}],[.64,{h:[-.02,.05,.95],d:[-.5,-.35,.8],twist:-.45,lean:.42,crouch:.2,aL:-.6,aLz:.3,aLf:-.5,lL:-.55,lR:.5,look:-.05,ease:'snap'}],[.74,{h:[-.42,-.3,.48],d:[-.6,-.65,.3],twist:-.65,lean:.48,ease:'out'}],[.95,{h:[-.45,-.42,.35],d:[-.55,-.8,.2],twist:-.55,lean:.35}],[1.3,{h:[.46,-.88,.34],d:[.1,-.38,.92],twist:0,lean:0,crouch:0,aL:-.12,aLz:-.1,aLf:-.3,lL:0,lR:0,look:0}]],{blend:.1,release:false});K.at(1.31,()=>{for(const n of ['twist','lean','crouch','look','lL','lR','aL','aLz','aLf','aLy'])delete me.pose[n];settle(K,me,.45)});
  reiatsu(K,me,.2,.45,GT,GT2,.8);K.at(.25,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.7){const p=tipOf(K,me,Math.random());const s=fxBox(K,.07,.07,.07,Math.random()<.5?GT2:GT,.9);s.position.copy(p);K.add(s,(e2)=>{s.material.opacity=.9*(1-e2.t/.25);return e2.t<.25})}return e.t<.36}));
  smear(K,me,.52,.68,GT2,.14);K.at(.64,()=>{if(me.o!==o0)return;const a=me.pos.clone().addScaledVector(fwd(K,me),.6).setY(.85);getsuga(K,a,K.chest(foe),{R:2.1,th:.62,tilt:.55,rim:0xff2a30,grow:.9});gouge(K,a,foe.pos.clone().addScaledVector(fwd(K,me),1))});
  K.at(.82,()=>{const p=K.chest(foe);K.impact(.14,2.4);K.knock(foe,1.4,.4);K.ring(p,GT2,1.4,.3,.6);K.dust(foe.pos,12,.35,0x5a4a4a,1.2)});

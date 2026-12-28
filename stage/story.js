@@ -634,7 +634,7 @@ MV.zetsu_clone=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);const d=foe.pos.clone()
 // Zetsu-like sprouts that feed on their chakra; the enemy staggers under the weight (Slow); he drops off grinning
 MV.zetsu_spore=(K,me,foe)=>{const o0=me.o;hold(K,me,2.2);const home=me.pos.clone();
  swing(K,me,[[0,REST],[.2,{crouch:.5,lean:.3,aR:-.8,aL:-.8}],[.4,{crouch:0,lean:.6,aR:-2.6,aL:-2.6,aRz:.3,aLz:-.3}],[1.5,{lean:.5,aR:-1.4,aRz:.8,aRf:-1.2,aL:-1.4,aLz:-.8,aLf:-1.2,crouch:.4}],[1.8,REST]],{rate:12});
- K.at(.35,()=>{if(me.o!==o0)return;const a=me.pos.clone();K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.3);const to=foe.pos.clone().addScaledVector(foe.pos.clone().sub(a).setY(0).normalize(),.3);me.pos.lerpVectors(a,to,k);me.pos.y=Math.sin(Math.PI*k)*.6+(k>=1?.25:0)*k;me.vel.set(0,0,0);me.hover=1;return e.t<1.25});});
+ K.at(.35,()=>{if(me.o!==o0)return;const a=me.pos.clone();K.flag(me,'touch',1.5);/* he clings to the front of him, not through to the back (WALK-1224) */K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.3);const to=foe.pos.clone().addScaledVector(foe.pos.clone().sub(a).setY(0).normalize(),-.36);me.pos.lerpVectors(a,to,k);me.pos.y=Math.sin(Math.PI*k)*.6+(k>=1?.25:0)*k;me.vel.set(0,0,0);me.hover=1;return e.t<1.25});});
  K.at(.7,()=>{K.impact(.05,1.2);K.pose(foe,{crouch:.35,lean:.35,look:.2,aR:-.6,aRz:-.4,aL:-.6,aLz:.4},.4);
   const buds=[];for(let i=0;i<9;i++){const g=K.group(egg(K,.07,WZ,0,.07,0,1,1.3,1),egg(K,.045,WZ,0,.17,0),egg(K,.012,0x141414,.02,.18,.04,1,1,.5),egg(K,.012,0x141414,-.02,.18,.04,1,1,.5));g.scale.setScalar(.01);const y=.35+(i%5)*.25,a=i*2.3;buds.push(g);
    K.add(g,(e)=>{const k=clamp01((e.t-i*.05)/.25);g.position.copy(foe.pos).add(K.V(Math.cos(a)*.2,y*((foe.h||1.7)/1.7),Math.sin(a)*.2));g.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);g.scale.setScalar(Math.max(.01,ease(k)*(e.t<1.5?1:Math.max(.01,1-(e.t-1.5)/.3))));return e.t<1.8})}
@@ -657,8 +657,8 @@ FIN.wzetsu=(K,me,foe)=>{me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'hold
  for(let i=0;i<8;i++){const a=i/8*6.28+.2,r=1.5+(i%2)*.4;const p=C.clone().add(K.V(Math.cos(a)*r,0,Math.sin(a)*r));ring.push(zetsuRise(K,me,p,.1+i*.09,K.toward(foe)));K.at(.8+i*.09,()=>{const n=ring[i];if(n.o.parent)face(n,foe.pos)})}
  K.pose(me,{aR:-.4,aRz:.6,aL:-.4,aLz:-.6,look:-.2},.3);
  // the rush: each runs in to the hero and grabs on, the heap builds up round them
- K.at(1.7,()=>{K.pose(foe,{crouch:.3,lean:-.2,aR:-1.2,aRz:.5,aL:-1.2,aLz:-.5,look:.2},.3);ring.forEach((n,i)=>{if(!n.o.parent)return;const a=n.o.position.clone().setY(0);const dir=C.clone().sub(a).setY(0).normalize();const to=C.clone().addScaledVector(dir,-.38);
-  K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01((e.t-i*.05)/.3);n.o.position.lerpVectors(a,to,ease(k));n.o.position.y=k>=1?(i%3)*.35:Math.sin(Math.PI*k)*.4;if(k>=1&&!n.lat){n.lat=1;n.pose={lean:.7,crouch:.3,aR:-1.7,aRz:.6,aL:-1.7,aLz:-.6,look:.3};K.impact(.03,.8)}return e.t<3})})});
+ K.at(1.7,()=>{K.pose(foe,{crouch:.3,lean:-.2,aR:-1.2,aRz:.5,aL:-1.2,aLz:-.5,look:.2},.3);ring.forEach((n,i)=>{if(!n.o.parent)return;const a=n.o.position.clone().setY(0);const dir=C.clone().sub(a).setY(0).normalize();const to=C.clone().addScaledVector(dir,-.8); // TOUCH-1225: packed round the hero, nobody inside them or each other
+  K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01((e.t-i*.05)/.3);n.o.position.lerpVectors(a,to,ease(k));n.o.position.y=Math.sin(Math.PI*k)*.4;if(k>=1&&!n.lat){n.lat=1;n.pose={lean:.7,crouch:.3,aR:-1.7,aRz:.6,aL:-1.7,aLz:-.6,look:.3};K.impact(.03,.8)}return e.t<3})})});
  // the heap hardens into wood: bark creeps up over the bodies, they all turn brown, the hero sealed inside
  K.at(2.6,()=>{K.impact(.1,2);const T=K.T,tgt=new T.Color(0x7a5a36);const meshes=[];for(const n of ring)if(n.o.parent)n.o.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){m.material=m.material.clone();meshes.push([m,m.material.color.clone()])}});
   K.add(K.group(),(e)=>{const k=clamp01(e.t/.8);for(const [m,c0] of meshes)m.material.color.copy(c0).lerp(tgt,k);return k<1});
@@ -817,14 +817,14 @@ function jawIn(K,me,foe,t=0){const d=foe.pos.clone().sub(me.pos).setY(0).normali
 // Jaw Titan Bite: the Jaw Titan races in, leaps and clamps its armoured jaws on the enemy, wrenches, and springs away
 // (Devour: Pieck's side heals on it)
 MV.jaw_bite=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);const n=jawIn(K,me,foe,0);let a=null;
- K.at(.5,()=>{if(!n.o.parent)return;face(n,foe.pos);a=n.o.position.clone();const q=foe.pos.clone().addScaledVector(foe.pos.clone().sub(a).setY(0).normalize(),-1.25).setY(0);n.pose={crouch:.4,lean:1.15,look:-.3,aR:-1.6,aRz:.4,aL:-1.6,aLz:-.4};
+ K.at(.5,()=>{if(!n.o.parent)return;face(n,foe.pos);n.o.userData.touch=K.now()+.7;a=n.o.position.clone();const q=foe.pos.clone().addScaledVector(foe.pos.clone().sub(a).setY(0).normalize(),-1.25).setY(0);n.pose={crouch:.4,lean:1.15,look:-.3,aR:-1.6,aRz:.4,aL:-1.6,aLz:-.4};
   K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.22);n.o.position.lerpVectors(a,q,ease(k));n.o.position.y=Math.sin(Math.PI*k)*.6;return k<1})});
  K.at(.55,()=>{if(n.b&&n.b.jaw)n.b.jaw.rotation.x=.6});
  K.at(.72,()=>{if(n.b&&n.b.jaw)n.b.jaw.rotation.x=0;const c=K.chest(foe);K.impact(.1,2.2);K.knock(foe,.2,.04);spray(K,c,0x9a1020,2);K.ring(c,0xffffff,.4,.12,.2);K.pose(foe,{lean:-.3,look:.35,aR:-.5,aRz:.5,aL:-.5,aLz:-.5},.3);healGlow(K,me,0xffc8b0,.9,.8,.35)});
  K.at(.95,()=>{if(n.b)n.pose={crouch:.45,lean:.6,aR:-.9,aL:-.9}});S3.ex(K,n,me,1.2,'run');return .72};
 // Jaw Titan Claws: a quick double rake with the hardened claws, left then right, sparks off the armour
 MV.jaw_claws=(K,me,foe)=>{const o0=me.o;hold(K,me,1.8);const n=jawIn(K,me,foe,0);
- K.at(.45,()=>{if(!n.o.parent)return;face(n,foe.pos);const a=n.o.position.clone(),q=foe.pos.clone().addScaledVector(foe.pos.clone().sub(a).setY(0).normalize(),-1.3).setY(0);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.15);n.o.position.lerpVectors(a,q,ease(k));return k<1})});
+ K.at(.45,()=>{if(!n.o.parent)return;face(n,foe.pos);n.o.userData.touch=K.now()+.7;const a=n.o.position.clone(),q=foe.pos.clone().addScaledVector(foe.pos.clone().sub(a).setY(0).normalize(),-1.3).setY(0);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.15);n.o.position.lerpVectors(a,q,ease(k));return k<1})});
  [[.62,{crouch:.45,lean:.7,aL:-2.2,aLz:-.7,aLf:-.2,twist:.4}],[.7,{crouch:.5,lean:.95,aL:-1.0,aLz:.3,twist:-.3}],[.82,{crouch:.45,lean:.7,aR:-2.2,aRz:.7,aRf:-.2,twist:-.4}],[.9,{crouch:.5,lean:.95,aR:-1.0,aRz:-.3,twist:.3}]].forEach(([t,p])=>K.at(t,()=>{if(n.o.parent)n.pose=p}));
  for(const t of [.7,.9])K.at(t,()=>{const c=K.chest(foe);K.impact(.06,1.4);K.knock(foe,.12,.02);spray(K,c,0x9a1020,1);for(let i=0;i<3;i++){const s=fxBox(K,.02,.7,.02,0xfff0e0,.9);s.castShadow=false;s.position.copy(c).add(K.V((i-1)*.08,0,0));s.rotation.z=t<.8?.7:-.7;K.add(s,(e)=>{s.material.opacity=.9*(1-e.t/.15);return e.t<.15})}});
  S3.ex(K,n,me,1.15,'run');return .7};
@@ -882,7 +882,10 @@ FIN.headless=(K,me,foe)=>{me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'ho
  K.at(2.1,()=>{for(const n of ring)if(n.o.parent)n.pose={aR:-1.55,aRz:0,aRf:-1.5,aL:-1.5,aLf:-1.5,lean:.35,crouch:.15,lR:-.5};K.impact(.16,3);const c=K.chest(foe);for(let i=0;i<4;i++)spray(K,c,0x8a1020,1.5);K.ring(c,0xe8e8f4,.8,.2,.3);K.pose(foe,{crouch:.1,lean:0,look:-.4,aR:-.4,aRz:.9,aL:-.4,aLz:-.9},.08)});
  K.at(2.9,()=>{for(const n of ring)if(n.o.parent)n.pose={aR:-.6,aRf:-.3,aL:-.5,lean:-.1};const d=me.pos.clone().sub(C).setY(0).normalize();foe.flags.gone=1;const a=foe.pos.clone();K.pose(foe,{crouch:.5,lean:.5,look:.4,aR:.2,aL:.2},.3);
   K.at(.35,()=>K.add(K.group(),(e)=>{const k=clamp01(e.t/.4);foe.o.rotation.order='YXZ';foe.o.rotation.y=Math.atan2(d.x,d.z);foe.o.rotation.x=Math.PI/2*ease(k);foe.o.position.copy(a);if(k>=1&&!foe.userData_l){foe.userData_l=1;K.impact(.06,1.4);K.dust(a,8,.25,0x5a4a3a,1)}return k<1}))});
- K.at(3.6,()=>{ring.forEach((n,i)=>{if(!n.o.parent)return;const a=n.o.position.clone();const back=me.pos.clone().setY(0).add(K.V(((i%3)-1)*.8,0,0)).addScaledVector(me.pos.clone().sub(C).setY(0).normalize(),.9+Math.floor(i/3)*.8);n.pose={...REST};face(n,back);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01((e.t-i*.06)/.9);n.o.position.lerpVectors(a,back,k);const st=Math.sin(e.t*12);n.pose={lL:st>0?-.5:0,lR:st>0?0:-.5};if(k>=1){face(n,C);n.pose={...REST}}return k<1})})});
+ K.at(3.6,()=>{// TOUCH-1225: each knight takes the place it can reach without crossing another one's way (shortest walks in total)
+  const on=ring.filter(n=>n.o.parent),bd=me.pos.clone().sub(C).setY(0).normalize(),sl=on.map((n,i)=>me.pos.clone().setY(0).add(K.V(((i%3)-1)*1.3,0,0)).addScaledVector(bd,1.1+Math.floor(i/3)*1.0));let best=1e9,ord=[];
+  const go=(i,u,sum)=>{if(sum>=best)return;if(i===on.length){best=sum;ord=u.slice();return}for(let j=0;j<sl.length;j++)if(!u.includes(j)){u.push(j);go(i+1,u,sum+on[i].o.position.distanceToSquared(sl[j]));u.pop()}};go(0,[],0);
+  on.forEach((n,i)=>{const a=n.o.position.clone();const back=sl[ord[i]];n.pose={...REST};face(n,back);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01((e.t-i*.06)/.9);n.o.position.lerpVectors(a,back,k);const st=Math.sin(e.t*12);n.pose={lL:st>0?-.5:0,lR:st>0?0:-.5};if(k>=1){face(n,C);n.pose={...REST}}return k<1})})});
  return 4.8};
 
 // ================= Lab 5 Guardians (Fullmetal Alchemist: Brotherhood; Edward's story fight) =================
@@ -960,7 +963,7 @@ FIN.slicer=(K,me,foe)=>{const b=me.b;me.flags.hold=K.now()+6;foe.flags.fin=1;K.f
  K.at(1.6,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(sd,-.4).addScaledVector(d,.9);K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);me.o.rotation.y=Math.atan2(C.x-me.pos.x,C.z-me.pos.z);return k<1});K.pose(me,{aR:-2.7,aRz:.5,aRf:-.3,twist:-.4},.2)});
  K.at(2.05,()=>{K.pose(me,{aR:-.9,aRz:-.6,aRf:-.1,twist:.5,lean:.3,crouch:.2},.06);const c=K.chest(foe);K.impact(.14,2.8);for(let i=0;i<3;i++)spray(K,c,0x9a1020,1.4);slash(K,c,-.7,0xf0f0f8,1.4);K.pose(foe,{lean:-.4,look:.4,aR:-.8,aRz:.8,aL:-.8,aLz:-.8,twist:0,crouch:.2},.1)});
  // Barry comes in for one more chop as they sag
- let n=null;K.at(2.1,()=>{const to=C.clone().addScaledVector(d,-.9).addScaledVector(sd,.5),from=to.clone().addScaledVector(sd,2.6);n=spawn(K,'barry',from,K.toward(me));n.full=true;n.pose={...REST};enterRun(K,n,from,to,0,.4)});
+ let n=null;K.at(2.1,()=>{const to=C.clone().addScaledVector(d,.36).addScaledVector(sd,.8),from=/* TOUCH-1225: beside them, clear of where they fall */to.clone().addScaledVector(sd,2.6);n=spawn(K,'barry',from,K.toward(me));n.full=true;n.pose={...REST};enterRun(K,n,from,to,0,.4)});
  K.at(2.55,()=>{if(n&&n.o.parent){face(n,C);n.pose={aR:-3.0,aRz:.1,aRf:-.7,lean:-.2}}});K.at(2.75,()=>{if(n&&n.o.parent)n.pose={aR:-.5,aRf:-.1,lean:.4,crouch:.25};const c=K.chest(foe);K.impact(.12,2.4);spray(K,c,0x9a1020,1.5);slash(K,c,0,0xf0f0f8,1.1);
   foe.flags.gone=1;const a=foe.pos.clone();const dn=me.pos.clone().sub(C).setY(0).normalize();K.add(K.group(),(e)=>{const k=clamp01(e.t/.45);foe.o.rotation.order='YXZ';foe.o.rotation.y=Math.atan2(-dn.x,-dn.z);foe.o.rotation.x=Math.PI/2*ease(k);foe.o.position.copy(a);if(k>=1&&!foe.__l){foe.__l=1;K.impact(.06,1.4);K.dust(a,8,.25,0x5a5a5a,1)}return k<1})});
  K.at(3.2,()=>{if(n&&n.o.parent){n.pose={aR:-.6,aRf:-1.4,look:-.3,lean:-.15}}});
@@ -995,7 +998,7 @@ F.geryu={height:1.4,build:K=>geryuBuild(K)};
 // Melzargard Split: his body tears down the middle with a wet stretch and a second Melzargard steps out of his side;
 // both lunge, one punch each, then the copy flows back into him
 MV.melz_split=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);const d=foe.pos.clone().sub(me.pos).setY(0).normalize(),sd=K.V(d.z,0,-d.x);
- const n=spawn(K,'melz',me.pos.clone().setY(0),K.toward(foe));n.full=true;n.pose={...REST};n.o.scale.multiplyScalar(.2);const s0=n.o.scale.x*5;
+ const n=spawn(K,'melz',me.pos.clone().setY(0),K.toward(foe));if(S3.standUser)S3.standUser.set(n.o,me);n.full=true;n.pose={...REST};n.o.scale.multiplyScalar(.2);const s0=n.o.scale.x*5;
  const to=me.pos.clone().setY(0).addScaledVector(sd,.9);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.35);n.o.scale.setScalar(s0*(.2+.8*ease(k)));n.o.position.lerpVectors(me.pos.clone().setY(0),to,ease(k));return k<1});
  swing(K,me,[[0,REST],[.15,{twist:.4,lean:-.1,aL:-.6,aLz:-.8}],[.4,REST],[.6,{crouch:.2,lean:.25,aR:-.6}],[.78,{lean:.45,aR:-1.6,aRf:0,twist:-.4},'snap'],[1.3,REST]],{rate:14});
  K.at(.55,()=>{if(!n.o.parent)return;face(n,foe.pos);const a=n.o.position.clone(),q=foe.pos.clone().setY(0).addScaledVector(sd,.35).addScaledVector(d,-.8);n.pose={crouch:.2,lean:.3,aL:-.6};K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.2);n.o.position.lerpVectors(a,q,ease(k));return k<1})});
