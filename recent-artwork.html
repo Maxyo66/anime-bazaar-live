@@ -697,7 +697,7 @@ body.ui-ramen{--text:#fff1dc;--muted:#e2c8a4;--brass:#e8b46a;--brass2:#8a5a2a;--
 html:has(body.ui-ramen){background:#2a160a}
 body.ui-ramen::before{height:calc(46px + env(safe-area-inset-top,0px));filter:drop-shadow(0 4px 4px #0009);-webkit-mask:none;mask:none;
   background:repeating-linear-gradient(90deg,transparent 0 3px,#1f2a48 3px calc(16.66% - 3px),transparent calc(16.66% - 3px) 16.66%),linear-gradient(#2a1a0a 0 4px,transparent 4px);
-  content:"一 楽";display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:900 22px/1 "Kaisei Decol",serif;color:#f4ead8;letter-spacing:40px;text-shadow:0 1px 0 #0006}
+  content:"";display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:900 22px/1 "Kaisei Decol",serif;color:#f4ead8;letter-spacing:40px;text-shadow:0 1px 0 #0006}
 .ui-ramen .wrap{padding-top:calc(56px + env(safe-area-inset-top,0px))}
 .ui-ramen .wood{background:linear-gradient(#ffffff0a,#0000002a),repeating-linear-gradient(92deg,var(--wood1) 0 7px,var(--wood2) 7px 13px,var(--wood3) 13px 22px,var(--wood2) 22px 26px);
   border:3px solid #3a1f0e;border-top-color:#a8703c;border-radius:10px;box-shadow:inset 0 1px 0 #ffd9a033,inset 0 0 24px #0006,0 8px 18px #0009}
@@ -798,12 +798,11 @@ body.anim-off .ap,body.anim-off .arena-title{display:none}
 .merchant-dialogue{position:relative;max-width:72%;margin:66px 16px 16px;padding:12px 15px;border:1px solid #ab8851;border-radius:6px;background:#211c1cf2;min-height:74px;color:#f3e3c9;font-size:14px;line-height:1.45}
 .merchant-dialogue b{display:block;font:15px Georgia,serif;color:#e4c18a;margin-bottom:5px}.merchant-dialogue p{margin:0}
 .merchant-ramen{background:radial-gradient(ellipse at 52% 63%,#e5a45c55,transparent 48%),repeating-linear-gradient(90deg,#40271d 0 7px,#6a422c 8px 90px,#2c1d18 91px 95px),linear-gradient(#58351f,#241811);border:1px solid #9c6536}
-.merchant-ramen:before{content:'一楽　 ICHIRAKU RAMEN';position:absolute;inset:0 0 auto;height:42px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#754829 0 8px,#865735 9px 53px,#634026 54px 59px);border-bottom:3px solid #d3a663;box-shadow:0 5px 10px #0008;color:#fff0d1;font:900 18px Georgia,serif;letter-spacing:1.5px;text-shadow:0 2px 3px #24120c;z-index:2}
+.merchant-ramen:before{content:'ICHIRAKU RAMEN';position:absolute;inset:0 0 auto;height:42px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#754829 0 8px,#865735 9px 53px,#634026 54px 59px);border-bottom:3px solid #d3a663;box-shadow:0 5px 10px #0008;color:#fff0d1;font:900 18px Georgia,serif;letter-spacing:1.5px;text-shadow:0 2px 3px #24120c;z-index:2}
 .merchant-ramen:after{content:'';position:absolute;inset:auto 0 0;height:19px;background:linear-gradient(#a94232 0 4px,#d2a067 4px 8px,#684128 8px);border-top:1px solid #f1cc8a;box-shadow:0 -3px 8px #0007}
 .merchant-ramen .merchant-front{border-top:0;z-index:1}
 .merchant-ramen .merchant-noren{inset:43px 8% auto;height:48px;gap:5px;z-index:2}
 .merchant-ramen .merchant-noren>i{position:relative;background:linear-gradient(90deg,#e9dcc0,#fff7e8 48%,#ded0b3);border:1px solid #b79b70;border-top:0;border-radius:0 0 2px 2px;box-shadow:0 4px 6px #0007;color:#7f2925;text-align:center;font:900 20px Georgia,serif;line-height:42px;text-shadow:0 1px #fff}
-.merchant-ramen .merchant-noren>i:nth-child(1)::after{content:'ラ'}.merchant-ramen .merchant-noren>i:nth-child(2)::after{content:'ー'}.merchant-ramen .merchant-noren>i:nth-child(3)::after{content:'メ'}.merchant-ramen .merchant-noren>i:nth-child(4)::after{content:'ン'}
 .merchant-ramen .merchant-noren>i:nth-child(2n){animation-duration:7.5s}
 .merchant-ramen h2{display:none}
 .merchant-ramen .merchant-dialogue{position:absolute;left:12px;bottom:10px;max-width:57%;min-height:56px;margin:0;padding:9px 11px;font-size:13px}
