@@ -14967,10 +14967,13 @@ function pickSlice(){const all=heroSlices(S.hero.id).filter(s=>s.ids.filter(id=>
 window.heroShopPool128=c=>{const full=heroPool(S.hero.id);if(!c||!c.slice)return full;const s=heroSlices(S.hero.id).find(x=>x.k===c.slice.k);return s&&s.ids.length>=4?s.ids:full};
 // ---- C + variety: post-process each hour's choices ----
 const _pick=window.pickSpecial110;
-window.pickSpecial110=pickSpecial110=function(){const log=S.spec128=S.spec128||[];
+// one memory of which places were on the path on which day, shared by the specialty picks and SHOP ROTATION 131 (which writes it).
+// A run saved before 2026-12-30 only remembers its specialty shops (S.spec128), so that seeds it.
+const placeLog=()=>S.placeLog=S.placeLog||(S.spec128||[]).map(x=>({p:x.t,day:x.day}));window.placeLog131=placeLog;
+window.pickSpecial110=pickSpecial110=function(){const log=placeLog();
   const ok=Object.keys(SPECIALTY).filter(k=>MERCHANT_SCENES[k]&&S.day>=(SPECIALTY[k].minDay110||1)&&specialtyPool(k).length>=4);
-  const recent=new Set(log.filter(x=>x.day>=S.day-1).map(x=>x.t));let c=ok.filter(k=>!recent.has(k));if(!c.length)return _pick();
-  const n=k=>log.filter(x=>x.t===k).length,lo=Math.min(...c.map(n));return pick(c.filter(k=>n(k)===lo))};
+  const recent=new Set(log.filter(x=>x.day>=S.day-1).map(x=>x.p));let c=ok.filter(k=>!recent.has(k));if(!c.length)return _pick();
+  const n=k=>log.filter(x=>x.p===k).length,lo=Math.min(...c.map(n));return pick(c.filter(k=>n(k)===lo))};
 const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.choices||[];
   if(tough()){
     // never a hero shop two hours in a row; a replaced one becomes a kind not already offered
@@ -14979,9 +14982,7 @@ const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.cho
     for(let i=c.length-1;i>=0;i--)if(!c[i])c.splice(i,1);
     if(S.day>=2)for(const o of c)if(o.type==='merchant'&&o.kind==='hero'&&!o.slice)o.slice=pickSlice();
   }
-  S.prevHero128=c.some(o=>o.type==='merchant'&&o.kind==='hero');
-  const log=S.spec128=S.spec128||[];for(const o of c)if(o.type==='merchant'&&o.kind==='special'&&o.theme&&!log.some(x=>x.t===o.theme&&x.day===S.day))log.push({t:o.theme,day:S.day});
-  if(log.length>60)log.splice(0,log.length-60)};
+  S.prevHero128=c.some(o=>o.type==='merchant'&&o.kind==='hero')};
 // ---- the owner 2026-12-20: the same place never shows twice on one path screen (Swordsmith Village forge + Swordsmith shop, or two identical shops) ----
 {const _gd=genChoices;genChoices=function(){_gd.apply(this,arguments);const c=S.choices||[];
   const key=o=>o.type!=='merchant'?null:o.kind==='forge'?'swordsmith':o.kind==='special'?o.theme:o.kind==='hero'&&o.slice?'hero:'+o.slice.k:o.kind;
@@ -14991,12 +14992,23 @@ const _g=genChoices;genChoices=function(){_g.apply(this,arguments);const c=S.cho
     // re-theme the specialty shop (the forge keeps its spot); drop the copy only if no other shop fits
     const sp=o.kind==='special'?o:c[j].kind==='special'?c[j]:null;
     if(sp){const t=taken(),alt=Object.keys(SPECIALTY).filter(x=>!t.has(x)&&MERCHANT_SCENES[x]&&S.day>=(SPECIALTY[x].minDay110||1)&&specialtyPool(x).length>=4);
-      // the stand-in keeps the "not on back-to-back days" rule too, and is remembered for tomorrow (2026-12-28)
-      const log=S.spec128=S.spec128||[],fresh=alt.filter(x=>!log.some(l=>l.t===x&&l.day>=S.day-1));
-      if(alt.length){sp.theme=pick(fresh.length?fresh:alt);log.push({t:sp.theme,day:S.day});continue}
+      if(alt.length){sp.theme=pick(alt);continue} // SHOP ROTATION 131, right below, swaps a stand-in that was here yesterday and remembers it
       c.splice(c.indexOf(sp),1);i--;continue}
     c.splice(i--,1)}}}
 window.dedupeShops130=true;
+// ---- SHOP ROTATION 131 (the owner 2026-12-24, option 1): "i tend to see the same shops two days in a row" ----
+// A shop that was on the path yesterday, or earlier today, is swapped for the one seen least this run that wasn't. The hero shop is
+// left alone, and the Swordsmith shop and forge count as one place. S.placeLog = which places were on the path on which day.
+{const _gr=genChoices;genChoices=function(){_gr.apply(this,arguments);const c=S.choices||[],log=placeLog();
+  const place=o=>o.type!=='merchant'?null:o.kind==='forge'?'swordsmith':o.kind==='special'?o.theme:o.kind;
+  const recent=new Set(log.filter(x=>x.day===S.day||x.day===S.day-1).map(x=>x.p)),times=k=>log.filter(x=>x.p===k).length;
+  for(let i=0;i<c.length;i++){const p=place(c[i]);if(!p||p==='hero'||!recent.has(p))continue;const here=new Set(c.map(place)),alt={neutral:()=>({type:'merchant',kind:'neutral'})};
+    if(S.day>=2&&circleOf(S.hero.id)&&guestPool(S.hero.id,null).length)alt.guest=()=>({type:'merchant',kind:'guest',tag:pickGuestTag(S.hero.id)});
+    if(S.day>=2)for(const k of Object.keys(SPECIALTY))if(MERCHANT_SCENES[k]&&S.day>=(SPECIALTY[k].minDay110||1)&&specialtyPool(k).length>=4)alt[k]=()=>k==='swordsmith'&&S.day>=3&&R()<.5?{type:'merchant',kind:'forge'}:{type:'merchant',kind:'special',theme:k};
+    const ok=Object.keys(alt).filter(k=>!recent.has(k)&&!here.has(k));if(!ok.length)continue; // Day 1 has too few shops to swap
+    const lo=Math.min(...ok.map(times));c[i]=alt[pick(ok.filter(k=>times(k)===lo))]()}
+  for(const o of c){const p=place(o);if(p&&!log.some(x=>x.p===p&&x.day===S.day))log.push({p,day:S.day})}}}
+window.shopRotation131=true;
 // ---- F. other shops get stock the hero shop can't offer (stock rolls and rerolls) ----
 const PLAIN=k=>{const sp=SPECIALTY[k];return sp&&!sp.mod110&&!sp.mod118&&!sp.service118};
 const _f=fix110;window.fix110=fix110=function(m){_f(m);if(!m||!tough()||!m.items||!m.items.length)return;const live=m.items.filter(i=>!i.sold&&!i.perk128);
