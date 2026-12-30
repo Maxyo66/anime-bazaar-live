@@ -640,7 +640,7 @@ details.logwrap .log{margin-top:6px}
 .ttchips{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 8px}
 .ttc{font-size:12px;font-weight:800;color:#f4e8d4;background:#ffffff12;border-radius:6px;padding:2px 7px}.ttc.gold{color:#ffe48a}
 .ttx{font-size:12.5px;line-height:1.35;color:#e8d8c0;padding:6px 10px;border-top:1px solid #ffffff14}
-.ttx b{color:#ffd77a}.ttx.ench{color:#cfe8ff}.ttx.fuse{color:#e8c8ff}
+.ttx.from{color:#b9a78c;font-style:italic}.ttx.legend{color:#ffd9f0}.ttx.legend.off{color:#a898a4}.ttx.legend.off b{color:#cbb48a}.ttx b{color:#ffd77a}.ttx.ench{color:#cfe8ff}.ttx.fuse{color:#e8c8ff}
 .ttf{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#a8947a;padding:6px 10px 8px;border-top:1px solid #ffffff14}
 /* ---------- boss arenas ---------- */
 .arena-bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
@@ -10798,6 +10798,7 @@ function descLines(inst){
    if(d.onOwnBreak)L.push(`When one of your items breaks: ${kw('Heal')} <b>${d.onOwnBreak.heal*VAL_MULT[inst.tier]}</b> and your ${d.onOwnBreak.tag} items gain <b>+${d.onOwnBreak.v*VAL_MULT[inst.tier]}</b> damage for the fight`);
   if(d.hero==='ainz'&&d.tags.includes('Spell')&&d.fx.some(f=>['dmg','doom'].includes(f.t)))L.push('<b>Spell preparation (Ainz)</b>: spends all banked Seals, maximum 3, for +12 damage each scaled by this Spell’s tier. Opening damage only; this extra damage cannot crit. Contracts expiring and Delay Magic supply Seals.');
   if(d.hero==='goku'&&d.tags.includes('Weapon'))L.push('<b>Goku relay</b>: after this activates, charge the next Weapon to its right 0.6s (wraps; excludes itself).');
+  if(LEGEND[inst.id])L.push(legendLine(inst));
   if(d.note)L.push(esc(d.note));
   if(d.blueMark)L.push('Blue: marks your next Red or Purple');
   if(d.multicast)L.push(`<b>Multicast ${d.multicast}</b>: triggers ${d.multicast} times`);
@@ -10899,6 +10900,7 @@ function ttHTML(inst,isShopOffer=false){
   const extra=[];
   if(d.note)extra.push(`<div class="ttx">${esc(d.note)}</div>`);
   if(d.onAllyUse)extra.push(`<div class="ttx">When you use ${!d.onAllyUse.neu&&/^[AEIOU]/.test(d.onAllyUse.tag)?'an':'a'} <b>${d.onAllyUse.neu?'neutral ':''}${d.onAllyUse.tag}</b> item: ${d.onAllyUse.fx.map(f=>fxText(f,inst)).join(', ')}</div>`);
+  if(LEGEND[inst.id])extra.push(`<div class="ttx legend${inst.tier>=MAX_TIER?'':' off'}">${legendLine(inst)}</div>`);
   if(inst.ench)extra.push(`<div class="ttx ench">${ENCH[inst.ench].icon} <b>${ENCH[inst.ench].name}</b>: ${ENCH[inst.ench].desc}</div>`);
   const rec=typeof RECIPES!=='undefined'&&d.hero?RECIPES.find(r=>r.a===d.id||r.b===d.id):null;
   if(rec)extra.push(`<div class="ttx fuse">🧬 Fuses with <b>${ITEMS[rec.a===d.id?rec.b:rec.a].name}</b> into ${ITEMS[rec.out].name}</div>`);
@@ -10906,6 +10908,7 @@ function ttHTML(inst,isShopOffer=false){
   // Enemy scouting cards have no sell value, but the same card can be legitimate fight loot.
   const rewardDrop=S?.phase==='reward'&&S.reward?.items?.includes(inst);
   const sell=S&&SCREEN==='run'&&(d.special!=='enemy'||rewardDrop||(inst.uid&&findInv(inst.uid)))?`<span>Sells for 💰 ${sellPrice(inst)}${resaleNote(inst)?` (${esc(resaleNote(inst))})`:''}</span>`:''; // #98: loot you own shows its sell price too
+  if(inst.from&&S&&SCREEN==='run'&&inst.uid&&findInv(inst.uid))extra.push(`<div class="ttx from">${esc(inst.from)}</div>`);
   const shopHint=shopDuplicateHint(inst,isShopOffer);
   const ownSk=itemOwnerSkills(inst),boosts=itemSkillBoosts(inst,ownSk);
   return `<div class="tt-in t${inst.tier}">
@@ -10961,6 +10964,8 @@ document.addEventListener('focusout',e=>{if(e.target.closest?.('.card[data-tt]')
 document.addEventListener('pointerdown',ttHide,{capture:true});
 addEventListener('scroll',ttHide,{passive:true,capture:true});
 const plainDesc=inst=>`${ITEMS[inst.id].name} (${TIERS[inst.tier]}) · CD ${cdOf(inst).toFixed(1)}s\n`+descLines(inst).join('\n').replace(/<[^>]+>/g,'');
+const EARLY_SILVER=.05; // the owner 2026-12-30: a small chance of a Silver card in shops on Days 1 and 2 (rewards and events are unchanged)
+function shopTier(day){return day<=2&&R()<EARLY_SILVER?1:rollTier(day)}
 function rollTier(day){ // Claude #90 (the owner 2026-11-15): shops keep pace with the run
   const r=R();
   if(day<=2)return 0;
@@ -12117,13 +12122,13 @@ function triggerBloodPropulsion(me,it){
 }
 
 function newRun(heroId,daily){
-  const hero=heroById(heroId),diff=daily?'normal':activeProf().diff||'normal';
+  FKEEP=null;const hero=heroById(heroId),diff=daily?'normal':activeProf().diff||'normal';
   R=daily?mulberry32(daily.seed):Math.random;
   S={hero,diff,day:1,hour:0,gold:12+mastery(heroId)*3,xp:0,level:1,prestige:DIFFS[diff].prestige,wins:0,losses:0,board:[],stash:[],skills:{},priceMult:1,enemyBurn:0,
      phase:'choose',choices:[],merchant:null,event:null,reward:null,msg:null,opp:null,sel:null,pendingSkills:0,skillChoices:null,ultGiven:false,ultShow:null,
      daily:daily?daily.date:null,mod:daily?daily.mod.id:null,bossesBeaten:0};
   if(daily)daily.mod.apply(S);
-  for(const id of hero.start)boardPut(mkInst(id,0));
+  for(const id of hero.start)boardPut({...mkInst(id,0),from:'In your starting kit'});
   SCREEN='run';startDay();
 }
 function mergePass(){
@@ -12336,7 +12341,7 @@ function fuse(inst,r){
   const base=Math.max(inst.tier,other.tier),tier=Math.min(MAX_TIER,base+(r.plus&&S.day>=TIER_DAY[Math.min(MAX_TIER,base+1)]?r.plus:0)),onBoard=S.board.indexOf(inst);
   S.board=S.board.filter(i=>i!==inst&&i!==other);S.stash=S.stash.filter(i=>i!==inst&&i!==other);
   const out=mkInst(r.out,tier,inst.ench||other.ench);
-  placeInst(out,null,onBoard>=0?inst.slot:undefined);passSync();META.counters.fusions++;S.sel={k:'inv',uid:out.uid};sfx('merge');toast(`Fused into ${TIERS[tier]} ${ITEMS[r.out].name}!`);
+  out.from=`Fused on Day ${S.day}`;placeInst(out,null,onBoard>=0?inst.slot:undefined);passSync();META.counters.fusions++;S.sel={k:'inv',uid:out.uid};sfx('merge');toast(`Fused into ${TIERS[tier]} ${ITEMS[r.out].name}!`);
 }
 // Rival boards (Claude 2026-11-12): items that boost a neighbour are placed next to something they boost.
 function adjNeed(it){const d=ITEMS[it.id];for(const f of allFx(it))switch(f.to){case 'adj':return {dir:'both',tag:'Weapon'};case 'adjWeapon':return {dir:'both',tag:'Weapon'};case 'adjSpell':return {dir:'both',tag:'Spell'};case 'right':return {dir:'right',tag:'Weapon'};case 'rightWeapon':return {dir:'right',tag:'Weapon'};case 'left':return {dir:'left',tag:'Weapon'}}return null}
@@ -13754,6 +13759,11 @@ window.MERCHANTS118=['buggy','dofla','satan','izumi','serie'];
   if(r)for(const i of [...S.board,...S.stash]){const o=was.get(i.uid);if(o&&o.t===i.tier)continue;const v=(o?o.v:0)+paid;
    if(credit)i.resale={v,due:S.day+2};else if(!resaleCap(i)||i.resale.due==null)i.resale={v,at:S.day+'|'+S.hour}}
   return r}}
+// ORIGIN-1230: a card remembers where you got it. A merge keeps the older copy's story.
+function originNow(){const on=`, Day ${S.day}`;if(S.phase==='merchant'&&S.merchant){const m=S.merchant,sc=m.kind==='special'?MERCHANT_SCENES[m.theme]:m.kind==='guest'?circleShop():null,n=m.kind==='hero'?heroShopName():sc?sc.name:'the Wandering Merchant';return `Bought from ${n}${on}`}
+  if(S.phase==='reward'&&S.reward){const w=/Defeated (.+?)!/.exec(S.reward.title||'');return (w?`Won from ${w[1]}`:'A reward')+on}
+  if(S.phase==='event'&&S.event&&EVENTS[S.event.ev])return `From ${EVENTS[S.event.ev].title}${on}`;return ''}
+{const _a=acquire;acquire=function(){const was=new Set([...S.board,...S.stash].map(i=>i.uid)),from=originNow(),r=_a.apply(this,arguments);if(r&&from)for(const i of [...S.board,...S.stash])if(!was.has(i.uid)&&!i.from)i.from=from;return r}}
 // card faces: wrapped items hide their tier, credit items show the later price, the deal shows its badge
 {const _c=cardHTML;cardHTML=function(inst,o={}){let h=_c.apply(this,arguments);if(!inst||o.price==null)return h;
   if(inst.mystery118&&!o.sold)h=h.replace(`>${TIERS[inst.tier]}</span>`,'>Wrapped</span>').replace(/ t0 /,' t0 wrapped118 ');
@@ -15304,7 +15314,7 @@ const SHOP_DAY=[1,3,4,8,12]; // first day rollTier() can give each tier (tests/l
 const TIER_NOTE=['The starting tier.','Two Bronze copies merge into Silver.','Merge two Silvers from Day 4.','Merge two Golds from Day 7.','Merge two Diamonds from Day 10. The best there is.'];
 function rarityKeyHTML(){
   const rows=TIERS.map((t,i)=>`<div class="rk-row"><span class="rk-sw t${i}"></span><div><b class="rk-n t${i}">${t}</b> <span class="rk-m">×${VAL_MULT[i]} power</span>
-    <div class="rk-d">${TIER_NOTE[i]} In shops from Day ${SHOP_DAY[i]}${i===4?' (rare)':''}.</div></div></div>`).join('');
+    <div class="rk-d">${TIER_NOTE[i]} In shops from Day ${SHOP_DAY[i]}${i===4?' (rare)':i===1?', and now and then before that':''}.</div></div></div>`).join('');
   return `<span class="rarkey" tabindex="0" role="button" aria-label="Item rarities">💎 Rarities<span class="rarpop" role="tooltip"><span class="rk-h">Item rarities</span>${rows}
     <span class="rk-f">The colored frame and the gem under each card show its rarity. Higher tiers multiply damage, shield, healing, burn and poison.</span></span></span>`;
 }
@@ -15500,7 +15510,7 @@ function restoreEvent(){
   if(!e.opts.length){S.event=null;S.phase='choose'}
 }
 function saveRun(){
-  if(!S||SCREEN==='end'||S.recorded)return;
+  if(!S||SCREEN==='end'||S.recorded||FKEEP)return; // FKEEP: mid-fight the save already holds the run and the fight
   if(S.phase==='event'&&S.event&&S.event.picking)return; // a pick-your-target step lives in closures; keep the save from before the first click
   const {hero,...rest}=S;const saved=store.set(runKey(),{S:{...rest,heroId:hero.id},UID});if(!saved)toast('Could not save your run. Check browser storage and try again.');return saved;
 }
@@ -15906,21 +15916,33 @@ function rwDmgBonus(me,it,fx,v){let b=0;if(fx.perChargeHit&&it.castOpening)b+=fx
 // Effects keep a readable pace: 0.6x at fight speed 1, and only the fourth root of faster fight speeds.
 function fxPace(fightSpeed){return (SET.animSpeed||1)*.6*Math.pow(Math.max(1,fightSpeed||1),.25)}
 // Fight opening, shared by real fights and silent ghost test-fights (fairGhost).
-function fightOpening(A,B){for(const side of [A,B])if(side.edgeGuardShield)log(side,`🖤 Armament Haki: +${side.edgeGuardShield} Shield from edge Weapons`);for(const [sd,op] of [[A,B],[B,A]])if(sd.sk&&sd.sk.openFreeze>0){const big=[...op.items].sort((x,y)=>y.def.size-x.def.size||x.idx-y.idx).slice(0,2);for(const it of big)it.freeze=Math.max(it.freeze||0,sd.sk.openFreeze);log(sd,`👑 Conqueror's Haki: ${big.map(i=>i.def.name).join(' and ')} Frozen ${sd.sk.openFreeze}s`)}
+function fightOpening(A,B){for(const s of [A,B])if(!s.blockedFirst&&s.items.some(o=>o.def.id==='infinity'&&!o.broken&&legendOn(o))){s.blockedFirst=true;s.dodge=(s.dodge||0)+1;log(s,'♾️ Infinity: the first enemy hit will not reach')}
+ for(const side of [A,B])if(side.edgeGuardShield)log(side,`🖤 Armament Haki: +${side.edgeGuardShield} Shield from edge Weapons`);for(const [sd,op] of [[A,B],[B,A]])if(sd.sk&&sd.sk.openFreeze>0){const big=[...op.items].sort((x,y)=>y.def.size-x.def.size||x.idx-y.idx).slice(0,2);for(const it of big)it.freeze=Math.max(it.freeze||0,sd.sk.openFreeze);log(sd,`👑 Conqueror's Haki: ${big.map(i=>i.def.name).join(' and ')} Frozen ${sd.sk.openFreeze}s`)}
  for(const [me,foe] of [[A,B],[B,A]])for(const it of me.items)if(it.def.opening&&!it.broken){useItem(me,foe,it);log(me,`${itemIcon(it.def)} ${it.def.name}: ${kw('Head Start')}`)}
  for(const [me,foe] of [[A,B],[B,A]])rewriteStart(me,foe);
  for(const [me,foe] of [[A,B],[B,A]])if(me.pas&&me.pas.start){me.pas.start(me,foe);log(me,`${me.pas.icon} <b>${me.pas.name}</b>`)}
  for(const side of [A,B])for(const it of side.items)it.critStart=critChanceOf(side,it,null,true);
 }
+// FIGHTKEEP-1230: the result of a fight counts even if the game is closed in the middle of it. The fight's dice are fixed when it
+// starts and saved with the run, so opening the run again plays the very same fight out and shows its result panel.
+let FKEEP=null,FACT=null,FSEED=null;
+function withRng(fn){if(!F||!F.rng)return fn();const r=R;R=F.rng;try{return fn()}finally{R=r}}
+function keepFight(){FSEED=null;if(!FACT||SCREEN!=='run'||S.recorded)return;FSEED=FACT.seed??Math.floor(R()*4294967296);FKEEP={act:FACT.act,arg:FACT.arg,seed:FSEED};
+  const {hero,...rest}=S;store.set(runKey(),{S:{...rest,heroId:hero.id},UID,fight:FKEEP})}
+function replayFight(k){try{if(!k||!Number.isFinite(k.seed))return false;const c=k.act==='choose'&&S.phase==='choose'&&S.choices&&S.choices[+k.arg];
+  if(!(k.act==='fightPvp'&&S.phase==='pvp'&&S.opp)&&!(c&&(c.type==='monster'||c.type==='boss')))return false;
+  ACT[k.act](k.arg,k.seed);if(SCREEN!=='combat')return false;if(!F.over)ACT.skip();toast('You left during this fight, so it was played out for you.');return true}
+  catch(e){FKEEP=null;F=null;SCREEN='run';return false}}
 function startCombat(enemy,kind,onEnd,preparePlayer){
+  if(kind==='pvp'||kind==='pve'||kind==='boss')keepFight();else FSEED=null;
   normalizeBoard();const lk=myLook(S.hero.id);const A=makeSide('a',S.hero.name,lk.emblem,lk.color,maxHp(),S.board,S.skills,S.hero.id);A.aura=lk.aura;A.skin=SKINS[META.equip.skins[S.hero.id]]||null;A.cos=META.equip;
   const esk={...(enemy.skills||{})};if(S.enemyBurn)esk.burnBonus=(esk.burnBonus||0)+S.enemyBurn;
   const B=makeSide('b',enemy.name,enemy.icon,enemy.color,enemy.hp,enemy.items,esk,enemy.heroId);B.aura=enemy.aura||null;B.skin=enemy.skin||null;B.cos=enemy.cos?{frames:enemy.cos.frames,themes:enemy.cos.themes}:null;
   if(preparePlayer)preparePlayer(A);
-  F={a:A,b:B,ticks:0,acc:0,last:0,kind,onEnd,over:false,winner:null,speed:SET.fightSpeed||1,skipping:false,log:[],projs:0,arena:kind==='boss'||enemy.calamity?ARENAS[enemy.name]||null:null};
+  F={a:A,b:B,ticks:0,acc:0,last:0,kind,onEnd,over:false,winner:null,speed:SET.fightSpeed||1,skipping:false,log:[],projs:0,arena:kind==='boss'||enemy.calamity?ARENAS[enemy.name]||null:null,rng:FSEED==null?null:mulberry32(FSEED)};FSEED=null;
   F.bossTrait=kind==='boss'&&enemy.bossTrait||null;if(F.bossTrait)for(const it of B.items)if(it.def.id===F.bossTrait.item)it.tr=F.bossTrait;
   F.stat={kind:kind==='pvp'?'pvp':kind==='boss'?'boss':enemy.calamity?'calamity':(kind==='heroTrial'||kind==='arc')?'trial':kind==='practice'?null:enemy.hard?'elite':'monster',foe:String(enemy.name||'').split(' — ')[0].replace(/ \(.*\)$/,'').slice(0,60),day:S.day};
-  SCREEN='combat';buildCombat();log(null,`Fight start: ${A.name} vs ${B.name}`);{const st=skillStartText(A);if(st){log(A,`⭐ Skills: ${st}`);const sh=A.sk.startShield||0,rg=A.sk.startRegen||0;[sh>0?['🛡️ +'+Math.round(sh)+' Shield','sh']:null,rg>0?['💚 +'+skNum(rg)+' Regen','heal']:null].filter(Boolean).forEach(([t,c],i)=>setTimeout(()=>{if(F&&F.a===A)pop(A,t,c)},150+i*450))}}fightOpening(A,B);
+  SCREEN='combat';buildCombat();log(null,`Fight start: ${A.name} vs ${B.name}`);{const st=skillStartText(A);if(st){log(A,`⭐ Skills: ${st}`);const sh=A.sk.startShield||0,rg=A.sk.startRegen||0;[sh>0?['🛡️ +'+Math.round(sh)+' Shield','sh']:null,rg>0?['💚 +'+skNum(rg)+' Regen','heal']:null].filter(Boolean).forEach(([t,c],i)=>setTimeout(()=>{if(F&&F.a===A)pop(A,t,c)},150+i*450))}}withRng(()=>fightOpening(A,B));
   if(kind==='pve'&&SET.autoSkipPve){ACT.skip();return}
   if(kind==='boss'&&SET.cinematics&&SET.anim==='full'&&(SET.fightSpeed||1)<2){F.paused=true;VFX.bossIntro({name:enemy.name.toUpperCase(),series:enemy.series||'',icon:enemy.icon,art:(ART.bosses&&ART.bosses[enemy.name])||(ART.monsters&&ART.monsters[enemy.name]),color:enemy.color}).then(()=>{if(F)F.paused=false})}
   requestAnimationFrame(loop);
@@ -16271,7 +16293,7 @@ function applyFx(me,foe,it,fx,m){if(it&&it.def&&it.def.tierScale&&it.inst&&!(me.
   case 'wcrit':{const add=fx.v*(fx.perTag?me.items.filter(o=>!o.broken&&o.def.tags.includes(fx.perTag)).length:1),got=it.wcritGot||0,v=Math.max(0,Math.min(add,(fx.max??1)-got));it.wcritGot=got+v;me.wCrit=(me.wCrit||0)+v;return v?`Weapons +${Math.round(v*100)}% crit`:''}
     case 'slowWard':{me.slowWard=F.ticks*TICK+fx.d;return `Weapons can't be Slowed for ${fx.d}s`}
     case 'selfdmg':{const sv=Math.round(v*(me.pas&&me.pas.self||1)*(me.heroId==='deku'&&me.sk.heroInstinct===1?.5:1)*(fx.lowHalf&&it.castLow?.5:1)*(me.res&&me.res.symbol_peace&&it.def.id==='ofa100'?.5:1)*(me.res&&me.res.bulma_trunks&&it.def.id==='final_explosion'?.5:1));me.selfTotal=(me.selfTotal||0)+sv;damage(me,sv,'self');testedDose(me);if(me.pas&&me.pas.onSelf)me.pas.onSelf(me);return `−${sv} self`}
-    case 'haste':{const T=targets(me,it,fx.to),hd=fx.d+(fx.lowExtra&&me.hp<=me.max*.5?fx.lowExtra:0)+(fx.grow?Math.min((fx.max||9)-fx.d,fx.grow*Math.max(0,(it.uses||1)-1)):0);for(const o of T)o.haste=Math.min(6,o.haste+hd);return T.length?`haste ${T.length}`:''}
+    case 'haste':{const T=targets(me,it,fx.to),hd=fx.d+(fx.lowExtra&&me.hp<=me.max*.5?fx.lowExtra:0)+(fx.grow?Math.min((fx.max||9)-fx.d,fx.grow*Math.max(0,(it.uses||1)-1)):0)+(it.def.id==='bankai'&&it.uses===1&&legendOn(it)?6:0);for(const o of T)o.haste=Math.min(6,o.haste+hd);return T.length?`haste ${T.length}`:''}
     case 'charge':{const T=targets(me,it,fx.to).filter(o=>!fx.smallW||(isW(o)&&o.def.size===1)),full=fx.fullOnce&&!it.fullDone;if(full)it.fullDone=true;const cv=fx.v*(fx.lowMult&&me.hp<=me.max*.5?fx.lowMult:1);for(const o of T){const seconds=full?Math.max(cv,o.cd-o.prog):cv;chargeCombatItem(o,seconds);if(seconds>0&&it.def.id==='umbilical'&&fx.to==='right'&&o.def.id==='eva01'&&!o.broken)o.evaCableCharged=true}return T.length?`charge ${T.length}`:''}
     case 'slow':{const T=(fx.allW?foe.items.filter(o=>!o.broken&&isW(o)):fx.biggest?foe.items.filter(o=>!o.broken).sort((a,b)=>b.def.size-a.def.size||a.idx-b.idx).slice(0,fx.n):pickEnemy(foe,fx.n,'slow')).filter(o=>!(isW(o)&&(foe.slowWard||0)>F.ticks*TICK));if(T.length)for(const g of me.items)if(g.def.onFoeSlowed&&!g.broken&&g!==it)for(const f of g.def.onFoeSlowed.fx){const r=applyFx(me,foe,g,f,1);if(r)log(me,`${itemIcon(g.def)} ${g.def.name} strikes the slowed foe: ${r}`)}for(const o of T){o.slow+=fx.d;fxCard(()=>{const el=cardEl(foe,o);if(el){const r=el.getBoundingClientRect();VFX.ring(r.left+r.width/2,r.top+r.height/2,'#b07cff',8,50,.4,4)}});}return T.length?`slow ${T.length}`:''}
     case 'freeze':{const T=pickEnemy(foe,fx.n,'freeze');for(const o of T)o.freeze+=fx.d;fxCard(()=>{sfx('freeze');for(const o of T)VFX.freeze(cardEl(foe,o))});return T.length?`freeze ${T.length}`:''}
@@ -16387,6 +16409,15 @@ function stageComboKind(me,it){
   const hasCero=me.items.some(o=>o!==it&&!o.broken&&o.def.id==='cero');
   return hasCero&&allFx(it.inst).some(f=>f.v>0&&!(f.intent&&F.kind==='heroTrial')&&f.t==='chargeId'&&(f.ids||[f.id]).includes('cero'))?'clawsCero':'';
 }
+// LEGEND-1230: five signature cards gain one extra effect at Legendary, on top of the bigger numbers.
+const LEGEND={
+ serious_punch:'destroys the enemy\u2019s Shield before it lands',
+ spirit_bomb:'whenever one of your Friends activates, Charge this 0.5s',
+ infinity:'the first enemy hit of the fight is blocked',
+ bankai:'the first use each fight Hastes for 6s',
+ clone_squad:'one extra hit on every other use, starting with the first'};
+const legendOn=it=>!!LEGEND[it.def.id]&&it.inst.tier>=MAX_TIER;
+function legendLine(inst){const t=LEGEND[inst.id];if(!t)return '';const on=inst.tier>=MAX_TIER;return `<b>${on?'Legendary':'At Legendary'}</b>: ${t}`}
 function useItem(me,foe,it){
   const evaAtUse=it.def.id==='eva01'?stageComboKind(me,it):null;if(evaAtUse!==null)it.evaCableCharged=false;
   readTransparentWorld(foe,it);
@@ -16410,6 +16441,7 @@ function useItem(me,foe,it){
     VFX.cutin({emblem:it.def.icon,art:ART.items[it.def.id],hero:(me.key==='a'?'':'RIVAL · ')+heroById(it.def.hero).name,move:it.def.name.toUpperCase()+'!',color:lk.color}).then(()=>{if(F)F.paused=false});
   }
   let casts=it.def.multicast||1;if(it.def.multicastPerTag){const T=it.def.multicastPerTag;casts=Math.max(1,Math.min(T.max||9,me.items.filter(o=>!o.broken&&o.def.tags.includes(T.tag)).length))}
+  if(it.def.id==='clone_squad'&&legendOn(it)&&it.uses%2===1)casts++;
   if(it.def.multicastAnalysis&&analysisCount(me)>=it.def.multicastAnalysis)casts++;
   if(it.def.id==='fern'&&me.res&&me.res.fern_stark&&it===me.items.find(o=>o.def.id==='fern'))casts++;
   if(it.def.multicastPerTransmute)casts=Math.min(it.def.multicastPerTransmute.max,casts+me.items.filter(o=>!o.broken&&o.def.id==='exchange'&&exMode(me,o)==='transmute').length);
@@ -16427,6 +16459,7 @@ function useItem(me,foe,it){
   const P=me.pas||{},critCh=critChanceOf(me,it,prepared,false);
   const forced=P.forceCrit?P.forceCrit(me,it):false;
   it.cadenceCount=me.heroId==='saitama'&&isW(it)?((me.wUses||0)%4||4):0;it.fourthPunch=me.heroId==='saitama'&&forced;
+  if(it.def.id==='serious_punch'&&legendOn(it)&&foe.shield>0){log(me,`${itemIcon(it.def)} ${it.def.name}: ${foe.shield} enemy Shield destroyed`);foe.shield=0}
   if(it.fourthPunch){for(const o of me.items)if(o.def.onFourthCharge&&o!==it&&!o.broken){chargeCombatItem(o,o.def.onFourthCharge);log(me,`🤖 ${o.def.name}: "Sensei!" charge ${o.def.onFourthCharge}s`)}
     if(it.def.id==='normal_punch'&&me.res&&me.res.master_disciple){const bb=2*VAL_MULT[it.inst.tier];foe.burn+=bb;log(me,`🔥 Master and Disciple: +${bb} Burn`)}}
   it.discharge=me.heroId==='misaka'&&isW(it)&&(()=>{const zn=me.sk.calibration===1?2:3,z0=me.zap||0;return Math.floor((z0+(it.kurokoTp?2:1))/zn)>Math.floor(z0/zn)})();
@@ -16460,6 +16493,7 @@ function useItem(me,foe,it){
   if(me.res&&me.res.red_nichirin&&pairIs(it.def,'nichirin')&&foe.hp>0){const rb=applyFx(me,foe,it,{t:'burn',v:1},1);if(rb)log(me,`🔴 Red Nichirin Blade: ${rb}`)}
   if(me.res&&me.res.monster_trio&&(it.def.id==='zoro'||it.def.id==='sanji'))for(const o of me.items)if(!o.broken&&o.def.id===(it.def.id==='zoro'?'sanji':'zoro'))chargeCombatItem(o,1);
   if(me.res&&me.res.rasen_clone&&it.def.tags.includes('Clone')&&foe.hp>0){const rd=Math.round(4*VAL_MULT[it.inst.tier]*weaponDamageMultiplier(me,it));damage(foe,rd,'hit',false);log(me,`🌀 Rasengan Barrage: ${rd} dmg`)}
+  if(it.def.tags.includes('Friend'))for(const o of me.items)if(o.def.id==='spirit_bomb'&&o!==it&&!o.broken&&legendOn(o))chargeCombatItem(o,.5);
   if(it.def.tags.includes('Tool')||it.def.tags.includes('Friend'))for(const bomb of me.items)if(bomb.def.id==='spirit_bomb'&&bomb.uses===0){bomb.spiritDonors??=new Set();if(bomb.spiritDonors.size<4)bomb.spiritDonors.add(it.def.id)}
   if(me.heroId==='goku'&&me.sk.whisTraining===1&&isW(it)&&prepared){me.whisTrainingUses=(me.whisTrainingUses||0)+1;log(me,`⚡ Whis's Training: Charged ${it.def.name} hits 15% harder`)}
   if(me.sk.antFrenzy&&it.def.id==='ant_swarm'&&(me.antFrenzyUses||0)<3){me.antFrenzyUses=(me.antFrenzyUses||0)+1;for(const w of me.items)if(w.def.tags.includes('Weapon'))w.haste=Math.min(6,w.haste+me.sk.antFrenzy);log(me,`Swarm momentum ${me.antFrenzyUses}/3: Weapons gain ${me.sk.antFrenzy}s Haste`)}
@@ -16480,7 +16514,8 @@ function useItem(me,foe,it){
   {const _T=it.tr||it.def;if(_T.rankUp||_T.multiply||_T.devour)if(it.tr||it.def.special==='enemy')enemyTraits(me,foe,it)}
   for(const o of me.items)if(o!==it&&!o.broken&&o.def.onAllyUse&&it.def.tags.includes(o.def.onAllyUse.tag)&&(!o.def.onAllyUse.neu||!it.def.hero)){const parts=o.def.onAllyUse.fx.map(fx=>applyFx(me,foe,o,fx,1)).filter(Boolean);if(parts.length)log(me,`${itemIcon(o.def)} ${o.def.name} triggers: ${parts.join(', ')}`)}
 }
-function step(){
+function step(){return F.rng?withRng(stepFight):stepFight()}
+function stepFight(){
   F.ticks++;
   if(F.mech)F.mech(F);
   for(const [me,foe] of [[F.a,F.b],[F.b,F.a]]){
@@ -16511,6 +16546,8 @@ function step(){
   if(ad||bd){F.over=true;F.winner=ad&&bd?'draw':ad?'b':'a'}
   else if(F.ticks>=1500){F.over=true;F.winner=F.a.hp/F.a.max>=F.b.hp/F.b.max?'a':'b'}
 }
+// pn, not rnd: the fight's own dice must not be spent on where a number lands (FIGHTKEEP-1230)
+const pn=n=>F&&F.rng?Math.floor(Math.random()*n):rnd(n);
 function pop(side,text,cls){
   if(!F||F.skipping||!SET.dmgNumbers)return;
   if(STG.wait){STG.pend.push(()=>pop(side,text,cls));return} // STAGE-EARLYFX-1212
@@ -16520,7 +16557,7 @@ function pop(side,text,cls){
   // .3s adds onto the number already showing instead of stacking another pop (fast fights made dozens per second)
   const mt=String(text).match(/^(\D*?)([-+])(\d+)$/),now=performance.now();
   if(mt){const q=box.__last;if(q&&q.isConnected&&q.__cls===cls&&q.__pre===mt[1]+mt[2]&&now-q.__at<300){q.__v+=+mt[3];q.textContent=q.__pre+q.__v;return}}
-  const p=document.createElement('div');p.className='pop '+cls;p.textContent=text;if(mt){p.__cls=cls;p.__pre=mt[1]+mt[2];p.__v=+mt[3];p.__at=now;box.__last=p}p.style.top=(rnd(24)-8)+'px';p.style.right=rnd(60)+'px';
+  const p=document.createElement('div');p.className='pop '+cls;p.textContent=text;if(mt){p.__cls=cls;p.__pre=mt[1]+mt[2];p.__v=+mt[3];p.__at=now;box.__last=p}p.style.top=(pn(24)-8)+'px';p.style.right=pn(60)+'px';
   box.appendChild(p);setTimeout(()=>p.remove(),1000);
 }
 // ================= boss arenas: every boss fight happens on its own animated battlefield =================
@@ -17887,7 +17924,7 @@ const rerollCost=()=>D().reroll?3+2*(S.merchant?S.merchant.rerolls:0)+Math.floor
 const ownedTier=id=>{let t=-1;for(const it of [...S.board,...S.stash])if(it.id===id)t=Math.max(t,it.tier);return t};
 // Claude 2026-11-19 (the owner: rerolls kept showing the same items). `seen` counts how often each item was already shown in this
 // shop visit; each slot picks among the least-shown items, so a paid reroll shows new stock until the whole pool has been seen.
-const shopItems=(pool,seen={},synergy=false)=>{const ids=[...new Set(pool)].filter(id=>ownedTier(id)<MAX_TIER),src=ids.length?ids:pool,out=[],hard=!!(window.TOUGH128&&TOUGH128());if(hard)synergy=false;for(let k=0;k<4;k++){const t0=hard?rollTier(S.day):-1,left=src.filter(id=>!out.some(o=>o.id===id));let cand=left.length?left:src;if(hard){const fit=cand.filter(id=>ownedTier(id)<=t0);if(fit.length)cand=fit}const lo=Math.min(...cand.map(id=>seen[id]||0)),eligible=cand.filter(id=>(seen[id]||0)===lo);let choices=eligible;if(synergy&&k===0&&eligible.length>1){const ctx=activeMerchantContext(S.hero.id),scores=eligible.map(id=>merchantAffinity(id,S.board||[],ctx)),best=Math.max(...scores);if(best>0)choices=eligible.filter((id,i)=>scores[i]===best)}const id=pick(choices);out.push({...mkInst(id,Math.min(MAX_TIER,Math.max(hard?t0:rollTier(S.day),ownedTier(id)))),sold:false})}for(const o of out)seen[o.id]=(seen[o.id]||0)+1;return out};
+const shopItems=(pool,seen={},synergy=false)=>{const ids=[...new Set(pool)].filter(id=>ownedTier(id)<MAX_TIER),src=ids.length?ids:pool,out=[],hard=!!(window.TOUGH128&&TOUGH128());if(hard)synergy=false;for(let k=0;k<4;k++){const t0=hard?shopTier(S.day):-1,left=src.filter(id=>!out.some(o=>o.id===id));let cand=left.length?left:src;if(hard){const fit=cand.filter(id=>ownedTier(id)<=t0);if(fit.length)cand=fit}const lo=Math.min(...cand.map(id=>seen[id]||0)),eligible=cand.filter(id=>(seen[id]||0)===lo);let choices=eligible;if(synergy&&k===0&&eligible.length>1){const ctx=activeMerchantContext(S.hero.id),scores=eligible.map(id=>merchantAffinity(id,S.board||[],ctx)),best=Math.max(...scores);if(best>0)choices=eligible.filter((id,i)=>scores[i]===best)}const id=pick(choices);out.push({...mkInst(id,Math.min(MAX_TIER,Math.max(hard?t0:shopTier(S.day),ownedTier(id)))),sold:false})}for(const o of out)seen[o.id]=(seen[o.id]||0)+1;return out};
 const shopSeen=m=>{if(!m.seen){m.seen={};for(const it of m.items||[])m.seen[it.id]=(m.seen[it.id]||0)+1}return m.seen};
 const ACT={
   hero:id=>newRun(id),
@@ -17895,7 +17932,7 @@ const ACT={
   abandon:()=>{if(ARM!=='run'){ARM='run';return}ARM=null;S.abandoned=true;SCREEN='end';toast('Run abandoned. It still counts toward your stats.')},
   abandonSaved:()=>{if(ARM!=='saved'){ARM='saved';return}ARM=null;const sv=store.get(runKey(),null);
     if(sv&&sv.S&&heroById(sv.S.heroId)){const {heroId,...rest}=sv.S;S={...rest,hero:heroById(heroId),abandoned:true};recordRunEnd()}store.del(runKey());S=null;toast('Saved run abandoned')},
-  resume:()=>{const sv=store.get(runKey(),null);if(!sv||!sv.S||!heroById(sv.S.heroId))return;const {heroId,...rest}=sv.S;S={...rest,hero:heroById(heroId)};restoreFullbring();restoreTanjiroTrial();restoreHeroTrial();refreshIcons();UID=Math.max(UID,sv.UID||1000);R=Math.random;restoreEvent();SCREEN='run';fetchShared(S.day)},
+  resume:()=>{FKEEP=null;const sv=store.get(runKey(),null);if(!sv||!sv.S||!heroById(sv.S.heroId))return;const {heroId,...rest}=sv.S;S={...rest,hero:heroById(heroId)};restoreFullbring();restoreTanjiroTrial();restoreHeroTrial();refreshIcons();UID=Math.max(UID,sv.UID||1000);R=Math.random;restoreEvent();SCREEN='run';fetchShared(S.day);if(sv.fight&&replayFight(sv.fight))return 'norender'},
   quit:()=>{saveRun();SCREEN='title'},
   hof:()=>{SCREEN='hof'},
   history:()=>{SCREEN='history'},
@@ -18041,8 +18078,9 @@ const ACT={
   },
   speed:v=>{stopCustomSounds();F.speed=+v;updateCombat();return 'norender'},
   skip:()=>{stopCustomSounds();F.skipping=true;while(!F.over)step();F.skipping=false;updateCombat();showResult();return 'norender'},
-  combatDone:()=>{stopCustomSounds();VFX.clear();const cb=F.onEnd,w=F.winner;statFight(F,w);SCREEN='run';S.sel=null;cb(w);window.scrollTo(0,0)},
+  combatDone:()=>{FKEEP=null;stopCustomSounds();VFX.clear();const cb=F.onEnd,w=F.winner;statFight(F,w);SCREEN='run';S.sel=null;cb(w);window.scrollTo(0,0)},
 };
+for(const act of ['choose','fightPvp']){const f=ACT[act];ACT[act]=function(arg,seed){FACT={act,arg,seed:Number.isFinite(seed)?seed:null};try{return f.call(this,arg)}finally{FACT=null}}}
 function settingsHTML(){
   const seg=(key,opts)=>`<div class="seg">${opts.map(([v,l])=>`<button data-act="setOpt" data-arg="${key}|${v}" class="${String(SET[key])===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
   const chk=(key,label,hint)=>`<div class="setrow"><label for="opt-${key}">${label}<span class="small">${hint}</span></label><input type="checkbox" id="opt-${key}" data-opt="${key}" ${SET[key]?'checked':''}></div>`;

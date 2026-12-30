@@ -655,11 +655,16 @@ function frame(now){if(!st||!st.run)return;const s=st;if(s.last&&window.FRAMECAP
  const gs=s.cfg.speed?s.cfg.speed():1;s.fast=gs>1.01;
  const sp=gs*(s.slow||1);
  if(sp>0){if(s.stop>0)s.stop-=real;else{const bl=S3.backlog(),rate=1+Math.min(3,Math.max(0,bl-2)*.8),k=s.fast?Math.min(gs*1.25,S3.FASTCAP*rate)*(s.slow||1):sp*Math.min(3,rate),n=Math.min(3,Math.max(1,Math.ceil(real*k/.034))),dt=real*k/n;for(let i=0;i<n;i++)step(dt)}}
- s.cam.position.copy(s.camBase);if(s.shake>0&&!s.rm){const a=s.shake*s.unit;s.cam.position.addScaledVector(s.camRight,(Math.random()-.5)*2*a).addScaledVector(s.camUp,(Math.random()-.5)*2*a);s.shake=Math.max(0,s.shake-real*14)}
+ s.cam.position.copy(s.camBase);hitPush(s,real);lastBlow(s,real);if(s.shake>0&&!s.rm){const a=s.shake*s.unit;s.cam.position.addScaledVector(s.camRight,(Math.random()-.5)*2*a).addScaledVector(s.camUp,(Math.random()-.5)*2*a);s.shake=Math.max(0,s.shake-real*14)}
  lookCam(s,real);
  // idle stage (nothing flying, nobody moving) redraws at 30 fps; any action goes back to full rate
  const idle=!s.FX.length&&!s.POPS.length&&s.shake<=0&&!(s.look&&s.look.moving)&&['a','b'].every(k=>{const f=s.f[k];return f.vel.lengthSq()<.01&&f.pos.y<.01});
  if(!idle||s.dirty||now-(s.lastDraw||0)>30){s.dirty=0;s.lastDraw=now;popDraw();if(now-(s.acneAt||0)>500){s.acneAt=now;noAcne(s.scene);rimSweep(s)}lookRender(s)}s.raf=requestAnimationFrame(frame)}
+// HITFEEL-1230: the view leans a little the way a strong blow travels and eases straight back, and the shake is calmer then
+function hitPush(s,real){const h=s.hp1230;if(!h||s.rm||s.finLock&&!h.fin||s.space)return;h.t+=real;const k=h.t<.05?h.t/.05:Math.max(0,1-(h.t-.05)/.24),e=k*k*(3-2*k);
+ if(h.t>.3){s.hp1230=null;s.dirty=1;return}s.cam.position.addScaledVector(s.camRight,h.x*e);s.dirty=1}
+// the finisher's first heavy hit plays in slow motion for half a second, then time eases back (once per fight)
+function lastBlow(s,real){const q=s.slowT;if(!q)return;if(!(s.stop>0))q.t+=real;const k=q.t/q.d;if(k>=1){s.slowT=null;s.slow=1;return}s.slow=k<.5?.28:.28+.72*Math.pow((k-.5)*2,2)}
 const _tsA={v:null},_tsB={v:null},_tsN={v:null};
 // a figure's torso centre in world space (the body group's chest, so leans and lunges count)
 function torsoW(o,b,h,c){if(!b||!b.body||!o.visible)return null;const T=window.THREE;if(!c.v)c.v=new T.Vector3();o.updateMatrixWorld(true);return b.body.localToWorld(c.v.set(0,.19*(h||1.8),0))}
@@ -1051,7 +1056,7 @@ function makeK(s){const T=s.T;const K={T,s};
  // hit-pause and shake: at 2x/4x hits come several times as often, and a full freeze on each one made the stage stop and
  // rush (frozen ~40% of the time at 4x = the stutter): there a hit-pause is shorter, never comes back within .45 s of the
  // last one, and the shake is gentler (FAST-1213)
- K.impact=(hs,sh)=>{s.impactAt=s.t;if(s.fast){const now=s.last||0;if(hs>0&&now-(s.stopAt||-1e9)>450){s.stop=Math.max(s.stop,hs*.55);s.stopAt=now+hs*550}if(!s.rm)s.shake=Math.max(s.shake,sh*.6);return}
+ K.impact=(hs,sh)=>{s.impactAt=s.t;if(s.winAt!=null&&hs>=.12&&!s.finSlow&&S3.hitFeel!==false&&!s.rm&&!((s.slow||1)<1)){s.finSlow=1;s.slowT={t:0,d:s.fast?.3:.55}}if(s.fast){const now=s.last||0;if(hs>0&&now-(s.stopAt||-1e9)>450){s.stop=Math.max(s.stop,hs*.55);s.stopAt=now+hs*550}if(!s.rm)s.shake=Math.max(s.shake,sh*.6);return}
   s.stop=Math.max(s.stop,hs);if(!s.rm)s.shake=Math.max(s.shake,sh)};
  K.f=key=>s.f[key];
  K.other=f=>f.key==='a'?s.f.b:s.f.a;
@@ -1059,7 +1064,7 @@ function makeK(s){const T=s.T;const K={T,s};
  K.chest=f=>f.pos.clone().add(K.V(0,f.h*.62,0));
  K.head=f=>f.pos.clone().add(K.V(0,f.h*.92,0));
  K.toward=f=>Math.sign(K.other(f).pos.z-f.pos.z)||1; // +1 = toward +z
- K.knock=(f,back,up=0,spin=0)=>{f.hitAt=s.t;if(f.flags&&f.flags.fin)return;f.sqv=(f.sqv||0)+Math.min(3.2,Math.abs(back)*1.1+Math.abs(up)*.7);const d=-K.toward(f);f.vel.z+=d*back;f.vel.y+=up;if(spin)f.spin=spin*d};
+ K.knock=(f,back,up=0,spin=0)=>{f.hitAt=s.t;if(back>=1.4&&S3.hitFeel!==false&&!(s.fast&&s.last-(s.hpAt||-1e9)<450)){s.hpAt=s.last;s.hp1230={t:0,x:Math.sign(-K.toward(f)*s.camRight.z||1)*Math.min(.34,.09+back*.07)};s.shake*=.45}if(f.flags&&f.flags.fin)return;f.sqv=(f.sqv||0)+Math.min(3.2,Math.abs(back)*1.1+Math.abs(up)*.7);const d=-K.toward(f);f.vel.z+=d*back;f.vel.y+=up;if(spin)f.spin=spin*d};
  K.pose=(f,p,dur)=>{Object.assign(f.pose,p);if(dur){const keys=Object.keys(p);K.at(dur,()=>{for(const k of keys)if(f.pose[k]===p[k])delete f.pose[k]})}};
  K.flag=(f,name,dur)=>{f.flags[name]=s.t+dur};
  K.has=(f,name)=>(f.flags[name]||0)>s.t;
@@ -1139,7 +1144,7 @@ S3.num=function(key,text,cls,delay=0){if(!st)return;const s=st,f=s.f[key];const 
  const busy=new Set(s.POPS.filter(p=>p.f===f&&p.t<.6).map(p=>p.slot));let slot=0;while(busy.has(slot)&&slot<8)slot++;const SL=[[0,0],[-52,-4],[52,-4],[-26,-36],[26,-36],[-62,-40],[62,-40],[0,-70],[0,-96]][slot];
  s.POPS.push({el,f,t:0,wait:delay,slot,cls:cls||'',sign:mm?mm[1]:null,n:mm?+mm[2]:0,ox:SL[0]+(Math.random()-.5)*8,oy:SL[1],x:0,y:f.h+.15,vy:1.9,vx:0});
  // the small flinch on each hit: at 2x/4x at most one every .4 s per fighter (a flinch on every fast hit was a constant twitch)
- if(cls==='hit'||crit)st.K.at(delay,()=>{if(!st)return;const ff=st.f[key];if(st.fast){if(st.t-(ff.flinchAt||-9)<.4)return;ff.flinchAt=st.t}if(ff.pos.y<.02&&!st.K.has(ff,'braced'))st.K.knock(ff,crit?1.6:.5,crit?1.4:0)})};
+ if(cls==='hit'||crit)st.K.at(delay,()=>{if(!st)return;const ff=st.f[key];if(st.fast){if(st.t-(ff.flinchAt||-9)<.4)return;ff.flinchAt=st.t}if(crit&&S3.hitFeel!==false)st.K.impact(.11,1.2);if(ff.pos.y<.02&&!st.K.has(ff,'braced'))st.K.knock(ff,crit?1.6:.5,crit?1.4:0)})};
 const _v={};function popDraw(){const s=st;if(!s.POPS.length)return;const v=_v.v||(_v.v=new s.T.Vector3());
  for(const p of s.POPS){if(p.wait>0){p.el.style.opacity=0;continue}v.set(p.f.pos.x+p.x,p.f.pos.y+p.y,p.f.pos.z).project(s.cam);const sc=p.t<.08?.6+p.t*5:1;
   p.el.style.transform=`translate(${((v.x+1)/2*s.W+p.ox).toFixed(1)}px,${((1-v.y)/2*s.H+p.oy).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;p.el.style.opacity=p.t>.75?String(1-(p.t-.75)/.3):'1'}}
