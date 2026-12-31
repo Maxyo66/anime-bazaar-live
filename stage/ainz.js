@@ -352,5 +352,5 @@ S3.wins.momon=S3.wins.ainz;
 
 S3.meta=Object.assign(S3.meta||{},{ainz_grasp:{d:.95,len:1.9},ainz_knight:{d:1.5,len:2.8,k:'big'},ainz_skull:{d:.9,len:2.6},ainz_negative:{d:.78,len:1.9,k:'big'},ainz_delay:{d:.6,len:1.8,k:'quick'},ainz_staff:{d:.7,len:2.2},
  ainz_beryl:{d:.5,len:1.8,k:'quick'},ainz_lethal:{d:.6,len:1.9,k:'quick'},ainz_time:{d:.7,len:2.2,k:'big'},ainz_reality:{d:.56,len:1.9},ainz_goal:{d:2.25,len:3.0,k:'big'},fallen_down:{d:2.0,len:3.2,k:'big'},momon_swords:{d:.7,len:2.4}});
-S3.ovl={camYaw,ainzBuild,staffAOG,mcircle,showCircle,flatC,mist,clutch,curl,glowEyes,greatsword,rift};
+S3.ovl={camYaw,ainzBuild,skull,staffAOG,mcircle,showCircle,flatC,mist,clutch,curl,glowEyes,greatsword,rift};
 })();

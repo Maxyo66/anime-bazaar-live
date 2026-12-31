@@ -370,4 +370,59 @@ Object.assign(SK,{
     /* the Truth-Seeking Orbs */const R=s.x*.95;for(let i=0;i<9;i++){const a=Math.PI*(.1+.8*i/8);const q=K.ball(.07,0x0c0c10,c.x+Math.cos(a)*R,bx.max.y+.08+Math.sin(a)*R*.55,bx.min.z-.18,1);q.castShadow=false;b.body.add(q)}}
    flameAura(K,o,b,0xffc020,0xfff6c0,{op:.1,sp:.9,pts:7})}})
 });
+// ---------- PASS-S6-1231: Bazaar Pass Season 6 "Suit Up" (tuned to the owner's art picks, 2026-12-31) ----------
+// a bone's own meshes only (not its child bones' nor a rider's), for restyles where one colour means skin on the face and cloth on the body
+function own(b,k,fn){const bone=b[k];if(!bone)return;const bones=new Set(Object.values(b).filter(x=>x&&x.isObject3D));if(b.fk&&b.fk.root)bones.add(b.fk.root);const walk=n=>{for(const c of [...n.children]){if(bones.has(c))continue;if(c.isMesh)fn(c);walk(c)}};walk(bone)}
+function paint(m,hex){const mt=m.material.clone();mt.color.setHex(hex);if(mt.map){mt.map=null}if(mt.userData){mt.userData.own=1;if(mt.userData.abKey!=null)mt.userData.abKey=hex}m.material=mt}
+const rcOwn=(b,keys,map)=>{for(const k of keys)own(b,k,m=>{const h=m.material&&m.material.color&&m.material.color.getHex();if(h!=null&&h in map)paint(m,map[h])})};
+// a sleeve over part of an arm bone, from its top down to share u of its length
+function sleeve(K,b,k,col,u,pad=.035,trim){const bx=lbox(b,k);if(!bx)return;const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),L=s.y*u;b[k].add(K.box(s.x+pad,L,s.z+pad,col,c.x,bx.max.y-L/2,c.z));if(trim)b[k].add(K.box(s.x+pad+.012,.03,s.z+pad+.012,trim,c.x,bx.max.y-L+.015,c.z))}
+Object.assign(SK,{
+ // Bad Man (Dragon Ball Z ep 122, the owner's pick): the pink button-up shirt with BADMAN across the back, yellow trousers, bare arms
+ vegeta_badman:M('vegeta',(K,o,b)=>{const PK=0xe070c8,PK2=0xc858b0,TR=0xd8c070,SH=0x7a4a2a,SKN=0xf1d1b4;const bd=b.body;
+   rcOwn(b,['body'],{0x1f2a6b:PK,0xf2f2ee:PK,0xcfcfc8:PK,0xdadad3:PK2,0xe6c03a:PK});rc(o,b,{0x1f2a6b:TR,0xf2f2ee:SH,0xe6c03a:0x5a3418},['lL','lR','lLk','lRk']);rc(o,b,{0xf2f2ee:SKN},['aL','aR','aLf','aRf']);
+   for(const k of ['aL','aR'])sleeve(K,b,k,PK,.62,.05,PK2);const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),fz=bx.max.z;
+    /* white undershirt at the open neck, collar points, button line, chest pocket, belt */
+    bd.add(K.box(.1,.09,.014,0xf4f2ee,0,bx.max.y-.12,fz+.006),K.box(.018,s.y*.62,.014,PK2,0,bx.max.y-.17-s.y*.31,fz+.006),K.box(.1,.018,.014,PK2,.11,bx.max.y-.24,fz+.007));
+    for(const sd of [-1,1]){const cl=K.box(.12,.05,.05,PK2,sd*.085,bx.max.y-.085,fz-.005);cl.rotation.z=sd*.5;bd.add(cl)}for(let i=0;i<4;i++)bd.add(K.box(.022,.022,.012,0xfff4fb,0,bx.max.y-.22-i*.1,fz+.016));
+    bd.add(K.box(s.x*.93,.045,s.z*.98,0x5a3418,c.x,bx.min.y+.03,c.z));
+    if(typeof document!=='undefined'){const cv=document.createElement('canvas');cv.width=256;cv.height=96;const x=cv.getContext('2d');x.fillStyle='#fffaf0';x.font='900 58px Impact,Arial Black,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('BADMAN',128,50,236);
+     const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace||tx.colorSpace;const m=new T.Mesh(new T.PlaneGeometry(.36,.135),new T.MeshBasicMaterial({map:tx,color:0xd8d8d8,transparent:true,alphaTest:.4}));m.material.userData.own=1;m.position.set(0,bx.max.y-.27,bx.min.z-.012);m.rotation.y=Math.PI;m.castShadow=m.receiveShadow=false;bd.add(m)}}}),
+ // Old West Andy (Undead Unluck ep 21, the owner's pick): white open-collared shirt with the sleeves pushed up, brown leather
+ // vest, jeans and boots, a revolver on his hip, bandages across his cheek
+ andy_oldwest:M('andy',(K,o,b)=>{const SH=0xf0eee8,SH2=0xd8d4ca,VE=0x7a4a30,VE2=0x5a3420,JE=0x3c4c6c,BO=0x5a3a24,SKN=0xe8c4a4;
+   rcOwn(b,['body'],{[SKN]:SH,0xc8a080:SH,0x2a2a2e:SH,0xb07060:SH,0x1e1e24:JE,0xe8e4dc:VE2});rcOwn(b,['aL','aR'],{[SKN]:SH});rcOwn(b,['lL','lR','lLk','lRk','lLft','lRft'],{0x1e1e24:JE,[SKN]:BO});
+   for(const k of ['aLf','aRf'])sleeve(K,b,k,SH,.45,.03,SH2);const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),W=.5,fz=.15;
+    /* the vest: a back, two sides and two open front halves, stopping at the belt */const y0=.13,h=.48,cy=y0+h/2;
+    b.body.add(K.box(W+.03,h,.03,VE,0,cy,-.165));for(const sd of [-1,1]){b.body.add(K.box(.03,h,.3,VE,sd*(W/2+.02),cy,-.005),K.box(.13,h,.03,VE,sd*.19,cy,fz+.015),K.box(.02,h,.036,VE2,sd*.125,cy,fz+.016),K.box(.075,.05,.02,VE2,sd*.19,y0+.12,fz+.03));
+     const cl=K.box(.13,.05,.05,SH2,sd*.09,.645,.13);cl.rotation.z=sd*.5;b.body.add(cl)}
+    /* open throat, buttons, belt buckle */b.body.add(K.box(.08,.12,.014,SKN,0,.56,fz+.004));for(let i=0;i<3;i++)b.body.add(K.box(.02,.02,.012,0x8a8478,0,.42-i*.1,fz+.006));b.body.add(K.box(.08,.055,.02,0xd8b458,0,.1,.152));
+    /* the revolver in its holster on his right hip */b.body.add(K.box(.05,.2,.09,VE2,-.27,-.02,.03),K.box(.045,.09,.05,0x3a2418,-.275,.12,.0),K.box(.05,.05,.07,0x9aa0aa,-.275,.075,.04))}
+   /* bandage across the cheek and nose */b.head.add(K.box(.13,.05,.014,0xf4f0e8,.055,.1,.144),K.box(.05,.09,.012,0xe8e2d6,.095,.1,.146))}),
+ // Swordsmith Village Tanjiro (Demon Slayer S3 ep 1, the owner's pick): the pale striped yukata under a dark wine-red haori,
+ // sandals and bare shins, the travelling box and Corps uniform left behind
+ tanjiro_yukata:M('tanjiro',(K,o,b)=>{const YU=0xc4cbe6,YU2=0x9aa4cc,HA=0x5e2036,HA2=0x481828,OB=0x2c2440,SKN=0xf2c9a0;show(b,'box',false);
+   for(const k of ['body','aL','aR','aLf','aRf'])own(b,k,m=>{if(m.material&&m.material.map)paint(m,HA)});
+   rcOwn(b,['body'],{0x1d1d26:YU,0xeeeeea:OB,0xc8c8c0:0xd8c8a0});own(b,'body',m=>{const h=m.material.color.getHex();if(h===0x16161a&&m.parent===b.body)paint(m,HA2);if(h===0xc9a24a||h===0x6a4a2a)m.visible=false});
+   rcOwn(b,['aLf','aRf'],{0x1d1d26:SKN});rcOwn(b,['lL','lR'],{0x1d1d26:YU});rcOwn(b,['lLk','lRk'],{0x1d1d26:SKN,0xeeeeea:SKN,0xcfcfc6:SKN});
+   /* the crossed collar and thin stripes of the yukata */for(const sd of [-1,1]){const l=K.box(.05,.34,.016,sd>0?0xe8ecf8:YU2,sd*.045,.5,.122);l.rotation.z=-sd*.3;b.body.add(l)}for(const x of [-.05,0,.05])b.body.add(K.box(.01,.2,.012,YU2,x,.2,.118));
+   b.body.add(K.box(.385,.05,.245,0x4a3c68,0,.09,0));
+   /* the yukata's skirt: hinged panels to the shin, so his legs move under it */b.flaps=b.flaps||[];for(const [x,z,w,ax,sg] of [[-.085,.115,.18,'x',-1],[.085,.125,.18,'x',-1],[0,-.115,.34,'x',1]]){const f=K.group();f.position.set(x,.04,z);b.body.add(f);const L=.44;f.add(K.box(w,L,.022,YU,0,-L/2,0));for(let i=-1;i<2;i++)f.add(K.box(.01,L-.03,.026,YU2,i*w*.3,-L/2,0));b.flaps.push({g:f,ax,sg,len:L})}
+   for(const sd of [-1,1]){const f=K.group();f.position.set(sd*.185,.04,0);b.body.add(f);f.add(K.box(.022,.44,.22,YU,0,-.22,0));b.flaps.push({g:f,ax:'z',sg:sd,len:.44})}}),
+ // Touch Me's Armor (Overlord ep 13, the owner's pick): Ainz in the white-silver full plate of Compliance with Law, his skull bare
+ // between tall shoulder guards, the great blue gem on the chest and a long red cape
+ ainz_touchme:F('ainz','momon',{on:'momon',mod:(K,o,b)=>{const S1=0xdadfe8,S2=0xb4bccb,S3c=0x808a9c,TR=0xf6f8fc;rc(o,b,{0x1c1c26:S1,0x2c2c38:S2,0x0e0e14:S3c,0xc8a040:TR,0x9a1822:0xb81c28,0x761018:0x921420});
+   own(b,'head',m=>{m.visible=false});if(STAGE3D.ovl&&STAGE3D.ovl.skull)STAGE3D.ovl.skull(K,b);
+   /* the gem in its silver mount, engraved ridges on the breastplate */b.body.add(K.box(.15,.19,.03,TR,0,.45,.16),K.box(.1,.14,.03,0x1a5ad8,0,.45,.172),K.box(.04,.05,.012,0x9ac8ff,-.015,.48,.19));for(const sd of [-1,1])for(const [y,r] of [[.53,.5],[.38,-.5]]){const e=K.box(.09,.014,.012,S3c,sd*.14,y,.147);e.rotation.z=sd*r;b.body.add(e)}
+   /* the tall guards standing up either side of the skull, a raised gorget behind it */for(const sd of [-1,1]){const g=K.group();g.position.set(sd*.24,.62,-.02);g.rotation.z=-sd*.12;b.body.add(g);g.add(K.box(.07,.3,.22,S1,0,.12,0),K.box(.08,.03,.23,TR,0,.27,0),K.box(.075,.22,.03,S3c,0,.1,.112))}
+   b.body.add(K.box(.36,.2,.04,S2,0,.68,-.15),K.box(.37,.025,.05,TR,0,.785,-.15))}}),
+ // Complete Fullbring (Bleach ep 359, the owner's pick): the stage's Fullbring figure already wears the white bone armour
+ ichigo_fullbring:F('ichigo','ichigo_fullbring'),
+ // Shinra Banshoman (Fire Force S3 ep 24, the owner's pick): charcoal skin with white lines, white hair, ringed black horns, pink
+ // eyes, black fins and red-marked banners - the same form his finisher shows, worn for the whole fight
+ shinra_banshoman:M('shinra',(K,o,b)=>{const T=THREE,hair=new Set();if(b.hair)b.hair.traverse(m=>{if(m.isMesh)hair.add(m)});
+   o.traverse(m=>{if(!m.isMesh||!m.material||!m.material.color)return;const c=m.material.color;if(Math.min(c.r,c.g,c.b)>.9)return;paint(m,hair.has(m)?0xe8e8ee:0x3a3e4a)});
+   if(STAGE3D.banshoman)STAGE3D.banshoman(K,b).set(1);if(b.halo)b.halo.visible=false;
+   wisps(K,o,b,0xff4a4a,4,{op:.22,w:.022,len:.3})})
+});
 })();

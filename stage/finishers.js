@@ -1514,6 +1514,7 @@ function banshoman(K,b){const T=K.T,BK=0x141418,RD=0xff3a3a,PK=0xff8ae0,parts=[]
   bn.add(K.box(.02,.36,.24,BK,0,-.18,0),K.box(.02,.38,.32,BK,0,-.54,0),K.box(.02,.03,.28,BK,0,-.74,0));
   for(let i=0;i<5;i++){const q=K.box(.024,.05+(i%3)*.02,.06+(i%2)*.05,RD,0,-.1-i*.13,((i%3)-1)*.06);q.material=K.BM(RD,.9);glows.push(q);bn.add(q)}add(a,bn)}
  return {set(w){const s=Math.max(.01,w);parts.forEach(([,o])=>o.scale.setScalar(s));glows.forEach(m=>m.material.opacity=.9*w)},remove(){parts.forEach(([p,o])=>p.remove(o))}}}
+S3.banshoman=banshoman; // the Season 6 pass skin wears the same form parts (stage/skins.js)
 FIN.shinra=(K,me,foe)=>{const f=fwd(K,me),T=K.T,SH=S3.shn,home=me.pos.clone(),A=foe.pos.clone().setY(0),sd=K.V(f.z,0,-f.x);me.flags.hold=K.now()+5;
   const P=A.clone().addScaledVector(f,-1.6).setY(0),top=home.clone().lerp(P,.55).setY(5.2);camZoom(K,.4,1.9,.6,.7);
   if(SH&&SH.feet)SH.feet(K,me,0,1.6,{s:1.3});
