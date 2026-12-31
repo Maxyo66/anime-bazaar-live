@@ -1368,7 +1368,10 @@ S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;if(st.closeEnd)st.clo
  const fin=(isCal&&(FC[mb+'>'+fb]||FC[mb]))||S3.finish[mb+'>'+fb]||S3.finish[me.fig]||S3.finish[mb];
  // the finisher is framed for the standard view: ease the camera back to it and lock dragging until the stage is torn down
  if(fin){s.finLock=1;{const v=S3.view,y0=v.yaw,p0=v.pitch;K.add(K.group(),e=>{const q=Math.min(1,e.t/.35),k=q*q*(3-2*q);v.yaw=y0+(VIEW0.yaw-y0)*k;v.pitch=p0+(VIEW0.pitch-p0)*k;if(!s.space)aimCam(s);return q<1})}
-  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;if(S3.touchRun)S3.touchRun(s,me,foe,'win:'+me.fig);s.mv='win:'+me.fig;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len>0&&S3.FINPUSH[me.fig]||len>0&&S3.FINPUSH[mb])finPush(s,K,me,foe,S3.FINPUSH[me.fig]||S3.FINPUSH[mb],len);if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
+  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;if(S3.touchRun)S3.touchRun(s,me,foe,'win:'+me.fig);s.mv='win:'+me.fig;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}// CINE-1230 (the owner 12-18: less cutscene zoom, off by default, a toggle to turn it on): the finisher push-in only runs with
+  // Settings > Cinematic zoom. SET is a top-level const in the game (not window.SET), so it is read by name. camZoom in
+  // finishers.js is not gated: every call widens the view so a big blow fits in frame.
+  if(!(typeof SET==='object'&&SET&&SET.cineZoom!==true)&&(len>0&&S3.FINPUSH[me.fig]||len>0&&S3.FINPUSH[mb]))finPush(s,K,me,foe,S3.FINPUSH[me.fig]||S3.FINPUSH[mb],len);if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
    K.at(len,()=>{if(st!==s||s.space)return;winPose(s,K,me,foe)})});return}
  K.at(wait+.1,()=>{if(st!==s)return;foe.flags.gone=1;const d=-K.toward(foe);
   // fling along the screen (camera right) toward the loser's own side, so the flight always reads on screen whatever the view angle
@@ -1385,7 +1388,7 @@ S3.FINPUSH={tanjiro:.7,jinwoo:.72,aizen:.7,father:.72,makima:.72,linie:.72,muzan
 // push, space climb, a lean, another close-up) is running, never while the foe is mid-move; later uses play at normal framing.
 // Off by default in the game: players turn it on with Settings > Card close-ups (SET.closeups, the owner 12-17).
 S3.CLOSE={blindfold:1,black_tea:1,toast:1,union_card:1,arcade_coin:1,rct:1,croquettes:1,und_regen:1,fuuko_manga:1,fuuko_touch:1,fuuko_gloves:1,transfusion:1,bunker_gear:1,poison_notes:1,herbal_salve:1,senzu:1,nana_float:1,grimoire:1,gakuran:1,sisters_goggles:1,hysterical_strength:1,guts:1,notebook:1,danger_sense:1,ramen:1,noodles:1,kon:1,ainz_delay:1,stone:1};S3.CLOSEZ=.5;
-function cardPush(s,me,foe,id){if(S3.closeOff||(window.SET&&SET.closeups!==true)||s.fast||s.space||s.closeOn||me.won||foe.won||me.flags.fin||foe.flags.fin)return;me.closeSeen=me.closeSeen||{};if(me.closeSeen[id])return;
+function cardPush(s,me,foe,id){if(S3.closeOff||(typeof SET==='object'&&SET&&SET.closeups!==true)||s.fast||s.space||s.closeOn||me.won||foe.won||me.flags.fin||foe.flags.fin)return;me.closeSeen=me.closeSeen||{};if(me.closeSeen[id])return;
  if((foe.busy||0)>s.t+.05||(s.look&&s.look.until>s.t))return;me.closeSeen[id]=1;let m=S3.meta[id]||{len:1.4};if(typeof m==='function')m={len:1.6};
  const K=s.K,c=s.cam,L0=c.left,R0=c.right,T0=c.top,B0=c.bottom,u0=s.unit,hh0=(T0-B0)/2,asp=(R0-L0)/(T0-B0),cx0=(L0+R0)/2,cy0=(T0+B0)/2,z=S3.CLOSE[id]>0&&S3.CLOSE[id]<1?S3.CLOSE[id]:S3.CLOSEZ;
  const sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},end=Math.min(2.6,(m.len||1.4)+.15);let last=null;s.closeOn=1;
