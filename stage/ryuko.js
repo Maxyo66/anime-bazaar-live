@@ -345,14 +345,21 @@ MV.kisaragi=(K,me,foe)=>{let o0=me.o;const f=fwd(K,me);hold(K,me,3.3);
 // Life Fiber Rend (the card: one glowing thread drawn out of a uniform): she closes in and hooks the glowing life fibre
 // that holds the enemy's power - a bright green thread pulled out of its chest, stretched taut - and snips it with the
 // Scissor Blade; it whips loose and unravels into a burst of threads
-MV.fiber_rend=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.85);hold(K,me,2.1);runTo(K,me,sp,.02,.25,1.95);let th=null,end=null;
+MV.fiber_rend=(K,me,foe)=>{const X=S3.kit,o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.85),R=K.V(1,0,0).applyAxisAngle(K.V(0,1,0),X.yaw()),sp2=sp.clone().addScaledVector(f,-.95).addScaledVector(R,-.35);hold(K,me,2.1);runTo(K,me,sp,.02,.25,1.95);let cut=false;const GR=[0x0a8a28,0x2cff5a,0xf0fff0];
  swing(K,me,[[0,{lean:.25}],[.3,{aL:-1.5,aLz:.1,aLf:-.2,lean:.15}],[.5,{aL:-1.2,aLz:.6,aLf:-.4,lean:-.1,twist:.3}],[.95,{aL:-1.1,aLz:.9,aLf:-.4,lean:-.15}],[1.08,{aL:-1.1,aLz:.9,aLf:-.4,lean:.15}],[1.6,{lean:0,twist:0}]],{hold:.05,rate:28});
- // she hooks the bared thread from underneath and rips upward with her whole body, then lays the blade back on her shoulder
  {const SW=S3.sword;SW.cut(K,me,[[.62,{...SW.GUARD}],[.8,{h:[.45,-.45,-.15],d:[.35,-.7,-.6],twist:.6,crouch:.4,lean:.3,ease:'io'}],[1.0,{h:[.3,-.3,.6],d:[.2,-.6,.75],ease:'in'}],[1.07,{h:[.05,.45,.85],d:[-.1,.95,.3],twist:-.4,crouch:0,lean:-.15,ease:'snap'}],[1.18,{h:[-.05,.8,.35],d:[-.2,.9,-.35],twist:-.55,lean:-.2,ease:'out'}],[1.5,{h:[.32,.55,0],d:[.05,.3,-.95],twist:0,lean:0}],[1.85,{...SW.GUARD,crouch:0}]],{blend:.1})}
- K.at(.42,()=>{if(me.o!==o0)return;const a=K.chest(foe);end=a.clone();th=new K.T.Mesh(new K.T.BoxGeometry(.04,.04,1),K.BM(LF,.95));th.castShadow=false;const glow=new K.T.Mesh(new K.T.BoxGeometry(.1,.1,1),K.BM(0xb0ffc0,.35));th.add(glow);K.ring(a,LF,.4,.2,.8);
-  K.add(th,(e)=>{if(me.o!==o0)return false;me.o.updateMatrixWorld(true);const h=K.hand(me,'aL');if(e.t<1.0){end.copy(h)}const s=K.chest(foe);th.position.copy(s).lerp(end,.5);th.scale.z=Math.max(.01,s.distanceTo(end));th.lookAt(end);th.material.opacity=.95*(.7+Math.sin(e.t*30)*.3);return e.t<1.05})});
- K.at(1.05,()=>{if(me.o!==o0||!end)return;const s=K.chest(foe),m=s.clone().lerp(end,.5);K.impact(.12,2.2);K.knock(foe,.7,.15);for(let i=0;i<14;i++){const p=fxBox(K,.02,.02,.35,i%2?LF:0xd8ffe0,.95);p.castShadow=false;p.position.copy(m);const v=K.V((Math.random()-.5)*3,Math.random()*2,(Math.random()-.5)*3);p.lookAt(m.clone().add(v));K.add(p,(e,dt)=>{p.position.addScaledVector(v,dt);v.y-=3*dt;p.rotation.z+=.3;p.material.opacity=.95*(1-e.t/.7);return e.t<.7})}
-  K.ring(m,LF,.6,.2,.8);K.pose(foe,{crouch:.25,lean:.3,look:.3},.6)});K.at(1.35,()=>{if(me.o===o0)K.hop(me,me.home.clone(),0,.3,.35)});return 1.05};
+ // she gets hold of the bright green life fiber and backs away with it, so the one glowing thread is drawn right out of
+ // the enemy, taut and humming across the gap for all to see
+ K.at(.44,()=>{if(me.o===o0)S3.hopTo(me,sp2,.2,.12)});
+ const root=()=>K.chest(foe).addScaledVector(f,-.12),pull=()=>K.hand(me,'aL');
+ K.at(.4,()=>{if(me.o!==o0)return;X.glint(K,root,.45,.3,GR,{n:6});const line=(a,b,t,w)=>[0,.25,.5,.75,1].map((u,i)=>a.clone().lerp(b,u).add(K.V(0,Math.sin(t*34+i*2)*w*Math.sin(u*Math.PI),0)));
+  const m=X.strip(K,line(root(),pull(),0,.02),.1,'rfire',GR,{seg:30,speed:2.2,up:false}),c=X.strip(K,line(root(),pull(),0,.02),.03,'rfire',[0xd0ffd8,0xffffff,0xffffff],{seg:30,speed:2.2,up:false});for(const q of [m,c]){q.span(0,1);q.renderOrder=6;K.add(q,e=>{if(me.o!==o0||cut)return false;me.o.updateMatrixWorld(true);q.relay(line(root(),pull(),e.t,.05));return e.t<1})}
+  X.halo(K,()=>root(),.7,.75,0x3aff6a,{o:.9});X.halo(K,()=>root().lerp(pull(),.5),.9,.7,0x3aff6a,{o:.5})});
+ // the upward cut goes through the middle of it; both ends whip back and it goes out in green sparks
+ K.at(1.05,()=>{if(me.o!==o0)return;cut=true;const s=root(),h=pull(),m=s.clone().lerp(h,.5);K.impact(.12,2.2);K.knock(foe,.7,.15);X.glint(K,()=>m,.8,.3,GR,{n:8});
+  for(const [a,q] of [[s,1],[h,-1]]){const st=X.strip(K,[m,m.clone().lerp(a,.5),a],.09,'rfire',GR,{seg:24,speed:3,up:false});st.span(0,1);st.renderOrder=6;K.add(st,e=>{const k=e.t/.5,b=m.clone().lerp(a,Math.min(.92,k*1.3)).add(K.V(0,.55*Math.sin(k*3)*q+.25,0));st.relay([b,b.clone().lerp(a,.5).add(K.V(0,Math.sin(e.t*26)*.28,0)),a]);st.material.opacity=1-X.ss(.6,1,k);return k<1})}
+  for(let i=0;i<20;i++){const p=fxBox(K,.03,.03,.3,i%2?LF:0xd8ffe0,.95);p.castShadow=false;p.position.copy(m);const v=K.V((Math.random()-.5)*4,Math.random()*2.6,(Math.random()-.5)*4);p.lookAt(m.clone().add(v));K.add(p,(e,dt)=>{p.position.addScaledVector(v,dt);v.y-=3*dt;p.rotation.z+=.3;p.material.opacity=.95*(1-e.t/.7);return e.t<.7})}
+  K.pose(foe,{crouch:.25,lean:.3,look:.3},.6)});K.at(1.35,()=>{if(me.o===o0)K.hop(me,me.home.clone(),0,.3,.35)});return 1.05};
 
 // ---------- friends ----------
 const sailor=(K,o)=>{const {g,b}=person(K,{top:o.top||0xf4f4f0,pants:o.leg||SK,sleeve:o.top||0xf4f4f0,cuff:o.cuff||0x2a3a7a,hand:SK,skin:SK,shoe:o.shoe||0x5a3a2a,hip:o.hip||.72,legH:o.legH||.68,neck:o.neck||.6,eye:o.eye||0x6a4a2a,eh:.05,brow:o.brow||0x6a4a2a,mouth:0xc87070,mw:.06,bw:.34});

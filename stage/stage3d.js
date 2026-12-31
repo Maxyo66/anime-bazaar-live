@@ -425,7 +425,9 @@ function sqStep(s,f,dt){if(!f||!f.o)return;const o=f.o;if(f._sqO!==o){f._sqO=o;f
 function restoreSq(f){const S=f.o.scale,W=f._sqW;if(W&&S.x===W.x&&S.y===W.y&&S.z===W.z&&f._sqB)S.copy(f._sqB);f._sqW=null;f.sq=0;f.sqv=0}
 // fighters (and figures summoned beside them) wear the rim-light variant of their colours; checked twice a second so a
 // part rebuilt or recoloured mid-fight picks it up again
-function rimSweep(s){if(!s.look||!s.look.on)return;const sw=o=>o.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(mt&&mt.isMeshToonMaterial&&mt.userData.abKey!=null&&!mt.userData.abVar)m.material=s.matV(mt.userData.abKey,'rim')});
+// cloth with a printed pattern (Tanjiro's checks, Giyu's tortoiseshell, Zenitsu's triangles) keeps its print when it gets the rim light
+function rimMap(s,mt){const k='map:'+mt.uuid;if(s.mats[k])return s.mats[k];const b=s.matV(mt.userData.abKey,'rim'),m=b.clone();m.onBeforeCompile=b.onBeforeCompile;m.customProgramCacheKey=b.customProgramCacheKey;m.map=mt.map;m.userData=Object.assign({},b.userData,{tile:mt.userData.tile,abVar:'rim'});return s.mats[k]=m}
+function rimSweep(s){if(!s.look||!s.look.on)return;const sw=o=>o.traverse(m=>{if(!m.isMesh)return;const mt=m.material;if(mt&&mt.isMeshToonMaterial&&mt.userData.abKey!=null&&!mt.userData.abVar)m.material=mt.map?rimMap(s,mt):s.matV(mt.userData.abKey,'rim')});
  for(const k of ['a','b'])if(s.f[k]&&s.f[k].o)sw(s.f[k].o);for(const n of s.fxRoot.children)if(n.userData&&n.userData.fighter)sw(n)}
 // camera look-ahead: during a big move the view leans a little toward where the move is going (at most ~half a metre,
 // eased in and out over a third of a second), then settles back
@@ -754,7 +756,7 @@ function addShoulders(K,o){const b=o&&o.userData&&o.userData.b;if(!b||!b.body||b
   let W=0,T=-1e9;for(const c of b.body.children){if(!c.isMesh||c===b.neck||Math.abs(c.rotation.x)>.3||Math.abs(c.rotation.z)>.3||Math.abs(c.position.x)>.06||!c.geometry||c.geometry.type!=='BoxGeometry'||(c.material&&c.material.transparent))continue;const bb=bbOf(c);const y0=c.position.y+bb.min.y*c.scale.y,y1=c.position.y+bb.max.y*c.scale.y;if(y1<py-.12||y0>py+.06)continue;const hw=Math.max(Math.abs(c.position.x+bb.max.x*c.scale.x),Math.abs(c.position.x+bb.min.x*c.scale.x));if(hw<.1)continue;W=Math.max(W,hw);T=Math.max(T,y1)}
   if(!W)continue;const gap=ax-w/2-W,drop=Math.max(T,py)-aTop;if(gap<-.005&&drop<.015)continue;if(gap>.14)continue;
   const x0=W-.012,x1=ax+w*.38,y1=Math.max(T,aTop,py)+.004,y0=py-w*.55;const col=arm.material&&arm.material.color?arm.material.color.getHex():0x888888;
-  const sh=K.box(x1-x0,y1-y0,Math.max(d*.92,.08),col,sg*(x0+x1)/2,(y0+y1)/2,a.position.z);if(arm.material&&arm.material.map)sh.material=arm.material;sh.castShadow=true;b.body.add(sh);b.shoulders.push(sh)}}
+  const sh=K.box(x1-x0,y1-y0,Math.max(d*.92,.08),col,sg*(x0+x1)/2,(y0+y1)/2,a.position.z);if(arm.material&&arm.material.map){sh.material=arm.material;const T1=arm.material.userData.tile||.4,W=[x1-x0,y1-y0,Math.max(d*.92,.08)],g=sh.geometry=sh.geometry.clone(),uv=g.attributes.uv,P=g.attributes.position,N=g.attributes.normal;/* the print keeps the size it has on the sleeve */for(let i=0;i<uv.count;i++){const nx=Math.abs(N.getX(i)),ny=Math.abs(N.getY(i));uv.setXY(i,(nx>.5?P.getZ(i):P.getX(i))/T1,(ny>.5?P.getZ(i):P.getY(i))/T1)}uv.needsUpdate=true}sh.castShadow=true;b.body.add(sh);b.shoulders.push(sh)}}
 S3.addShoulders=addShoulders;
 // SPECKLE GUARD (the owner 12-13, "auras model seems to be doing the speckling thing... we should have avoided this by now"):
 // a stage pixel is ~3.4 cm wide (180 px tall view), so any long, thin figure part (hair lock, tattoo stripe, strap,
@@ -1387,7 +1389,7 @@ S3.FINPUSH={tanjiro:.7,jinwoo:.72,aizen:.7,father:.72,makima:.72,linie:.72,muzan
 // the move and back out, so the prop reads at its real size. Never at 2x/4x, never while another camera move (finisher
 // push, space climb, a lean, another close-up) is running, never while the foe is mid-move; later uses play at normal framing.
 // Off by default in the game: players turn it on with Settings > Card close-ups (SET.closeups, the owner 12-17).
-S3.CLOSE={blindfold:1,black_tea:1,toast:1,union_card:1,arcade_coin:1,rct:1,croquettes:1,und_regen:1,fuuko_manga:1,fuuko_touch:1,fuuko_gloves:1,transfusion:1,bunker_gear:1,poison_notes:1,herbal_salve:1,senzu:1,nana_float:1,grimoire:1,gakuran:1,sisters_goggles:1,hysterical_strength:1,guts:1,notebook:1,danger_sense:1,ramen:1,noodles:1,kon:1,ainz_delay:1,stone:1};S3.CLOSEZ=.5;
+S3.CLOSE={blindfold:1,black_tea:1,toast:1,union_card:1,arcade_coin:1,rct:1,croquettes:1,und_regen:1,fuuko_manga:1,fuuko_touch:.72,fuuko_gloves:1,transfusion:1,bunker_gear:1,poison_notes:1,herbal_salve:1,senzu:1,nana_float:1,grimoire:1,gakuran:1,sisters_goggles:1,hysterical_strength:1,guts:1,notebook:1,danger_sense:1,ramen:1,noodles:1,kon:1,ainz_delay:1,stone:1,onigiri:1};S3.CLOSEZ=.5;
 function cardPush(s,me,foe,id){if(S3.closeOff||(typeof SET==='object'&&SET&&SET.closeups!==true)||s.fast||s.space||s.closeOn||me.won||foe.won||me.flags.fin||foe.flags.fin)return;me.closeSeen=me.closeSeen||{};if(me.closeSeen[id])return;
  if((foe.busy||0)>s.t+.05||(s.look&&s.look.until>s.t))return;me.closeSeen[id]=1;let m=S3.meta[id]||{len:1.4};if(typeof m==='function')m={len:1.6};
  const K=s.K,c=s.cam,L0=c.left,R0=c.right,T0=c.top,B0=c.bottom,u0=s.unit,hh0=(T0-B0)/2,asp=(R0-L0)/(T0-B0),cx0=(L0+R0)/2,cy0=(T0+B0)/2,z=S3.CLOSE[id]>0&&S3.CLOSE[id]<1?S3.CLOSE[id]:S3.CLOSEZ;

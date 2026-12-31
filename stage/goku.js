@@ -461,10 +461,15 @@ MV.ki_charge=(K,me)=>{K.pose(me,{aL:.25,aR:.25,aLz:-.35,aRz:.35,crouch:.1},1);K.
  K.flatRing(me.pos.clone().setY(.17),0xcfc6b0,1.8,.6,.5);return 0};
 // Senzu Bean: Goku flicks a small green bean into the air, catches it in his mouth and crunches it; a quick green-white
 // shimmer runs up his body and he bounces back up on his toes.
-MV.senzu=(K,me)=>{const bean=K.ball(.09,0x8ad04a,0,0,0,1);bean.scale.set(.8,1.1,.8);const p0=K.hand(me,'aR');K.pose(me,{aR:-1.2},.4);
- K.add(bean,(e)=>{const k=clamp01(e.t/.5),hd=K.head(me).add(K.V(0,-.07,K.toward(me)*.16));bean.position.lerpVectors(p0,hd,k);bean.position.y+=Math.sin(k*Math.PI)*.7;bean.rotation.z+=.3;return k<1});
- K.at(.5,()=>{K.pose(me,{crouch:.06},.2);const sh=K.glow(.3,0xc8ffb0,.25);sh.scale.set(1,2.4,1);K.add(sh,(e)=>{sh.position.copy(me.pos).add(K.V(0,.2+e.t*1.6,0));sh.material.opacity=.25*(1-e.t/.6);return e.t<.6})});
- K.at(.75,()=>{me.vel.y+=2.2});return 0};
+MV.senzu=(K,me)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,2.2);me.flags.hold=K.now()+2.2;
+ // two green beans on his open palm, one goes in his mouth, he chews, and the strength comes straight back
+ const beans=[0,1].map(i=>{const g=K.group(),a=K.ell(.052,.085,.045,0x7cc83a),c=K.ell(.018,.05,.05,0xb8ec70,.02,.01,.004);g.add(a,c);g.traverse(m=>{if(m.isMesh)m.castShadow=false});return g});
+ K.pose(me,{aL:-.15,aLz:.15},1.8);S3.reach(me,'aR',()=>{const t=K.now()-t0,k=ease(clamp01((t-.55)/.25));return X.onHead(K,me,.12-.1*k,-.2+.26*k,.36-.1*k)},1.0);const t0=K.now();
+ beans.forEach((b,i)=>K.add(b,e=>{if(me.o!==o0)return false;const eat=i===0&&e.t>.82,p=X.onHead(K,me,.12,-.2,.36);if(i===0){const k=ease(clamp01((e.t-.5)/.32)),m=X.onHead(K,me,0,.07,.2);b.position.copy(p).add(K.V(0,.08,0)).lerp(m,k);b.position.y+=Math.sin(k*Math.PI)*.16;b.scale.setScalar(1.15*(eat?Math.max(.01,1-(e.t-.82)/.1):Math.min(1,e.t/.12+.01)))}else{b.position.copy(e.t<.55?p:K.hand(me,'aR',.03)).add(K.V(.07,.07,.02));b.scale.setScalar(1.05*Math.min(1,e.t/.12+.01)*(e.t>1.0?Math.max(.01,1-(e.t-1)/.15):1))}b.quaternion.copy(me.o.quaternion);b.rotateZ(i?-.6:.4);return e.t<(i?1.15:.92)}));
+ X.glint(K,()=>beans[0].position,.16,.5,[0x7ad040,0xd8ff90,0xffffff],{n:4});
+ // chewing
+ K.at(.95,()=>K.add(K.group(),e=>{if(me.o!==o0||!me.b.head)return false;me.pose.look=.1+Math.sin(e.t*26)*.07;if(e.t>=.4)delete me.pose.look;return e.t<.4}));
+ K.at(1.3,()=>{if(me.o!==o0)return;S3.sai.healGlow(K,me,0xa8f070,0,.55,.4);K.pose(me,{aR:-.5,aRz:.75,aRf:-2.0,aL:-.5,aLz:-.75,aLf:-2.0,crouch:.05,lean:-.08},.34);X.streaks(K,()=>me.pos.clone(),16,1.6,.6,0xc8ff90,{up:1,dir:K.V(0,1,0),cone:.85,w:.05,len:.35});K.flatRing(me.pos.clone().setY(.08),0xb8f080,1.4,.4,.5)});return 0};
 // Power Pole: Goku swings the red Power Pole level with both hands and it shoots out to full length, ramming the enemy in
 // the chest, then snaps back to staff size.
 MV.power_pole=(K,me,foe)=>{S3.tj.body(K,me,[[.15,{lean:-.12,twist:.35,crouch:.1,lL:.22,lR:-.16}],[.35,{lean:.25,twist:-.35,crouch:.14,lL:-.4,lR:.3}],[.85,{lean:.12,twist:-.18,crouch:.06,lL:-.2,lR:.15}],[1.2,{}]]);const tw=K.toward(me);K.pose(me,{aR:-1.45,aL:-1.3,lean:.08},1);const T=K.T;const geo=new T.CylinderGeometry(.075,.075,1,6);geo.translate(0,.5,0);geo.rotateX(Math.PI/2);
@@ -496,18 +501,31 @@ MV.spirit_bomb=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lL:-.15,lR:.15,crouch:.06}],[1
  return 2.6};
 // Weighted Gi: Goku pulls off his heavy weighted undershirt and wristbands and drops them; they hit the ground with a
 // thud that dents it and throws up dust, and he rolls his shoulders, lighter.
-MV.weighted_gi=(K,me)=>{S3.tj.body(K,me,[[.2,{crouch:.18,lL:-.15,lR:.15}],[.5,{crouch:.05,lean:-.1}],[.9,{}]],{own:true});K.pose(me,{aL:-2.9,aR:-2.9,aLz:.3,aRz:-.3},.5);const tw=K.toward(me);
- // his own gi top, as he wears it: orange with the dark blue undershirt at the collar and the blue obi, short sleeves
- const top=K.group(K.box(.5,.5,.26,OR,0,0,0),K.box(.16,.2,.02,BLU,0,.13,.14),K.box(.52,.08,.28,BLU,0,-.22,0),K.box(.09,.14,.04,BLU,.13,-.3,.15),K.box(.18,.17,.2,OR,-.32,.14,0),K.box(.18,.17,.2,OR,.32,.14,0));
- const bands=[K.box(.16,.1,.17,BLU),K.box(.16,.1,.17,BLU)],boots=[K.group(K.box(.2,.26,.23,BOOT,0,0,0),K.box(.21,.04,.24,YEL,0,.13,0)),K.group(K.box(.2,.26,.23,BOOT,0,0,0),K.box(.21,.04,.24,YEL,0,.13,0))];
- const drop=(o,land,delay,spin)=>{let v=0;o.visible=false;K.add(o,(e,dt)=>{if(e.t<delay)return true;if(!o.visible){o.visible=true;o.position.copy(K.chest(me))}const t=e.t-delay;
-   if(t<.3){o.position.lerpVectors(K.head(me).add(K.V(0,.35,0)),land.clone().setY(1.3),t/.3);o.rotation.z=t*spin;return true}
-   v-=16*dt;o.position.y=Math.max(.13,o.position.y+v*dt);o.rotation.z+=dt*spin*.5;
-   if(o.position.y<=.13&&!o.hit){o.hit=1;o.rotation.set(-Math.PI/2*(o===top?1:0),o.rotation.y,0);const big=o===top;K.impact(big?.08:.04,big?1.5:.7);K.dust(land.clone().add(K.V(0,0,-.3)),big?4:2,big?.2:.14);K.scorch(land,big?.5:.25,0x3a3226,.5,5);K.flatRing(land.clone().setY(.17),0xb8a888,1.5,.45,.5)}return e.t<delay+2.4})};
- const base=me.pos.clone(),R=K.V(1,0,0);
- top.scale.setScalar(1.3);drop(top,base.clone().add(K.V(1.1,0,tw*.5)),0,3);drop(bands[0],base.clone().add(K.V(.55,0,tw*1.0)),.35,6);drop(bands[1],base.clone().add(K.V(1.5,0,tw*1.1)),.45,-6);
- drop(boots[0],base.clone().add(K.V(1.7,0,tw*.2)),.6,4);drop(boots[1],base.clone().add(K.V(.6,0,tw*1.6)),.7,-4);
- K.at(.55,()=>K.pose(me,{aL:-.6,aR:-.6,aLz:-.2,aRz:.2},.3));K.at(.95,()=>K.pose(me,{aL:-.2,aR:-.2,aLz:-.6,aRz:.6,crouch:.05},.5));return 0};
+MV.weighted_gi=(K,me)=>{const X=S3.kit,o0=me.o,tw=K.toward(me);X.view(K,me,0,2.3);me.flags.hold=K.now()+2.3;S3.tj.body(K,me,[[.2,{crouch:.06}],[.55,{lean:-.08}],[1.0,{lean:.12,crouch:.06}],[1.6,{}]],{own:true});
+ const NAVY=0x1c2038,b=me.b,base=me.pos.clone(),R=K.V(1,0,0).applyAxisAngle(K.V(0,1,0),X.yaw()),C=K.V(0,0,1).applyAxisAngle(K.V(0,1,0),X.yaw());
+ // his gi top is off already; under it is the heavy dark undershirt he drags up over his head, bare-chested below, then
+ // the wristbands. Each one hits the floor like the lump of weight it is
+ const hid=[];for(const m of b.body.children)if(m.isMesh&&m.geometry.type==='BoxGeometry'&&m.position.y>.1)hid.push(m);const bands=[];for(const k of ['aLf','aRf'])for(const m of b[k].children)if(m.isMesh&&Math.abs(m.position.y+.2)<.02)bands.push(m);
+ for(const k of ['aL','aR'])for(const m of b[k].children)if(m.isMesh)hid.push(m);for(const k of ['aLf','aRf'])for(const m of b[k].children)if(m.isMesh&&Math.abs(m.position.y+.14)<.02)hid.push(m);
+ // one smooth skin from the belt to the neck: narrow waist, wide back, the shoulders running straight on into round deltoids
+ // and arms that hang from the same joints as always, so nothing comes apart when he lifts them
+ const T=K.T,skin=K.M(SKIN),dk=K.M(0xe0a678),part=(w,h,d,p,x,y,z,m=skin)=>{const o=X.mesh(X.lump(w,h,d,p),m);o.position.set(x,y,z);o.castShadow=true;return o};
+ const RING=[[.05,.215,.135],[.12,.2,.128],[.2,.2,.128],[.3,.222,.137],[.4,.25,.15],[.5,.268,.16],[.58,.275,.155],[.64,.262,.135],[.69,.2,.112],[.735,.12,.095],[.79,.082,.082],[.86,.078,.078]],SG=28,tp=[],ti=[];
+ RING.forEach(([y,w,d],r)=>{for(let j=0;j<=SG;j++){const a=j/SG*6.2832,c=Math.cos(a),n=Math.sin(a),q=v=>Math.sign(v)*Math.pow(Math.abs(v),.78);tp.push(q(c)*w,y,q(n)*d);if(r&&j<SG){const i=r*(SG+1)+j,k=i-SG-1;ti.push(k,i,k+1,i,i+1,k+1)}}});
+ const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tp,3));tg.setIndex(ti);tg.computeVertexNormals();const torso=X.mesh(tg,skin);torso.castShadow=true;
+ const bare=K.group(torso,part(.235,.17,.09,.8,-.115,.52,.128),part(.235,.17,.09,.8,.115,.52,.128),part(.21,.014,.02,1,-.115,.435,.152,dk),part(.21,.014,.02,1,.115,.435,.152,dk),part(.014,.3,.02,1,0,.3,.14,dk));for(let r=0;r<3;r++)for(const x of [-.052,.052])bare.add(part(.095,.082,.04,.75,x,.375-r*.09,.128));
+ const limbs=[];for(const [k,s] of [['aL',-1],['aR',1]]){const u=K.group(part(.215,.2,.215,1,-s*.02,-.015,0),part(.165,.33,.175,.85,0,-.15,0)),l=part(.145,.32,.16,.85,0,-.14,0);b[k].add(u);b[k+'f'].add(l);limbs.push(u,l)}
+ const shirt=()=>{const g=K.group(X.mesh(X.lump(.62,.6,.42,.6),K.M(NAVY)),X.mesh(X.lump(.24,.22,.28,.6),K.M(NAVY)),X.mesh(X.lump(.24,.22,.28,.6),K.M(NAVY)));g.children[1].position.set(-.36,.16,0);g.children[2].position.set(.36,.16,0);return g};
+ const undo=()=>{for(const m of hid.concat(bands))m.visible=true;bare.parent&&bare.parent.remove(bare);for(const l of limbs)l.parent&&l.parent.remove(l)};
+ const wear=shirt();b.body.add(bare,wear);wear.position.y=.4;for(const m of hid)m.visible=false;K.at(2.6,undo);K.add(K.group(),()=>{if(me.o!==o0){undo();return false}return K.now()<t0+2.55});const t0=K.now();
+ K.pose(me,{aL:-.7,aR:-.7,aLz:.4,aRz:-.4,aLf:-1.3,aRf:-1.3},.22);K.at(.22,()=>K.pose(me,{aL:-2.95,aR:-2.95,aLz:.15,aRz:-.15,aLf:-.5,aRf:-.5},.5));
+ const drop=(o,land,big,spin)=>{let v=1.5,hit=0;const a=o.position.clone();K.add(o,(e,dt)=>{v-=15*dt;const k=clamp01(e.t/.4);if(!hit){o.position.x=lerp(a.x,land.x,k);o.position.z=lerp(a.z,land.z,k);o.position.y+=v*dt;o.rotation.z+=dt*spin;if(o.position.y<=(big?.16:.09)&&v<0){hit=1;o.position.y=big?.16:.09;o.rotation.set(big?-1.4:0,o.rotation.y,0);if(big)o.scale.y*=.7;K.impact(big?.12:.05,big?3.2:1.4);K.dust(land.clone(),big?9:4,big?.3:.18);X.slabs(K,land,8,big?.75:.35,big?.4:.2,1.4,0x584e64,{kind:big?'bowl':'chips'});K.flatRing(land.clone().setY(.1),0xb8a888,big?1.8:.9,.4,.6)}}return e.t<2.1})};
+ // up over his head and off
+ K.at(.24,()=>K.add(K.group(),e=>{if(me.o!==o0)return false;const k=ease(clamp01(e.t/.4));wear.position.y=.4+.72*k;wear.scale.set(1+.1*k,1-.35*k,1+.15*k);if(k>=1){b.body.remove(wear);const s=shirt();s.position.copy(X.onHead(K,me,0,.42,0));s.rotation.y=X.yaw();drop(s,base.clone().addScaledVector(R,.95).addScaledVector(C,.5),1,-2)}return k<1}));
+ K.at(.72,()=>K.pose(me,{aR:-1.2,aRz:.7,aRf:-.3,aL:-.3,aLz:-.2},.3));
+ bands.forEach((m,i)=>K.at(1.05+i*.18,()=>{if(me.o!==o0)return;m.visible=false;const s=K.box(.17,.11,.18,BLU);s.position.copy(m.getWorldPosition(K.V()));drop(s,base.clone().addScaledVector(R,i?.6:-.55).addScaledVector(C,.75+i*.15),0,5)}));
+ // free of it, he bounces on his toes and rolls his shoulders
+ K.at(1.35,()=>K.pose(me,{aL:-.5,aR:-.5,aLz:-.5,aRz:.5,aLf:-1.5,aRf:-1.5},.45));for(const t of [1.42,1.68])K.at(t,()=>{if(me.o===o0)me.vel.y+=1.6});return 0};
 // Instant Transmission: two fingers to his forehead, Goku vanishes in a vertical shimmer, flickers into sight right
 // behind the enemy for a moment, then is back home in another shimmer.
 MV.instant_transmission=(K,me,foe)=>{K.pose(me,{aR:-2.75,aRz:-.35},.35);const flick=p=>{const m=K.box(.04,2,.04,0xf2f8ff);m.material=K.BM(0xf2f8ff,.8);m.castShadow=false;m.position.copy(p).add(K.V(0,1,0));K.add(m,(e)=>{m.scale.x=m.scale.z=1+e.t*14;m.material.opacity=.8*(1-e.t/.3);return e.t<.3})};

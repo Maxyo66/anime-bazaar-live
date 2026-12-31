@@ -91,10 +91,27 @@ MV.unlimited_void=(K,me,foe)=>{const T=K.T;K.pose(me,SEAL,2.4);fingers(K,me,'cro
  return 1.6};
 // Blindfold: Gojo hooks the blindfold down, uncovering the two Six Eyes, bright blue and crackling with information;
 // they narrow and the cloth goes back up.
-MV.blindfold=(K,me)=>{S3.tj.body(K,me,[[.08,{lean:-.05}],[.35,{lean:-.18,crouch:.05}],[.9,{lean:-.08}],[1.4,{}]]);const b=me.b;if(!b.blind)return 0;K.pose(me,{aR:-2.9},.5);
- K.at(.35,()=>{b.blind.position.y=.1;b.blind.scale.y=.6;b.eyes.visible=true});
- const crack=K.group();K.add(crack,(e)=>{crack.position.copy(K.head(me)).add(K.V(0,.02,K.toward(me)*.16));if(e.t>.4&&e.t<1.5&&Math.random()<.5){const a=Math.random()*6.28;const l=jag(K,K.V(0,0,0),K.V(Math.cos(a)*.22,Math.sin(a)*.12,0),0x8fe0ff,.015);crack.add(l);K.at(.08,()=>{crack.remove(l);l.geometry.dispose()})}return e.t<1.6});
- K.at(1.5,()=>{b.eyes.visible=false;b.blind.position.y=.2;b.blind.scale.y=1});return 0};
+MV.blindfold=(K,me)=>{const X=S3.kit,T=K.T,o0=me.o,b=me.b,sd=me.key==='a'?-1:1;if(!b.blind)return 0;X.view(K,me,0,2.3,sd*.72);me.flags.hold=K.now()+2.3;const t0=K.now();
+ S3.tj.body(K,me,[[.25,{lean:.04,look:.12}],[.6,{lean:.02,look:.14}],[1.05,{lean:-.05,look:-.04}],[1.75,{}]]);
+ // a long strip of black cloth held out in both hands: it comes up over his bare eyes, both hands carry the ends round to
+ // the back of his head and pull the knot tight, and the loose ends whip out behind him in the wind
+ const ss=X.ss,up=t=>ss(.12,.42,t),wrap=t=>ss(.45,.85,t),tug=t=>ss(.95,1.03,t)*(1-ss(1.12,1.3,t));
+ const at=(s,t)=>{const u=up(t),w=wrap(t),a=(.5+w*2.45)*s;return[Math.sin(a)*(.24+.05*(1-w))+s*.16*tug(t),-.32+.52*u,Math.cos(a)*.27+.12*(1-w)-.05*tug(t)]};
+ for(const [arm,s] of [['aL',-1],['aR',1]])S3.reach(me,arm,()=>{const p=at(s,K.now()-t0);return X.onHead(K,me,p[0],p[1],p[2])},1.32);
+ const N=26,geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array((N+1)*6),3),ix=[];for(let i=0;i<N;i++){const q=i*2;ix.push(q,q+1,q+2,q+1,q+3,q+2)}geo.setAttribute('position',pos);geo.setIndex(ix);
+ const strip=()=>{const M=K.BM(0x14141b,1);M.side=T.DoubleSide;const m=X.mesh(geo.clone(),M);m.frustumCulled=false;return m};
+ const lay=(m,f,h)=>{const p=m.geometry.attributes.position;for(let i=0;i<=N;i++){const q=f(i/N),hh=typeof h==='function'?h(i/N):h;p.setXYZ(i*2,q[0],q[1]-hh,q[2]);p.setXYZ(i*2+1,q[0],q[1]+hh,q[2])}p.needsUpdate=true;m.geometry.computeVertexNormals()};
+ b.blind.visible=false;b.eyes.visible=true;const back=()=>{b.blind.visible=true;b.eyes.visible=false};
+ const band=strip();b.head.add(band);let tied=0;const tails=[strip(),strip()];
+ K.add(K.group(),e=>{const t=e.t;if(me.o!==o0){back();return false}
+  if(t<.95){const A=at(-1,t),B=at(1,t),w=wrap(t),u=up(t);lay(band,k=>{const a=(k*2-1)*(.5+w*2.45),r=.24+.05*(1-w)-.05*w,c=1-Math.pow(k*2-1,2);return[Math.sin(a)*r,-.32+.52*u-.07*(1-w)*c+Math.sin(k*9+t*14)*.012*(1-w),Math.cos(a)*(.27-.075*w)+.12*(1-w)]},.07)}
+  else if(!tied){tied=1;b.head.remove(band);band.geometry.dispose();back();tails.forEach(m=>b.head.add(m));K.add(K.group(),()=>false)}
+  if(tied){const g=ss(.95,1.15,t)*(1-ss(1.72,1.95,t));tails.forEach((m,i)=>{const s=i?1:-1,L=(1.0-.2*i)*g+.001,w=t*13+i*1.7;lay(m,k=>[s*(.02+.1*k)+Math.sin(w-k*5)*.07*k,.2+(.1-.05*i)*k+Math.sin(w*.9-k*6)*.09*k-(1-g)*.1*k,-.17-L*k],k=>.075*(1-.2*k)*(g>.02?1:0))})}
+  if(t>=1.98){tails.forEach(m=>{b.head.remove(m);m.geometry.dispose()});return false}return true});
+ K.at(1.0,()=>{if(me.o!==o0)return;const f=K.V(0,0,1).applyAxisAngle(K.V(0,1,0),me.o.rotation.y);X.streaks(K,X.onHead(K,me,0,.1,.3),16,1.9,.5,0xe8ecf6,{dir:f.clone().negate(),cone:.35,w:.03,len:.7})});
+ // done: hands down into his pockets, chin up
+ K.at(1.34,()=>{if(me.o===o0)K.pose(me,{aL:.12,aLz:-.2,aLf:-.35,aR:.12,aRz:.2,aRf:-.35,look:-.1},.4)});
+ return 0};
 // Kikufuku: a wooden sweets box appears at Gojo's feet, the lid slides off on four pale-green mochi, he lifts one and eats
 // it in two bites, a little sugar sparkle, and the box sinks away.
 MV.kikufuku=(K,me)=>{S3.tj.body(K,me,[[.2,{crouch:.1}],[.4,{lean:-.12,lL:-.1,lR:.1}],[1.2,{lean:-.1}],[1.5,{}]]);const box=K.group(K.box(.5,.16,.32,0x9b6b3f,0,.08,0));box.scale.setScalar(1.7);const lid=K.box(.52,.04,.34,0xb5834f,0,.18,0);box.add(lid);const mochi=[];for(let i=0;i<4;i++){const m=K.ball(.07,0xc8e6a0,-.18+i*.12,.2,0,1);m.scale.y=.75;box.add(m);mochi.push(m)}
@@ -127,13 +144,12 @@ MV.megumi=(K,me,foe)=>{const T=K.T;const pool=new T.Mesh(new T.CircleGeometry(.8
  mk('dog_white',-.35,.25,false);mk('dog_black',.45,.45,true);return 1.1};
 // Six Eyes Insight: one huge Six Eyes eye opens above Gojo, its bright blue iris turning, rings of fine readout lines
 // circling it and thin threads of sight reaching across the field; then it closes.
-MV.six_eyes=(K,me,foe)=>{const T=K.T;const g=K.group();const white=new T.Mesh(new T.SphereGeometry(.5,14,8),K.BM(0xf2f6ff,.9));white.scale.set(1.5,.6,.2);const iris=new T.Mesh(new T.CircleGeometry(.22,16),K.BM(0x2f9bff));iris.position.z=.11;
- const pupil=new T.Mesh(new T.CircleGeometry(.07,10),K.BM(0x0a1a30));pupil.position.z=.12;const lids=K.box(1.6,.02,.24,0xf4f7fc);g.add(white,iris,pupil);
- const rings=[0,1].map(i=>{const r=new T.Mesh(new T.TorusGeometry(.85+i*.18,.012,4,40),K.BM(0x9fd8ff,.7));g.add(r);return r});
- K.add(g,(e,dt)=>{g.position.copy(K.head(me)).add(K.V(0,1.1,0));g.quaternion.copy(K.s.cam.quaternion);const open=e.t<.3?e.t/.3:e.t>1.6?Math.max(.01,1-(e.t-1.6)/.25):1;g.scale.set(1,open,1);
-  rings[0].rotation.z+=dt*1.2;rings[1].rotation.z-=dt*.8;iris.rotation.z+=dt*3;
-  if(e.t>.4&&e.t<1.4&&Math.random()<.25){const l=jag(K,g.position.clone(),K.chest(foe).add(K.V((Math.random()-.5),(Math.random()-.5),0)),0x8fd0ff,.012);l.material.transparent=true;K.add(l,(e2)=>{l.material.opacity=.7*(1-e2.t/.4);return e2.t<.4})}
-  return e.t<1.9});return 0};
+MV.six_eyes=(K,me,foe)=>{const X=S3.kit,o0=me.o,b=me.b;X.view(K,me,0,1.85);S3.tj.body(K,me,[[.2,{lean:-.06}],[1.5,{lean:-.06}],[1.8,{}]]);me.flags.hold=K.now()+1.85;
+ // the blindfold comes up off his eyes with one hand while the other makes his sign: his own two eyes, wide and burning blue
+ K.pose(me,{aL:-1.15,aLz:.25,aLf:-1.75},1.6);S3.reach(me,'aR',()=>X.onHead(K,me,.13,.24,.24),.42);
+ K.at(.32,()=>{if(me.o!==o0||!b.eyes)return;b.blind.visible=false;b.eyes.visible=true;b.eyes.scale.set(1.15,1.7,1.3);K.at(1.4,()=>{b.eyes.scale.set(1,1,1);b.eyes.visible=false;b.blind.visible=true})});
+ for(const x of [-.078,.078])K.at(.34,()=>{const at=()=>X.onHead(K,me,x,.2,.19);X.glint(K,at,.17,.4,[0x1a7af0,0x7fd0ff,0xffffff],{n:4,turn:.5});X.halo(K,at,.12,1.4,0x3aa8ff,{o:.7});});
+ K.lamp(0x4ab4ff,(e)=>e.t<1.8&&[X.onHead(K,me,0,.2,.6),e.t<.35?0:.5*Math.max(0,1-(e.t-.35)/1.4)],.5);return 0};
 // Reverse Cursed Technique: a torn wound on Gojo's chest is healed by positive energy: pale blue-white light spirals in
 // and the gash closes from both ends.
 MV.rct=(K,me)=>{const gash=K.box(.5,.07,.03,0x7a1018);const g=K.group(gash);K.add(g,(e)=>{g.position.copy(K.chest(me)).add(K.V(0,.05,K.toward(me)*.17));g.rotation.z=.5;
@@ -193,7 +209,7 @@ MV.nobara=(K,me,foe)=>{
  const tw=K.toward(me),end=spot.clone().add(K.V(2.09*sign,0,.64*tw)),V=K.V,T=K.T;
  const n=summon(K,'nobara',start,tw),b=n.b; n.o.userData.nobaraReview=true;n.o.userData.noSep=true;
  const doll=nbStraw(K);b.body.add(doll.g);doll.g.userData.nobaraEffect='doll';
- const faceIn=Math.atan2(spot.x-start.x,spot.z-start.z),ritual=(tw>0?0:Math.PI)+.30,faceOut=Math.atan2(end.x-spot.x,end.z-spot.z);
+ const faceIn=Math.atan2(spot.x-start.x,spot.z-start.z),ritual=Math.atan2(foe.pos.x-spot.x,foe.pos.z-spot.z),faceOut=Math.atan2(end.x-spot.x,end.z-spot.z);
  const aBlend=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u;
  const sm=(a,b,t)=>{const x=clamp01((t-a)/(b-a));return x*x*(3-2*x);};
  const baseR=[.253,.075,.061],baseL=[-.224,.054,.100];
@@ -303,14 +319,6 @@ MV.nobara=(K,me,foe)=>{
     const spark=K.glow(.036,0xa3adf4,.77),a=i*2.40; spark.castShadow=false;spark.material.depthWrite=false;spark.userData.nobaraEffect='spark';
     K.add(spark,e=>{const k=e.t/.21;spark.position.copy(point).add(V(Math.cos(a)*k*.28,.05+k*.35,Math.sin(a)*k*.28));spark.material.opacity=.77*(1-k);return k<1;});
    }
-   const shaft=K.cyl(.082,.082,1.20,0x586b9d,0,0,0,8);shaft.rotation.x=Math.PI/2;
-   const edge=K.box(.045,.029,1.13,0xc3d8f7,-.04,.067,-.019);
-   const tip=K.cone(.080,.25,0xbdd2f5,0,0,-.688,8);tip.rotation.x=-Math.PI/2;
-   const bolt=K.group(shaft,edge,K.box(.246,.236,.095,0x6c7caf,0,0,.624),K.box(.207,.207,.026,0xe0e8fd,0,0,.68),tip);bolt.userData.nobaraEffect='resonance';
-   bolt.rotation.y=K.toward(foe)>0?0:Math.PI;for(const m of bolt.children){m.castShadow=false;m.material=K.BM(m.material.color.getHex(),.94);m.material.depthWrite=false;}
-   bolt.position.copy(c).add(V(0,0,K.toward(foe)*1.4));
-   K.add(bolt,e=>{const k=sm(0,.12,e.t),fade=1-sm(.32,.63,e.t);bolt.position.copy(K.chest(foe)).add(V(0,0,K.toward(foe)*(1.4-.85*k)));
-    for(const m of bolt.children)m.material.opacity=.94*fade;return e.t<.63;});
    for(let i=0;i<3;i++)K.at(i*.12,()=>K.ring(K.chest(foe),i===0?0xcbd0ff:0xa6b4ff,1.8,.45,.6));
    K.impact(.1,1.6);K.knock(foe,1.2);
   }
@@ -382,17 +390,22 @@ MV.max_blue=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:-.15,twist:.3,crouch:.1,lL:.
  return 1.15};
 // Gojo's Sunglasses: Gojo swaps the blindfold for his small round dark glasses, pushes them down with one finger, and
 // blue light spills out of the Six Eyes in soft rippling rings.
-MV.gojo_shades=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:-.08}],[.7,{lean:-.12,twist:.1}],[1.1,{}]]);const b=me.b;if(!b.shades)return 0;K.pose(me,{aR:-2.7},.9);K.at(.3,()=>{b.blind.visible=false;b.shades.visible=true;b.eyes.visible=true});
- K.at(.7,()=>{b.shades.position.y=-.05;for(let i=0;i<3;i++)K.at(i*.18,()=>K.ring(K.head(me).add(K.V(0,.04,K.toward(me)*.2)),0x5ec4ff,.9,.5,.5))});
- K.at(2,()=>{b.shades.position.y=0;b.shades.visible=false;b.eyes.visible=false;b.blind.visible=true});return 0};
+MV.gojo_shades=(K,me)=>{const X=S3.kit,o0=me.o,b=me.b;if(!b.shades)return 0;X.view(K,me,0,2.05,me.key==='a'?.12:-.12);me.flags.hold=K.now()+2.05;S3.tj.body(K,me,[[.3,{lean:-.03}],[.8,{lean:-.1,twist:.08}],[1.7,{lean:-.06}],[2,{}]]);K.pose(me,{aL:-.05,aLz:.1},1.9);
+ // the round dark glasses ride up in his fingers, settle on his nose, and one finger pushes them home
+ const sh=b.shades;S3.reach(me,'aR',()=>X.onHead(K,me,.02,sh.position.y+.17,.25),1.45);
+ K.at(.12,()=>{if(me.o!==o0)return;b.blind.visible=false;b.eyes.visible=true;sh.visible=true;sh.scale.setScalar(1.2);K.add(K.group(),e=>{if(me.o!==o0)return false;const k=clamp01(e.t/.5),q=k*k*(3-2*k);sh.position.set(0,-.24*(1-q)-(e.t>.7&&e.t<.95?.03:0)-.04,.09*(1-q));sh.rotation.x=.5*(1-q);if(e.t>=1.75){sh.position.set(0,0,0);sh.rotation.x=0;sh.scale.setScalar(1);sh.visible=false;b.eyes.visible=false;b.blind.visible=true}return e.t<1.75})});
+ K.at(1.0,()=>{for(const x of [-.075,.075])K.at(x>0?.08:0,()=>X.glint(K,()=>X.onHead(K,me,x+.03,.23,.2),.13,.4,[0x9fb8d8,0xe8f4ff,0xffffff],{n:4}));X.sweep(K,[X.onHead(K,me,-.15,.12,.22),X.onHead(K,me,0,.18,.24),X.onHead(K,me,.15,.26,.22)],.03,'rfire',[0xbfe0ff,0xffffff,0xffffff],.22,.4)});return 0};
 // Yuji: Divergent Fist: Yuji's punch lands with just a dent ripple; a beat passes, then his lagging cursed energy catches
 // up and hits a second time from inside.
-MV.divergent_fist=(K,me,foe)=>{const start=side(K,me,1.6,-.3),at=side(K,foe,.35,-.7);const y=summon(K,'yuji',start,K.toward(me));let h1=false,h2=false;
- K.add(y.o,(e)=>{if(e.t<.5){y.o.position.lerpVectors(start,at,ease(e.t/.5));legs(y.b,e.t,1)}
-  else if(e.t<1.1){legs(y.b,0,0);y.b.aL.rotation.x=-1.6;const c=K.chest(foe);
-   if(!h1){h1=true;K.impact(.05,.8);const d=K.ring(c,0xd8d8e8,.6,.25,.5)}
-   if(e.t>.85&&!h2){h2=true;K.impact(.1,1.8);K.knock(foe,2.2,.6);const burst=K.glow(.2,0x4f7dff,.55);burst.position.copy(c);K.add(burst,(e2)=>{burst.scale.setScalar(1+e2.t*6);burst.material.opacity=.55*(1-e2.t/.35);return e2.t<.35});K.dust(foe.pos,6,.24)}}
-  else{if(!e.ex){e.ex=1;y.b.aL.rotation.x=0;S3.ex(K,y,me,0,'run',{speed:8})}return !!y.o.parent&&!y.gone}return true});
+MV.divergent_fist=(K,me,foe)=>{const f=foe.pos.clone().sub(me.pos).setY(0).normalize(),r=K.V(f.z,0,-f.x),start=me.pos.clone().addScaledVector(r,-1.5).addScaledVector(f,-.4),at=foe.pos.clone().addScaledVector(f,-.98).addScaledVector(r,-.12);
+ // he runs up in front of the enemy, plants, and drives the right straight home; the fist lands first and small, and the
+ // cursed energy catches up a beat later through the same spot
+ const y=summon(K,'yuji',start,K.toward(me)),b=y.b,b0=b.body.position.y;let h1=false,h2=false;y.o.rotation.y=Math.atan2(at.x-start.x,at.z-start.z);
+ K.add(y.o,(e)=>{const t=e.t;if(t<.4){y.o.position.lerpVectors(start,at,ease(t/.4));legs(b,t,1);b.aR.rotation.x=.6;b.aL.rotation.x=-.7;b.body.rotation.y=.35*t/.4}
+  else if(t<1.2){legs(b,0,0);y.o.rotation.y=Math.atan2(foe.pos.x-y.o.position.x,foe.pos.z-y.o.position.z);b.lL.rotation.x=-.45;b.lR.rotation.x=.5;b.body.position.y=b0-.06;const w=clamp01((t-.4)/.1),k=ease(clamp01((t-.5)/.07));b.body.rotation.y=.35+.3*w-1.2*k;b.body.rotation.x=.22*k;b.aR.rotation.x=.6+.5*w*(1-k)-2.2*k;b.aL.rotation.x=-.7+1.2*k;if(b.aRf)b.aRf.rotation.x=-1.6*w*(1-k);if(b.aLf)b.aLf.rotation.x=-1.4*k;const c=K.chest(foe);
+   if(t>.57&&!h1){h1=true;K.impact(.05,.8);K.ring(c,0xffffff,.5,.2,.6);S3.kit.streaks(K,c,8,.8,.2,0xffffff,{w:.04,len:.3});K.pose(foe,{lean:.25,crouch:.1},.25)}
+   if(t>.85&&!h2){h2=true;K.impact(.12,2.2);K.knock(foe,2.4,.7);K.dust(foe.pos,6,.24)}}
+  else{if(!e.ex){e.ex=1;b.aL.rotation.x=b.aR.rotation.x=0;if(b.aRf)b.aRf.rotation.x=0;if(b.aLf)b.aLf.rotation.x=0;b.body.rotation.set(0,0,0);b.body.position.y=b0;b.lL.rotation.x=b.lR.rotation.x=0;S3.ex(K,y,me,.1,'run',{speed:8})}return !!y.o.parent&&!y.gone}return true});
  return .85};
 // Toge Inumaki: Cursed Speech: Inumaki steps in, unzips his collar to show the snake-eye-and-fang seal at his mouth, and
 // his voice rolls out in waves that lock the enemy in place (no text).
@@ -494,7 +507,6 @@ MV.domain_amp=(K,me,foe)=>{S3.tj.body(K,me,[[.1,{crouch:.12,lean:.05,lL:-.12,lR:
  K.pose(me,{aL:-1.4},.6);foe.flags.hold=K.now()+1.6;
  K.add(sh,(e)=>{sh.position.copy(K.chest(foe));const k=e.t<.3?e.t/.3:e.t>1.5?Math.max(.01,1-(e.t-1.5)/.3):1;sh.scale.set(.75*k,1.05*k,.75*k);
   sparks.forEach((s,i)=>{s.visible=e.t<.45+i*.17;s.position.y+=Math.sin(e.t*8+i)*.003});return e.t<1.8});return 0};
-
 // =================== Frieza ===================
 // Death Beam: Frieza points one finger and fires a thin pink beam. Against Gojo's Infinity it stops just short.
 MV.death_beam=(K,me,foe)=>{K.pose(me,{aR:-1.55},.75);K.at(.3,()=>{const a=K.hand(me);const tgt=K.chest(foe),stop=stopShort(K,foe,a,tgt);const T=K.T;

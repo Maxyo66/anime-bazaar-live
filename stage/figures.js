@@ -99,7 +99,7 @@ F.nobara={height:1.63,build:K=>{
  const U=0x3a3b57,U2=0x41425e,U3=0x4a4965,H=0xb96c3f,B=0x9a5436,P=0xe5b391,ST=0x34303e,S=0x5f4140,G=0x9c8271;
  const {g,b}=human(K,{hip:.766,leg:ST,shoe:S,lw:.13,ld:.15,lx:.10,arm:U,aw:.115,al:.49,sx:.205,sy:.497,neck:.575});
  const skirt=nbLoft(K,[[-.321,.212,.168,0,.012],[-.306,.215,.169,0,.012],[-.253,.210,.164,0,.010],[-.182,.195,.151,0,.008],[-.106,.177,.131],[-.024,.154,.116],[.047,.149,.112],[.079,.145,.109]],U2,40,.063);
- g.add(skirt);skirt.position.y=.766;b.skirt=skirt;b.skirtRest=new Float32Array(skirt.geometry.attributes.position.array);b.body.add(
+ g.add(skirt);skirt.userData.noDrape=true;skirt.position.y=.766;b.skirt=skirt;b.skirtRest=new Float32Array(skirt.geometry.attributes.position.array);b.body.add(
   nbLoft(K,[[.000,.151,.112],[.029,.153,.114],[.106,.145,.111],[.190,.147,.112],[.258,.156,.126],[.338,.166,.136],[.407,.177,.134],[.467,.175,.118],[.503,.139,.103],[.527,.088,.081],[.552,.063,.071]],U,32),
   nbLoft(K,[[.486,.091,.079],[.512,.088,.084],[.553,.081,.081],[.577,.077,.074],[.586,.069,.067]],U3,24),
   nbLoft(K,[[.521,.058,.061],[.612,.059,.055],[.620,.03,.03]],P,14));

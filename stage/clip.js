@@ -36,7 +36,7 @@ const solid=m=>{const M=Array.isArray(m.material)?m.material[0]:m.material;retur
 // which part of the character a mesh belongs to
 function classify(A){const b=A.b,o=A.o,name=new Map();for(const k in b)if(b[k]&&b[k].isObject3D&&!name.has(b[k]))name.set(b[k],k);
  const arms=new Map([[b.aL,'L'],[b.aR,'R']]),hipY=b.lL?b.lL.position.y:(A.h||1.8)*.5;const out=[];
- o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.geometry||!m.geometry.attributes.position)return;let reg=null,side=null,held=null,fore=false,worn=false,anc=[];
+ o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||m.userData.cover||!m.geometry||!m.geometry.attributes.position)return;let reg=null,side=null,held=null,fore=false,worn=false,anc=[];
   for(let q=m;q&&q!==o;q=q.parent)anc.push(q);
   for(const q of anc){const n=name.get(q);if(n&&WORN.test(n))worn=true;if(q.name==='fist')held='fist';if(q===b.aLf||q===b.aRf)fore=true;if(arms.has(q)){reg='arm';side=arms.get(q);break}
    if(q===b.lL||q===b.lR||n==='lLk'||n==='lRk'){reg='leg';side=q===b.lL||n==='lLk'?'L':'R';if(q===b.lL||q===b.lR)break}else if(q===b.head){reg='head';break}else if(q===b.body){reg='torso';break}}

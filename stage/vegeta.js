@@ -759,13 +759,20 @@ MV.ultra_ego=(K,me,foe)=>{S3.tj.body(K,me,[[.2,{lL:-.15,lR:.15}],[.8,{lL:-.18,lR
  K.at(.9,()=>{const p=K.chest(foe);K.pose(me,{aR:-1.57,aRf:0,aL:.3,lean:.1},.6);const s=kiBall(K,.1,0x9b3fd0,0xf0d8ff);s.scale.setScalar(2.6);let sp=K.hand(me,'aR');K.lamp(0x8a2ae0,(e)=>e.t<1&&[sp,e.t<.3?1:Math.max(0,1-(e.t-.3)/.7)],2.2);K.add(K.group(),(e)=>{sp=s.position;return e.t<.3});K.fly(s,K.hand(me,'aR'),p,.3,0,()=>{K.impact(.1,1.8);K.knock(foe,1.4,.3);K.ring(p,0xc890ff,1.8,.4,.6)})});return 1.2};
 // Prince's Breakthrough: the enemy throws up a guard, Vegeta rockets in with a gold streak and smashes clean through it;
 // the barrier shatters into shards and his fist lands behind it.
-MV.pride_break=(K,me,foe)=>{const tw=K.toward(me);const wall=new K.T.Mesh(new K.T.BoxGeometry(1.4,1.6,.08),K.BM(0xbfd8ff,.001));wall.castShadow=false;const wp=foe.pos.clone().add(K.V(0,.85,-K.toward(foe)*.55));
+MV.pride_break=(K,me,foe)=>{const X=S3.kit,o0=me.o,tw=K.toward(me),fig0=me.fig,gold=/super|blue|ego|majin/.test(fig0)?fig0:'vegeta_super';const wall=new K.T.Mesh(new K.T.BoxGeometry(1.4,1.6,.08),K.BM(0xbfd8ff,.001));wall.castShadow=false;const wp=foe.pos.clone().add(K.V(0,.85,-K.toward(foe)*.55));
  K.add(wall,(e)=>{wall.position.copy(wp);wall.lookAt(me.pos.x,wp.y,me.pos.z);wall.material.opacity=.4*Math.min(1,e.t/.2);return e.t<.6});
- const start=me.pos.clone(),end=foe.pos.clone().add(K.V(0,0,-tw*.6));me.flags.hold=K.now()+1.2;K.pose(me,{aR:.7,aRf:-1.4,aL:-1,crouch:.15,lean:.2},.5);
- K.at(.4,()=>{K.pose(me,{aR:-1.6,aRf:0,aL:.5,lean:.35},.7);const tr=fxBox(K,.5,1,1,0xffd84a,.35);K.add(tr,(e)=>{const k=clamp01(e.t/.2);me.pos.lerpVectors(start,end,ease(k));tr.position.lerpVectors(start,me.pos,.5).add(K.V(0,.85,0));tr.scale.z=Math.max(.01,start.distanceTo(me.pos));tr.lookAt(me.pos.x,tr.position.y,me.pos.z);tr.material.opacity=.35*(1-e.t/.45);return e.t<.45});
+ const start=me.pos.clone(),end=foe.pos.clone().add(K.V(0,0,-tw*.6)),f=end.clone().sub(start).setY(0).normalize();me.flags.hold=K.now()+1.5;
+ // he roars into Super Saiyan, gold ki tearing up round him like blades, and goes straight through the guard
+ if(fig0!==gold)K.setFig(me,gold);const o1=me.o;K.pose(me,{aR:.35,aRz:.55,aRf:-1.5,aL:.35,aLz:-.55,aLf:-1.5,crouch:.22,lean:-.22,look:-.45},.34);
+ for(let i=0;i<8;i++){const a=i/8*6.283+.3,p=start.clone().add(K.V(Math.cos(a)*.65,.02,Math.sin(a)*.65)),h=1.5+(i%3)*.55;X.sweep(K,[p,p.clone().add(K.V(Math.cos(a)*.12,h*.5,Math.sin(a)*.12)),p.clone().add(K.V(Math.cos(a)*.35,h,Math.sin(a)*.35))],.11,'rfire',[0xb8a000,0xffe030,0xffffd0],.16,.46)}
+ K.at(.4,()=>{if(me.o!==o1)return;K.pose(me,{aR:-1.6,aRf:0,aL:.5,lean:.35},.7);K.dust(start,8,.25);const c=()=>me.pos.clone().add(K.V(0,.85,0));
+  K.add(K.group(),(e)=>{const k=clamp01(e.t/.2);me.pos.lerpVectors(start,end,ease(k));return e.t<.2});
+  // the rush: gold ki streaming back off his whole body, gone as fast as he passes
+  for(let i=0;i<7;i++){const y=.3+i*.2,sd=K.V(f.z,0,-f.x).multiplyScalar(((i*37)%7-3)*.09);const a=start.clone().add(sd).setY(y),b=end.clone().add(sd).setY(y+.05);X.sweep(K,[a,a.clone().lerp(b,.5).add(K.V(0,(i%2?.12:-.08),0)),b],.07+.03*(i%3),'rfire',[0xc89a08,0xffdc38,0xffffe0],.2,.5)}X.streaks(K,c,20,1.4,.35,0xffee90,{dir:f.clone().negate(),cone:.75,w:.05,len:.7});
   K.at(.2,()=>{K.impact(.18,2.8);for(let i=0;i<12;i++){const sh=fxBox(K,.14+Math.random()*.1,.14+Math.random()*.1,.04,0xbfd8ff,.7);sh.position.copy(wp).add(K.V((Math.random()-.5)*1.2,(Math.random()-.5)*1.4,0));const v=K.V((Math.random()-.5)*3,Math.random()*2.5,-tw*(1+Math.random()*2));
     K.add(sh,(e,dt)=>{v.y-=9.8*dt;sh.position.addScaledVector(v,dt);sh.rotation.x+=dt*9;sh.rotation.y+=dt*7;if(sh.position.y<.05){sh.position.y=.05;v.set(0,0,0)}sh.material.opacity=.7*Math.max(0,1-(e.t-.8)/.4);return e.t<1.2})}
-   K.knock(foe,3,1.2,2);K.ring(K.chest(foe),0xffe27a,2.2,.4,.6)})});return .6};
+   K.knock(foe,3,1.2,2);K.ring(K.chest(foe),0xffe27a,2.2,.4,.6)})});
+ if(fig0!==gold)K.at(1.35,()=>{if(me.o===o1&&me.fig===gold)K.setFig(me,fig0)});return .6};
 // Super Vegeta: the first time, Vegeta bulks up into his Super Vegeta form, muscles swelling inside a heavy gold aura and
 // his hair flaring gold (model change). Later uses: the gold aura flexes out in one heavy pulse.
 MV.super_vegeta=(K,me)=>{transform(K,me,'vegeta_super',0xffd84a,0xfff4b0,()=>{K.pose(me,{aL:.4,aR:.4,aLz:-.7,aRz:.7,aLf:-1,aRf:-1,crouch:.12,lean:-.1},.8);K.aura(me,1,1.35,0xffd84a,0xfff4b0);

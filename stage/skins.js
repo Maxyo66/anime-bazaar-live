@@ -13,9 +13,17 @@ function rc(o,b,map,only){const roots=only?only.map(k=>b[k]).filter(Boolean):[o]
   const mt=m.material.clone();mt.color.setHex(map[h]);if(mt.userData){mt.userData.own=1;/* SKINFIX-1220: the lighting pass (rimSweep) rebuilds toon materials from abKey, so it must name the new colour or the restyle reverts */if(mt.userData.abKey!=null)mt.userData.abKey=map[h]}m.material=mt})}
 // local box of a bone's own meshes (not its child bones)
 function lbox(b,k){const T=THREE,bone=b[k],bx=new T.Box3(),tmp=new T.Box3();if(!bone)return null;const bones=new Set(Object.values(b));
- const walk=(n,M)=>{for(const c of n.children){if(bones.has(c))continue;c.updateMatrix();const MM=M.clone().multiply(c.matrix);if(c.isMesh&&c.geometry){c.geometry.computeBoundingBox();tmp.copy(c.geometry.boundingBox).applyMatrix4(MM);bx.union(tmp)}walk(c,MM)}};
+ const walk=(n,M)=>{for(const c of n.children){if(bones.has(c))continue;c.updateMatrix();const MM=M.clone().multiply(c.matrix);if(c.isMesh&&c.geometry&&!c.userData.cover){c.geometry.computeBoundingBox();tmp.copy(c.geometry.boundingBox).applyMatrix4(MM);bx.union(tmp)}walk(c,MM)}};
  walk(bone,new T.Matrix4());return bx.isEmpty()?null:bx}
 const show=(b,k,v)=>{if(b[k])b[k].visible=v};
+// SAIBODY-1231: Saitama out of his hero suit: no cape, buckle or glove flares, sleeves down to the wrist and his own bare hands
+function saiPlain(K,b,sl,cuff){const T=THREE;show(b,'cape',false);show(b,'capeTop',false);for(const j of ['body','aRf','aLf','lLk','lRk'])for(const m of [...b[j].children]){if(!m.isMesh)continue;const p=m.userData.part;if(p==='gold'||p==='cuff'||j==='body'&&(p==='suit2'||p==='belt')){b[j].remove(m);continue}
+  if(p!=='glove'||!/^a/.test(j))continue;const g=m.geometry,A=g.attributes.position,ix=g.index.array,up=[],dn=[];for(let i=0;i<ix.length;i+=3)((A.getY(ix[i])+A.getY(ix[i+1])+A.getY(ix[i+2]))/3<-.232?dn:up).push(ix[i],ix[i+1],ix[i+2]);
+  for(const [l,c] of [[up,sl],[dn,0xf7dcc6]]){const h=new T.BufferGeometry();h.setAttribute('position',A.clone());h.setAttribute('normal',g.attributes.normal.clone());h.setIndex(l);const q=new T.Mesh(h,K.M(c));q.castShadow=q.receiveShadow=true;b[j].add(q)}b[j].remove(m);b[j].add(K.cyl(.05,.051,.03,cuff,0,-.228,0,20))}}
+// a piece of cloth lying on the front of his chest: at(u,v) gives x,y and the sheet is laid on the body's own surface, d out
+function onBody(K,b,at,nu,nv,d,col){const T=THREE,ms=b.body.children.filter(m=>m.isMesh&&m.userData.part==='suit').map(m=>new T.Mesh(m.geometry,new T.MeshBasicMaterial()));if(!ms.length)return null;const rc2=new T.Raycaster(),P=[],ix=[];let zl=.1;
+ for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const [x,y]=at(i/nu,j/nv);rc2.set(new T.Vector3(x,y,1),new T.Vector3(0,0,-1));const h=rc2.intersectObjects(ms)[0];if(h&&h.point.z>.02)zl=h.point.z;P.push(x,y,zl+d)}
+ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+nu+1;ix.push(a,c,a+1,a+1,c,c+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,K.M(col));m.material.side=2;m.receiveShadow=true;return m}
 // a long coat or cloak: a shell over the torso, short shells over the upper arms, and tails (back + two sides, open
 // front halves) hung from the hips as flaps. col = cloth, trim = edge band colour, hem = function(g,w,len) for a pattern
 function coat(K,b,col,o={}){const bx=o.bx||lbox(b,'body');if(!bx)return;const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3());
@@ -213,14 +221,12 @@ Object.assign(SK,{
    if(hb){const c=hb.getCenter(new THREE.Vector3());for(const [x,y,l,r] of [[-.075,-.02,.13,.3],[-.035,-.03,.11,.3]]){const sc=K.box(.014,l,.012,0x9a3a34,c.x+x,c.y+y,hb.max.z+.008);sc.rotation.z=r;b.head.add(sc)}}}),
  // Serious Mode: the serious face and a battle-torn cape
  saitama_serious:M('saitama',(K,o,b)=>{show(b,'ser',true);show(b,'calm',false);if(b.cape)b.cape.scale.y*=.82;
-  /* the cape torn ragged at the hem (strips of uneven length with gaps between), always stirring as if a wind blows past him */
-  const S=b.capeS&&b.capeS[2];if(S){for(const c of S.children)if(c.position.y<-.28)c.visible=false;for(const [x,l] of [[-.2,.1],[-.11,.05],[-.03,.13],[.07,.07],[.16,.11],[.23,.04]])S.add(K.box(.07,l,.022,0xf4f4f0,x,-.3-l/2+.01,0))}
+  /* the cape torn ragged at the hem, always stirring as if a wind blows past him */if(b.capeM)b.capeM.userData.rag=true;
   onIdle(b,(f,t)=>{f.flags.wind=Math.max(f.flags.wind||0,.25+.1*Math.sin(t*1.3))})}),
  // Casual Hoodie: his pink hoodie, dark track trousers and trainers, no cape
- saitama_hoodie:M('saitama',(K,o,b)=>{rc(o,b,{0xf4cc30:0xd24a8a,0xd2a41c:0xb03a74},['body','aR','aL']);rc(o,b,{0xf4cc30:0x34343e,0xd8282a:0xe8e8ec,0xa81c1e:0x34343e},['lL','lR','lLk','lRk','lLft','lRft']);
-   rc(o,b,{0xd8282a:0xf7dcc6},['aRf','aLf']);show(b,'cape',false);rc(o,b,{0x1c1c20:0xd24a8a},['body']);
-   /* the hood lying down behind his neck and the two white drawstrings */const bx=lbox(b,'body');if(bx){const c=bx.getCenter(new THREE.Vector3()),w=bx.max.x-bx.min.x;
-   b.body.add(K.box(w*.62,.13,.1,0xb03a74,c.x,bx.max.y-.04,bx.min.z-.05),K.box(w*.5,.05,.06,0xb03a74,c.x,bx.max.y+.01,bx.min.z-.02));for(const sd of [-1,1])b.body.add(K.box(.018,.16,.014,0xf4f4f0,c.x+sd*.05,bx.max.y-.1,bx.max.z+.014))}}),
+ saitama_hoodie:M('saitama',(K,o,b)=>{const P=0xd24a8a,PD=0xb03a74,TR=0x34343e;saiPlain(K,b,P,PD);rc(o,b,{0xf4cc30:P,0xd2a41c:PD,0x1c1c20:P,0xf8f8f4:PD,0xc4c8d0:PD},['body','aR','aL']);rc(o,b,{0xd8282a:0xe8e8ec,0x1c1c20:0xb8b8c0},['lLft','lRft']);rc(o,b,{0xf4cc30:TR,0xd8282a:TR},['lL','lR','lLk','lRk']);
+   /* the hood lying in folds behind his neck, the pouch and the two white drawstrings */const T=THREE,hood=new T.Mesh(new T.TorusGeometry(.098,.044,12,30,Math.PI*1.5),K.M(PD));hood.rotation.set(-Math.PI/2+.28,0,-Math.PI*.25);hood.position.set(0,.6,-.018);const bag=new T.Mesh(new T.SphereGeometry(.12,22,14),K.M(PD));bag.scale.set(1.3,.6,.3);bag.position.set(0,.545,-.112);bag.rotation.x=.12;b.body.add(hood,bag);
+   for(const sd of [-1,1]){const l=onBody(K,b,(u,v)=>[sd*(.046+.006*v)+(u-.5)*.013,.545-v*(sd>0?.15:.13)],2,8,.007,0xf4f4f0);l&&b.body.add(l)}const po=onBody(K,b,(u,v)=>[(u-.5)*(.17+.05*v),.27-v*.11],10,6,.012,PD);po&&b.body.add(po)}),
  // Palace Attire: the court lady's red robe and Jinshi's hairpin
  maomao_palace:M('maomao',(K,o,b)=>{rc(o,b,{0x9ccc98:0xc0392b,0xc8e8c0:0xf0d8c8,0x4e7468:0x8a2a24,0x3e6458:0x6a1e1a,0x2e4a44:0xd8a040});const hb=lbox(b,'head');if(hb)b.head.add(K.box(.04,.04,.24,0xd8b048,hb.max.x-.02,hb.max.y-.06,hb.min.z+.02),K.box(.07,.07,.07,0xe8e0f0,hb.max.x-.02,hb.max.y-.06,hb.min.z-.08));robeSleeves(K,b,0xc0392b,0xd8a040);sashBow(K,b,0xd8a040)}),
  // Verdigris House: the courtesan's violet robe, red lips and flowers in her hair
@@ -258,15 +264,17 @@ Object.assign(SK,{
  // ---------- PASS-S3-1213: Bazaar Pass Season 3 "Turning Points" ----------
  // Salaryman Saitama (anime ep 1 flashback): before he was a hero, with a full head of black hair, in a dark business
  // suit, white shirt and a dark tie; no cape, no gloves, black shoes
- saitama_salaryman:M('saitama',(K,o,b)=>{const SU=0x2a2e3a,SD=0x22252f;show(b,'cape',false);
-   rc(o,b,{0xf4cc30:SU,0xd2a41c:SD,0xf8f8f4:SU,0xc4c8d0:SD},['body','aR','aL']);rc(o,b,{0xf4cc30:SU,0xd8282a:SU,0xa81c1e:SD},['lL','lR','lLk','lRk']);rc(o,b,{0xd8282a:0x141418},['lLft','lRft']);
-   rc(o,b,{0xd8282a:SU},['aRf','aLf']);for(const k of ['aRf','aLf']){const hb=lbox(b,k);if(!hb)continue;const T=THREE,s=hb.getSize(new T.Vector3()),c=hb.getCenter(new T.Vector3());b[k].add(K.box(s.x+.012,.09,s.z+.012,0xf7dcc6,c.x,hb.min.y+.04,c.z))}
-   const bx=lbox(b,'body');if(bx){const T=THREE,c=bx.getCenter(new T.Vector3()),h=bx.max.y-bx.min.y,z=bx.max.z+.008;
-    b.body.add(K.box(.13,h*.42,.012,0xf4f4f0,c.x,bx.max.y-h*.21,z),K.box(.045,h*.36,.016,0x1c2440,c.x,bx.max.y-h*.22,z+.006),K.box(.06,.04,.018,0x1c2440,c.x,bx.max.y-.03,z+.008))}
-   const hd=lbox(b,'head');if(hd){const T=THREE,s=hd.getSize(new T.Vector3()),c=hd.getCenter(new T.Vector3()),HC=0x16161a;
-    /* short black hair: a cap over the crown, a fringe swept to one side, sides above the ears and the back of the head */
-    b.head.add(K.box(s.x+.03,.05,s.z+.03,HC,c.x,hd.max.y+.012,c.z),K.box(s.x+.04,.045,.05,HC,c.x+.01,hd.max.y-.005,hd.max.z),K.box(s.x*.4,.03,.04,HC,c.x-s.x*.25,hd.max.y-.035,hd.max.z+.005),
-     K.box(.03,s.y*.28,s.z*.55,HC,hd.min.x-.01,hd.max.y-s.y*.14,c.z-.04),K.box(.03,s.y*.28,s.z*.55,HC,hd.max.x+.01,hd.max.y-s.y*.14,c.z-.04),K.box(s.x+.03,s.y*.55,.035,HC,c.x,hd.max.y-s.y*.27,hd.min.z-.01))}}),
+ saitama_salaryman:M('saitama',(K,o,b)=>{const SU=0x2a2e3a,SD=0x22252f,HC=0x16161a,T=THREE;saiPlain(K,b,SU,SD);
+   rc(o,b,{0xf4cc30:SU,0xd2a41c:SD,0x1c1c20:SU,0xc4c8d0:0xf4f4f0},['body','aR','aL']);rc(o,b,{0xd8282a:0x141418},['lLft','lRft']);rc(o,b,{0xf4cc30:SU,0xd8282a:SU},['lL','lR','lLk','lRk']);
+   /* the shirt front between the lapels, the lapels and the tie, all lying on his chest */
+   for(const m of [onBody(K,b,(u,v)=>[(u-.5)*.15*(1-v)+0*v,.575-v*.25],10,12,.006,0xf4f4f0),onBody(K,b,(u,v)=>[(u-.5)*(.026+.022*v)*(v>.93?1-(v-.93)*9:1),.565-v*.235],3,14,.013,0x24305a),onBody(K,b,(u,v)=>[(u-.5)*(.044-.012*v),.582-v*.034],3,3,.02,0x24305a),
+    ...[-1,1].map(sd=>onBody(K,b,(u,v)=>[sd*(.07*(1-v)+u*(.012+.045*Math.sin(Math.min(1,v*1.5)*Math.PI*.72))*(1-v*.6)),.575-v*.26],4,14,.012,SD))])if(m)b.body.add(m);
+   /* short black hair: grown from the shape of his own skull, with a ragged fringe over the brow */
+   const sk=b.head.children.find(m=>m.isMesh&&m.userData.part==='skin');if(sk){const g=sk.geometry.index?sk.geometry.toNonIndexed():sk.geometry.clone(),A=g.attributes.position,Q=[],c=[0,.21,-.006],line=(x,y,z)=>y-(z>.03?.248:z>-.02?.2:.105)-(z>.03?.012*Math.sin(x*90):0);
+    for(let i=0;i<A.count;i+=3){let n=0;for(let k=0;k<3;k++)if(line(A.getX(i+k),A.getY(i+k),A.getZ(i+k))>0)n++;if(n<2)continue;for(let k=0;k<3;k++){const x=A.getX(i+k),y=A.getY(i+k),z=A.getZ(i+k),l=line(x,y,z),q=1+(l<.012?.02:.1+.022*Math.sin(Math.atan2(x,z)*11)*Math.min(1,l*12));Q.push(c[0]+(x-c[0])*q,c[1]+(y-c[1])*q+.004,c[2]+(z-c[2])*q)}}
+    const h=new T.BufferGeometry();h.setAttribute('position',new T.Float32BufferAttribute(Q,3));h.computeVertexNormals();const hm=new T.Mesh(h,K.M(HC));hm.material.side=2;hm.castShadow=true;b.head.add(hm);
+    for(let i=0;i<9;i++){const u=(i-4)/4,t=new T.Mesh(new T.ConeGeometry(.02,.085+.014*((i*5)%3),8),K.M(HC));t.scale.z=.45;t.position.set(u*.094,.246-.012*u*u,.112*Math.sqrt(1-u*u*.72)+.004);t.rotation.set(Math.PI-.12,u*.9,.22+u*.12,'YXZ');b.head.add(t)}
+    for(let i=0;i<7;i++){const a=i/7*6.28,t=new T.Mesh(new T.ConeGeometry(.03,.07,8),K.M(HC));t.position.set(Math.sin(a)*.05,.325,Math.cos(a)*.05-.01);t.rotation.set(Math.cos(a)*.95,0,-Math.sin(a)*.95);b.head.add(t)}}}),
  // Briggs Winter Coat (Brotherhood ep 33-34): a deep red-maroon winter parka with thick white fur on the collar and cuffs
  edward_briggs:M('edward',(K,o,b)=>{rc(o,b,{0xc0201e:0x8a2a3a,0x8a1414:0x5e1a28},['body','aR','aL','aRf','aLf']);
    const bx=lbox(b,'body');if(bx){const T=THREE,s=bx.getSize(new T.Vector3()),c=bx.getCenter(new T.Vector3()),FU=0xf4f2ec,y=bx.max.y+.01;

@@ -130,12 +130,16 @@ MV.chainsaw_man=(K,me,foe)=>{toCSM(K,me);const o0=me.o,f=fwd(K,me),sp=spotBy(K,m
 // Chainsaw Rip (the card: blood and black smoke, the saw buried in a devil): he lunges in and clamps his left hand on the
 // enemy's shoulder, sinks the right arm saw into its middle and drags it upward, leaning his weight into it while his
 // body shudders with the engine - blood and black smoke fountain out - then tears it free over his head
-MV.chainsaw_rip=(K,me,foe)=>{toCSM(K,me);const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.72);me.flags.hold=K.now()+1.95;rev(me,true);runTo(K,me,sp,.02,.24,1.65);
- swing(K,me,[[0,REST],[.16,{aL:-.9,aLz:.2,aLf:-.6,aR:.2,aRz:.3,aRf:-.6,lean:.35,crouch:.15}],[.28,{aL:-1.5,aLz:.2,aLf:-.4,aR:-.4,aRz:.25,aRf:-1.2,lean:.2,crouch:.18,lL:-.35,lR:.3}],[.42,{aL:-1.5,aLz:.2,aLf:-.4,aR:-1.15,aRz:-.1,aRf:-.2,lean:.32,crouch:.26,twist:-.2,lL:-.35,lR:.3},'out'],
+MV.chainsaw_rip=(K,me,foe)=>{toCSM(K,me);const X=S3.kit,o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.72);me.flags.hold=K.now()+1.95;rev(me,true);runTo(K,me,sp,.02,.24,1.65);
+ swing(K,me,[[0,REST],[.16,{aL:-.9,aLz:.2,aLf:-.6,aR:.2,aRz:.3,aRf:-.6,lean:.35,crouch:.15}],[.28,{aL:-1.5,aLz:.2,aLf:-.4,aR:-.4,aRz:.25,aRf:-1.2,lean:.2,crouch:.18,lL:-.35,lR:.3}],[.42,{aL:-1.5,aLz:.2,aLf:-.4,aR:-.95,aRz:-.1,aRf:-.2,lean:.36,crouch:.3,twist:-.2,lL:-.35,lR:.3},'out'],
   [1.1,{aL:-1.5,aLz:.2,aLf:-.65,aR:-2.05,aRz:-.1,aRf:-.3,lean:.12,crouch:.06,look:-.25,twist:-.05,lL:-.3,lR:.3}],[1.26,{aR:-2.75,aRz:.45,aRf:-.4,aL:-.5,aLz:-.3,lean:-.25,look:-.3,lL:0,lR:0},'out'],[1.65,REST]],{hold:.05,rate:28});
  K.flag(me,'touch',1.4);K.at(.24,()=>{if(me.o===o0)S3.reach(me,'aL',S3.grabAt(me,foe,'shoulder',null,'aL'),.95)});// the left hand clamps on the shoulder
- grind(K,me,.42,.68,.035);K.at(.4,()=>{if(me.o!==o0)return;K.flag(foe,'hold',.95);foe.vel.set(0,0,0);K.impact(.08,1.4)});
- K.at(.42,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const p=K.chest(foe).add(K.V(0,-.3+e.t*.6,0));if(Math.random()<.9)bloodBurst(K,p,2);if(Math.random()<.3){const s=fxBox(K,.12,.12,.12,0x2a2a2e,.7);s.position.copy(p);K.add(s,(e2)=>{s.position.y+=.03;s.scale.setScalar(1+e2.t*3);s.material.opacity=.7*(1-e2.t/.6);return e2.t<.6})}if(Math.random()<.4)K.impact(.02,.8);return e.t<.7}));
+ grind(K,me,.42,.68,.035);K.at(.4,()=>{if(me.o!==o0)return;K.flag(foe,'hold',.95);foe.vel.set(0,0,0);K.impact(.06,1.6)});
+ // the saw is buried in him and dragged up his body: the enemy shudders on it, blood sheets off the blade and pours down.
+ // (No hit-pause in here: one every few frames used to freeze the whole cut for two seconds.)
+ K.at(.42,()=>{const at=e=>K.chest(foe).add(K.V(0,-.35+e*.65,0)).addScaledVector(f,-.15),s=K.V(f.z,0,-f.x),x0=foe.o.position.x;let nx=0,i=0;
+  K.add(K.group(),(e)=>{if(me.o!==o0)return false;const p=at(e.t);foe.pose.twist=Math.sin(e.t*70)*.07;foe.pose.lean=-.12+Math.sin(e.t*55)*.05;while(e.t>=nx){nx+=.045;i++;const q=i%2?1:-1,a=p.clone(),b=p.clone().addScaledVector(s,q*(.5+Math.random()*.6)).addScaledVector(f,-.35-Math.random()*.5).add(K.V(0,.35+Math.random()*.6,0)),c=b.clone().addScaledVector(s,q*.35).add(K.V(0,-1.5,0));c.y=.05;X.sweep(K,[a,b,c],.05+Math.random()*.05,'rwater',[0x4a040a,0xb80c18,0xf04a4a],.2,.42);if(i%3===0)bloodBurst(K,p,3)}if(e.t>=.7){delete foe.pose.twist;delete foe.pose.lean}return e.t<.7});
+  for(let j=0;j<5;j++)K.at(.12+j*.12,()=>X.splat(K,foe.pos.clone().addScaledVector(f,-.4-Math.random()*.4).addScaledVector(s,(Math.random()-.5)*1.3),.35+Math.random()*.35,1.6-j*.12,0x8a0814));for(const t of [.2,.42,.62])K.at(t,()=>{K.s.shake=Math.max(K.s.shake||0,.9)})});
  K.at(1.25,()=>{if(me.o!==o0)return;K.impact(.14,2.4);bloodBurst(K,K.head(foe),16,f);K.knock(foe,1.8,.6,.5)});K.hop(me,me.home,1.45,.4,.5);K.at(1.95,()=>me.o===o0&&rev(me,false));return 1.25};
 
 // Hero of Hell (the card: Chainsaw Man soaked in blood, saws raised, his shirt in ribbons): all three saws scream at once;
@@ -153,9 +157,10 @@ MV.hero_of_hell=(K,me,foe)=>{toCSM(K,me);const o0=me.o,f=fwd(K,me),sp=spotBy(K,m
 // Blood Transfusion (the card: Denji flat on his back, blood dripping into his open mouth): he sways, tips his head right
 // back and a thin red stream falls from above straight into his open mouth; he gulps it down (his throat bobbing with
 // each swallow), colour coming back into him, and shakes himself straight
-MV.transfusion=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.75;swing(K,me,[[0,REST],[.15,{lean:.1,crouch:.08,look:.1,aR:-.1,aL:-.1}],[.35,{look:-.78,lean:-.26,aR:-.2,aRz:.35,aL:-.2,aLz:-.35,crouch:.05},'in'],[.6,{look:-.7,lean:-.24}],[.75,{look:-.8,lean:-.27}],[.95,{look:-.7,lean:-.24}],[1.1,{look:-.8,lean:-.27}],[1.32,{look:-.75,lean:-.25}],[1.45,{look:.15,lean:.08,aR:-.3,aRz:.5,aL:-.3,aLz:-.5}],[1.7,REST]],{hold:.05,rate:20});
+MV.transfusion=(K,me)=>{const o0=me.o;S3.kit.view(K,me,0,1.8);me.flags.hold=K.now()+1.8;swing(K,me,[[0,REST],[.15,{lean:.1,crouch:.08,look:.1,aR:-.1,aL:-.1}],[.35,{look:-.78,lean:-.26,aR:-.2,aRz:.35,aL:-.2,aLz:-.35,crouch:.05},'in'],[.6,{look:-.7,lean:-.24}],[.75,{look:-.8,lean:-.27}],[.95,{look:-.7,lean:-.24}],[1.1,{look:-.8,lean:-.27}],[1.32,{look:-.75,lean:-.25}],[1.45,{look:.1,lean:.05,aL:-.1}],[1.7,REST]],{hold:.05,rate:20});
  K.at(.38,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const m=me.b.head.localToWorld(K.V(0,.08,.12));for(let j=0;j<2;j++){const s=fxBox(K,.04,.16,.04,j?BLD:BLD2,.95);s.position.copy(m).add(K.V(0,1.6+Math.random()*.2,0));K.add(s,(e2)=>{s.position.y-=.09;if(s.position.y<m.y){return false}return true})}return e.t<.9}));
- healGlow(K,me,0xff8a8a,.5,.9,.3);return .6};
+ // he wipes his mouth on the back of his hand
+ K.at(1.3,()=>{if(me.o===o0)S3.reach(me,'aR',()=>S3.kit.onHead(K,me,.02,.07,.22),.3)});return .6};
 
 // Bread & Jam (the card: Denji's eyes going wide over a slice of toast): he pulls out a slice of toast thick with jam,
 // stares at it, and wolfs it down in three big bites - his head dipping into each bite and his jaw working - crumbs
@@ -442,19 +447,25 @@ F.beam={height:1.84,build:K=>{const G1=0x7a94a8,G2=0x5a7488,BLY=0xe8ecf0;const {
 MV.beam=(K,me,foe)=>{const f=fwd(K,me),ent=beside(K,me,foe,1.2),tgt=foe.pos.clone().addScaledVector(f,-.6),back=tgt.clone().addScaledVector(f,-1.6);const n=spawn(K,'beam',ent,1);n.rate=26;n.full=true;n.o.rotation.y=Math.atan2(tgt.x-ent.x,tgt.z-ent.z);
  const run=ent.clone().lerp(tgt,.16);const lq=liquid(K,ent,tgt,{w:3.6,life:3.4,pad:3.6});
  // two running steps, then the dive
- n.pose={aR:.5,aL:-.5,lL:-.5,lR:.5,lean:.3};K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.25);n.o.position.lerpVectors(ent,run,k);const w=Math.sin(e.t*24)*.6;n.pose.lL=w;n.pose.lR=-w;n.pose.aR=-w;n.pose.aL=w;return e.t<.25});
- K.at(.25,()=>{n.pose={aR:-2.9,aL:-2.9,aRz:-.25,aLz:.25,lean:.3,lL:.1,lR:.1};const a=run.clone(),d=run.clone().lerp(tgt,.12);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.3);n.o.position.lerpVectors(a,d,k);n.o.position.y=Math.sin(k*Math.PI)*.55-k*k*2.3;n.o.rotation.x=k*1.9;return e.t<.3})});
- K.at(.42,()=>splash(K,run.clone().lerp(tgt,.1),20,1,lq));
+ n.pose={aR:.5,aL:-.5,lL:-.5,lR:.5,lean:.3};K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.25);n.o.position.lerpVectors(ent,run,k);const w=Math.sin(e.t*24)*.6;n.pose.lL=w;n.pose.lR=-w;n.pose.aR=-w;n.pose.aL=w;return e.t<.17});
+ // the dive: arms out over his head, up in a low arc, tipping over as he goes, and in hands first; the feet go last
+ const yaw=Math.atan2(tgt.x-ent.x,tgt.z-ent.z),dv=K.V(Math.sin(yaw),0,Math.cos(yaw)),half=(n.h||1.7)*.5;
+ K.at(.17,()=>{n.pose={aR:-3.05,aL:-3.05,aRz:-.12,aLz:.12,lL:.05,lR:.05};n.o.rotation.order='YXZ';const a=run.clone().setY(half);K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.6),c=a.clone().addScaledVector(dv,1.75*k);c.y=half+3.3*k-5.6*k*k;
+   const p=k<.3?lerp(.25,1.1,ease(k/.3)):lerp(1.1,2.85,ease((k-.3)/.5));n.o.rotation.set(p,yaw,0);const up=K.V(0,1,0).applyQuaternion(n.o.quaternion);n.o.position.copy(c).addScaledVector(up,-half);if(k>=1)n.o.visible=false;return k<1})});
+ // a round of deep blue water opens where he goes in, and again where the shark goes home
+ const pool=(p,t0,life,r)=>K.at(t0,()=>{const T=K.T,g=K.group(),dsk=(q,c,o,y)=>{const m=S3.kit.mesh(new T.CircleGeometry(q,40),K.BM(c,o));m.material.depthWrite=false;m.rotation.x=-Math.PI/2;m.position.y=y;m.renderOrder=1;return m},a=dsk(r,0x9fdcf6,.85,.06),b=dsk(r*.93,0x1f6fb4,.92,.068),c=dsk(r*.62,0x17558f,.9,.076);g.add(a,b,c);g.position.copy(p).setY(0);K.add(g,e=>{const k=e.t<.18?ease(e.t/.18):e.t>life-.3?Math.max(.01,1-ease((e.t-life+.3)/.3)):1,w=1+Math.sin(e.t*16)*.03;g.scale.set(k*w+.001,1,k/w+.001);c.scale.setScalar(1+Math.sin(e.t*12)*.12);return e.t<life})});
+ pool(run.clone().addScaledVector(dv,1.55),.2,1.0,.95);pool(foe.pos.clone().addScaledVector(f,2.1),1.62,1.15,1.35);
+ K.at(.58,()=>splash(K,run.clone().addScaledVector(dv,1.55),22,1.1,lq));
  // the fin running across the surface: it drags the water down as it goes (the wave field makes the wake)
- const fin=K.group(fxBox(K,.07,.42,.36,0x5a7488,1));const f0=run.clone().lerp(tgt,.14),f1=tgt.clone().addScaledVector(f,-.5);
- K.at(.5,()=>{n.o.visible=false;fin.position.copy(f0).setY(.15);K.add(fin,(e)=>{const k=clamp01(e.t/.5);fin.position.lerpVectors(f0,f1,ease(k)).setY(.15+Math.sin(e.t*20)*.02);fin.lookAt(f1.clone().setY(.15));if(lq.parent){lq.userData.poke(fin.position,.035,.2)}if(Math.random()<.8){const s=fxBox(K,.05,.05,.05,0xf4f8fc,.9);const v=K.V((Math.random()-.5)*1.2,1.2+Math.random(),(Math.random()-.5)*1.2).addScaledVector(f,.8);s.position.copy(fin.position).addScaledVector(f,.18).setY(.12);K.add(s,(e2,dt)=>{dt=dt||.016;v.y-=9.8*dt;s.position.addScaledVector(v,dt);return s.position.y>.07})}return k<1})});
+ const fin=K.group(fxBox(K,.07,.42,.36,0x5a7488,1));const f0=run.clone().addScaledVector(dv,1.7),f1=tgt.clone().addScaledVector(f,-.5);
+ K.at(.72,()=>{fin.position.copy(f0).setY(.15);K.add(fin,(e)=>{const k=clamp01(e.t/.32);fin.position.lerpVectors(f0,f1,ease(k)).setY(.15+Math.sin(e.t*20)*.02);fin.lookAt(f1.clone().setY(.15));if(lq.parent){lq.userData.poke(fin.position,.035,.2)}if(Math.random()<.8){const s=fxBox(K,.05,.05,.05,0xf4f8fc,.9);const v=K.V((Math.random()-.5)*1.2,1.2+Math.random(),(Math.random()-.5)*1.2).addScaledVector(f,.8);s.position.copy(fin.position).addScaledVector(f,.18).setY(.12);K.add(s,(e2,dt)=>{dt=dt||.016;v.y-=9.8*dt;s.position.addScaledVector(v,dt);return s.position.y>.07})}return k<1})});
  // the burst: up out of the water under the enemy, jaws wide, the bite
- K.at(1.0,()=>{if(!n.o.parent)return;n.o.visible=true;n.o.rotation.x=0;n.o.position.copy(tgt).setY(-1.6);face(n,K.chest(foe));n.pose={aR:-.4,aRz:.6,aL:-.4,aLz:-.6,lean:-.1,look:-.35};splash(K,tgt,26,1.4,lq);
+ // (he bites as the whole shark, drawn in pictured.js: his man-shaped body stays out of sight until he is gone)
+ K.at(1.0,()=>{if(!n.o.parent)return;n.o.rotation.order='XYZ';n.o.rotation.set(0,0,0);n.o.position.copy(tgt).setY(-1.6);face(n,K.chest(foe));n.pose={aR:-.4,aRz:.6,aL:-.4,aLz:-.6,lean:-.1,look:-.35};splash(K,tgt,26,1.4,lq);
   K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.2);n.o.position.y=-1.6+ease(k)*1.85;if(n.b.jaw)n.b.jaw.rotation.x=e.t<.2?.75*k:Math.max(0,.75-(e.t-.2)*9);return e.t<.35})});
  K.at(1.2,()=>{const p=K.chest(foe);K.impact(.12,2.2);bloodBurst(K,p,10,f);K.knock(foe,.3,1.0,.6)});
- // the leap back over and the dive home: a smooth arc, head first, a second splash where he goes in
- K.at(1.4,()=>{if(!n.o.parent)return;const a=n.o.position.clone();n.pose={aR:-2.9,aL:-2.9,aRz:-.25,aLz:.25,lean:.2,lL:.1,lR:.1};n.o.rotation.y=Math.atan2(back.x-a.x,back.z-a.z);
-  K.add(K.group(),(e)=>{if(!n.o.parent)return false;const k=clamp01(e.t/.55);n.o.position.lerpVectors(a,back,k);n.o.position.y=a.y+Math.sin(k*Math.PI)*1.0-k*k*2.6;n.o.rotation.x=-.4+k*2.2;if(k>=1){n.o.parent.remove(n.o)}return k<1});K.at(.42,()=>splash(K,back,18,1,lq))});return 1.2};
+ // the shark drawn in pictured.js leaps on over and dives; the hidden man-shaped body is taken away here
+ K.at(1.4,()=>{if(n.o.parent)n.o.parent.remove(n.o)});K.at(2.12,()=>splash(K,foe.pos.clone().addScaledVector(f,2.1),26,1.4,lq));return 1.2};
 
 // Kobeni: small, dark brown hair in a short ponytail with red hairclips, big frightened eyes, black suit; when cornered
 // she moves faster than anyone

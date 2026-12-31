@@ -325,12 +325,20 @@ MV.alphonse=(K,me,foe)=>{const f=fwd(K,me),spot=me.pos.clone().addScaledVector(f
 // Philosopher's Stone (Brotherhood: a blood-red stone of human souls; it amplifies alchemy with red lightning and has a
 // terrible cost): a red stone appears in Ed's open palm, pulses, and red lightning crawls over him; he flinches at
 // the cost, then the stone's power runs into his alchemy and fades
-MV.stone=(K,me)=>{const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRz:-.2,aRf:-.7,look:-.15,aL:-.2}],[.5,{aR:-1.2,aRf:-.7,look:-.15}],[.6,{crouch:.18,lean:-.1,aL:-.8,aLz:.6,aLf:-1.4,look:-.3}],[1.0,{crouch:.18,aL:-.8,aLf:-1.4}],[1.3,UP]],{hold:.05,rate:16});
- const st=K.group();const m=new K.T.Mesh(new K.T.OctahedronGeometry(.1,0),K.BM(PSTONE,1));m.castShadow=false;const gl=K.glow(.2,0xff2a3a,.5);gl.castShadow=false;st.add(m,gl);
- K.at(.15,()=>K.add(st,(e)=>{if(me.o!==o0)return false;st.position.copy(K.hand(me,'aR',.06)).add(K.V(0,.12+Math.sin(e.t*6)*.03,0));m.rotation.y+=.08;const s=Math.min(1,e.t/.2)*(1+Math.sin(e.t*12)*.1)*(e.t>1.05?Math.max(.01,1-(e.t-1.05)/.2):1);st.scale.setScalar(s);return e.t<1.25}));
- for(let i=0;i<7;i++)K.at(.45+i*.08,()=>{if(me.o!==o0)return;const a=st.position.clone(),b=K.chest(me).add(K.V((Math.random()-.5)*.5,(Math.random()-.3)*.9,(Math.random()-.5)*.3));const g=bolt(K,a,b,0xff2a3a,4,.035);K.add(g,(e)=>{g.visible=Math.sin(e.t*80)>-.2;return e.t<.12})});
- K.at(.6,()=>{K.flatRing(me.pos.clone().setY(.1),0xff2a3a,1.0,.35,.5);K.impact(.03,.6)});
- K.lamp(0xff2a3a,(e)=>e.t<1.4&&[K.chest(me),e.t<.3?e.t/.3*.5:e.t<1.1?.5+Math.sin(e.t*10)*.12:Math.max(0,.5-(e.t-1.1)*2)],.55);return 0};
+MV.stone=(K,me)=>{const o0=me.o,X=S3.kit;X.view(K,me,0,2.15);me.flags.hold=K.now()+2.15;swing(K,me,[[0,{aR:-1.75,aRz:-.12,aRf:-.75,look:-.12,aL:-.2}],[.5,{aR:-1.75,aRf:-.75,look:-.12}],[.6,{aR:-1.75,aRz:-.12,aRf:-.75,crouch:.1,lean:-.06,aL:-.6,aLz:-.4,aLf:-1.0,look:-.2}],[1.6,{aR:-1.75,aRz:-.12,aRf:-.75,crouch:.1,aL:-.6,aLf:-1.0}],[1.82,UP]],{hold:.05,rate:16});
+ // the stone itself, held up where it can be seen: a smooth blood-red lozenge, darker at the rim, lit from inside
+ const g=K.group(),m=K.ell(.3,.105,.12,0xc40c22),hi=X.mesh(new K.T.SphereGeometry(1,16,10),K.BM(0xffe0e4,.9));m.castShadow=false;hi.scale.set(.085,.014,.012);hi.position.set(-.09,.055,.09);{const c=X.mesh(new K.T.SphereGeometry(1,20,12),K.BM(0xff4458,.55));c.scale.set(.2,.05,.125);c.position.y=-.03;g.add(c)}g.add(m,hi);
+ K.at(.12,()=>K.add(g,(e)=>{if(me.o!==o0)return false;g.position.copy(K.hand(me,'aR',.08)).add(K.V(0,.2+Math.sin(e.t*5)*.02,0));g.rotation.set(0,X.yaw(),-.5);g.scale.setScalar(Math.max(.01,Math.min(1,e.t/.18))*(e.t>1.42?Math.max(.01,1-(e.t-1.42)/.14):1));return e.t<1.57}));
+ K.at(.14,()=>X.halo(K,()=>X.off(g.position,-.1),.75,1.45,0xff1a34,{o:.85}));
+ // red alchemic lightning: it bursts off the stone in every direction at random, leaps in out of the empty air round him,
+ // runs down his arm and licks up off the floor
+ const fork=(a,c,w,life)=>{const q=bolt(K,a,c,Math.random()<.3?0xff6a7a:0xff1c30,6,w),z=Math.random()*9;K.add(q,(e)=>{q.visible=Math.sin(e.t*85+z)>-.45;return e.t<life})};
+ for(let i=0;i<62;i++)K.at(.26+i*.02+Math.random()*.03,()=>{if(me.o!==o0)return;const a=g.position.clone(),m=i%6,u=Math.random()*6.283,v=Math.random()*2-1,q=Math.sqrt(1-v*v),d=K.V(Math.cos(u)*q,v,Math.sin(u)*q);
+  if(m<3){const e=a.clone().addScaledVector(d,.6+Math.random()*1.0);e.y=Math.max(.05,e.y);fork(a,e,.045+Math.random()*.03,.12+Math.random()*.1);if(Math.random()<.6)fork(e,e.clone().add(K.V(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(.7)),.03,.09)}
+  else if(m===3)fork(K.chest(me).addScaledVector(d,1.3+Math.random()*.5).setY(.3+Math.random()*2),a,.055,.13);
+  else if(m===4)fork(a,K.chest(me).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.7,0)),.045,.14);
+  else{const r=.7+Math.random()*.8,p=me.pos.clone().add(K.V(Math.cos(u)*r,.05,Math.sin(u)*r));fork(p,p.clone().add(K.V((Math.random()-.5)*.6,.6+Math.random()*.7,(Math.random()-.5)*.6)),.05,.13)}});
+ K.lamp(0xff2a3a,(e)=>e.t<1.6&&[K.chest(me),e.t<.3?e.t/.3*.6:e.t<1.3?.6+Math.sin(e.t*10)*.12:Math.max(0,.6-(e.t-1.3)*2)],.6);return 0};
 // Equivalent Exchange (the first law of alchemy: to obtain, something of equal value must be lost): Ed spreads his
 // hands; on his left a heap of rubble comes apart into blue motes, they stream over him, and on his right they build
 // into a neat stone column of exactly the same bulk
@@ -347,14 +355,24 @@ MV.exchange=(K,me)=>{S3.tj.body(K,me,[[.3,{crouch:.2,lean:.2,lL:-.12,lR:.12}],[1
 // State Alchemist Watch (Brotherhood: the silver pocket watch with the Amestris dragon on the lid, an amplifier and
 // proof of rank): he draws the watch from his belt on its chain, flips the lid open with his thumb; a glint, and a
 // clock face of light spins up round his feet, its hand sweeping round fast
-MV.watch=(K,me)=>{S3.tj.body(K,me,[[.2,{lean:.1,crouch:.03}],[1.1,{lean:.1,crouch:.03}],[1.4,{}]]);const o0=me.o;swing(K,me,[[0,{aR:-.3,aRz:-.2,aRf:-1.2}],[.2,{aR:-.9,aRz:-.3,aRf:-1.5,look:-.2}],[1.1,{aR:-.9,aRf:-1.5,look:-.2}],[1.3,UP]],{hold:.05,rate:16});
- const w=K.group();const disc=K.cyl(.13,.13,.05,0xdfe4ec,0,0,0,14);disc.rotation.x=Math.PI/2;const lid=K.group();const ld=K.cyl(.13,.13,.025,0xc8ccd4,0,.13,0,14);ld.rotation.x=Math.PI/2;lid.add(ld);lid.position.y=0;w.add(disc,lid);
- const face=K.cyl(.11,.11,.012,0xf6f4ea,0,0,.022,14);face.rotation.x=Math.PI/2;w.add(face);w.children.forEach(m=>m.castShadow=false);
- K.at(.12,()=>K.add(w,(e)=>{if(me.o!==o0)return false;w.position.copy(K.hand(me,'aR',.05));w.lookAt(K.s.cam.position);lid.rotation.x=-ease(clamp01((e.t-.25)/.15))*1.9;return e.t<1.15}));
- K.at(.42,()=>{const g=K.glow(.12,0xffffff,.9);g.castShadow=false;g.position.copy(K.hand(me,'aR',.1));K.add(g,(e)=>{g.scale.setScalar(1+e.t*4);g.material.opacity=.9*(1-e.t/.25);return e.t<.25})});
- const cf=K.group();const ringm=new K.T.Mesh(new K.T.RingGeometry(.72,.8,40),K.BM(0xe8ecf4,.8));ringm.rotation.x=-Math.PI/2;cf.add(ringm);for(let i=0;i<12;i++){const t=fxBox(K,.04,.012,.14,0xe8ecf4,.85),a=i/12*Math.PI*2;t.position.set(Math.cos(a)*.64,0,Math.sin(a)*.64);t.rotation.y=-a+Math.PI/2;cf.add(t)}
- const hand=fxBox(K,.06,.012,.55,0xffffff,.95);hand.position.z=.27;const hp=K.group(hand);cf.add(hp);
- K.at(.5,()=>K.add(cf,(e)=>{cf.position.copy(me.pos).setY(.08);hp.rotation.y=-e.t*14;const o=e.t<.15?e.t/.15:e.t>.75?Math.max(0,1-(e.t-.75)/.25):1;cf.traverse(m=>{if(m.material)m.material.opacity=.85*o});cf.scale.setScalar(.6+Math.min(1,e.t/.15)*.4);return e.t<1}));return 0};
+MV.watch=(K,me)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,2.95);me.flags.hold=K.now()+2.95;S3.tj.body(K,me,[[.2,{lean:-.04}],[2.3,{lean:-.04}],[2.5,{}]]);swing(K,me,[[0,{aR:-.3,aRz:-.2,aRf:-1.2}],[.22,{aR:-1.55,aRz:-.18,aRf:-.55,look:-.05}],[2.3,{aR:-1.55,aRf:-.55,look:-.05}],[2.52,UP]],{hold:.05,rate:16});
+ // the silver State Alchemist watch, held out on its chain: the crest on the lid (a rampant beast over the six-pointed
+ // star, laurels round the foot), then the lid springs open on the plain white dial
+ const crest=X.paint(.5,.5,300,(c,W)=>{const g=c.createRadialGradient(110,90,10,150,150,150);g.addColorStop(0,'#f4f7fb');g.addColorStop(.6,'#b9c2cf');g.addColorStop(1,'#7f8997');c.fillStyle=g;c.beginPath();c.arc(150,150,148,0,7);c.fill();c.strokeStyle='#5d6673';c.lineWidth=6;c.beginPath();c.arc(150,150,134,0,7);c.stroke();
+  c.strokeStyle='#6b7583';c.lineWidth=7;for(const r of [0,Math.PI]){c.beginPath();for(let i=0;i<3;i++){const a=r-Math.PI/2+i*2.0944;c[i?'lineTo':'moveTo'](150+Math.cos(a)*92,158+Math.sin(a)*92)}c.closePath();c.stroke()}
+  c.strokeStyle='#4c5561';c.fillStyle='#4c5561';for(const s of [-1,1])for(let i=0;i<7;i++){const a=Math.PI/2-s*(.16+i*.19);c.save();c.translate(150+Math.cos(a)*116,150+Math.sin(a)*116);c.rotate(a+s*.6);c.beginPath();c.ellipse(0,0,6,14,0,0,7);c.fill();c.restore()}
+  c.fillStyle='#363e49';c.strokeStyle='#eef2f7';c.lineWidth=4;c.lineJoin='round';const P=(L)=>{c.beginPath();L.forEach((p,i)=>c[i?'lineTo':'moveTo'](p[0],p[1]));c.closePath();c.fill();c.stroke()};
+  P([[172,112],[214,66],[222,104],[238,96],[230,132],[244,134],[204,166],[178,150]]);
+  P([[108,66],[118,44],[128,62],[146,58],[160,74],[158,96],[178,120],[186,152],[178,186],[196,206],[190,232],[168,234],[172,214],[150,198],[132,212],[136,232],[112,234],[116,204],[132,180],[126,158],[98,170],[86,160],[118,140],[96,140],[88,126],[122,120],[128,104],[104,104],[84,92],[86,80]]);
+  c.lineWidth=9;c.strokeStyle='#363e49';c.beginPath();c.moveTo(182,190);c.bezierCurveTo(232,206,224,150,206,184);c.stroke();c.fillStyle='#eef2f7';c.beginPath();c.arc(120,76,5,0,7);c.fill()});
+ const dial=X.paint(.44,.44,220,(c)=>{c.fillStyle='#f8f7f0';c.beginPath();c.arc(110,110,108,0,7);c.fill();c.strokeStyle='#2a2a30';c.lineWidth=5;c.beginPath();c.arc(110,110,100,0,7);c.stroke();for(let i=0;i<12;i++){const a=i/12*6.283;c.lineWidth=i%3?5:10;c.beginPath();c.moveTo(110+Math.cos(a)*76,110+Math.sin(a)*76);c.lineTo(110+Math.cos(a)*92,110+Math.sin(a)*92);c.stroke()}c.lineCap='round';c.lineWidth=9;c.beginPath();c.moveTo(110,110);c.lineTo(72,74);c.stroke();c.lineWidth=6;c.beginPath();c.moveTo(110,110);c.lineTo(142,46);c.stroke()});
+ // the inside of the lid: the day he burned his home down, scratched into the silver with a knife point
+ const carved=X.paint(.5,.5,420,(c,W)=>{const g=c.createLinearGradient(0,0,W,W);g.addColorStop(0,'#e9eef4');g.addColorStop(.55,'#c3ccd8');g.addColorStop(1,'#98a3b2');c.fillStyle=g;c.beginPath();c.arc(210,210,207,0,7);c.fill();c.strokeStyle='#78828f';c.lineWidth=8;c.beginPath();c.arc(210,210,190,0,7);c.stroke();
+  c.textAlign='center';c.textBaseline='middle';const cut=(t,y,s,r)=>{c.save();c.translate(210,y);c.rotate(r);c.font=`italic 700 ${s}px "Segoe Print","Bradley Hand","Comic Sans MS",cursive,serif`;c.lineJoin='round';c.strokeStyle='#ffffff';c.lineWidth=5;c.strokeText(t,3,4,340);c.fillStyle=c.strokeStyle='#1d232c';c.lineWidth=3;c.strokeText(t,0,0,340);c.fillText(t,0,0,340);c.restore()};cut("Don't forget",160,66,-.04);cut('3. Oct. 11',258,76,-.02)});
+ const w=K.group(),cs=K.cyl(.265,.265,.06,0xb4bdc9,0,0,0,30);cs.rotation.x=Math.PI/2;dial.position.z=.034;const lid=K.group(),lp=K.cyl(.265,.265,.025,0xc6ced9,0,-.265,0,30);lp.rotation.x=Math.PI/2;crest.position.set(0,-.265,.016);carved.rotation.x=Math.PI;carved.position.set(0,-.265,-.016);lid.add(lp,crest,carved);lid.position.set(0,.265,.05);const knob=K.cyl(.05,.05,.09,0xc6ced9,0,.31,0,10),ring=new K.T.Mesh(new K.T.TorusGeometry(.06,.016,8,18),K.M(0xc6ced9));ring.position.y=.4;w.add(cs,dial,lid,knob,ring);
+ for(let i=0;i<9;i++){const l=new K.T.Mesh(new K.T.TorusGeometry(.03,.011,6,12),K.M(0xb4bdc9));l.position.set(.03+i*.012,.47+Math.sin(i/8*Math.PI)*.12-(i>5?(i-5)*.05:0),0);l.position.x+=i*.03;l.rotation.y=i%2?Math.PI/2:0;w.add(l)}w.traverse(m=>{if(m.isMesh)m.castShadow=false});
+ K.at(.12,()=>K.add(w,(e)=>{if(me.o!==o0)return false;w.position.copy(K.hand(me,'aR',.05)).addScaledVector(X.toCam(),.16).add(K.V(0,.05,0));w.quaternion.copy(K.s.cam.quaternion);w.rotateZ(Math.sin(e.t*3)*.05);lid.rotation.x=-ease(clamp01((e.t-.7)/.16))*2.85;const big=ease(clamp01((e.t-.7)/.25));w.position.y-=.3*big;w.position.addScaledVector(K.V(Math.cos(X.yaw()),0,-Math.sin(X.yaw())),.3*big);w.scale.setScalar((1.3+.5*big)*(e.t<.16?Math.max(.01,e.t/.16):e.t>2.2?Math.max(.01,1-(e.t-2.2)/.14):1));return e.t<2.34}));
+ for(const t of [.4])K.at(t,()=>me.o===o0&&X.glint(K,()=>w.position.clone().addScaledVector(K.V(-.14,.16,.1).applyQuaternion(w.quaternion),1),.2,.4,[0xc8d8f0,0xffffff,0xffffff],{n:4}));return 0};
 // Riza Hawkeye (Brotherhood: the Hawk's Eye, a sharpshooter who fires from far back): she takes a firing stance well
 // behind Ed, rifle at her shoulder, one shot, the round streaks straight into the enemy, the casing spins away
 MV.riza=(K,me,foe)=>{const f=fwd(K,me),spot=me.pos.clone().addScaledVector(f,-1.3).addScaledVector(K.V(1,0,0),1.0),ent=spot.clone().add(K.V(2.2,0,0));const n=spawn(K,'riza',ent,K.toward(me));enterRun(K,n,ent,spot,0,.38);
@@ -428,11 +446,13 @@ MV.ling=(K,me,foe)=>{const f=fwd(K,me),r=K.V(1,0,0),spot=spotBy(K,me,foe,1.0,.25
 // claps, slams both palms down, and a ring of blue alchemy rushes out under Ed; stone pillars spring up round him in a
 // circle and sink again, a lesson at full speed
 MV.izumi=(K,me)=>{const f=fwd(K,me),r=K.V(1,0,0),spot=me.pos.clone().addScaledVector(r,1.0).addScaledVector(f,-.3),ent=spot.clone().add(K.V(2.4,0,0));const n=spawn(K,'izumi',ent,K.toward(me));enterRun(K,n,ent,spot,0,.36);
- K.at(.38,()=>{face(n,me.pos);n.rate=24;n.pose={aR:-1.2,aRz:-.5,aRf:-1.1,aL:-1.2,aLz:.5,aLf:-1.1}});K.at(.45,()=>zap(K,K.hand(nf(n),'aR').lerp(K.hand(nf(n),'aL'),.5),.2,3));
+ K.at(.38,()=>{face(n,me.pos.clone().addScaledVector(f,1.25));n.rate=24;n.pose={aR:-1.2,aRz:-.5,aRf:-1.1,aL:-1.2,aLz:.5,aLf:-1.1}});K.at(.45,()=>{const p=K.hand(nf(n),'aR').lerp(K.hand(nf(n),'aL'),.5);zap(K,p,.3,5);S3.kit.halo(K,p,.5,.35,0x5ab4ff,{o:.9})});
  K.at(.55,()=>{n.pose={crouch:.5,lean:.6,aR:-.75,aRf:-.25,aL:-.75,aLf:-.25,look:-.25}});
- K.at(.68,()=>{const c=n.o.position.clone().setY(.08);const rg=new K.T.Mesh(new K.T.RingGeometry(.9,1,40),K.BM(ALC,.8));rg.rotation.x=-Math.PI/2;rg.castShadow=false;K.add(rg,(e)=>{rg.position.copy(c).lerp(me.pos.clone().setY(.08),clamp01(e.t/.25));rg.scale.setScalar(.2+clamp01(e.t/.25)*.9);rg.material.opacity=.8*(1-clamp01((e.t-.3)/.2));return e.t<.5});zap(K,c,.4,4)});
- for(let i=0;i<6;i++){const a=i/6*Math.PI*2,p=me.pos.clone().add(K.V(Math.cos(a)*.95,0,Math.sin(a)*.95));const pl=stoneBox(K,.26,.9+(i%2)*.25,.26,i%2?STONE:STONED);rise(K,pl,p,.88+i*.03,.15,.55,.25)}
- K.at(1.1,()=>{K.impact(.03,.7);K.dust(me.pos,6,.25,0xa09888,1)});K.at(1.35,()=>{n.pose={aR:-.3,aRz:.6,aRf:-1.6,aL:-.3,aLz:-.6,aLf:-1.6}});S3.ex(K,n,me,1.6,'walk',{pre:'hips',speed:3.2});return 0};
+ // the floor answers: a wall of square stone pillars shoots up across the front, taller than they are
+ const c0=me.pos.clone().addScaledVector(f,1.25),s=K.V(f.z,0,-f.x);
+ K.at(.66,()=>{zap(K,n.o.position.clone().setY(.1),.5,5);const a=n.o.position.clone().setY(.08);for(let i=0;i<7;i++)K.at(i*.035,()=>{const p=c0.clone().addScaledVector(s,(i-3)*.42);const g=bolt(K,a,p.clone().setY(.1),ALC,7,.05);K.add(g,e=>e.t<.12);zap(K,p.clone().setY(.2),.6,3)});S3.kit.halo(K,c0.clone().setY(.4),2.2,.8,0x3a94ff,{o:.7});K.impact(.05,1.2)});
+ for(let i=0;i<7;i++){const p=c0.clone().addScaledVector(s,(i-3)*.42).addScaledVector(f,-.1*Math.abs(i-3)*.6);const h=[1.05,1.45,1.8,2.1,1.7,1.5,1.0][i],pl=stoneBox(K,.38,h,.38,i%2?STONE:STONED);pl.rotation.y=Math.atan2(f.x,f.z);rise(K,pl,p,.7+Math.abs(i-3)*.04,.14,1.0,.25)}
+ K.at(.86,()=>{K.impact(.06,1.8);for(const i of [-2,0,2])K.dust(c0.clone().addScaledVector(s,i*.45),5,.28,0xa09888,1)});K.at(1.3,()=>{n.pose={}});S3.ex(K,n,me,1.5,'run',{dir:K.V(1,0,.25),speed:6.5,dist:6.5});return 0};
 // Winry's Wrench (Brotherhood: Winry, Ed's automail mechanic, never without her big wrench): she hurries in, sets the
 // wrench to the bolt at Ed's automail shoulder and cranks it round, sparks and a fresh shine; Ed rolls the arm, good
 // as new

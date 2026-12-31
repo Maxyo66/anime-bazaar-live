@@ -64,37 +64,12 @@ G.war=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x3a2430);K.sun(0xffe4d0,.95,[-5
 // Perfect Susanoo (wiki: the Susanoo grows from ribs to skeleton to an armoured warrior; Madara's is blue, with a
 // long-nosed tengu face, and wields swords): blue chakra ribs curl up round him, then the armoured giant forms over
 // them, its long-nosed face and great sword raised; it stands guard, then fades
-function susanoo(K){const T=K.T,g=K.group(),P={};const mat=(o)=>{const m=K.BM(SUS,o);m.depthWrite=false;return m};
- P.ribs=K.group();for(let i=0;i<6;i++){const r=new T.Mesh(new T.TorusGeometry(.55,.06,4,14,Math.PI*1.3),mat(.7));r.rotation.set(Math.PI/2,0,-Math.PI*.65);r.position.y=.6+i*.18;r.scale.setScalar(1-i*.05);P.ribs.add(r)}g.add(P.ribs);
- P.body=K.group();const bx=(w,h,d,x,y,z,o=.45)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat(o));m.position.set(x,y,z);P.body.add(m);return m};
- bx(1.6,1.6,1.0,0,1.9,0);bx(1.9,.4,1.2,0,2.7,0,.5);bx(.9,.8,.8,0,3.2,.05,.5);bx(.12,.12,.6,0,3.15,.65,.7);bx(.2,.5,.12,0,3.7,.25,.6);
- for(const s of [-1,1]){bx(.5,1.3,.5,s*1.15,2.0,.1);bx(.7,.5,.7,s*1.0,2.75,0,.5);bx(.14,.06,.02,s*.18,3.25,.46,.95).material.color.setHex(0xffffff)}
- P.sword=K.group();const sb=new T.Mesh(new T.BoxGeometry(.18,2.6,.06),mat(.75));sb.position.y=1.3;P.sword.add(sb);P.sword.position.set(1.15,1.4,.4);P.sword.rotation.x=-.4;P.body.add(P.sword);g.add(P.body);
- g.userData.P=P;return g}
-MV.susanoo=(K,me,foe)=>{const tw=K.toward(me),o0=me.o;const su=susanoo(K);su.position.copy(me.pos);su.rotation.y=tw>0?0:Math.PI;
- hold(K,me,{aR:-.6,aRz:-.3,aRf:-.8,aL:-.3,aLz:.2,look:.1,crouch:.05},1.6);
- const P=su.userData.P;P.body.scale.setScalar(.01);P.ribs.children.forEach(r=>r.scale.setScalar(.01));
- K.add(su,(e)=>{su.position.copy(me.pos);P.ribs.children.forEach((r,i)=>{const k=clamp01((e.t-i*.06)/.2);r.scale.setScalar(Math.max(.01,k*(1-i*.05)))});
-  const k=clamp01((e.t-.45)/.35);P.body.scale.setScalar(Math.max(.01,ease(k)));P.sword.rotation.x=-.4-Math.sin(clamp01((e.t-.8)/.4)*Math.PI)*.8;
-  const f=e.t>1.6?Math.max(0,1-(e.t-1.6)/.4):1;su.traverse(m=>{if(m.isMesh){if(m.userData.o0==null)m.userData.o0=m.material.opacity;m.material.opacity=m.userData.o0*f}});return e.t<2});
+MV.susanoo=(K,me,foe)=>{hold(K,me,{aR:-.6,aRz:-.3,aRf:-.8,aL:-.3,aLz:.2,look:.1,crouch:.05},2);// the giant itself: stage/spiritforms.js
  K.lamp(SUS,(e)=>e.t<2&&[me.pos.clone().add(K.V(0,2,0)),e.t<.5?e.t/.5*.7:e.t<1.6?.8:Math.max(0,.8-(e.t-1.6)*2)],1.3);return 0};
 // Majestic Destroyer Flame (wiki: a fire technique that blows out a vast wall of flame covering a huge area): hand sign
 // at his mouth, a deep breath, and one enormous wave of fire rolls out from his lips across the whole field
 MV.madara_fire=(K,me,foe)=>{const tw=K.toward(me),o0=me.o;swing(K,me,[[0,{aR:-1.3,aRz:-.4,aRf:-1.8,aL:-1.2,aLz:.4,aLf:-1.7,look:.2,lean:-.12}],[.4,{aR:-1.3,aRz:-.4,aRf:-1.8,look:.25,lean:-.15}],[.5,{look:-.05,lean:.2,crouch:.1}],[1.4,{look:-.05,lean:.2,crouch:.1,aR:-1.25,aRf:-1.75}]],{hold:.1});
- // one rolling torrent of fire: billows pour from his mouth, swell as they travel and merge into one mass; each billow is
- // a dark-red skin round an orange body round a yellow core, with tongues licking up and smoke rolling off the top
- const T=K.T,geo=new T.IcosahedronGeometry(1,1),cg=new T.ConeGeometry(1,1,5);cg.translate(0,.5,0);const LAY=[[1,0xb8280e,.55],[.78,0xff6a14,.85],[.5,0xffc838,.95],[.28,0xfff0a0,1]];
- const billow=(org,dir,side)=>{const g=K.group(),ms=[];for(const [k,c,o] of LAY){const m=new T.Mesh(geo,K.BM(c,o));m.castShadow=false;m.material.depthWrite=k<.6;m.scale.setScalar(k);g.add(m);ms.push(m)}
-  for(let i=0;i<3;i++){const t=new T.Mesh(cg,K.BM(i?0xff8a1a:0xffb030,.9));t.castShadow=false;t.position.set((Math.random()-.5)*.9,.55,(Math.random()-.5)*.9);t.rotation.z=(Math.random()-.5)*.5;g.add(t);ms.push(t)}
-  g.position.copy(org);g.scale.setScalar(.05);const v=dir.clone().multiplyScalar(6.5+Math.random()*1.2);v.x+=side;const ph=Math.random()*6;const len=1.15;
-  K.add(g,(e,dt)=>{g.position.addScaledVector(v,dt);v.multiplyScalar(Math.pow(.35,dt));if(g.position.y>.7)g.position.y-=dt*1.6;
-   const k=Math.min(1,e.t/len),r=.25+k*1.35;g.scale.set(r*(1+Math.sin(e.t*19+ph)*.08),r*(.9+Math.sin(e.t*23+ph)*.1),r*(1+Math.cos(e.t*17+ph)*.08));g.rotation.y+=dt*2;
-   ms.slice(4).forEach((t,i)=>{t.scale.set(.18,.55+Math.abs(Math.sin(e.t*14+i*2+ph))*.6,.18)});
-   const f=e.t>len-.35?Math.max(0,(len-e.t)/.35):1;ms[0].material.opacity=.55*f;ms[1].material.opacity=.85*f;ms[2].material.opacity=.95*f*f;ms[3].material.opacity=f*f*f;ms.slice(4).forEach(t=>t.material.opacity=.9*f*f);
-   if(e.t>.3&&Math.random()<dt*5){const sm=new T.Mesh(geo,K.BM(0x3a2a26,.5));sm.castShadow=false;sm.material.depthWrite=false;sm.position.copy(g.position).add(K.V(0,r*.8,0));sm.scale.setScalar(r*.45);K.add(sm,(e2,dt2)=>{sm.position.y+=dt2*1.4;sm.scale.multiplyScalar(1+dt2*.8);sm.material.opacity=.5*(1-e2.t/.9);return e2.t<.9})}
-   return e.t<len})};
- K.at(.5,()=>{if(me.o!==o0)return;const st=K.add(K.group(),(e)=>{if(me.o!==o0)return false;const mouth=K.head(me).add(K.V(0,-.12,0)),dir=K.chest(foe).sub(mouth);dir.y=0;dir.normalize();mouth.addScaledVector(dir,.22);
-   if(e.t<.75&&Math.random()<.75){billow(mouth,dir.clone().add(K.V(0,-.08,0)),(Math.random()-.5)*1.6)}if(Math.random()<.5)embers(K,mouth.clone().addScaledVector(dir,1+Math.random()*3).add(K.V(0,Math.random(),0)),1);return e.t<.8})});
+ // the wave of fire itself: stage/spiritforms.js
  K.lamp(0xff7a2a,(e)=>e.t<2.2&&[me.pos.clone().lerp(foe.pos,.6).add(K.V(0,1.2,0)),e.t<.5?0:e.t<.8?(e.t-.5)/.3*1.1:e.t<1.6?1.1:Math.max(0,1.1-(e.t-1.6)/.5*1.1)],1.8);
  K.at(.85,()=>{K.impact(.1,2);K.knock(foe,1.4,.3);K.scorch(foe.pos,1.5,0x2a1a10,.55,8)});return .85};
 // Rinnegan: Limbo: Border Jail (wiki: the Rinnegan casts invisible shadows of Madara into the Limbo world that act on

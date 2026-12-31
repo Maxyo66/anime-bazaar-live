@@ -61,8 +61,11 @@ F.fuuko={height:1.58,build:K=>{const {g,b}=person(K,{top:FJ,pants:FSK,sleeve:FJ,
  b.hair=H;b.head.add(H);for(const sd of [-1,1])b.head.add(K.box(.035,.018,.01,0xf0a0a0,sd*.085,.1,.138));
  // her gloves: b.gL/b.gR are the red glove covers (hidden when she bares a hand)
  for(const [f,k] of [[b.aLf,'gL'],[b.aRf,'gR']]){const gl=K.box(.13,.13,.14,GLV,0,-.38,0);gl.userData.blunt=true;f.add(gl);b[k]=gl}g.userData.b=b;return g}};
+// one of her red gloves, off the hand: palm, four fingers, thumb and a folded cuff
+const glove=(K,s=1.5)=>{const g=K.group(K.box(.12,.12,.045,GLV,0,0,0),K.box(.13,.045,.06,0x9a1218,0,-.08,0),K.box(.035,.08,.04,GLV,.078,.02,0));g.children[2].rotation.z=-.6;for(let i=0;i<4;i++)g.add(K.box(.026,.085-(i===3?.02:0),.038,GLV,-.045+i*.03,.1,0));g.scale.setScalar(s);g.traverse(m=>{if(m.isMesh)m.castShadow=false});return g};
+const gloveOff=(K,p,v,s)=>{const g=glove(K,s);g.position.copy(p);g.rotation.y=S3.kit.yaw();K.add(g,(e,dt)=>{v.y-=9*dt;if(g.position.y>.08){g.position.addScaledVector(v,dt);g.rotation.z+=5*dt;g.rotation.x+=2*dt}else{g.position.y=.08;g.rotation.x=-1.4}if(e.t>1)g.scale.setScalar(s*Math.max(.01,1-(e.t-1)/.25));return e.t<1.25})};
 // bare a hand: glove off (skin shows), and back on
-const bare=(n,R,on)=>{const gl=n.b&&n.b[R?'gR':'gL'];if(gl)gl.visible=!on;const f=n.b&&n.b[R?'aRf':'aLf'];if(f)f.traverse(m=>{if(m.isMesh&&m!==gl&&m.material&&m.material.color&&m.userData.hand==null){m.userData.hand=m.material.color.getHex()}})};
+const bare=(n,R,on)=>{const b=n.b,gl=b&&b[R?'gR':'gL'],f=b&&b[R?'aRf':'aLf'];if(gl)gl.visible=!on;if(!f)return;f.traverse(m=>{if(!m.isMesh||m===gl||!m.material||!m.material.color||m.userData.coat)return;if(on&&!m.userData.glv&&m.material.color.getHex()===GLV){const c=m.material.clone();c.onBeforeCompile=m.material.onBeforeCompile;c.color.setHex(0xf2cfb4);c.userData.own=true;m.userData.glv=m.material;m.material=c}else if(!on&&m.userData.glv){m.material.dispose();m.material=m.userData.glv;m.userData.glv=null}})};
 // Fuuko comes in beside Andy
 const fuukoIn=(K,me,foe,d=1.1)=>{const r=rider(K,me);if(r)return r;const n=enter(K,'fuuko',beside(K,me,foe,3.0),beside(K,me,foe,d),0,.5,24);n.full=true;return n};
 
@@ -93,13 +96,19 @@ function meteorAt(K,foe,from,o={}){const m=meteor(K,o.R||.55);const tg=foe.pos.c
 // ---------- Andy's moves ----------
 // Parts Bullet: Head (the card: Andy's own head, blazing, flying through the night): he grabs his own head in both hands,
 // wrenches it off and hurls it - it bursts into flame in flight and slams into the enemy; a new head bursts out of his neck
-MV.bone_spear=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.8);
- swing(K,me,[[0,REST],[.25,{aR:-2.6,aRz:-.35,aRf:-1.2,aL:-2.6,aLz:.35,aLf:-1.2,look:-.1}],[.45,{aR:-2.7,aRz:-.3,aRf:-1.0,aL:-2.7,aLz:.3,aLf:-1.0,lean:-.15,twist:.4}],[.62,{aR:-1.4,aRz:.1,aRf:-.2,aL:-1.4,aLz:-.1,aLf:-.2,lean:.25,twist:-.3},'out'],[1.2,{aR:-1.2,aL:-1.2,lean:.1}],[1.5,REST]],{hold:.05,rate:24});
+MV.bone_spear=(K,me,foe)=>{const X=S3.kit,o0=me.o,f=fwd(K,me);hold(K,me,1.8);
+ swing(K,me,[[0,REST],[.2,{aR:-2.6,aRz:-.35,aRf:-1.2,aL:-2.6,aLz:.35,aLf:-1.2,look:-.1}],[.36,{aR:-2.7,aRz:-.3,aRf:-1.0,aL:-2.7,aLz:.3,aLf:-1.0,lean:-.15,twist:.4}],[.5,{aR:-1.4,aRz:.1,aRf:-.2,aL:-1.4,aLz:-.1,aLf:-.2,lean:.25,twist:-.3},'out'],[1.2,{aR:-1.2,aL:-1.2,lean:.1}],[1.5,REST]],{hold:.05,rate:24});
  // both palms clamp on the sides of his own head until it comes off (hand IK)
- K.at(.18,()=>{if(me.o!==o0)return;for(const [arm,x] of [['aR',.15],['aL',-.15]])S3.reach(me,arm,()=>{if(!me.b.head.visible)return null;me.o.updateMatrixWorld(true);return me.b.head.localToWorld(K.V(x,.05,0))},.3)});
- const hb=headBullet(K);K.at(.45,()=>{if(me.o!==o0)return;me.b.head.visible=false;blood(K,K.head(me),10,1.2);const a=K.head(me).addScaledVector(f,.3),tg=K.chest(foe);hb.position.copy(a);
-  K.at(.15,()=>{K.fly(hb,K.head(me).addScaledVector(f,.4),tg,.32,.5,()=>{if(hb.parent)hb.parent.remove(hb);K.impact(.12,2.2);K.knock(foe,1.4,.3,.3);burnAt(K,foe.pos.clone().setY(.03),.4,1);K.ring(tg,0xffa040,.7,.25,.8);for(let i=0;i<6;i++)spray(K,tg,i%2?0xff8a1a:BLD,.8)});const dir=tg.clone().sub(a).normalize();hb.quaternion.setFromUnitVectors(K.V(0,1,0),dir.clone().negate());K.add(hb,(e)=>{hb.userData.hd.rotation.x+=.25;hb.userData.tick(e.t);if(Math.random()<.6){const s=glowBox(K,.08,.08,.08,Math.random()<.5?0xff8a1a:0xffd040,0,0,0,.9);s.position.copy(hb.position).add(K.V((Math.random()-.5)*.2,(Math.random()-.5)*.2,(Math.random()-.5)*.2));K.add(s,(e2)=>{s.position.y+=.01;s.material.opacity=.9*(1-e2.t/.35);return e2.t<.35})}return !!hb.parent})})});
- K.at(.5,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.5)spray(K,K.head(me).add(K.V(0,-.15,0)),BLD,.5);return e.t<.5}));regrow(K,me,'head',1.0,.4);return .92};
+ K.at(.12,()=>{if(me.o!==o0)return;for(const [arm,x] of [['aR',.15],['aL',-.15]])S3.reach(me,arm,()=>{if(!me.b.head.visible)return null;me.o.updateMatrixWorld(true);return me.b.head.localToWorld(K.V(x,.05,0))},.3)});
+ // it is his own head that flies, face to us and laughing, with fire where the hair was
+ K.at(.4,()=>{if(me.o!==o0)return;const hd=me.b.head.clone(true),hb=K.group(hd),a=K.head(me).addScaledVector(f,.25).add(K.V(0,.15,0)),tg=K.chest(foe).add(K.V(0,.25,0));hd.visible=true;hd.position.set(0,-.18,0);hd.rotation.set(0,0,0);hd.traverse(m=>{if(m.isMesh)m.castShadow=false});
+  hd.add(K.box(.17,.075,.02,0x5a1014,0,.055,.142),K.box(.155,.026,.024,0xfff8ea,0,.075,.144),K.box(.13,.02,.024,0xfff8ea,0,.036,.144));for(let i=0;i<4;i++)hd.add(K.box(.006,.055,.026,0x5a1014,-.045+i*.03,.055,.145));
+  const fr=X.mesh(X.quad(true),X.mat('fire',X.FIRE,{c:2.2}));fr.scale.set(.62,.85,1);fr.position.set(0,.02,-.16);fr.renderOrder=3;const hot=X.mesh(X.quad(true),X.mat('fire',[0xff7a14,0xffc030,0xfff4b0],{c:2.6}));hot.scale.set(.42,.42,1);hot.position.set(0,.12,.17);hot.renderOrder=5;hb.add(fr,hot);
+  me.b.head.visible=false;blood(K,K.head(me),10,1.2);hb.position.copy(a);const T0=.52;let hit=false;
+  K.add(hb,e=>{const k=clamp01(e.t/T0),q=k*k*.45+k*.55;hb.position.lerpVectors(a,tg,q).add(K.V(0,1.05*Math.sin(q*Math.PI),0)).addScaledVector(X.toCam(),.5*Math.sin(q*Math.PI));hb.rotation.set(.1,X.yaw(),.22*Math.sin(e.t*13));hb.scale.setScalar(1+1.1*Math.min(1,k*3));
+   if(Math.random()<.5)X.streaks(K,hb.position.clone(),2,.4,.4,0xffb040,{up:1,cycle:.4,w:.04,len:.14});
+   if(k>=1&&!hit){hit=true;K.impact(.12,2.2);K.knock(foe,1.4,.3,.3);burnAt(K,foe.pos.clone().setY(.03),.4,1);K.ring(tg,0xffa040,.7,.25,.8);for(let i=0;i<6;i++)spray(K,tg,i%2?0xff8a1a:BLD,.8)}return !hit})});
+ K.at(.45,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.5)spray(K,K.head(me).add(K.V(0,-.15,0)),BLD,.5);return e.t<.5}));regrow(K,me,'head',1.0,.4);return .92};
 
 // Undead Regeneration (the card: Andy shredded and bloody, already knitting back): the blow tears his flesh open in
 // ragged wounds; he just stands there and the blood runs back into him, the wounds closing in a crawl of red
@@ -126,17 +135,25 @@ MV.flesh_barrage=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.6);swing(K,m
 
 // Remember (the card: Andy's face in the dark, the card in his forehead catching the light): he presses two fingers to the
 // card in his forehead; it gleams, and a calm red shell settles round him - he remembers who he is
-MV.union_card=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:-.05,twist:.1}],[.9,{lean:-.08,twist:.1}],[1.2,{}]]);const o0=me.o;hold(K,me,1.4);swing(K,me,[[0,REST],[.25,{aR:-2.3,aRz:-.3,aRf:-2.3,look:.15}],[.9,{aR:-2.3,aRz:-.3,aRf:-2.35,look:.2}],[1.2,REST]],{hold:.05,rate:22});
- K.at(.4,()=>{if(me.o!==o0)return;me.o.updateMatrixWorld(true);const p=me.b.head.localToWorld(K.V(.03,.25,.16));const gl=glowBox(K,.1,.14,.02,WHITE,0,0,0,.9);gl.position.copy(p);gl.quaternion.copy(me.o.quaternion);K.add(gl,(e)=>{gl.material.opacity=.9*Math.sin(clamp01(e.t/.5)*Math.PI);gl.scale.setScalar(1+e.t);return e.t<.5});sparkle(K,p,0xfff4d8,4,.15,.4)});
- K.at(.6,()=>{if(me.o===o0)K.aura(me,.6,.3,0xc81e2a,0xffd0d8)});return .6};
+MV.union_card=(K,me)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,2.0,.1);S3.tj.body(K,me,[[.25,{lean:-.03}],[1.6,{lean:-.06}],[1.9,{}]]);hold(K,me,2.0);K.pose(me,{aL:-.2,aLz:-.15},1.8);const hc=me.b.hair&&me.b.hair.children,slot=hc&&hc[hc.length-1];
+ // he works the card out of his forehead with two fingers, holds it up beside a big grin, and slides it home again
+ const card=K.group(K.box(.15,.22,.014,0xf6f2ea),K.box(.09,.14,.018,0xd8cfc0),K.box(.05,.05,.022,0xc81e2a));card.children[2].rotation.z=Math.PI/4;card.traverse(m=>{if(m.isMesh)m.castShadow=false});
+ const S=()=>X.onHead(K,me,.035,.27,.17),U=()=>X.onHead(K,me,.34,.2,.3),kk=t=>ease(clamp01((t-.5)/.2))*(1-ease(clamp01((t-1.4)/.2)));let t=0;S3.reach(me,'aR',()=>S().lerp(U(),kk(t)).add(K.V(.03,-.06,0)),1.75);
+ K.add(card,e=>{t=e.t;if(me.o!==o0){if(slot)slot.visible=true;return false}if(slot)slot.visible=e.t<.3||e.t>1.68;card.visible=!slot||!slot.visible;const k=kk(e.t);card.position.copy(S().lerp(U(),k)).addScaledVector(X.toCam(),.05);card.quaternion.copy(K.s.cam.quaternion);card.rotateZ(.3-.35*k);card.scale.setScalar(.8+.55*k);if(e.t>=1.75&&slot)slot.visible=true;return e.t<1.75});
+ // the grin, wide open
+ const gr=K.group(K.box(.16,.055,.012,0x5a1418),K.box(.145,.024,.016,0xffffff,0,.012,0));gr.traverse(m=>{if(m.isMesh)m.castShadow=false});K.at(.55,()=>{if(me.o!==o0||!me.b.head)return;gr.position.set(0,.065,.15);me.b.head.add(gr);K.at(.95,()=>gr.parent&&gr.parent.remove(gr))});
+ K.at(.72,()=>me.o===o0&&X.glint(K,()=>card.position.clone().add(K.V(0,.1,0)),.26,.45,[0xffd8a0,0xffffff,0xffffff],{n:4}));K.at(.5,()=>me.o===o0&&spray(K,S(),BLD,.5));return .6};
 
 // Fuuko's Touch (the card: Fuuko kissing Andy's cheek): Fuuko runs in, peels off a glove and lays her bare hand on Andy's
 // arm - her Unluck flows into his Undead; it ricochets out of him onto the enemy as a burst of red disaster sparks and
 // Andy's next hit lands twice
-MV.fuuko_touch=(K,me,foe)=>{const n=fuukoIn(K,me,foe,.85);K.at(.5,()=>{fface(n,K.chest(me));n.pose={aR:-1.0,aRz:-.3,aRf:-.4,look:-.1}});K.at(.55,()=>bare(n,true,true));
- K.at(.7,()=>{const p=nHand(K,n,'aR');sparkle(K,p,0xff6a7a,6,.25,.5);K.ring(K.chest(me),0xff6a7a,.6,.3,.7);K.aura(me,.5,.25,0xff4a5a,0xffd0d8)});
- K.at(.9,()=>{unluckTell(K,K.chest(foe));const a=K.chest(me),b2=K.chest(foe);for(let i=0;i<6;i++)K.at(i*.03,()=>{const s=fxBox(K,.1,.1,.1,i%2?0xff4a5a:0xffd0d8,.95);K.fly(s,a,b2.clone().add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.5,0)),.25,.4,()=>{spray(K,b2,0xff4a5a,.4)})});
-  K.at(.28,()=>{K.impact(.1,1.8);K.knock(foe,.8,.2);K.ring(b2,0xff4a5a,.6,.25,.8)})});K.at(1.4,()=>bare(n,true,false));
+MV.fuuko_touch=(K,me,foe)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,1.12,.1);hold(K,me,1.12);const n=fuukoIn(K,me,foe,.85);if(!n.rider)K.at(.5,()=>fface(n,K.chest(me)));
+ // both gloves come off, her bare hands close on his cheeks and she leans down over him; the bad luck passes through skin
+ K.at(.1,()=>{n.pose={aR:-1.1,aRz:.25,aRf:-1.7,aL:-1.1,aLz:-.25,aLf:-1.7,look:.3,lean:.05}});K.at(.3,()=>{bare(n,true,true);bare(n,false,true);for(const h of ['aR','aL']){gloveOff(K,nHand(K,n,h),K.V((h==='aR'?1:-1)*1.3,2,.3),1.7)}});
+ K.at(.42,()=>{n.pose={aR:-.62,aRz:-.18,aRf:-.35,aL:-.62,aLz:.18,aLf:-.35,look:.55,lean:.22}});
+ K.at(.66,()=>{if(me.o!==o0)return;for(const x of [-.17,.17]){const h=()=>X.onHead(K,me,x,.1,.1);X.halo(K,h,.32,.6,0xff3a5a,{o:.95});X.glint(K,h,.13,.35,[0xff4a6a,0xffd0d8,0xffffff],{n:4})}});
+ K.at(.88,()=>{unluckTell(K,K.chest(foe));const a=K.chest(me),b2=K.chest(foe);for(let i=0;i<6;i++)K.at(i*.03,()=>{const s=fxBox(K,.1,.1,.1,i%2?0xff4a5a:0xffd0d8,.95);K.fly(s,a,b2.clone().add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.5,0)),.25,.4,()=>{spray(K,b2,0xff4a5a,.4)})});
+  K.at(.3,()=>{K.impact(.1,1.8);K.knock(foe,.8,.2);K.ring(b2,0xff4a5a,.6,.25,.8)})});K.at(1.5,()=>{bare(n,true,false);bare(n,false,false)});
  fexit(K,n,me,1.55,'run',{pre:'heart',speed:6});return 1.18};
 
 // Crimson Crescent Moon (the card: Andy cleaving a giant through the middle with a red crescent): he wrenches out his
@@ -202,10 +219,17 @@ MV.arm_launch=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.7);swing(K,me,[
 // ---------- Fuuko's cards ----------
 // Skin Contact (the card: Fuuko pressing her bare hand to someone): Fuuko runs in, peels off a glove and reaches her
 // bare hand toward the enemy - and at once a street sign tears loose from above and clangs down on its head
-MV.skin_contact=(K,me,foe)=>{const n=fuukoIn(K,me,foe,1.0);K.at(.5,()=>{fface(n,K.chest(foe));n.pose={aR:-1.4,aRz:-.1,aRf:-.2,lean:.12}});K.at(.55,()=>bare(n,true,true));
- K.at(.75,()=>{unluckTell(K,K.chest(foe));const sg=K.group(K.box(.06,1.6,.06,0x6a6a72,0,-.6,0),K.box(.6,.6,.05,0x2a6ac8,0,.2,0),K.box(.5,.5,.055,0xf4f4f4,0,.2,0),K.box(.4,.06,.06,0xd81e2a,0,.2,0));sg.traverse(m=>{if(m.isMesh)m.castShadow=false});const a=foe.pos.clone().add(K.V(.4,4.5,0)),b2=K.head(foe).add(K.V(0,.3,0));sg.position.copy(a);
-  K.add(sg,(e)=>{const k=clamp01(e.t/.35);sg.position.lerpVectors(a,b2,k*k);sg.rotation.z=k*2.2;if(k>=1&&e.t<.37){K.impact(.08,1.6);K.knock(foe,.6,.1);K.pose(foe,{look:.35,crouch:.15},.4);K.ring(b2,0xffe08a,.5,.2,.8)}if(e.t>.35){sg.position.y=Math.max(.1,b2.y-(e.t-.35)*4);sg.position.x+=.02;sg.rotation.z+=.1}return e.t<.75})});
- K.at(1.4,()=>bare(n,true,false));fexit(K,n,me,1.55,'run',{pre:'bow',speed:6});return 1.12};
+MV.skin_contact=(K,me,foe)=>{const X=S3.kit,o0=me.o,f=fwd(K,me),home=me.pos.clone(),n=fuukoIn(K,me,foe,1.0),sp=foe.pos.clone().addScaledVector(f,-.8);sp.y=0;hold(K,me,1.25);if(!n.rider)K.at(.5,()=>fface(n,K.chest(foe)));
+ // glove off on the way in; Andy carries her right up to the enemy and she puts her bare palm on his skin
+ K.at(.02,()=>{bare(n,true,true);bare(n,false,true);gloveOff(K,nHand(K,n,'aR'),K.V(-.9,2.2,.4),1.9);n.pose={aR:-1.65,aRz:-.05,aRf:-.1,aL:-.55,aLz:.1,aLf:-.9,lean:.15}});
+ K.at(.06,()=>{if(me.o!==o0)return;S3.hopTo(me,sp,.3,.12);K.pose(me,{lean:.22,aR:.3,aL:.3,crouch:.08},.45)});
+ K.at(.36,()=>{n.pose={aR:-1.45,aRz:-.05,aRf:0,aL:-.55,aLz:.1,aLf:-.9,lean:.5,look:.1}});
+ K.at(.46,()=>{if(me.o!==o0)return;const p=()=>nHand(K,n,'aR').addScaledVector(X.toCam(),.15);K.impact(.05,.6);X.halo(K,p,.55,.55,0xff3a5a,{o:.95});X.glint(K,p,.5,.4,[0xff4a6a,0xffd0d8,0xffffff],{n:4});K.flag(foe,'hold',.7);X.coat(K,foe,0xff5a7a,.35,.7)});
+ K.at(.66,()=>{n.pose={}});K.hop(me,home,.68,.26,.3);
+ // and at once something wildly unlucky finds him: a road sign drops out of the sky onto his head
+ K.at(.8,()=>{unluckTell(K,K.chest(foe));const sg=K.group(K.cyl(.05,.05,2.2,0x8a8a94,0,-.9,0,10),K.cyl(.52,.52,.05,0xd81e2a,0,.35,0,28),K.cyl(.43,.43,.06,0xf6f6f2,0,.35,0,28),K.box(.62,.14,.08,0xd81e2a,0,.35,0));for(const i of [1,2])sg.children[i].rotation.x=Math.PI/2;sg.traverse(m=>{if(m.isMesh)m.castShadow=false});const a=foe.pos.clone().add(K.V(.4,5.2,0)),b2=K.head(foe).add(K.V(0,.3,0));let v=K.V(.9,1.6,.4),hit=false;
+  K.add(sg,(e,dt)=>{const k=clamp01(e.t/.32);if(!hit){sg.position.lerpVectors(a,b2,k*k);sg.rotation.set(0,X.yaw(),k*2.6);if(k>=1){hit=true;K.impact(.1,2);K.knock(foe,.6,.1);K.pose(foe,{look:.5,crouch:.25,lean:.25},.5);K.ring(b2,0xffe08a,.7,.25,.8)}}else{v.y-=9*dt;sg.position.addScaledVector(v,dt);sg.rotation.z+=dt*4;if(sg.position.y<.15){sg.position.y=.15;v.set(0,0,0);sg.rotation.z=Math.PI/2}}return e.t<1.2})});
+ K.at(1.45,()=>{bare(n,true,false);bare(n,false,false)});fexit(K,n,me,1.55,'run',{pre:'bow',speed:6});return 1.12};
 
 // Fuuko's Gloves (the card: Fuuko holding up her red gloves): she pulls her red gloves on tight, finger by finger, and
 // a soft red shell closes over both of them - nobody gets hurt by accident

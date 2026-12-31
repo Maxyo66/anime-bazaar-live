@@ -463,12 +463,20 @@ MV.chopper=(K,me)=>{S3.tj.body(K,me,[[.1,{lean:.06,twist:.15}],[.5,{lean:.08}],[
  hold(K,me,{aL:-1.2,aLz:.3},1.4);return 0};
 // Straw Hat Rally: a pole shoots up behind Luffy and the Straw Hat Jolly Roger unfurls on it, flapping, while he thrusts
 // a fist into the air.
-MV.crew_rally=(K,me)=>{S3.tj.body(K,me,[[.2,{crouch:.15,lean:.1}],[.4,{lean:-.2,lL:-.15,lR:.1}],[1.2,{lean:-.15,lL:-.12,lR:.08}],[1.6,{}]]);const tw=K.toward(me);const pole=K.group(K.box(.07,2.2,.07,0x6a4a2a,0,1.1,0));const flag=K.group(K.box(1,.66,.03,0x141418,.5,0,0),K.ball(.13,0xf4f2ea,.5,.04,.03,0),K.box(.08,.06,.02,0x141418,.46,.04,.12),K.box(.08,.06,.02,0x141418,.56,.04,.12),
-  K.cyl(.2,.2,.025,STRAW,.5,.16,.03,10),K.cyl(.1,.11,.06,STRAW,.5,.2,.03,10),K.cyl(.105,.105,.03,BAND,.5,.18,.03,10));
- for(const r of [.6,-.6]){const bn=K.box(.5,.05,.03,0xf4f2ea,.5,-.12,.02);bn.rotation.z=r;flag.add(bn)}flag.children.forEach(c=>{if(c.geometry.type==='CylinderGeometry'){c.rotation.x=Math.PI/2}});flag.position.y=1.9;flag.scale.setScalar(1.45);pole.scale.x=1.3;pole.add(flag);
- const at=me.pos.clone().add(K.V(-.55,0,-tw*.5));pole.position.copy(at);
- K.add(pole,(e)=>{const t=e.t;pole.scale.y=Math.min(1,t/.35);flag.scale.x=clamp01((t-.3)/.3);flag.rotation.y=Math.sin(t*6)*.15+(tw>0?0:Math.PI);flag.children[0].rotation.y=Math.sin(t*9)*.08;if(t>2){pole.position.y=-(t-2)*3}return t<2.4});
- K.at(.35,()=>{hold(K,me,{aR:-3,aRz:-.15,aL:.1,lean:-.1},1.2);K.impact(.03,.6);K.flatRing(me.pos.clone().setY(.17),0xf0c040,1.8,.5,.45)});return 0};
+MV.crew_rally=(K,me)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,2.3,0);me.flags.hold=K.now()+2.3;S3.tj.body(K,me,[[.2,{crouch:.15,lean:.1}],[.4,{lean:-.15,lL:-.15,lR:.1}],[1.8,{lean:-.1,lL:-.12,lR:.08}],[2.2,{}]]);
+ const R=K.V(1,0,0).applyAxisAngle(K.V(0,1,0),X.yaw()),C=K.V(0,0,1).applyAxisAngle(K.V(0,1,0),X.yaw()),at=(r,c)=>me.pos.clone().addScaledVector(R,r).addScaledVector(C,c);
+ // the flag: a grinning skull in a straw hat with a red band over crossed bones, white on black
+ const flag=X.paint(1.7,1.15,340,(c,W,H)=>{c.fillStyle='#121216';c.fillRect(0,0,W,H);const x=W/2,y=H*.52;c.strokeStyle='#f4f2ea';c.lineCap='round';c.lineWidth=19;for(const s of [-1,1]){c.beginPath();c.moveTo(x-s*112,y-62);c.lineTo(x+s*112,y+78);c.stroke();c.fillStyle='#f4f2ea';for(const [q,w] of [[-112,-62],[112,78]])for(const [a,b] of [[-7,-9],[8,8]]){c.beginPath();c.arc(x+s*(q+a),y+w+b*(q<0?-1:1)*-1,14,0,7);c.fill()}}
+  c.fillStyle='#f4f2ea';c.strokeStyle='#121216';c.lineWidth=6;c.beginPath();c.arc(x,y,58,0,7);c.fill();c.stroke();c.beginPath();c.roundRect(x-34,y+34,68,40,12);c.fill();c.stroke();c.fillStyle='#f4f2ea';c.fillRect(x-31,y+26,62,20);c.fillStyle='#121216';c.beginPath();c.ellipse(x-23,y+6,16,19,0,0,7);c.ellipse(x+23,y+6,16,19,0,0,7);c.fill();c.beginPath();c.ellipse(x,y+28,5,7,0,0,7);c.fill();c.lineWidth=4;c.beginPath();c.moveTo(x-30,y+50);c.lineTo(x+30,y+50);for(let i=-2;i<=2;i++){c.moveTo(x+i*12,y+38);c.lineTo(x+i*12,y+66)}c.stroke();
+  c.fillStyle='#f0c548';c.beginPath();c.ellipse(x,y-22,88,17,0,0,7);c.fill();c.beginPath();c.ellipse(x,y-26,54,46,0,Math.PI,0);c.fill();c.fillStyle='#d0242c';c.fillRect(x-54,y-38,108,14)});
+ const pole=K.group(K.box(.08,3.1,.08,0x6a4a2a,0,1.55,0)),fg=K.group(flag);flag.position.set(.89,0,0);fg.position.y=2.5;pole.add(fg);pole.position.copy(at(-1.15,-1.15));pole.rotation.y=X.yaw();
+ const g0=flag.geometry,pa=g0.attributes.position;flag.geometry=new K.T.PlaneGeometry(1.7,1.15,14,1);g0.dispose();
+ K.add(pole,(e)=>{const t=e.t,p=flag.geometry.attributes.position;pole.scale.y=Math.max(.01,Math.min(1,t/.3));fg.scale.x=Math.max(.01,clamp01((t-.22)/.25));for(let i=0;i<p.count;i++){const u=(p.getX(i)+.85)/1.7;p.setZ(i,Math.sin(u*6-t*8)*.1*u)}p.needsUpdate=true;if(t>2.2)pole.position.y=-(t-2.2)*6;return t<2.75});
+ // the crew piles in round him, fists up, all shouting together
+ [['zoro',-.75,-.55,0],['nami',.78,-.5,.05],['sanji',1.5,-.95,.1],['usopp',2.2,-.45,.14],['franky',.15,-1.45,.08],['chopper',1.25,.25,.18]].forEach(([id,r,c,dl],i)=>{const to=at(r,c),from=to.clone().addScaledVector(R,r<0?-1.6:2.2).addScaledVector(C,-.4);const n=summon(K,id,from,1),b=n.b,ph=i*1.1;n.o.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);let hop=0;n.o.visible=false;
+  K.add(n.o,e=>{const t=e.t-dl;if(t<0)return true;n.o.visible=true;if(t<.36){n.o.position.lerpVectors(from,to,ease(t/.36));legs(b,t,1);return true}if(t<1.95){legs(b,0,0);n.o.rotation.y=X.yaw()+(r<0?.2:-.15);const k=Math.max(0,Math.sin((t-.36)*9+ph)),u=ease(clamp01((t-.4)/.15));n.o.position.y=k*.16;if(b.aR){b.aR.rotation.x=-2.75*u-.15*k;b.aR.rotation.z=.12}if(b.aL&&i%2){b.aL.rotation.x=-2.6*u;b.aL.rotation.z=-.15}if(b.head)b.head.rotation.x=-.18*u;return true}
+   if(!hop){hop=1;n.o.position.y=0;if(b.aR)b.aR.rotation.set(0,0,0);if(b.aL)b.aL.rotation.set(0,0,0);if(b.head)b.head.rotation.x=0;S3.ex(K,n,me,.02+i*.04,'run',{speed:8})}return !!n.o.parent&&!n.gone})});
+ K.at(.35,()=>{hold(K,me,{aR:-3,aRz:-.15,aL:-2.8,aLz:.2,lean:-.1},1.55);K.impact(.03,.6);K.flatRing(me.pos.clone().setY(.17),0xf0c040,2.4,.5,.45)});return 0};
 // Nami, Thunderbolt Tempo: Nami twirls her Clima-Tact and lets a tiny dark cloud drift over the enemy; it swells, then
 // a forked yellow lightning bolt cracks down into them and the cloud thins away.
 MV.nami=(K,me,foe)=>{const spot=side(K,me,1.25,.35);const p=foe.pos.clone();let cl=null;

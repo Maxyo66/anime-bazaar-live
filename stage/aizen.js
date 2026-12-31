@@ -303,7 +303,7 @@ const CERO_MOUTH={
  vegeta:[.070,.155],vegeta_super:[.070,.155],vegeta_blue:[.070,.155],vegeta_majin:[.070,.155],vegeta_ego:[.070,.155],
  luffy:[.070,.146],luffy_g2:[.070,.146],luffy_g4:[.070,.146],luffy_g5:[.070,.146],
  tanjiro:[.070,.145],deku:[.070,.145],frieren:[.070,.145],
- edward:[.058,.111],levi:[.072,.145],saitama:[.082,.146],jinwoo:[.075,.140],
+ edward:[.058,.111],levi:[.072,.145],saitama:[.080,.100],jinwoo:[.075,.140],
  denji:[.070,.151],csm:[.100,.165],maomao:[.072,.147],misaka:[.066,.122],
  ryuko:[.072,.147],ryuko_kamui:[.072,.147],ryuko_kisaragi:[.072,.147],ryuko_junketsu:[.072,.147],
  jotaro:[.072,.147],andy:[.072,.147],fuuko:[.072,.147],shinra:[.061,.137],

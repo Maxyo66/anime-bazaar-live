@@ -234,14 +234,12 @@ MV.avdol=(K,me,foe)=>{const ent=beside(K,me,foe,3.2),spot=beside(K,me,foe,1.2);c
  S3.ex(K,n,me,2.5,'walk',{pre:'bow',speed:3});return 1.5};
 // Crossfire Hurricane (the card: a blazing ankh of fire): Avdol steps up and Magician's Red crosses its arms, then flings
 // them open - burning ankhs, one after another, spin through the air and explode on the enemy
-function ankh(K){const g=K.group();const parts=[[.07,.5,0,-.05],[.36,.07,0,.12],[.07,.07,-.08,.32],[.07,.07,.08,.32],[.07,.1,-.12,.24],[.07,.1,.12,.24],[.07,.08,0,.38]];
- parts.forEach(([w,h,x,y])=>{const m=K.box(w,h,.07,0xffa030);m.material=K.BM(0xffa030,.95);m.position.set(x,y,0);m.castShadow=false;g.add(m)});for(let i=0;i<6;i++){const t=flame(K,.28);t.castShadow=false;t.position.set((Math.random()-.5)*.2,-.2+i*.1,0);g.add(t)}return g}
 MV.crossfire_hurricane=(K,me,foe)=>{const ent=beside(K,me,foe,3.2),spot=beside(K,me,foe,1.2);const n=enter(K,'avdol',ent,spot,0,.5,20);n.full=true;let st=null;
  K.at(.5,()=>{face(n,K.chest(foe));n.pose={aR:-1.4,aRz:-.6,aRf:-1.2,aL:-1.4,aLz:.6,aLf:-1.2};st=standOut(K,n,'magred',foe,{f:dirTo(K,n,foe),fwd:.6,side:.1,y:.3,d:.25})});
  K.at(.75,()=>{if(!st||!st.o.parent)return;st.pose={aR:-1.3,aRz:-.8,aRf:-1.3,aL:-1.3,aLz:.8,aLf:-1.3,lean:.05}});
  K.lamp(0xff8a2a,(e)=>e.t<2&&[foe.pos.clone().add(K.V(0,1,0)),e.t<1?0:e.t<1.3?(e.t-1)*2:Math.max(0,.6-(e.t-1.3)*.8)],.6);
- K.at(1.0,()=>{if(!st||!st.o.parent)return;st.pose={aR:-1.4,aRz:.9,aRf:-.2,aL:-1.4,aLz:-.9,aLf:-.2,lean:.15};for(let i=0;i<3;i++)K.at(i*.12,()=>{if(!st.o.parent)return;const a=st.o.position.clone().add(K.V(0,1.3,0)),tg=K.chest(foe).add(K.V((i-1)*.3,(i-1)*.15,0));const an=ankh(K);an.scale.setScalar(1.5);an.position.copy(a);
-  K.fly(an,a,tg,.35,.4,()=>{K.impact(.06,1.2);K.ring(tg,0xffa040,.6,.25,.7);S3.jw.burnAt(K,foe.pos.clone().setY(.03),.45,1.2);for(let j=0;j<5;j++)spray(K,tg,j%2?0xff7a1a:0xffd060,.7);K.knock(foe,.5,.1)});K.add(an,(e)=>{an.lookAt(K.cam?K.cam.position:an.position.clone().add(K.V(1,0,1)));an.rotation.z=e.t*8;return !!an.parent})})});
+ K.at(1.0,()=>{if(!st||!st.o.parent)return;st.pose={aR:-1.4,aRz:.9,aRf:-.2,aL:-1.4,aLz:-.9,aLf:-.2,lean:.15};for(let i=0;i<3;i++)K.at(i*.12,()=>{if(!st.o.parent)return;const a=st.o.position.clone().add(K.V(0,1.3,0)),tg=K.chest(foe).add(K.V((i-1)*.3,(i-1)*.15,0));const an=S3.spirit.ankh(K,.62);an.position.copy(a);
+  K.fly(an,a,tg,.35,.4,()=>{K.impact(.06,1.2);K.ring(tg,0xffa040,.6,.25,.7);S3.jw.burnAt(K,foe.pos.clone().setY(.03),.45,1.2);for(let j=0;j<5;j++)spray(K,tg,j%2?0xff7a1a:0xffd060,.7);K.knock(foe,.5,.1)});K.add(an,(e,dt)=>{an.userData.live(dt);return !!an.parent})})});
  K.at(1.85,()=>{if(st)standIn(K,st,n,0,.3)});S3.ex(K,n,me,2.15,'walk',{pre:'bow',speed:3});return 1.35};
 
 // ======================= Iggy: The Fool =======================
@@ -311,5 +309,5 @@ MV.yukako=(K,me,foe)=>{const ent=beside(K,me,foe,3.2),spot=beside(K,me,foe,1.2);
 
 S3.meta=Object.assign(S3.meta||{},{josuke:{d:.85,len:2.4},okuyasu:{d:1.6,len:2.4},koichi:{d:1.05,len:2.1},rohan:{d:1.3,len:2.3},jolyne:{d:1.65,len:2.2},kakyoin:{d:1.58,len:2.5},polnareff:{d:1.0,len:2.2},joseph:{d:.9,len:1.8},avdol:{d:1.5,len:2.4},
  crossfire_hurricane:{d:1.35,len:2.1},iggy:{d:1.1,len:2.3},harvest:{d:1.15,len:2.4},yukako:{d:1.2,len:2.1}});
-S3.jjf={vine,string,erase,ankh,heart};
+S3.jjf={vine,string,erase,heart};
 })();

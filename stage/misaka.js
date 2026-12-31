@@ -431,12 +431,17 @@ MV.sisters_goggles=(K,me)=>{S3.tj.body(K,me,[[.25,{lean:-.08,crouch:.04}],[.5,{l
 
 // Gekota Strap (the card: the Gekota frog mascot on a green lanyard): she pulls out her Gekota strap and swings it; a big
 // round green Gekota pops up in front of her like a balloon, takes the hit with a squash, and shrinks back onto the strap
-MV.gekota=(K,me)=>{S3.tj.body(K,me,[[.25,{twist:.15}],[.45,{lean:.08,twist:-.2,lL:-.12,lR:.1}],[1.2,{lean:.08,twist:-.2,lL:-.12,lR:.1}],[1.5,{}]]);const o0=me.o,f=fwd(K,me);hold(K,me,1.6);const G1=0x6ac83a,G2=0x4aa82a;const gk=K.group();
- gk.add(K.box(.7,.55,.5,G1,0,.42,0),K.box(.6,.12,.45,G2,0,.72,0),K.box(.8,.12,.3,0xf4f4ea,0,.33,.2));for(const sd of [-1,1]){gk.add(K.box(.2,.2,.2,G1,sd*.22,.82,.06),K.box(.12,.12,.05,WHITE,sd*.22,.84,.16),K.box(.06,.06,.06,0x101010,sd*.22,.84,.19),K.box(.14,.3,.14,G2,sd*.25,.1,.05))}gk.add(K.box(.2,.05,.03,0xd81a2a,0,.5,.26),K.box(.16,.1,.05,0x2a2a7a,0,.3,.26));
- gk.traverse(m=>{if(m.isMesh)m.castShadow=false});gk.position.copy(me.pos).addScaledVector(f,.95);gk.rotation.y=me.o.rotation.y;gk.scale.setScalar(.01);
- swing(K,me,[[0,REST],[.25,{aR:-1.0,aRz:-.3,aRf:-.6,look:.1}],[.45,{aR:-1.5,aRz:.2,aRf:-.1}],[1.2,{aR:-1.5,aRz:.2,aRf:-.1}],[1.5,REST]],{hold:.05,rate:26});
- K.at(.4,()=>K.add(gk,(e)=>{if(me.o!==o0)return false;const k=1.7*(e.t<.25?ease(e.t/.25)*1.15:e.t<.35?1.15-(e.t-.25):e.t>.95?Math.max(.01,1-(e.t-.95)/.2):1.05);const sq=e.t>.55&&e.t<.7?.15*Math.sin((e.t-.55)/.15*Math.PI):0;gk.scale.set(k*(1+sq),k*(1-sq),k);gk.position.y=Math.abs(Math.sin(e.t*7))*.05;return e.t<1.15}));
- K.at(.6,()=>{if(me.o===o0){K.ring(gk.position.clone().add(K.V(0,.5,0)),0xc8ff9a,.6,.25,.6);sparkle(K,gk.position.clone().add(K.V(0,.6,0)),0xc8ff9a,5,.4,.5)}});return .6};
+MV.gekota=(K,me)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,1.9);hold(K,me,1.9);S3.tj.body(K,me,[[.25,{twist:.1}],[.45,{lean:-.05}],[1.5,{lean:-.05}],[1.85,{}]]);
+ // the phone strap: Gekota hanging from a green and yellow lanyard. A round green frog, big eyes on top of his head, a
+ // curled black moustache, a dark waistcoat with a red bow and gold buttons
+ const G=0x5cc83a,W=0x2a1412,M=(w,h,d,c,x,y,z,p=1)=>{const m=X.mesh(X.lump(w,h,d,p),K.M(c));m.position.set(x,y,z);return m};
+ const fr=K.group(M(.5,.38,.4,G,0,0,0,.9),M(.4,.44,.34,W,0,-.36,0,.85),M(.2,.14,.12,G,-.14,-.6,.05),M(.2,.14,.12,G,.14,-.6,.05),M(.13,.2,.13,W,-.23,-.3,.03),M(.13,.2,.13,W,.23,-.3,.03),M(.11,.11,.11,G,-.27,-.42,.06),M(.11,.11,.11,G,.27,-.42,.06));
+ for(const s of [-1,1]){fr.add(M(.19,.19,.19,G,s*.15,.19,.03),M(.13,.13,.06,0xffffff,s*.15,.2,.115),M(.07,.08,.04,0x101014,s*.14,.2,.145));const mo=K.tube([[0,-.02,.205],[s*.07,-.045,.2],[s*.14,-.02,.185],[s*.17,.03,.17]],.03,.018,0x101014);fr.add(mo);const bw=K.cone(.06,.1,0xd8202c,s*.055,-.19,.175,4);bw.rotation.z=s*Math.PI/2;fr.add(bw)}
+ for(let i=0;i<3;i++)fr.add(M(.035,.035,.03,0xf0c040,0,-.29-i*.08,.172));fr.add(M(.11,.03,.03,0x8a2a2a,0,-.09,.195));
+ const ring=new K.T.Mesh(new K.T.TorusGeometry(.05,.014,8,16),K.M(0xd8dde4));ring.position.y=.3;const piv=K.group();fr.position.y=-.86;piv.add(fr);ring.position.y=-.55;const lan=K.group();for(const [x,c] of [[-.034,0x3aa82a],[0,0xf4e04a],[.034,0x3aa82a]]){const q=K.box(.034,.46,.016,c,x,-.25,0);lan.add(q)}const clip=K.box(.1,.08,.05,0xd8dde4,0,-.5,0);piv.add(lan,clip,ring);piv.traverse(m=>{if(m.isMesh)m.castShadow=false});
+ swing(K,me,[[0,REST],[.25,{aR:-1.0,aRz:-.3,aRf:-.6}],[.45,{aR:-2.35,aRz:.25,aRf:-.15}],[1.5,{aR:-2.35,aRz:.25,aRf:-.15}],[1.85,REST]],{hold:.05,rate:26});
+ K.at(.32,()=>K.add(piv,(e)=>{if(me.o!==o0)return false;piv.position.copy(K.hand(me,'aR',.05)).addScaledVector(X.toCam(),.12);piv.rotation.set(0,X.yaw()+.15*Math.sin(e.t*3),Math.sin(e.t*6.5)*.42*Math.exp(-e.t*1.1));piv.scale.setScalar(1.12*(e.t<.2?Math.max(.01,ease(e.t/.2)):e.t>1.2?Math.max(.01,1-(e.t-1.2)/.18):1));return e.t<1.38}));
+ K.at(.8,()=>{if(me.o===o0)sparkle(K,piv.position.clone().add(K.V(0,-.7,0)),0xd8ffa8,8,.5,.6)});return .6};
 
 // Last Order: a tiny Sister - the same light-brown hair with a big cowlick sticking up, a light blue camisole dress under
 // an oversized white shirt worn open
@@ -472,13 +477,18 @@ F.uiharu={height:1.5,build:K=>{const H=0x2a2a3a;const {g,b}=tokiwadai(K,{top:0xf
  for(let i=0;i<10;i++){const a=i/10*6.28;HR.add(K.box(.07,.06,.07,[0xf8a0c0,0xf8e080,0xf4f4f4,0xa0d8f8][i%4],Math.sin(a)*.17,.4,Math.cos(a)*.15))}b.hair=HR;b.head.add(HR);return g}};
 // Kazari Uiharu (the card: Uiharu's flower crown and big smile): she kneels beside Misaka with her laptop open, types in
 // a blur, and a blue barrier of hexagon panels boots up in front of Misaka while current hums into her
-MV.uiharu=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),ent=beside(K,me,foe,3.2),spot=beside(K,me,foe,1.15);const n=enter(K,'uiharu',ent,spot,0,.5,20);n.full=true;
- const lp=K.group(K.box(.34,.03,.24,0xd8d8e0,0,0,0),K.box(.34,.22,.02,0xd8d8e0,0,.11,-.12),glowBox(K,.3,.18,.01,0x8ad8ff,0,.11,-.108,.85));lp.traverse(m=>{if(m.isMesh)m.castShadow=false});
- K.at(.5,()=>{face(n,K.chest(foe));n.pose={crouch:.4,lean:.25,aR:-.9,aRz:-.2,aRf:-.7,aL:-.9,aLz:.2,aLf:-.7,look:.35};lp.position.copy(n.o.position).addScaledVector(fwd(K,me),.35).setY(.35);lp.rotation.y=n.o.rotation.y;K.add(lp,(e)=>{if(!n.o.parent)return false;return e.t<1.1})});
- K.at(.55,()=>K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.b.aRf.rotation.x=-.7+Math.sin(e.t*40)*.15;n.b.aLf.rotation.x=-.7+Math.cos(e.t*40)*.15;return e.t<.9}));
- K.at(.8,()=>{if(me.o!==o0)return;const w=K.group();for(let i=0;i<7;i++){const h=new K.T.Mesh(new K.T.CylinderGeometry(.22,.22,.03,6),K.BM(0x8ad8ff,.45));h.rotation.x=Math.PI/2;h.position.set(((i%3)-1)*.38+(Math.floor(i/3)%2)*.19,.5+Math.floor(i/3)*.33,0);h.castShadow=false;w.add(h)}
-  w.position.copy(me.pos).addScaledVector(f,.55);w.rotation.y=me.o.rotation.y;w.scale.setScalar(.01);K.add(w,(e)=>{w.scale.setScalar(Math.max(.01,e.t<.2?ease(e.t/.2):e.t>.8?Math.max(.01,1-(e.t-.8)/.25):1));return e.t<1.05});crackle(K,me,.4,EL,.5)});
- S3.ex(K,n,me,1.6,'run',{pre:'bow',speed:6.5});return .8};
+MV.uiharu=(K,me,foe)=>{const X=S3.kit,o0=me.o,R=K.V(1,0,0).applyAxisAngle(K.V(0,1,0),X.yaw()),C=K.V(0,0,1).applyAxisAngle(K.V(0,1,0),X.yaw()),spot=me.pos.clone().addScaledVector(R,1.7).addScaledVector(C,-.2),ent=spot.clone().addScaledVector(R,2.4);const n=enter(K,'uiharu',ent,spot,0,.42,20);n.full=true;
+ // her desk at the branch office: she types flat out while three screens over her show the search closing in: a street
+ // map with the enemy's dot, running code, and then the lock-on
+ const A=X.yaw()+(me.key==='a'?.5:-.5),AC=K.V(Math.sin(A),0,Math.cos(A)),AR=K.V(Math.cos(A),0,-Math.sin(A));K.at(.42,()=>{n.o.rotation.y=A+Math.PI;n.pose={crouch:.42,aR:-1.05,aRz:-.15,aRf:-.6,aL:-1.05,aLz:.15,aLf:-.6,look:.2,lL:-.5,lR:-.5}});
+ const kb=K.group(K.box(.72,.05,.28,0xdadce2,0,0,0),K.box(.66,.02,.22,0x4a4e5a,0,.03,0)),dk=K.group(K.box(1.0,.05,.42,0x8a6a4a,0,0,0),K.box(.05,.62,.36,0x6a5038,-.46,-.33,0),K.box(.05,.62,.36,0x6a5038,.46,-.33,0));for(let r=0;r<3;r++)for(let i=0;i<9;i++)kb.add(K.box(.05,.02,.045,0xf4f4f8,-.28+i*.07,.045,-.07+r*.07));kb.position.set(0,.05,.0);const desk=K.group(dk,kb);desk.traverse(m=>{if(m.isMesh)m.castShadow=false});
+ K.at(.42,()=>{desk.position.copy(spot).addScaledVector(AC,-.5).setY(.66);desk.rotation.y=A+Math.PI;K.add(desk,e=>{desk.scale.setScalar(e.t<.14?Math.max(.01,e.t/.14):e.t>1.35?Math.max(.01,1-(e.t-1.35)/.15):1);return e.t<1.5})});
+ K.at(.5,()=>K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.b.aRf.rotation.x=-.6+Math.sin(e.t*44)*.2;n.b.aLf.rotation.x=-.6+Math.cos(e.t*39)*.2;return e.t<1.2}));
+ const T=K.T,scr=(w,h,fn)=>{const cv=document.createElement('canvas');cv.width=220;cv.height=Math.round(220*h/w);const c=cv.getContext('2d'),t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;const m=new T.MeshBasicMaterial({map:t});m.userData.own=true;m.addEventListener('dispose',()=>t.dispose());const p=X.mesh(new T.PlaneGeometry(w,h),m),g=K.group(K.box(w+.06,h+.06,.04,0x22252e,0,0,-.025),p);g.traverse(q=>{if(q.isMesh)q.castShadow=false});g.userData.tick=k=>{fn(c,cv.width,cv.height,k);t.needsUpdate=true};return g};
+ const L=[[scr(.72,.5,(c,W,H,t)=>{c.fillStyle='#06141c';c.fillRect(0,0,W,H);c.fillStyle='#4af0a0';for(let i=0;i<13;i++){const j=i+Math.floor(t*22);c.fillRect(8+(j*7%3)*12,6+i*11,30+(j*53)%120,5)}}),-.86,.02,.35],[scr(.98,.66,(c,W,H,t)=>{c.fillStyle='#071c30';c.fillRect(0,0,W,H);c.strokeStyle='#2a7ab8';c.lineWidth=3;for(let i=0;i<8;i++){c.beginPath();c.moveTo(i*32-8,0);c.lineTo(i*32+14,H);c.stroke();c.beginPath();c.moveTo(0,i*22+4);c.lineTo(W,i*22-6);c.stroke()}const lock=t>.42,r=lock?16+3*Math.sin(t*24):16+70*(1-t/.42);c.fillStyle='#ff3a3a';c.beginPath();c.arc(142,62,7,0,7);c.fill();c.strokeStyle=lock?'#ff3a3a':'#ffe060';c.lineWidth=5;c.strokeRect(142-r,62-r,r*2,r*2);if(lock){c.fillStyle='rgba(255,40,40,.9)';c.fillRect(0,H-24,W,24)}}),0,.12,0],[scr(.72,.5,(c,W,H,t)=>{c.fillStyle='#0a1226';c.fillRect(0,0,W,H);for(let i=0;i<12;i++){c.fillStyle=i%3?'#4ab8ff':'#ffd04a';const h=(.3+.6*Math.abs(Math.sin(t*5+i*1.7)))*H*.85;c.fillRect(8+i*17,H-h-6,12,h)}}),.86,.02,-.35]];
+ L.forEach(([g,x,y,ry],i)=>K.at(.5+i*.07,()=>{g.position.copy(spot).addScaledVector(AR,x).addScaledVector(AC,-1.05+(x?.16:0)).setY(1.42+y);g.rotation.y=A+ry;let q=-1;K.add(g,e=>{const k=e.t<.14?Math.max(.02,e.t/.14):e.t>1.3?Math.max(.02,1-(e.t-1.3)/.12):1;g.scale.set(1,k,1);const s=Math.floor(e.t*20);if(s!==q){q=s;g.userData.tick(e.t)}return e.t<1.42})}));
+ K.at(.95,()=>{if(me.o===o0)X.halo(K,()=>spot.clone().addScaledVector(AC,-1.15).setY(1.45),1.1,.7,0x4ab8ff,{o:.45})});
+ K.at(1.78,()=>{n.pose={}});S3.ex(K,n,me,1.95,'run',{dir:R,speed:7,dist:6.5});return .8};
 
 // Ruiko Saten: long straight black hair with a white flower clip, the Sakugawa sailor uniform; a metal baseball bat
 F.saten={height:1.6,build:K=>{const H=0x1e1e26,H2=0x2a2a34;const {g,b}=tokiwadai(K,{top:0xf4f4f0,vest:0xf4f4f0,skirt:0x2a2a4a,skirt2:0x22223e,brow:H,eye:0x3a5a4a});b.body.add(K.box(.38,.12,.26,0x2a2a4a,0,.5,0),K.box(.08,.08,.02,0xd8303a,0,.4,.13));
@@ -506,8 +516,7 @@ F.shokuhou={height:1.66,build:K=>{const H=0xf4d870,H2=0xe8c050;const {g,b}=tokiw
 MV.shokuhou=(K,me,foe)=>{const f=fwd(K,me),ent=beside(K,me,foe,3.4),spot=beside(K,me,foe,1.3);const n=enter(K,'shokuhou',ent,spot,0,.6,18);n.full=true;
  K.at(.6,()=>{face(n,K.chest(foe));n.pose={aR:-1.57,aRz:-.05,aRf:0,gx:0,aL:-.4,aLz:-.5,aLf:-1.3,look:.05,twist:-.2}});
  K.at(.85,()=>{n.o.updateMatrixWorld(true);const a=n.b.grip.localToWorld(K.V(0,0,.15)),tg=K.head(foe);const st=K.group();for(let i=0;i<5;i++){const a2=i/5*6.28;const p=K.cone(.06,.2,0xffd860,Math.cos(a2)*.1,Math.sin(a2)*.1,0,4);p.rotation.z=a2-Math.PI/2;st.add(p)}st.add(K.box(.12,.12,.04,0xfff0a0));st.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material=K.BM(m.material.color.getHex(),.95)}});
-  K.fly(st,a,tg,.25,0,()=>{if(st.parent)st.parent.remove(st);K.ring(tg,0xffd860,.5,.25,.7);K.flag(foe,'hold',1.0);foe.vel.set(0,0,0);K.pose(foe,{aR:-.1,aL:-.1,look:.1,lean:0},1.0);
-   const rg=K.group();for(let i=0;i<5;i++){const s=glowBox(K,.08,.08,.08,0xffe080);rg.add(s)}rg.position.copy(K.head(foe)).add(K.V(0,.25,0));K.add(rg,(e)=>{rg.children.forEach((s,i)=>{const aa=e.t*4+i/5*6.28;s.position.set(Math.cos(aa)*.32,Math.sin(e.t*6+i)*.04,Math.sin(aa)*.32);s.rotation.y=aa});return e.t<1.0})});K.add(st,()=>!!st.parent)});
+  K.fly(st,a,tg,.25,0,()=>{if(st.parent)st.parent.remove(st);K.ring(tg,0xffd860,.5,.25,.7);K.flag(foe,'hold',1.0);foe.vel.set(0,0,0);K.pose(foe,{aR:-.1,aL:-.1,look:.1,lean:0},1.0);});K.add(st,()=>!!st.parent)});
  S3.ex(K,n,me,1.9,'walk',{pre:'point',speed:2.9});return 1.1};
 
 // Harumi Kiyama: long tousled light-brown hair, tired heavy-lidded eyes, a white blouse and loose dark tie; Multi Skill

@@ -349,9 +349,9 @@ MV.kamish=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sp=spotBy(K,me,foe,.8);me.flags
 // and is gone; a faint shimmer slips sideways across the ground; a moment later he's simply standing there again
 MV.stealth=(K,me)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me),a=me.pos.clone(),b=a.clone().addScaledVector(sd,.7).addScaledVector(f,-.2);me.flags.hold=K.now()+1.7;K.pose(me,{crouch:.18,lean:.15,aR:-.2,aRz:.2,aRf:-.5,aL:-.2,aLz:-.2,aLf:-.5,look:.05},.5);
  K.at(.35,()=>{if(me.o!==o0)return;const g=ghostMesh(K,me.o,.95,.35);K.add(g,(e)=>{g.material.opacity=.95*(1-e.t/.45);g.scale.y=me.o.scale.y*(1+e.t*.15);g.position.y+=.004;return e.t<.45});me.o.visible=false;
-  for(let i=0;i<18;i++){const s=fxBox(K,.12,.12,.12,i%2?0xb8c8d8:0x8a9ab0,.55);s.position.copy(a).add(K.V((Math.random()-.5)*.6,.1+Math.random()*1.6,(Math.random()-.5)*.6));const v=K.V((Math.random()-.5)*.6,.3+Math.random()*.5,(Math.random()-.5)*.6);
+  for(let i=0;i<7;i++){const s=fxBox(K,.07,.07,.07,i%2?0xb8c8d8:0x8a9ab0,.4);s.position.copy(a).add(K.V((Math.random()-.5)*.6,.1+Math.random()*1.6,(Math.random()-.5)*.6));const v=K.V((Math.random()-.5)*.6,.3+Math.random()*.5,(Math.random()-.5)*.6);
    K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt);s.scale.setScalar(1+e.t*2.5);s.material.opacity=.55*(1-e.t/.9);return e.t<.9})}});
- K.at(.55,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.7);me.pos.lerpVectors(a,b,ease(k));me.vel.set(0,0,0);if(Math.random()<.4){const s=fxBox(K,.3,.02,.3,0xc8d8e8,.18);s.position.copy(me.pos).setY(.05);K.add(s,(e2)=>{s.material.opacity=.18*(1-e2.t/.3);return e2.t<.3})}return k<1}));
+ K.at(.55,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.7);me.pos.lerpVectors(a,b,ease(k));me.vel.set(0,0,0);return k<1}));
  K.at(1.3,()=>{if(me.o!==o0)return;me.o.visible=true;K.dust(me.pos,3,.15,0x9aa8b8,.4);const g=ghostMesh(K,me.o,.5,.6);K.add(g,(e)=>{g.material.opacity=.5*(1-e.t/.25);return e.t<.25})});
  K.at(1.7,()=>{me.o.visible=true});K.hop(me,me.home,1.4,.3,.3);return 0};
 // a giant ghostly hand of blue light (Ruler's Authority): palm, four two-jointed fingers and a thumb, translucent with
@@ -454,9 +454,9 @@ MV.shadow_iron=(K,me,foe)=>{const f=fwd(K,me),p=me.pos.clone().addScaledVector(f
  K.add(K.group(),(e)=>{if(!n.o.parent)return false;b.shield.rotation.x=-(b.aL.rotation.x+b.aLf.rotation.x);b.shield.rotation.z=-b.aL.rotation.z;return true});
  K.at(.5,()=>{n.pose={crouch:.1,aL:-1.2,aLz:.2,aLf:-.3,aR:-2.4,aRz:-.3,aRf:-.6,lean:-.15,look:-.1}});
  K.at(.75,()=>{n.pose={crouch:.38,aL:-.55,aLz:.25,aLf:-.55,aR:-.5,aRz:.4,aRf:-1.2,lean:.25,look:.1,lL:-.5,lR:.35}});
- K.at(.85,()=>{K.impact(.08,1.8);K.dust(p.clone().addScaledVector(f,.4),8,.28,0x6a6a72,1);K.flatRing(p.clone().setY(.06),BLU2,1.2,.35,.6);
-  const w=glowBox(K,2.0,1.9,.05,BLU,0,0,0,.32);w.position.copy(p).addScaledVector(f,.35).setY(.95);w.lookAt(w.position.clone().addScaledVector(f,1));K.add(w,(e)=>{const k=e.t<.2?e.t/.2:1;w.scale.set(k,k,1);w.material.opacity=.32*(e.t>1?Math.max(0,1-(e.t-1)/.4):1)+Math.sin(e.t*12)*.03;return e.t<1.4});
-  K.aura(me,1.1,.9,BLU,0xffffff)});
+ K.at(.85,()=>{K.impact(.08,1.8);K.dust(p.clone().addScaledVector(f,.4),8,.28,0x6a6a72,1);K.flatRing(p.clone().setY(.06),BLU2,1.2,.35,.6)});
+ // the roar: chest out over the top of the shield, head thrown forward at the enemy
+ K.at(.98,()=>{n.pose={crouch:.22,aL:-.55,aLz:.25,aLf:-.55,aR:-.3,aRz:1.0,aRf:-1.0,lean:-.12,look:-.3,lL:-.5,lR:.35};K.impact(.03,1.4)});
  K.at(1.6,()=>{n.pose={crouch:0,aL:-.3,aLz:0,aLf:-.4,aR:0,aRz:0,aRf:0,lean:0,look:0}});return 0};
 // Tank (the card: the bear of shadow rearing up, roaring, violet fire licking off its fur): it hauls itself up out of a
 // wide pool, rears and roars, then charges across the field and smashes the enemy down with one paw; frost-violet

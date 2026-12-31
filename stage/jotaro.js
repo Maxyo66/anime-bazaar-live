@@ -88,7 +88,7 @@ function standOut(K,user,fig,foe,o={}){const f=o.f||fwd(K,user),sd=K.V(f.z,0,-f.
 // ...and goes back to its user: glides home to their shoulder and fades out there
 function standIn(K,n,user,t0,d=.3,linger=.75){const tok=n.tok;K.at(t0,()=>{if(!n.o.parent||n.tok!==tok)return;n.pose={...REST};
  // lingers where it is for a moment (a following move takes it over from here), then glides home and fades
- K.at(linger,()=>{if(!n.o.parent||n.tok!==tok)return;n.gone=true;n.home=true;const a=n.o.position.clone(),h=(user.pos||user.o.position).clone(),to=shoulder(K,h,fwd(K,user),a).setY(.1);K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(n.tok!==tok){n.home=false;return false}const k=ease(clamp01(e.t/d));round(a,to,h,k,n.o.position);S3.ex.fadeTo(n,.08+k*.92);if(k>=1){n.o.parent.remove(n.o);return false}return true})})})}
+ K.at(linger,()=>{if(!n.o.parent||n.tok!==tok)return;n.gone=true;n.home=true;const a=n.o.position.clone(),h=(user.pos||user.o.position).clone(),to=shoulder(K,h,user.pos?fwd(K,user):K.V(Math.sin(user.o.rotation.y),0,Math.cos(user.o.rotation.y)),a).setY(.1);K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(n.tok!==tok){n.home=false;return false}const k=ease(clamp01(e.t/d));round(a,to,h,k,n.o.position);S3.ex.fadeTo(n,.08+k*.92);if(k>=1){n.o.parent.remove(n.o);return false}return true})})})}
 // a faint coloured glow round a Stand (its spirit energy)
 function standGlow(K,n,col,dur){const g=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(col,.12));g.castShadow=false;g.material.depthWrite=false;g.scale.set(.55,(n.h||2)*.56,.4);
  g.position.copy(n.o.position);K.add(g,(e)=>{if(!n.o.parent)return false;g.position.copy(n.o.position).add(K.V(0,(n.h||2)*.5,0));g.material.opacity=.1+Math.sin(e.t*6)*.03;return e.t<dur})}

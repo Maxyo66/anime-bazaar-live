@@ -350,7 +350,7 @@ MV.king_armor=(K,me,foe)=>{const o0=me.o;hold(K,me,2.4);
 // Pteranodon Flames: fire swallows him and he comes out of it as the Pteranodon; two beats of the wings lift him, he
 // banks, folds and dives through the enemy wrapped in flame, sweeps back up and lands, and the fire gives him back
 MV.king_flame=(K,me,foe)=>{let o0=me.o;hold(K,me,3.0);const home=me.pos.clone(),f=fwd(K,me);
- const engulf=(p)=>{for(let i=0;i<12;i++){const m=flame(K,.7,i%2?0xff8a2a:0xffc050);const a=i/12*6.28;m.position.copy(p).add(K.V(Math.cos(a)*.35,0,Math.sin(a)*.35));const s0=m.scale.x;K.add(m,(e)=>{const k=e.t/.6;m.scale.setScalar(s0*(k<.3?k/.3:1-(k-.3)/.7));m.scale.y*=1.4+Math.sin(e.t*22+i)*.2;return e.t<.6})}};
+ const engulf=p=>S3.spirit.pyre(K,p);// one flame closes over him while he changes: stage/spiritforms.js
  K.at(.05,()=>{if(me.o!==o0)return;engulf(me.pos.clone());K.pose(me,{crouch:.2,lean:.2},.3)});
  K.at(.3,()=>{if(me.o!==o0)return;K.setFig(me,'king_ptera');o0=me.o;me.kingFire=1.4;K.pose(me,{aRz:1.3,aLz:-1.3,aR:-.2,aL:-.2},.4)});
  // the flight path: up and back, a turn, the dive through the enemy, the climb out, and back down home
@@ -361,8 +361,7 @@ MV.king_flame=(K,me,foe)=>{let o0=me.o;hold(K,me,3.0);const home=me.pos.clone(),
    const d=p.clone().sub(last);if(d.lengthSq()>1e-6){const y1=Math.atan2(d.x,d.z),r0=me.o.rotation.y,dy=((y1-r0+3*Math.PI)%(2*Math.PI))-Math.PI;me.o.rotation.y=r0+Math.max(-.18,Math.min(.18,dy));me.flags.flip=true;const px=Math.max(-.9,Math.min(.9,Math.atan2(-d.y,Math.hypot(d.x,d.z))*.8));me.o.rotation.x+=(px-me.o.rotation.x)*.25}// he banks round into each new heading (wings can't snap him about)
    last.copy(p);
    const beat=uu<.42||uu>.62?Math.sin(e.t*9)*.35:0,tuck=uu>.42&&uu<.62?.6:0;me.b.aR&&(me.b.aR.rotation.z=1.3-tuck+beat);me.b.aL&&(me.b.aL.rotation.z=-1.3+tuck-beat);
-   if(uu>.45&&uu<.66&&Math.random()<.9){const m=flame(K,.4,Math.random()<.5?0xff8a2a:0xffc050);m.position.copy(p).add(K.V((Math.random()-.5)*.6,.3+Math.random()*.5,(Math.random()-.5)*.6));m.rotation.set(Math.random()-.5,0,Math.random()-.5);const s0=m.scale.x;K.add(m,(e2)=>{m.scale.setScalar(s0*(1-e2.t/.35));return e2.t<.35})}
-   if(!hit&&uu>=.6){hit=1;K.impact(.16,3.2);K.knock(foe,.6,.3,.3);spray(K,K.chest(foe),0x9a1020,1);const c=K.chest(foe);K.add(K.group(),(e2)=>{if(Math.random()<.5){const m=flame(K,.3,0xff8a2a);m.position.copy(K.chest(foe)).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.8,(Math.random()-.5)*.4));const s0=m.scale.x;K.add(m,(e3)=>{m.scale.setScalar(s0*(1-e3.t/.4));m.position.y+=.01;return e3.t<.4})}return e2.t<1.2})}
+   if(!hit&&uu>=.6){hit=1;K.impact(.16,3.2);K.knock(foe,.6,.3,.3);spray(K,K.chest(foe),0x9a1020,1);}
    if(u>=1){me.pos.copy(home);me.o.position.copy(home);me.o.rotation.x=0;me.flags.flip=false;return false}return true})});
  K.at(2.75,()=>{if(me.o!==o0||me.fig!=='king_ptera')return;engulf(me.pos.clone());K.setFig(me,'king');o0=me.o;me.kingFire=1;me.o.rotation.x=0;me.flags.flip=false});
  return 1.69};

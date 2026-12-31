@@ -53,6 +53,8 @@ const FRAG={
   'float h=1.-abs(xx)/max(.05,w+.18*(n2-.3))-smoothstep(.62+tongues,1.0,y+.22*(n-.4))*1.6;if(h<.02)discard;h=h*.8+(n-.45)*.9*(.35+y);h=clamp(h,0.,1.);'+
   'vec3 col=mix(c0,c1,smoothstep(.06,.24,h));col=mix(col,c2,smoothstep(.3,.5,h));col=mix(col,mix(c2,vec3(1.),.7),smoothstep(.62,.8,h)*b);float al=smoothstep(.0,.05,h+.04)*smoothstep(0.,.05,y+.02);gl_FragColor=vec4(col,al*o);}',
  // a spinning disc of energy arms being pulled in (a>0) or thrown out (a<0): c0 dark, c1 body, c2 bright. b = arms
+ // a wall of fire of any width: one unbroken sheet with a ragged, climbing top (a = width / height of the sheet)
+ firewall:'void main(){float y=vU.y,x=vU.x*a,e=min(vU.x,1.-vU.x);float sd=smoothstep(0.,.22,e);float w=x*3.1+.45*sin(y*4.-kT*c*1.6+seed)*y;float n=kF(vec3(w,y*1.5-kT*c*1.25,seed)),n2=kN(vec3(w*2.7,y*3.4-kT*c*2.7,seed+9.));float top=(.5+.42*kN(vec3(x*1.9,kT*c*.55,seed+4.)))*(.35+.65*sd);float h=(1.-y/top)*.95+(n-.5)*1.05+(n2-.5)*.4-(1.-sd)*.55-smoothstep(.72,1.,y)*.9;if(h<.06)discard;vec3 col=mix(c0,c1,smoothstep(.06,.26,h));col=mix(col,c2,smoothstep(.55,.9,h)*b);gl_FragColor=vec4(col,o*smoothstep(0.,.16,y+(n2-.5)*.12)*smoothstep(.06,.14,h));}',
  vortex:'void main(){vec2 p=(vU-.5)*2.;float r=length(p);if(r>1.)discard;float an=atan(p.y,p.x);float sp=an*b+log(r+.06)*4.2*a+kT*c*sign(a+.0001);float n=kF(vec3(cos(an)*2.*r,sin(an)*2.*r,kT*.5+seed));'+
   'float arm=.5+.5*sin(sp+n*3.2);arm=smoothstep(.35,.95,arm);float core=1.-smoothstep(.10,.30,r);float fade=1.-smoothstep(.55,1.,r+.18*(n-.5));'+
   'vec3 col=mix(c0,c1,smoothstep(.1,.7,arm+n*.3));col=mix(col,c2,arm*(1.-smoothstep(.1,.75,r)));col=mix(col,c2,core);float al=max(core,(.25+.75*arm)*fade);gl_FragColor=vec4(col,al*o);}',
@@ -99,7 +101,7 @@ const FRAG={
  // thin ring that is thickest and brightest at its outer edge and breaks up as it spreads. a = inner radius
  ring:'void main(){vec2 p=(vU-.5)*2.;float r=length(p);if(r>1.||r<a)discard;float an=atan(p.y,p.x);float k=(r-a)/(1.-a);float n=kN(vec3(cos(an)*3.5,sin(an)*3.5,seed))*.6+kN(vec3(cos(an)*9.,sin(an)*9.,seed+2.))*.4;float al=pow(k,2.6)*smoothstep(1.,.955,r)*(.45+.9*n);vec3 col=mix(c0,vec3(1.),pow(k,7.)*.75);gl_FragColor=vec4(col,min(1.,al)*o);}'
 };
-const DEF={aura:{a:1,b:.3,c:1.5},fire:{a:1,b:1,c:1.3},vortex:{a:1,b:3,c:5},rays:{a:22,b:.28,c:1},slash:{a:0,b:.8,c:1},puff:{a:0,b:1,c:1},ring:{a:.72,b:1,c:1},rfire:{a:0,b:1,c:1.4},rwater:{a:0,b:1,c:1.3},jet:{a:1,b:1,c:1.4},halo:{a:1,b:1,c:1},hole:{a:.42,b:1,c:1},glyph:{a:6,b:.5,c:1},hex:{a:0,b:1,c:1},edge:{a:0,b:1,c:1},shaft:{a:0,b:1,c:1},flake:{a:6,b:1,c:1},eye:{a:0,b:1,c:1},reticle:{a:0,b:1,c:1},star:{a:11,b:0,c:1},ghost:{a:0,b:.6,c:1}};
+const DEF={firewall:{a:2.5,b:1,c:1.3},aura:{a:1,b:.3,c:1.5},fire:{a:1,b:1,c:1.3},vortex:{a:1,b:3,c:5},rays:{a:22,b:.28,c:1},slash:{a:0,b:.8,c:1},puff:{a:0,b:1,c:1},ring:{a:.72,b:1,c:1},rfire:{a:0,b:1,c:1.4},rwater:{a:0,b:1,c:1.3},jet:{a:1,b:1,c:1.4},halo:{a:1,b:1,c:1},hole:{a:.42,b:1,c:1},glyph:{a:6,b:.5,c:1},hex:{a:0,b:1,c:1},edge:{a:0,b:1,c:1},shaft:{a:0,b:1,c:1},flake:{a:6,b:1,c:1},eye:{a:0,b:1,c:1},reticle:{a:0,b:1,c:1},star:{a:11,b:0,c:1},ghost:{a:0,b:.6,c:1}};
 function mat(kind,cols,p={}){const T=S.T,d=DEF[kind];const C=x=>new T.Color(x==null?0xffffff:x);
  const m=new T.ShaderMaterial({uniforms:{kT:T0(),o:{value:p.o??1},a:{value:p.a??d.a},b:{value:p.b??d.b},c:{value:p.c??d.c},seed:{value:p.seed??Math.random()*10},c0:{value:C(cols[0])},c1:{value:C(cols[1]??cols[0])},c2:{value:C(cols[2])}},vertexShader:VS,fragmentShader:HEAD+FRAG[kind],transparent:true,depthWrite:false,side:T.DoubleSide});
  m.userData.own=true;m.color=m.uniforms.c1.value;Object.defineProperty(m,'opacity',{get(){return m.uniforms.o.value},set(v){if(m.uniforms)m.uniforms.o.value=v},configurable:true});return m}
@@ -131,6 +133,8 @@ const kit=S3.kit={c01,ss,mat,skin,mesh,quad,faceCam,yaw:yawOf,toCam,
  FIRE:[0xc62a0c,0xff7a14,0xffd23c],
  flame(K,p,w,h,dur,o={}){const f=kit.stand('fire',w,h,o.cols||kit.FIRE,{c:o.speed||1.3,b:o.hot??1});f.position.copy(p);const w0=w,h0=h;
   return kit.play(K,f,dur,(e,k)=>{const g=ss(0,o.in||.18,k)*(1-ss(1-(o.out||.3),1,k)*.85);f.scale.set(w0*(.55+.45*g),h0*g+.01,1);f.material.opacity=(o.o||.97)*(1-ss(.8,1,k));f.rotation.y=yawOf();if(o.at)f.position.copy(o.at(e))})},
+ // a whole front of fire, w wide and h high, standing across the field
+ firewall(K,p,w,h,dur,o={}){const f=kit.stand('firewall',w,h,o.cols||kit.FIRE,{a:w/h*1.15,c:o.speed||1.3,b:o.hot??1,ro:o.ro});f.position.copy(p);return kit.play(K,f,dur,(e,k)=>{const g=ss(0,o.in||.18,k)*(1-ss(1-(o.out||.3),1,k)*.9);f.scale.set(w*(.7+.3*g),h*g+.01,1);f.material.opacity=(o.o||.97)*(1-ss(.82,1,k));f.rotation.y=yawOf()})},
  // ---- smoke ----
  // ---- a small loose bit of an effect: round when it is small and chunky, a tapered needle when long and thin, else a box ----
  // a round boiling body (sun, magma ball, ki): real sphere, currents crawling over it, bright cracks; op and color work like any material
@@ -146,6 +150,19 @@ const kit=S3.kit={c01,ss,mat,skin,mesh,quad,faceCam,yaw:yawOf,toCam,
   const cx=o.body.reduce((a,p)=>a+p[0],0)/o.body.length,cy=o.body.reduce((a,p)=>a+p[1],0)/o.body.length;const rim=put(o.body,mat('ghost',[cols[1],cols[2],0xffffff],{o:.9,b:.85}),-.04,1);rim.scale.set(1.07,1.07,1);rim.position.x=-cx*.07;rim.position.y=-cy*.07;put(o.body,mat('ghost',cols,{o:.95,b:o.fill??.8}),0);
   for(const P of o.parts||[])put(P,mat('ghost',[cols[0],cols[1],cols[1]],{o:.95,b:.95}),.03);for(const P of o.dark||[])put(P,K.BM(o.ink??0x0a0612,.9),.05);for(const P of o.lite||[])put(P,K.BM(o.glow??0xffffff,.98),.08);L.forEach(w=>{w.material.transparent=true;w.material.side=T.DoubleSide;w.material.depthWrite=false});
   const f=o.flip?-1:1;return kit.play(K,g,dur,(e,k)=>{const a=ss(0,.16,k)*(1-ss(.8,1,k)),z=(o.size||1)*(.55+.45*ss(0,.2,k));g.position.copy(A(e));g.rotation.set(0,yawOf(),0);g.scale.set(z*f,z*(1+.012*Math.sin(e.t*7)),z);L.forEach(w=>{w.material.opacity=w.userData.o*a});if(o.fn)o.fn(e,k,g)})},
+ // turn a fighter to the viewer from t0 to t1 and back to the fight, so what happens on his face or in his hands is seen
+ // (off = a little to one side; the player's own hero stands with his back to the camera otherwise)
+ view(K,me,t0,t1,off){const o=off??(me.key==='a'?.3:-.3);K.add(K.group(),e=>{if(me.won||me.flags.gone||me.flags.fin)return false;if(e.t<t0)return true;const b=me.face??me.o.rotation.y,d=((yawOf()+o-b)%6.2832+9.4248)%6.2832-3.1416;me.o.rotation.y=b+d*ss(t0,t0+.24,e.t)*(1-ss(t1-.26,t1,e.t));me.flags.hold=Math.max(me.flags.hold||0,K.now()+.06);return e.t<t1})},
+ // a small flat picture painted once (a crest, a page, a screen): w x h metres, drawn on a px-wide canvas by fn(ctx,W,H)
+ paint(w,h,px,fn,o={}){const T=S.T,c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/w);fn(c.getContext('2d'),c.width,c.height);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.MeshBasicMaterial({map:t,transparent:true,opacity:1,side:T.DoubleSide,alphaTest:.02});m.userData.own=true;m.addEventListener('dispose',()=>t.dispose());const o2=mesh(new T.PlaneGeometry(w,h),m);if(o.ro)o2.renderOrder=o.ro;return o2},
+ // a point on a fighter's face / in head space (metres from the neck joint: x across, y up, z out of the face)
+ onHead(K,f,x,y,z){f.o.updateMatrixWorld(true);return f.b.head?f.b.head.localToWorld(K.V(x,y,z)):K.head(f)},
+ // a sharp glint of light sitting on a point (an eye, a lens, polished metal)
+ glint(K,at,r,dur,cols,o={}){const m=kit.sprite('star',1,1,cols,{a:o.n||4,b:.02,ro:6});m.material.depthTest=o.deep!==true;return kit.play(K,m,dur,(e,k)=>{const s=2*r*ss(0,.18,k)*(1-ss(.7,1,k))*(1+.08*Math.sin(e.t*17));m.scale.set(s+.001,s+.001,1);m.position.copy(kit.off(at(e),.12));faceCam(m);if(o.turn)m.rotateZ(e.t*o.turn)})},
+ // light sitting in a fighter's own skin and clothes: every visible part gets a see-through copy that moves with it. fn(e,k) = strength 0..1
+ coat(K,f,col,o,dur,fn,puff=1){const o0=f.o,m=K.BM(col,.001);m.depthWrite=false;m.polygonOffset=true;m.polygonOffsetFactor=-2;m.polygonOffsetUnits=-20;const L=[],src=[];o0.traverse(x=>{if(x.isMesh&&!x.isSkinnedMesh&&!x.isInstancedMesh&&x.geometry&&x.material&&!(x.material.transparent&&x.material.opacity<.6))src.push(x)});
+  for(const x of src){const c=mesh(x.geometry,m);c.scale.setScalar(puff);c.renderOrder=4;c.userData.coat=1;x.add(c);L.push(c)}const end=()=>{for(const c of L)c.parent&&c.parent.remove(c);m.dispose();return false};
+  K.add(K.group(),e=>{const k=e.t/dur;if(k>=1||f.o!==o0)return end();m.opacity=o*(fn?fn(e,k):ss(0,.2,k)*(1-ss(.75,1,k)));return true});return m},
  // child planes that must keep facing the camera whatever their parent does
  facing(m){cInit();m.onBeforeRender=(r,s,cam)=>{m.matrixWorld.decompose(cP,cQ,cS);m.matrixWorld.compose(cP,cam.quaternion,cS)};return m},
  kiBall(r,col,core,deep){const T=S.T,b=mesh(new T.SphereGeometry(r,24,16),kit.magma([deep??col,deep!=null?col:new T.Color(col).lerp(new T.Color(core??0xffffff),.45).getHex(),core??0xffffff])),h=kit.facing(kit.sprite('halo',r*5,r*5,[col,core??0xffffff],{o:.7}));b.renderOrder=4;b.add(h);return b},
@@ -212,7 +229,7 @@ const kit=S3.kit={c01,ss,mat,skin,mesh,quad,faceCam,yaw:yawOf,toCam,
     if(!sd&&(o.up!==false?q.y<-.2:false))q.negate();if(sd&&q.dot(sd)<0)q.negate();if(sd)q.multiplyScalar(wt*.5).addScaledVector(sd,.6).normalize();sd=q;pos.set([p.x-q.x*r,p.y-q.y*r,p.z-q.z*r,p.x+q.x*r,p.y+q.y*r,p.z+q.z*r],i*6)}at.needsUpdate=true};
   lay(cv);for(let i=0;i<=N;i++){const u=i/N;uv.set([u,0,u,1],i*4);if(i<N){const q=i*2;ix.push(q,q+2,q+1,q+2,q+3,q+1)}}g.setAttribute('position',at);g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(ix);
   const m=mesh(g,mat(kind,cols,{a:0,b:1,c:o.speed||1.4}));if(o.o!=null)m.material.opacity=o.o;m.frustumCulled=false;m.renderOrder=4;m.curve=cv;m.relay=ps=>{const c=new T.CatmullRomCurve3(ps);m.curve=c;lay(c)};m.span=(a,b)=>{m.material.uniforms.a.value=a;m.material.uniforms.b.value=b};return m},
- WATER:[0x123f8e,0x2f86dc,0xf4fbff],
+ NOISE,WATER:[0x123f8e,0x2f86dc,0xf4fbff],
  // a strip that shoots along its path in dur and runs out at its tail by life
  sweep(K,pts,r,kind,cols,dur,life,o={}){const m=kit.strip(K,pts,r,kind,cols||(kind==='rwater'?kit.WATER:kit.FIRE),o);m.span(0,0);K.add(m,e=>{const h=c01(e.t/dur),t=c01((e.t-(life-dur))/dur);m.span(t,Math.max(t,h));if(o.fn)o.fn(e,h,m);return e.t<life});return m},
  // ---- still lightning (for callers that animate it themselves): same look as bolt, drawn once ----

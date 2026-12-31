@@ -21,13 +21,13 @@ const PAT={};function patMat(K,key,draw,n=8){if(PAT[key])return PAT[key];const c
  const t=new K.T.CanvasTexture(c);t.magFilter=K.T.NearestFilter;t.minFilter=K.T.NearestMipmapLinearFilter;t.wrapS=t.wrapT=K.T.RepeatWrapping;const m=K.M(0xffffff).clone();m.map=t;m.userData.tile=PATTILE[key]||.4;return PAT[key]=m}
 // one repeat of each pattern in metres: the checks stay the same size on every panel (a fixed 0-1 UV per face made the
 // thin panels' checks tiny, so they shimmered as he moved)
-const PATTILE={tanjiro:.44};
+const PATTILE={tanjiro:.44,asanoha:.56,zenitsu:.36,giyu:.56};
 const checks=(a,b)=>(g,n)=>{for(let i=0;i<n;i++)for(let j=0;j<n;j++){g.fillStyle=hex((i+j)%2?b:a);g.fillRect(i,j,1,1)}};
 function pbox(K,mat,w,h,d,x=0,y=0,z=0){const G=new K.T.BoxGeometry(w,h,d),uv=G.attributes.uv,T=mat.userData.tile||.4;
  // faces in order +x,-x,+y,-y,+z,-z (4 vertices each): scale each face's UVs to its size in metres
  const sz=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];for(let f=0;f<6;f++)for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*sz[f][0]/T,uv.getY(i)*sz[f][1]/T)}uv.needsUpdate=true;
  const m=new K.T.Mesh(G,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m}
-const chk=K=>patMat(K,'tanjiro',checks(BLK,GRN),8);
+const chk=K=>patMat(K,'tanjiro',checks(BLK,GRN),4);
 
 // legs with knees (pose keys lLk/lRk) and arms with elbows (aLf/aRf), shared by the Corps members
 function corpsLimbs(K,b,o){const H=o.legH;b.legH=H;for(const [l,k] of [[b.lL,'lLk'],[b.lR,'lRk']]){l.clear();l.add(K.box(o.lw+.05,H/2+.03,o.ld+.05,o.pants,0,-H/4,0));
@@ -114,8 +114,8 @@ F.nezuko={height:1.5,build:K=>{const P=patMat(K,'asanoha',asanoha,8),HB=0x161012
  for(let i=0;i<5;i++){const x=-.09+i*.045;b.hair.add(st(K,HB,[[x,.33,.07],[x,.27,.125],[x*.9,.2,.13]],.03,.012))}
  b.hair.add(K.box(.12,.06,.04,0xf08ab0,.09,.3,-.11),K.box(.06,.08,.02,0xf08ab0,.15,.27,-.12),K.box(.06,.08,.02,0xf08ab0,.03,.27,-.12));b.head.add(b.hair);return g}};
 // Zenitsu (wiki: yellow hair with orange tips, yellow-orange haori with a white triangle pattern over the Corps uniform)
-const tri=(g,n)=>{g.fillStyle='#f2a62a';g.fillRect(0,0,n,n);g.fillStyle='#fbf3dc';for(let r=0;r<n/2;r++)for(let i=r;i<n-r;i++){g.fillRect(i,n/2+r,1,1)}};
-F.zenitsu={height:1.66,build:K=>{const P=patMat(K,'zenitsu',tri,8);const {g,b}=human(K,{hip:.74,leg:UNI,shoe:WHITE,lw:.13,ld:.15,lx:.1,arm:UNI,aw:.13,al:.5,sx:.28,sy:.55,neck:.67,hand:SKIN});b.body.add(K.box(.2,.1,.2,UNI,0,.6,0));
+const tri=(g,n)=>{g.fillStyle='#f2a62a';g.fillRect(0,0,n,n);g.fillStyle='#fbf3dc';const up=(x,y,w)=>{g.beginPath();g.moveTo(x-w/2,y);g.lineTo(x+w/2,y);g.lineTo(x,y-w*.8);g.fill()};up(n*.28,n*.45,n*.4);up(n*.78,n*.95,n*.4)};
+F.zenitsu={height:1.66,build:K=>{const P=patMat(K,'zenitsu',tri,64);const {g,b}=human(K,{hip:.74,leg:UNI,shoe:WHITE,lw:.13,ld:.15,lx:.1,arm:UNI,aw:.13,al:.5,sx:.28,sy:.55,neck:.67,hand:SKIN});b.body.add(K.box(.2,.1,.2,UNI,0,.6,0));
  corpsLimbs(K,b,{legH:.7,lw:.13,ld:.15,pants:UNI,sleeve:(K,h)=>pbox(K,P,.17,h,.18,0,-h/2,0)});
  b.body.add(K.box(.35,.5,.22,UNI,0,.31,0),K.box(.37,.07,.24,WHITE,0,.06,0),pbox(K,P,.41,.64,.06,0,.27,-.14),pbox(K,P,.1,.62,.27,-.17,.28,0),pbox(K,P,.1,.62,.27,.17,.28,0));
  b.head.add(K.box(.26,.27,.25,0xf4d2ac,0,.14,0),K.box(.06,.03,.02,0x5a3a14,-.06,.17,.13),K.box(.06,.03,.02,0x5a3a14,.06,.17,.13),K.box(.07,.02,.02,0x8a5a2a,0,.06,.13));
@@ -179,8 +179,15 @@ F.crow={height:.4,build:K=>{const g=K.group(),b={};b.body=K.group();g.add(b.body
  g.userData.b=b;return g}};
 // Urokodaki's fox mask (Final Selection): white face with red markings on the cheeks, a red-and-blue sun mark on the
 // forehead, small smiling mouth
-function foxMask(K){const m=K.group(K.box(.24,.26,.05,0xf6f4ee,0,0,0),K.box(.12,.1,.08,0xf6f4ee,0,-.05,.05),K.box(.05,.06,.02,0xc82a2a,-.08,.0,.028),K.box(.05,.06,.02,0xc82a2a,.08,.0,.028),K.box(.06,.06,.02,0xc82a2a,0,.09,.028),K.box(.03,.03,.022,0x2a4a9a,0,.09,.031),
-  K.box(.04,.015,.02,0x16161a,-.06,.04,.028),K.box(.04,.015,.02,0x16161a,.06,.04,.028),K.box(.04,.012,.02,0xc82a2a,0,-.06,.092),K.cone(.04,.08,0xf6f4ee,-.08,.15,0,4),K.cone(.04,.08,0xf6f4ee,.08,.15,0,4));return m}
+// the warding mask Urokodaki carved for Tanjiro: white fox face, black-lined eyes with red rings, red-lined ears, black
+// nose, red cheek spots and a sun of red strokes on the brow (where his scar is); a curved shell, painted once
+function foxFace(K){const P=S3.kit.paint(.34,.44,256,(c,W,H)=>{const x=u=>W*(.5+u),y=v=>H*v,el=(u,v,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x(u),y(v),a*W,b*W,0,0,7);c.fill()};c.lineJoin='round';c.lineCap='round';
+  for(const s of [-1,1]){c.fillStyle='#f4f2ec';c.strokeStyle='#17131a';c.lineWidth=6;c.beginPath();c.moveTo(x(s*.42),y(.36));c.lineTo(x(s*.4),y(.02));c.lineTo(x(s*.1),y(.24));c.closePath();c.fill();c.stroke();c.fillStyle='#a8382c';c.beginPath();c.moveTo(x(s*.36),y(.3));c.lineTo(x(s*.36),y(.1));c.lineTo(x(s*.17),y(.24));c.closePath();c.fill()}
+  c.fillStyle='#f4f2ec';c.strokeStyle='#17131a';c.lineWidth=6;c.beginPath();c.moveTo(x(-.45),y(.42));c.bezierCurveTo(x(-.42),y(.12),x(.42),y(.12),x(.45),y(.42));c.bezierCurveTo(x(.46),y(.74),x(.2),y(.97),x(0),y(.97));c.bezierCurveTo(x(-.2),y(.97),x(-.46),y(.74),x(-.45),y(.42));c.fill();c.stroke();
+  for(const s of [-1,1]){c.fillStyle='#fff';c.lineWidth=7;c.beginPath();c.moveTo(x(s*.08),y(.52));c.quadraticCurveTo(x(s*.2),y(.36),x(s*.4),y(.42));c.quadraticCurveTo(x(s*.3),y(.57),x(s*.08),y(.52));c.fill();c.stroke();el(s*.235,.475,.078,.078,'#8a1a1c');el(s*.235,.475,.04,.04,'#4a0c10');el(s*.27,.77,.06,.06,'#a02026')}
+  c.fillStyle='#17131a';c.beginPath();c.moveTo(x(-.07),y(.6));c.lineTo(x(.07),y(.6));c.lineTo(x(0),y(.66));c.closePath();c.fill();c.lineWidth=5;c.beginPath();c.moveTo(x(0),y(.66));c.lineTo(x(0),y(.74));c.moveTo(x(-.22),y(.8));c.lineTo(x(0),y(.74));c.lineTo(x(.22),y(.8));c.stroke();
+  c.strokeStyle='#b0262a';c.lineWidth=10;for(let i=0;i<7;i++){const a=Math.PI*(.12+.76*i/6);c.beginPath();c.moveTo(x(.17+Math.cos(a)*.1),y(.2+Math.sin(a)*.08));c.lineTo(x(.17+Math.cos(a)*.16),y(.2+Math.sin(a)*.13));c.stroke()}});
+ const g=new K.T.PlaneGeometry(.34,.44,12,14),v=g.attributes.position;for(let i=0;i<v.count;i++){const a=v.getX(i),b=v.getY(i);v.setZ(i,-1.9*a*a-.7*b*b+.045*Math.exp(-(a*a+(b+.07)*(b+.07))*90))}g.computeVertexNormals();P.geometry.dispose();P.geometry=g;return K.group(P)}
 S3.tj={nichirin,bladeTip,setBlade,patMat,pbox,corpsLimbs,trail:(...a)=>trail(...a),bladeFire:(...a)=>bladeFire(...a),embers:(...a)=>embers(...a)};
 
 // ---------- effect helpers ----------
@@ -445,10 +452,13 @@ MV.wisteria=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{lean:.08}],[.8,{lean:.1,crouch:.0
  K.at(.8,()=>{const h=K.glow(.7,0xa070d8,.001);h.scale.set(1,1.5,1);h.castShadow=false;K.add(h,(e)=>{h.position.copy(K.chest(foe));h.material.opacity=.3*Math.sin(Math.min(1,e.t/.8)*Math.PI);return e.t<.8});K.knock(foe,.3,0);K.pose(foe,{lean:-.2,look:.2},.5)});return .8};
 // Urokodaki's Fox Mask (the warding mask he wore through Final Selection): he lifts the mask to his face and settles it
 // on; a warm glow comes over him while he breathes, then he slides it aside and it fades.
-MV.onigiri=(K,me)=>{S3.tj.body(K,me,[[.4,{lean:-.05}],[.6,{lean:.1,crouch:.05}],[1.4,{lean:.06}],[2.0,{}]]);hold(K,me,{aL:-2.35,aLz:-.25,aLf:-1.75,look:.05},1.35);const m=foxMask(K);m.scale.setScalar(.01);m.userData.s=1.25;const hd=me.b.head,o0=me.o;
- K.add(m,(e)=>{if(me.o!==o0||!me.b.head)return false;me.o.updateMatrixWorld(true);const onFace=me.b.head.localToWorld(K.V(0,.15,.17)),q=me.b.head.getWorldQuaternion(new K.T.Quaternion());
-  const k=clamp01((e.t-.15)/.35);m.scale.setScalar(1.25*Math.max(.01,Math.min(1,e.t/.15)));m.position.copy(K.hand(me,'aL',.05)).lerp(onFace,k);m.quaternion.copy(q);if(e.t>1.3){m.position.copy(me.b.head.localToWorld(K.V(.17,.2,.02)));m.rotateY(1.2);m.scale.setScalar(Math.max(.01,1-(e.t-1.3)/.3))}return e.t<1.6});
- K.at(.55,()=>{const gl=K.glow(.75,0xfff0c0,.001);gl.scale.set(.75,1.25,.75);gl.castShadow=false;K.add(gl,(e)=>{gl.position.copy(K.chest(me));gl.material.opacity=.2*Math.sin(Math.min(1,e.t/.8)*Math.PI);return e.t<.8})});return 0};
+MV.onigiri=(K,me)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,2.05,me.key==='a'?.55:-.55);S3.tj.body(K,me,[[.4,{look:.1}],[.8,{look:.05}],[1.4,{look:-.06}],[2.0,{}]]);
+ // he holds his mask up to look at it, then ties it on at the side of his head the way he wears it to the Final Selection
+ swing(K,me,[[0,{}],[.22,{aL:-1.5,aLz:.1,aLf:-1.0}],[.55,{aL:-1.5,aLz:.1,aLf:-1.0}],[.85,{aL:-2.3,aLz:-.45,aLf:-1.5}],[1.1,{aL:-2.3,aLz:-.45,aLf:-1.5}],[1.35,{}]],{hold:.05,rate:20});hold(K,me,{},2.05);
+ const m=foxFace(K),sd=me.b.aL&&me.b.aL.position.x<0?-1:1;
+ K.add(m,(e)=>{if(me.o!==o0||!me.b.head||e.t>2.05)return false;me.o.updateMatrixWorld(true);const q=me.b.head.getWorldQuaternion(new K.T.Quaternion()),side=me.b.head.localToWorld(K.V(sd*.19,.24,.03)),k=ease(clamp01((e.t-.6)/.32)),z=clamp01(e.t/.15)*(1-ease(clamp01((e.t-1.85)/.2)));
+  m.position.copy(K.hand(me,'aL',.05)).add(K.V(0,.12,0)).addScaledVector(X.toCam(),.12).lerp(side,k);m.quaternion.copy(q);m.rotateY(sd*(1.05*k));m.rotateZ(-sd*.12*k);m.scale.setScalar(Math.max(.001,z)*(1.2-.3*k));return true});
+ K.at(1.0,()=>{if(me.o===o0)X.halo(K,()=>K.head(me),1,.7,0xfff0c0,{o:.35})});return 0};
 // Kasugai Crow: his crow swoops down out of the sky, circles over him cawing its orders, skims past his ear - and a
 // gleam runs down his blade as he readies it - then beats back up into the sky.
 MV.crow=(K,me)=>{S3.tj.body(K,me,[[1.2,{lean:-.08}],[1.35,{lean:-.12,twist:.15}],[1.9,{}]]);const n=spawn(K,'crow',me.pos.clone().add(K.V(3,4,0)),1);const b=n.b;n.o.scale.setScalar(1.7);
@@ -526,7 +536,7 @@ MV.severing=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.0,-.1)
  // a soft level backhand through the neck and on out to his right; he lowers it again
  S3.sword.cut(K,me,[[0,{h:[.3,-.45,.25],d:[.1,-.6,.8]}],[.66,{h:[.3,-.45,.28],d:[.1,-.6,.8]}],[.75,{h:[-.3,.15,.4],d:[-.9,.1,.25]}],[.84,{h:[.1,.3,.95],d:[.45,.05,1],ease:'snap'}],
   [.93,{h:[.6,.3,.45],d:[1,0,-.1],ease:'out'}],[1.2,{h:[.3,-.45,.3],d:[.15,-.7,.7]}],[1.4,{h:[.3,-.45,.3],d:[.15,-.7,.7]}]],{blend:.05});
- legsWalk(K,me,.1,.6);trail(K,me,.76,.92,{kind:'calm',r:.07,life:.35});
+ legsWalk(K,me,.1,.6);
  K.at(.83,()=>{K.impact(.06,1.2);K.knock(foe,.5,.1);const c=K.chest(foe).add(K.V(0,.3,0));for(let i=0;i<6;i++){const sh=fxBox(K,.08,.06,.04,0xd8ecff,.95);const v=K.V((Math.random()-.5)*1.5,1+Math.random(),(Math.random()-.5)*1.5);sh.position.copy(c);K.add(sh,(e,dt)=>{v.y-=9.8*dt;sh.position.addScaledVector(v,dt);sh.rotation.x+=dt*8;return e.t<.6&&sh.position.y>.05})}});
  K.hop(me,home,1.45);return .83};
 // Water Breathing, Tenth Form: Constant Flux (wiki: a continuous attack shaped like a water dragon that grows stronger

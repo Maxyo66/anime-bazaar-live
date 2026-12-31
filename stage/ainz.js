@@ -244,13 +244,13 @@ MV.ainz_staff=(K,me,foe)=>{S3.tj.body(K,me,[[.4,{crouch:.12,lean:.05}],[.75,{lea
 // Body of Effulgent Beryl (the card: Ainz lit from inside in emerald green as a blade comes down on him): green light runs
 // up his bones from the feet to the skull until his whole frame glows like beryl; a faceted emerald shell flickers round
 // him and turns the next blows aside
-function berylOverlay(K,me){const o=ghostMesh(K,me.o,.55,.0);o.material=K.BM(0x4aff8a,.4);o.material.depthWrite=false;o.renderOrder=5;return o}
-MV.ainz_beryl=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.4,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.7,{}]]);const o0=me.o,T=K.T;me.flags.hold=K.now()+1.8;glowEyes(me,true);
+function berylOverlay(K,me){const o=ghostMesh(K,me.o,.55,.0);o.material=K.BM(0x4aff8a,.4);o.material.depthWrite=false;o.material.polygonOffset=true;o.material.polygonOffsetFactor=-4;o.material.polygonOffsetUnits=-60;o.renderOrder=5;return o}
+MV.ainz_beryl=(K,me,foe)=>{S3.tj.body(K,me,[[.25,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.4,{lean:-.08,crouch:.1,lL:.12,lR:-.12}],[1.7,{}]]);const o0=me.o,X=S3.kit;X.view(K,me,0,1.8);me.flags.hold=K.now()+1.8;glowEyes(me,true);
  swing(K,me,[[0,REST],[.25,{aR:-.6,aRz:.6,aRf:-.6,aL:-.6,aLz:-.6,aLf:-.6,look:-.1,lean:-.05}],[1.4,{aR:-.6,aRz:.6,aRf:-.6,aL:-.6,aLz:-.6,aLf:-.6}],[1.7,REST]],{hold:.05,rate:16});
- let ov=null;K.at(.1,()=>{if(me.o!==o0)return;ov=berylOverlay(K,me);const y0=me.pos.y;ov.material.clippingPlanes=null;K.add(ov,(e)=>{if(me.o!==o0)return false;ov.position.copy(me.o.position);ov.rotation.copy(me.o.rotation);const k=clamp01(e.t/.4);ov.scale.set(1,Math.max(.01,k),1);ov.material.opacity=(.25+Math.sin(e.t*9)*.08)*(e.t>1.35?Math.max(0,1-(e.t-1.35)/.3):1);return e.t<1.65})});
- K.at(.35,()=>{if(me.o!==o0)return;const sh=S3.kit.mesh(new S3.kit.T.SphereGeometry(1,32,20),S3.kit.bubble(0x3aff8a,.12));sh.material.depthWrite=false;sh.castShadow=false;sh.scale.set(.75,1.15,.75);K.add(sh,(e)=>{if(me.o!==o0)return false;sh.position.copy(me.pos).add(K.V(0,1.05,0));sh.rotation.y+=.01;sh.material.opacity=(.1+((e.t*7)%1<.12?.12:0))*(e.t>1.2?Math.max(0,1-(e.t-1.2)/.3):1);return e.t<1.5})});
- K.at(.4,()=>{for(let i=0;i<10;i++){K.at(i*.08,()=>{if(me.o!==o0)return;const s=fxBox(K,.05,.05,.05,0x9affc0,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*.6,Math.random()*2,(Math.random()-.5)*.6));K.add(s,(e)=>{s.position.y+=.01;s.material.opacity=.9*(1-e.t/.4);return e.t<.4})})}});
- K.lamp(0x3aff8a,(e)=>e.t<1.8&&[K.chest(me),e.t<.4?e.t/.4*.25:e.t<1.3?.25:Math.max(0,.25-(e.t-1.3)*.5)],.3);K.at(1.7,()=>glowEyes(me,false));return .5};
+ // the ward is his own body: bones and robe light up green from inside, and nothing else appears round him
+ K.at(.1,()=>me.o===o0&&X.coat(K,me,0x2cff7a,.62,1.6,(e,k)=>X.ss(0,.22,k)*(1-X.ss(.8,1,k))*(.86+.14*Math.sin(e.t*9))));
+ for(let i=0;i<10;i++)K.at(.4+i*.08,()=>{if(me.o!==o0)return;const s=fxBox(K,.05,.05,.05,0x9affc0,.9);s.position.copy(me.pos).add(K.V((Math.random()-.5)*.6,Math.random()*2,(Math.random()-.5)*.6));K.add(s,(e)=>{s.position.y+=.01;s.material.opacity=.9*(1-e.t/.4);return e.t<.4})});
+ K.lamp(0x3aff8a,(e)=>e.t<1.8&&[K.chest(me),e.t<.4?e.t/.4*.45:e.t<1.3?.45:Math.max(0,.45-(e.t-1.3))],.45);K.at(1.7,()=>glowEyes(me,false));return .5};
 
 // Greater Lethal (the card: Ainz inside rings of blue rune-circles): a blue circle opens under his feet and another above
 // his head; cold blue light (negative energy, which mends the undead) climbs between them and his bones knit; the

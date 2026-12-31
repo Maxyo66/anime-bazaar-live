@@ -604,7 +604,7 @@ F.naruto_kcm={height:1.74,idle:(f,t)=>{const a=f.b.cloak;if(a)a.userData.flick(t
  b.cloak=flameBody(K,.5,2.1,[0xf0a020,0xffcc40,0xfff0a0]);b.cloak.children.forEach(m=>{m.material.opacity*=.32;m.material.depthWrite=false});b.cloak.position.y=-.1;g.add(b.cloak);return g}};
 // Baryon Mode: darker orange-red clothes, fox-ear tufts, black pigment and red eyes, cloak with chakra tails
 F.naruto_baryon={height:1.74,idle:(f,t)=>{const T=f.b.tails;if(T)T.forEach((x,i)=>{x.rotation.x=-1.0+Math.sin(t*3+i)*.18;x.rotation.z=x.userData.z+Math.sin(t*2.3+i*1.7)*.15})},build:K=>{
- const {g,b}=naruBuild(K,{suit:0xb8401e,dark:0x5a1a10,eye:0xd8201a,baryon:true,swirl:BLK,noBand:true,spikes:NHAIR.concat([[-.13,.38,0,-.4,1,0,.3,.08],[.13,.38,0,.4,1,0,.3,.08]])});
+ const {g,b}=naruBuild(K,{suit:0xb8401e,dark:0x5a1a10,eye:0xd8201a,baryon:true,swirl:BLK,noBand:true,spikes:NHAIR.concat([[-.12,.38,.02,-.35,1,0,.46,.12],[.12,.38,.02,.35,1,0,.46,.12]])});
  b.body.add(K.box(.44,.7,.05,0xa8361a,0,.25,-.16));{const sw=K.cyl(.09,.09,.02,BLK,0,.4,-.19,10);sw.rotation.x=Math.PI/2;b.body.add(sw)}
  b.tails=[];for(let i=0;i<4;i++){const t=K.group();t.position.set(-.15+i*.1,.1,-.18);t.userData.z=(i-1.5)*.35;rosterLoft(K,t,[[0,.055,.045],[.16,.091,.069,-.01],[.30,.103,.071,-.05],[.51,.073,.052,-.112],[.72,.051,.04,-.177],[.886,.006,.006,-.247]],0xd8501a,14);rosterLoft(K,t,[[.15,.028,.025,-.080],[.35,.034,.022,-.119],[.55,.022,.017,-.167],[.76,.006,.006,-.210]],0x37212a,12);b.body.add(t);b.tails.push(t)}return g}};
 // Naruko (Sexy Jutsu): a blonde girl with long pigtails, wrapped up to the shoulders in clouds of smoke
@@ -800,10 +800,15 @@ MV.ramen=(K,me)=>{S3.tj.body(K,me,[[.3,{lean:.15,crouch:.06}],[1.4,{lean:.15,cro
 // Sage Mode (wiki: he must stay perfectly still to gather natural energy; the pigment round his eyes turns orange and
 // his eyes become toad-like): he stands rooted, fist pressed to palm, eyes shut; motes of natural energy drift in from
 // the ground and the air and sink into him; then the orange pigment blooms and his eyes open gold
-MV.sage_mode=(K,me)=>{const o0=me.o,first=me.fig!=='naruto_sage';const T=first?1.0:.45;
- swing(K,me,[[0,{aR:-1.2,aRz:-.45,aRf:-1.5,aL:-1.2,aLz:.45,aLf:-1.4,crouch:.12,lLz:-.2,lRz:.2,look:-.12}],[T,{aR:-1.2,aRz:-.45,aRf:-1.5,aL:-1.2,aLz:.45,aLf:-1.4,crouch:.12,lLz:-.2,lRz:.2,look:-.12}],[T+.25,{aR:-.3,aRz:-.2,aRf:-.4,aL:-.3,aLz:.2,aLf:-.4,crouch:.05,lLz:-.15,lRz:.15,look:.05}]],{hold:.1,rate:16});
+MV.sage_mode=(K,me)=>{const X=S3.kit,o0=me.o,first=me.fig!=='naruto_sage';const T=first?1.0:.45;X.view(K,me,0,T+1.2);me.flags.hold=K.now()+T+1.2;
+ swing(K,me,[[0,{aR:-1.2,aRz:-.45,aRf:-1.5,aL:-1.2,aLz:.45,aLf:-1.4,crouch:.12,lLz:-.2,lRz:.2,look:.2}],[T,{aR:-1.2,aRz:-.45,aRf:-1.5,aL:-1.2,aLz:.45,aLf:-1.4,crouch:.12,lLz:-.2,lRz:.2,look:.2}]],{hold:.02,rate:16});
+ // the new body starts from the same sign, opens up, and is standing easy before he turns round (the first keys belong to the
+ // old body, so without this the hands stayed folded for good)
+ K.at(T+.03,()=>swing(K,me,[[0,{aR:-1.2,aRz:-.45,aRf:-1.5,aL:-1.2,aLz:.45,aLf:-1.4,crouch:.12}],[.2,{aR:-.3,aRz:-.2,aRf:-.4,aL:-.3,aLz:.2,aLf:-.4,crouch:.05,lLz:-.15,lRz:.15,look:-.08}]],{hold:.22,rate:18}));
  for(let i=0;i<(first?22:10);i++)K.at(i*(T/24),()=>{const m=fxBox(K,.05,.05,.05,i%3?0xf8e8a0:0xb8e8a0,.85);const st=me.pos.clone().add(K.V((Math.random()-.5)*3,Math.random()*2.4,(Math.random()-.5)*3));K.add(m,(e)=>{if(me.o!==o0&&first)return false;m.position.lerpVectors(st,K.chest(me),ease(Math.min(1,e.t/.5)));return e.t<.5})});
- K.at(T,()=>{if(first)setForm(K,me,'naruto_sage');K.flatRing(me.pos.clone().setY(.15),0xf0a030,1.8,.5,.55);K.ring(K.head(me),0xf8b040,.8,.3,.5)});return 0};
+ // his own eyes open: gold toad eyes with the orange bloom round them (both are on the Sage figure's face)
+ K.at(T,()=>{if(first){setForm(K,me,'naruto_sage');for(const k of ['aR','aRz','aRf','aL','aLz','aLf','crouch','lLz','lRz','look'])delete me.pose[k]}K.flatRing(me.pos.clone().setY(.15),0xf0a030,1.8,.5,.55);for(const x of [-.062,.062]){const at=()=>X.onHead(K,me,x,.17,.19);X.halo(K,at,.13,1.05,0xff7a10,{o:.8});X.glint(K,at,.17,.35,[0xf08a10,0xffd040,0xfff6c0],{n:4})}});
+ K.lamp(0xffa030,(e)=>e.t<T+1.1&&[X.onHead(K,me,0,.2,.6),e.t<T?0:.4*Math.max(0,1-(e.t-T)/1.1)],.5);return 0};
 // Kunai: three kunai thrown one after another from well back, each flying point-first on a readable arc and biting in
 MV.kunai=(K,me,foe)=>{const tw=K.toward(me);swing(K,me,[[0,{aR:-2.2,aRz:.3,aRf:-1.4,twist:.5,aL:-.8,aLz:-.2}],[.12,{aR:-1.3,aRz:-.2,aRf:-.1,twist:-.3}],[.22,{aR:-2.2,aRz:.3,aRf:-1.4,twist:.5}],[.32,{aR:-1.3,aRz:-.2,aRf:-.1,twist:-.3}],[.42,{aR:-2.2,aRz:.3,aRf:-1.4,twist:.5}],[.52,{aR:-1.3,aRz:-.2,aRf:-.1,twist:-.3}],[.75,{aR:-.4,aRz:0,aRf:-.3,twist:0}]],{hold:.05});
  for(let i=0;i<3;i++)K.at(.12+i*.2,()=>{const k=kunai(K);const a=K.hand(me,'aR'),b=K.chest(foe).add(K.V((i-1)*.15,(i-1)*.12,tw*-.05));fly(K,k,a,b,.32,.25,()=>{K.impact(.03,.8);K.knock(foe,.2,0);k.userData.stuck=1});
@@ -860,7 +865,7 @@ MV.rasenshuriken=(K,me,foe)=>{const o0=me.o;const sh=shuriken(K);
 // burns away the enemy's life force): orange-red chakra erupts and he changes; he's simply gone and then in front of the
 // enemy, one punch with a burst of orange-and-black chakra; then the mode fades and he's back where he was
 MV.baryon=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,.9),prev=me.fig,o0=me.o;me.flags.hold=K.now()+1.8;
- K.aura(me,.8,1.5,0xd8501a,0xffb070);hold(K,me,{crouch:.25,aR:.3,aRz:.6,aL:.3,aLz:-.6,lean:-.1,look:.2},.5);K.lamp(0xe0601a,(e)=>e.t<1.8&&[K.chest(me),e.t<.3?e.t/.3:e.t<1.2?1:Math.max(0,1-(e.t-1.2)/.5)],1.3);
+ hold(K,me,{crouch:.25,aR:.3,aRz:.6,aL:.3,aLz:-.6,lean:-.1,look:.2},.5);K.lamp(0xe0601a,(e)=>e.t<1.8&&[K.chest(me),e.t<.3?e.t/.3:e.t<1.2?1:Math.max(0,1-(e.t-1.2)/.5)],1.3);
  K.at(.35,()=>{setForm(K,me,'naruto_baryon');K.flatRing(me.pos.clone().setY(.15),0xd8501a,2,.4,.6)});
  K.at(.40,()=>hold(K,me,{crouch:.39,lean:.36,look:-.2,aR:-.42,aRf:-1.6,aL:.39,aLf:-.82,lL:-.42,lR:.23,lLk:.65,lRk:.41},.11));
  K.at(.5,()=>{hold(K,me,{crouch:.10,lean:.53,lL:-.35,lR:.29,lLk:.23,lRk:.21,aR:.38,aL:.4,aRf:-.77,aLf:-.85},.12);S3.hopTo(me,spot,.12,.1);for(let i=0;i<6;i++)spray(K,K.chest(me),0xd8501a,1)});// a blazing burst across the gap (travels, never a jump cut)
@@ -868,14 +873,15 @@ MV.baryon=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,.9),prev=m
  K.at(.72,()=>{K.impact(.18,3);K.knock(foe,2.4,.8);const c=K.chest(foe);K.ring(c,0xd8501a,2.2,.35,.7);K.ring(c,0x1a1a22,1.6,.3,.6);embers(K,c,14)});
  K.at(1.01,()=>hold(K,me,{crouch:.31,lean:.20,aR:-.69,aL:-.84,aRf:-.6,aLf:-.68,lL:-.19,lLk:.52,lRk:.42},.12));
  K.at(1.1,()=>{S3.hopTo(me,home,.28,.35);hold(K,me,{crouch:.08,lean:-.28,aR:-.7,aL:-.66,aRf:-1.03,aLf:-1.0,lL:-.37,lR:.19,lLk:.45,lRk:.40},.27);});
- K.at(1.37,()=>hold(K,me,{crouch:.29,lean:.20,aL:-.75,aR:-.72,aLf:-.9,aRf:-.9,lLk:.5,lRk:.48},.18));K.at(1.7,()=>{if(me.fig==='naruto_baryon'){K.aura(me,.5,1.2,0xd8501a,0xffb070);setForm(K,me,prev&&prev!=='naruto_baryon'?prev:'naruto')}});return .72};
+ K.at(1.37,()=>hold(K,me,{crouch:.29,lean:.20,aL:-.75,aR:-.72,aLf:-.9,aRf:-.9,lLk:.5,lRk:.48},.18));K.at(1.7,()=>{if(me.fig==='naruto_baryon'){setForm(K,me,prev&&prev!=='naruto_baryon'?prev:'naruto')}});return .72};
 // Sage Art: Frog Kumite (wiki: the frog taijutsu; natural energy extends his reach so blows land even before his fists
 // do): he closes in and throws a straight punch, a spinning kick and a rising palm, each one striking the enemy a
 // hand's breadth before it touches, with a ring of natural energy at each blow
-MV.frog_kumite=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.35);me.flags.hold=K.now()+1.3;dash(K,me,home,spot,0,.18);const o0=me.o,rf=me.face;
- swing(K,me,[[0,{crouch:.15,twist:.5,aR:-.6,aRf:-1.6,aL:-1.2,aLf:-1.3}],[.2,{crouch:.15,twist:.5,aR:-.6,aRf:-1.6}],[.28,{crouch:.12,twist:-.4,lean:.2,aR:-1.55,aRf:0,aRz:-.1}],[.42,{twist:0,lean:0,aR:-.4,aRf:-.6,lR:-1.5,lRk:.2}],[.58,{lR:-1.6,lRk:.1}],[.66,{lR:0,lRk:0,crouch:.25,aL:-.3,aLf:-.4}],[.78,{crouch:.05,aL:-2.8,aLz:.1,aLf:-.1,lean:-.1}],[1.0,{aL:-.5,aLf:-.5,lean:0}]],{hold:.05,rate:40});
- K.at(.44,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=Math.min(1,e.t/.24);me.o.rotation.y=rf+k*k*(3-2*k)*Math.PI*2;if(k>=1){me.o.rotation.y=rf;return false}return true}));
- for(const [t,up] of [[.28,.1],[.56,.3],[.8,1.6]])K.at(t,()=>{const c=K.chest(foe);K.ring(c,0xf8c040,1.3,.25,.7);K.ring(c,0xffffff,.8,.2,.6);K.impact(.06,1.3);K.knock(foe,.4,up)});K.at(1.06,()=>hold(K,me,{crouch:.28,lean:.16,lLk:.48,lRk:.50},.12));K.hop(me,home,1.15);K.at(1.51,()=>hold(K,me,{crouch:.30,lean:.24,lLk:.47,lRk:.43},.14));return .28};
+MV.frog_kumite=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.75);me.flags.hold=K.now()+1.15;dash(K,me,home,spot,0,.18);
+ // one straight punch from a low toad stance, held out while the natural energy lands, then the fist comes back and he hops home
+ swing(K,me,[[0,{crouch:.15,twist:.5,aR:-.6,aRf:-1.6,aL:-1.2,aLf:-1.3}],[.2,{crouch:.15,twist:.5,aR:-.6,aRf:-1.6}],[.28,{crouch:.16,twist:-.4,lean:.2,aR:-1.55,aRf:0,aRz:-.1,aL:-.5,aLf:-1.5}],[.62,{crouch:.16,twist:-.4,lean:.2,aR:-1.55,aRf:0,aRz:-.1,aL:-.5,aLf:-1.5}],[.8,{crouch:.04,twist:0,lean:0,aR:-.4,aRf:-.6,aRz:0,aL:-.3,aLf:-.6}]],{hold:.05,rate:40});
+ K.at(.28,()=>{K.impact(.12,2.2);K.knock(foe,1.3,.9)});
+ K.at(.82,()=>hold(K,me,{crouch:.28,lean:.16,lLk:.48,lRk:.50},.12));K.hop(me,home,.92);K.at(1.28,()=>hold(K,me,{crouch:.30,lean:.24,lLk:.47,lRk:.43},.14));return .28};
 // Super Big Ball Rasengan (Sage Mode): with a clone he whips up a Rasengan as big as himself, hoists it overhead with both
 // hands, leaps and drives it down onto the enemy, which is crushed into a crater under a dome of spinning chakra
 MV.sbb_rasengan=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.3),o0=me.o;me.flags.hold=K.now()+1.8;const ball=rasen(K,.75);
@@ -953,12 +959,18 @@ MV.sasuke_chidori=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.1,.2),ent=
 function lionHead(K){const T=K.T,g=K.group(),geo=new T.IcosahedronGeometry(1,1);for(const [k,c,o] of [[1,0x6a7aff,.55],[.75,0x9aa8ff,.85],[.45,0xe0e6ff,1]]){const m=new T.Mesh(geo,K.BM(c,o));m.scale.set(.38*k,.34*k,.44*k);m.castShadow=false;g.add(m)}
  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,c=K.cone(.06,.22,0x8a9aff,Math.cos(a)*.2,Math.sin(a)*.2,-.06,4);c.material=K.BM(0x8a9aff,.8);c.rotation.z=a-Math.PI/2;c.castShadow=false;g.add(c)}
  for(const s of [-1,1]){const e=fxBox(K,.05,.03,.02,0xffffff,1);e.position.set(s*.08,.06,.25);g.add(e)}return g}
-MV.hinata_lions=(K,me,foe)=>{const tw=K.toward(me),spot=spotBy(K,me,foe,1.0,.35),ent=side(K,me,2.8,.2);const n=spawn(K,'hinata',ent,tw);enterRun(K,n,ent,spot,0,.36);const L=[];
- K.at(.38,()=>{face(n,foe.pos);n.pose.aR=-1.3;n.pose.aRf=-.4;n.pose.aL=-.6;n.pose.aLf=-.8;for(const x of [-.1,.1]){const v=fxBox(K,.02,.06,.02,0xd0c8e8,1);v.position.set(x,.15,.14);n.b.head.add(v)}
-  for(const a of ['aL','aR']){const lh=lionHead(K);lh.scale.setScalar(.01);L.push(lh);K.add(lh,(e)=>{if(!n.o.parent)return false;lh.position.copy(K.hand({o:n.o,b:n.b,pos:n.o.position},a,.08));lh.rotation.y=n.o.rotation.y;lh.scale.setScalar(Math.min(1,e.t/.2)*(1+Math.sin(e.t*16)*.06));return e.t<.75})}});
- K.at(.62,()=>{n.rate=40;n.pose.aR=-1.55;n.pose.aRf=0;n.pose.aL=-.4});K.at(.72,()=>{K.impact(.06,1.3);K.knock(foe,.5,.2);K.ring(K.chest(foe),0x9aa8ff,1.2,.25,.6)});
- K.at(.82,()=>{n.pose.aL=-1.55;n.pose.aLf=0;n.pose.aR=-.6;n.pose.aRf=-.6});K.at(.92,()=>{K.impact(.08,1.5);K.knock(foe,.9,.3);K.ring(K.chest(foe),0x9aa8ff,1.4,.25,.6)});
- K.at(1.15,()=>{n.pose.aR=n.pose.aL=0;n.pose.aRf=n.pose.aLf=0});S3.ex(K,n,me,1.2,'smoke',{pre:'bow',col:0xf0eef4});return .72};
+MV.hinata_lions=(K,me,foe)=>{const X=S3.kit,f=foe.pos.clone().sub(me.pos).setY(0).normalize(),tw=K.toward(me),spot=foe.pos.clone().addScaledVector(f,-1.55).add(K.V(.1,0,0)),ent=side(K,me,2.8,.2);const n=spawn(K,'hinata',ent,tw);enterRun(K,n,ent,spot,0,.36);
+ const flip=f.dot(K.V(1,0,0).applyAxisAngle(K.V(0,1,0),X.yaw()))<0,nh=a=>K.hand({o:n.o,b:n.b,pos:n.o.position},a,.08);
+ // a lion's head in blue chakra seen from the side: swept flame mane, ear, heavy brow, short muzzle, jaws wide with fangs
+ const LION={size:.95,flip,ink:0x06123a,glow:0xf4fcff,body:[[.34,.30],[.16,.44],[.1,.7],[-.08,.5],[-.3,.78],[-.36,.48],[-.72,.58],[-.6,.26],[-1.0,.14],[-.62,-.02],[-.92,-.32],[-.5,-.26],[-.54,-.66],[-.22,-.42],[-.06,-.68],[.06,-.44],[.26,-.5],[.5,-.44],[.56,-.3],[.4,-.24],[.22,-.12],[.3,-.03],[.56,-.02],[.68,.02],[.7,.14],[.58,.22],[.44,.26]],
+  parts:[[[-.02,.36],[.02,.6],[.14,.38]],[[.18,.26],[.46,.2],[.5,.27],[.22,.36]],[[-.1,.2],[-.5,.34],[-.2,.02]],[[-.12,-.06],[-.6,-.12],[-.18,-.26]],[[.0,-.2],[-.3,-.46],[.12,-.38]]],
+  dark:[[[.2,-.1],[.6,-.03],[.5,-.28],[.38,-.25]],[[.6,.14],[.7,.12],[.68,.05],[.6,.08]]],lite:[[[.26,.12],[.42,.14],[.4,.2],[.28,.2]],[[.46,-.03],[.54,-.02],[.5,-.18]],[[.36,-.05],[.42,-.04],[.39,-.13]],[[.46,-.28],[.52,-.3],[.51,-.15]],[[.36,-.24],[.42,-.26],[.4,-.16]]]};
+ K.at(.36,()=>{face(n,foe.pos);n.pose.aR=-1.3;n.pose.aRf=-.4;n.pose.aL=-1.0;n.pose.aLf=-.8;for(const x of [-.1,.1]){const v=fxBox(K,.02,.06,.02,0xd0c8e8,1);v.position.set(x,.15,.14);n.b.head.add(v)}
+  // one lion on each fist; each is driven into him in turn and roars on through
+  [['aR',.36,.18],['aL',.58,-.12]].forEach(([a,hit,dy])=>X.spirit(K,e=>{const h=nh(a).add(K.V(0,dy,0)).addScaledVector(X.toCam(),a==='aR'?.35:-.1);const k=X.ss(hit-.1,hit+.08,e.t);return h.lerp(K.chest(foe).add(K.V(0,dy,0)).addScaledVector(X.toCam(),.4),k)},LION,[0x1448c8,0x3f9cff,0xe4f6ff],hit+.36))});
+ K.at(.62,()=>{n.rate=40;n.pose.aR=-1.55;n.pose.aRf=0;n.pose.aL=-.6});K.at(.72,()=>{K.impact(.06,1.3);K.knock(foe,.5,.2);K.ring(K.chest(foe),0x9ad0ff,1.2,.25,.6)});
+ K.at(.84,()=>{n.pose.aL=-1.55;n.pose.aLf=0;n.pose.aR=-.6;n.pose.aRf=-.6});K.at(.94,()=>{K.impact(.08,1.5);K.knock(foe,.9,.3);K.ring(K.chest(foe),0x9ad0ff,1.4,.25,.6)});
+ K.at(1.3,()=>{n.pose.aR=n.pose.aL=0;n.pose.aRf=n.pose.aLf=0});S3.ex(K,n,me,1.38,'run',{dir:ent.clone().sub(spot),speed:7.5,dist:6.5});return .72};
 // Minato Namikaze: Flying Raijin (wiki: he teleports instantly to any kunai marked with his formula, in a yellow flash):
 // a three-pronged marked kunai thunks into the ground beside Naruto; a yellow flash and Minato is there, his hand on
 // Naruto's shoulder; a warm golden shield closes round Naruto, and with another flash Minato is gone
