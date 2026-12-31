@@ -247,7 +247,7 @@ MV.power=(K,me,foe)=>{const f=fwd(K,me),spot=beside(K,me,foe,1.15),ent=beside(K,
   K.add(sg,(e,dt)=>{const k=clamp01(e.t/dur);sg.position.lerpVectors(a,tg,k);sg.position.y+=Math.sin(k*Math.PI)*.35;spin-=dt*19;sg.rotation.y=spin;
    if(!hit&&k>=1){hit=true;const p=K.chest(foe);K.impact(.12,2.2);bloodBurst(K,p,14,f);S3.jw.slash(K,p,f,0,0xff4a4a,2.0,.3,.08);K.knock(foe,1.4,.3,.3);for(let i=0;i<16;i++)spray(K,sg.position.clone().add(K.V((Math.random()-.5)*1.2,(Math.random()-.3)*.6,(Math.random()-.5)*1.2)),i%2?BLD:BLD2,.7);return false}return true})});
  K.at(1.75,()=>{n.rate=26;n.pose={aR:-.6,aRz:-.4,aRf:-.4,twist:-.2,lean:.05,crouch:0,lL:0,lR:0,aL:-.2,aLz:.2,look:-.1}});
- K.at(2.3,()=>{n.pose={...REST}});S3.ex(K,n,me,2.35,'run',{pre:'cackle',speed:8,tick:(n)=>{n.pose.aR=-2.7;n.pose.aL=-2.7;n.pose.aRz=-.4;n.pose.aLz=.4}});return 1.85};
+ K.at(2.3,()=>{n.pose={...REST}});S3.ex(K,n,me,2.35,'run',{pre:'cackle',speed:8,tick:(n)=>{n.pose.aR=-2.7;n.pose.aL=-2.7;n.pose.aRz=-.4;n.pose.aLz=.4}});return 1.77};
 // Blood Hammer (the card: Power leaping down out of a violet swirl with a giant blood hammer): she bounds in high over
 // the enemy, a huge hammer of blood swelling in her hands, and slams it down on its head; the blood splashes out in a
 // ring and pulls back into her
@@ -382,7 +382,7 @@ MV.kishibe=(K,me,foe)=>{const f=fwd(K,me),spot=beside(K,me,foe,1.15),ent=beside(
  K.at(1.2,()=>{if(!n.o.parent)return;const from=n.o.position.clone(),bh=foe.pos.clone().addScaledVector(f,.6).add(K.V(.75,0,0));after(K,{o:n.o},.25,.5,.3);n.o.position.copy(bh);face(n,K.chest(foe));n.pose={crouch:.45,lean:.25,lR:-1.3,lL:.3,twist:.9,aR:-.4,aRz:.8,aL:-.6,aLz:-.5};
   K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.pose.twist=.9-ease(clamp01(e.t/.18))*1.9;return e.t<.25})});
  K.at(1.32,()=>{K.impact(.1,1.8);K.pose(foe,{crouch:.4,lean:.45,lL:-.9,lR:-.6},.5);K.knock(foe,-.5,.6,.2);K.dust(foe.pos,4,.25,0x6a6a72,.8)});
- K.at(1.7,()=>{if(!n.o.parent)return;after(K,{o:n.o},.25,.5,.3);n.o.position.copy(spot);face(n,K.chest(foe));n.pose={...REST}});S3.ex(K,n,me,2.0,'walk',{pre:'sip',speed:3.3});return .6};
+ K.at(1.7,()=>{if(!n.o.parent)return;after(K,{o:n.o},.25,.5,.3);n.o.position.copy(spot);face(n,K.chest(foe));n.pose={...REST}});S3.ex(K,n,me,2.0,'walk',{pre:'sip',speed:3.3});return .74};
 
 // Angel Devil: a slender young man, shoulder-length light ginger hair, a gold halo, huge white feathered wings, black
 // suit. His touch drains lifespan
@@ -535,7 +535,7 @@ S3.wins=S3.wins||{};S3.wins.denji=(K,me)=>{if(me.fig==='csm'){K.setFig(me,'denji
 S3.wins.csm=S3.wins.denji;
 
 S3.meta=Object.assign(S3.meta||{},{pull_cord:{d:.5,len:1.6,k:'quick'},head_chainsaw:{d:.33,len:1.6},chainsaw:{d:.57,len:1.6},rope_whip:{d:.66,len:1.6},chainsaw_man:{d:.5,len:1.8},chainsaw_rip:{d:1.22,len:1.9,k:'big'},hero_of_hell:{d:1.32,len:2.8,k:'big'},
- transfusion:{d:.6,len:1.7,k:'quick'},toast:{d:.6,len:1.8,k:'quick'},pochita:{d:.9,len:2.5},power:{d:1.85,len:3.0},blood_hammer:{d:.78,len:2.2,k:'big'},aki:{d:1.31,len:2.6},himeno:{d:1.32,len:2.8},kishibe:{d:.6,len:2.7},angel_devil:{d:.95,len:2.65},
+ transfusion:{d:.6,len:1.7,k:'quick'},toast:{d:.6,len:1.8,k:'quick'},pochita:{d:.9,len:2.5},power:{d:1.77,len:3.0},blood_hammer:{d:.78,len:2.2,k:'big'},aki:{d:1.31,len:2.6},himeno:{d:1.32,len:2.8},kishibe:{d:.74,len:2.7},angel_devil:{d:.95,len:2.65},
  beam:{d:1.2,len:2.2},kobeni:{d:.92,len:2.55},reze:{d:1.42,len:3.2,k:'big'},future_devil:{d:.85,len:2.0,k:'quick'},violence_fiend:{d:1.15,len:2.7}});
 S3.dn={beside,foxHead,stride,runTo,grind,chainsaw,revSaws,toCSM,rev,bloodBurst,sawSparks,dnBody,dnHair};
 })();

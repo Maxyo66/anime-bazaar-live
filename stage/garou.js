@@ -225,7 +225,7 @@ MV.psykos_barrage=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);ho
   K.at(ht,()=>{const p=K.chest(foe);for(let k=0;k<5;k++){const s=fxBox(K,.1,.1,.1,0x8a8478,1);const v=K.V(Math.random()-.5,Math.random()*.8,Math.random()-.5).normalize().multiplyScalar(3);s.position.copy(p);K.add(s,(e,dt)=>{v.y-=9*dt;s.position.addScaledVector(v,dt);return e.t<.5})}
    const bm=glowBox(K,.1,.1,1,0xc89aff,0,0,0,.7);bm.castShadow=false;bm.position.copy(hover).lerp(p,.5);bm.lookAt(p);bm.scale.z=hover.distanceTo(p);K.add(bm,(e)=>{bm.material.opacity=.7*(1-e.t/.2);return e.t<.2});
    if(i%3===2){K.impact(.06,1.6);K.knock(foe,i===8?1.2:.3,i===8?.25:.03,i===8?.2:0)}})}
- K.lamp(0x9a5ae8,(e)=>me.o===o0&&e.t<1.2&&[K.chest(me),.2],.35);return .55};
+ K.lamp(0x9a5ae8,(e)=>me.o===o0&&e.t<1.2&&[K.chest(me),.2],.35);return .61};
 // Psykos and Orochi (the card: Psykos rising out of Orochi): she spreads her hands; behind her Orochi, the Monster
 // King, rises out of the ground - a dark grey-green giant whose back sprouts long dragon heads - the heads curl round
 // her (never through her) and fan out in front of her as a wall, jaws open at the enemy, while a violet barrier closes
@@ -348,5 +348,5 @@ G.zcity=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9ac0e0);K.sun(0xfff0d8,1.0,[
   for(const [x,z] of [[-.85,1.3],[.85,1.3],[-.85,-1.3],[.85,-1.3]]){const w=K.cyl(.33,.33,.22,0x1a1a1a,x,.33,z,8);w.rotation.z=Math.PI/2;g.add(w)}g.add(K.box(.4,.1,.05,0xf0e8c0,-.6,.6,2.12),K.box(.4,.1,.05,0xf0e8c0,.6,.6,2.12))}};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Garou':'mahq','Psykos':'mahq','Mystic Beast':'zcity'});
 S3.meta=Object.assign(S3.meta||{},{garou_fist:{d:.62,len:1.6},garou_adapt:{d:.3,len:1.3,k:'quick'},garou_cells:{d:.4,len:1.35,k:'quick'},garou_counter:{d:.4,len:1.3,k:'quick'},garou_cosmic:{d:1.35,len:2.4,k:'big'},
- beast_roar:{d:.5,len:1.6},beast_crush:{d:.76,len:1.9,k:'big'},psykos_barrage:{d:.55,len:1.5},psykos_shield:{d:.6,len:1.9},psykos_crush:{d:1.0,len:1.9,k:'big'}});
+ beast_roar:{d:.5,len:1.6},beast_crush:{d:.76,len:1.9,k:'big'},psykos_barrage:{d:.61,len:1.5},psykos_shield:{d:.6,len:1.9},psykos_crush:{d:1.0,len:1.9,k:'big'}});
 })();

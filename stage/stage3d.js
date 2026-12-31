@@ -733,7 +733,7 @@ function step(dt){const s=st;s.t+=dt;if(S3.touchUndo)S3.touchUndo();if(S3.clipUn
  if(S3.clipStep)S3.clipStep(s);
  // TOUCH-1225: and nobody's arms, shoulders, legs or hair inside anybody else (stage/touch.js)
  if(S3.touchStep)try{S3.touchStep(s,dt)}catch(e){if(!s.twarn){s.twarn=1;console.warn('stage touch',e)}}
- for(let i=s.POPS.length-1;i>=0;i--){const p=s.POPS[i];if(p.wait>0){p.wait-=dt;continue}p.t+=dt;p.vy-=6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.t>1.05){p.el.remove();s.POPS.splice(i,1)}}
+ for(let i=s.POPS.length-1;i>=0;i--){const p=s.POPS[i];if(p.wait>0){if(popWait(s,p,dt))s.POPS.splice(i,1);continue}p.t+=dt;p.vy-=6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;if(p.t>1.05){p.el.remove();s.POPS.splice(i,1)}}
  if(s.tick)s.tick(dt,s.t)}
 function disposeTree(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material){const ML=Array.isArray(x.material)?x.material:[x.material];for(const q of ML)if(q.userData.own)q.dispose()}})}
 // ---------- fighters ----------
@@ -1129,22 +1129,29 @@ function aura(f,dur,peak,col,rimCol=0xffffff){const K=st.K,T=st.T;const m=new T.
   m.scale.set(.34*f.h*peak*fl,.64*f.h*peak*fl,.34*f.h*peak*fl);m.material.opacity=.3*a;rim.material.opacity=.18*a;
   streaks.forEach(sk=>{const y=(e.t*1.6+sk.userData.o)%1;sk.position.set(Math.cos(sk.userData.a)*.55,-.6+y*1.3,Math.sin(sk.userData.a)*.55);sk.material.opacity=.5*a*Math.sin(y*Math.PI)});return k<1});return m}
 // ---------- damage numbers (pixel font, hop up and fall away) ----------
-S3.num=function(key,text,cls,delay=0){if(!st)return;const s=st,f=s.f[key];const crit=cls==='crit';const clean=String(text).replace(/[^\d+\-A-Za-z ]/g,'').trim();
+S3.num=function(key,text,cls,delay=0){if(!st)return;const s=st,f=s.f[key];const crit=cls==='crit',ln=s.ln,rec=ln&&delay>0&&ln.at===s.t&&ln.d===delay?ln.rec:null;const clean=String(text).replace(/[^\d+\-A-Za-z ]/g,'').trim();
  // hits that land together, or a quick string of small hits on one fighter, merge into one rising total (crits stay apart)
  // at 2x/4x (FAST-1213) the window is wider and crits merge with crits, so a stream of fast hits reads as a few totals
  // NUMS-1214 (the owner 12-14: "the flying damage numbers and healing are a little much"): hits merge over .5 s, and heals,
  // shields, burn and poison (steady trickles) over a full second, so each fighter shows a few running totals
  const slow=cls==='heal'||cls==='sh'||cls==='shield'||cls==='burn'||cls==='poison';
  const fw=slow?[.5,1]:s.fast?[.4,.7]:[.25,.5],mm=(!crit||s.fast)&&/^([+\-]?)(\d+)$/.exec(clean);
- if(mm){const n=+mm[2];const q=s.POPS.find(p=>p.f===f&&p.cls===(cls||'')&&p.sign===mm[1]&&(p.wait>0?Math.abs(p.wait-delay)<fw[0]:delay<=.05&&p.t<fw[1]));
+ if(mm){const n=+mm[2];const q=s.POPS.find(p=>p.f===f&&p.cls===(cls||'')&&p.sign===mm[1]&&(p.wait>0?p.rec===rec||(landsSet(p.rec)&&landsSet(rec)&&Math.abs(p.wait-delay)<fw[0]):delay<=.05&&(!rec||rec.on)&&p.t<fw[1]));
   if(q){q.n+=n;q.el.innerHTML=crit?esc(q.sign+q.n)+'<small>CRIT</small>':esc(q.sign+q.n);if(q.wait<=0){q.t=.02;q.vy=Math.max(q.vy,1.6)}return}}
  const el=document.createElement('div');el.className='s3-pop '+(cls||'');el.innerHTML=crit?esc(clean)+'<small>CRIT</small>':esc(clean);s.pops.appendChild(el);
  // at most 3 numbers rise over one fighter at once: a 4th makes the oldest one fade out now
  {const mine=s.POPS.filter(p=>p.f===f&&p.wait<=0&&p.t<.75);if(mine.length>=3){const old=mine.reduce((a,b)=>a.t>b.t?a:b);old.t=.75}}
  const busy=new Set(s.POPS.filter(p=>p.f===f&&p.t<.6).map(p=>p.slot));let slot=0;while(busy.has(slot)&&slot<8)slot++;const SL=[[0,0],[-52,-4],[52,-4],[-26,-36],[26,-36],[-62,-40],[62,-40],[0,-70],[0,-96]][slot];
- s.POPS.push({el,f,t:0,wait:delay,slot,cls:cls||'',sign:mm?mm[1]:null,n:mm?+mm[2]:0,ox:SL[0]+(Math.random()-.5)*8,oy:SL[1],x:0,y:f.h+.15,vy:1.9,vx:0});
+ s.POPS.push({el,f,rec,fw:fw[1],crit,t:0,wait:delay,slot,cls:cls||'',sign:mm?mm[1]:null,n:mm?+mm[2]:0,ox:SL[0]+(Math.random()-.5)*8,oy:SL[1],x:0,y:f.h+.15,vy:1.9,vx:0});
  // the small flinch on each hit: at 2x/4x at most one every .4 s per fighter (a flinch on every fast hit was a constant twitch)
- if(cls==='hit'||crit)st.K.at(delay,()=>{if(!st)return;const ff=st.f[key];if(st.fast){if(st.t-(ff.flinchAt||-9)<.4)return;ff.flinchAt=st.t}if(crit&&S3.hitFeel!==false)st.K.impact(.11,1.2);if(ff.pos.y<.02&&!st.K.has(ff,'braced'))st.K.knock(ff,crit?1.6:.5,crit?1.4:0)})};
+ if(cls==='hit'||crit)whenLands(s,rec,delay,()=>{if(!st)return;const ff=st.f[key];if(st.fast){if(st.t-(ff.flinchAt||-9)<.4)return;ff.flinchAt=st.t}if(crit&&S3.hitFeel!==false)st.K.impact(.11,1.2);if(ff.pos.y<.02&&!st.K.has(ff,'braced'))st.K.knock(ff,crit?1.6:.5,crit?1.4:0)})};
+// a number whose moment is certain: no landing record, or its move has started
+const landsSet=r=>!r||!!r.on;
+// a waiting number follows its move (LANDING-1230); when it comes up while the same kind of number is still rising over that
+// fighter, it adds onto that one, the way hits that arrive together already do. Returns true when it went into another one
+function popWait(s,p,dt){const r=p.rec;p.wait=!r||s.winAt!=null?p.wait-dt:r.on?r.land-s.t:Math.max(.03,r.land-s.t);if(p.wait>0||!r||!p.sign&&p.sign!=='')return false;
+ const q=(!p.crit||s.fast)&&s.POPS.find(x=>x!==p&&x.f===p.f&&x.cls===p.cls&&x.sign===p.sign&&x.wait<=0&&x.t>0&&x.t<p.fw);if(!q)return false;
+ q.n+=p.n;q.el.innerHTML=p.crit?esc(q.sign+q.n)+'<small>CRIT</small>':esc(q.sign+q.n);q.t=.02;q.vy=Math.max(q.vy,1.6);p.el.remove();return true}
 const _v={};function popDraw(){const s=st;if(!s.POPS.length)return;const v=_v.v||(_v.v=new s.T.Vector3());
  for(const p of s.POPS){if(p.wait>0){p.el.style.opacity=0;continue}v.set(p.f.pos.x+p.x,p.f.pos.y+p.y,p.f.pos.z).project(s.cam);const sc=p.t<.08?.6+p.t*5:1;
   p.el.style.transform=`translate(${((v.x+1)/2*s.W+p.ox).toFixed(1)}px,${((1-v.y)/2*s.H+p.oy).toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;p.el.style.opacity=p.t>.75?String(1-(p.t-.75)/.3):'1'}}
@@ -1183,7 +1190,15 @@ S3.hopTo=(f,to,d,h)=>{
  const from=f.pos.clone().setY(0),dist=from.distanceTo(to);
  // never faster than ~14 m/s on average: a quicker hop crosses metres per frame and reads as a teleport (the owner 12-14)
  f.hop={from,to:to.clone().setY(0),t:0,d:Math.max(d||Math.min(.38,.16+dist*.07),.1+dist*.07),h:h||Math.min(.7,.2+dist*.12)};f.vel.set(0,0,0);f.o.rotation.x=0;f.o.rotation.z=0};
-function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
+// LANDING-1230 (the owner 12-30: "find attacks that hit too late"): when a card had to wait its turn, its damage number used to
+// pop at the time first guessed for the hit, while the attack itself could start later (it waits for the other fighter's
+// hits to finish, or hops home first), so the number showed before the blow. Every staged card now has one landing record
+// {land, end, on}: land is the guess until the move really starts (on), then the real moment of its first hit. Its number,
+// the flinch and the hit reaction all read that record. When the fight is won, waiting numbers stop waiting
+const landed=(s,r)=>!r||s.winAt!=null||!!r.on&&s.t>=r.land-.001;
+function whenLands(s,r,delay,fn){s.K.at(delay,function go(){if(st!==s)return;if(landed(s,r))return fn();s.K.at(r.on?Math.max(.001,r.land-s.t):.03,go)})}
+function starts(s,me,id,r,d){if(!r)return;r.on=1;r.end=Math.max(s.t+Math.max(r.len||0,d+.5),0);r.land=s.t+d;const u=me.lastUse;if(u&&u.rec===r)u.land=r.land;const a=me.act;if(a&&a.id===id&&a.at===s.t){a.land=r.land;a.end=Math.max(a.end,r.land+.3)}}
+function runMove(mv,me,foe,o,id,rec){const s=st,md=(S3.meta[id]||{}).d||0;
  if(me.next&&me.next.id===id)me.next=null;
  // a close attack starts from wherever he is (right after another one, or part way through a hop back: the hop just
  // stops there and he goes straight in); its own run-in measures from that spot
@@ -1194,12 +1209,12 @@ function runMove(mv,me,foe,o,id){const s=st,md=(S3.meta[id]||{}).d||0;
  if(close){if(me.hop){me.hop=null;me.vel.set(0,0,0)}}
  // anything else: still away from his spot when the move starts: jump straight back first, then begin (those moves
  // measure from home); already hopping back: let the hop land first instead of snapping to its end
- else if(me.hop){const r=me.hop.d-me.hop.t;if(r>.03){claim(r+.01);s.K.at(r+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return r+.01+md}me.pos.copy(me.hop.to);me.hop=null}
+ else if(me.hop){const r=me.hop.d-me.hop.t;if(r>.03){claim(r+.01);s.K.at(r+.01,()=>{if(st===s)runMove(mv,me,foe,o,id,rec)});return r+.01+md}me.pos.copy(me.hop.to);me.hop=null}
  // (the hop takes longer the further it goes: a flat .22 s hop carried a fighter left behind the foe by a dash 6 m home
  // in a few frames, which read as teleporting back and forth - the owner 12-14, Shinra vs Ichigo)
- else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);claim(hd+.01);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id)});return hd+.01+md}
+ else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);claim(hd+.01);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id,rec)});return hd+.01+md}
  {const mt=S3.meta[id],m0=typeof mt==='function'?null:mt;if(!m0||m0.k!=='quick')me.act={id,at:s.t,land:s.t+md,end:s.t+Math.max(md+.3,((m0&&m0.len)||1.4)*.8)}} // TURNS-1219
- if(S3.touchRun)S3.touchRun(st,me,foe,id);if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];if(S3.pictured&&S3.pictured[id])try{S3.pictured[id](st.K,me,foe,typeof d==='number'?d:0,o)}catch(e){console.warn('stage picture',id,e)}startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);return 0}finally{s.rd=1}}
+ if(S3.touchRun)S3.touchRun(st,me,foe,id);if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];if(S3.pictured&&S3.pictured[id])try{S3.pictured[id](st.K,me,foe,typeof d==='number'?d:0,o)}catch(e){console.warn('stage picture',id,e)}startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);starts(s,me,id,rec,typeof d==='number'?d:0);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);starts(s,me,id,rec,0);return 0}finally{s.rd=1}}
 // SHORTCAST-1220 (the owner 12-20 wants every card to cast, in order; a 2x/4x fight fires cards faster than full animations
 // can be acted out one at a time): at 2x/4x a card that would have to wait its turn plays a short cast instead of
 // queueing (or, before, being skipped): the caster throws a quick gesture and a bolt in the card's colour hits the foe
@@ -1211,17 +1226,18 @@ function shortCast(s,me,foe,o,id){S3.castN=(S3.castN||0)+1;const K=s.K,col=o.col
  const from=K.hand(me),to=foe.pos.clone().add(K.V(0,(foe.h||1.8)*.55,0)),b=K.glow(.13,col,.95);b.position.copy(from);
  K.at(.12,()=>{K.fly(b,from,to,.22,.15,()=>{const fl=K.glow(.35,col,.8);fl.position.copy(to);K.add(fl,e=>{const k=e.t/.25;fl.scale.setScalar(1+k*1.6);fl.material.opacity=.8*(1-k);return k<1});K.impact(.04,.06);if(!foe.flags.gone)K.knock(foe,.5)})});
  return .34}
-S3.use=function(key,id,o={}){if(!st)return -1;if(S3.touchUndo)S3.touchUndo();if(S3.walkUndo)S3.walkUndo();const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
+S3.use=function(key,id,o={}){if(!st)return -1;const s=st;s.useRec=null;const d=useCard(key,id,o);s.ln=d>=0&&s.useRec?{rec:s.useRec,at:s.t,d}:null;return d};
+function useCard(key,id,o){if(S3.touchUndo)S3.touchUndo();if(S3.walkUndo)S3.walkUndo();const s=st,K=s.K,mv=S3.moves[id];const me=s.f[key],foe=K.other(me);
  if(!mv){K.pose(me,{aR:-1.2},.35);return -1}
  // the same card firing again right away (two copies on the board, multi-shot cards) joins the move already on its way
  // instead of playing it twice; its numbers land with that move and merge
- const lu=me.lastUse;if(lu&&lu.id===id&&s.t-lu.at<.6)return Math.max(0,lu.land-s.t);
+ const lu=me.lastUse;if(lu&&lu.id===id&&s.t-lu.at<.6)return joins(s,lu.rec);
  // SAMEJOIN-1220 (the owner 12-20: "two of the same cards activating when the first hasnt finished its animation yet"): the
  // same card firing again while its first animation is still playing (or still waiting its turn) joins that one instead
  // of playing a second copy on top of it or right after it; its numbers land with the first and merge. A move counts as
  // playing until its declared length or half a second after its first hit, whichever is later (friend cards like Zoro
  // are short for the hero but their friend's hit lands ~1 s in)
- const pl=me.playing&&me.playing[id];if(pl&&s.t<pl.end)return Math.max(0,pl.land-s.t);
+ const pl=me.playing&&me.playing[id];if(pl&&s.t<pl.end)return joins(s,pl);
  let m=S3.meta[id]||{len:1.4};if(typeof m==='function')m=m(K,me);
  const busy=Math.max(0,(me.busy||0)-s.t);
  // HELPJOIN-1220 (the owner 12-20: "mako mankanshoku keeps appearing multiple times on screen instead of combining the two
@@ -1231,15 +1247,16 @@ S3.use=function(key,id,o={}){if(!st)return -1;if(S3.touchUndo)S3.touchUndo();if(
  // a short cooldown, or two cards with the same friend, put two Makos side by side.
  const hc=S3.helpChars(id);
  if(hc.length){const at=s.t+(m.k==='quick'?0:busy);me.helpLive=(me.helpLive||[]).filter(h=>h.until>s.t);
-  const j=me.helpLive.find(h=>h.until>at&&h.chars.some(c=>hc.includes(c)));if(j)return Math.max(0,j.land-s.t);
+  const j=me.helpLive.find(h=>h.until>at&&h.chars.some(c=>hc.includes(c)));if(j)return joins(s,j.rec);
   }
- const addHelp=at=>{if(hc.length)me.helpLive.push({id,chars:hc,until:at+(m.len||1.4),land:at+(m.d||0)})};
+ const rec=s.useRec={len:m.len||1.4,land:0,end:0,on:0},play=at=>{rec.land=at+(m.d||0);rec.end=at+Math.max(rec.len,(m.d||0)+.5);(me.playing||(me.playing={}))[id]=rec};
+ const addHelp=at=>{if(hc.length)me.helpLive.push({id,chars:hc,until:at+(m.len||1.4),rec})};
  if(m.k==='quick'){if(s.fast&&s.t-(me.quickAt||-9)<FASTQUICK){
   // ORDER-1220: a flourish too soon after the last one waits its turn instead of being skipped
-  const at=me.quickAt+FASTQUICK;me.quickAt=at;addHelp(at);(me.playing||(me.playing={}))[id]={end:at+Math.max(m.len||1.4,(m.d||0)+.5),land:at+(m.d||0)};K.at(at-s.t,()=>{if(st===s&&s.winAt==null)runMove(mv,me,foe,{...o,busy:true},id)});return Math.min(at-s.t,MAXWAIT)+(m.d||0)}
-  if(s.fast)me.quickAt=s.t;addHelp(s.t);const d=runMove(mv,me,foe,{...o,busy:busy>0},id);me.lastUse={id,at:s.t,land:s.t+d};(me.playing||(me.playing={}))[id]={end:s.t+Math.max(m.len||1.4,(m.d||0)+.5),land:s.t+d};return d}
+  const at=me.quickAt+FASTQUICK;me.quickAt=at;addHelp(at);play(at);K.at(at-s.t,()=>{if(st===s&&s.winAt==null)runMove(mv,me,foe,{...o,busy:true},id,rec)});return Math.min(at-s.t,MAXWAIT)+(m.d||0)}
+  if(s.fast)me.quickAt=s.t;addHelp(s.t);play(s.t);const d=runMove(mv,me,foe,{...o,busy:busy>0},id,rec);if(!rec.on){rec.land=s.t+d;rec.end=Math.max(rec.end,rec.land+.5)}me.lastUse={id,at:s.t,land:s.t+d,rec};return d}
  let start=s.t+busy;if(m.k==='big')start=Math.max(start,s.bigUntil||0);
- if(s.fast&&start-s.t>.6&&!o.noShort){const at=Math.max(s.t,(me.castAt||-9)+CASTGAP);me.castAt=at;addHelp(at);const land=at+.34;(me.playing||(me.playing={}))[id]={end:at+.9,land};
+ if(s.fast&&start-s.t>.6&&!o.noShort){const at=Math.max(s.t,(me.castAt||-9)+CASTGAP);me.castAt=at;addHelp(at);const land=at+.34;Object.assign(rec,{land,end:at+.9,on:1});(me.playing||(me.playing={}))[id]=rec;
   if(at<=s.t+.001){shortCast(s,me,foe,o,id);return .34}K.at(at-s.t,()=>{if(st===s&&s.winAt==null)shortCast(s,me,foe,o,id)});return land-s.t} // SHORTCAST-1220
  // fast fights: wait for the other fighter's move too (turns), and nothing else may be waiting already
  // (the other side's move only has to have landed its hit: its follow-through and hop home may overlap the next one)
@@ -1255,9 +1272,11 @@ S3.use=function(key,id,o={}){if(!st)return -1;if(S3.touchUndo)S3.touchUndo();if(
  const len=m.len||1.4;me.busy=start+len;
  // big and long moves: the camera leans toward where the move is headed while it plays (LOOK-1213)
  if((m.k==='big'||len>=1.9)&&s.look&&!(S3.CLOSE[id]&&!(me.closeSeen&&me.closeSeen[id]))){s.look.from=start;s.look.until=start+len;s.look.to=foe.pos.clone().sub(me.pos)}
-me.lastUse={id,at:s.t,land:start+(m.d||0)};(me.playing||(me.playing={}))[id]={end:start+Math.max(len,(m.d||0)+.5),land:start+(m.d||0)};if(m.k==='big')s.bigUntil=start+len;
- if(wait<.02&&!hitting(s,me,foe))return runMove(mv,me,foe,o,id);
- if(!(me.pend>s.t))me.pend=Math.max(start,s.t+.001);const until=start+(s.fast?FASTWAIT_BIG:MAXWAIT);K.at(Math.max(0,wait),()=>{if(st===s)gate(s,mv,me,foe,o,id,until,start)});return Math.min(Math.max(wait,.05),MAXWAIT)+(m.d||0)};
+play(start);me.lastUse={id,at:s.t,land:rec.land,rec};if(m.k==='big')s.bigUntil=start+len;
+ if(wait<.02&&!hitting(s,me,foe))return runMove(mv,me,foe,o,id,rec);
+ if(!(me.pend>s.t))me.pend=Math.max(start,s.t+.001);const until=start+(s.fast?FASTWAIT_BIG:MAXWAIT);K.at(Math.max(0,wait),()=>{if(st===s)gate(s,mv,me,foe,o,id,until,start,rec)});return Math.min(Math.max(wait,.05),MAXWAIT)+(m.d||0)};
+// the numbers of a card that joins another one land with it; .02 = that one is still waiting for its turn
+function joins(s,r){s.useRec=r||null;return r?Math.max(r.on?0:.02,r.land-s.t):0}
 // TURNS-1219 (the owner 12-19: "sometimes it seems like the enemy doesnt wait for the attack to finish fully hitting them before
 // starting theirs", and an enemy dash during his tracking attack "looks like a jumbled mess"). At every speed, a move waits
 // while the other fighter's move is still hitting: until that move's first hit has landed, and then as long as hits keep
@@ -1268,14 +1287,14 @@ function hitting(s,me,foe){const a=foe&&foe.act;if(!a||s.t>=a.end||foe.flags.gon
 // is a figure of one of these characters on stage now? (figure builds are tagged with their name: tagFigs)
 function helperOut(s,chars){for(const R of [s.scene,s.fxRoot])if(R)for(const o of R.children){const n=o.userData&&o.userData.figName;if(n&&o.visible!==false&&chars.includes(n.replace(/\d+$/,'')))return true}return false}
 function tagFigs(){for(const k in S3.figs){const d=S3.figs[k];if(!d||d.__tag||typeof d.build!=='function')continue;const b0=d.build;d.build=function(...a){S3.figBuild=(S3.figBuild||0)+1;try{const o=b0.apply(this,a);if(o&&o.userData)o.userData.figName=k;return o}finally{S3.figBuild--}};d.__tag=1}}
-function gate(s,mv,me,foe,o,id,until,start){if(s.winAt!=null)return; // the fight is won: queued cards stop (the finisher plays)
+function gate(s,mv,me,foe,o,id,until,start,rec){if(s.winAt!=null)return; // the fight is won: queued cards stop (the finisher plays)
  // ORDER-1220: waits while the other fighter's move is still hitting, and while this fighter's own earlier card is still
  // being acted out (a card ahead of it in the queue that started late); past the wait limit it plays anyway, never skipped
  const own=me.act&&s.t<me.act.end&&me.act.at<s.t-.001;
  // ...and while the friend or summon it brings is still on stage from an earlier card (still leaving), so two never stand side by side
  const hc=S3.helpChars(id),friendOut=hc.length&&helperOut(s,hc);
- if((hitting(s,me,foe)&&s.t<until+6)||(own&&s.t<until+3)||(friendOut&&s.t<until+3)){s.K.at(.05,()=>{if(st===s)gate(s,mv,me,foe,o,id,until,start)});return}
- const late=Math.max(0,s.t-(start!=null?start:(me.pend||s.t)));if(late>.001){if(me.busy)me.busy+=late;if(me.lastUse&&me.lastUse.id===id)me.lastUse.land+=late}if(!(me.pend>s.t+.001))me.pend=0;runMove(mv,me,foe,o,id)}
+ if((hitting(s,me,foe)&&s.t<until+6)||(own&&s.t<until+3)||(friendOut&&s.t<until+3)){s.K.at(.05,()=>{if(st===s)gate(s,mv,me,foe,o,id,until,start,rec)});return}
+ const late=Math.max(0,s.t-(start!=null?start:(me.pend||s.t)));if(late>.001){if(me.busy)me.busy+=late;if(me.lastUse&&me.lastUse.id===id)me.lastUse.land+=late}if(!(me.pend>s.t+.001))me.pend=0;runMove(mv,me,foe,o,id,rec)}
 S3.meta={};
 // which friend/summon characters a move brings on stage (HELPJOIN-1220): read once from the move's own code. A move that
 // calls spawn/summon/enter/friend brings the figures it names ('mako2', a list like [['eld',1],['gunther',-1]], or numbered extras 'goon'+i).
@@ -1434,7 +1453,8 @@ function hitReact(f,drop){const s=st;if(!s||!f.o||f.flags.fin||f.flags.gone||f.w
  // the reaction lands with the blow: when the other fighter's staged move is still on its way, wait for it to land
  const land=foe&&foe.lastUse&&foe.lastUse.land>now&&foe.lastUse.land-now<3?foe.lastUse.land-now:0;
  if(f.reactAt&&f.reactAt>now+land-.3)return;f.reactAt=now+land;
- s.K.at(land,()=>{if(st!==s||f.flags.fin||f.flags.gone||f.won)return;const base=String(f.fig).split('_')[0];
+ const lr=foe&&foe.lastUse&&foe.lastUse.rec,rec=lr&&!landed(s,lr)?lr:null;
+ whenLands(s,rec,land,()=>{if(st!==s||f.flags.fin||f.flags.gone||f.won)return;const base=String(f.fig).split('_')[0];
   let L=REACT_BY[f.fig]||REACT_BY[base];if(!L)L=(f.h||1.8)>2.6?['heavy','grit']:['snap','gut','stagger','spin'];
   const pick=L.length>1?L.filter(k=>k!==f.lastReact):L;const kind=pick[Math.floor(Math.random()*pick.length)];f.lastReact=kind;
   const R=REACT[kind],big=(f.h||1.8)>2.6,amp=Math.min(1.3,.55+drop*6)*(big&&kind!=='heavy'?.5:1)*(f.busy>s.t?.6:1),sg=Math.random()<.5?-1:1;

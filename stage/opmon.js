@@ -75,7 +75,7 @@ MV.marine_rifle=(K,me,foe)=>{const o0=me.o;hold(K,me,2.6);
     if(u>=1){if(i===0){K.impact(.07,1.8);K.knock(foe,.25,.04)}spray(K,to,0x9a1020,1);return false}return true})});
   // shoulder arms and run off the way they came
   K.at(1.7+i*.05,()=>{if(n.o.parent)n.pose={...REST,gx:Math.PI}});S3.ex(K,n,me,1.9+i*.08,'run')}
- return 1.02};
+ return 1.22};
 // Seastone Cuffs: he snatches the cuffs off his belt and hurls them; they spin through the air on their chain, snap
 // shut round the enemy's wrists, and the seastone drains them so they sink to their knees, then the cuffs drop away
 function cuffRing(K){const m=new K.T.Mesh(new K.T.TorusGeometry(.1,.04,6,12),K.M(0x8a9ab0));m.castShadow=false;return m}
@@ -365,11 +365,11 @@ MV.king_flame=(K,me,foe)=>{let o0=me.o;hold(K,me,3.0);const home=me.pos.clone(),
    if(!hit&&uu>=.6){hit=1;K.impact(.16,3.2);K.knock(foe,.6,.3,.3);spray(K,K.chest(foe),0x9a1020,1);const c=K.chest(foe);K.add(K.group(),(e2)=>{if(Math.random()<.5){const m=flame(K,.3,0xff8a2a);m.position.copy(K.chest(foe)).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.8,(Math.random()-.5)*.4));const s0=m.scale.x;K.add(m,(e3)=>{m.scale.setScalar(s0*(1-e3.t/.4));m.position.y+=.01;return e3.t<.4})}return e2.t<1.2})}
    if(u>=1){me.pos.copy(home);me.o.position.copy(home);me.o.rotation.x=0;me.flags.flip=false;return false}return true})});
  K.at(2.75,()=>{if(me.o!==o0||me.fig!=='king_ptera')return;engulf(me.pos.clone());K.setFig(me,'king');o0=me.o;me.kingFire=1;me.o.rotation.x=0;me.flags.flip=false});
- return 1.82};
+ return 1.69};
 
 S3.wins.marine=(K,me)=>{K.pose(me,{aR:-2.1,aRz:-.75,aRf:-1.9,look:.05,lean:-.05})};
 S3.wins.gifter=(K,me)=>{K.pose(me,{aR:-2.6,aRz:.4,aRf:-.4,aL:-2.6,aLz:-.4,aLf:-.4,look:.45,lean:-.2})};
 S3.wins.king=(K,me)=>{if(me.fig==='king_ptera')K.setFig(me,'king');me.wingSp=.8;K.pose(me,{aR:-.4,aRz:.1,aRf:-.3,sw:-1.3,aL:-.2,aLz:-.15,look:-.12,lean:.04});me.kingFire=1.5};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Marine Captain':'onigashima','Gifters':'onigashima','King the Wildfire':'onigashima'});
-S3.meta=Object.assign(S3.meta||{},{marine_rifle:{d:1.02,len:2.4},seastone:{d:.78,len:2.0,k:'quick'},marine_saber:{d:.6,len:2.1},gift_horn:{d:1.02,len:1.9},gift_club:{d:1.27,len:2.7,k:'big'},gift_feast:{d:1.5,len:2.9,k:'quick'},king_blade:{d:.96,len:2.3},king_armor:{d:.5,len:2.3,k:'quick'},king_flame:{d:1.82,len:3.0,k:'big'}});
+S3.meta=Object.assign(S3.meta||{},{marine_rifle:{d:1.22,len:2.4},seastone:{d:.78,len:2.0,k:'quick'},marine_saber:{d:.6,len:2.1},gift_horn:{d:1.02,len:1.9},gift_club:{d:1.32,len:2.7,k:'big'},gift_feast:{d:1.5,len:2.9,k:'quick'},king_blade:{d:.96,len:2.3},king_armor:{d:.5,len:2.3,k:'quick'},king_flame:{d:1.69,len:3.0,k:'big'}});
 })();

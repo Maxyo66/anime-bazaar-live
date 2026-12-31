@@ -655,7 +655,7 @@ FIN['saitama>boros']=(K,me,foe)=>{const s=ST(),T=K.T,f=fwd(K,me),sd=K.V(f.z,0,-f
 // the fight line and takes the enemy with it. Nothing purple is left behind: the orb carves a deep, wide trench that
 // stays for good - dark scorched floor, sheer broken inner walls, and the ground it scooped out heaped up as jagged
 // lips along both sides, opening up segment by segment exactly as the orb passes.
-FIN.gojo=(K,me,foe)=>{const f=fwd(K,me);const d=MV.purple?MV.purple(K,me,foe,{noTrench:1}):1.65;
+FIN.gojo=(K,me,foe)=>{const f=fwd(K,me);if(MV.purple)MV.purple(K,me,foe,{noTrench:1});const d=1.65;
  const s0=me.pos.clone().setY(0).addScaledVector(f,.9),fd=Math.abs(foe.pos.z-me.pos.z)-.9;
  fly(K,foe,d,.9,arc(foe.pos.clone().setY(.9),foe.pos.clone().addScaledVector(f,14).setY(.12),1.2),{spin:-3,lie:1});
  const yaw=Math.atan2(f.x,f.z),W=.95,SEG=.7,N=Math.ceil((fd+14.5)/SEG),FL=[0x120c10,0x1a1216],IN=[0x3a2e26,0x30261f,0x44372d],LIP=[0x6a5e52,0x5c5146,0x77695b],DEEP=0x0a0709;

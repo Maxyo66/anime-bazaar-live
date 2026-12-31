@@ -119,7 +119,7 @@ MV.oleander=(K,me,foe)=>{const o0=me.o;mmHold(K,me,1.9);const br=K.group(K.box(.
  held(K,me,br,'aL',K.V(0,.02,0),.2,.65);K.at(.3,()=>{for(let i=0;i<4;i++)K.at(i*.1,()=>{if(me.o!==o0)return;const p=K.hand(me,'aL');for(let j=0;j<2;j++){const s=fxBox(K,.05,.02,.05,0xf4a8c8,.95);s.position.copy(p);K.add(s,(e,dt)=>{s.position.y-=dt*.6;s.position.x+=Math.sin(e.t*8+j)*.01;s.rotation.y+=.1;return s.position.y>.06})}})});
  for(let i=0;i<3;i++)K.at(.98+i*.22,()=>{if(me.o!==o0)return;const sk=K.group(K.box(.045,.045,.42,0x6a7a42,0,0,0),K.cone(.035,.1,0xd8d0b0,0,0,.25,4).rotateX(Math.PI/2));sk.traverse(m=>{if(m.isMesh)m.castShadow=false});const tg=K.chest(foe).add(K.V((i-1)*.1,(1-i)*.08,0));
   throwArc(K,sk,K.hand(me,'aR'),tg,.2,.06,()=>{K.impact(.05,1.2);spray(K,tg,PSN2,.5);K.knock(foe,.25,.05);K.at(.3,()=>{if(sk.parent)sk.parent.remove(sk)})});K.add(K.group(),(e)=>{if(!sk.parent)return false;return e.t<.6})});
- K.at(1.6,()=>poisonOn(K,foe,0xd06aa8));return 1.0};
+ K.at(1.6,()=>poisonOn(K,foe,0xd06aa8));return 1.3};
 
 // Apothecary Kit (the card: Maomao before the apothecary's wall of drawers, holding a sliver into a flame that burns
 // pink): the drawer cabinet stands up behind her; she holds a sliver into a small flame and it burns pink, then violet -
@@ -288,7 +288,7 @@ MV.consort_lihua=(K,me,foe)=>{S3.tj.body(K,me,[[.6,{lean:.08,crouch:.04}],[1.0,{
 S3.wins=S3.wins||{};S3.wins.maomao=(K,me)=>{K.pose(me,{aR:-2.5,aRz:-.1,aRf:-.6,aL:-.5,aLz:-.3,aLf:-1.2,look:-.3});const v=vial(K,PSN);const o0=me.o;held(K,me,v,'aR',K.V(0,.06,0),.2,2.8);
  K.add(K.group(),(e)=>{if(me.o!==o0||!me.b)return false;me.o.rotation.x=Math.sin(e.t*5)*.03;if(Math.random()<.1)sparkle(K,K.hand(me,'aR'),PSN2,1,.1,.4);return e.t<3})};
 
-S3.meta=Object.assign(S3.meta||{},{medicine_chest:{d:1.45,len:2.8,k:'big'},poison_tasting:{d:1.75,len:1.9},pufferfish:{d:1.45,len:1.8},face_powder:{d:1.15,len:1.6},herbal_salve:{d:.6,len:1.9,k:'quick'},dust_explosion:{d:1.6,len:2.1,k:'big'},oleander:{d:1.0,len:1.9},
+S3.meta=Object.assign(S3.meta||{},{medicine_chest:{d:1.45,len:2.8,k:'big'},poison_tasting:{d:1.75,len:1.9},pufferfish:{d:1.45,len:1.8},face_powder:{d:1.15,len:1.6},herbal_salve:{d:.6,len:1.9,k:'quick'},dust_explosion:{d:1.6,len:2.1,k:'big'},oleander:{d:1.3,len:1.9},
  apothecary_kit:{d:.6,len:2.0,k:'quick'},snake_wine:{d:1.85,len:2.0},cordyceps:{d:1.6,len:2.0},poison_notes:{d:.6,len:1.9,k:'quick'},gyokuyou:{d:.9,len:2.45},xiaolan:{d:.8,len:2.1},lakan:{d:1.3,len:2.7},jinshi:{d:.8,len:2.45},gaoshun:{d:1.1,len:2.25},
  luomen:{d:1.2,len:2.6},imperial_poison:{d:1.58,len:1.9},lihaku:{d:1.15,len:2.35},basen:{d:1.72,len:2.8,k:'big'},consort_lihua:{d:1.1,len:2.45}});
 S3.mm={beside,hanfu,held,vial,bowl,poisonOn,throwArc,PSN,PSN2,GRN};

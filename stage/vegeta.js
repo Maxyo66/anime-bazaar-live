@@ -863,7 +863,7 @@ MV.cabba=(K,me,foe)=>{const tw=K.toward(foe);const spot=foe.pos.clone().add(K.V(
  K.add(n.o,(e)=>{const t=e.t;if(t<.3){n.o.position.lerpVectors(enter,spot,t/.3);legs(n.b,t,1);n.o.rotation.y=Math.atan2(foe.pos.x-n.o.position.x,foe.pos.z-n.o.position.z)}
   else if(t<1){legs(n.b,0,0);if(!e.ss){e.ss=1;n.kiForm="ssj";hair.forEach(m=>{m.material=K.M(0xf6d33c)});K.aura({pos:n.o.position,h:1.62},.7,1.25,0xffd84a,0xfff4b0)}
    n.b.aR.rotation.x=t<.5?.6:-1.57;if(t>=.5&&!e.hit){e.hit=1;K.impact(.1,2);K.knock(foe,2,.6);K.ring(K.chest(foe),0xffe27a,2,.4,.6)}}
-  else{if(!e.ex){e.ex=1;S3.ex(K,n,me,0,'kiFly',{h:3.5,dist:8,d:1.0,tilt:.5,ki:{id:'cabba'}})}return !!n.o.parent&&!n.gone}return true});return .8};
+  else{if(!e.ex){e.ex=1;S3.ex(K,n,me,0,'kiFly',{h:3.5,dist:8,d:1.0,tilt:.5,ki:{id:'cabba'}})}return !!n.o.parent&&!n.gone}return true});return .51};
 
 // How each move uses the stage (see S3.use): d = seconds until it lands, len = seconds Vegeta's body is taken,
 // quick = small self effect that can overlap, big = never overlaps another big move.
@@ -871,7 +871,7 @@ const Q={k:'quick'};
 const form=(fig,len=1.3)=>(K,me)=>me.fig!==fig?{k:'big',d:0,len}:Q;
 Object.assign(S3.meta,{battle_scars:Q,pride:Q,armor:Q,gravity:Q,scouter:{d:0,len:1.2},
  final_shine:{k:'big',d:1.3,len:2.2},trunks:{d:.765,len:.4},ki_barrage:{d:.32,len:1.2},spirit_fission:{d:.25,len:1.4},galick:{d:1.25,len:2.1},big_bang:{d:.95,len:1.5},
- final_flash:{k:'big',d:1.5,len:2.4},bulma:{d:0,len:.6},final_explosion:{k:'big',d:1.65,len:2.6},pride_break:{d:.6,len:1.3},nappa:{d:.95,len:.3},cabba:{d:.8,len:.3},
+ final_flash:{k:'big',d:1.5,len:2.4},bulma:{d:0,len:.6},final_explosion:{k:'big',d:1.65,len:2.6},pride_break:{d:.6,len:1.3},nappa:{d:.95,len:.3},cabba:{d:.51,len:.3},
  majin:(K,me)=>me.fig!=='vegeta_majin'?{k:'big',d:1.2,len:1.9}:{d:.25,len:.9},
  ssb_evo:form('vegeta_blue'),super_vegeta:form('vegeta_super'),ultra_ego:(K,me)=>me.fig!=='vegeta_ego'?{k:'big',d:1.2,len:1.6}:{d:1.2,len:1.4}});
 // win pose: Vegeta folds his arms across his chest and lifts his chin, the proud prince's stance

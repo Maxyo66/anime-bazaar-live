@@ -231,7 +231,7 @@ MV.zd_blast=(K,me,foe)=>{const o0=me.o;hold(K,me,1.9);const to=beside(K,me,foe,.
  K.at(.8,()=>{if(!n.o.parent)return;n.pose={crouch:.15,lean:.25,look:-.15,aR:-.3,aRz:.9,aL:-.3,aLz:-.9};n.o.updateMatrixWorld(true);const p=n.b.head.localToWorld(K.V(0,.07,.2)),q=K.chest(foe);
   const bm=beam(K,.09,0xe8304a,0xffd0d0);aimAt(bm,p,q);const L=p.distanceTo(q);K.add(bm,(e)=>{bm.setLen(Math.min(L,e.t*30));bm.setR(e.t<.35?1:Math.max(.01,1-(e.t-.35)/.15));return e.t<.5});
   K.at(L/30,()=>{K.impact(.1,2);K.ring(q,0xff6a5a,.5,.16,.3);K.knock(foe,.35,.06);for(let i=0;i<8;i++){const s=fxBox(K,.08,.12,.08,i%2?0xff8a3a:0xffc860,.85);s.castShadow=false;s.position.copy(q).add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.5,0));K.add(s,(e,dt)=>{s.position.y+=dt*.7;s.scale.y=1+e.t*2;s.material.opacity=.85*(1-e.t/.5);return e.t<.5})}})});
- K.at(1.3,()=>{if(n.o.parent)n.pose={...REST}});S3.ex(K,n,me,1.45,'run');return .82};
+ K.at(1.3,()=>{if(n.o.parent)n.pose={...REST}});S3.ex(K,n,me,1.45,'run');return .98};
 // Scouter Lock-On: Zarbon taps the scouter; its lens lights and a green reticle closes in round the enemy and locks
 // with a ring, the numbers reading their power (shown as bars, no text); the enemy is pinned under its gaze (Slow)
 MV.zd_scouter=(K,me,foe)=>{const o0=me.o;hold(K,me,1.5);const b=me.b;
@@ -548,7 +548,7 @@ function shiMan(K,me,foe,sdo,back=0,t=.0){const sd=side(K,me),f=fwd(K,me);const 
 MV.shi_volley=(K,me,foe)=>{const o0=me.o;hold(K,me,2.4);const ns=[shiMan(K,me,foe,-1.1,-.15),shiMan(K,me,foe,1.1,-.15)];const tg=()=>K.chest(foe);
  const hit=q=>{K.impact(.07,1.5);K.knock(foe,.25,.05);spray(K,q,0x8a1a1a,.8);K.ring(q,0xe8e8e8,.3,.12,.3)};
  K.at(.55,()=>{if(me.o===o0)musketFire(K,me,tg,hit)});K.at(.8,()=>musketFire(K,ns[0],tg,hit));K.at(1.05,()=>musketFire(K,ns[1],tg,hit));
- K.at(1.7,()=>{if(me.o===o0)me.pose={...REST}});for(const n of ns)S3.ex(K,n,me,1.9,'run');return .92};
+ K.at(1.7,()=>{if(me.o===o0)me.pose={...REST}});for(const n of ns)S3.ex(K,n,me,1.9,'run');return .96};
 // Fortress Wall: he barks and a rank of tall wooden pavise shields is thrust up out of the snow in front of him, iron
 // studded, braced; shots that would reach him thud into them; then they are pulled down again
 MV.shi_wall=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);const f=foe.pos.clone().sub(me.pos).setY(0).normalize(),sd=K.V(f.z,0,-f.x);
@@ -566,7 +566,7 @@ MV.shi_powder=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);const d=foe.pos.clone().
   for(let i=0;i<7;i++){const s=S3.kit.puffAt(0.56,0x4a4448,.55,p.x,p.y+.3,p.z);s.castShadow=false;const v=K.V((Math.random()-.5)*.6,.8+Math.random()*.6,(Math.random()-.5)*.6);K.add(s,(e,dt)=>{s.position.addScaledVector(v,dt);s.scale.setScalar(1+e.t*2);s.material.opacity=.55*(1-e.t/1.4);return e.t<1.4})}
   embers()}
  function embers(){for(let i=0;i<8;i++){const s=glowBox(K,.05,.08,.05,i%2?0xff8a2a:0xffc860,.9);s.castShadow=false;const o=K.V((Math.random()-.5)*.4,Math.random()*(foe.h||1.7)*.8,(Math.random()-.5)*.4),dl=i*.1;s.visible=false;K.add(s,(e,dt)=>{const tt=e.t-dl;if(tt<0)return true;s.visible=true;s.position.copy(foe.pos).add(o).add(K.V(0,tt*.6,0));s.material.opacity=.9*(1-tt/.6);return tt<.6})}}
- return .95};
+ return 1.26};
 // Shishou's Orders: the clan head's order comes down the line: he raises the red command flag and sweeps it forward;
 // the line reloads at a run: the ramrod rams down the barrel, the pan is primed (their weapons speed up)
 MV.shi_orders=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);const b=me.b;
@@ -1031,7 +1031,7 @@ MV.dmt_cannon=(K,me,foe)=>{const o0=me.o;hold(K,me,1.8);
  K.at(.3,()=>{const c=foe.pos.clone().setY(9);const port=egg(K,.5,0xffe8a0,c.x,c.y,c.z,1.6,.3,1.6);port.material=K.BM(0xffe8a0,.0);port.castShadow=false;K.add(port,(e)=>{port.material.opacity=Math.min(.9,e.t*3)*(e.t<1.1?1:Math.max(0,1-(e.t-1.1)*4));return e.t<1.35})});
  K.at(.65,()=>{const top=foe.pos.clone().setY(9),q=foe.pos.clone().setY(.1);const bm=beam(K,.42,0xc040ff,0xffffff);aimAt(bm,top,q);const L=top.distanceTo(q);K.add(bm,(e)=>{bm.setLen(Math.min(L,e.t*60));bm.setR(e.t<.3?1:Math.max(.01,1-(e.t-.3)/.2));return e.t<.5});
   K.at(L/60,()=>{K.impact(.16,3);K.ring(K.chest(foe),0xfff0c0,1,.3,.4);K.flatRing(K.V(q.x,.05,q.z),0x3a3430,1.4,.4,.6);const S=S3.fin||{};if(S.crater)S.crater(K,q.clone().setY(0),.9);K.knock(foe,.4,.25);spray(K,K.chest(foe),0x9a1020,1.5);K.dust(q,10,.3,0x7a7068,1.2)})});
- return .7};
+ return .81};
 // KO finisher (the Thieves win): Melzargard splits into all five bodies, which circle the hero and each shape one arm
 // into a blade; they cut in turn from every side; then the five run together and merge into one swollen body (five
 // times the power), whose arm swells into a great hammer that smashes the hero into the street

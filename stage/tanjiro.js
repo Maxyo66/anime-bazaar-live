@@ -476,7 +476,7 @@ MV.inosuke=(K,me,foe)=>{const tw=K.toward(me),ent=side(K,me,3,.3),spot=spotBy(K,
   else if(t<1.4){face(n,foe.pos);n.o.position.copy(spot);legs(b,0,0);b.body.rotation.x=.15;const cy=((t-.55)%.42)/.42;const up=cy<.45;n.pose.aL=n.pose.aR=up?-2.7:-1.0;n.pose.aLz=up?-.55:.9;n.pose.aRz=up?.55:-.9;
    if(!up&&!e['h'+Math.floor((t-.55)/.42)]){e['h'+Math.floor((t-.55)/.42)]=1;K.impact(.08,1.6);K.knock(foe,.8,.3);const c=K.chest(foe);for(const sgn of [-1,1]){const s=fxBox(K,.12,1.8,.06,sgn>0?0xcfe6ff:0x9ab8e0,.95);s.position.copy(c);s.rotation.set(0,0,sgn*.75);s.rotateY(tw>0?0:Math.PI);K.add(s,(e2)=>{s.material.opacity=.95*(1-e2.t/.3);s.scale.y=1+e2.t;return e2.t<.3})}}}
   else if(t<1.9){(n.pose.aL=0,n.pose.aLz=0);(n.pose.aR=0,n.pose.aRz=0);b.body.rotation.x=.9;const k=(t-1.4)/.5;const out=spot.clone().add(K.V(3,0,tw*.5));n.o.position.lerpVectors(spot,out,k);face(n,out);legs(b,t,1.2)}
-  else{n.o.parent&&n.o.parent.remove(n.o);return false}return true});return .95};
+  else{n.o.parent&&n.o.parent.remove(n.o);return false}return true});return .75};
 // Hinokami Kagura: Dragon Sun Halo Head Dance (wiki: a continuous attack shaped like a flaming sun dragon): Tanjiro
 // weaves round the enemy in one unbroken, flowing run and the fire trailing his blade becomes a long dragon of flame
 // with a halo like the sun behind its head, coiling round the demon and cutting again and again.
@@ -604,7 +604,7 @@ MV.kanao=(K,me,foe)=>{const tw=K.toward(me),ent=side(K,me,2.8,.2),spot=spotBy(K,
  for(let i=0;i<9;i++)K.at(.36+i*.05,()=>{const a=i/9*Math.PI*2;const pts=[];for(let j=0;j<=8;j++){const u=j/8,r=.15+Math.sin(u*Math.PI)*.55;const aa=a+(u-.5)*.5;pts.push(c.clone().add(K.V(Math.cos(aa)*r,Math.sin(aa)*r,-tw*.1)))}
   stroke(K,pts,{kind:'petal',r:.06,seg:16},.06,.5);if(i%3===0){K.impact(.04,.8);K.knock(foe,.2,.1)}});
  for(let i=0;i<12;i++)K.at(.5+i*.04,()=>{const pe=fxBox(K,.07,.015,.05,i%2?0xf2a0c8:0xffd0ea,.95);const v=K.V((Math.random()-.5)*2,Math.random()*1.2,(Math.random()-.5)*2);pe.position.copy(c);K.add(pe,(e,dt)=>{v.y-=2*dt;pe.position.addScaledVector(v,dt);pe.rotation.y+=dt*6;return e.t<.8&&pe.position.y>.05})});
- S3.ex(K,n,me,1.05,'run',{pre:'coin',speed:8});return .85};
+ S3.ex(K,n,me,1.05,'run',{pre:'coin',speed:8});return .37};
 // Hinokami Kagura: Fire Wheel (wiki: a leap behind the opponent and a flaming circular spin): he vaults up over the
 // enemy, somersaulting forward in mid-air so the burning blade draws a great wheel of fire down onto it from above and
 // behind, and lands on the far side.
@@ -672,8 +672,8 @@ MV.selfless_state=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.
 function body(K,me,keys,o={}){const Z=o.own?Object.fromEntries([...new Set(keys.flatMap(k=>Object.keys(k[1])))].map(k=>[k,0])):{lean:0,twist:0,crouch:0,lL:0,lR:0},A=o.amp??1.35,S=p=>{const q={};for(const k in p)q[k]=p[k]*(k==='crouch'?Math.min(A,1.2):A);return q};swing(K,me,[[0,{...Z}],...keys.map(([t,p,ez])=>[t,{...Z,...S(p)},ez])],{hold:o.hold??.1,rate:o.rate})}
 Object.assign(S3.tj,{body,swing,trail,ribbon,stroke,flameBody,spray,splash,embers,arc,dash,spotBy,hold,bolt,enterRun,face,bye,spawn,legsWalk,fxBox});
 Object.assign(S3.meta,{nichirin:{d:.47,len:1.3},water_breath:{d:0,len:1.4},hinokami:{k:'big',d:.72,len:1.95},nezuko:{d:.82,len:2.5},wisteria:{d:.8,len:1.6},onigiri:{d:0,len:1.6},crow:{k:'quick',d:0,len:2},
- zenitsu:{d:1.05,len:1.3},inosuke:{d:.95,len:1.3},sun_halo:{k:'big',d:.5,len:2.1},thirteenth:{d:.52,len:1.3},severing:{d:.83,len:1.8},constant_flux:{k:'big',d:1.15,len:2},slayer_mark:{d:0,len:1.2},
- giyu:{d:1.25,len:1.6},rengoku:{k:'big',d:1.32,len:1.9},kanao:{d:.85,len:1.2},fire_wheel:{k:'big',d:.8,len:2.0},water_wheel:{d:.58,len:1.4},striking_tide:{d:.26,len:1.5},selfless_state:{d:.93,len:1.7}});
+ zenitsu:{d:1.05,len:1.3},inosuke:{d:.75,len:1.3},sun_halo:{k:'big',d:.5,len:2.1},thirteenth:{d:.52,len:1.3},severing:{d:.83,len:1.8},constant_flux:{k:'big',d:1.15,len:2},slayer_mark:{d:0,len:1.2},
+ giyu:{d:1.25,len:1.6},rengoku:{k:'big',d:1.32,len:1.9},kanao:{d:.37,len:1.2},fire_wheel:{k:'big',d:.8,len:2.0},water_wheel:{d:.58,len:1.4},striking_tide:{d:.26,len:1.5},selfless_state:{d:.93,len:1.7}});
 
 // win pose: Tanjiro sheathes his sword, presses his palms together and bows his head, praying for the demon's soul
 S3.wins=S3.wins||{};

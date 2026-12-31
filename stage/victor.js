@@ -63,7 +63,7 @@ MV.victor_burst=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,2.9);
     return t<t0+1.0});
    K.at(t0+.95,()=>{const c=cg.position.clone().setY(1);cg.parent&&cg.parent.remove(cg);bloodBurst(K,c,10);for(let j=0;j<10;j++){const s=fxBox(K,.08,.08,.08,j%2?BLD:0x8a0a1e,.95);s.position.copy(c);const a2=c.clone().add(K.V((Math.random()-.5)*.6,(Math.random()-.5)*.6,(Math.random()-.5)*.6));K.add(s,(e2)=>{const k=clamp01(e2.t/.4);s.position.lerpVectors(a2,K.chest(me),ease(k));return k<1})}})})});
  K.lamp(0xff2a2a,(e)=>e.t<2.6&&[K.chest(foe),e.t<.8?0:e.t<1.4?(e.t-.8)*.7:Math.max(0,.42-(e.t-1.4)*.4)],.6);
- K.at(1.75,()=>{const p=K.chest(foe);K.impact(.18,3.2);K.knock(foe,1.8,.5,.4);bloodBurst(K,p,14,f)});return 1.0};
+ K.at(1.75,()=>{const p=K.chest(foe);K.impact(.18,3.2);K.knock(foe,1.8,.5,.4);bloodBurst(K,p,14,f)});return 1.14};
 
 // Reattach (the card: Andy's severed arm being pressed back onto his shoulder): his arm hangs half off; he grabs it,
 // jams it back onto the stump and it knits on with a crawl of red
@@ -121,5 +121,5 @@ G.dc1865=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x161a28);K.sun(0xc8d0e8,.7,[
  K.world(K.box(2,10,2,0x3a3036,-22,5,-12));K.world(K.cone(1.3,6,0x2a2228,-22,13,-12,4));K.fog(0x161a28,40,90)};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Victor':'dc1865'});
 
-S3.meta=Object.assign(S3.meta||{},{victor_cut:{d:.5,len:1.6},victor_regen:{d:.6,len:1.9,k:'quick'},victor_will:{d:.8,len:1.6},victor_burst:{d:1.0,len:2.9,k:'big'},victor_stitch:{d:.85,len:1.6,k:'quick'},will_not_die:{d:.6,len:1.9,k:'big'}});
+S3.meta=Object.assign(S3.meta||{},{victor_cut:{d:.5,len:1.6},victor_regen:{d:.6,len:1.9,k:'quick'},victor_will:{d:.8,len:1.6},victor_burst:{d:1.14,len:2.9,k:'big'},victor_stitch:{d:.85,len:1.6,k:'quick'},will_not_die:{d:.6,len:1.9,k:'big'}});
 })();

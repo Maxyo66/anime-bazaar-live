@@ -33,7 +33,7 @@ MV.suirei_needle=(K,me,foe)=>{const o0=me.o;me.flags.hold=K.now()+1.4;
  swing(K,me,[[0,REST],[.25,{aR:-.5,aRz:-.6,aRf:-1.2,aL:-.5,aLz:.5,aLf:-1.15,look:.2}],[.55,{aR:-1.9,aRz:.4,aRf:-.9,aL:-.3,twist:.3,look:0}],[.68,{aR:-1.45,aRz:-.05,aRf:-.05,twist:-.25,lean:.12},'out'],[1.2,REST]],{hold:.05,rate:30});
  const nd=K.group(K.box(.012,.012,.26,0xe8ecf4,0,0,0),K.box(.02,.02,.03,0x8a6ab8,0,0,-.13));nd.traverse(m=>{if(m.isMesh)m.castShadow=false});held(K,me,nd,'aR',K.V(0,.02,0),.15,.5);
  K.at(.68,()=>{if(me.o!==o0)return;nd.visible=false;const n2=K.group(K.box(.014,.014,.26,0xe8ecf4,0,0,0),K.box(.024,.024,.03,0x8a6ab8,0,0,-.13));n2.traverse(m=>{if(m.isMesh)m.castShadow=false});const tg=K.chest(foe);
-  throwArc(K,n2,K.hand(me,'aR'),tg,.16,.04,()=>{K.impact(.05,1.1);K.at(.4,()=>{if(n2.parent)n2.parent.remove(n2)});poisonOn(K,foe,0x8a6ab8)})});return .84};
+  throwArc(K,n2,K.hand(me,'aR'),tg,.16,.04,()=>{K.impact(.05,1.1);K.at(.4,()=>{if(n2.parent)n2.parent.remove(n2)});poisonOn(K,foe,0x8a6ab8)})});return 1};
 
 // Burning Powder Trap (the card: jars of powder bursting into flame in a cellar): she drops a lit stick of incense into a
 // ring of powder jars round the enemy's feet; one after another the jars catch and go up in tall flickering fire, a
@@ -122,5 +122,5 @@ G.shifort=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9aa6b8);K.sun(0xf0f4ff,.68
   K.ambient(sn,(t)=>{sn.children.forEach((m,c)=>{m.position.y=((c*10-t*1.1)%20+20)%20-6;m.position.x=Math.sin(t*.5+c)*.4})})}};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Suirei':'shifort'});
 
-S3.meta=Object.assign(S3.meta||{},{suirei_drug:{d:1.3,len:1.9,k:'quick'},suirei_needle:{d:.84,len:1.4},suirei_incense:{d:.9,len:2.3},shi_musket:{d:1.26,len:2.5},false_death:{d:.3,len:3.8}});
+S3.meta=Object.assign(S3.meta||{},{suirei_drug:{d:1.3,len:1.9,k:'quick'},suirei_needle:{d:1,len:1.4},suirei_incense:{d:.9,len:2.3},shi_musket:{d:1.26,len:2.5},false_death:{d:.3,len:3.8}});
 })();

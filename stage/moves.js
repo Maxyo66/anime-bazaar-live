@@ -62,7 +62,7 @@ MV.purple=(K,me,foe,o={})=>{S3.tj.body(K,me,[[.9,{crouch:.18,lean:-.06,twist:.32
    if(!e.hit&&Math.abs(P.position.z-me.pos.z)>=Math.abs(foe.pos.z-me.pos.z)-.4){e.hit=1;foe.vel.set(0,5.5,K.toward(foe)*3);foe.spin=-9*K.toward(foe);K.impact(.14,2.6);K.dust(foe.pos,10,.3)}
    if(Math.random()<.5)K.dust(K.V(from.x,.05,P.position.z),1,.2,0x6d5a44,.9);
    if(k>=1){K.s.fxRoot.remove(P);P.traverse(x=>x.geometry&&x.geometry.dispose());return false}}return true});
- return 1.65};
+ return 1.5};
 // Domain Expansion: Gojo raises his right hand in front of his face in his crossed-finger seal; a black void opens over the enemy and spreads into a dark dome of stars with galaxy rings turning
 // inside, thin streams of light pour into the enemy, then the dome closes back to a point. Dark, never a bright wash.
 MV.domain=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.1,lL:-.12,lR:.12}],[1.6,{crouch:.1,lL:-.12,lR:.12}],[1.9,{}]],{own:true});const T=K.T;K.pose(me,SEAL,1.6);fingers(K,me,'cross',1.6);const g=K.group();const dome=new T.Mesh(new T.SphereGeometry(1,16,12,0,Math.PI*2,0,Math.PI/2),K.BM(0x0a0a1e,.8));dome.material.side=T.DoubleSide;g.add(dome);
@@ -533,7 +533,7 @@ MV.frieza_final=(K,me)=>{K.pose(me,{aL:-.5,aR:-.5,crouch:.06},1.3);
 // taken, k:'quick' = small self effect that can overlap other moves, k:'big' = never overlaps another big move.
 const Q={k:'quick'};
 Object.assign(S3.meta,{infinity:Q,blindfold:Q,kikufuku:Q,six_eyes:Q,rct:Q,blue_teleport:Q,gojo_shades:Q,domain_amp:Q,
- blue:{d:1.4,len:1.5},red:{d:.7,len:1},purple:{k:'big',d:1.65,len:2.6},domain:{k:'big',d:.9,len:2.2},unlimited_void:{k:'big',d:1.6,len:2.5},
+ blue:{d:1.4,len:1.5},red:{d:.7,len:1},purple:{k:'big',d:1.5,len:2.6},domain:{k:'big',d:.9,len:2.2},unlimited_void:{k:'big',d:1.6,len:2.5},
  yuji:{d:.55,len:1.5},megumi:{d:1.1,len:2},nobara:{d:.75,len:1.3},panda:{d:.68,len:1.2},max_blue:{k:'big',d:1.15,len:1.8},
  divergent_fist:{d:.85,len:1.6},inumaki:{d:.9,len:1.8},
  death_beam:{d:.42,len:.8},frieza_ki:{d:.73,len:1.6},supernova:{k:'big',d:2.35,len:3},

@@ -420,7 +420,7 @@ MV.misaka_10032=(K,me,foe)=>{const f=fwd(K,me),ent=beside(K,me,foe,3.4),spot=bes
  K.at(.55,()=>{face(n,K.chest(foe));n.pose={aR:-1.57,aRz:-.15,aRf:0,aL:-1.4,aLz:.5,aLf:-.4,lean:.05}});K.at(.6,()=>{n.b.gog.position.y=-.14});
  for(let i=0;i<4;i++)K.at(.9+i*.09,()=>{if(!n.o.parent)return;n.o.updateMatrixWorld(true);const m=n.b.gun.localToWorld(K.V(0,.04,.5));const fl=glowBox(K,.08,.08,.08,0xffe0a0);fl.position.copy(m);K.add(fl,(e)=>{fl.material.opacity=.9*(1-e.t/.06);return e.t<.06});
   const tg=K.chest(foe).add(K.V((Math.random()-.5)*.2,(Math.random()-.5)*.2,0));const tr=fxBox(K,.05,.05,.45,0xffe8a0,.95);tr.position.copy(m);tr.lookAt(tg);K.add(tr,(e)=>{tr.position.lerpVectors(m,tg,clamp01(e.t/.06));return e.t<.06});K.at(.06,()=>{K.impact(.03,.9);spray(K,tg,0xd8d8d8,.4);K.knock(foe,.15,0)})});
- K.at(1.5,()=>{n.pose={aR:-.3,aRz:.1,aRf:-.6,aL:-.3}});S3.ex(K,n,me,1.7,'walk',{pre:'nod',speed:3.6,legs:.6});return .9};
+ K.at(1.5,()=>{n.pose={aR:-.3,aRz:.1,aRf:-.6,aL:-.3}});S3.ex(K,n,me,1.7,'walk',{pre:'nod',speed:3.6,legs:.6});return .97};
 
 // Sisters' Goggles (the card: a row of Sisters, their goggles glowing green): Misaka pulls a pair of the Sisters' military
 // goggles down over her eyes; the lenses glow green and a green grid of light washes over her and settles as a shield
@@ -574,7 +574,7 @@ MV.level6_shift=(K,me,foe)=>{let o0=me.o;const f=fwd(K,me);hold(K,me,3.0);const 
 S3.wins=S3.wins||{};S3.wins.misaka=(K,me)=>{if(me.fig==='misaka_l6')K.setFig(me,'misaka');const o0=me.o;K.pose(me,{aR:-.9,aRz:-.2,aRf:-1.0,aL:-.2,aLz:-.2,look:-.1});const c=coin(K);K.add(c,(e)=>{if(me.o!==o0||!me.b)return false;const h=K.hand(me,'aR').add(K.V(0,.05,0));const ph=e.t%1.4;c.position.copy(h);if(ph<.8)c.position.y+=Math.sin(ph/.8*Math.PI)*1.0;c.rotation.x+=.4;if(ph>.75&&ph<.8)zap(K,bangs(K,me),.2,2,EL,.1);return e.t<3})};
 
 S3.meta=Object.assign(S3.meta||{},{railgun:{d:.95,len:1.6},arcade_coin:{d:.6,len:1.6,k:'quick'},electro_bolt:{d:.35,len:1.0,k:'quick'},billion_volts:{d:1.3,len:2.0,k:'big'},lightning_spear:{d:.42,len:1.3},iron_sand:{d:.85,len:1.9},hacking:{d:.95,len:2.0},wall_run:{d:.6,len:1.9,k:'quick'},
- sisters:{d:.65,len:1.9},misaka_10032:{d:.9,len:2.4},sisters_goggles:{d:.55,len:1.4,k:'quick'},gekota:{d:.6,len:1.6,k:'quick'},last_order:{d:.6,len:2.1},kuroko:{d:.25,len:1.4},uiharu:{d:.8,len:2.25},saten:{d:.88,len:2.1},shokuhou:{d:1.1,len:2.6},kiyama:{d:.95,len:2.4},
+ sisters:{d:.65,len:1.9},misaka_10032:{d:.97,len:2.4},sisters_goggles:{d:.55,len:1.4,k:'quick'},gekota:{d:.6,len:1.6,k:'quick'},last_order:{d:.6,len:2.1},kuroko:{d:.25,len:1.4},uiharu:{d:.8,len:2.25},saten:{d:.88,len:2.1},shokuhou:{d:1.1,len:2.6},kiyama:{d:.95,len:2.4},
  full_railgun:{d:1.5,len:2.4,k:'big'},overcharge:{d:1.0,len:1.9,k:'big'},level6_shift:{d:1.85,len:3.0,k:'big'}});
 S3.ms={tokiwadai,coin,crackle,strike,shocked,railShot,EL,EL2};
 })();

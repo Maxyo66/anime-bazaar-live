@@ -148,7 +148,7 @@ MV.boros_cannon=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);me.flags.hold=K.now()+2.6
  K.lamp(0xbfe0ff,(e)=>e.t<2.6&&[mouthOf(K,me),e.t<.4?0:e.t<1.4?(e.t-.4)*.45:e.t<2.1?.5:Math.max(0,.5-(e.t-2.1)*1.2)],.6);
  K.at(1.42,()=>{if(me.o!==o0)return;const p=mouthOf(K,me),to=K.chest(foe).addScaledVector(f,3),L=p.distanceTo(to)+3,bm=beam(K,.5,0x6ab8ff,0xfff2c8);bm.position.copy(p);bm.lookAt(to);K.impact(.12,2.8);
   K.add(bm,(e)=>{if(me.o!==o0)return false;bm.position.copy(mouthOf(K,me));bm.setLen(Math.min(L,e.t*30));bm.setR(e.t<.6?1+Math.sin(e.t*31)*.08:Math.max(.01,1-(e.t-.6)/.25));if(Math.random()<.6)streaks(K,bm.position.clone().lerp(to,Math.random()),f,2,0xfff4d0,1);return e.t<.85});
-  K.at(.06,()=>{K.knock(foe,3.4,.8,3);K.scorch&&K.scorch(foe.pos.clone().setY(.03),1.4);for(let i=0;i<10;i++)K.at(i*.04,()=>K.dust(me.pos.clone().addScaledVector(f,1+i*.6),2,.3,0x8a8680,1))})});return 1.45};
+  K.at(.06,()=>{K.knock(foe,3.4,.8,3);K.scorch&&K.scorch(foe.pos.clone().setY(.03),1.4);for(let i=0;i<10;i++)K.at(i*.04,()=>K.dust(me.pos.clone().addScaledVector(f,1+i*.6),2,.3,0x8a8680,1))})});return 1.49};
 // Meteoric Burst (the card: Boros wreathed in white-violet energy): he hunches, power building until the last of his
 // armour cracks and bursts off - and he stands up changed, navy-skinned, hair grown long, the white energy roaring off
 // him. Used again once he's changed, it flares that energy up
@@ -168,7 +168,7 @@ MV.boros_regen=(K,me)=>{const o0=me.o;me.flags.hold=K.now()+1.7;const a=me.b.aR;
  K.add(K.group(),(e)=>{if(me.o!==o0){return false}if(e.t>1.6&&a.scale.x<1)a.scale.set(1,1,1);return e.t<1.7});healGlow(K,me,0x9adcff,.4,1.1,.35);return 0};
 // story, half health: Meteoric Burst (the armour comes off and he goes all out)
 S3.hooks=S3.hooks||{};S3.hooks.boros_burst=(K,me)=>{if(!me)return;MV.boros_meteor(K,me)};
-Object.assign(S3.meta,{boros_blast:{d:.45,len:1.2},boros_cannon:{k:'big',d:1.45,len:2.6},boros_meteor:{d:0,len:1.8},boros_regen:{d:0,len:1.7}});
+Object.assign(S3.meta,{boros_blast:{d:.45,len:1.2},boros_cannon:{k:'big',d:1.49,len:2.6},boros_meteor:{d:0,len:1.8},boros_regen:{d:0,len:1.7}});
 // win: arms flung wide, head back, laughing at the stars
 S3.wins=S3.wins||{};S3.wins.boros=(K,me)=>{K.pose(me,{aR:-.3,aRz:1.2,aRf:-.3,aL:-.3,aLz:-1.2,aLf:-.3,look:-.35,lean:-.15,jaw:4})};
 })();

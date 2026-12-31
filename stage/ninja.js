@@ -61,7 +61,7 @@ MV.ninja_shuriken=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);ho
    // a missed star stays stuck in the ground a moment, then fades out
    if(s.userData.hit&&miss){const k=e.t-s.userData.t1;if(k>1.0)s.traverse(o=>{if(o.material){o.material.transparent=true;o.material.opacity=Math.max(0,1-(k-1.0)/.4)}});return k<1.4}
    return e.t<k0+dur+.05||!s.userData.hit})}});
- volley(.4,'aR',.12);volley(.68,'aL',.1);return .66};
+ volley(.4,'aR',.12);volley(.68,'aL',.1);return .73};
 MV.paper_bomb=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.9);
  swing(K,me,[[0,REST],[.2,{aR:-.3,aRz:.6,aRf:-1.6,twist:.5,crouch:.1},'io'],[.35,{aR:-1.0,aRz:-.1,aRf:-.1,twist:-.3,lean:.15},'snap'],[.7,{aR:-.8,aRf:-.2,twist:-.2}],[1.0,{aR:-.3,aRz:.1,aRf:-.4,crouch:.25,lean:-.1}],[1.6,REST]],{rate:16});
  // the kunai flies point first and sticks slanted into the ground just in front of the enemy, tag fluttering; the
@@ -85,7 +85,7 @@ MV.paper_bomb=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.9);
    // clods of earth thrown out of the blast point fall back and settle (they don't float)
    for(let i=0;i<8;i++){const cl=K.box(.08+Math.random()*.06,.06,.08,i%2?0x6a5a46:0x54483a,0,0,0);cl.position.copy(to).setY(.1);const v=K.V((Math.random()-.5)*3,2+Math.random()*2,(Math.random()-.5)*3);let rest=false;
     K.add(cl,(e,dt)=>{if(!rest){cl.position.addScaledVector(v,dt);v.y-=9.8*dt;cl.rotation.x+=.2;cl.rotation.z+=.15;if(cl.position.y<=.04&&v.y<0){cl.position.y=.04;rest=true;cl.rotation.set(0,cl.rotation.y,0)}}return e.t<3.5})}
-   K.scorch(to.clone().setY(.03),.75,0x2a2622,.6);K.dust(foe.pos,8,.24,0x6a5a4a,1.0);K.lamp(0xff9040,(e)=>e.t<.6&&[c,.6*(1-e.t/.6)],.5)})});return .95};
+   K.scorch(to.clone().setY(.03),.75,0x2a2622,.6);K.dust(foe.pos,8,.24,0x6a5a4a,1.0);K.lamp(0xff9040,(e)=>e.t<.6&&[c,.6*(1-e.t/.6)],.5)})});return 1.33};
 // Smoke Bomb: he flicks a bound paper ball down at the enemy's feet; it bursts into a thick grey cloud that rolls
 // round them and hangs, dragging at their movements, then thins away
 MV.smoke_bomb=(K,me,foe)=>{const o0=me.o;hold(K,me,1.4);
@@ -228,7 +228,7 @@ MV.kisame_sharks=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hol
   K.add(sh,(e)=>{const u=clamp01((e.t-k0)/.4),uu=ease(u);sh.visible=e.t>=k0;const p=fr.clone().lerp(mid,uu).lerp(mid.clone().lerp(to,uu),uu);const q=fr.clone().lerp(mid,Math.min(1,uu+.05)).lerp(mid.clone().lerp(to,Math.min(1,uu+.05)),Math.min(1,uu+.05));sh.position.copy(p);if(u<1){sh.lookAt(q);if(Math.random()<.5){const fm=fxBox(K,.06,.06,.06,0xe8f4ff,.7);fm.castShadow=false;fm.position.copy(p);K.add(fm,(e3)=>{fm.position.y-=.004;fm.material.opacity=.7*(1-e3.t/.35);return e3.t<.35})}}sh.rotation.z=Math.sin(e.t*20)*.08;
    if(u>=1&&!sh.userData.hit){sh.userData.hit=1;if(i===0){K.impact(.06,1.6);K.knock(foe,.18,.03)}for(let j=0;j<5;j++){const d=fxBox(K,.07,.07,.07,0xd8ecff,.85);d.castShadow=false;d.position.copy(to);const v=K.V((Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2);K.add(d,(e2,dt)=>{v.y-=6*dt;d.position.addScaledVector(v,dt);d.material.opacity=.85*(1-e2.t/.4);return e2.t<.4})}}
    if(u>=1){sh.material.opacity=Math.max(0,.75-(e.t-k0-.4)*6);sh.scale.multiplyScalar(1.03)}return e.t<k0+.52})}});
- return .85};
+ return 1.24};
 // Water Prison (Suirou no Jutsu, as on Zabuza's and Kisame's fights): a water clone wells up out of the ground beside the
 // enemy, stands, and thrusts its arm out; water swirls up round the enemy from the feet and closes into a big clear ball
 // of water around the whole body, lifting it just off the ground, the clone's hand still sunk in the ball's skin holding
@@ -274,5 +274,5 @@ S3.nin={shuriken,kunai,puff,tongues,shark,draw};
 S3.wins.rogueninja=(K,me)=>{K.pose(me,{aR:-1.5,aRz:-.3,aRf:-1.7,aL:-.3,aLz:-.1,look:.05,crouch:.1})};
 S3.wins.kisame=(K,me)=>{K.pose(me,{aR:-2.9,aRz:-.3,aRf:-1.2,look:.15,lean:-.08,aL:-.2,aLz:-.2})};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Rogue Ninja':'war','Kisame Hoshigaki':'war'});
-S3.meta=Object.assign(S3.meta||{},{ninja_shuriken:{d:.66,len:1.4},paper_bomb:{d:.95,len:1.6},smoke_bomb:{d:.6,len:1.3,k:'quick'},kisame_same:{d:.92,len:2.3},kisame_sharks:{d:.85,len:2.5,k:'big'},kisame_prison:{d:.9,len:3.2}});
+S3.meta=Object.assign(S3.meta||{},{ninja_shuriken:{d:.73,len:1.4},paper_bomb:{d:1.33,len:1.6},smoke_bomb:{d:.6,len:1.3,k:'quick'},kisame_same:{d:.92,len:2.3},kisame_sharks:{d:1.24,len:2.5,k:'big'},kisame_prison:{d:.9,len:3.2}});
 })();
