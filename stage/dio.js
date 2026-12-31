@@ -147,10 +147,13 @@ G.cairo=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x141a30);K.sun(0xc8d0f0,.7,[-
  palm(-6.6,-9,7);palm(-6.4,6,6.5);palm(3.5,-11,7.5);palm(-13,-1,8);
  // street lamps (~5 m) with warm globes and their pools of light
  for(const z of [-10,-3,4,11]){const g=K.group();g.position.set(-5.4,0,z);K.world(g);g.add(K.cyl(.08,.12,5,0x2a2a30,0,2.5,0,8),K.box(.9,.06,.06,0x2a2a30,.4,4.9,0),glowBox(K,.32,.36,.32,0xffd890,.8,4.65,0,.95));const pool=new T.Mesh(new T.CircleGeometry(2.2,16),K.BM(0xffd890,.08));pool.rotation.x=-Math.PI/2;pool.position.set(.8,.07,0);g.add(pool)}
- // a market stall with an awning, crates and baskets, a parked old car
+ // a market stall with an awning, crates and baskets, a parked limousine
  {const g=K.group();g.position.set(-6.8,0,1.4);K.world(g);g.add(K.box(1.2,.9,2.4,0x6a4a2a,0,.45,0),K.box(1.6,.06,2.8,0xa83a2a,.2,2.2,0));for(let i=0;i<4;i++)g.add(K.box(.06,2.2,.06,0x5a3a22,(i%2?.8:-.6),1.1,(i<2?-1.3:1.3)));for(let i=0;i<6;i++)g.add(K.box(.3,.2,.3,[0xe8a030,0xd84a2a,0x8ab83a][i%3],-.2+(i%2)*.3,1.0,-.9+i*.36))}
  for(const [x,z] of [[-7,8.5],[-7.3,9.2],[-6.6,9.4]])K.world(K.box(.6,.6,.6,0x8a6a42,x,.3,z));
- {const g=K.group();g.position.set(-6.9,0,-5.6);K.world(g);g.add(K.box(1.7,.7,4.3,0x3a4a5a,0,.65,0),K.box(1.5,.6,2.2,0x34424e,0,1.25,-.2),K.box(1.52,.45,.04,0x8ab0c8,0,1.28,.9));for(const [x,z] of [[-.85,1.3],[.85,1.3],[-.85,-1.3],[.85,-1.3]]){const w=K.cyl(.33,.33,.22,0x1a1a1e,x,.33,z,10);w.rotation.z=Math.PI/2;g.add(w)}}
+ {const g=K.group();g.position.set(-6.9,0,-5.6);K.world(g);/* the senator's limousine DIO takes: six metres long, black, chrome strip, whitewall tyres, a pennant on each wing */
+  g.add(K.box(1.8,.62,6.2,0x16161c,0,.68,0),K.box(1.74,.2,1.7,0x1c1c24,0,1.05,2.1),K.box(1.74,.18,1.1,0x1c1c24,0,1.04,-2.5),K.box(1.56,.56,3.1,0x222a34,0,1.3,-.35),K.box(1.52,.08,2.9,0x16161c,0,1.6,-.35),K.box(1.84,.05,6.24,0xb8bcc4,0,.74,0),K.box(1.2,.34,.06,0xc8ccd4,0,.8,3.12),K.box(1.86,.16,.16,0xc8ccd4,0,.48,3.14),K.box(1.86,.16,.16,0xc8ccd4,0,.48,-3.14));
+  for(const z of [-1.3,-.35,.6])g.add(K.box(1.6,.5,.07,0x16161c,0,1.3,z));for(const s of [-1,1])g.add(glowBox(K,.26,.2,.05,0xffe8b0,s*.72,.82,3.13,.95),K.cyl(.012,.012,.4,0xc8ccd4,s*.8,1.3,2.8,5),K.box(.02,.14,.24,s>0?0xb83a3a:0x3a5ab8,s*.8,1.44,2.68));
+  for(const [x,z] of [[-.86,2],[.86,2],[-.86,-2],[.86,-2]]){const w=K.cyl(.36,.36,.22,0x141416,x,.36,z,16),ww=K.cyl(.25,.25,.235,0xd8d4c8,x,.36,z,16),h=K.cyl(.13,.13,.25,0x9a9ea6,x,.36,z,12);for(const q of [w,ww,h])q.rotation.z=Math.PI/2;g.add(w,ww,h)}}
  // stars and a crescent moon
  {const geo=new T.BoxGeometry(.18,.18,.18),m=new T.InstancedMesh(geo,K.BM(0xe8ecff,.8),90),o=new T.Object3D();for(let i=0;i<90;i++){const a=-Math.PI*.9+r()*Math.PI*.9;o.position.set(Math.cos(a)*55-6,24+r()*22,Math.sin(a)*55);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.castShadow=false;K.world(m)}
  {const mo=K.group();mo.position.set(-40,34,-30);K.world(mo);mo.add(glowBox(K,3,3,.3,0xf4f0d8,0,0,0,.95));const sh=K.box(3,3,.32,0x141a30,.9,.4,.05);mo.add(sh);mo.lookAt(0,0,0)}};

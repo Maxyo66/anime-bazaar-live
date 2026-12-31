@@ -159,12 +159,12 @@ F.yukio={height:1.36,build:K=>{const {g,b}=person(K,{top:0x2a3a5a,pants:0x2a3a5a
 // blocky wireframe towers, floating pixel blocks, a purple-black sky with low cloud bands
 G.xcution=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x140c1e);K.sun(0xd8c8ff,.8,[-3,7,-4]);K.hemi(0x8a7ab8,0x1a2a22,1.0);
  const far=new T.Mesh(new T.PlaneGeometry(120,120),K.M(0x0c1410));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
- K.world(K.box(10,.3,15,0x141c18,0,-.15,0));K.world(K.box(9.8,.04,14.8,0x18221c,0,.02,0));
+ K.world(...K.sheet(50,.3,50,0x18221c,0,-.11,0));
  // the grid: one InstancedMesh of thin glowing bars in both directions, wider on the far plain
  {const n=[];for(let i=-30;i<=30;i++)n.push([i*.8,'x'],[i*.8,'z']);const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),K.BM(0x2aff6a,.55),n.length),o=new T.Object3D();
-  n.forEach(([v,ax],i)=>{if(ax==='x'){o.position.set(v,v>-5&&v<5?.045:-.28,0);o.scale.set(.035,.012,48)}else{o.position.set(0,v>-7.5&&v<7.5?.046:-.28,v);o.scale.set(48,.012,.035)}o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.castShadow=false;K.world(im)}
+  n.forEach(([v,ax],i)=>{if(ax==='x'){o.position.set(v,.045,0);o.scale.set(.035,.012,48)}else{o.position.set(0,.046,v);o.scale.set(48,.012,.035)}o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.castShadow=false;K.world(im)}
  // tiles lit up on the ground near the fighters
- {const c=[];for(let i=0;i<26;i++){const x=Math.round((r()-.5)*11)*.8,z=Math.round((r()-.5)*17)*.8;if(Math.abs(x)<5&&Math.abs(z)<7.4)c.push([.76,.014,.76,[0x1e3a28,0x22402c,0x1a3024][i%3],x+.4,.038,z+.4])}K.scatter(c)}
+ {const c=[];for(let i=0;i<110;i++){const x=Math.round((r()-.5)*26)*.8,z=Math.round((r()-.5)*26)*.8;c.push([.76,.014,.76,[0x1e3a28,0x22402c,0x1a3024][i%3],x+.4,.038,z+.4])}K.scatter(c)}
  // wireframe towers on the horizon: dark blocks with glowing green edges, stepped like a pixel city
  const tower=(x,z,w,h,d)=>{K.world(K.box(w,h,d,0x10161a,x,h/2-.3,z));const E=[];for(const sx of [-1,1])for(const sz of [-1,1])E.push([.05,h,.05,0x3aff7a,x+sx*w/2,h/2-.3,z+sz*d/2]);
   for(const sy of [0,1])for(const s of [-1,1]){E.push([w,.05,.05,0x3aff7a,x,sy*h-.3,z+s*d/2]);E.push([.05,.05,d,0x3aff7a,x+s*w/2,sy*h-.3,z])}
@@ -181,7 +181,7 @@ G.xcution=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x140c1e);K.sun(0xd8c8ff,.8,
   K.ambient(cl,(t)=>{for(const [m,x,y,z,q] of C){m.position.set(((x+t*.4+60)%60)-30,y,z)}})}
  K.world(K.box(1.6,1.6,.2,0xe8e0ff,-10,12,-28));
  // the grid pulses: scanlines of brighter green run across the floor
- {const sl=K.group(),S=[];for(let i=0;i<3;i++){const m=new T.Mesh(new T.BoxGeometry(10,.012,.06),K.BM(0x8affb0,.45));m.castShadow=false;sl.add(m);S.push([m,i/3])}K.ambient(sl,(t)=>{for(const [m,q] of S){const k=(t*.12+q)%1;m.position.set(0,.05,-7.4+k*14.8);m.material.opacity=.45*Math.sin(k*Math.PI)}})}};
+ {const sl=K.group(),S=[];for(let i=0;i<3;i++){const m=new T.Mesh(new T.BoxGeometry(30,.012,.06),K.BM(0x8affb0,.45));m.castShadow=false;sl.add(m);S.push([m,i/3])}K.ambient(sl,(t)=>{for(const [m,q] of S){const k=(t*.12+q)%1;m.position.set(0,.05,-7.4+k*14.8);m.material.opacity=.45*Math.sin(k*Math.PI)}})}};
 
 // ---------- moves ----------
 // green reiatsu flaring round him: ONE continuous flame-like sheath (a lathe), not stacked shapes, plus rising motes

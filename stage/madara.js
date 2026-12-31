@@ -34,13 +34,15 @@ F.madara={height:1.86,build:K=>madaraBuild(K)};
 // the ground, rock pinnacles and mesas behind, smoke rising far off under a red-orange sky
 G.war=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x3a2430);K.sun(0xffe4d0,.95,[-5,6,-5]);K.hemi(0xc0b4b8,0x5a4e44,.85);
  const far=new T.Mesh(new T.PlaneGeometry(90,90),K.M(0x5e544c));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
- K.world(K.box(9,.6,13.6,0x7e7064,0,-.3,0));K.world(K.box(5.4,.04,9.4,0x8e7e6c,0,.02,0));
+ K.world(...K.sheet(60,.6,60,0x8e7e6c,-4,-.26,-4));
+ // wide sheets of baked earth, each a shade off its neighbour
+ {const c=[];for(let i=0;i<150;i++)c.push([1+r()*2.2,.012,.7+r()*1.5,[0x867664,0x968672,0x7e7064][i%3],(r()-.5)*26,.042+(i%4)*.001,(r()-.5)*26,r()*3]);K.scatter(c)}
  // cracks: dark jagged lines across the ground
  for(let i=0;i<22;i++){let x=(r()-.5)*8,z=(r()-.5)*12,a=r()*6.3;for(let j=0;j<4;j++){const l=.4+r()*.5,c=K.box(.05,.012,l,0x4a3a2c,x,.045,z);c.rotation.y=a;K.world(c);x+=Math.sin(a)*l;z+=Math.cos(a)*l;a+=(r()-.5)*1.2}}
  // craters: dark rings of thrown-up earth
  for(const [x,z,s] of [[-3.2,-3.5,1.1],[3.0,3.8,.9],[-2.8,4.6,.7],[3.4,-1.0,.6]]){const cr=new T.Mesh(new T.CircleGeometry(s,12),K.M(0x5a4636));cr.rotation.x=-Math.PI/2;cr.position.set(x,.05,z);K.world(cr);
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2,b=K.box(.3+r()*.2,.18+r()*.15,.25,0x7a6048,x+Math.cos(a)*s,.08,z+Math.sin(a)*s);b.rotation.y=a;b.rotation.z=(r()-.5)*.5;K.world(b)}}
- {const tf=[];for(let i=0;i<70;i++){const x=(r()-.5)*8.6,z=(r()-.5)*13;if(Math.abs(x)<2.1&&Math.abs(z)<4)continue;tf.push([.1+r()*.2,.06+r()*.12,.1+r()*.2,r()<.5?0x6a5a4a:0x7a6a58,x,.06,z])}K.scatter(tf)}
+ {const tf=[];for(let i=0;i<300;i++){const x=(r()-.5)*24,z=(r()-.5)*24;if(Math.abs(x)<2.1&&Math.abs(z)<4)continue;tf.push([.1+r()*.2,.06+r()*.12,.1+r()*.2,r()<.5?0x6a5a4a:0x7a6a58,x,.06,z])}K.scatter(tf)}
  for(const [x,z,s] of [[-3.6,-.8,.55],[3.6,1.2,.45],[-3.3,2.4,.4],[2.9,-4.8,.6],[-1.5,-6,.5]]){const st=K.ball(s,0x6a5a50,x,s*.35,z,0);st.scale.y=.7;K.world(st)}
  // upturned slabs of earth
  for(const [x,z,ry] of [[-3.8,3.6,.4],[3.7,-3,-.6],[-4.2,-5,1]]){const sl=K.box(1.1,.15,.8,0x7a6048,x,.3,z);sl.rotation.set(.5,ry,.2);K.world(sl)}

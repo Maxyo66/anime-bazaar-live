@@ -68,12 +68,12 @@ F.headless={height:1.8,build:K=>{const {g,b}=shinobi(K,{top:ARM,pants:ARMD,sleev
 // road, low stone walls, yellowing trees, fallen helmets and broken swords from the headless army's march, a pale sky
 G.granat=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0xa8b8c4);K.sun(0xfff0d8,.8,[-4,7,-3]);K.hemi(0xc8d4e0,0x4a5a32,.7);
  const far=new T.Mesh(new T.PlaneGeometry(90,90),K.M(0x5a6a38));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
- K.world(K.box(9,.6,13.6,0x5a4a3a,0,-.3,0));K.world(K.box(8.8,.04,13.4,0x66763a,0,.02,0));
+ K.world(...K.sheet(60,.6,60,0x66763a,-4,-.26,-4));
  // grass patches in mixed greens and dry yellow, a worn dirt road down the middle
- {const c=[];for(let i=0;i<120;i++){const x=(r()-.5)*8.4,z=(r()-.5)*13;if(Math.abs(x)<.9)continue;c.push([.3+r()*.5,.03,.3+r()*.5,[0x5e6e34,0x6e7a3a,0x8a8240,0x56662e][Math.floor(r()*4)],x,.04+r()*.004,z])}K.scatter(c)}
- K.world(K.box(1.6,.03,13.4,0x86765a,0,.035,0));{const c=[];for(let i=0;i<40;i++)c.push([.1+r()*.12,.04,.08+r()*.1,[0x7a6a52,0x8a7a62][i%2],(r()-.5)*1.4,.05,(r()-.5)*13]);K.scatter(c)}
+ {const c=[];for(let i=0;i<460;i++){const x=(r()-.5)*26,z=(r()-.5)*26;if(Math.abs(x)<.9)continue;c.push([.3+r()*.5,.03,.3+r()*.5,[0x5e6e34,0x6e7a3a,0x8a8240,0x56662e][Math.floor(r()*4)],x,.04+r()*.004,z])}K.scatter(c)}
+ K.world(K.box(1.6,.03,40,0x86765a,0,.035,4));{const c=[];for(let i=0;i<40;i++)c.push([.1+r()*.12,.04,.08+r()*.1,[0x7a6a52,0x8a7a62][i%2],(r()-.5)*1.4,.05,(r()-.5)*13]);K.scatter(c)}
  // tufts
- {const c=[];for(let i=0;i<90;i++){const x=(r()-.5)*8.4,z=(r()-.5)*13;if(Math.abs(x)<1)continue;c.push([.05,.12+r()*.1,.05,[0x5a6a2a,0x8a8a3a,0xb0a04a][i%3],x,.1,z])}K.scatter(c)}
+ {const c=[];for(let i=0;i<320;i++){const x=(r()-.5)*24,z=(r()-.5)*24;if(Math.abs(x)<1)continue;c.push([.05,.12+r()*.1,.05,[0x5a6a2a,0x8a8a3a,0xb0a04a][i%3],x,.1,z])}K.scatter(c)}
  // low stone field walls
  for(const [x,z,w,ry] of [[-3.4,-3.8,3.2,.1],[3.5,3.6,2.8,-.15],[-3.6,4.2,2.2,.3]]){const g=K.group();g.position.set(x,0,z);g.rotation.y=ry;for(let i=0;i<Math.floor(w/.32);i++)for(let j=0;j<2;j++)g.add(K.box(.3,.18,.26,[0x8a8478,0x9a9488,0x7a766c][(i+j)%3],-w/2+i*.32+(j?.16:0),.1+j*.18,0));K.world(g)}
  // autumn trees: trunks with clumpy crowns in yellow and orange

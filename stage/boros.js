@@ -58,12 +58,12 @@ F.boros={height:2.3,idle:boIdle,build:K=>boBuild(K,false)};F.boros_burst={height
 // hull bristling with spires and hanging gantries - fills the sky over it. Hazy, dusty grey-violet light.
 G.acity=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9a98a8);K.sun(0xfff0dc,.75,[-4,8,-3]);K.hemi(0xc0c0d4,0x4a4440,.55);
  const far=new T.Mesh(new T.PlaneGeometry(140,140),K.M(0x5a5652));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
- K.world(K.box(10,.3,15,0x6a6662,0,-.15,0));K.world(K.box(9.8,.04,14.8,0x74706a,0,.02,0));
+ K.world(...K.sheet(60,.3,60,0x74706a,-4,-.11,-4));
  // the road surface: asphalt slabs, faded lane marks, cracks, rubble and glass
- {const c=[];for(let i=0;i<60;i++){const x=(r()-.5)*9.4,z=(r()-.5)*14.4;if(Math.abs(x)<1&&Math.abs(z)<5.8)continue;c.push([.4+r()*1.1,.015,.4+r()*1.1,[0x5e5a56,0x6a6660,0x55524e,0x7a746c][i%4],x,.045,z])}
-  for(let i=0;i<12;i++)c.push([.12,.012,.6,0xd8d4c0,1.6,.045,-6.6+i*1.2]);
-  for(let i=0;i<50;i++){const x=(r()-.5)*9.4,z=(r()-.5)*14.4;if(Math.abs(x)<.9&&Math.abs(z)<5.6)continue;c.push([.04+r()*.05,.012,.5+r()*.9,0x2e2a28,x,.046,z])}
-  for(let i=0;i<70;i++){const x=(r()-.5)*9.4,z=(r()-.5)*14.4;if(Math.abs(x)<1.1&&Math.abs(z)<6)continue;const s=i%5?.1+r()*.25:.4+r()*.5;c.push([s*1.2,s*.7,s,[0x8a867e,0x9a968c,0x6a665e,0xb0a898][i%4],x,.06+s*.3,z])}K.scatter(c)}
+ {const c=[];for(let i=0;i<230;i++){const x=(r()-.5)*22,z=(r()-.5)*22;if(Math.abs(x)<1&&Math.abs(z)<5.8)continue;c.push([.4+r()*1.1,.015,.4+r()*1.1,[0x5e5a56,0x6a6660,0x55524e,0x7a746c][i%4],x,.045,z])}
+  for(let i=0;i<24;i++)c.push([.12,.012,.6,0xd8d4c0,1.6,.045,-14+i*1.2]);
+  for(let i=0;i<120;i++){const x=(r()-.5)*20,z=(r()-.5)*20;if(Math.abs(x)<.9&&Math.abs(z)<5.6)continue;c.push([.04+r()*.05,.012,.5+r()*.9,0x2e2a28,x,.046,z])}
+  for(let i=0;i<150;i++){const x=(r()-.5)*20,z=(r()-.5)*20;if(Math.abs(x)<1.1&&Math.abs(z)<6)continue;const s=i%5?.1+r()*.25:.4+r()*.5;c.push([s*1.2,s*.7,s,[0x8a867e,0x9a968c,0x6a665e,0xb0a898][i%4],x,.06+s*.3,z])}K.scatter(c)}
  // craters from the ship's bombardment
  for(const [x,z,s] of [[-3.3,-2.4,1.1],[3.1,-4.4,.9],[-2.8,3.6,.9],[3.4,2.4,.8],[-3.6,6,.8]]){const c=new T.Mesh(new T.CylinderGeometry(.6*s,.42*s,.05,10),K.M(0x3a3632));c.position.set(x,.045,z);c.receiveShadow=true;K.world(c);
   for(let i=0;i<5;i++){const rk=K.box(.22*s+r()*.2,.14*s+r()*.12,.22*s+r()*.18,i%2?0x8a867e:0x6a665e,x+(r()-.5)*1.5*s,.1,z+(r()-.5)*1.5*s);rk.rotation.set(r(),r()*3,r());K.world(rk)}}
@@ -79,20 +79,26 @@ G.acity=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9a98a8);K.sun(0xfff0dc,.75,[
  for(let i=0;i<3;i++)block(-2+i*8,-15-r()*2,6+r()*3,5+r()*2,10+r()*14);
  for(let i=0;i<4;i++)block(-22-r()*3,-24+i*10,8+r()*3,8+r()*3,20+r()*20);
  K.scatter(WIN);
- // overturned and wrecked cars (a car is ~4.2 m long), a bent street lamp, a fallen traffic light, all full size
- const car=(x,z,ry,flip,col)=>{const g=K.group(K.box(4.2,.75,1.8,col,0,.7,0),K.box(2.3,.6,1.7,0x3a4048,-.2,1.35,0),K.box(2.32,.08,1.72,col,-.2,1.69,0));for(const [a,c] of [[-1.35,-.85],[1.35,-.85],[-1.35,.85],[1.35,.85]]){const w=K.cyl(.36,.36,.25,0x1a1a1e,a,.36,c,10);w.rotation.x=Math.PI/2;g.add(w)}
-  g.add(K.box(.06,.18,.5,0xe8e4c0,2.11,.8,.55),K.box(.06,.18,.5,0xe8e4c0,2.11,.8,-.55));g.position.set(x,flip?1.75:0,z);g.rotation.set(flip?Math.PI:0,ry,flip?.15:0);K.world(g)};
- car(-6.2,1.2,1.4,true,0xb83a32);car(-6.4,-5.4,.3,false,0xd8d4cc);car(5.6,6.2,1.7,false,0x3a5a8a);car(-7.2,6.4,2.4,true,0x6a8a4a);
+ // a city bus thrown on its side and torn open, two burnt-out car shells (frames only), a bent street lamp, a fallen traffic light, all full size
+ const busHalf=(x,z,ry,rx,L,front)=>{const g=K.group();g.position.set(x,1.2,z);g.rotation.set(0,ry,0);const b=K.group();b.rotation.x=Math.PI/2+rx;g.add(b);K.world(g);const C=0xc85a34,W=0xe4dccc;
+  // lying on its side: the roof faces the street, the undersides and wheels face the ruins
+  b.add(K.box(L,2.5,.12,W,0,0,-1.2),K.box(L,2.5,.12,W,0,0,1.2),K.box(L,.12,2.5,W,0,1.25,0),K.box(L,.14,2.5,0x2a2a2e,0,-1.25,0),K.box(L+.02,.5,2.54,C,0,-.7,0),K.box(L*.6,.16,1.3,0xb8b4aa,0,1.36,0));
+  for(let i=0;i<Math.floor(L/1.05);i++)for(const s of [-1,1])b.add(K.box(.86,.8,.04,0x20262e,-L/2+.6+i*1.05,.42,s*1.27));if(front)b.add(K.box(.05,1.1,2.1,0x20262e,L/2+.03,.35,0),K.box(.05,.3,1.4,0xf0c040,L/2+.03,1.05,0));
+  for(const s of [-1,1]){const w=K.cyl(.48,.48,.3,0x17171a,front?L/2-1.1:-L/2+1.1,-1.3,s*1.02,14);w.rotation.x=Math.PI/2;b.add(w)}
+  for(let i=0;i<7;i++){const t=K.box(.5+r()*.5,.05,.3+r()*.4,i%2?W:C,(front?-1:1)*(L/2+.1),-1+i*.35,(r()-.5)*2.2);t.rotation.set(r(),r()*2,r());b.add(t)}};
+ busHalf(-6.1,2.2,1.25,.12,4.4,true);busHalf(-5.7,-4.6,1.75,-.16,3.6,false);
+ const shell=(x,z,ry)=>{const g=K.group();g.position.set(x,0,z);g.rotation.y=ry;K.world(g);const D=0x2c2624,O=0x6a3e2a;g.add(K.box(3.9,.16,1.6,D,0,.3,0),K.box(1.1,.34,1.55,O,1.4,.5,0),K.box(.9,.4,1.55,D,-1.5,.52,0),K.box(1.7,.06,1.3,O,-.2,1.24,0));for(const [px,rz] of [[.75,-.6],[-1,.5]])for(const s of [-1,1]){const p=K.box(.08,.8,.08,D,px,.86,s*.68);p.rotation.z=-rz;g.add(p)}for(const [a,c] of [[-1.3,-.7],[1.3,-.7],[-1.3,.7],[1.3,.7]]){const w=new T.Mesh(new T.TorusGeometry(.24,.05,6,14),K.M(0x4a4642));w.position.set(a,.24,c);g.add(w)}};
+ shell(5.4,-1.8,.9);shell(-8.6,-9.4,.3);
  {const lp=K.group(K.box(.2,6,.2,0x5a5e66,0,3,0),K.box(1.8,.16,.16,0x5a5e66,.8,6,0),K.box(.5,.16,.3,0xe8e4c0,1.6,5.9,0));lp.position.set(-5.4,0,-1.6);lp.rotation.z=.3;K.world(lp)}
  {const tl=K.group(K.box(.18,5,.18,0x3a3e46,0,2.5,0),K.box(.45,1.3,.4,0x2a2a2e,0,5,.2),K.box(.28,.28,.05,0xd83a2a,0,5.4,.42),K.box(.28,.28,.05,0x3a3a2a,0,5,.42),K.box(.28,.28,.05,0x2a3a2a,0,4.6,.42));tl.position.set(-4.4,.2,3.2);tl.rotation.set(0,.5,1.45);K.world(tl)}
  // fires among the rubble: each fire is a cluster of continuous flame shapes (a lathed teardrop with licking tongues,
- // coloured from a deep red root through orange to a yellow tip, the same flame as the burning forest camp) on a pile of
+ // fuel fires: squat and heavy, yellow only at the very root, deep red above and black with soot at the tips) on a pile of
  // charred debris, with a warm glow on the road under it, embers drifting up and dark smoke rolling off the top
  // one flame tongue: a thin lathed taper, bent to one side and pinched into a ragged edge, white-yellow at the root,
  // orange through the body, deep red at the tip; a fire is a crowd of these at different heights, each flickering on
  // its own, plus loose licks that break off the top and burn out as they rise
- const tgeo=(bend,lobes,seed)=>{const P=[];for(let k=0;k<=10;k++){const t=k/10,rr=.13*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6+.02)*.5+.0),.8)*Math.pow(1-t,.9)+.002;P.push(new T.Vector2(rr,t))}const g=new T.LatheGeometry(P,7);
-  const pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new T.Color(),S=[[0,0xfff4c0],[.22,0xffc040],[.5,0xff7418],[.78,0xe0400e],[1,0x9a1806]].map(([t,h])=>[t,new T.Color(h)]);
+ const tgeo=(bend,lobes,seed)=>{const P=[];for(let k=0;k<=10;k++){const t=k/10,rr=.2*Math.pow(Math.sin(Math.PI*Math.min(1,t*2.6+.05)*.5),.7)*Math.pow(1-t,1.35)+.002;P.push(new T.Vector2(rr,t))}const g=new T.LatheGeometry(P,7);
+  const pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new T.Color(),S=[[0,0xffd860],[.14,0xff8a20],[.38,0xd8420e],[.66,0x7a1a0a],[1,0x1e0e0c]].map(([t,h])=>[t,new T.Color(h)]);
   for(let v=0;v<pos.count;v++){const y=pos.getY(v),a=Math.atan2(pos.getZ(v),pos.getX(v)),w=1+.35*Math.sin(a*lobes+seed+y*9);pos.setX(v,pos.getX(v)*w+bend*y*y);pos.setZ(v,pos.getZ(v)*w+Math.sin(seed)*.12*y*y);
    let i=0;while(i<S.length-2&&y>S[i+1][0])i++;c.copy(S[i][1]).lerp(S[i+1][1],Math.min(1,(y-S[i][0])/(S[i+1][0]-S[i][0])));col.set([c.r,c.g,c.b],v*3)}g.setAttribute('color',new T.BufferAttribute(col,3));return g};
  const TG=[tgeo(.05,3,0),tgeo(-.12,2,1.7),tgeo(.16,3,3.1),tgeo(-.05,4,4.4),tgeo(.1,2,5.2)];const FMAT=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.9,depthWrite:false});FMAT.userData.own=true;

@@ -175,11 +175,11 @@ F.ptitan_c={height:4.2,build:K=>ptBuild(K,{skin:0xcc9a80,skin2:0xb48068,hip:.62,
 // red-brown tile roofs, some smashed to rubble), smoke rising from fires, and the huge grey wall across the back
 G.shiganshina=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0xb4bec4);K.sun(0xffe8c8,.8,[-4,8,-3]);K.hemi(0xc8d0d8,0x4a4a2e,.6);
  const far=new T.Mesh(new T.PlaneGeometry(140,140),K.M(0x6a6c3c));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
- K.world(K.box(10,.3,15,0x6a6a3c,0,-.15,0));K.world(K.box(9.8,.04,14.8,0x74743f,0,.02,0));
+ K.world(...K.sheet(60,.3,60,0x74743f,-4,-.11,-4));
  // grass and dirt patches, tufts, a cart track worn into the field
- {const c=[];for(let i=0;i<70;i++){const x=(r()-.5)*9.4,z=(r()-.5)*14.4;if(Math.abs(x)<1.1&&Math.abs(z)<6)continue;c.push([.3+r()*.9,.015,.3+r()*.9,[0x7e7e46,0x66703a,0x8a8450,0x7a6a46][i%4],x,.045,z])}
-  for(let i=0;i<40;i++){const x=(r()-.5)*9.4,z=(r()-.5)*14.4;if(Math.abs(x)<.8&&Math.abs(z)<5)continue;c.push([.05,.12+r()*.1,.05,[0x5a6232,0x7a7a42][i%2],x,.1,z])}
-  for(let i=0;i<14;i++)c.push([.5,.012,.9,0x8a7656,-2.6+Math.sin(i*.5)*.3,.044,-7+i*1.05]);K.scatter(c)}
+ {const c=[];for(let i=0;i<320;i++){const x=(r()-.5)*28,z=(r()-.5)*28;if(Math.abs(x)<1.1&&Math.abs(z)<6)continue;c.push([.3+r()*.9,.015,.3+r()*.9,[0x7e7e46,0x66703a,0x8a8450,0x7a6a46][i%4],x,.045,z])}
+  for(let i=0;i<200;i++){const x=(r()-.5)*28,z=(r()-.5)*28;if(Math.abs(x)<.8&&Math.abs(z)<5)continue;c.push([.05,.12+r()*.1,.05,[0x5a6232,0x7a7a42][i%2],x,.1,z])}
+  for(let i=0;i<30;i++)for(const s of [0,1.1])c.push([.34,.012,.95,0x8a7656,-3+s+Math.sin(i*.35)*.4,.044,-12+i*.92]);K.scatter(c)}
  // craters and rocks from the volleys, kept off the fighters' line
  for(const [x,z,s] of [[-3.4,-2.6,1],[2.9,-4.2,.8],[-2.6,3.4,.9],[3.6,2.6,.7],[-4,5.6,.8],[3.2,-6.2,.9],[-3.8,-5.8,.7]]){const c=new T.Mesh(new T.CylinderGeometry(.55*s,.4*s,.05,10),K.M(0x6a5a42));c.position.set(x,.045,z);c.receiveShadow=true;K.world(c);
   for(let i=0;i<4;i++){const rk=K.box(.2*s+r()*.2,.16*s+r()*.14,.2*s+r()*.18,i%2?ROCK:ROCK2,x+(r()-.5)*1.4*s,.1,z+(r()-.5)*1.4*s);rk.rotation.set(r()*2,r()*3,r()*2);K.world(rk)}}

@@ -70,7 +70,7 @@ G.forestcamp=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x0e1628);K.sun(0xb8c4f0,
  // pines clinging to the ledge
  const pine=(x,y,z,s)=>{K.world(K.cyl(.06*s,.08*s,.6*s,0x3a2a1e,x,y+.3*s,z,5));for(let i=0;i<3;i++)K.world(K.cone((.5-i*.12)*s,.8*s,[0x1a3a2a,0x224a32,0x1a3426][i],x,y+(.8+i*.45)*s,z,7))};
  for(const [x,z,s] of [[-3.8,-4.2,1],[-4,2,1.1],[3.9,-3.4,.9],[-3.5,5.8,.9]])pine(x,0,z,s);
- // the forest below, beyond the edge, burning: dark pines with blue and orange flames among them
+ // the forest below, beyond the edge, burning in Dabi's blue fire: dark pines with the flames among them
  // each fire is a crowd of thin bent flame tongues (white-yellow root, orange body, red tip; or Dabi's blue fire:
  // white-cyan root, bright blue body, navy tip), each flickering on its own, wrapped round a charred pine
  const tgeo=(bend,lobes,seed,blue)=>{const P=[];for(let k=0;k<=10;k++){const t=k/10,rr=.13*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.6+.02)*.5),.8)*Math.pow(1-t,.9)+.002;P.push(new T.Vector2(rr,t))}const g=new T.LatheGeometry(P,7);
@@ -82,10 +82,10 @@ G.forestcamp=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x0e1628);K.sun(0xb8c4f0,
  // a burnt pine inside the fire: just the blackened trunk and a few bare branch stubs (no foliage left to poke through the flame)
  const charred=(x,y,z,s)=>{K.world(K.cyl(.05*s,.09*s,1.3*s,0x1a1410,x,y+.65*s,z,5))};
  for(let i=0;i<40;i++){const x=-5.4-r()*9,z=-12+r()*24,s=(.8+r()*.8)*1.4;const burn=r()<.42;if(!burn){pine(x,-2.4,z,s);continue}charred(x,-2.4,z,s);
-  const blue=r()<.4;tongues(x,-2.4+.1*s,z,s*.9,blue)}
+  r();tongues(x,-2.4+.1*s,z,s*.9,true)}
  // a few flames licking up over the ledge edge, and the lip of the drop lit from below
- for(const [z,b] of [[-4.6,0],[1.2,1],[5.2,0]])tongues(-4.75,-1.4,z,.8,b,5);
- K.world(K.box(.06,.05,13.2,0x6a4030,-4.43,.03,0));
+ for(const [z,b] of [[-4.6,1],[1.2,1],[5.2,1]])tongues(-4.75,-1.4,z,.8,b,5);
+ K.world(K.box(.06,.05,13.2,0x34589a,-4.43,.03,0));
  for(let i=0;i<20;i++){const x=5.5+r()*8,z=-12+r()*24;pine(x,-2.4,z,1+r()*.8)}
  // stars and a moon
  {const st=new T.InstancedMesh(new T.BoxGeometry(.08,.08,.08),K.BM(0xffffff,.9),90),o=new T.Object3D();for(let i=0;i<90;i++){o.position.set((r()-.5)*70,8+r()*14,-24-r()*4);o.updateMatrix();st.setMatrixAt(i,o.matrix)}K.world(st)}
@@ -95,7 +95,7 @@ G.forestcamp=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x0e1628);K.sun(0xb8c4f0,
  {const fg=K.group();flames.forEach(([f])=>fg.add(f));K.ambient(fg,(t)=>{for(const [m,ph,h,w] of flames){const f=1+Math.sin(t*11+ph)*.14+Math.sin(t*17+ph*2.3)*.08;m.scale.set(w*(1-.12*(f-1)),h*f,w*(1-.12*(f-1)));m.rotation.z=Math.sin(t*4+ph)*.12;m.rotation.x=Math.cos(t*3.3+ph)*.08;m.rotation.y+=.01}})}
  {const sm=K.group(),S=[];for(let i=0;i<12;i++){const m=new T.Mesh(new T.IcosahedronGeometry(1,1),K.BM(0x2a2a34,.35));m.castShadow=false;m.material.depthWrite=false;sm.add(m);S.push([m,6+r()*7,-10+r()*20,r()])}
   K.ambient(sm,(t)=>{for(const [m,x0,z,q] of S){const x=-x0;const k=(t*.08+q)%1;m.position.set(x,-1+k*9,z);m.scale.setScalar(.8+k*2.2);m.material.opacity=.35*(1-k)}})}
- {const eg=K.group(),E=[];for(let i=0;i<20;i++){const m=new T.Mesh(new T.BoxGeometry(.05,.05,.05),K.BM(i%3?0xff8a2a:0x6ab0ff,.9));m.castShadow=false;eg.add(m);E.push([m,r()*20,r()*6,r()])}
+ {const eg=K.group(),E=[];for(let i=0;i<20;i++){const m=new T.Mesh(new T.BoxGeometry(.05,.05,.05),K.BM(i%3?0x6ab0ff:0xc8f0ff,.9));m.castShadow=false;eg.add(m);E.push([m,r()*20,r()*6,r()])}
   K.ambient(eg,(t)=>{for(const [m,o,y,q] of E){const k=(t*.1+q)%1;m.position.set(-5+k*10,.3+y*.5+Math.sin(t*2+o)*.3,-6+o*.6);m.material.opacity=.9*Math.sin(k*Math.PI)}})}};
 
 // ---------- moves ----------

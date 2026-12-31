@@ -126,7 +126,7 @@ S3.wins=S3.wins||{};S3.wins.nui=(K,me)=>{const o0=me.o;K.pose(me,{aL:-2.4,aLz:-.
 // ---------- ground: Honnoji Academy, the Naturals Election ----------
 // the great stone forecourt of the academy at night under searchlights; Honnoji itself towering behind - tier upon tier
 // of white walls stepping up a mountain to the tall central tower, rows of lit windows; packed stands of students in
-// navy uniforms along the side; red-and-white banners on tall poles; a dark violet sky with stars and a round moon
+// navy uniforms along the side; red-and-white banners on tall poles; a dark violet sky with searchlights and a round moon
 G.honnouji=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x14122a);K.sun(0xe8eaff,.8,[-3,9,-4]);K.hemi(0x7a78a0,0x22202a,.8);
  const far=new T.Mesh(new T.PlaneGeometry(140,140),K.M(0x24222c));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
  K.world(K.box(26,.3,30,0x3e3c46,-4,-.15,0));
@@ -160,9 +160,10 @@ G.honnouji=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x14122a);K.sun(0xe8eaff,.8
   for(const m of [legs,body,head,hair]){m.count=n;m.castShadow=true;m.receiveShadow=true;K.world(m)}
   {const ar=crowdArms(K,[[legs,.28],[body,.87],[head,1.31],[hair,1.46]],SL2,.25,1.14,.52,0x1e2032);ar.castShadow=true;K.world(ar)}
   for(const zs of [-8.1,8.1]){for(let x=-5.5;x<=4.5;x+=2.5)K.world(K.cyl(.04,.05,.9,0xb8a060,x,.45,zs,6));K.world(K.box(10,.04,.04,0xc8202a,-.5,.82,zs))}}
- // moon and stars
+ // the moon
  K.world(glowBox(K,4,4,.2,0xf4f0e0,-60,34,40,.9));
- {const geo=new T.BoxGeometry(.2,.2,.2),m=new T.InstancedMesh(geo,K.BM(0xe8e8ff,.8),90),o=new T.Object3D();for(let i=0;i<90;i++){const a=-Math.PI*.95+r()*Math.PI*1.0;o.position.set(Math.cos(a)*60-8,30+r()*24,Math.sin(a)*60);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.castShadow=false;K.world(m)}};
+ /* searchlights from the top of the academy, sweeping the sky behind the banners */
+ {const g=K.group(),L=[];for(let i=0;i<4;i++){const m=new T.Mesh(new T.CylinderGeometry(2.2,.3,46,18,1,true),K.BM(0xffe8f0,.07));m.material.side=T.DoubleSide;m.material.depthWrite=false;m.castShadow=false;m.geometry.translate(0,23,0);m.position.set(-34,2,-24+i*14);g.add(m);L.push(m)}K.ambient(g,t=>L.forEach((m,i)=>{m.rotation.z=Math.sin(t*.13+i*1.7)*.35;m.rotation.x=Math.cos(t*.1+i*2.3)*.3}))}};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Nui Harime':'honnouji'});
 S3.meta=Object.assign(S3.meta||{},{nui_cut:{d:.66,len:2.0,k:'big'},nui_slash:{d:.4,len:1.5},nui_parasol:{d:.4,len:1.8,k:'quick'},nui_threads:{d:.45,len:1.9},nui_snip:{d:.88,len:2.0,k:'big'}});
 })();

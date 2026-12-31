@@ -1031,6 +1031,9 @@ function makeK(s){const T=s.T;const K={T,s};
  K.cyl=(r1,r2,h,c,x=0,y=0,z=0,seg=6)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,seg),K.M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;return m};
  K.ball=(r,c,x=0,y=0,z=0,det=0)=>{const m=new T.Mesh(new T.IcosahedronGeometry(r,det),K.M(c));m.position.set(x,y,z);m.castShadow=true;return m};
  K.glow=(r,c,o=1)=>new T.Mesh(new T.IcosahedronGeometry(r,1),K.BM(c,o));
+ // a wide ground sheet (over 30 m) whose middle is its own 28 m piece: finishers that pull out to space drop every sheet
+ // wider than 30 m early, which left the stage's stones and patches scattered on the sea; the middle now stays as solid land
+ K.sheet=(w,h,d,c,x=0,y=0,z=0)=>{const S=28,m=-1.5,x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,a=m-S/2,b=m+S/2,g=K.group(),r=(p,q,u,v)=>g.add(K.box(q-p,h,v-u,c,(p+q)/2,y,(u+v)/2));r(x0,a,z0,z1);r(b,x1,z0,z1);r(a,b,z0,a);r(a,b,b,z1);return [K.box(S,h,S,c,m,y,m),g]};
  K.limb=(w,h,d,c,x,y)=>{const g=new T.Group();g.position.set(x,y,0);g.add(K.box(w,h,d,c,0,-h/2,0));return g};
  // Smooth, fully 3D volumes (toon-shaded like the boxes). loft: rings stacked along y, each [y, half-width x, half-depth z,
  // z offset, x offset]; e<1 squares the ring a little (cloth, armour), e=1 is round. ell: an ellipsoid. tube: a round

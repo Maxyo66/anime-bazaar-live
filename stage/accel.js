@@ -148,8 +148,7 @@ G.railyard=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x161a26);K.sun(0xfff0dc,.8
   g.add(glowBox(K,.14,.14,.14,0xff3a3a,0,12.42,.1))}
  {const sp=K.group();blades.forEach(b=>{sp.add(b.parent)});}
  K.ambient(K.group(),(t)=>{blades.forEach((b,i)=>{b.rotation.z=t*(.6+i*.08)})});
- // stars over the city
- {const geo=new T.BoxGeometry(.18,.18,.18),m=new T.InstancedMesh(geo,K.BM(0xd8e0ff,.8),80),o=new T.Object3D();for(let i=0;i<80;i++){const a=-Math.PI*.9+r()*Math.PI*.9;o.position.set(Math.cos(a)*55-6,26+r()*20,Math.sin(a)*55);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.castShadow=false;K.world(m)}};
+ /* no stars here: Academy City is too bright at night for any to show */};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Accelerator':'railyard'});
 
 S3.meta=Object.assign(S3.meta||{},{accel_reflect:{d:.35,len:1.9,k:'quick'},accel_strike:{d:.65,len:1.6},accel_rubble:{d:1.23,len:1.8},accel_wind:{d:.6,len:1.9},plasma:{d:2.6,len:3.2,k:'big'}});

@@ -44,8 +44,11 @@ F.akaza={height:1.76,idle:akazaIdle,build:K=>akazaBuild(K)};
 G.mugen=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x1b2344);K.sun(0xffd0b8,.95,[-5,6,-6]);K.hemi(0x9aa6d8,0x4a4a3a,.85);
  const far=new T.Mesh(new T.PlaneGeometry(90,90),K.M(0x1e2a22));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
  // the clearing: a grassy slab with worn dirt in the middle where they fight, tufts, stones
- K.world(K.box(9,.6,13.6,0x3a5a3a,0,-.3,0));K.world(K.box(5.2,.04,9,0x5e4e3c,0,.02,0));K.world(K.box(3.6,.05,7.2,0x6a5946,0,.03,0));
- {const tf=[];for(let i=0;i<120;i++){const x=(r()-.5)*8.6,z=(r()-.5)*13;if(Math.abs(x)<2.3&&Math.abs(z)<4.2)continue;tf.push([.06+r()*.06,.08+r()*.12,.06,r()<.5?0x3a6a3a:0x4a7a40,x,.05,z])}
+ K.world(...K.sheet(44,.6,44,0x3a5a3a,-4,-.3,-4));
+ // the ground the derailed cars ploughed up: one long torn scar of earth, widest where they fight, with turf thrown to its sides
+ {const c=[];for(let i=0;i<74;i++){const u=i/73,z=-9+u*18,w=1.1+Math.sin(u*Math.PI)*1.5;c.push([w*(.8+r()*.5),.012,.9+r()*.5,[0x5e4e3c,0x66553f,0x54452f,0x6a5946][i%4],-.5+Math.sin(u*5)*.7+(r()-.5)*w*.6,.02+(i%4)*.002,z,(r()-.5)*.7])}
+  for(let i=0;i<44;i++){const u=r(),z=-9+u*18,s=i%2?1:-1,w=1.1+Math.sin(u*Math.PI)*1.5;c.push([.25+r()*.4,.1+r()*.14,.2+r()*.3,i%3?0x4c3e2c:0x3e6238,-.5+Math.sin(u*5)*.7+s*(w+.35+r()*.5),.05,z,r()*3,(r()-.5)*.5,(r()-.5)*.5])}K.scatter(c)}
+ {const tf=[];for(let i=0;i<420;i++){const x=(r()-.5)*22,z=(r()-.5)*22;if(Math.abs(x)<2.9&&Math.abs(z)<9)continue;tf.push([.06+r()*.06,.08+r()*.12,.06,r()<.5?0x3a6a3a:0x4a7a40,x,.05,z])}
   for(let i=0;i<30;i++){const x=(r()-.5)*5,z=(r()-.5)*9;if(Math.hypot(x,Math.abs(z)-2.5)<1.2)continue;tf.push([.1+r()*.12,.05,.08+r()*.1,r()<.5?0x6a6a70:0x5a5048,x,.06,z])}K.scatter(tf)}
  for(const [x,z,s] of [[-3.4,-1.6,.5],[3.5,2.2,.4],[-3.2,4.6,.35],[3.3,-4.4,.55]]){const st=K.ball(s,0x5a5a66,x,s*.4,z,0);st.scale.y=.6;K.world(st)}
  // cedar forest round the clearing: dark trunks, tiered dark-green foliage

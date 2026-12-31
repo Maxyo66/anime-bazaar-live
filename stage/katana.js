@@ -109,17 +109,20 @@ S3.wins=S3.wins||{};S3.wins.katana=(K,me)=>{K.pose(me,{aR:-.2,aRz:.5,aRf:-.1,aL:
 // behind, flat-fronted apartment blocks with lit windows; rain, puddle rings, the store light and a blinking signal
 G.rainstreet=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x222838);K.sun(0xb8c4e8,.85,[-4,8,-3]);K.hemi(0x7a84a8,0x2a2a34,1.15);
  const far=new T.Mesh(new T.PlaneGeometry(90,90),K.M(0x26282e));far.rotation.x=-Math.PI/2;far.position.y=-.3;far.receiveShadow=true;K.world(far);
- K.world(K.box(9,.6,14,0x2e3036,0,-.3,0));K.world(K.box(5.6,.04,14,0x34363c,0,.02,0));
+ K.world(K.box(24,.6,30,0x2e3036,7.5,-.3,6.5));K.world(K.box(5.6,.04,30,0x34363c,0,.02,6.5));
  // lane markings and a zebra crossing (each stripe its own slab, a hair above the asphalt)
- for(let z=-6.5;z<6.6;z+=1.6)K.world(K.box(.12,.012,.8,0xd8d8d0,0,.045,z));for(let i=0;i<7;i++)K.world(K.box(.36,.012,1.6,0xe0e0d8,-2.1+i*.7,.046,4.9));
- for(const sd of [-1,1])K.world(K.box(.1,.012,14,0xd8c050,sd*2.55,.045,0));
+ for(let z=-6.5;z<20;z+=1.6)if(z<3||z>6)K.world(K.box(.12,.012,.8,0xd8d8d0,0,.045,z));for(let i=0;i<7;i++)K.world(K.box(.36,.012,1.6,0xe0e0d8,-2.1+i*.7,.046,4.9));
+ for(const sd of [-1,1])K.world(K.box(.1,.012,30,0xd8c050,sd*2.55,.045,6.5));
  // pavements and kerbs
- for(const s of [-1,1]){K.world(K.box(1.4,.16,14,0x4a4c54,s*3.5,.08,0));K.world(K.box(.12,.18,14,0x5e6068,s*2.8,.09,0));for(let z=-6.6;z<6.8;z+=.5)K.world(K.box(1.38,.012,.02,0x3a3c44,s*3.5,.165,z))}
+ for(const s of [-1,1]){K.world(K.box(1.4,.16,30,0x4a4c54,s*3.5,.08,6.5));K.world(K.box(.12,.18,30,0x5e6068,s*2.8,.09,6.5));for(let z=-8.4;z<14;z+=.5)K.world(K.box(1.38,.012,.02,0x3a3c44,s*3.5,.165,z))}
  // apartment blocks and shops along the back (-x) side, each with its own windows, balconies and signs
  const glows=[];const bld=(x,z,w,d,h,c,store)=>{const g=K.group();g.position.set(x,0,z);g.add(K.box(w,h,d,c,0,h/2,0),K.box(w+.1,.14,d+.1,0x2a2a30,0,h,0));
   for(let fl=store?1:0;fl<Math.floor(h/3);fl++){const y=1.6+fl*3;g.add(K.box(.08,.06,d+.3,0x5a5c64,w/2+.15,y-1.0,0),K.box(.6,.9,.08,0x5a5c64,w/2+.42,y-.6,-.3));for(let i=0;i<Math.max(1,Math.floor(d/1.6));i++){const wz=-d/2+.8+i*1.6;g.add(K.box(.03,1.1,.9,0x1a1c24,w/2+.012,y,wz));if(r()<.55){const l=K.box(.02,1.0,.8,[0xf0d890,0xe8e0c0,0xd8e8f0][Math.floor(r()*3)],w/2+.03,y,wz);g.add(l)}}}
   K.world(g);return g};
- bld(-5.6,-4.4,2.6,4.2,9.2,0x5a5864);bld(-5.6,0,2.6,4.4,6.4,0x6a6670,true);bld(-5.6,4.6,2.6,4.6,12.4,0x4e5260);
+ bld(-5.6,-4.4,2.6,4.2,9.2,0x5a5864);bld(-5.6,0,2.6,4.4,6.4,0x6a6670,true);bld(-5.6,4.6,2.6,4.6,12.4,0x4e5260);bld(-5.6,9.6,2.6,5,7.4,0x5c5e6a);bld(-5.6,15,2.6,5,10,0x55525e);
+ // the near side: a block wall along the railway land with a mesh fence on top, weeds at its foot, stacked beer crates
+ K.world(K.box(.22,1,28,0x565860,4.75,.5,7),K.box(.3,.08,28,0x6a6c74,4.75,1.03,7));{const c=[];for(let z=-6.8;z<14;z+=1.4)c.push([.06,1.1,.06,0x7a7e88,4.75,1.6,z]);for(let y=0;y<4;y++)c.push([.03,.045,21,0x6a6e78,4.75,1.25+y*.28,3.7]);for(let i=0;i<30;i++)c.push([.05,.2+r()*.25,.05,[0x3a5a44,0x2e4a3a][i%2],4.5+r()*.12,.26,-6.5+r()*20,r()*3,(r()-.5)*.4]);K.scatter(c)}
+ for(const [y,z,c] of [[.32,-3.6,0xc8a030],[.62,-3.6,0xc8a030],[.32,-4.15,0x3a6a9a],[.92,-3.58,0x3a6a9a]])K.world(K.box(.42,.28,.5,c,3.95,y,z),K.box(.34,.05,.42,0x20232a,3.95,y+.13,z));
  // the convenience store front (glass, white light pouring out, a coloured band over the door)
  {const g=K.group();g.position.set(-4.27,0,0);K.world(g);g.add(K.box(.04,2.4,4.2,0xc8e8f0,0,1.2,0),K.box(.06,.3,4.3,0x2a9a5a,0,2.55,0),K.box(.062,.1,4.3,0x2a6ab8,0,2.4,0),K.box(.05,2.3,.05,0x8a8c94,.01,1.15,-.7),K.box(.05,2.3,.05,0x8a8c94,.01,1.15,.7));
   for(let i=0;i<4;i++)g.add(K.box(.3,.9,.6,[0xe8a040,0x5aa8e8,0xe86a8a,0x8ad870][i],-.35,.55,-1.6+i*1.05));const gl=new T.Mesh(new T.PlaneGeometry(4.2,2.4),K.BM(0xe8f8ff,.18));gl.rotation.y=Math.PI/2;gl.position.set(.06,1.2,0);gl.castShadow=false;g.add(gl);glows.push(gl);
@@ -127,8 +130,8 @@ G.rainstreet=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x222838);K.sun(0xb8c4e8,
  // vending machines by the store
  for(const [z,c] of [[2.6,0xd83a3a],[3.35,0x3a6ad8]]){K.world(K.box(.7,1.8,.7,c,-3.95,.98,z));K.world(K.box(.02,1.0,.5,0xe8f0f8,-3.59,1.2,z));K.world(K.box(.02,.2,.5,0x1a1a1e,-3.59,.35,z));for(let i=0;i<3;i++)K.world(K.box(.03,.12,.08,[0xe8c040,0x8ad8e8,0xe86a6a][i],-3.585,1.5,z-.15+i*.15))}
  // utility poles with crossarms and sagging wires
- const poles=[[-3.3,-6.2],[-3.3,0],[-3.3,6.2]];for(const [x,z] of poles){K.world(K.cyl(.11,.14,7.4,0x6a6a70,x,3.7,z,7));K.world(K.box(.12,.12,1.4,0x4a4a50,x,6.8,z));K.world(K.box(.1,.1,1.0,0x4a4a50,x,6.3,z));K.world(K.cyl(.18,.18,.5,0x5a5a60,x+.2,5.6,z,8))}
- for(const y of [6.85,6.35])for(let i=0;i<2;i++){const [x,z0]=poles[i],z1=poles[i+1][1];for(let k=0;k<8;k++){const u=k/8,u2=(k+1)/8,y1=y-Math.sin(u*Math.PI)*.4,y2=y-Math.sin(u2*Math.PI)*.4;const s=K.box(.03,.03,Math.hypot(z1-z0,0)/8+.01,0x1a1a1e,x,(y1+y2)/2,z0+(z1-z0)*(u+u2)/2);s.rotation.x=Math.atan2(y2-y1,(z1-z0)/8)*-1;K.world(s)}}
+ const poles=[[-3.3,-6.2],[-3.3,.4],[-3.3,7],[-3.3,13.6]];for(const [x,z] of poles){K.world(K.cyl(.11,.14,7.4,0x6a6a70,x,3.7,z,7));K.world(K.box(.12,.12,1.4,0x4a4a50,x,6.8,z));K.world(K.box(.1,.1,1.0,0x4a4a50,x,6.3,z));K.world(K.cyl(.18,.18,.5,0x5a5a60,x+.2,5.6,z,8))}
+ for(const y of [6.85,6.35])for(let i=0;i<3;i++){const [x,z0]=poles[i],z1=poles[i+1][1];for(let k=0;k<8;k++){const u=k/8,u2=(k+1)/8,y1=y-Math.sin(u*Math.PI)*.4,y2=y-Math.sin(u2*Math.PI)*.4;const s=K.box(.03,.03,Math.hypot(z1-z0,0)/8+.01,0x1a1a1e,x,(y1+y2)/2,z0+(z1-z0)*(u+u2)/2);s.rotation.x=Math.atan2(y2-y1,(z1-z0)/8)*-1;K.world(s)}}
  // street lamps (tall, curved arms over the street)
  for(const [x,z] of [[-3.2,-3.1],[-3.2,3.1]]){K.world(K.cyl(.06,.08,5.8,0x3a3a40,x,2.9,z,6));K.world(K.box(1.2,.08,.08,0x3a3a40,x+.6,5.8,z));K.world(K.box(.5,.1,.24,0x2a2a2e,x+1.2,5.72,z));K.world(K.box(.4,.03,.18,0xfff0c8,x+1.2,5.66,z));
   const gl=new T.Mesh(new T.ConeGeometry(1.4,5.6,12,1,true),K.BM(0xfff0c8,.06));gl.position.set(x+1.2,2.9,z);gl.castShadow=false;K.world(gl);glows.push(gl)}

@@ -318,7 +318,7 @@ S3.dress('mahq',K=>{const T=K.T,r=K.rnd,c=[];
  K.scatter(c)});
 // a Z-City shopping street, wrecked: pink brick pavement with a yellow tactile strip along the kerb, a cracked asphalt
 // road with lane lines and a crossing, shop buildings of three and four storeys (real scale), street lamps, trees in
-// planters, a vending machine, a crushed car, a fallen lamp post and rubble
+// planters, a fallen shop sign, a delivery van on its side, a fallen lamp post and rubble
 G.zcity=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9ac0e0);K.sun(0xfff0d8,1.0,[-4,10,3]);K.hemi(0xc8d8f0,0x6a6060,.9);
  const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x5a5a5e));far.rotation.x=-Math.PI/2;far.position.y=-.3;K.world(far);K.world(K.box(34,.3,40,0x4a4a50,-4,-.15,0));
  {const c=[];
@@ -335,15 +335,17 @@ G.zcity=K=>{const T=K.T,r=K.rnd;K.floor(.06);K.bg(0x9ac0e0);K.sun(0xfff0d8,1.0,[
   g.add(K.box(w-.6,2.4,.06,0x2a3a4a,0,1.4,4.03),K.box(w-.4,.25,1.2,[0xc83a3a,0x3a7ac8,0x3a9a5a][Math.floor(r()*3)],0,2.8,4.5));for(let f=1;f<fl;f++)for(let i=0;i<Math.floor(w/1.6);i++){const wx=-w/2+.9+i*1.6;g.add(K.box(1.0,1.3,.06,0x6a8aa8,wx,f*3+1.5,4.03),K.box(1.1,.08,.1,0xd8d8d0,wx,f*3+.82,4.05))}
   g.add(K.box(1.6,.8,.08,[0xe8e0c0,0xf0d0d8,0xd8e8f0][Math.floor(r()*3)],w/2-1.2,3.4,4.06))};
  bld(-15,-14,9,4,0xd8ccb8,Math.PI/2);bld(-15,-4,8,3,0xc8b8a8,Math.PI/2);bld(-15,5,9,4,0xb8c0c8,Math.PI/2);bld(-15,14,8,3,0xd0c0b0,Math.PI/2);bld(-5,-24,9,5,0xc0b8b0,0);bld(5,-24,8,4,0xd8d0c0,0);
- // street lamps (6 m), trees in planters, a vending machine, a traffic light
+ // street lamps (6 m), trees in planters, a fallen sign, a traffic light
  const lamp=(x,z,fallen)=>{const g=K.group();g.position.set(x,0,z);K.world(g);if(fallen){g.rotation.z=Math.PI/2-.1;g.position.y=.1}g.add(K.cyl(.09,.12,6,0x5a5e66,0,3,0,6),K.box(.08,.08,1.2,0x5a5e66,0,5.9,.55),K.box(.3,.14,.5,0xe8e8e0,0,5.82,1.05))};
  lamp(-7.3,-12,0);lamp(-7.3,-2,0);lamp(-7.3,12,0);lamp(-5,4,1);
  for(const z of [-16,-7,7,16]){K.world(K.box(1.2,.5,1.2,0x8a8a86,-9.5,.25,z));K.world(K.cyl(.12,.16,2.4,0x5a4030,-9.5,1.5,z,6));for(let i=0;i<3;i++)K.world(K.box(1.8-i*.4,.7,1.8-i*.4,[0x4a7a3a,0x5a8a44,0x3a6a2e][i],-9.5,2.8+i*.6,z))}
- {const g=K.group();g.position.set(-10.5,0,-10);g.rotation.y=Math.PI/2;K.world(g);g.add(K.box(1.0,1.8,.8,0xd83a3a,0,.9,0),K.box(.8,1.0,.05,0xe8f0f8,0,1.15,.41));for(let i=0;i<6;i++)g.add(K.box(.1,.16,.02,[0x3a8ad8,0xe8b030,0x3ac85a][i%3],-.25+(i%3)*.25,1.4-Math.floor(i/3)*.3,.44))}
+ {const g=K.group();g.position.set(-10.5,0,-10);g.rotation.y=Math.PI/2;K.world(g);/* a shop's round sign broken off its bracket, leaning on the kerb, and two baskets of rubble-dusted fruit */
+  const s=K.cyl(.75,.75,.16,0xe8e2d0,0,.72,.3,24);s.rotation.x=Math.PI/2-.25;g.add(s);const s2=K.cyl(.52,.52,.18,0xd8742a,0,.72,.31,24);s2.rotation.x=Math.PI/2-.25;g.add(s2);g.add(K.cyl(.3,.22,.3,0x9a7a4a,1.1,.15,.2,10),K.cyl(.3,.22,.3,0x9a7a4a,1.7,.15,0,10));for(let i=0;i<8;i++)g.add(K.ell(.1,.1,.1,i%2?0xd84a34:0xe8a030,1.1+(i>3?.6:0)+Math.cos(i*1.6)*.13,.33,(i>3?0:.2)+Math.sin(i*1.6)*.13,8))}
  {const g=K.group();g.position.set(-7.2,0,6.5);K.world(g);g.add(K.cyl(.08,.08,4,0x5a5e66,0,2,0,6),K.box(.3,.9,.3,0x2a2a2e,0,3.6,.15));for(let i=0;i<3;i++)g.add(K.box(.18,.18,.04,[0xc83a3a,0xd8a030,0x3ac85a][i],0,3.9-i*.28,.32))}
- // a crushed car: 4.2 m long, roof caved in
- {const g=K.group();g.position.set(-4.5,0,-8);g.rotation.y=.3;K.world(g);g.add(K.box(1.8,.7,4.2,0x3a5a9a,0,.55,0),K.box(1.6,.35,2,0x3a5a9a,0,1.05,-.2),K.box(1.5,.3,.05,0x8aa8c8,0,1.0,.83),K.box(1.8,.12,4.3,0x2a2a2e,0,.2,0));
-  for(const [x,z] of [[-.85,1.3],[.85,1.3],[-.85,-1.3],[.85,-1.3]]){const w=K.cyl(.33,.33,.22,0x1a1a1a,x,.33,z,8);w.rotation.z=Math.PI/2;g.add(w)}g.add(K.box(.4,.1,.05,0xf0e8c0,-.6,.6,2.12),K.box(.4,.1,.05,0xf0e8c0,.6,.6,2.12))}};
+ // a delivery van tipped on its side
+ {const g=K.group();g.position.set(-4.5,0,-8);g.rotation.y=.3;K.world(g);/* on its left side: the wheels and chassis face the road, the back doors hang open, parcels have slid out */
+  const v=K.group();v.position.y=.95;v.rotation.z=Math.PI;g.add(v);v.add(K.box(1.8,1.9,3.1,0x6a9a8a,.25,0,-.5),K.box(1.4,1.86,1.2,0x7aaa9a,.02,0,1.6),K.box(.62,1.7,.06,0x24323a,.42,0,2.2),K.box(.2,1.7,4.4,0x2c2c30,-.72,0,.1),K.box(1.82,.3,3.12,0xe8e4d4,.5,0,-.5));for(const z of [1.5,-1.3])for(const y of [-.82,.82]){const w=K.cyl(.36,.36,.24,0x17181a,-.72,y,z,14);v.add(w,K.cyl(.17,.17,.26,0x9a9a96,-.72,y,z,10))}
+  const d1=K.box(.05,1.6,.95,0x5a8a7a,.7,.75,-2.5);d1.rotation.y=.5;g.add(d1);const d2=K.box(1.5,.05,.9,0x5a8a7a,0,.05,-2.6);g.add(d2);for(const [x,y,z,s,a] of [[.3,.2,-2.7,.4,.3],[-.5,.16,-3.2,.32,1],[.9,.14,-3.4,.28,.6],[.3,.55,-2.6,.3,.9]])g.add(K.box(s*1.3,s,s,0xb08a5a,x,y,z).rotateY(a),K.box(s*1.32,s*.12,s*.3,0xe0d0a8,x,y,z).rotateY(a))}};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Garou':'mahq','Psykos':'mahq','Mystic Beast':'zcity'});
 S3.meta=Object.assign(S3.meta||{},{garou_fist:{d:.62,len:1.6},garou_adapt:{d:.3,len:1.3,k:'quick'},garou_cells:{d:.4,len:1.35,k:'quick'},garou_counter:{d:.4,len:1.3,k:'quick'},garou_cosmic:{d:1.35,len:2.4,k:'big'},
  beast_roar:{d:.5,len:1.6},beast_crush:{d:.76,len:1.9,k:'big'},psykos_barrage:{d:.61,len:1.5},psykos_shield:{d:.6,len:1.9},psykos_crush:{d:1.0,len:1.9,k:'big'}});

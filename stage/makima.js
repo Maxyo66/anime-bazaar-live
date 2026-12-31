@@ -1,6 +1,6 @@
 // Makima, the Control Devil (Chainsaw Man), with the devil that serves under her in the game: the Zombie Devil
-// (rank 1). Makima fights in a shrine's stone courtyard (the anime's "Bang" scene); the Zombie Devil in the night town
-// it turned (episode 2).
+// (rank 1). Makima fights in a shrine's stone courtyard (the anime's "Bang" scene); the Zombie Devil in the
+// abandoned warehouse of episode 1.
 // Makima (anime): long salmon-red hair worn in a braid down her back, a straight fringe, pale; golden eyes ringed
 // with concentric circles; a white shirt, a black tie, black trousers and shoes, usually a black suit jacket.
 // Bang: she points a finger gun and says "bang" - and the target is crushed flat by an unseen force where it stands.
@@ -180,21 +180,24 @@ S3.wins.makima=(K,me)=>{K.pose(me,{aR:-.95,aRz:-.8,aRf:-1.75,aL:-.95,aLz:.8,aLf:
 S3.wins.zombiedevil=(K,me)=>{K.pose(me,{aR:-2.6,aRz:.5,aL:-2.6,aLz:-.5,look:-.45,lean:-.15,jaw:.7})};
 
 // ---------- grounds ----------
-// a shrine's stone courtyard in daylight: grey flagstones, raked gravel, a red torii, the wooden shrine hall with its
-// heavy roof, stone lanterns, a purification basin, rope and paper streamers, tall cedars all round
+// a shrine's stone courtyard in daylight: grey flagstones, raked gravel, a weathered stone torii, the wooden shrine hall with
+// its heavy roof, stone fox guardians, a purification basin, rope and paper streamers, round green maples all round
 G.mshrine=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0xb8d0e0);K.sun(0xfff0dc,.78,[-4,10,3]);K.hemi(0xc0ccd8,0x5a564e,.72);
  const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x6a7a5a));far.rotation.x=-Math.PI/2;far.position.y=-.3;K.world(far);K.world(K.box(30,.3,34,0x8a867c,-4,-.15,0));
  {const c=[];for(let i=0;i<300;i++){const s=.08+r()*.1;c.push([s,.02,s,[0x9a968a,0x8a867c,0xa4a094][Math.floor(r()*3)],-14+r()*24,.012,-16+r()*32])}
   for(let iz=0;iz<20;iz++)for(let ix=0;ix<3;ix++)c.push([1.15,.04,.9,[0x76726a,0x6e6a62,0x7c786e][(ix+iz)%3],-1.2+ix*1.2,.03,-17+iz*.95]);
   for(let i=0;i<40;i++)c.push([.012,.012,3,0x7a766c,-8+i*.2,.022,-10]);K.scatter(c)}
- {const g=K.group();g.position.set(-1,0,-14);K.world(g);g.add(K.cyl(.28,.32,5.4,0xc8302a,-2.4,2.7,0,8),K.cyl(.28,.32,5.4,0xc8302a,2.4,2.7,0,8),K.box(6.8,.4,.6,0x1a1416,0,5.5,0),K.box(6.2,.3,.45,0xc8302a,0,4.7,0),K.box(.4,.7,.3,0xc8302a,0,5.05,0),K.box(.6,.3,.6,0x1a1416,-2.4,.15,0),K.box(.6,.3,.6,0x1a1416,2.4,.15,0))}
+ {const g=K.group();g.position.set(-1,0,-14);K.world(g);g.add(K.cyl(.3,.38,5.2,0xa8a69e,-2.5,2.6,0,14),K.cyl(.3,.38,5.2,0xa8a69e,2.5,2.6,0,14),K.box(7.2,.34,.7,0xb4b2aa,0,5.42,0),K.box(6.9,.26,.56,0x989690,0,5.12,0),K.box(5.6,.42,.34,0xa09e96,0,4.2,0),K.box(.5,.6,.2,0x8a8880,0,4.7,0),K.box(1.1,.34,1.1,0x8e8c84,-2.5,.17,0),K.box(1.1,.34,1.1,0x8e8c84,2.5,.17,0));const rp=K.tube([[-2.5,3.7,.1],[-1.2,3.42,.2],[0,3.34,.24],[1.2,3.42,.2],[2.5,3.7,.1]],.12,.12,0xd8c890,8);g.add(rp);for(let i=0;i<4;i++)g.add(K.box(.22,.5,.03,0xf4f4ee,-1.5+i,3.05,.24))}
  {const g=K.group();g.position.set(-10,0,-6);g.rotation.y=Math.PI/2;K.world(g);g.add(K.box(8,.8,6,0x8a867c,0,.4,0),K.box(7,3.4,5,0x6a3a22,0,2.5,0),K.box(6.6,2.6,.08,0xe8dcc0,0,2.3,2.52));for(let i=0;i<6;i++)g.add(K.box(.22,3.4,.22,0x5a2a18,-3.3+i*1.32,2.5,2.6));
   const rf=K.box(9.6,.5,7.4,0x2a2a2e,0,4.5,0);g.add(rf);for(const sd of [-1,1]){const p=K.box(9.6,.4,4.4,0x2a2a2e,0,5.3,sd*1.6);p.rotation.x=sd*.45;g.add(p)}g.add(K.box(9.8,.3,.4,0x2a2a2e,0,6.2,0));
   g.add(K.cyl(.12,.12,6,0xd8c890,0,3.9,2.7,6));g.children[g.children.length-1].rotation.z=Math.PI/2;for(let i=0;i<5;i++)g.add(K.box(.2,.4,.02,0xf4f4ee,-2+i,3.55,2.75))}
- for(const [x,z] of [[-5,-10],[3,-10],[-5,-3],[-6,6]]){const g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.box(.6,.3,.6,0x8a867c,0,.15,0),K.box(.25,1.0,.25,0x9a968c,0,.8,0),K.box(.7,.5,.7,0x9a968c,0,1.55,0),K.box(.45,.35,.45,0xf0e0a0,0,1.55,.0),K.box(.95,.2,.95,0x8a867c,0,1.9,0),K.box(.3,.3,.3,0x8a867c,0,2.1,0))}
+ /* the shrine's pair of stone fox guardians on tall plinths with red bibs, and a rack hung with wooden prayer plaques */
+ for(const [x,z,ry] of [[-3.6,-5.2,.9],[3.2,-7,-.2],[-5.4,5,1.3]]){const g=K.group();g.position.set(x,0,z);g.rotation.y=ry;K.world(g);const F=0xb8b6ae,E=0xa4a29a;g.add(K.box(1,.24,1.2,0x86847c,0,.12,0),K.box(.74,.7,.94,0x9a9890,0,.58,0),K.box(.9,.12,1.1,0x86847c,0,.98,0));
+  const bd=K.ell(.22,.36,.26,F,0,1.36,-.12,14);bd.rotation.x=-.35;g.add(bd,K.ell(.17,.17,.18,F,0,1.86,.1,14),K.cone(.1,.28,E,0,1.82,.32,10).rotateX(Math.PI/2),K.box(.12,.5,.13,E,-.11,1.28,.18),K.box(.12,.5,.13,E,.11,1.28,.18),K.box(.34,.24,.06,0xb83428,0,1.6,.2));for(const s of [-1,1])g.add(K.cone(.07,.24,E,s*.1,2.08,.06,5));const t=K.tube([[0,1.14,-.34],[0,1.36,-.6],[0,1.8,-.56],[0,2.12,-.36]],.1,.05,F,9);g.add(t)}
+ {const g=K.group();g.position.set(-4.9,0,-1.2);g.rotation.y=1.2;K.world(g);g.add(K.box(.1,1.7,.1,0x6a4630,-1,.85,0),K.box(.1,1.7,.1,0x6a4630,1,.85,0),K.box(2.5,.1,.5,0x4a3022,0,1.78,0));for(const y of [.75,1.25])g.add(K.box(2,.06,.06,0x6a4630,0,y+.2,0));for(let i=0;i<14;i++){const p=K.box(.22,.16,.03,[0xd8b888,0xc8a470,0xe0c498][i%3],-.84+(i%7)*.28,i<7?1.3:.8,.06);p.rotation.z=(r()-.5)*.25;g.add(p)}}
  {const g=K.group();g.position.set(-7,0,2);K.world(g);g.add(K.box(2,.8,1,0x8a867c,0,.4,0),K.box(1.8,.06,.8,0x5a8aa8,0,.81,0));for(const sd of [-1,1])g.add(K.box(.15,2.2,.15,0x6a3a22,sd*1.1,1.1,0));g.add(K.box(2.6,.3,1.4,0x3a2a1a,0,2.3,0))}
- for(let i=0;i<16;i++){const x=-18+r()*6,z=-18+r()*36,g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.cyl(.3,.4,9,0x4a3424,0,4.5,0,6));for(let k=0;k<4;k++)g.add(K.cyl(.1,1.8-k*.4,1.8,0x23402a,0,6+k*1.3,0,6))}
- for(let i=0;i<8;i++){const x=-4+i*2.2,g=K.group();g.position.set(x,0,-19);K.world(g);g.add(K.cyl(.3,.4,9,0x4a3424,0,4.5,0,6));for(let k=0;k<4;k++)g.add(K.cyl(.1,1.8-k*.4,1.8,0x23402a,0,6+k*1.3,0,6))}};
+ for(let i=0;i<16;i++){const x=-18+r()*6,z=-18+r()*36,g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.cyl(.22,.34,4.6,0x5a4636,0,2.3,0,8));for(let k=0;k<5;k++){const a=k*1.26;g.add(K.ell(1.1+r()*.5,.8,1.1+r()*.5,[0x4a7a3a,0x5a8a42,0x3e6a34][k%3],Math.cos(a)*1,4.6+(k%2)*.7,Math.sin(a)*1,12))}}
+ for(let i=0;i<8;i++){const x=-4+i*2.2,g=K.group();g.position.set(x,0,-19);K.world(g);g.add(K.cyl(.22,.34,4.6,0x5a4636,0,2.3,0,8));for(let k=0;k<5;k++){const a=k*1.26;g.add(K.ell(1.1+r()*.5,.8,1.1+r()*.5,[0x4a7a3a,0x5a8a42,0x3e6a34][k%3],Math.cos(a)*1,4.6+(k%2)*.7,Math.sin(a)*1,12))}}};
 // MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
 // from the show here, kept off the line between the fighters
 S3.dress('mshrine',K=>{const T=K.T,r=K.rnd,c=[];
@@ -205,24 +208,43 @@ S3.dress('mshrine',K=>{const T=K.T,r=K.rnd,c=[];
  {const g=K.group();g.position.set(-6.4,0,-3.4);K.world(g);g.add(K.box(.36,.7,.28,0x8a867c,0,.35,0),K.box(.44,.08,.36,0x7c786e,0,.04,0))}
  K.crack(c,2.0,1.6,1.4,-2.6,0x6e6a62,.04,.03);
  K.scatter(c)});
-// the night town the Zombie Devil took (episode 2): a narrow street of two-storey houses and shuttered shops, power
-// poles strung with wires, a lit vending machine, blood on the asphalt, and a crowd of its dead standing in the dark
-G.zombietown=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x141a26);K.sun(0xb8c8e8,.85,[-3,10,4]);K.hemi(0x6a7a9a,0x24242a,1.15);
- const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x1a1c22));far.rotation.x=-Math.PI/2;far.position.y=-.3;K.world(far);K.world(K.box(30,.3,40,0x40444c,-4,-.15,0));
- {const c=[];for(let i=0;i<200;i++){const s=.3+r()*.5;c.push([s,.012,s*.6,[0x484c54,0x3c4048,0x50545c][Math.floor(r()*3)],-12+r()*20,.008,-18+r()*36])}
-  for(let i=0;i<10;i++)c.push([.12,.012,2,0xd8d8c8,-7,.01,-18+i*4]);for(let i=0;i<14;i++){const w=.4+r()*1.2;c.push([w,.008,w*.6,0x4a0a10,-8+r()*14,.014,-16+r()*30])}
-  // the crowd of the dead, standing in the dark beyond the street: bodies, heads and raised arms
-  for(let i=0;i<46;i++){const x=-8.6+r()*2.6,z=-18+r()*36,h=1.55+r()*.3,col=[0x3a4048,0x4a4a44,0x2e3238,0x5a4a40][i%4];c.push([.36,h*.45,.22,col,x,h*.5+h*.12,z],[.32,h*.45,.22,0x1e2026,x,h*.22,z],[.22,.24,.22,ZSK[i%3],x,h*.86,z]);if(i%3===0)c.push([.08,.5,.08,ZSK[i%3],x+.18,h*.8,z+.1])}
+// the abandoned warehouse of episode 1, where the Zombie Devil had Denji killed (UNIQUE-1231; it was a street that shared
+// its poles and houses with Fake Karakura Town): cracked concrete under holes in the roof, rusted sheet walls and steel
+// columns, the green skip, a lit paint locker, and the dead packed in the dark behind the columns
+G.zombietown=K=>{const T=K.T,r=K.rnd;K.floor(0);K.bg(0x0b0f16);K.sun(0xb8c8e8,.8,[-3,10,4]);K.hemi(0x66789a,0x26262c,1.1);
+ // moonlight falls through the holes in the roof onto the concrete
+ if(S3.LOOK3&&S3.LOOK3.zombietown)S3.LOOK3.zombietown.gobo={c:0xb8ccf0,k:.3,a:.95,x:-.4,z:-.8,p:3.1,w:1.7,h:3.2};
+ const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0x14171d));far.rotation.x=-Math.PI/2;far.position.y=-.35;K.world(far);K.world(K.box(26,.3,30,0x55565a,2,-.15,2));
+ {const c=[];
+  // poured concrete bays with dark joints, damp patches, old oil and a long smear of blood dragged toward the back
+  for(let x=-10;x<=14;x+=3)c.push([.07,.012,30,0x34363b,x,.006,2]);for(let z=-7;z<=16;z+=3)c.push([26,.012,.07,0x34363b,2,.008,z]);
+  for(let i=0;i<70;i++){const s=.5+r()*1.3;c.push([s,.012,s*.55,[0x4c4e53,0x5e5f62,0x505257][i%3],-9+r()*18,.01,-7+r()*20,r()*3])}
+  for(const [x,z,s] of [[3.9,1.7,1.1],[-3.6,3.9,1.3],[2.4,-4.9,.8]])for(let k=0;k<4;k++)c.push([s*(1-k*.18),.012,s*.7,0x24252a,x+(r()-.5)*.3,.013+k*.001,z+(r()-.5)*.3,k*.7]);
+  for(let i=0;i<13;i++)c.push([.42+r()*.2,.012,.5,[0x4a0a10,0x5a0e14][i%2],-3.5+i*.13+(r()-.5)*.1,.02,-1.1-i*.36,.35+(r()-.5)*.3]);for(let i=0;i<9;i++){const w=.12+r()*.25;c.push([w,.012,w*.7,0x4a0a10,-3.8+r()*2.4,.021,-5.4+r()*4,r()*3])}
+  // the dead, packed in the dark behind the steel columns: bodies, legs, heads, and arms already reaching out
+  for(let i=0;i<52;i++){const x=-6.6-Math.pow(r(),1.3)*4.4,z=-6.6+r()*15,h=1.5+r()*.34,ry=1.57+(r()-.5)*.7,col=[0x3a4048,0x4a4a44,0x2e3238,0x5a4a40,0x44343a][i%5];c.push([.38,h*.42,.22,col,x,h*.6,z,ry,.12],[.3,h*.42,.2,0x1e2026,x,h*.21,z,ry],[.2,.24,.22,ZSK[i%3],x+.05,h*.9,z,ry,.2]);
+   if(i%2===0)for(const sd of [-1,1])c.push([.09,.09,.55,ZSK[i%3],x+.3,h*.72,z+sd*.16,ry,-.25])}
   K.scatter(c)}
- const house=(x,z,w,ry,col)=>{const g=K.group();g.position.set(x,0,z);g.rotation.y=ry;K.world(g);g.add(K.box(w,6,6,col,0,3,0),K.box(w+.5,.3,6.6,0x2a2a30,0,6.15,0));const rf=K.box(w+.6,.25,3.6,0x3a3a44,0,6.9,1.4);rf.rotation.x=.45;g.add(rf);const rb=K.box(w+.6,.25,3.6,0x3a3a44,0,6.9,-1.4);rb.rotation.x=-.45;g.add(rb);
-  g.add(K.box(w-1,2.4,.06,0x4a4a52,0,1.3,3.03));for(let i=0;i<Math.floor(w/2);i++){const lit=r()<.3;g.add(K.box(1.1,1.0,.06,lit?0xe8c870:0x1a2030,-w/2+1.2+i*2,4.2,3.03))}};
- house(-12.5,-12,7,Math.PI/2,0x6a6a70);house(-12.5,-4.5,6,Math.PI/2,0x7a7068);house(-12.5,3,7,Math.PI/2,0x5a6068);house(-12.5,10.5,6,Math.PI/2,0x6a6a66);house(-4,-24,8,0,0x6a6460);
- for(const z of [-14,-4,6,16]){const g=K.group();g.position.set(-8.5,0,z);K.world(g);g.add(K.cyl(.13,.16,9,0x5a5a5e,0,4.5,0,6),K.box(1.4,.12,.12,0x3a3a3e,0,8,0),K.box(.3,.4,.3,0x6a6a6e,.4,7.6,0),K.box(.6,.1,.25,0x3a3a3e,.6,6,0),glowBox(K,.4,.08,.2,0xfff0c0,.75,5.94,0,.9))}
- for(let i=0;i<3;i++){const w=K.box(.02,.02,30,0x141414,-8.5+(i-1)*.5,8-i*.05,1);K.world(w)}
- {const g=K.group();g.position.set(-5.2,0,-6);g.rotation.y=Math.PI/2;g.userData.tag='vend';K.world(g);const pane=glowBox(K,.8,1.0,.05,0xe8f4ff,0,1.15,.42,.85);pane.userData.tag='vendPane';g.add(K.box(1.0,1.8,.8,0x2a5ad8,0,.9,0),pane);for(let i=0;i<6;i++){const c=K.box(.1,.16,.02,[0xd83a3a,0xe8b030,0x3ac85a][i%3],-.25+(i%3)*.25,1.4-Math.floor(i/3)*.3,.46);c.userData.tag='vendCan';g.add(c)}}
- {const g=K.group();g.position.set(-4.6,0,7);g.rotation.y=.12;K.world(g);g.add(K.box(1.75,.7,4.2,0x8a2a2a,0,.55,0),K.box(1.6,.55,2.1,0x6a2020,0,1.15,-.2),K.box(1.5,.45,.03,0x1a2430,0,1.17,.87),K.box(1.5,.45,.03,0x1a2430,0,1.17,-1.27));for(const [x,z] of [[-.85,1.3],[.85,1.3],[-.85,-1.3],[.85,-1.3]])g.add(K.box(.22,.6,.6,0x141414,x,.3,z));g.add(K.box(.3,.12,.03,0xe8e0a0,-.6,.6,2.11),K.box(.3,.12,.03,0xe8e0a0,.6,.6,2.11))}
- for(let i=0;i<5;i++)K.world(K.box(.55,.5,.5,[0x1a1a20,0x2a3a2a,0x1a1a20][i%3],-6.4+(i%2)*.4,.25,10.5+i*.55));
- {const pl=glowBox(K,1.6,.02,1.6,0xa8c8ff,-4.6,.02,-6,.25);pl.userData.tag='vendPool';K.world(pl)}for(const z of [-14,6])K.world(glowBox(K,2.4,.02,2.4,0xe8d8a0,-7.6,.02,z,.18))};
+ // the back wall: a brick footing, rusted corrugated sheet above it with torn gaps, a tall roller door half up
+ K.world(K.box(24,1.1,.3,0x5a4238,3,.55,-7.35),K.box(24,.12,.4,0x3c3634,3,1.14,-7.33));
+ {const c=[];for(let x=-8.8;x<15;x+=.3){if((x>-5.3&&x<-4.2)||(x>5&&x<8.6))continue;c.push([.17,6,.1,[0x4a525c,0x424a54,0x5c4a42][Math.floor(r()*2.4)],x,4.2,-7.3+(Math.round(x/.3)%2)*.06])}for(let y=0;y<9;y++)c.push([3.6,.26,.08,y%2?0x5a626c:0x4e565f,6.8,2+y*.28,-7.22]);K.scatter(c)}
+ // steel columns down the left side with cross bracing and a sagging walkway rail between them
+ for(const z of [-5.8,-1.2,3.4,8]){const g=K.group();g.position.set(-5.7,0,z);K.world(g);g.add(K.box(.36,7,.08,0x5e4238,0,3.5,-.15),K.box(.36,7,.08,0x5e4238,0,3.5,.15),K.box(.08,7,.26,0x4c362e,0,3.5,0),K.box(.62,.1,.62,0x3a3230,0,.05,0));for(const [a,b] of [[.24,.24],[-.24,.24],[.24,-.24],[-.24,-.24]])g.add(K.box(.07,.08,.07,0x8a8078,a,.13,b))}
+ for(const z of [-3.5,5.7])for(const a of [-1,1]){const b=K.box(.09,.12,6.2,0x4c362e,-5.7,3.1,z);b.rotation.x=a*.78;K.world(b)}
+ // the big green skip the yakuza meant for Denji, its lid thrown back, blood down its side
+ {const g=K.group();g.position.set(-1.7,0,-6.15);g.rotation.y=-.06;K.world(g);g.add(K.box(2.5,.12,1.25,0x23402f,0,.24,0),K.box(2.5,1,.08,0x2f5a40,0,.76,.6),K.box(2.5,1.15,.08,0x2f5a40,0,.83,-.6),K.box(.08,1.05,1.2,0x2a5039,-1.22,.78,0),K.box(.08,1.05,1.2,0x2a5039,1.22,.78,0),K.box(2.36,.05,1.1,0x101412,0,1,0));
+  for(let i=-2;i<=2;i++)g.add(K.box(.08,.96,.1,0x264a35,i*.55,.76,.66));const lid=K.box(2.5,.07,1.2,0x38694b,0,1.85,-.85);lid.rotation.x=1.25;g.add(lid,K.box(.3,.62,.03,0x5a0e14,.55,.84,.72),K.box(.14,.4,.03,0x5a0e14,.86,.96,.72));for(const [x,z] of [[-1,.45],[1,.45],[-1,-.45],[1,-.45]])g.add(K.box(.16,.18,.16,0x17181a,x,.09,z))}
+ // a steel paint locker with a glass door and a lamp still burning inside, tins on its shelves (the finisher breaks it)
+ {const g=K.group();g.position.set(-5.05,0,-3.4);g.rotation.y=Math.PI/2;g.userData.tag='vend';K.world(g);const pane=glowBox(K,.8,1.3,.05,0xf4e2b0,0,1.05,.42,.8);pane.userData.tag='vendPane';g.add(K.box(1,1.85,.8,0x6a6e62,0,.925,0),K.box(1.08,.1,.88,0x4e5248,0,1.88,0),K.box(.06,1.4,.04,0x4e5248,-.44,1.05,.44),K.box(.06,1.4,.04,0x4e5248,.44,1.05,.44),pane);
+  for(let y=0;y<3;y++){g.add(K.box(.8,.035,.05,0x4e5248,0,.55+y*.42,.45));for(let i=0;i<4;i++){const c=K.cyl(.075,.075,.17,[0xc84a34,0xd8d4c4,0x3a7a9a,0xd89a34][(i+y)%4],-.28+i*.19,.66+y*.42,.47,8);c.userData.tag='vendCan';g.add(c)}}}
+ {const pl=glowBox(K,1.5,.012,1.7,0xf0dca0,-4,.024,-3.4,.2);pl.userData.tag='vendPool';K.world(pl)}
+ // timber pallets with a tarpaulin, a chain hoist hanging from the roof, a tipped oil drum and a loose tyre
+ for(let i=0;i<4;i++){const g=K.group();g.position.set(3.1,i*.17,-6.1);g.rotation.y=.1-i*.07;K.world(g);for(let k=0;k<5;k++)g.add(K.box(.2,.05,1.3,0x7a5c3e,-.6+k*.3,.14,0));g.add(K.box(1.4,.1,.1,0x5e4630,0,.06,-.5),K.box(1.4,.1,.1,0x5e4630,0,.06,.5))}
+ {const t=K.box(1.2,.5,1,0x3a5a6a,3.1,.93,-6.1);t.rotation.y=.2;K.world(t,K.box(1.5,.05,1.2,0x30505e,3.1,1.18,-6.1))}
+ for(let i=0;i<9;i++){const l=K.box(i%2?.05:.12,.16,i%2?.12:.05,0x6a6c70,-3.9,4.6-i*.17,-5);K.world(l)}K.world(K.box(.12,.3,.12,0x8a7a3a,-3.9,3,-5),K.tube([[-3.9,2.86,-5],[-3.9,2.7,-5],[-3.76,2.6,-5],[-3.66,2.72,-5]],.045,.03,0x8a8c90,6));
+ {const d=K.cyl(.3,.3,.9,0x7a3a28,4.5,.3,-1.3,14);d.rotation.set(Math.PI/2,0,.7);K.world(d);for(const s of [-.42,0,.42]){const b=K.cyl(.32,.32,.05,0x55281e,4.5+Math.sin(-.7)*s*-1,.3,-1.3+Math.cos(.7)*s,14);b.rotation.set(Math.PI/2,0,.7);K.world(b)}}
+ {const ty=new T.Mesh(new T.TorusGeometry(.32,.12,8,18),K.M(0x1c1d20));ty.rotation.x=Math.PI/2;ty.position.set(3.7,.12,2.9);ty.castShadow=true;K.world(ty)}
+ K.fog(0x0b0f16,40,80)};
 S3.groundFor=Object.assign(S3.groundFor||{},{'Makima':'mshrine','Zombie Devil':'zombietown'});
 S3.meta=Object.assign(S3.meta||{},{makima_control:{d:.6,len:1.5},makima_bang:{d:.6,len:1.3,k:'big'},makima_chain:{d:.6,len:1.7},makima_dogs:{d:.8,len:1.9},makima_pact:{d:.35,len:1.4,k:'quick'},
  zombie_horde:{d:.75,len:1.7},zombie_bite:{d:.62,len:1.4},zombie_rise:{d:.35,len:1.4,k:'quick'}});

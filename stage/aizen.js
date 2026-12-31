@@ -554,9 +554,12 @@ G.fakekarakura=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x9ac4e8);K.sun(0xfff4e
   c.push([1.6,.14,40,0x9a9a96,-7.8,.07,0]);for(let i=0;i<7;i++){const w=.25+r()*.35;c.push([w,.1,w*.8,0x4a4c52,-4+r()*5,.05,-9+r()*18])}K.scatter(c)}
  const house=(x,z,w,d,hS,col,roof,ry=0)=>{const g=K.group();g.position.set(x,0,z);g.rotation.y=ry;K.world(g);const H=hS*3;g.add(K.box(w,H,d,col,0,H/2,0),K.box(w+.4,.25,d+.4,roof,0,H+.12,0));for(let s=0;s<hS;s++)for(let i=0;i<Math.floor(w/1.8);i++)g.add(K.box(1.0,1.1,.06,0x3a5a7a,-w/2+1.1+i*1.8,1.6+s*3,d/2+.03));g.add(K.box(1.1,2.1,.06,0x5a3a2a,w/2-1,1.05,d/2+.03));return g};
  house(-11.6,-13,6,6,2,0xe8e0d0,0x5a4a44,Math.PI/2);house(-11.6,-5.5,7,6,2,0xd8d8d0,0x3a4a5a,Math.PI/2);house(-12.6,3.5,9,8,4,0xc8c4bc,0x6a6a6a,Math.PI/2);house(-11.6,12.5,6,6,2,0xe8d8c0,0x6a3a2a,Math.PI/2);house(-3,-24,9,6,3,0xd0ccc4,0x4a4a52);
- // a parked car, a vending machine, a bicycle by the kerb
- {const g=K.group();g.position.set(-5.4,0,8.5);g.rotation.y=.08;K.world(g);g.add(K.box(1.7,.7,4.2,0xe8e8ec,0,.55,0),K.box(1.55,.55,2.1,0xd8d8dc,0,1.15,-.2),K.box(1.45,.45,.03,0x2a3a4a,0,1.17,.87));for(const [x,z] of [[-.82,1.3],[.82,1.3],[-.82,-1.3],[.82,-1.3]])g.add(K.box(.22,.6,.6,0x141414,x,.3,z))}
- {const g=K.group();g.position.set(-8.3,0,-2.5);g.rotation.y=Math.PI/2;K.world(g);g.add(K.box(1.0,1.8,.8,0xd83a3a,0,.9,0),K.box(.8,1.0,.05,0xe8f0f8,0,1.15,.42))}
+ // a parked farm truck, a telephone box, a bicycle by the kerb
+ {const g=K.group();g.position.set(-5.4,0,8.5);g.rotation.y=.08;K.world(g);/* a little farm truck: a snub cab over the front wheels, a flat bed with drop sides, two crates of leeks in it */
+  g.add(K.box(1.4,1.25,1.1,0xeef0f0,0,1.02,1.1),K.box(1.42,.5,.9,0x26343e,0,1.36,1.18),K.box(1.3,.52,.04,0x26343e,0,1.36,1.66),K.box(1.44,.08,1.14,0xf4f6f6,0,1.67,1.1),K.box(1.4,.1,2.3,0xdfe2e2,0,.6,-.6),K.box(1.4,.3,.05,0xeef0f0,0,.8,-1.73),K.box(.05,.3,2.3,0xeef0f0,-.69,.8,-.6),K.box(.05,.3,2.3,0xeef0f0,.69,.8,-.6),K.box(1.36,.18,3.3,0x3a3c40,0,.44,0));for(const s of [-1,1])g.add(K.cyl(.09,.09,.04,0xf6ecc8,s*.5,.8,1.67,10).rotateX(Math.PI/2));for(const z of [-.2,-1.1]){g.add(K.box(.9,.3,.6,0x9a7a4e,0,.8,z));for(let i=0;i<5;i++)g.add(K.box(.08,.1,.7,i%2?0x5a9a4a:0xe8f0d8,-.3+i*.15,.98,z))}
+  for(const [x,z] of [[-.6,1.05],[.6,1.05],[-.6,-1.05],[.6,-1.05]]){const w=K.cyl(.27,.27,.18,0x17181a,x,.27,z,12);w.rotation.z=Math.PI/2;g.add(w)}}
+ {const g=K.group();g.position.set(-8.3,0,-2.5);g.rotation.y=Math.PI/2;K.world(g);/* a telephone box: aluminium frame, glass, the green card phone on its shelf */
+  g.add(K.box(1,.1,1,0x8a9094,0,.05,0),K.box(1.06,.2,1.06,0xc8ced0,0,2.2,0),K.box(.9,2,.03,0x8ab0b8,0,1.1,-.46),K.box(.03,2,.9,0x8ab0b8,-.46,1.1,0),K.box(.5,.05,.3,0xb8bec0,0,.95,-.28),K.box(.36,.44,.22,0x3a9a4a,0,1.22,-.3),K.box(.2,.12,.02,0xd8e8d0,.04,1.32,-.18),K.box(.08,.34,.1,0x2a7a3a,-.2,1.22,-.2));for(const [x,z] of [[-.46,-.46],[.46,-.46],[-.46,.46],[.46,.46]])g.add(K.box(.08,2.1,.08,0xc8ced0,x,1.1,z))}
  {const g=K.group();g.position.set(-7.4,0,3);K.world(g);g.add(K.cyl(.33,.33,.06,0x2a2a2a,0,.33,.5,10),K.cyl(.33,.33,.06,0x2a2a2a,0,.33,-.5,10),K.box(.05,.05,.9,0x3a6aa8,0,.55,0),K.box(.05,.5,.05,0x3a6aa8,0,.6,-.3));g.children[0].rotation.z=g.children[1].rotation.z=Math.PI/2}
  for(const z of [-14,-4,6,16]){const g=K.group();g.position.set(-8.2,0,z);K.world(g);g.add(K.cyl(.13,.16,9,0x7a7a72,0,4.5,0,6),K.box(1.4,.12,.12,0x5a5a56,0,8,0),K.box(.3,.4,.3,0x8a8a86,.4,7.6,0))}
  for(let i=0;i<3;i++)K.world(K.box(.02,.02,30,0x2a2a2a,-8.2+(i-1)*.5,8-i*.05,1));
@@ -587,7 +590,8 @@ S3.dress('fakekarakura',K=>{const T=K.T,r=K.rnd,c=[];
 G.hueco=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x08080e);K.sun(0xdde4ff,.62,[-4,10,3]);K.hemi(0x7078a0,0x3a3a42,.7);
  const far=new T.Mesh(new T.PlaneGeometry(160,160),K.M(0xb8b4aa));far.rotation.x=-Math.PI/2;far.position.y=-.3;K.world(far);K.world(K.box(30,.3,40,0xc4c0b4,-4,-.15,0));
  {const c=[];for(let i=0;i<220;i++){const s=.4+r()*.9;c.push([s,.015,s*.5,[0xbcb8ac,0xd0ccc0,0xb0aca0][Math.floor(r()*3)],-12+r()*20,.01,-18+r()*36])}
-  for(let i=0;i<14;i++){const x=-14+r()*8,z=-20+r()*40,w=3+r()*4;c.push([w,.35+r()*.4,w*.6,0xc8c4b8,x,.15,z])}for(let i=0;i<18;i++){const s=.25+r()*.5;c.push([s,s*.7,s,0xdcd8cc,-10+r()*16,s*.3,-16+r()*32])}K.scatter(c)}
+  for(let i=0;i<14;i++){const x=-14+r()*8,z=-20+r()*40,w=3+r()*4;c.push([w,.35+r()*.4,w*.6,0xc8c4b8,x,.15,z])}K.scatter(c);
+  for(let i=0;i<13;i++){const s=.2+r()*.4,x=-10+r()*16,z=-14+r()*28;if(Math.abs(x)<1.6&&Math.abs(z)<4.5)continue;const b=K.ball(s,[0xdcd8cc,0xc8c4b8][i%2],x,s*.15,z,1);b.scale.set(1.5+r(),.55,1);b.rotation.y=r()*3;K.world(b)}}
  // quartz trees: white crystal trunks forking into bare angular branches
  const tree=(x,z,s)=>{const g=K.group();g.position.set(x,0,z);g.rotation.y=r()*6;K.world(g);const tr=K.cyl(.12*s,.18*s,2.2*s,0xf0f2f8,0,1.1*s,0,5);g.add(tr);for(let i=0;i<5;i++){const b=K.cyl(.04*s,.08*s,1.3*s,0xe8ecf4,0,0,0,4);const a=i/5*6.28;b.position.set(Math.cos(a)*.4*s,2.3*s+i*.12*s,Math.sin(a)*.4*s);b.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);g.add(b);
   const tw=K.cyl(.02*s,.04*s,.6*s,0xf4f6fc,0,0,0,4);tw.position.set(Math.cos(a)*.8*s,2.9*s+i*.12*s,Math.sin(a)*.8*s);tw.rotation.set(Math.sin(a)*.3,0,-Math.cos(a)*.3);g.add(tw)}};
@@ -609,29 +613,40 @@ S3.dress('hueco',K=>{const T=K.T,r=K.rnd,c=[];
  qz(-6.1,-1.9,5);qz(3.3,-2.1,4);qz(-3.0,-7.2,6);
  {const rk=K.ball(.45,0xdcd8cc,-1.6,.2,5.0,0);rk.scale.set(1.3,.6,1);K.world(rk)}
  K.scatter(c)});
-// the roof of Las Noches: the curved white top of the dome under a black sky and a crescent moon, its stone cracked,
-// a broken white tower jutting from it, the hole Ichigo and Ulquiorra blasted through to the sky
-G.lasnoches=K=>{const T=K.T,r=K.rnd;K.floor(.05);K.bg(0x06060c);K.sun(0xdce4ff,.65,[-4,10,3]);K.hemi(0x7078a0,0x30303a,.75);
- const dome=new T.Mesh(new T.SphereGeometry(70,32,12,0,Math.PI*2,0,.5),K.M(0xd8d4cc));dome.position.set(-4,-70.03,0);K.world(dome);K.world(K.box(30,.3,40,0xdcd8d0,-4,-.15,0));
- {const c=[];for(let i=0;i<120;i++){const s=1+r()*1.5;c.push([s,.012,s*.7,[0xd0ccc4,0xe2ded6,0xc8c4bc][Math.floor(r()*3)],-12+r()*20,.008,-18+r()*36])}
-  for(let i=0;i<16;i++){const s=.3+r()*.5;c.push([s,s*.6,s,0xe8e4dc,-9+r()*13,s*.3,-14+r()*28])}K.scatter(c)}
- // the broken tower: a tall white shaft snapped off at the top, chunks lying round it
- {const g=K.group();g.position.set(-11,0,-8);K.world(g);g.add(K.box(3,16,3,0xeeeae2,0,8,0),K.box(3.4,.6,3.4,0xd8d4cc,0,.3,0),K.box(1.2,1.4,1.2,0xeeeae2,.6,16.6,.4));for(let i=0;i<8;i++){const s=K.box(.8+r(),.5+r()*.6,.8+r(),0xe2ded6,(r()-.5)*6,.3,3+r()*3);s.rotation.y=r()*3;g.add(s)}}
- for(const [x,z] of [[-14,6],[-9,14],[-16,-16]]){const g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.cyl(.9,1,10,0xe8e4dc,0,5,0,8),K.cyl(1.2,1.2,.5,0xd0ccc4,0,10.2,0,8))}
- /* closer to the fight: two pillar stumps snapped off with their drums lying beside them, a long skylight slit in the roof showing the dark inside, and low parapet blocks along the roof's curve */
- for(const [x,z,h,dx,dz] of [[-6.5,6.2,2.6,1,.4],[4.8,-8.4,1.8,-.4,-1]]){const g=K.group();g.position.set(x,0,z);K.world(g);g.add(K.cyl(.9,1,h,0xe8e4dc,0,h/2,0,8),K.cyl(1.2,1.2,.4,0xd0ccc4,0,.2,0,8));for(let i=0;i<2;i++){const d=K.cyl(.9,.9,1.2,0xe2ded6,0,0,0,8);d.rotation.z=Math.PI/2;d.rotation.y=Math.atan2(dz,dx);d.position.set(dx*(1.8+i*1.3),.9,dz*(1.8+i*1.3));g.add(d)}}
- {const sl=K.box(.9,.02,9,0x14141c,-7.8,.015,-3.4);sl.rotation.y=.12;sl.castShadow=false;K.world(sl);const c=[];for(let i=0;i<10;i++)c.push([.12,.12,.9,0xc8c4bc,-7.8+.5,.06,-7.6+i*.95],[.12,.12,.9,0xc8c4bc,-7.8-.5,.06,-7.6+i*.95]);K.scatter(c)}
- {const c=[];for(let z=-18;z<16;z+=1.6)c.push([.8,.6,1.3,0xe4e0d8,7.2,.3,z]);K.scatter(c)}
- // the hole blasted through the roof
- {const h=K.cyl(2.2,2.2,.04,0x08080c,-10,.03,9,14);K.world(h);for(let i=0;i<10;i++){const a=i/10*6.28;const s=K.box(.6,.25,.4,0xc8c4bc,-10+Math.cos(a)*2.35,.12,9+Math.sin(a)*2.35);s.rotation.y=-a;K.world(s)}}
- {const m=K.group();m.position.set(-50,26,-30);K.world(m);m.add(K.cyl(4,4,.3,0xf4f4e8,0,0,0,24));m.children[0].rotation.x=Math.PI/2;m.add(K.cyl(3.6,3.6,.31,0x06060c,1.6,.8,.05,24));m.children[1].rotation.x=Math.PI/2;m.lookAt(0,0,0)}K.fog(0x14141c,42,95)};
+// the roof of Las Noches, where Ulquiorra takes Ichigo: great white plates high above everything (UNIQUE-1231; it used to
+// read as a second Hueco Mundo desert). The roof ends at a broken lip; beyond it only black sky, tower tops and the moon
+G.lasnoches=K=>{const T=K.T,r=K.rnd;K.floor(0);K.bg(0x030308);K.sun(0xf0f4ff,.85,[-5,9,2]);K.hemi(0x8890b8,0x2c2c38,.62);
+ // the roof is a stage in the sky: past its broken lip there is only black, the tops of white towers and the moon
+ /* wider than 30 m on purpose (the extra lies outside the view): finishers that blow away everything standing leave ground sheets of that size alone; at 17x26 the whole roof was thrown up over the fight */
+ K.world(K.box(32,9,32,0x8d8e9c,10.9,-4.5,8.8));
+ {const c=[];
+  // the dome's great plates, laid in rings: each a hair lighter or darker, black joints between them
+  for(let i=0;i<8;i++)for(let j=0;j<12;j++){const x=-3.6+i*2.1+(j%2)*1.05,z=-6.1+j*2.1;if(x>11)continue;c.push([2.02,.012,2.02,[0x9293a1,0x888996,0x8d8e9c,0x828391][Math.floor(r()*4)],Math.max(-4.05,x),.008,z])}
+  for(let j=0;j<13;j++)c.push([17,.012,.07,0x4a4a5c,3.4,.012,-7.15+j*2.1]);
+  // where the lip has broken away: loose plates tilting over the edge
+  for(let i=0;i<9;i++){const u=i/8;c.push([.9+r()*.7,.28,.8+r()*.6,[0x858692,0x787888][i%2],-5+(r()-.5)*.5,-.12-r()*.12,-5.5+u*13,r()*.6,(r()-.5)*.25,.12+r()*.2])}
+  for(let i=0;i<8;i++){const u=i/7;c.push([.8+r()*.6,.28,.9+r()*.6,[0x858692,0x787888][i%2],-3.6+u*13,-.12-r()*.12,-7.15+(r()-.5)*.4,r()*.6,-.12-r()*.2,(r()-.5)*.25])}
+  K.scatter(c)}
+ // towers of Las Noches standing up out of the dark round the dome, round and square, with black window slits
+ const tower=(x,z,rad,top,cap)=>{const g=K.group();g.position.set(x,0,z);K.world(g);const H=26;g.add(K.cyl(rad,rad*1.08,H,0x848498,0,top-H/2,0,20),K.cyl(rad*1.22,rad*1.05,.5,0x9192a1,0,top,0,20));
+  if(cap)g.add(K.cyl(rad*.2,rad*.95,rad*1.5,0x78788e,0,top+.25+rad*.75,0,20));else for(let i=0;i<8;i++){const a=i/8*6.283;const m=K.box(rad*.42,.45,rad*.26,0x8b8c9c,Math.sin(a)*rad*1.02,top+.45,Math.cos(a)*rad*1.02);m.rotation.y=a;g.add(m)}
+  for(let i=0;i<4;i++){const a=.35+i*.45,s=K.box(.2,.9,.08,0x15151f,Math.sin(a)*rad*1.02,top-1.5-(i%2)*1.6,Math.cos(a)*rad*1.02);s.rotation.y=a;g.add(s)}};
+ tower(-8.6,-1.6,1.25,-.2,0);tower(-10.4,4.2,1.7,-2.2,1);tower(-5.9,-9.2,1.05,.7,1);tower(-1,-12,1.5,-1.4,0);tower(5.6,-10.6,1.2,.4,1);tower(-13.5,-7.5,2,-1,0);
+ // a needle spire on the roof itself, sheared through: the stump, and the shaft lying where it fell
+ {const g=K.group();g.position.set(-2.9,0,-5.4);K.world(g);g.add(K.cyl(.82,.95,1.5,0x9293a1,0,.75,0,18),K.cyl(1.2,1.25,.22,0x7c7d8e,0,.11,0,18));const t=K.cyl(.05,.8,.7,0x878898,.12,1.7,.05,7);t.rotation.z=.5;g.add(t)}
+ {const s=K.cyl(.5,.74,4.2,0x9293a1,.6,.66,-6,18);s.rotation.set(Math.PI/2,0,-1.42);K.world(s);const t=K.cyl(.02,.48,1.5,0x878898,3.6,.42,-5.62,18);t.rotation.set(Math.PI/2,0,-1.3);K.world(t)}
+ // Murcielago's feathers: black, driven into the white stone round where Ulquiorra came down
+ for(const [x,z,a] of [[-3.5,-2.5,.3],[-3.1,-1.9,-.4],[-4,-1.6,.1],[3.3,-3.7,.5],[3.8,-3.1,-.2],[-3.4,3.6,.2]]){const g=K.group();g.position.set(x,0,z);g.rotation.set(a*.6,a*4,a);K.world(g);g.add(K.box(.13,.75,.03,0x14141c,0,.34,0),K.box(.03,.95,.05,0x2c2c3a,0,.45,0))}
+ // a thin crescent hung low behind the towers, and a few still stars (drawn flat toward the camera)
+ {const face=o=>{o.rotation.order='YXZ';o.rotation.set(-Math.PI/6,Math.PI/4,0);o.material.fog=false;o.castShadow=o.receiveShadow=false;K.world(o);return o};const sh=new T.Shape();sh.absarc(0,0,1.5,.9,5.4,false);sh.absarc(.62,-.05,1.24,5.05,1.22,true);const m=face(new T.Mesh(new T.ShapeGeometry(sh,40),K.BM(0xf6f4e4)));m.position.set(-19.5,-9.1,-14);m.rotation.z=.35;
+  for(let i=0;i<34;i++){const u=-9+r()*18,v=-6+r()*20,q=face(new T.Mesh(new T.PlaneGeometry(.07,.07),K.BM(i%4?0x8890b0:0xe8ecff)));q.position.set(-20+u*.707,-10+v,-20-u*.707)}}};
 // MID-1214: the middle of the fight view was bare floor (the arena's dressing sits outside the camera); low detail
 // from the show here, kept off the line between the fighters
-S3.dress('lasnoches',K=>{const T=K.T,r=K.rnd,c=[];
- /* the dome's white stone cracked by the fight, chips of it scattered, and a fallen drum of the broken tower */
- K.crack(c,-7.2,-1.2,3.0,.35,0x9a98a4,.07);K.crack(c,-4.6,-5.6,2.8,1.0,0x9a98a4,.06);K.crack(c,1.8,-1.0,2.2,-2.3,0x9a98a4,.05);K.crack(c,-1.2,4.2,1.8,2.6,0x9a98a4,.05);
- for(let i=0;i<14;i++){const w=.12+r()*.3;c.push([w,.08+r()*.18,w*.8,[0xe8e4dc,0xdcd8d0,0xd0ccc4][i%3],(i<7?3.1:-6.6)+(r()-.5)*1.6,.06,(i<7?-2.2:-3.4)+(r()-.5)*1.6,r()*3,(r()-.5)*.5,(r()-.5)*.5])}
- {const d=K.cyl(.5,.5,1.8,0xeeeae2,-7.4,.5,-3.9,10);d.rotation.z=Math.PI/2;d.rotation.y=.6;K.world(d);const d2=K.box(1.1,.5,.9,0xe2ded6,-6.2,.25,-4.7);d2.rotation.set(.2,.4,.15);K.world(d2)}
+S3.dress('lasnoches',K=>{const r=K.rnd,c=[];
+ /* what the fight has done to the plates: long black cracks running out from the middle, one scorched scar from a cero, white chips */
+ K.crack(c,-3.7,-.6,2.6,.5,0x3a3a4a,.08);K.crack(c,1.9,-.9,2.6,-.9,0x3a3a4a,.07);K.crack(c,-1.2,4.2,2.4,2.4,0x3a3a4a,.06);K.crack(c,3.2,2,1.8,1.1,0x3a3a4a,.05);
+ for(let i=0;i<11;i++)c.push([.5,.012,.34-i*.018,i%2?0x55585a:0x3c4442,2.1+i*.34,.022,-1.9-i*.3,.72]);
+ for(let i=0;i<16;i++){const w=.1+r()*.22;c.push([w,.06+r()*.12,w*.8,[0x9293a1,0x828391][i%2],(i<8?2.7:-2.9)+(r()-.5)*1.8,.05,(i<8?-3.6:-4)+(r()-.5)*1.4,r()*3,(r()-.5)*.5,(r()-.5)*.5])}
  K.scatter(c)});
 S3.groundFor=Object.assign(S3.groundFor||{},{'Sosuke Aizen':'fakekarakura','Hollow':'hueco','Ulquiorra':'lasnoches'});
 S3.meta=Object.assign(S3.meta||{},{kyoka:{d:.66,len:1.5},aizen_blade:{d:.36,len:1.3},hogyoku:{d:.55,len:1.6},kurohitsugi:{d:1.2,len:2.0,k:'big'},
