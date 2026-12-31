@@ -645,8 +645,8 @@ MV.striking_tide=(K,me,foe)=>{const home=me.pos.clone(),tw=K.toward(me),o0=me.o,
  S3.sword.cut(K,me,[[0,{h:[.5,.55,0],d:[.25,.6,-.75]}],[.18,{h:[.5,.55,0],d:[.25,.6,-.75]}],[.3,{h:[0,.05,.95],d:[-.55,-.35,.8],ease:'snap'}],[.38,{h:[-.42,-.3,.4],d:[-.55,-.7,.3],ease:'out'}],
   [.48,{h:[.25,.35,.9],d:[.45,.75,.5],ease:'snap'}],[.6,{h:[.4,.6,.3],d:[.3,1,-.25],ease:'out'}],[.74,{h:[.1,.65,.25],d:[0,.9,-.4]}],[.86,{h:[.03,.75,-.05],d:[0,.1,-1]}],[.98,{h:[.03,.1,1],d:[0,-.3,1],ease:'snap'}],[1.15,{h:[.12,-.05,.6],d:[0,-.2,1]}]],{two:1,blend:.1});
  K.at(.5,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;const k=clamp01(e.t/.24);me.o.rotation.y=rf+k*k*(3-2*k)*Math.PI*2;if(k>=1){me.o.rotation.y=rf;return false}return true}));
- trail(K,me,.18,1.0,{r:.15,life:.35,keep:.45});
- for(const t of [.26,.4,.64,.95])K.at(t,()=>{K.impact(.05,1.1);K.knock(foe,.35,.15);splash(K,K.chest(foe),6,.8)});K.hop(me,home,1.2);return .26};
+ // the water itself (the sheet off the blade, the claws at each blow, the last crown) is P.striking_tide in pictured.js
+ for(const t of [.26,.4,.64,.95])K.at(t,()=>{K.impact(.05,1.1);K.knock(foe,.35,.15)});K.hop(me,home,1.2);return .26};
 // Selfless State - the Transparent World (wiki: he shows no battle spirit, so his opponent can't sense him, and he sees
 // through the body to read every movement): Tanjiro shuts his eyes and goes completely still; the colour drains from
 // the scene and the demon turns see-through, muscles and bones laid bare; then he's simply there at its neck and cuts.

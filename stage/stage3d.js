@@ -338,7 +338,7 @@ function look2Step(s,dt){const U=s.LU,L=s.look;if(!L||!L.on)return;const FP=U.ab
 function warmUp(s){const T=s.T,g=new T.Group(),geo=new T.PlaneGeometry(.01,.01);const M=[new T.MeshBasicMaterial({color:0xffffff}),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false}),
   new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,fog:false,depthWrite:false}),new T.MeshBasicMaterial({vertexColors:true,fog:false,transparent:true}),
   new T.MeshLambertMaterial({color:0xffffff}),new T.MeshToonMaterial({color:0xffffff,gradientMap:s.grad,transparent:true,opacity:.6})];
- if(S3.kitWarm)M.push(...S3.kitWarm());
+ if(S3.kitWarm)M.push(...S3.kitWarm(s));
  for(const m of M)g.add(new T.Mesh(geo,m));const pm=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true}),lm=new T.LineBasicMaterial({color:0xffffff,transparent:true});g.add(new T.Points(geo,pm),new T.Line(geo,lm));M.push(pm,lm);
  g.position.set(0,-40,0);s.scene.add(g);s.R.compile(s.scene,s.cam);s.scene.remove(g);geo.dispose();s.warm=M}
 // the arena's sound for index.html: floor surface (landing thuds), room size (reverb) and ambience
