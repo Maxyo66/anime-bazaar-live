@@ -300,7 +300,7 @@ MV.water_breath=(K,me)=>{hold(K,me,{crouch:.1,lLz:-.2,lRz:.2,look:.1},1.3);
 // burning sword raised over his head, and brings it straight down through the enemy in one continuous arc of fire.
 // The Sun Breathing costs him: he lands coughing, hand to his chest.
 MV.hinokami=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.3);me.flags.hold=K.now()+1.8;
- bladeFire(K,me,1.05);K.lamp(0xff7a2a,(e)=>e.t<1.6&&[bladeTip(K,me),e.t<.2?e.t/.2*.6:e.t<1?.7+(e.t>.62?.3:0):Math.max(0,1-(e.t-1)/.5)],1.3);
+ K.lamp(0xff7a2a,(e)=>e.t<1.6&&[bladeTip(K,me),e.t<.2?e.t/.2*.6:e.t<1?.7+(e.t>.62?.3:0):Math.max(0,1-(e.t-1)/.5)],1.3);
  // the dance: a low gathering crouch, a spring high into the air with the burning blade swung back over his head, then
  // one long downward arc through the demon; the trail of fire is the blade's own path; he lands coughing
  swing(K,me,[[0,{crouch:.24,lean:.12}],[.24,{crouch:.26,lean:.12}],[.4,{crouch:0,lean:-.18}],[.6,{lean:-.2}],[.76,{crouch:.24,lean:.38}],[1.15,{crouch:.22,lean:.4}],[1.3,{lean:.42,look:-.3,aL:-1.1,aLz:-.5,aLf:-1.4,crouch:.2}],[1.5,{lean:.4}]],{hold:.05});
@@ -309,8 +309,7 @@ MV.hinokami=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.3);me.
  S3.sword.cut(K,me,[[0,{h:[.3,-.3,.2],d:[.3,-.55,-.75]}],[.24,{h:[.3,-.3,.2],d:[.3,-.55,-.75]}],[.4,{h:[.03,.7,.08],d:[0,.55,-.85]}],[.6,{h:[.03,.75,-.05],d:[0,.1,-1]}],[.68,{h:[.03,.6,.38],d:[0,1,.35],ease:'in'}],
   [.74,{h:[.03,.1,1],d:[0,-.3,1],ease:'snap'}],[1.15,{h:[.03,-.15,.85],d:[0,-.55,.8],ease:'out'}],[1.25,{h:[.15,-.3,.5],d:[0,-.7,.6],two:0}],[1.5,{h:[.2,-.35,.45],d:[0,-.6,.7],two:0}]],{two:1,blend:.1});
  K.at(.22,()=>{me.vel.y=4.6;K.add(K.group(),(e)=>{const k=ease(Math.min(1,e.t/.42));me.pos.x=lerp(home.x,spot.x,k);me.pos.z=lerp(home.z,spot.z,k);return e.t<.45})});
- trail(K,me,.5,.82,{kind:"fire",r:.18,life:.45,at:.9});
- K.at(.72,()=>{K.impact(.14,2.2);K.knock(foe,1.6,.6);embers(K,K.chest(foe),12);K.scorch(foe.pos,.8,0x2a140c,.5,6)});K.hop(me,home,1.55);return .72};
+ K.at(.72,()=>{K.impact(.14,2.2);K.knock(foe,1.6,.6);K.scorch(foe.pos,.8,0x2a140c,.5,6)});K.hop(me,home,1.55);return .72};
 // Nezuko: the box on his back slides open and Nezuko climbs out, growing to full size; she dashes in and drives a
 // high kick into the enemy, her blood splashed on it bursts into pink flame (Blood Demon Art: Exploding Blood), then she
 // runs back to stand guard in front of her brother, arms spread, before shrinking back into the box.
@@ -558,37 +557,14 @@ MV.giyu=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.0,.6),ent=spot.clone
  K.at(1.25,()=>{K.impact(.1,1.6);K.knock(foe,1.2,.3)});K.at(1.55,()=>{n.pose.aR=0});S3.ex(K,n,me,1.6,'walk',{speed:3.2,legs:.6});return 1.25};
 // Kyojuro Rengoku: Flame Breathing, Fifth Form: Flame Tiger: Rengoku strides up, raises his sword high in both hands
 // and swings - a huge tiger made of fire bounds out of the stroke, jaws open, and pounces on the enemy.
-function flameTiger(K){const T=K.T,g=K.group(),parts={},geo=new T.IcosahedronGeometry(1,1);
- // one flame body (the owner: never stacked fire shapes): every part is the same three nested layers (dark-red rim, orange
- // body, yellow core) and they overlap into a single silhouette; tongues of fire lick off the back and tail
- const LAY=[[1,0xc8281a,.55],[.82,0xff7a1a,.9],[.55,0xffd24a,1]];
- const blob=(par,sx,sy,sz,x,y,z,rx=0)=>{const b=K.group();b.position.set(x,y,z);b.rotation.x=rx;for(const [k,c,o] of LAY){const m=new T.Mesh(geo,K.BM(c,o));m.scale.set(sx*k,sy*k,sz*(k*.5+.5));m.castShadow=false;b.add(m)}par.add(b);return b};
- blob(g,.5,.42,.95,0,0,0);blob(g,.58,.5,.5,0,.08,.6);parts.head=K.group();parts.head.position.set(0,.3,1.12);g.add(parts.head);
- blob(parts.head,.4,.36,.38,0,0,0);blob(parts.head,.22,.13,.24,0,-.04,.36);
- parts.jaw=K.group();parts.jaw.position.set(0,-.14,.12);parts.head.add(parts.jaw);blob(parts.jaw,.2,.07,.24,0,-.04,.2);
- for(const x of [-.2,.2]){const ear=K.cone(.1,.24,0xff7a1a,x,.34,-.05,4);ear.material=K.BM(0xff7a1a,.95);ear.castShadow=false;parts.head.add(ear);
-  const eye=K.box(.09,.05,.04,0xffffff,x*.65,.1,.33);eye.material=K.BM(0xfffbe0,1);parts.head.add(eye);
-  const f1=K.cone(.03,.12,0xffffff,x*.45,-.12,.5,4);f1.material=K.BM(0xffffff,1);f1.rotation.x=Math.PI;parts.head.add(f1)}
- parts.legs=[];for(const [x,z,r0] of [[-.3,.75,-.9],[.3,.75,-.9],[-.3,-.6,.9],[.3,-.6,.9]]){const L=K.group();L.position.set(x,-.15,z);L.rotation.x=r0;g.add(L);blob(L,.15,.42,.15,0,-.32,0);L.userData.r0=r0;parts.legs.push(L)}
- parts.tongues=[];const tg=(x,y,z,rx,h)=>{const c=K.cone(.13,h,0xff6a1a,x,y,z,4);c.material=K.BM(0xff6a1a,.9);c.rotation.x=rx;c.castShadow=false;g.add(c);parts.tongues.push(c)};
- for(let k=0;k<6;k++)tg((k%2?.14:-.14),.4,.85-k*.33,-.55,.6);for(let k=0;k<4;k++){const c=K.cone(.11,.45,0xff8a1a,(k%2?.45:-.45),.05,.6-k*.4,4);c.material=K.BM(0xff8a1a,.85);c.rotation.z=(k%2?-1:1)*1.1;c.rotation.x=-.4;c.castShadow=false;g.add(c);parts.tongues.push(c)}for(let k=0;k<4;k++)tg(0,.15+k*.08,-1.0-k*.3,-1.2,.55-k*.06);
- g.userData.parts=parts;
- g.userData.anim=(t,reach,open)=>{g.children.forEach((c,i)=>{if(c.isGroup&&!c.userData.r0)c.scale.set(1+Math.sin(t*23+i)*.05,1+Math.sin(t*19+i*2)*.07,1)});
-  parts.jaw.rotation.x=.15+open*.6;parts.legs.forEach((L,i)=>{L.rotation.x=L.userData.r0*(i<2?1+reach*.5:1-reach*.2)+Math.sin(t*12+i)*.06});
-  parts.tongues.forEach((c,i)=>{c.scale.y=.6+Math.abs(Math.sin(t*(10+i)+i))*.8})};return g}
-
 MV.rengoku=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.0,.5),ent=spot.clone().add(K.V(2.6,0,tw*.4));const n=spawn(K,'rengoku',ent,tw);const b=n.b;enterRun(K,n,ent,spot,0,.4);
  // Flame Breathing, Fifth Form: Flame Tiger: Rengoku plants his feet, swings the burning sword up over his head and
  // brings it down and through in one huge stroke; a tiger of fire bursts out of the swing, bounds across and pounces,
  // forepaws reaching, jaws wide, and explodes over the demon
- K.at(.42,()=>{face(n,foe.pos);S3.sword.cut(K,n,[[0,{h:[.3,.1,.5],d:[.2,.3,1],two:1}],[.25,{h:[.05,.72,.12],d:[0,.7,-.7],two:1,lean:-.1,ease:'io'}],[.4,{h:[.05,.74,.1],d:[0,.66,-.75],two:1}],[.46,{h:[.05,.6,.4],d:[0,1,.2],two:1,ease:'in'}],[.5,{h:[.05,.1,.95],d:[0,-.1,1],two:1,lean:.3,crouch:.15,lL:-.4,lR:.3,ease:'snap'}],[.6,{h:[.05,-.15,.85],d:[0,-.6,.8],two:1,lean:.35,crouch:.18,ease:'out'}],[.85,{h:[.05,-.16,.84],d:[0,-.62,.78],two:1}],[1.05,{h:[.3,-.25,.4],d:[.2,-.55,.8],two:0,lean:0,crouch:0,lL:0,lR:0}]],{friend:true,blend:.1})});K.at(.45,()=>bladeFire(K,n,.75));
+ K.at(.42,()=>{face(n,foe.pos);S3.sword.cut(K,n,[[0,{h:[.3,.1,.5],d:[.2,.3,1],two:1}],[.25,{h:[.05,.72,.12],d:[0,.7,-.7],two:1,lean:-.1,ease:'io'}],[.4,{h:[.05,.74,.1],d:[0,.66,-.75],two:1}],[.46,{h:[.05,.6,.4],d:[0,1,.2],two:1,ease:'in'}],[.5,{h:[.05,.1,.95],d:[0,-.1,1],two:1,lean:.3,crouch:.15,lL:-.4,lR:.3,ease:'snap'}],[.6,{h:[.05,-.15,.85],d:[0,-.6,.8],two:1,lean:.35,crouch:.18,ease:'out'}],[.85,{h:[.05,-.16,.84],d:[0,-.62,.78],two:1}],[1.05,{h:[.3,-.25,.4],d:[.2,-.55,.8],two:0,lean:0,crouch:0,lL:0,lR:0}]],{friend:true,blend:.1})});
  K.lamp(0xff7a1a,(e)=>e.t<1.9&&[n.o.position.clone().add(K.V(0,1.3,0)),e.t<.5?0:e.t<.85?(e.t-.5)/.35*.6:e.t<1.35?1:Math.max(0,1-(e.t-1.35)/.5)],1.6);
- 
- K.at(.92,()=>{const tg=flameTiger(K);const from=n.o.position.clone().add(K.V(0,.9,tw*.6)),to=foe.pos.clone().add(K.V(0,1.0,-tw*.2));tg.position.copy(from);tg.rotation.order='YXZ';tg.rotation.y=Math.atan2(to.x-from.x,to.z-from.z);tg.scale.setScalar(.3);
-  K.add(tg,(e)=>{const k=Math.min(1,e.t/.42);tg.position.lerpVectors(from,to,k);tg.position.y+=Math.sin(k*Math.PI)*1.0;tg.scale.setScalar(.3+ease(Math.min(1,e.t/.25))*1.05);tg.rotation.x=lerp(-.35,.3,k);
-   tg.userData.anim(e.t,k,Math.min(1,k*1.4));if(Math.random()<.8)embers(K,tg.position.clone().add(K.V(0,-.2,0)),1);
-   if(e.t>.42){const f=(e.t-.42)/.25;tg.scale.multiplyScalar(1+f*.3);tg.children.forEach(c=>c.traverse(m=>{if(m.material)m.material.opacity=Math.max(0,(m.material.userData.o0??(m.material.userData.o0=m.material.opacity))*(1-f))}))}return e.t<.67})});
- K.at(1.32,()=>{K.impact(.16,2.6);K.knock(foe,1.8,.8);embers(K,K.chest(foe),18);K.scorch(foe.pos,1,0x2a140c,.6,7);const fb=flameBody(K,.7,2.2);fb.position.copy(foe.pos);K.add(fb,(e)=>{fb.userData.flick(e.t);fb.scale.setScalar(Math.max(.01,1-e.t/.5));return e.t<.5})});
+ // the tiger of fire itself is P.rengoku in stage/fireforms.js
+ K.at(1.32,()=>{K.impact(.16,2.6);K.knock(foe,1.8,.8);K.scorch(foe.pos,1,0x2a140c,.6,7)});
  K.at(1.5,()=>{n.rate=14;n.pose.aR=n.pose.aL=0;n.pose.aLz=0;n.pose.gx=-1.2});S3.ex(K,n,me,1.65,'leap',{pre:'fist',h:4,dist:8,tick:(n)=>{if(Math.random()<.6)S3.ex.puff(K,n.o.position.clone().add(K.V(0,.5,0)),Math.random()<.5?0xff8a2a:0xffc060,.1,.35,K.V(0,.6,0))}});return 1.32};
 // Kanao Tsuyuri: Flower Breathing, Fifth Form: Peonies of Futility (nine rapid strikes in the shape of a peony): Kanao
 // darts in and her pink blade flicks out nine quick curved cuts round the enemy that open like the petals of a peony,
@@ -602,7 +578,7 @@ MV.kanao=(K,me,foe)=>{const tw=K.toward(me),ent=side(K,me,2.8,.2),spot=spotBy(K,
 // Hinokami Kagura: Fire Wheel (wiki: a leap behind the opponent and a flaming circular spin): he vaults up over the
 // enemy, somersaulting forward in mid-air so the burning blade draws a great wheel of fire down onto it from above and
 // behind, and lands on the far side.
-MV.fire_wheel=(K,me,foe)=>{const home=me.pos.clone(),tw=K.toward(me),over=foe.pos.clone().add(K.V(0,0,tw*1.0)),o0=me.o;me.flags.hold=K.now()+1.8;bladeFire(K,me,1.05);
+MV.fire_wheel=(K,me,foe)=>{const home=me.pos.clone(),tw=K.toward(me),over=foe.pos.clone().add(K.V(0,0,tw*1.0)),o0=me.o;me.flags.hold=K.now()+1.8;
  // Fire Wheel (wiki: a flip into the air that carries him behind the opponent, ending in one vertical circular slash):
  // a deep crouch, a high vault over the demon and a forward somersault right over its head; the burning blade turns a
  // full vertical circle as he comes down behind it, and that path is the wheel of fire
@@ -610,9 +586,8 @@ MV.fire_wheel=(K,me,foe)=>{const home=me.pos.clone(),tw=K.toward(me),over=foe.po
  S3.sword.cut(K,me,[[0,{h:[.2,-.25,.35],d:[0,-.4,.9]}],[.2,{h:[.2,-.25,.35],d:[0,-.4,.9]}],[.32,{h:[.03,.45,.8],d:[0,.45,.9]}],[1.0,{h:[.03,.45,.8],d:[0,.45,.9]}],[1.22,{h:[.03,.05,.95],d:[0,-.35,.95],ease:'out'}],[1.4,{h:[.15,-.15,.7],d:[0,-.3,.95]}]],{two:1,blend:.1});
  K.at(.22,()=>{me.vel.y=5.0;me.flags.flip=1;K.add(K.group(),(e)=>{const k=ease(Math.min(1,e.t/.8));me.pos.x=lerp(home.x,over.x,k);me.pos.z=lerp(home.z,over.z,k);
   if(me.o===o0){const f=clamp01((e.t-.1)/.72);me.o.rotation.x=f*f*(3-2*f)*Math.PI*2*tw}if(e.t>=.9){if(me.o===o0)me.o.rotation.x=0;delete me.flags.flip;return false}return true})});
- trail(K,me,.34,1.1,{kind:'fire',r:.17,life:.45,at:.75,follow:1});
  K.lamp(0xff7a2a,(e)=>e.t<1.6&&[foe.pos.clone().add(K.V(0,1.6,0)),e.t<.3?0:e.t<1?1:Math.max(0,1-(e.t-1)/.5)],1.4);
- K.at(.8,()=>{K.impact(.12,2);K.knock(foe,-1.2,.6);embers(K,K.chest(foe),12);K.scorch(foe.pos,.8,0x2a140c,.5,6)});
+ K.at(.8,()=>{K.impact(.12,2);K.knock(foe,-1.2,.6);K.scorch(foe.pos,.8,0x2a140c,.5,6)});
  K.hop(me,home,1.45,.5,1.9);return .8};
 // Water Breathing, Second Form: Water Wheel (wiki: he leaps and spins vertically forward, releasing a circular flowing
 // attack): he jumps forward and flips head-over-heels once in front of the enemy, a full wheel of water rolling round
