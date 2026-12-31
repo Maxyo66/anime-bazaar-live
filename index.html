@@ -9278,7 +9278,8 @@ function merchantAffinity(id,board,ctx){
 function merchantRerollPool(m){
   const h=S.hero.id;
   if(m.kind==='hero')return m.pool; // Hero shop rules unchanged.
-  if(m.kind==='neutral')return neutralPoolFor(h); // Keep the run-wide stock catalogue intact.
+  if(m.kind==='neutral'){const all=neutralPoolFor(h),day=m.tag?all.filter(id=>ITEMS[id].tags.includes(m.tag)):all; // NEUTRAL133: one kind of item per visit
+   return new Set(day).size>=6?day:all}
   if(m.kind==='special'){const pool=specialtyPool(m.theme,h);if(new Set(pool).size>=4)return pool}
   if(m.kind==='guest'){const pool=guestMix110(m.tag);if(new Set(pool).size>=4)return pool}
   const pool=neutralPoolFor(h).filter(id=>merchantUsable(id,activeMerchantContext(h)));
@@ -15014,6 +15015,12 @@ window.dedupeShops130=true;
     const lo=Math.min(...ok.map(times));c[i]=alt[pick(ok.filter(k=>times(k)===lo))]()}
   for(const o of c){const p=place(o);if(p&&!log.some(x=>x.p===p&&x.day===S.day))log.push({p,day:S.day})}}}
 window.shopRotation131=true;
+// ---- NEUTRAL133 (Claude 2026-12-30): the Wandering Merchant brings one kind of item per visit (Weapons, Food, Tools...), named on the
+// path card, and cycles through every kind before one comes back. Four random cards out of 69 almost never helped a neutral build.
+const NEUTRAL_KINDS=['Weapon','Food','Tool','Spell','Relic','Apparel'];
+{const _g3=genChoices;genChoices=function(){_g3.apply(this,arguments);if(!tough()||S.day<2)return;
+  for(const o of S.choices||[])if(o.type==='merchant'&&o.kind==='neutral'&&!o.tag){const seen=S.neuKinds133=S.neuKinds133||{},lo=Math.min(...NEUTRAL_KINDS.map(k=>seen[k]||0));
+    o.tag=pick(NEUTRAL_KINDS.filter(k=>(seen[k]||0)===lo));seen[o.tag]=(seen[o.tag]||0)+1}}}
 // ---- F. other shops get stock the hero shop can't offer (stock rolls and rerolls) ----
 const PLAIN=k=>{const sp=SPECIALTY[k];return sp&&!sp.mod110&&!sp.mod118&&!sp.service118};
 const _f=fix110;window.fix110=fix110=function(m){_f(m);if(!m||!tough()||!m.items||!m.items.length)return;const live=m.items.filter(i=>!i.sold&&!i.perk128);
@@ -15048,7 +15055,7 @@ window.DEAL128=DEAL;
 window.dealCard128=theme=>{const d=DEAL[theme];return d?d()[0]:(SPECIALTY[theme]&&SPECIALTY[theme].only)||''};
 window.dealBanner128=M=>{if(!M||!S)return '';let txt='';
   if(M.kind==='special'&&DEAL[M.theme]){const d=DEAL[M.theme]();txt=d[1]+(d[2]?d[2](M):'')}
-  else if(M.kind==='neutral'&&tough())txt='General goods for any hero. Sometimes a rare item from your kit, at 50% extra.';
+  else if(M.kind==='neutral'&&tough())txt=`${M.tag?tagPlural(M.tag)+' only today':'General goods'}, for any hero. Sometimes a rare item from your kit, at 50% extra.`;
   else if(M.kind==='guest'&&tough())txt='One item here is a tier above what shops sell today.';
   return txt?`<div class="deal128" role="note">${esc(txt.trim())}</div>`:''};
 // ---- Buggy: real mystery packages ----
@@ -15216,7 +15223,7 @@ function stageHTML(){
         ?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${heroShopArt()}<h3>${esc(heroShopName())}</h3><div class="small">${c.slice?'<b>'+esc(c.slice.label)+'</b> today':'Hero items for your build'}</div></button>`
         :c.kind==='special'&&MERCHANT_SCENES[c.theme]?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Specialty Merchant</div>${shopArt(MERCHANT_SCENES[c.theme])}<h3>${esc(MERCHANT_SCENES[c.theme].name)}</h3><div class="small"><b>${esc(window.dealCard128?dealCard128(c.theme):SPECIALTY[c.theme].only)}</b> · ${esc(MERCHANT_SCENES[c.theme].speaker)}</div></button>`
         :c.kind==='guest'?`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${shopArt(circleShop())}<h3>${esc(circleShop().name)}</h3><div class="small">${esc(circleShop().card)}${c.tag?' · '+esc(tagPlural(c.tag))+' today':''}</div></button>`
-        :`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${choiceArt({style:'keeper',glyph:'stall',a1:'#8a5a3a',a2:'#eadcc2'})}<h3>Wandering Merchant</h3><div class="small">${window.TOUGH128&&TOUGH128()?'General goods, sometimes a rare item from your kit':'General goods'}</div></button>`;
+        :`<button class="choice shop" data-act="choose" data-arg="${i}"><div class="kind">Merchant</div>${choiceArt({style:'keeper',glyph:'stall',a1:'#8a5a3a',a2:'#eadcc2'})}<h3>Wandering Merchant</h3><div class="small">${c.tag?`${esc(tagPlural(c.tag))} today, sometimes a rare item from your kit`:window.TOUGH128&&TOUGH128()?'General goods, sometimes a rare item from your kit':'General goods'}</div></button>`;
       if(c.type==='event'){const e=EVENTS[c.ev],rr=e.rarity||'common';return `<button class="choice event ev-${rr}" data-act="choose" data-arg="${i}"><div class="kind">${e.hero?S.hero.short+' story event':rr==='common'?'Event':rr==='rare'?'Rare Event':'Legendary Event'}</div>${choiceArt({style:'ema',tone:rr,glyph:EVENT_GI[e.title]||giOf(e.icon)||'scroll'})}<h3>${e.title}</h3><div class="small">Something is happening…</div></button>`}
       const m=c.mon;
       const ins=`<button class="inspect" data-act="inspect" data-arg="${i}" aria-label="Inspect ${esc(m.name)}">🔍 Inspect</button>`;
@@ -16308,7 +16315,7 @@ const STG={on:false,tick:-1,delay:{},loading:null,wait:false,pend:[],
  load(){if(window.STAGE3D&&window.STAGE3D.moves&&window.STAGE3D.figs.gojo)return Promise.resolve(true);if(STG.loading)return STG.loading;
   // STAGE-PRELOAD-1212 (the owner: the stage should show up sooner): all the stage scripts download in parallel and still run
   // in order (async=false), instead of one round trip after another
-  const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/fxkit.js','stage/tide.js','stage/exits.js','stage/sword.js','stage/clip.js','stage/walk.js','stage/touch.js','stage/touch_ease.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js','stage/story.js','stage/neutral.js','stage/neutral108.js','stage/chain.js','stage/pictured.js']);
+  const all=(window.THREE?[]:['vendor/three.min.js']).concat(['stage/stage3d.js','stage/fxkit.js','stage/tide.js','stage/exits.js','stage/sword.js','stage/clip.js','stage/walk.js','stage/touch.js','stage/touch_ease.js','stage/figures.js','stage/moves.js','stage/goku.js','stage/vegeta.js','stage/luffy.js','stage/kaido.js','stage/tanjiro.js','stage/akaza.js','stage/naruto.js','stage/madara.js','stage/edward.js','stage/scar.js','stage/frieren.js','stage/aura.js','stage/deku.js','stage/muscular.js','stage/ichigo.js','stage/ginjo.js','stage/levi.js','stage/zeke.js','stage/saitama.js','stage/boros.js','stage/jinwoo.js','stage/igris.js','stage/ainz.js','stage/nazarick.js','stage/shalltear.js','stage/denji.js','stage/katana.js','stage/maomao.js','stage/suirei.js','stage/misaka.js','stage/accel.js','stage/ryuko.js','stage/nui.js','stage/jotaro.js','stage/crusaders.js','stage/dio.js','stage/andy.js','stage/victor.js','stage/shinra.js','stage/arthur.js','stage/sukuna.js','stage/muzan.js','stage/father.js','stage/garou.js','stage/makima.js','stage/aizen.js','stage/shigaraki.js','stage/macht.js','stage/dbmon.js','stage/ninja.js','stage/opmon.js','stage/ftitan.js','stage/umamon.js','stage/finishers.js','stage/skins.js','stage/calamity.js','stage/story.js','stage/neutral.js','stage/neutral108.js','stage/chain.js','stage/pictured.js','stage/tideforms.js']);
   const ordered=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src==='stage/levi.js'?src+'?v=levi-recovery-20261214':src==='stage/stage3d.js'?src+'?v=smooth-20261218&cero=mouth-stow-20261214&hit=graded-reaction-20261215&floor=posed-contact-20261215':src==='stage/tanjiro.js'?src+'?v=nezuko-swipe-v14-20261215&plant=companion-20261215':src==='stage/naruto.js'?src+'?v=rasengan-footing-20261215&plant=companion-20261215':src==='stage/aizen.js'?src+'?v=cero-mouth-20261214':src==='stage/neutral108.js'?src+'?v=eva-powered-v7-20261215':src==='stage/neutral.js'?src+'?v=eva-cable-dedupe-20261215':src;s.async=false;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
   STG.loading=Promise.all(all.map(ordered)).then(()=>true).catch(()=>{STG.loading=null;return false});return STG.loading},
  // fetch the stage in the background as soon as the game is idle, so the first fight opens with it already loaded

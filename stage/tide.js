@@ -179,7 +179,7 @@ function wake(K,me,t0,t1,o={}){const T=window.THREE,W=o.w||1,o0=me.o,view=S3.kit
    for(let i=0;i<16*k;i++){const v=y0.clone().multiplyScalar(rr(.5,3.4)).add(K.V(rr(-1.6,1.6),rr(.4,3),rr(-1.6,1.6)));drop(p.clone().addScaledVector(view,.15),v,rr(.016,.042),rr(.35,.65))}},
   crown(p,size){crownM=mk(new T.PlaneGeometry(1,1,120,9),mats.crown(),4);crownM.position.copy(p).setY(.05);crownM.material.uniforms.size.value=size;crownM.material.uniforms.seed.value=Math.random()*6;crownAt=now;
    for(let i=0;i<46;i++){const a=i*2.4,r=rr(.3,.8)*size;drop(p.clone().add(K.V(Math.cos(a)*r,.15,Math.sin(a)*r)),K.V(Math.cos(a)*rr(.6,2.2),rr(1.8,4.6),Math.sin(a)*rr(.6,2.2)),rr(.018,.05),rr(.5,.85))}}}}
-S3.tide={wake};
+S3.tide={wake,V,mat,mats,inst,BRINE,DROP_VS,DROP_FS,c01,rr};
 // compiled while the stage mounts when Tanjiro is in the fight, so the first cut never stalls a frame
 const warm0=S3.kitWarm;S3.kitWarm=s=>{const L=warm0(s),c=(s&&s.cfg)||{};return /^tanjiro/.test(c.a||'')||/^tanjiro/.test(c.b||'')?L.concat(mats.sheet(),mats.fan(),mats.drop(),mats.crown()):L};
 })();

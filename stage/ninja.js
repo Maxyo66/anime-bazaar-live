@@ -237,25 +237,19 @@ MV.kisame_sharks=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hol
 // a sheet of water, splashing out over the ground in a spreading puddle that soaks away, and the enemy drops coughing.
 MV.kisame_prison=(K,me,foe)=>{const o0=me.o,T=K.T,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K,me,2.6);
  swing(K,me,[[0,REST],[.2,{aR:-1.2,aRz:-.7,aRf:-1.2,aL:-1.2,aLz:.7,aLf:-1.2,look:-.05}],[.5,{aR:-1.25,aRz:-.75,aRf:-1.25,aL:-1.25,aLz:.75,aLf:-1.25}],[2.3,REST]],{rate:12});
- const H=(foe.h||1.8),R=H*.62,A=foe.pos.clone().setY(0),C=A.clone().setY(H*.5+.22);let cpos=null,clone=null;
+ const H=(foe.h||1.8),R=H*.76,A=foe.pos.clone().setY(0),C=A.clone().setY(H*.5+.22);let cpos=null,clone=null;
  // the water clone, arm out toward the ball (posed on Kisame for one frame to take the copy)
  K.at(.2,()=>{if(me.o!==o0)return;const b=me.b,sv=[b.aR&&b.aR.rotation.clone(),b.aRf&&b.aRf.rotation.clone()];if(b.aR){b.aR.rotation.set(-1.35,0,.15)}if(b.aRf)b.aRf.rotation.set(-.1,0,0);me.o.updateMatrixWorld(true);
   clone=ghostMesh(K,me.o,.7,0);if(b.aR)b.aR.rotation.copy(sv[0]);if(b.aRf)b.aRf.rotation.copy(sv[1]);clone.material.color&&clone.material.color.setHex(0x8ac0ff);
   const toC=side.clone();cpos=A.clone().addScaledVector(toC,-(R+.55));const d=A.clone().sub(cpos);clone.position.copy(cpos);clone.rotation.y=Math.atan2(d.x,d.z);clone.scale.y=.01;
   K.add(clone,(e)=>{clone.scale.y=Math.max(.01,ease(clamp01(e.t/.4)))*me.o.scale.y;clone.material.opacity=.7*(1-clamp01((e.t-2.0)/.35));if(e.t<.45&&Math.random()<.6){const sp=fxBox(K,.06,.06,.06,0xb8dcff,.7);sp.castShadow=false;sp.position.copy(cpos).add(K.V((Math.random()-.5)*.6,.05,(Math.random()-.5)*.6));K.add(sp,(e2)=>{sp.position.y+=.012;sp.material.opacity=.7*(1-e2.t/.35);return e2.t<.35})}return e.t<2.4})});
- // water spirals up round the enemy from the ground and closes into the ball
- K.at(.55,()=>{for(let i=0;i<3;i++){const rib=new T.Mesh(new T.TorusGeometry(1,.035,4,28,Math.PI*1.6),K.BM(0x7ab8f0,.75));rib.material.userData.own=true;rib.castShadow=false;rib.rotation.x=Math.PI/2;
-  K.add(rib,(e)=>{const k=clamp01(e.t/.35);rib.position.copy(A).setY(.1+k*H*(.4+i*.25));rib.scale.setScalar(Math.max(.05,R*(.7+.3*Math.sin(k*Math.PI))));rib.rotation.z=e.t*9+i*2;rib.material.opacity=.75*(1-k*.6);return e.t<.35})}});
+ // the ropes of water that climb round the enemy, the ball's look and the burst are in stage/tideforms.js
  let ball=null;
  K.at(.88,()=>{if(me.o!==o0)return;K.flag(foe,'hold',1.7);foe.flags.gone=foe.flags.gone||0;
   const g=K.group();g.position.copy(C);K.add(g,()=>!g.userData.done);
-  const geo=new T.IcosahedronGeometry(1,3),P0=geo.attributes.position.array.slice();const water=new T.Mesh(geo,new T.MeshLambertMaterial({color:0x3a8ad8,transparent:true,opacity:.38,depthWrite:false}));water.material.userData.own=true;water.castShadow=false;g.add(water);
-  const rim=new T.Mesh(new T.SphereGeometry(1.02,24,16),new T.MeshBasicMaterial({color:0xbfe4ff,transparent:true,opacity:.22,side:T.BackSide,depthWrite:false,blending:T.AdditiveBlending}));rim.material.userData.own=true;rim.castShadow=false;g.add(rim);
-  const hi=K.glow(.12,0xffffff,.8);hi.castShadow=false;hi.position.set(-.45,.55,.45);g.add(hi);const hi2=K.glow(.05,0xffffff,.7);hi2.castShadow=false;hi2.position.set(-.3,.7,.35);g.add(hi2);
-  const caus=[];for(let i=0;i<3;i++){const r=new T.Mesh(new T.TorusGeometry(.98,.012,3,40),K.BM(0xe8f6ff,.35));r.material.userData.own=true;r.castShadow=false;r.rotation.set(Math.random()*3,Math.random()*3,0);g.add(r);caus.push(r)}
-  ball={g,water,rim,caus};g.scale.setScalar(.05);
-  K.add(K.group(),(e)=>{const t=e.t,k=(x=>1-(1-x)*(1-x))(clamp01(t/.3));g.scale.setScalar(Math.max(.05,R*k));const pa=geo.attributes.position.array;for(let i=0;i<pa.length;i+=3){const x=P0[i],y=P0[i+1],z=P0[i+2],w=1+.035*Math.sin(x*5+t*4)+.03*Math.sin(y*6-t*5)+.025*Math.sin(z*7+t*6);pa[i]=x*w;pa[i+1]=y*w;pa[i+2]=z*w}geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();
-   caus.forEach((r,i)=>{r.rotation.x+=.01*(i+1);r.rotation.y+=.013;r.material.opacity=.25+.15*Math.sin(t*3+i)});
+  const water=S3.tide.ball(K,R);g.add(water);
+  ball={g};
+  K.add(K.group(),(e)=>{const t=e.t,k=(x=>1-(1-x)*(1-x))(clamp01(t/.3));water.userData.tick(t);
    // the enemy floats in it, struggling slowly, held just off the ground
    foe.pos.copy(A).setY(.22*k);foe.o.position.copy(foe.pos);foe.vel.set(0,0,0);const sl=Math.sin(t*2.2),s2=Math.sin(t*1.7+1);Object.assign(foe.pose,{aR:-1.2+sl*.4,aRz:.6+s2*.2,aRf:-.6,aL:-1.0-sl*.4,aLz:-.6-s2*.2,aLf:-.7,lL:-.4+s2*.3,lR:.1-s2*.3,lean:.1+sl*.06,look:.25+sl*.1,crouch:.1});
    if(Math.random()<.35){const bb=K.glow(.03+Math.random()*.03,0xffffff,.7);bb.castShadow=false;bb.position.copy(K.head(foe)).add(K.V((Math.random()-.5)*.1,-.05,(Math.random()-.5)*.1));K.add(bb,(e2)=>{bb.position.y+=.012;bb.position.x+=Math.sin(e2.t*12)*.003;bb.material.opacity=.7*(1-e2.t/.8);return e2.t<.8&&bb.position.y<C.y+R*.95})}
@@ -263,10 +257,6 @@ MV.kisame_prison=(K,me,foe)=>{const o0=me.o,T=K.T,f=fwd(K,me),side=K.V(-f.z,0,f.
    return t<1.55&&!g.userData.done})});
  // released: the ball slumps and pours down, splashing out over the ground; the enemy drops onto hands and knees
  K.at(2.45,()=>{if(!ball)return;ball.g.userData.done=1;K.knock(foe,.15,.02);
-  const sheet=new T.Mesh(new T.CylinderGeometry(1,1,1,20,1,true),K.BM(0x5aa0e8,.5));sheet.material.userData.own=true;sheet.material.side=T.DoubleSide;sheet.castShadow=false;K.add(sheet,(e)=>{const k=clamp01(e.t/.3);sheet.position.copy(A).setY(Math.max(.05,(C.y)*(1-k))*.5+.02);sheet.scale.set(R*(1+k*.8),Math.max(.02,C.y*(1-k)+.04),R*(1+k*.8));sheet.material.opacity=.5*(1-k*.7);return k<1});
-  const pud=new T.Mesh(new T.CircleGeometry(1,28),K.BM(0x2a6ab8,.55));pud.material.userData.own=true;pud.rotation.x=-Math.PI/2;pud.castShadow=false;K.add(pud,(e)=>{pud.position.copy(A).setY(.025);pud.scale.setScalar(Math.max(.05,R*2.2*(x=>1-(1-x)*(1-x))(clamp01(e.t/.4))));pud.material.opacity=.55*(1-clamp01((e.t-.8)/1.6));return e.t<2.4});
-  for(let j=0;j<30;j++){const d=fxBox(K,.06+Math.random()*.05,.06,.06,0xc8e4ff,.85);d.castShadow=false;const a=Math.random()*6.28,rr=R*(.6+Math.random()*.5);d.position.copy(A).add(K.V(Math.cos(a)*rr,.1+Math.random()*C.y,Math.sin(a)*rr));const v=K.V(Math.cos(a)*(1+Math.random()*1.5),Math.random()*2,Math.sin(a)*(1+Math.random()*1.5));K.add(d,(e2,dt)=>{v.y-=8*dt;d.position.addScaledVector(v,dt);d.material.opacity=.85*(1-e2.t/.7);return e2.t<.7&&d.position.y>.03})}
-  for(let i=0;i<3;i++)K.at(i*.12,()=>K.flatRing(A.clone().setY(.04),0xd8ecff,R*(1.2+i*.6),.18,.7));
   K.pose(foe,{crouch:.55,lean:.55,look:-.3,aR:-.9,aRz:.2,aRf:-.3,aL:-.9,aLz:-.2,aLf:-.3,lL:-1.1,lR:.4},.6)});
  return .9};
 

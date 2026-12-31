@@ -532,15 +532,11 @@ MV.severing=(K,me,foe)=>{const home=me.pos.clone(),spot=spotBy(K,me,foe,1.0,-.1)
 // swells bigger with every turn, then the water dragon lunges and crashes down on the enemy.
 function waterHead(K){const h=K.group(fxBox(K,.36,.24,.42,WATER,.95),fxBox(K,.3,.08,.34,WATER2,.95),fxBox(K,.06,.06,.03,0xffffff,1),fxBox(K,.06,.06,.03,0xffffff,1),fxBox(K,.08,.24,.08,FOAM,1),fxBox(K,.08,.24,.08,FOAM,1),fxBox(K,.32,.06,.3,WATER2,.9));
  h.children[1].position.set(0,-.1,.08);h.children[2].position.set(-.1,.08,.2);h.children[3].position.set(.1,.08,.2);h.children[4].position.set(-.12,.2,-.12);h.children[4].rotation.x=-.6;h.children[5].position.set(.12,.2,-.12);h.children[5].rotation.x=-.6;h.children[6].position.set(0,-.18,.1);return h}
-MV.constant_flux=(K,me,foe)=>{const tw=K.toward(me),c=me.pos.clone(),o0=me.o,rf=me.face;me.flags.hold=K.now()+2;const pts=[];
- for(let i=0;i<=60;i++){const k=i/60,a=k*Math.PI*5,R=.7+k*.9;pts.push(c.clone().add(K.V(Math.sin(a)*R,.6+k*1.2,Math.cos(a)*R)))}
- const foeC=K.chest(foe);for(let i=1;i<=12;i++)pts.push(pts[60].clone().lerp(foeC,i/12).add(K.V(0,Math.sin(i/12*Math.PI)*.8,0)));
- const rb=ribbon(K,pts,{r:.17,seg:110});const scl=pts.map((p,i)=>i);const head=waterHead(K);swing(K,me,[[0,{crouch:.15,aL:-1.3,aLz:-1.0,aLf:-.1}],[.95,{crouch:.15,aL:-1.3,aLz:-1.0}],[1.05,{crouch:.05,lean:-.1}],[1.18,{crouch:.25,lean:.35}],[1.45,{crouch:.1,lean:.1}]],{hold:.05});
+MV.constant_flux=(K,me,foe)=>{const tw=K.toward(me),c=me.pos.clone(),o0=me.o,rf=me.face;me.flags.hold=K.now()+2; // the water (the dragon) is P.constant_flux in tideforms.js
+ swing(K,me,[[0,{crouch:.15,aL:-1.3,aLz:-1.0,aLf:-.1}],[.95,{crouch:.15,aL:-1.3,aLz:-1.0}],[1.05,{crouch:.05,lean:-.1}],[1.18,{crouch:.25,lean:.35}],[1.45,{crouch:.1,lean:.1}]],{hold:.05});
  S3.sword.cut(K,me,[[0,{h:[.8,.25,.3],d:[.9,.05,.4]}],[.95,{h:[.8,.25,.3],d:[.9,.05,.4]}],[1.05,{h:[.03,.74,-.05],d:[0,.15,-1],two:1}],[1.18,{h:[.03,.1,1],d:[0,-.3,1],two:1,ease:'snap'}],[1.45,{h:[.1,-.1,.8],d:[0,-.35,.9],two:1}]],{blend:.1});
- K.add(rb,(e)=>{const k=clamp01(e.t/1.2);rb.grow(clamp01((e.t-.7)/.6),k);const s=1+k*1.2;const hp=rb.curve.getPoint(k),hn=rb.curve.getPoint(Math.min(1,k+.01));head.position.copy(hp);head.lookAt(hn);head.scale.setScalar(1+k*1.6);
-  if(me.o===o0&&e.t<.95)me.o.rotation.y=rf+e.t/.95*Math.PI*6;else if(me.o===o0)me.o.rotation.y=rf;if(Math.random()<.6)spray(K,hp,Math.random()<.5?FOAM:WATER2);return e.t<1.9});
- K.add(head,(e)=>e.t<1.2);
- K.at(1.15,()=>{K.impact(.16,2.6);K.knock(foe,2,.7);splash(K,foeC,18,1.4);K.dust(foe.pos,6,.25,0x6a8ab0)});return 1.15};
+ K.add(K.group(),e=>{if(me.o===o0)me.o.rotation.y=e.t<.95?rf+e.t/.95*Math.PI*6:rf;return e.t<1.9});
+ K.at(1.15,()=>{K.impact(.16,2.6);K.knock(foe,2,.7)});return 1.15};
 // Demon Slayer Mark (it grows out of the scar on his forehead when he pushes past his limits; his blade turns crimson):
 // he staggers, grits his teeth and straightens - the scar spreads into a flame-shaped mark across his forehead, heat
 // shimmers round him and the black blade turns crimson red.
@@ -553,15 +549,13 @@ MV.slayer_mark=(K,me)=>{const b=me.b,o0=me.o;hold(K,me,{lean:.3,look:-.35,crouch
 // Giyu steps up beside Tanjiro with his blade lowered and the ground under him turns to perfectly still water; the
 // demon's attacks fly in and are cut apart the moment they cross its edge - then Giyu flows forward and cuts.
 MV.giyu=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.0,.6),ent=spot.clone().add(K.V(2.6,0,tw*.4));const n=spawn(K,'giyu',ent,tw);const b=n.b;enterRun(K,n,ent,spot,0,.4);
- K.at(.42,()=>{face(n,foe.pos);const disc=new K.T.Mesh(new K.T.CircleGeometry(1.7,40),K.BM(0x7ab8f0,.45));disc.rotation.x=-Math.PI/2;const rim=new K.T.Mesh(new K.T.RingGeometry(1.62,1.72,40),K.BM(0xffffff,.85));rim.rotation.x=-Math.PI/2;
-  const dg=K.group(disc,rim);dg.position.copy(spot).setY(.1);dg.scale.setScalar(.01);K.add(dg,(e)=>{dg.scale.setScalar(Math.max(.01,Math.min(1,e.t/.3))*(e.t>1?Math.max(.01,1-(e.t-1)/.3):1));return e.t<1.3})});
+ K.at(.42,()=>face(n,foe.pos));
  for(let i=0;i<4;i++)K.at(.55+i*.14,()=>{const from=K.chest(foe).add(K.V((Math.random()-.5)*.8,(Math.random()-.5)*.4,0)),to=spot.clone().add(K.V((Math.random()-.5)*.4,1,0));const dir=to.clone().sub(from).normalize(),cut=to.clone().sub(dir.clone().multiplyScalar(1.7));
   const w=K.T&&new K.T.Mesh(new K.T.TorusGeometry(.25,.05,4,16),K.BM(0xd8f0ff,.9));w.castShadow=false;w.position.copy(from);w.lookAt(to);K.add(w,(e)=>{const k=Math.min(1,e.t/.22);w.position.lerpVectors(from,cut,k);if(k>=1){for(let j=0;j<4;j++){const s=fxBox(K,.06,.06,.06,0xd8f0ff,.9);const v=K.V((Math.random()-.5)*2,Math.random()*1.5,(Math.random()-.5)*2);s.position.copy(cut);K.add(s,(e2,dt)=>{s.position.addScaledVector(v,dt);return e2.t<.25})}
    const sl=fxBox(K,.04,.04,.6,0xffffff,.95);sl.position.copy(cut);sl.lookAt(cut.clone().add(K.V(1,1,0)));K.add(sl,(e2)=>{sl.material.opacity=.95*(1-e2.t/.15);return e2.t<.15});return false}return true})});
  K.at(.42,()=>S3.sword.cut(K,n,[[0,{h:[.35,-.3,.35],d:[.2,-.45,.9]}],[.62,{h:[.36,-.3,.34],d:[.2,-.45,.9]}],[.72,{h:[.55,.15,.1],d:[.9,.1,-.4],twist:.4}],[.79,{h:[.4,.15,.65],d:[.75,0,.65],ease:'in'}],[.83,{h:[-.1,.15,.95],d:[-.85,0,.5],twist:-.5,lean:.3,ease:'snap'}],[.93,{h:[-.5,.1,.45],d:[-.9,0,-.3],ease:'out'}],[1.1,{h:[.3,-.3,.35],d:[.2,-.5,.85],twist:0,lean:0}]],{friend:true,blend:.1}));
- const hitAt=spotBy(K,me,foe,.9,.25);K.at(1.15,()=>{K.add(K.group(),(e)=>{n.o.position.lerpVectors(spot,hitAt,ease(Math.min(1,e.t/.12)));return e.t<.12});
-  stroke(K,arc(K,me,hitAt.clone().add(K.V(0,1,0)),.9,-1.4,1.4,'h',20),{r:.1},.12,.45)});
- K.at(1.25,()=>{K.impact(.1,1.6);K.knock(foe,1.2,.3);splash(K,K.chest(foe),10)});K.at(1.55,()=>{n.pose.aR=0});S3.ex(K,n,me,1.6,'walk',{speed:3.2,legs:.6});return 1.25};
+ const hitAt=spotBy(K,me,foe,.9,.25);K.at(1.15,()=>{K.add(K.group(),(e)=>{n.o.position.lerpVectors(spot,hitAt,ease(Math.min(1,e.t/.12)));return e.t<.12})});
+ K.at(1.25,()=>{K.impact(.1,1.6);K.knock(foe,1.2,.3)});K.at(1.55,()=>{n.pose.aR=0});S3.ex(K,n,me,1.6,'walk',{speed:3.2,legs:.6});return 1.25};
 // Kyojuro Rengoku: Flame Breathing, Fifth Form: Flame Tiger: Rengoku strides up, raises his sword high in both hands
 // and swings - a huge tiger made of fire bounds out of the stroke, jaws open, and pounces on the enemy.
 function flameTiger(K){const T=K.T,g=K.group(),parts={},geo=new T.IcosahedronGeometry(1,1);
@@ -630,8 +624,7 @@ MV.water_wheel=(K,me,foe)=>{const home=me.pos.clone(),tw=K.toward(me),spot=spotB
  S3.sword.cut(K,me,[[0,{h:[.2,-.2,.4],d:[0,-.35,.9]}],[.18,{h:[.2,-.2,.4],d:[0,-.35,.9]}],[.28,{h:[.03,.45,.8],d:[0,.45,.9]}],[.66,{h:[.03,.45,.8],d:[0,.45,.9]}],[.78,{h:[.03,.05,.95],d:[0,-.35,.95],ease:'out'}],[1.0,{h:[.15,-.15,.7],d:[0,-.3,.95]}]],{two:1,blend:.1});
  K.at(.18,()=>{me.vel.y=4.6;me.flags.flip=1;K.add(K.group(),(e)=>{const k=ease(Math.min(1,e.t/.42));me.pos.x=lerp(home.x,spot.x,k);me.pos.z=lerp(home.z,spot.z,k);
   if(me.o===o0){const f=clamp01((e.t-.06)/.5);me.o.rotation.x=f*f*(3-2*f)*Math.PI*2*tw}if(e.t>=.6){if(me.o===o0)me.o.rotation.x=0;delete me.flags.flip;return false}return true})});
- trail(K,me,.26,.74,{r:.2,life:.4,at:.7,follow:1});
- K.at(.58,()=>{K.impact(.1,1.8);K.knock(foe,1.3,.4);splash(K,K.chest(foe),14)});K.hop(me,home,1.05);return .58};
+ K.at(.58,()=>{K.impact(.1,1.8);K.knock(foe,1.3,.4)});K.hop(me,home,1.05);return .58};
 // Water Breathing, Fourth Form: Striking Tide (wiki: multiple consecutive slashes with a twisting, flowing body
 // motion): he flows in and out round the enemy, twisting his whole body into each of four slashes from a new angle, a
 // wave curling off every one.

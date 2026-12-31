@@ -67,9 +67,7 @@ MV.garou_fist=(K,me,foe)=>{const f=fwd(K,me),home=me.pos.clone();hold(K,me,1.6);
   [.42,{aR:-1.45,aRz:.35,aRf:-.35,aL:-.75,aLz:-.55,aLf:-1.05,twist:.3,crouch:.2}],[.52,{aR:-.9,aRz:.6,aRf:-.9,aL:-1.3,aLz:.2,aLf:-.6,twist:.45,crouch:.22}],
   [.62,{aR:-.9,aRz:.5,aRf:-1.0,aL:-1.6,aLz:-.05,aLf:-.05,twist:-.45,lean:.22,crouch:.16},'out'],[.76,{aR:-1.62,aRz:.05,aRf:0,aL:-.8,aLz:.6,aLf:-1.1,twist:.5,lean:.25,crouch:.14},'out'],
   [1.0,{aR:-1.2,aRz:.4,aRf:-.6,aL:-1.0,aLz:-.5,aLf:-.8,crouch:.12,twist:0}],[1.25,REST]],{hold:.05,rate:26});
- flow(K,me,'aR',.06,.95);flow(K,me,'aL',.06,.95);
- for(const [t,last] of [[.62,0],[.76,1]])K.at(t,()=>{const p=K.chest(foe).addScaledVector(f,-.15);for(let i=0;i<14;i++){const s=fxBox(K,.08,.08,.08,i%2?0xbfe8ff:0xffffff,.8);const v=f.clone().multiplyScalar(1.5+Math.random()*2).add(K.V((Math.random()-.5)*2.4,Math.random()*1.8,(Math.random()-.5)*2.4));s.position.copy(p);
-   K.add(s,(e,dt)=>{v.y-=7*dt;s.position.addScaledVector(v,dt);s.material.opacity=.8*(1-e.t/.45);return e.t<.45})}K.ring(p,0xd8f2ff,.7,.25,.7);K.impact(last?.14:.07,last?2.6:1.5);K.knock(foe,last?1.3:.25,last?.3:.04,last?.25:0)});
+ for(const [t,last] of [[.62,0],[.76,1]])K.at(t,()=>{K.impact(last?.14:.07,last?2.6:1.5);K.knock(foe,last?1.3:.25,last?.3:.04,last?.25:0)});
  return .62};
 // Martial Arts Adaptation (the card: Garou catching a fist bare-handed): he flows through the stances he has stolen -
 // Bang's open water-stream guard, Bomb's raised whirlwind arms, the rock-smashing fist chambered low - each one
