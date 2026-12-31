@@ -690,7 +690,7 @@ function sepStep(s,went){const A=s.f.a,B=s.f.b;if(!A||!B||!A.o||!B.o)return;cons
   const tn=torsoW(n,u.b,hn,_tsN),tf=torsoW(F.o,F.b,hf,_tsA);if(tn&&tf){const ex=tn.x-tf.x,ez=tn.z-tf.z,e=Math.hypot(ex,ez),Rt=.34*(hn+hf)/3.6;if(e<Rt&&e>1e-4){n.position.x+=ex*(Rt-e)/e;n.position.z+=ez*(Rt-e)/e}}}}}
 function step(dt){const s=st;s.t+=dt;if(S3.touchUndo)S3.touchUndo();if(S3.clipUndo)S3.clipUndo();if(S3.walkUndo)S3.walkUndo();if(!s.rm)for(const a of s.AMB)a(s.t,dt);
  if(s.lamps){const L=s.lamps[0].k>=(s.lamps[1].k||0)?s.lamps[0]:s.lamps[1];if(!s.hemiBase)s.hemiBase=s.hemi.color.clone();const k=(L.k||0)*.45;if(k>0||s.hemiTinted){s.hemi.color.copy(s.hemiBase);if(k>0)s.hemi.color.lerp(L.c,k);s.hemiTinted=k>0}}
- for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);s.rd=t.rd||1;try{t.fn()}catch(e){console.warn('stage timer',e)}s.rd=1}
+ for(let i=s.timers.length-1;i>=0;i--)if(s.t>=s.timers[i].at){const t=s.timers[i];s.timers.splice(i,1);s.rd=t.rd||1;s.mv=t.mv;try{t.fn()}catch(e){console.warn('stage timer',e)}s.rd=1;s.mv=null}
  for(const k of ['a','b'])fighterStep(s.f[k],dt);
  lookStep(s,dt);
  for(let i=s.FX.length-1;i>=0;i--){const e=s.FX[i];e.t+=dt;e.dt=dt;let keep=false;if(e.sc){e.o.scale.copy(e.b);s.rd=e.sc}try{keep=e.upd(e,dt)!==false}catch(err){console.warn('stage fx',err)}if(e.sc){s.rd=1;e.b.copy(e.o.scale);e.o.scale.multiplyScalar(e.sc)}if(!keep){s.fxRoot.remove(e.o);disposeTree(e.o);s.FX.splice(i,1);if(e.pt)s.pN--}}
@@ -1054,7 +1054,7 @@ function makeK(s){const T=s.T;const K={T,s};
  K.add=(o,upd)=>{let pt=false;if(o.isMesh&&!o.isInstancedMesh&&o.material&&o.material.transparent&&o.geometry){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();pt=g.boundingSphere.radius<.35}
   if(pt&&s.pN>=PBUD){disposeTree(o);return o}
   if(pt)s.pN=(s.pN||0)+1;s.fxRoot.add(o);const sc=s.rd>1&&!(o.userData&&o.userData.fighter)?s.rd:0;s.FX.push({o,upd,t:0,pt,sc,b:sc?o.scale.clone():null});if(sc)o.scale.multiplyScalar(sc);return o};
- K.at=(d,fn)=>{s.timers.push({at:s.t+d,fn,rd:s.rd})};K.hop=(f,to,t0=0,d,h)=>K.at(t0,()=>{if(!f.flags.gone)S3.hopTo(f,to||f.home,d,h)});
+ K.at=(d,fn)=>{s.timers.push({at:s.t+d,fn,rd:s.rd,mv:s.mv})};K.hop=(f,to,t0=0,d,h)=>K.at(t0,()=>{if(!f.flags.gone)S3.hopTo(f,to||f.home,d,h)});
  K.now=()=>s.t;
  // hit-pause and shake: at 2x/4x hits come several times as often, and a full freeze on each one made the stage stop and
  // rush (frozen ~40% of the time at 4x = the stutter): there a hit-pause is shorter, never comes back within .45 s of the
@@ -1217,7 +1217,7 @@ function runMove(mv,me,foe,o,id,rec){const s=st,md=(S3.meta[id]||{}).d||0;
  // in a few frames, which read as teleporting back and forth - the owner 12-14, Shinra vs Ichigo)
  else if(me.pos.y<.05&&Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)>.3){const hd=Math.min(.42,Math.max(.22,.14+Math.hypot(me.pos.x-me.home.x,me.pos.z-me.home.z)*.045));S3.hopTo(me,me.home,hd);claim(hd+.01);s.K.at(hd+.01,()=>{if(st===s)runMove(mv,me,foe,o,id,rec)});return hd+.01+md}
  {const mt=S3.meta[id],m0=typeof mt==='function'?null:mt;if(!m0||m0.k!=='quick')me.act={id,at:s.t,land:s.t+md,end:s.t+Math.max(md+.3,((m0&&m0.len)||1.4)*.8)}} // TURNS-1219
- if(S3.touchRun)S3.touchRun(st,me,foe,id);if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];if(S3.pictured&&S3.pictured[id])try{S3.pictured[id](st.K,me,foe,typeof d==='number'?d:0,o)}catch(e){console.warn('stage picture',id,e)}startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);starts(s,me,id,rec,typeof d==='number'?d:0);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);starts(s,me,id,rec,0);return 0}finally{s.rd=1}}
+ if(S3.touchRun)S3.touchRun(st,me,foe,id);if(S3.CLOSE[id])cardPush(s,me,foe,id);s.rd=S3.READ[id]||1;s.mv=me.mvId=id;me.mvT=s.t||1;try{const d=mv(st.K,me,foe,o),def=S3.meta[id];if(S3.pictured&&S3.pictured[id])try{S3.pictured[id](st.K,me,foe,typeof d==='number'?d:0,o)}catch(e){console.warn('stage picture',id,e)}startStageWeaponView(s,me,id,typeof def==='function'?{len:Math.max(1.4,(me.busy||0)-s.t)}:def);starts(s,me,id,rec,typeof d==='number'?d:0);return typeof d==='number'?d:0}catch(e){console.warn('stage move',id,e);starts(s,me,id,rec,0);return 0}finally{s.rd=1;s.mv=null}}
 // SHORTCAST-1220 (the owner 12-20 wants every card to cast, in order; a 2x/4x fight fires cards faster than full animations
 // can be acted out one at a time): at 2x/4x a card that would have to wait its turn plays a short cast instead of
 // queueing (or, before, being skipped): the caster throws a quick gesture and a bolt in the card's colour hits the foe
@@ -1368,7 +1368,7 @@ S3.win=function(key){if(!st||(key!=='a'&&key!=='b'))return;if(st.closeEnd)st.clo
  const fin=(isCal&&(FC[mb+'>'+fb]||FC[mb]))||S3.finish[mb+'>'+fb]||S3.finish[me.fig]||S3.finish[mb];
  // the finisher is framed for the standard view: ease the camera back to it and lock dragging until the stage is torn down
  if(fin){s.finLock=1;{const v=S3.view,y0=v.yaw,p0=v.pitch;K.add(K.group(),e=>{const q=Math.min(1,e.t/.35),k=q*q*(3-2*q);v.yaw=y0+(VIEW0.yaw-y0)*k;v.pitch=p0+(VIEW0.pitch-p0)*k;if(!s.space)aimCam(s);return q<1})}
-  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;if(S3.touchRun)S3.touchRun(s,me,foe,'win:'+me.fig);try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len>0&&S3.FINPUSH[me.fig]||len>0&&S3.FINPUSH[mb])finPush(s,K,me,foe,S3.FINPUSH[me.fig]||S3.FINPUSH[mb],len);if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
+  K.at(wait+.1,()=>{if(st!==s)return;let len=0;me.busy=0;me.won=true;if(S3.touchRun)S3.touchRun(s,me,foe,'win:'+me.fig);s.mv='win:'+me.fig;try{len=fin(K,me,foe)||0}catch(e){console.warn('stage finisher',e);len=-1}if(len>0&&S3.FINPUSH[me.fig]||len>0&&S3.FINPUSH[mb])finPush(s,K,me,foe,S3.FINPUSH[me.fig]||S3.FINPUSH[mb],len);if(len<0){foe.flags.gone=1;foe.vel.set(0,8,-K.toward(foe)*6);len=.4}
    K.at(len,()=>{if(st!==s||s.space)return;winPose(s,K,me,foe)})});return}
  K.at(wait+.1,()=>{if(st!==s)return;foe.flags.gone=1;const d=-K.toward(foe);
   // fling along the screen (camera right) toward the loser's own side, so the flight always reads on screen whatever the view angle

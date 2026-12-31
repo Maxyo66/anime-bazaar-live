@@ -876,7 +876,7 @@ MV.headless_march=(K,me,foe)=>{const o0=me.o;hold(K,me,2.4);const d=foe.pos.clon
 // ring; they raise their swords together and drive them in at once; when they draw back, the enemy drops, and the
 // knights turn and march back into line behind the first, in step
 FIN.headless=(K,me,foe)=>{me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'hold',6);const C=foe.pos.clone().setY(0);const ring=[];
- for(let i=0;i<6;i++){const a=i/6*6.28+.5;const to=C.clone().add(K.V(Math.cos(a)*1.05,0,Math.sin(a)*1.05)),from=C.clone().add(K.V(Math.cos(a)*3.6,0,Math.sin(a)*3.6));K.at(i*.08,()=>{const n=knight(K,me,from);enterRun(K,n,from,to,0,.9);ring.push(n);K.at(.95,()=>{if(n.o.parent)face(n,C)})})}
+ for(let i=0;i<6;i++){const a=i/6*6.28+.5;const R=1.05+S3.far(K),to=C.clone().add(K.V(Math.cos(a)*R,0,Math.sin(a)*R)),from=C.clone().add(K.V(Math.cos(a)*3.6,0,Math.sin(a)*3.6));K.at(i*.08,()=>{const n=knight(K,me,from);enterRun(K,n,from,to,0,.9);ring.push(n);K.at(.95,()=>{if(n.o.parent)face(n,C)})})}
  K.pose(foe,{crouch:.2,lean:-.1,look:.2,aR:-1.0,aRz:.5,aL:-1.0,aLz:-.5},.5);
  K.at(1.6,()=>{for(const n of ring)if(n.o.parent)n.pose={aR:-2.4,aRz:.1,aRf:-1.4,aL:-2.3,aLf:-1.4,lean:-.1}});K.at(1.6,()=>K.pose(me,{aR:-2.4,aRf:-1.4,aL:-2.3,aLf:-1.4},.3));
  K.at(2.1,()=>{for(const n of ring)if(n.o.parent)n.pose={aR:-1.55,aRz:0,aRf:-1.5,aL:-1.5,aLf:-1.5,lean:.35,crouch:.15,lR:-.5};K.impact(.16,3);const c=K.chest(foe);for(let i=0;i<4;i++)spray(K,c,0x8a1020,1.5);K.ring(c,0xe8e8f4,.8,.2,.3);K.pose(foe,{crouch:.1,lean:0,look:-.4,aR:-.4,aRz:.9,aL:-.4,aLz:-.9},.08)});
@@ -952,7 +952,7 @@ MV.lab5_seal=(K,me,foe)=>{const o0=me.o;hold(K,me,2.2);const b=me.b;const T=K.T;
 // and turns to watch it roll away: the headless body keeps fighting and cuts them down from behind (the brothers' trick),
 // then Barry lurches in for one giggling chop; the helm is set back on the neck
 FIN.slicer=(K,me,foe)=>{const b=me.b;me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'hold',6);const C=foe.pos.clone().setY(0),d=C.clone().sub(me.pos).setY(0).normalize(),sd=K.V(d.z,0,-d.x);
- K.at(.02,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(d,-1.2);K.add(K.group(),(e)=>{const k=clamp01(e.t/.25);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);return k<1})});
+ K.at(.02,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(d,-1.2-S3.far(K));K.add(K.group(),(e)=>{const k=clamp01(e.t/.25);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);return k<1})});
  K.pose(me,{aR:-2.6,aRz:.4,aRf:-.3,twist:-.3},.2);K.at(.4,()=>{K.pose(me,{aR:-1.2,aRz:-.4,aRf:-.1,twist:.4,lean:.2},.06);K.pose(foe,{aR:-2.0,aRz:.4,aRf:-1.4,aL:-2.0,aLz:-.4,aLf:-1.4,crouch:.15},.06);K.impact(.06,1.3);K.ring(K.chest(foe).add(K.V(0,.25,0)),0xffe0a0,.3,.1,.14)});
  // the counter knocks the helm off; it flies and rolls away and the enemy's head turns after it
  const helm=K.group();K.at(.75,()=>{K.pose(foe,{aR:-2.6,aRz:-.2,aRf:-.2,twist:.4,lean:.15},.08);K.impact(.08,1.6);if(!b.helmG)return;me.o.updateMatrixWorld(true);const p=b.helmG.getWorldPosition(K.V());const s=me.o.scale.x*1.0;b.helmG.visible=false;
@@ -960,7 +960,7 @@ FIN.slicer=(K,me,foe)=>{const b=me.b;me.flags.hold=K.now()+6;foe.flags.fin=1;K.f
   K.add(helm,(e,dt)=>{if(rest)return !helm.userData.gone;if(!land){v.y-=9.8*dt;helm.position.addScaledVector(v,dt);helm.rotation.x+=dt*7;if(helm.position.y<=.18*s){helm.position.y=.18*s;land=1;v.y=0}}else{helm.position.addScaledVector(v,dt);v.multiplyScalar(Math.pow(.15,dt));helm.rotation.z-=dt*v.length()*3;if(v.length()<.05)rest=1}return true})});
  K.at(1.1,()=>K.pose(foe,{aR:-.4,aL:-.4,twist:.9,look:.1,lean:0,crouch:0},.25));
  // the headless body moves anyway: steps round and cuts the enemy down from behind
- K.at(1.6,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(sd,-.4).addScaledVector(d,.9);K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);me.o.rotation.y=Math.atan2(C.x-me.pos.x,C.z-me.pos.z);return k<1});K.pose(me,{aR:-2.7,aRz:.5,aRf:-.3,twist:-.4},.2)});
+ K.at(1.6,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(sd,-.4).addScaledVector(d,.9+S3.far(K));K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);me.o.rotation.y=Math.atan2(C.x-me.pos.x,C.z-me.pos.z);return k<1});K.pose(me,{aR:-2.7,aRz:.5,aRf:-.3,twist:-.4},.2)});
  K.at(2.05,()=>{K.pose(me,{aR:-.9,aRz:-.6,aRf:-.1,twist:.5,lean:.3,crouch:.2},.06);const c=K.chest(foe);K.impact(.14,2.8);for(let i=0;i<3;i++)spray(K,c,0x9a1020,1.4);slash(K,c,-.7,0xf0f0f8,1.4);K.pose(foe,{lean:-.4,look:.4,aR:-.8,aRz:.8,aL:-.8,aLz:-.8,twist:0,crouch:.2},.1)});
  // Barry comes in for one more chop as they sag
  let n=null;K.at(2.1,()=>{const to=C.clone().addScaledVector(d,.36).addScaledVector(sd,.8),from=/* TOUCH-1225: beside them, clear of where they fall */to.clone().addScaledVector(sd,2.6);n=spawn(K,'barry',from,K.toward(me));n.full=true;n.pose={...REST};enterRun(K,n,from,to,0,.4)});
@@ -1487,7 +1487,7 @@ function ckOut(K,fig,from,to,face,t0,dur){const n=spawn(K,fig,from,face);n.full=
 // Castle Knight Blade: a knight strides out of the dark between the pillars, raises the longsword in both hands and
 // brings it down in one heavy chop, then backhands across
 MV.knight_blade=(K,me,foe)=>{const o0=me.o;hold(K,me,1.8);const d=foe.pos.clone().sub(me.pos).setY(0).normalize(),sd=K.V(d.z,0,-d.x);
- const to=foe.pos.clone().setY(0).addScaledVector(d,-1.25).addScaledVector(sd,.2),from=to.clone().addScaledVector(d,-1.6).addScaledVector(sd,1.2);const n=ckOut(K,'cknight',from,to,K.toward(foe),0,.4);
+ const to=foe.pos.clone().setY(0).addScaledVector(d,-1.25-S3.far(K)).addScaledVector(sd,.2),from=to.clone().addScaledVector(d,-1.6).addScaledVector(sd,1.2);const n=ckOut(K,'cknight',from,to,K.toward(foe),0,.4);
  K.add(K.group(),(e)=>{if(!n.o.parent)return false;if(e.t>.4)face(n,foe.pos);n.pose=e.t<.45?{aR:-.3,aRf:-.5}:e.t<.62?{aR:-2.9,aRz:.1,aRf:-.3,aL:-2.7,aLz:-.2,aLf:-.6,lean:-.1}:e.t<.8?{aR:-.9,aRz:0,aRf:-.1,aL:-.9,aLf:-.4,lean:.4,crouch:.2}:e.t<.95?{aR:-1.2,aRz:.9,aRf:-.2,twist:.6,lean:.2}:e.t<1.1?{aR:-1.3,aRz:-.8,aRf:-.1,twist:-.6,lean:.3}:{aR:-.3,aRf:-.5};if(e.t>1.7){n.o.parent.remove(n.o);n.gone=1;return false}return true});
  K.at(.72,()=>{const c=K.chest(foe);K.impact(.1,2.2);spray(K,c,0x9a1020,1);slash(K,c,1.3,0xd8e0f0,1.1);K.knock(foe,.2,0)});K.at(1.03,()=>{const c=K.chest(foe);K.impact(.06,1.4);slash(K,c,0,0xd8e0f0,1.0);K.knock(foe,.1,0)});return .72};
 // Castle Knight Guard: two shield knights step in front and lock their kite shields edge to edge, swords held over the
@@ -1506,20 +1506,20 @@ MV.knight_horn=(K,me,foe)=>{const o0=me.o;hold(K,me,2.0);const d=foe.pos.clone()
 // Castle Knight Onslaught: a lancer levels the lance and charges across the hall, armour clanking; the point drives
 // into the enemy and the charge shoves them back across the floor
 MV.knight_lance=(K,me,foe)=>{const o0=me.o;hold(K,me,1.8);const d=foe.pos.clone().sub(me.pos).setY(0).normalize(),sd=K.V(d.z,0,-d.x);
- const from=me.pos.clone().setY(0).addScaledVector(sd,.9).addScaledVector(d,-.5),hit=foe.pos.clone().setY(0).addScaledVector(d,-1.5);const n=spawn(K,'cknight_l',from,K.toward(foe));n.full=true;n.pose={aR:-1.4,aRf:-.2,crouch:.25,lean:.35};
+ const from=me.pos.clone().setY(0).addScaledVector(sd,.9).addScaledVector(d,-.5),hit=foe.pos.clone().setY(0).addScaledVector(d,-1.5-S3.far(K));const n=spawn(K,'cknight_l',from,K.toward(foe));n.full=true;n.pose={aR:-1.4,aRf:-.2,crouch:.25,lean:.35};
  K.add(K.group(),(e)=>{if(!n.o.parent)return false;face(n,foe.pos);const k=clamp01((e.t-.15)/.45),push=clamp01((e.t-.6)/.3);n.o.position.lerpVectors(from,hit,ease(k)).addScaledVector(d,.6*push);const w=Math.sin(e.t*22)*.6*(k<1?1:0);n.pose={aR:-1.45,aRf:-.15,crouch:.25,lean:.4,lL:w,lR:-w};if(e.t>1.6){n.o.parent.remove(n.o);n.gone=1;return false}return true});
  K.at(.6,()=>{const c=K.chest(foe);K.impact(.12,2.4);spray(K,c,0x9a1020,1.2);const a=foe.pos.clone(),to=foe.pos.clone().addScaledVector(d,.6);K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);foe.pos.lerpVectors(a,to,ease(k));foe.vel.set(0,0,0);if(Math.random()<.4)K.dust(foe.pos.clone().setY(.05),1,.15,0x6a6470,.4);return k<1});K.pose(foe,{lean:-.4,crouch:.2,look:.3,aR:-.8,aRz:.5},.1)});return .6};
 // KO finisher (the Knights win): the horn sounds; two lancers come out of the dark on either side and run the hero
 // through from both flanks, lifting them on the lance points; the captain steps in under them with a rising cut, the
 // lances pull free and the hero drops; the knights stand back in a line, swords grounded
-FIN.cknight=(K,me,foe)=>{me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'hold',6);const C=foe.pos.clone().setY(0);const d=C.clone().sub(me.pos).setY(0).normalize(),sd=K.V(d.z,0,-d.x);
+FIN.cknight=(K,me,foe)=>{me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'hold',6);const C=foe.pos.clone().setY(0);const far=S3.far(K),d=C.clone().sub(me.pos).setY(0).normalize(),sd=K.V(d.z,0,-d.x);
  K.pose(me,{aR:-2.6,aRf:-.2,aRz:.2,look:-.1},.3);
- const L=[-1,1].map(s=>{const from=C.clone().addScaledVector(sd,s*3.2).addScaledVector(d,-.3),hit=C.clone().addScaledVector(sd,s*1.75);const n=spawn(K,'cknight_l',from,0);n.full=true;
-  K.add(K.group(),(e)=>{if(!n.o.parent)return false;face(n,C);const k=clamp01((e.t-.35)/.5),lift=clamp01((e.t-.95)/.3),out=clamp01((e.t-2.0)/.3);n.o.position.lerpVectors(from,hit,ease(k)).addScaledVector(sd,s*.6*out);const w=Math.sin(e.t*22)*.6*(k<1?1:0);n.pose={aR:-1.45-.5*lift*(1-out),aRf:-.15,crouch:.25*(1-lift),lean:.4-.3*lift,lL:w,lR:-w};if(e.t>4.5){n.pose={aR:-.6,aRf:-.3}}return e.t<6});return n});
+ const L=[-1,1].map(s=>{const from=C.clone().addScaledVector(sd,s*3.2).addScaledVector(d,-.3),hit=C.clone().addScaledVector(sd,s*(1.75+far));const n=spawn(K,'cknight_l',from,0);n.full=true;
+  K.add(K.group(),(e)=>{if(!n.o.parent)return false;face(n,C);const k=clamp01((e.t-.35)/.5),lift=clamp01((e.t-.95)/.3),out=clamp01((e.t-2.0)/.3);n.o.position.lerpVectors(from,hit,ease(k)).addScaledVector(sd,s*(.6-far)*out);const w=Math.sin(e.t*22)*.6*(k<1?1:0);n.pose={aR:-1.45-.5*lift*(1-out),aRf:-.15,crouch:.25*(1-lift),lean:.4-.3*lift,lL:w,lR:-w};if(e.t>4.5){n.pose={aR:-.6,aRf:-.3}}return e.t<6});return n});
  K.at(.88,()=>{const c=K.chest(foe);K.impact(.14,2.8);spray(K,c,0x9a1020,1.4);spray(K,c,0x9a1020,1.4);K.pose(foe,{crouch:0,lean:-.1,aR:-1.2,aRz:1.0,aL:-1.2,aLz:-1.0,look:.4,lL:-.3,lR:.2},.08)});
  K.at(.95,()=>{foe.flags.gone=1;const a=foe.pos.clone();K.add(K.group(),(e)=>{const k=clamp01(e.t/.3),dn=clamp01((e.t-1.1)/.15);foe.pos.copy(a).setY(.7*ease(k)*(1-dn));foe.o.position.copy(foe.pos);foe.vel.set(0,0,0);return e.t<1.3})});
  // the captain's rising cut
- K.at(1.5,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(d,-1.0);K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);return k<1});K.pose(me,{aR:-.3,aRz:.4,aRf:-.2,crouch:.35,lean:.35},.2)});
+ K.at(1.5,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(d,-1.0-S3.far(K));K.add(K.group(),(e)=>{const k=clamp01(e.t/.3);me.pos.lerpVectors(a,to,ease(k));me.vel.set(0,0,0);return k<1});K.pose(me,{aR:-.3,aRz:.4,aRf:-.2,crouch:.35,lean:.35},.2)});
  K.at(1.85,()=>{K.pose(me,{aR:-2.9,aRz:-.2,aRf:-.1,crouch:.05,lean:-.15},.08);const c=K.chest(foe);K.impact(.16,3);spray(K,c,0x9a1020,1.6);slash(K,c,-1.2,0xd8e0f0,1.5)});
  K.at(2.05,()=>{const fa=foe.pos.clone();K.add(K.group(),(e)=>{const k=clamp01(e.t/.35);foe.o.rotation.order='YXZ';foe.o.rotation.y=Math.atan2(-d.x,-d.z);foe.o.rotation.x=-Math.PI/2*ease(k);foe.o.position.copy(fa).setY(fa.y*(1-k)-.03*k);if(k>=1)K.dust(fa.clone().setY(0),6,.3,0x5a5462,.8);return k<1});K.pose(foe,{crouch:0,lean:0,aR:-.2,aRz:.6,aL:-2.4,aLz:-.2,lL:.2,lR:-.2,look:.2},.3)});
  K.at(2.9,()=>K.pose(me,{aR:-.6,aRz:.1,aRf:-.6,aL:-.6,aLf:-.6,crouch:0,lean:0,look:-.15},.5));
@@ -1587,7 +1587,7 @@ FIN.bscaptain=(K,me,foe)=>{me.flags.hold=K.now()+6;foe.flags.fin=1;K.flag(foe,'h
  K.at(1.0,()=>{K.impact(.08,1.8);K.pose(foe,{crouch:.1,lean:-.1,aR:-.2,aRz:.15,aL:-.2,aLz:-.15,look:.25},.7)});
  K.at(1.6,()=>{foe.flags.sinkOK=1;K.pose(foe,{crouch:.65,lean:.15,aR:-.05,aRz:.1,aRf:0,aL:-.05,aLz:-.1,aLf:0,look:-.3,lL:-1.1,lR:.4},2.2)});
  // the Captain's walk and thrust
- K.at(1.9,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(d,-1.35);K.add(K.group(),(e)=>{const k=clamp01(e.t/.8);me.pos.lerpVectors(a,to,k);me.vel.set(0,0,0);const w=Math.sin(e.t*9)*.4*(k<1?1:0);me.pose&&Object.assign(me.pose,{lL:w,lR:-w});return k<1})});
+ K.at(1.9,()=>{const a=me.pos.clone(),to=C.clone().addScaledVector(d,-1.35-S3.far(K));K.add(K.group(),(e)=>{const k=clamp01(e.t/.8);me.pos.lerpVectors(a,to,k);me.vel.set(0,0,0);const w=Math.sin(e.t*9)*.4*(k<1?1:0);me.pose&&Object.assign(me.pose,{lL:w,lR:-w});return k<1})});
  K.at(2.8,()=>K.pose(me,{aR:-1.2,aRf:-1.2,aL:-1.1,aLf:-.6,crouch:.25,twist:.35},.3));
  K.at(3.05,()=>{K.pose(me,{aR:-1.55,aRf:0,aL:-1.4,aLf:-.2,lean:.5,crouch:.3,twist:-.2},.85);const c=K.chest(foe);K.impact(.16,3.2);spray(K,c,0x9a1020,1.8);K.lamp(BGD,(e)=>e.t<.6&&[c,Math.max(0,1-e.t/.6)],.8)});
  K.at(3.7,()=>{const fa=foe.pos.clone();foe.flags.gone=1;K.add(K.group(),(e)=>{const k=clamp01(e.t/.45);foe.o.rotation.order='YXZ';foe.o.rotation.y=Math.atan2(-d.x,-d.z);foe.o.rotation.x=Math.PI/2*ease(k);foe.o.position.copy(fa).setY(-.03*k);return k<1});K.pose(foe,{crouch:0,lean:0,aR:-2.6,aRz:.2,aL:-2.6,aLz:-.2,lL:0,lR:0,look:0})});

@@ -253,7 +253,10 @@ function legsWalk(K,me,t0,d){const o0=me.o;K.at(t0,()=>K.add(K.group(),(e)=>{if(
 const dash=(K,me,from,to,t0,d)=>K.at(t0,()=>K.add(K.group(),(e)=>{me.pos.lerpVectors(from,to,ease(Math.min(1,e.t/d)));me.vel.set(0,0,0);return e.t<d}));
 // callers add (h-1.8)*1.2 for a big target; past 4.5 m that would park the hero a giant's height away, so stand at the
 // giant's feet instead
-const spotBy=(K,me,foe,dist=1.15,x=0)=>foe.pos.clone().add(K.V(x,0,-K.toward(me)*footOf(foe,dist)));
+// A weapon is there to keep the enemy at a distance (REACH-1231, the owner: "to have reach and to not be within kissing distance"):
+// S3.reachFar (stage/reach.js) holds, per move, how much further back its armed attacker plants their feet, so that the last
+// part of the blade does the cutting. Measured and checked by tools/clip/reach_check.cjs.
+const spotBy=(K,me,foe,dist=1.15,x=0)=>foe.pos.clone().add(K.V(x,0,-K.toward(me)*(footOf(foe,dist)+(S3.far?Math.max(0,S3.far(K,me)-Math.max(0,(foe.h||1.8)-1.8)*((foe.h||1.8)>4.5?.24:1.2)):0)))); // (room already left for a giant counts)
 function footOf(foe,dist){const h=foe.h||1.8,ex=(h-1.8)*1.2;return h>4.5&&dist>ex?dist-ex+(h-1.8)*.24:dist}
 const hold=(K,me,p,d)=>K.pose(me,p,d);
 function bolt(K,a,b,col=0xffe04a,segs=7,w=.07){return S3.kit.zig(K,a,b,col,segs,w)}
@@ -480,7 +483,7 @@ MV.inosuke=(K,me,foe)=>{const tw=K.toward(me),ent=side(K,me,3,.3),spot=spotBy(K,
 // weaves round the enemy in one unbroken, flowing run and the fire trailing his blade becomes a long dragon of flame
 // with a halo like the sun behind its head, coiling round the demon and cutting again and again.
 MV.sun_halo=(K,me,foe)=>{const home=me.pos.clone(),tw=K.toward(me),c=foe.pos.clone();me.flags.hold=K.now()+2.3;const path=[];
- for(let i=0;i<=40;i++){const k=i/40,a=k*Math.PI*2.6;const R=1.25-k*.25;path.push(i<4?home.clone().lerp(c.clone().add(K.V(Math.sin(0)*R,0,-Math.cos(0)*R*tw)),i/4):c.clone().add(K.V(Math.sin(a)*R,0,-Math.cos(a)*R*tw)))}
+ for(let i=0;i<=40;i++){const k=i/40,a=k*Math.PI*2.6;const R=1.25-k*.25+S3.far(K);path.push(i<4?home.clone().lerp(c.clone().add(K.V(Math.sin(0)*R,0,-Math.cos(0)*R*tw)),i/4):c.clone().add(K.V(Math.sin(a)*R,0,-Math.cos(a)*R*tw)))}
  const curve=new K.T.CatmullRomCurve3(path);const pts=path.map((p,i)=>p.clone().add(K.V(0,.95+Math.sin(i*.5)*.25,0)));const rb=ribbon(K,pts,{kind:'fire',r:.21,seg:80});
  const head=K.group(K.glow(.26,0xff8a1a,.9),K.glow(.16,0xffe060,1),K.box(.3,.12,.18,0xd8401a),K.cone(.06,.28,0xffb040,-.1,.12,-.1,4),K.cone(.06,.28,0xffb040,.1,.12,-.1,4));head.children.forEach(m=>{m.castShadow=false;if(m.material&&!m.material.transparent){m.material=K.BM(m.material.color.getHex(),.95)}});
  const halo=new K.T.Mesh(new K.T.TorusGeometry(.42,.05,4,24),K.BM(0xffd040,.9));halo.castShadow=false;head.add(halo);halo.position.z=-.12;

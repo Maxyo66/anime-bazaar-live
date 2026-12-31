@@ -441,7 +441,7 @@ MV.shadow_exchange=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),sd=sideOf(K,me),home=m
 // Igris (the card: the black helm, white-blue light seething from the visor): a pool opens beside the enemy, the
 // knight rises out of it with the red plume streaming, takes his sword in both hands high over his shoulder and cuts
 // down diagonally through the enemy with full follow-through; he straightens, salutes, and sinks away
-MV.shadow_igris=(K,me,foe)=>{const f=fwd(K,me),sd=sideOf(K,me),p=foe.pos.clone().addScaledVector(f,-1.25).addScaledVector(sd,.55);const n=shadowAt(K,'sigris',p,foe.pos,2.1,.75);n.full=true;n.rate=26;
+MV.shadow_igris=(K,me,foe)=>{const f=fwd(K,me),sd=sideOf(K,me),p=foe.pos.clone().addScaledVector(f,-1.25-S3.far(K)).addScaledVector(sd,.55);const n=shadowAt(K,'sigris',p,foe.pos,2.1,.75);n.full=true;n.rate=26;
  // a knight's two-handed cut: the longsword raised to the high guard over the right shoulder (vom Tag), a step, and a
  // heavy diagonal down through the enemy (Zornhau), the follow-through ending low at the left, then back to the plough guard
  K.at(.5,()=>{face(n,foe.pos);S3.sword.cut(K,n,[[0,{h:[.12,-.05,.55],d:[0,.25,1],two:1}],[.15,{h:[.32,.62,.2],d:[.25,.7,-.65],two:1,crouch:.15,twist:.6,lean:-.05,lL:-.35,lR:.25,ease:'io'}],[.32,{h:[.33,.63,.18],d:[.25,.68,-.68],two:1}],[.42,{h:[.25,.5,.4],d:[.25,1,.15],two:1,ease:'in'}],[.47,{h:[-.05,.05,.95],d:[-.5,-.35,.8],two:1,crouch:.3,twist:-.55,lean:.4,lL:-.5,lR:.35,ease:'snap'}],[.56,{h:[-.4,-.3,.45],d:[-.6,-.65,.3],two:1,ease:'out'}],[.85,{h:[-.35,-.28,.45],d:[-.55,-.6,.4],two:1}],[1.0,{h:[.2,-.25,.35],d:[.1,-.3,.95],two:1,crouch:0,twist:0,lean:0,lL:0,lR:0}]],{friend:true,blend:.1,release:false})});

@@ -164,7 +164,7 @@ MV.grenade_gauntlet=(K,me,foe)=>{hold(K,me,1.4);const d=dirTo(me,foe);const gg=K
 // Murasame (Akame ga Kill!): the One-Cut Killer: Akame's black katana with its curse: one cut, and black-red curse
 // marks spread across the enemy from the wound like cracks (break)
 MV.murasame=(K,me,foe)=>{hold(K,me,1.7);step(K,me,foe,1.0,1.3,1.6);const kt=blade(K,.85,0x1a1a1e,0x8a1020);inHand(K,me,kt,1.6);
- swing(K,me,[[0,REST],[.25,{aR:-.4,aRz:-.8,aRf:-1.5,aL:-.4,aLz:.4,aLf:-1.3,crouch:.4,lean:.3,twist:.7}],[.42,{aR:-1.5,aRz:.95,aRf:-.05,aL:-.3,crouch:.35,lean:.45,twist:-.8},'snap'],[1.2,{aR:-.5,aRz:.3,aRf:-.5,crouch:.1}],[1.5,REST]],{rate:30});
+ swing(K,me,[[0,REST],[.25,{aR:-.4,aRz:-.8,aRf:-1.5,aL:-.4,aLz:.4,aLf:-1.3,crouch:.4,lean:.3,twist:.7}],[.42,{aR:-1.5,aRz:.4,aRf:-.05,aL:-.3,crouch:.35,lean:.45,twist:-.4},'snap'],[.52,{aRz:.95,twist:-.8}],[1.2,{aR:-.5,aRz:.3,aRf:-.5,crouch:.1}],[1.5,REST]],{rate:30});
  K.at(.42,()=>{const c=K.chest(foe);K.impact(.1,2.4);spray(K,c,0x9a1020,1.4);const sl=fxBox(K,.04,.04,1.3,0xffffff,.95);sl.position.copy(c);sl.lookAt(c.clone().add(K.V(1,.5,0)));K.add(sl,(e)=>{sl.material.opacity=.95*(1-e.t/.15);return e.t<.15});
   const fb=foe.b&&foe.b.body;if(fb){const mk=[];for(let i=0;i<9;i++){const a=i/9*Math.PI*2;const l=K.box(.02,.15+Math.random()*.15,.01,0x2a0008,Math.cos(a)*.1,.25+Math.sin(a)*.15,.2);l.rotation.z=a;l.scale.y=.01;fb.add(l);mk.push(l)}K.add(K.group(),(e)=>{mk.forEach((l,i)=>l.scale.y=Math.max(.01,clamp01((e.t-i*.04)/.3)));if(e.t>1.4)mk.forEach(l=>l.parent&&l.parent.remove(l));return e.t<1.4})}K.knock(foe,.25,0)});return .42};
 // Bingo Book (Naruto): the ninja world's bounty book: flipped open, the enemy's wanted page swells up beside the hero

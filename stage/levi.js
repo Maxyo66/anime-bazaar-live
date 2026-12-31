@@ -139,7 +139,7 @@ const hideBlades=(me,v)=>{if(me.b.gripR){me.b.gripR.visible=v;me.b.gripL.visible
 // ---------- moves ----------
 // Blade Set (the card: Levi in the air, both blades out, a white streak of steel): a short hop on the gear straight at
 // the enemy, a backhand cut across with the right blade and the left one following the other way, then back
-MV.blades=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),big=foe.h>2.4,sp=foe.pos.clone().addScaledVector(f,-(.45+.5*foe.h/1.8)).setY(big?foe.h*.42:.25);zip(K,me,sp,.0,.2,{h:.35,anchor:()=>K.chest(foe),extra:.6});drop(K,me,me.home.clone().lerp(sp.clone().setY(0),.6),.5,big?.3:.18);
+MV.blades=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),big=foe.h>2.4,sp=foe.pos.clone().addScaledVector(f,-(.45+.5*foe.h/1.8+(big?0:S3.far(K)))).setY(big?foe.h*.42:.25);zip(K,me,sp,.0,.2,{h:.35,anchor:()=>K.chest(foe),extra:.6});drop(K,me,me.home.clone().lerp(sp.clone().setY(0),.6),.5,big?.3:.18);
  swing(K,me,[[0,{...L0}],[.16,{aR:-1.5,aRz:-.95,aRf:-1.3,sw:1.9,aL:-.6,aLz:.3,aLf:-1.2,swl:2.4,twist:.55,lean:.2,crouch:.15,lL:-.9,lR:-.3}],
   [.27,{aR:-1.45,aRz:.95,aRf:-.15,sw:1.7,twist:-.55,lean:.25},'in'],[.36,{aL:-1.45,aLz:-.95,aLf:-.15,swl:1.7,twist:.5,aR:-.8,aRz:.4,aRf:-.6},'in'],[.6,{twist:0,lean:.1,crouch:.25,lL:-.2,lR:.15}],[.85,L0]],{hold:.1,rate:38});
  smear(K,me,'R',.18,.3);smear(K,me,'L',.28,.38);
@@ -381,7 +381,7 @@ MV.oluo=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x),ent=FR(K,me,1.6,-1.2).
 // Eld & Gunther (the card: the two of them in their cloaks): a pincer - one swings in high from each side, they cross
 // over the enemy at the same moment, an X of blade light across it, and swing out the far sides
 MV.eld_gunther=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x),c=K.chest(foe);const A=[['eld',1],['gunther',-1]].map(([fig,s])=>{const ent=me.pos.clone().addScaledVector(sd,s*2.2).addScaledVector(f,.6).setY(1.6);const n=spawn(K,fig,ent,1);n.rate=26;n.full=true;return [n,s,ent]});
- for(const [n,s,ent] of A){const lane=(s>0?-.6:-1.2)*(foe.h/1.8), // they cross in front of him, each in a lane of their own (WALK-1224)
+ for(const [n,s,ent] of A){const lane=(s>0?-.6:-1.2)*(foe.h/1.8)-S3.far(K), // they cross in front of him, each in a lane of their own (WALK-1224)
    mid=c.clone().addScaledVector(sd,s*.6).addScaledVector(f,lane),out=foe.pos.clone().addScaledVector(sd,-s*2.2).addScaledVector(f,lane).setY(1.2);
   flyIn(K,n,ent,mid,0,.32,.6,K.head(foe));K.at(.05,()=>{n.pose={aR:-2.4,aRz:s*.5,aRf:-.3,aL:-2.4,aLz:-s*.5,aLf:-.3,gx:-1.6,lL:-1.0,lR:-.6,lean:.35}});
   K.at(.3,()=>{n.pose={aR:-.6,aRz:-.7,aRf:-.1,aL:-.6,aLz:.7,aLf:-.1,lean:.6,twist:s*.4}});flyIn(K,n,mid,out,.36,.4,.4);

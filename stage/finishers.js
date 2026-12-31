@@ -1345,7 +1345,7 @@ function steam(K,p,dur=3,w=1.2){K.add(K.group(),(e)=>{if(Math.random()<.6){const
 // sword back over his right shoulder and draws one flat burning arc across the demon's NECK, out in front of himself.
 // The head comes off and falls, bouncing and rolling to a stop; the body stands a beat, its knees go, it topples back -
 // and then, like every demon, head and body crumble away into ash on the wind.
-FIN.tanjiro=(K,me,foe)=>{const f=fwd(K,me),TJ=S3.tj;me.flags.hold=K.now()+3.6;const spot=foe.pos.clone().addScaledVector(f,-1.05).setY(0),home=me.pos.clone();
+FIN.tanjiro=(K,me,foe)=>{const f=fwd(K,me),TJ=S3.tj;me.flags.hold=K.now()+3.6;const spot=foe.pos.clone().addScaledVector(f,-1.05-S3.far(K)).setY(0),home=me.pos.clone();
  if(TJ.bladeFire)TJ.bladeFire(K,me,1.4);
  TJ.swing(K,me,[[0,{crouch:.24,lean:.14}],[.3,{crouch:.26,lean:.2}],[.55,{crouch:.12,lean:.1,twist:.35}],[.8,{crouch:.16,lean:.16,twist:-.45},'in'],[1.1,{crouch:.2,lean:.12,twist:-.55}],[1.6,{crouch:.06,lean:0,twist:-.2}]],{hold:.1});
  K.at(.3,()=>K.add(K.group(),(e)=>{const k=ease(Math.min(1,e.t/.25));me.pos.lerpVectors(home,spot,k);me.vel.set(0,0,0);return e.t<.25}));
@@ -1966,7 +1966,7 @@ FIN.igris=(K,me,foe)=>{const f=fwd(K,me),sd=K.V(f.z,0,-f.x);foe.flags.fin=1;cons
  // armoured shoulder driven into its chest that puts it on its back sliding across the polished hall floor - and
  // then no killing stroke: he walks up, sets his sword's point at its throat and holds it there, the duel decided,
  // then raises the blade before his visor in a knight's salute to a beaten opponent
- const M1=A.clone().addScaledVector(f,-1.45),M2=A.clone().addScaledVector(f,-.55),S=A.clone().addScaledVector(f,2.0),M3=S.clone().addScaledVector(f,-1.35);
+ const M1=A.clone().addScaledVector(f,-1.45-S3.far(K)),M2=A.clone().addScaledVector(f,-.55),S=A.clone().addScaledVector(f,2.0),M3=S.clone().addScaledVector(f,-1.35);
  K.add(K.group(),(e)=>{const t=e.t;let p=null;if(t<.3)p=M0.clone().lerp(M1,ease(t/.3));else if(t>.62&&t<.8)p=M1.clone().lerp(M2,easeOut((t-.62)/.18));else if(t>1.55&&t<2.35){const k=(t-1.55)/.8;p=M2.clone().lerp(M3,ease(k))}
   if(p){me.pos.copy(p);me.o.position.copy(p);me.vel.set(0,0,0)}return t<2.4});
  TJswing(K,me,[[0,{aR:-.32,aRf:-.6,sw:-.1}],[.25,{aR:-1.9,aRz:.1,aRf:-.55,sw:2.3,aL:-.3,aLz:-.1,look:.15}],[.42,{aR:-.7,aRz:.2,aRf:-.35,sw:1.1,crouch:.25,lean:.3,look:.25,lL:-.35,lR:.3},'in'],
@@ -3252,8 +3252,8 @@ FIN.aizen=(K,me,foe)=>{const T=K.T,A=foe.pos.clone().setY(0),h=foe.h||1.8;me.fla
  for(let i=0;i<8;i++)K.at(.95+i*.08,()=>{foe.pose.twist=(i%2?.06:-.06);foe.pose.lean=.3+(i%2)*.04;foe.pose.crouch=.3+(i%3)*.02});
  // a flick of the finger: the blade is thrown up and back, Ichigo's guard wide open
  K.at(1.58,()=>{K.ring(K.hand(me,'aL',.12),0xe8ecf4,.3,.2,.25);});brace(K,foe,1.58,.1,{crouch:.15,lean:-.25,look:.3,aR:-2.75,aRz:-.15,aRf:-.4,aL:-2.75,aLz:.15,aLf:-.4,sw:.3},.4);
- // a flash step in, inside the long blade's reach
- K.at(1.8,()=>{const p0=me.pos.clone().setY(0),F=foe.pos.clone().setY(0).addScaledVector(g,-.95).addScaledVector(sd,.35);K.dust(p0.clone().setY(.04),3,.18,0x8a8c92,.4);carry(K,me,0,.12,k=>p0.clone().lerp(F,ease(k)),{tick:()=>{if(AF&&!me._af2){me._af2=1;AF(K,me,.3,.4,.25)}}})});
+ // a flash step in, to where the end of his own blade reaches
+ K.at(1.8,()=>{const p0=me.pos.clone().setY(0),F=foe.pos.clone().setY(0).addScaledVector(g,-.95-S3.far(K)).addScaledVector(sd,.35);K.dust(p0.clone().setY(.04),3,.18,0x8a8c92,.4);carry(K,me,0,.12,k=>p0.clone().lerp(F,ease(k)),{tick:()=>{if(AF&&!me._af2){me._af2=1;AF(K,me,.3,.4,.25)}}})});
  // the cut: one stroke, shoulder to hip
  K.at(2.05,()=>{const c=K.chest(foe).addScaledVector(g,-.12);const arc=new T.Mesh(new T.TorusGeometry(.55,.02,3,18,Math.PI*.55),K.BM(0xf0f4ff,.8));arc.material.userData.own=true;arc.castShadow=false;arc.position.copy(c);arc.lookAt(c.clone().add(g));arc.rotateZ(-.4);
   K.add(arc,(e)=>{arc.material.opacity=.8*(1-clamp01(e.t/.3));return e.t<.3});K.impact(.05,1.6)});

@@ -153,10 +153,10 @@ MV.aura_soldier=(K,me,foe)=>{const f=fwd(K,me),ent=me.pos.clone().add(K.V(1.2,0,
 // Guillotine Strike (card frame: a headless knight in dark plate swings its sword at Frieren): a bigger, darker
 // headless knight with a huge blade rises out of the ground in front of the enemy, lifts the blade high and brings it
 // straight down like a guillotine; the ground splits under the blow
-MV.aura_guillotine=(K,me,foe)=>{const f=fwd(K,me),at=foe.pos.clone().addScaledVector(f,-1.05).setY(0);const n=spawn(K,'headless',at.clone(),K.toward(me));n.o.scale.multiplyScalar(1.35);n.rate=14;
+MV.aura_guillotine=(K,me,foe)=>{const f=fwd(K,me),at=foe.pos.clone().addScaledVector(f,-1.05-S3.far(K)).setY(0);const n=spawn(K,'headless',at.clone(),K.toward(me));n.o.scale.multiplyScalar(1.35);n.rate=14;
  n.b.sword.scale.set(1.8,1.6,1.4);n.o.position.y=-2.6;face(n,foe.pos);K.add(K.group(),(e)=>{if(!n.o.parent)return false;n.o.position.y=e.t<.4?-2.6+ease(e.t/.4)*2.6:0;if(e.t<.4&&Math.random()<.5)K.dust(at,1,.3,0x7a6a52,.6);return e.t<.4});
  K.at(.3,()=>{n.rate=18;n.pose={aR:-3.1,aRz:-.05,aRf:-.3,aL:-3.0,aLz:.1,aLf:-.4,lean:-.25}});
- K.at(.9,()=>{n.rate=46;n.pose={aR:-.6,aRz:0,aRf:0,aL:-.6,aLz:.1,aLf:-.1,lean:.5,crouch:.3}});trail(K,{o:n.o,b:n.b,pos:n.o.position,pose:n.pose},.9,1.0,{kind:'calm',r:.12,at:.95});
+ K.at(.9,()=>{n.rate=46;n.pose={aR:-.3,aRz:-.25,aRf:0,aL:-.6,aLz:.1,aLf:-.1,lean:.5,crouch:.3}});trail(K,{o:n.o,b:n.b,pos:n.o.position,pose:n.pose},.9,1.0,{kind:'calm',r:.12,at:.95});
  K.at(.98,()=>{K.impact(.16,2.6);K.knock(foe,.9,.2);K.ring(K.chest(foe),0xe0e4ec,1.3,.25,.6);K.dust(foe.pos,12,.35,0x7a6a52,1.1);spray(K,K.chest(foe),0xffffff,1);
   const c=foe.pos.clone().setY(.07),cr=fxBox(K,.08,.012,1.6,0x1a1410,.9);cr.position.copy(c);cr.lookAt(c.clone().add(f));K.add(cr,(e)=>{cr.material.opacity=.9*(e.t>.8?Math.max(0,1-(e.t-.8)/.3):1);return e.t<1.1})});
  K.at(1.3,()=>{n.rate=12;n.pose=Object.assign({},REST)});

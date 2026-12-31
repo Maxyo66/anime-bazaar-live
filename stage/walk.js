@@ -25,6 +25,8 @@ let UN=[],PASS=[],W=null,V=null;
 S3.walkUndo=()=>{for(let i=UN.length-1;i>=0;i--){const u=UN[i];u.p.x-=u.x;u.p.z-=u.z;if(u.f){u.f.pos.x-=u.x;u.f.pos.z-=u.z}if(u.r){u.o.rotation.y-=u.r}}UN.length=0};
 function put(o,f,x,z,r){o.position.x+=x;o.position.z+=z;if(f){f.pos.x+=x;f.pos.z+=z}if(r)o.rotation.y+=r;UN.push({o,p:o.position,f,x,z,r})}
 const ownStand=(A,B)=>A.user&&(A.user===B.f||A.user.o===B.o);
+// a blade drawn past the enemy passes at the blade's distance, not brushing shoulders (S3.reachPass in stage/reach.js)
+const arm=(A,B)=>{const P=S3.reachPass;return P&&B.f&&(!A.f||A.f!==B.f)?(A.f?A.f.mvT>0&&P[A.f.mvId]:P['+'+A.o.userData.figName])||0:0};
 // everybody on stage: both fighters, then friends, summons and Stands in the order they came in
 function people(s){const L=[];for(const k of ['a','b']){const f=s.f[k];if(f&&f.o&&f.o.visible&&!f.flags.gone&&!f.flags.fin&&!f.won)L.push({o:f.o,b:f.b,h:f.h||1.8,f,key:k,y:f.pos.y,touch:f.flags.touch>s.t})}
  for(const R of [s.fxRoot,s.scene])for(const o of R.children){const u=o.userData;if(!u||!u.b||!(u.fighter||u.figName||u.b.head)||!o.visible||o===s.f.a.o||o===s.f.b.o||Math.abs(o.scale.x)<.3||u.ghost)continue;L.push({o,b:u.b,h:(u.h||1.8),f:null,touch:u.touch>s.t,user:S3.standUser?S3.standUser.get(o):null,stand:!!u.stand,near:!!u.noSep&&!u.stand,y:o.position.y})}return L}
@@ -42,7 +44,7 @@ S3.walkStep=(s,dt)=>{if(S3.walkOff)return false;
   m.jump=fresh||Math.hypot(ex,ez)>1.4;if(m.jump){m.vx=m.vz=0;m.n=0}else{m.vx=ex/dt;m.vz=ez/dt;m.n++}m.x=x;m.z=z;m.t=s.t;m.v=Math.hypot(m.vx,m.vz);A.tx=A.tz=0;A.k=0}
  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j];if(ownStand(A,B)||ownStand(B,A))continue;
   const id=A.m.i<B.m.i?A.m.i+'_'+B.m.i:B.m.i+'_'+A.m.i;if(A.touch||B.touch){W.held.set(id,s.t);W.pair.delete(id);continue}
-  const bodyR=h=>.31*cl(h/1.8,.6,3),R=Math.max(bodyR(A.h)+bodyR(B.h),.29*Math.min(8,A.h+B.h)/1.8),S0=R*REACH;let q=W.pair.get(id);
+  const bodyR=h=>.31*cl(h/1.8,.6,3),R=Math.max(bodyR(A.h)+bodyR(B.h),.29*Math.min(8,A.h+B.h)/1.8)+arm(A,B)+arm(B,A),S0=R*REACH;let q=W.pair.get(id);
   const dx=B.m.x-A.m.x,dz=B.m.z-A.m.z,d=Math.hypot(dx,dz);if(d>S0*1.6+Math.min(1,Math.max(A.m.v,B.m.v)*dt*2)||A.m.jump&&A.m.n||B.m.jump&&B.m.n){if(q)W.pair.delete(id);continue}
   const lap=Math.min(A.y+A.h*.85,B.y+B.h*.85)-Math.max(A.y,B.y,0),w=cl((lap-.07)/.2,0,1)*(W.held.has(id)?cl((s.t-W.held.get(id))/.3,0,1):1);if(w<=0)continue; // let go of each other: eased apart, not flung
   if(!A.near&&!B.near||A.m.v+B.m.v>.6)PASS.push(A,B,R*.92*w,A.f&&!B.f?0:B.f&&!A.f?1:A.f?(A.m.v>B.m.v?1:0):.5);
