@@ -38,7 +38,7 @@ S3.reachFar={
   king_blade:0.08,
   kisame_same:0.18,
   ling:0.1,
-  linie_axe:0.92,
+  linie_axe:0.84,
   linie_copy:0.6,
   lust_nails:0.12,
   murasame:.4,

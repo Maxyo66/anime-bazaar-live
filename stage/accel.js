@@ -74,11 +74,7 @@ MV.accel_rubble=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.8);const sd=K
 MV.accel_wind=(K,me,foe)=>{const o0=me.o;hold(K,me,1.9);
  swing(K,me,[[0,POCKET],[.3,{aR:-1.3,aRz:.1,aRf:-.6,aL:.22,aLz:-.16,aLf:-.6,look:-.05}],[1.4,{aR:-1.3,aRz:.1,aRf:-.6,look:-.05}],[1.7,REST]],{hold:.05,rate:24});
  K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;if(Math.random()<.3){me.o.updateMatrixWorld(true);sparkle(K,K.hand(me,'aR'),0xd8c8ff,1,.1,.3)}return e.t<1.1}));
- K.at(.45,()=>{if(me.o!==o0)return;const c=foe.pos.clone();const vg=K.group();vg.position.copy(c);const R=[];
-  for(let i=0;i<7;i++){const r=new K.T.Mesh(new K.T.TorusGeometry(.5+i*.07,.035,4,22,4.6),K.BM(i%2?VIO:0xe8e0ff,.6));r.rotation.x=Math.PI/2;r.position.y=.1+i*.32;r.castShadow=false;vg.add(r);R.push(r)}
-  const D=[];for(let i=0;i<14;i++){const d=fxBox(K,.06,.06,.06,i%3?0xb8a890:0xd8c8ff,.9);vg.add(d);D.push([d,Math.random()*6.28,.4+Math.random()*.5,Math.random()*2.2])}
-  K.add(vg,(e)=>{const k=e.t<.25?ease(e.t/.25):e.t>1.05?Math.max(.01,1-(e.t-1.05)/.25):1;vg.position.copy(foe.pos);vg.scale.set(k,1,k);R.forEach((r,i)=>{r.rotation.z+=.22+i*.02;r.material.opacity=.6*k});D.forEach(([d,a,rr,h])=>{const aa=a+e.t*9;d.position.set(Math.cos(aa)*rr,(h+e.t*1.2)%2.3,Math.sin(aa)*rr)});return e.t<1.3});
-  K.pose(foe,{crouch:.18,lean:.2,look:.25,aR:-.4,aRz:.5,aL:-.4,aLz:-.5},1.1);K.flag(foe,'hold',.6);K.dust(c,3,.3,0xb8a890,.8)});return .6};
+ K.at(.45,()=>{if(me.o!==o0)return;const c=foe.pos.clone();K.pose(foe,{crouch:.18,lean:.2,look:.25,aR:-.4,aRz:.5,aL:-.4,aLz:-.5},1.1);K.flag(foe,'hold',.6);K.dust(c,3,.3,0xb8a890,.8)});return .6};
 
 // Plasma (story, once at 25 s: the end of the rail yard fight): he throws both arms up; the wind of the whole yard
 // streams inward, rings closing on a point high above his head, and a white-hot ball of plasma grows there, crackling

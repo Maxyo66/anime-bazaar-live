@@ -30,7 +30,7 @@ const shocked=(K,foe,d=.5)=>{const c=K.chest(foe);zap(K,c,.6,6,EL,.16);K.ring(c,
 const leave=(K,n,me,t0,d=.7)=>{K.at(t0,()=>{if(!n.o.parent)return;n.pose={...REST};const a=n.o.position.clone().setY(0),b=a.clone().add(a.clone().sub(me.pos).setY(0).normalize().multiplyScalar(3.2));bye(K,n,a,b,0,d)})};
 const hold=(K,me,d)=>{me.flags.hold=K.now()+d};
 // the railgun streak: an orange core and a pale sheath, sparks peeling off along it, a shock ring at the muzzle
-function railShot(K,a,b,r=.07,life=.35){beam(K,a,b,r,RG,life,0xfff0c8);const f=b.clone().sub(a).normalize();for(let i=0;i<8;i++){const p=a.clone().lerp(b,Math.random());for(let j=0;j<2;j++)spray(K,p,j?0xffc080:EL,.4)}
+function railShot(K,a,b,r=.07,life=.35){const f=b.clone().sub(a).normalize();for(let i=0;i<8;i++){const p=a.clone().lerp(b,Math.random());for(let j=0;j<2;j++)spray(K,p,j?0xffc080:EL,.4)}
  const rg=new K.T.Mesh(new K.T.TorusGeometry(.22,.03,4,16),K.BM(0xffd0a0,.8));rg.castShadow=false;rg.position.copy(a);rg.lookAt(b);K.add(rg,(e)=>{rg.scale.setScalar(1+e.t*6);rg.material.opacity=.8*(1-e.t/.25);return e.t<.25})}
 
 
@@ -344,7 +344,7 @@ MV.arcade_coin=(K,me)=>{S3.tj.body(K,me,[[.2,{lean:-.05,twist:.15,crouch:.05}],[
 // Electro Bolt (the card: Misaka glaring, lightning flaring out of her hair): her bangs crackle and a single forked bolt
 // snaps out of her forehead into the enemy
 MV.electro_bolt=(K,me,foe)=>{const o0=me.o;hold(K,me,1.0);swing(K,me,[[0,REST],[.2,{look:.2,lean:.08,aR:-.2,aRz:.3,aL:-.2,aLz:-.3}],[.35,{look:-.05,lean:.12}],[.8,REST]],{hold:.05,rate:28});
- K.at(.12,()=>{if(me.o===o0)zap(K,bangs(K,me),.3,4,EL,.12)});K.at(.35,()=>{if(me.o!==o0)return;strike(K,bangs(K,me),K.chest(foe),EL,.11,.22,2);K.impact(.06,1.4);shocked(K,foe,.3);K.knock(foe,.4,.1)});return .35};
+ K.at(.12,()=>{if(me.o===o0)zap(K,bangs(K,me),.3,4,EL,.12)});K.at(.35,()=>{if(me.o!==o0)return;K.impact(.06,1.4);shocked(K,foe,.3);K.knock(foe,.4,.1)});return .35};
 
 // One Billion Volts (the card: Misaka in profile, lightning pouring off her in walls): she spreads her arms, the air
 // around her fills with crackling sheets of lightning, then she sweeps her hand down and a huge forked bolt drops out
@@ -353,7 +353,7 @@ MV.billion_volts=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{crouch:.075,lean:-.05,lL:-.1
  swing(K,me,[[0,REST],[.35,{aR:-.5,aRz:1.0,aRf:-.2,aL:-.5,aLz:-1.0,aLf:-.2,look:-.2,lean:-.08}],[1.0,{aR:-.6,aRz:1.1,aRf:-.2,aL:-.6,aLz:-1.1,aLf:-.2,look:-.25,lean:-.1}],[1.15,{aR:-2.8,aRz:.2,aRf:-.1,aL:-.4,aLz:-.6,look:-.3}],[1.3,{aR:-1.2,aRz:-.1,aRf:-.1,lean:.15,look:0},'out'],[1.8,REST]],{hold:.05,rate:26});
  K.at(.3,()=>K.add(K.group(),(e)=>{if(me.o!==o0)return false;return e.t<.95}));
  K.lamp(0x8ac8ff,(e)=>e.t<2&&[K.chest(me),e.t<.3?0:e.t<1.2?Math.min(.4,(e.t-.3)*.6):Math.max(0,.4-(e.t-1.2)*.5)],.45);
- K.at(1.3,()=>{if(me.o!==o0)return;const tp=K.chest(foe),sky=tp.clone().add(K.V(-.4,5,0));strike(K,sky,foe.pos.clone().setY(.1),EL,.28,.45,6);strike(K,sky,tp,WHITE,.14,.35,3);K.impact(.2,3.2);K.knock(foe,1.4,.6,.6);shocked(K,foe,.6);K.flatRing(foe.pos.clone().setY(.08),EL,1.8,.4,.7);K.scorch(foe.pos.clone().setY(.03),1.0);
+ K.at(1.3,()=>{if(me.o!==o0)return;const tp=K.chest(foe),sky=tp.clone().add(K.V(-.4,5,0));K.impact(.2,3.2);K.knock(foe,1.4,.6,.6);shocked(K,foe,.6);K.flatRing(foe.pos.clone().setY(.08),EL,1.8,.4,.7);K.scorch(foe.pos.clone().setY(.03),1.0);
   K.lamp(0xc8e8ff,(e)=>e.t<.6&&[tp,Math.max(0,.6-e.t)],.6)});return 1.3};
 
 // Lightning Spear (the card: Misaka's arm flung out straight, a spear of lightning leaving her fingers): she snaps her

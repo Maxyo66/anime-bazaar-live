@@ -479,12 +479,10 @@ MV.crew_rally=(K,me)=>{const X=S3.kit,o0=me.o;X.view(K,me,0,2.3,0);me.flags.hold
  K.at(.35,()=>{hold(K,me,{aR:-3,aRz:-.15,aL:-2.8,aLz:.2,lean:-.1},1.55);K.impact(.03,.6);K.flatRing(me.pos.clone().setY(.17),0xf0c040,2.4,.5,.45)});return 0};
 // Nami, Thunderbolt Tempo: Nami twirls her Clima-Tact and lets a tiny dark cloud drift over the enemy; it swells, then
 // a forked yellow lightning bolt cracks down into them and the cloud thins away.
-MV.nami=(K,me,foe)=>{const spot=side(K,me,1.25,.35);const p=foe.pos.clone();let cl=null;
+MV.nami=(K,me,foe)=>{const spot=side(K,me,1.25,.35);const p=foe.pos.clone();
  friend(K,me,'nami',spot,1.6,(n,t)=>{n.b.aR.rotation.x=-1.4;n.b.aR.rotation.y=t*14});
- K.at(.55,()=>{cl=K.group();for(let i=0;i<6;i++){const c=K.ball(.22+Math.random()*.1,0x4a4a5a,(i-2.5)*.22,Math.random()*.15,(Math.random()-.5)*.3,1);c.castShadow=false;cl.add(c)}
-  K.add(cl,(e)=>{const k=Math.min(1,e.t/.5);cl.position.copy(K.chest(me)).lerp(p.clone().add(K.V(0,(foe.h||1.8)+.95,0)),k);cl.scale.setScalar(.4+k*.8);if(e.t>1.3)cl.scale.multiplyScalar(Math.max(.01,1-(e.t-1.3)/.4));return e.t<1.7})});
  K.lamp(0xfff07a,(e)=>e.t<1.8&&[p.clone().add(K.V(0,1.2,0)),e.t<1.25?0:Math.max(0,1-(e.t-1.25)/.5)],2.4);
- K.at(1.25,()=>{for(const dx of [0,.25]){const b=lightning(K,p.clone().add(K.V(dx,2.3,0)),K.chest(foe).add(K.V(dx*.3,0,0)),0xfff07a,7,.09);K.add(b,(e)=>e.t<.2)}K.impact(.1,1.6);K.knock(foe,.6,.4);K.scorch(p,.6,0x2a2a2a,.5,5);K.pose(foe,{aL:.6,aR:.6,lean:-.2},.5)});return 1.25};
+ K.at(1.25,()=>{K.impact(.1,1.6);K.knock(foe,.6,.4);K.scorch(p,.6,0x2a2a2a,.5,5);K.pose(foe,{aL:.6,aR:.6,lean:-.2},.5)});return 1.25};
 // Usopp, Pop Green: Usopp, crouched far back by Luffy's side, draws his huge Kabuto slingshot and fires a seed in a long
 // arc across the field; it bursts on the enemy into thorny vines that coil up around them, puffing a little purple spore.
 MV.usopp=(K,me,foe)=>{const spot=side(K,me,1.6,-.5);const p=foe.pos.clone();

@@ -62,9 +62,7 @@ const tipOf=(K,f)=>{f.o.updateMatrixWorld(true);return f.b.staff.userData.head.g
 // a vertical magic circle standing in the air, facing along dir
 function vcircle(K,p,dir,r,col=MAG){const g=K.group(),m=S3.kit.sprite('glyph',r*3.4,r*3.4,[0x5a8ae0,col,0xffffff],{a:6,b:.6});m.material.side=2;g.add(m);g.position.copy(p);g.lookAt(p.clone().add(dir));g.userData.op=o=>{m.material.opacity=o};g.userData.spin=()=>{};return g}
 // a Zoltraak beam from a to b: white core, pale blue sheath, a short life
-function beam(K,a,b,r=.09,col=MAG2,life=.28,core=0xffffff){const g=K.group(),L=a.distanceTo(b);
- const T=[[3,col,.34],[1.9,col,.85],[1,core,1]].map(([k,c,o])=>{const m=K.tubeGlow(r*k,c,o);m.scale.z=L;g.add(m);return m}),mz=K.glow(r*2.4,col,.9);g.add(mz);g.position.copy(a);g.lookAt(b);
- K.add(g,(e)=>{const q=clamp01(e.t/.06),k=e.t<.06?1:Math.max(0,1-Math.pow((e.t-.06)/(life-.06),2));for(const m of T)m.scale.set(Math.max(.01,k),Math.max(.01,k),L*q+.01);mz.scale.setScalar(Math.max(.01,k)*(1+e.t));return e.t<life});return g}
+function beam(K,a,b,r=.09,col=MAG2,life=.28,core=0xffffff){return S3.kit.beam(K,a.clone(),b.clone(),r*1.9,life,col,core,{grow:.06})}
 const heal=(K,p,n=10,col=0x8af0aa)=>{for(let i=0;i<n;i++)K.at(i*.06,()=>{const s=fxBox(K,.05,.05,.05,col,.9);s.position.copy(p).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.6,(Math.random()-.5)*.4));K.add(s,(e)=>{s.position.y+=.012;s.material.opacity=.9*(1-e.t/.5);return e.t<.5})})};
 const AIM={aR:-1.5,aRz:-.05,aRf:0,aL:-1.3,aLz:.5,aLf:-.4,look:0,twist:.15};
 
@@ -109,7 +107,6 @@ function axeTo(K,n,to,d=.12){const ax=n.b.axe;if(!ax)return;const a=ax.rotation.
 // beam with a pale blue glow fires through it): she aims, the circle blooms and spins, the beam fires and strikes
 MV.zoltraak=(K,me,foe)=>{S3.tj.body(K,me,[[.18,{lean:-.06,twist:.25,crouch:.06,lL:.15,lR:-.1}],[.3,{lean:.12,twist:-.2,crouch:.1,lL:-.25,lR:.2}],[.75,{lean:.08,twist:-.15,crouch:.06,lL:-.2,lR:.15}],[1.05,{}]]);const o0=me.o;swing(K,me,[[0,{aR:-1.2,aRf:-.4,aL:-.5,look:0}],[.2,AIM],[.75,AIM],[.95,REST]],{hold:.05,rate:20});staffAim(K,me,.05,.75);
  let vc;K.at(.22,()=>{if(me.o!==o0)return;const t=tipOf(K,me),d=K.chest(foe).sub(t).normalize();vc=vcircle(K,t.addScaledVector(d,.3),d,.6);K.add(vc,(e)=>{vc.userData.spin(e.t);const s=e.t<.12?e.t/.12:1;vc.scale.setScalar(.2+s*.8);vc.userData.op(.9*(e.t>.5?Math.max(0,1-(e.t-.5)/.2):1));return e.t<.7})});
- K.at(.45,()=>{if(me.o!==o0)return;const a=tipOf(K,me);beam(K,a,K.chest(foe),.06,MAG2,.3)});
  K.at(.47,()=>{K.impact(.06,1.4);K.knock(foe,.4,0);K.ring(K.chest(foe),MAG,.9,.2,.6);spray(K,K.chest(foe),0xffffff,1)});
  K.lamp(MAG2,(e)=>e.t<1.0&&[K.chest(me).lerp(K.chest(foe),.5),e.t<.45?0:Math.max(0,.6-(e.t-.45)*2)],.8);return .47};
 // Ordinary Offensive Magic (anime: the mass-produced Zoltraak; against Aura's army Frieren fires a storm of beams from a

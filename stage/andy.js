@@ -248,7 +248,7 @@ MV.unluck_meteor=(K,me,foe)=>{const n=fuukoIn(K,me,foe,.9);K.at(.5,()=>{fface(n,
 MV.unluck_lightning=(K,me,foe)=>{const n=fuukoIn(K,me,foe,1.0);K.at(.5,()=>{fface(n,K.chest(foe));bare(n,true,true);n.pose={aR:-1.3,aRz:-.1,aRf:-.2}});K.at(.6,()=>unluckTell(K,K.chest(foe)));
  const cl=K.group();for(let i=0;i<9;i++){const c=K.box(.9+Math.random()*.6,.4,.8,i%2?0x2a2438:0x3a3248);c.position.set((Math.random()-.5)*2,(Math.random()-.5)*.3,(Math.random()-.5)*1.4);cl.add(c)}cl.traverse(m=>{if(m.isMesh)m.castShadow=false});
  K.at(.6,()=>{cl.position.copy(foe.pos).add(K.V(0,5.5,0));cl.scale.setScalar(.01);K.add(cl,(e)=>{cl.scale.setScalar(Math.max(.01,e.t<.35?ease(e.t/.35):e.t>1.1?Math.max(.01,1-(e.t-1.1)/.3):1));return e.t<1.4})});
- K.at(1.05,()=>{const sky=foe.pos.clone().add(K.V(0,5.3,0)),tp=foe.pos.clone().setY(.1);S3.ms&&S3.ms.strike?S3.ms.strike(K,sky,tp,0xb88aff,.22,.4,4):zap(K,tp,1,6,0xb88aff,.3);beam(K,sky,tp,.16,0xb88aff,.3,WHITE);K.impact(.18,3);K.knock(foe,.9,.4,.3);K.scorch(tp.clone().setY(.03),1.0);K.flatRing(tp.clone().setY(.08),0xc8a8ff,1.8,.4,.6);
+ K.at(1.05,()=>{const sky=foe.pos.clone().add(K.V(0,5.3,0)),tp=foe.pos.clone().setY(.1);K.impact(.18,3);K.knock(foe,.9,.4,.3);K.scorch(tp.clone().setY(.03),1.0);K.flatRing(tp.clone().setY(.08),0xc8a8ff,1.8,.4,.6);
   K.lamp(0xb88aff,(e)=>e.t<.7&&[K.chest(foe),Math.max(0,.6-e.t)],.6)});K.at(1.6,()=>bare(n,true,false));fexit(K,n,me,1.75,'run',{pre:'crouch',speed:7});return 1.05};
 
 // Freak Accident (the card: a crashed airship among the buildings): the freakiest luck there is - an airship's engine

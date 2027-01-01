@@ -476,7 +476,7 @@ MV.zenitsu=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.1,.4),past=foe.po
   bub=new K.T.Mesh(new K.T.IcosahedronGeometry(.05,1),K.BM(0xd8f0ff,.6));K.add(bub,(e)=>{n.o.updateMatrixWorld(true);bub.position.copy(b.head.localToWorld(K.V(.03,.06,.17)));bub.scale.setScalar(1+Math.sin(e.t*4)*.6+e.t);b.head.rotation.x=.45+Math.sin(e.t*4)*.08;return e.t<.55})});
  for(let i=0;i<6;i++)K.at(.5+i*.07,()=>{const p=n.o.position.clone().add(K.V((Math.random()-.5)*.5,.1,(Math.random()-.5)*.5));const g=bolt(K,p,p.clone().add(K.V((Math.random()-.5)*.4,.35,(Math.random()-.5)*.4)),0xffe04a,3,.04);K.add(g,(e)=>e.t<.08)});
  K.lamp(0xffe04a,(e)=>e.t<1.5&&[n.o.position.clone().add(K.V(0,.6,0)),e.t<.5?0:e.t<1?.5:e.t<1.1?1:Math.max(0,1-(e.t-1.1)/.4)],2);
- K.at(1.0,()=>{const a=n.o.position.clone().add(K.V(0,.5,0)),c=past.clone().add(K.V(0,.5,0));const g=bolt(K,a,c,0xffe04a,8,.1);K.add(g,(e)=>{g.children.forEach(m=>m.material.opacity=.95*(1-e.t/.35));return e.t<.35});
+ K.at(1.0,()=>{const a=n.o.position.clone().add(K.V(0,.5,0)),c=past.clone().add(K.V(0,.5,0));
   n.o.position.copy(past);n.o.rotation.y=Math.atan2(-tw*0+0,-tw);b.body.rotation.x=.5;b.head.rotation.x=.1;b.grip.visible=true;n.pose.aR=-1.4;n.pose.aRz=.4;b.lL.rotation.x=-1.0;b.lR.rotation.x=.9});
  K.at(1.05,()=>{K.impact(.14,2.2);K.knock(foe,1.8,.6);K.ring(K.chest(foe),0xfff4a0,1.4,.3,.4);K.scorch(foe.pos,.6,0x2a2a1a,.4,5)});
  K.at(1.6,()=>{b.grip.visible=false;(n.pose.aR=0,n.pose.aRz=0);(n.pose.aL=0,n.pose.aLz=0);b.body.rotation.x=0;b.lL.rotation.x=b.lR.rotation.x=0});S3.ex(K,n,me,1.8,'thunder',{});return 1.05};

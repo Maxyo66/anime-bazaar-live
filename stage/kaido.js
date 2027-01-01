@@ -193,7 +193,7 @@ MV.thunder_bagua=(K,me,foe)=>{const home=me.pos.clone(),spot=foe.pos.clone().add
  for(let i=0;i<5;i++)K.at(.2+i*.08,()=>clubSpark(K,me,0xfff3a0,2));
  K.lamp(0xffe86a,(e)=>e.t<1.2&&[K.chest(me),e.t<.3?e.t/.3*.7:Math.max(0,.7-(e.t-.3)*.9)],1.6);
  K.at(.5,()=>hold(K,me,{cw:-1.57,cz:-1.4,twist:-1.0,crouch:.12,lean:.15,aR:-1.4,aRz:-.2,aRf:-.1,aL:-1.3,aLz:.4,aLf:-.3,lLz:-.3,lRz:.3},.6));
- K.at(.6,()=>{K.impact(.12,2.2);K.knock(foe,3.2,1.4,2);const p=K.chest(foe);K.ring(p,0xfff6c0,2.2,.4,.6);for(let i=0;i<5;i++){const g=bolt(K,p,p.clone().add(K.V((Math.random()-.5)*2.4,(Math.random()-.2)*1.6,(Math.random()-.5)*2)),0xfff3a0,.06,4);K.add(g,(e)=>e.t<.12)}K.dust(foe.pos,6,.22)});return .6};
+ K.at(.6,()=>{K.impact(.12,2.2);K.knock(foe,3.2,1.4,2);const p=K.chest(foe);K.ring(p,0xfff6c0,2.2,.4,.6);K.dust(foe.pos,6,.22)});return .6};
 
 // Thunder Bagua (full swing) (anime ep 915: the blow that knocked out Gear Fourth Luffy, a downward smash from
 // above): a slow, marked heavy blow - Kaido raises Hassaikai high over his head with both hands, black-red lightning
