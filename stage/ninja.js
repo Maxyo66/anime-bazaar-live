@@ -209,25 +209,13 @@ function shark(K,s=1){const T=K.T,m=new T.Mesh(sharkGeo(K),K.BM(0x3a8ad8,.75));m
 const far=K=>S3.kit.toCam().setY(0).normalize().negate(),scr=K=>{const v=S3.kit.toCam();return K.V(v.z,0,-v.x).normalize()};
 MV.kisame_sharks=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),side=K.V(-f.z,0,f.x);hold(K,me,2.6);
  swing(K,me,[[0,REST],[.3,{aR:-1.3,aRz:-.6,aRf:-1.1,aL:-1.3,aLz:.6,aLf:-1.1,crouch:.15,look:-.05}],[.55,{aR:-2.6,aRz:.3,aRf:-.2,aL:-2.6,aLz:-.3,aLf:-.2,lean:-.12,look:.1},'io'],[.85,{aR:-1.5,aRz:.1,aRf:-.1,aL:-1.5,aLz:-.1,aLf:-.1,lean:.12},'snap'],[2.1,{aR:-1.45,aL:-1.45,lean:.1}],[2.5,REST]],{rate:12});
- // the wall of water behind him: one continuous heaving sheet (not blocks) - deep blue at the foot, lighter as it thins
- // toward the top, a churning white crest, the face rippling as it rises; spray and drops shed off the crest
- K.at(.4,()=>{if(me.o!==o0)return;const T=K.T,c=me.pos.clone().lerp(foe.pos,.45).addScaledVector(far(K),2.6);const W=K.group();W.position.copy(c);W.rotation.y=S3.kit.yaw();K.add(W,()=>!!W.parent);
-  const NX=36,NY=10,geo=new T.PlaneGeometry(9,1,NX,NY);const pos=geo.attributes.position,col=new Float32Array(pos.count*3);geo.setAttribute('color',new T.BufferAttribute(col,3));
-  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.82,side:T.DoubleSide,depthWrite:false});mat.userData.own=true;const sheet=new T.Mesh(geo,mat);sheet.castShadow=false;W.add(sheet);
-  const back=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x1a4a8a,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false}));back.material.userData.own=true;back.position.z=-.25;back.castShadow=false;W.add(back);
-  const X0=[],Y0=[];for(let i=0;i<pos.count;i++){X0.push(pos.getX(i));Y0.push(pos.getY(i)+.5)}const cD=new T.Color(0x1a5aa8),cM=new T.Color(0x3a8ad8),cL=new T.Color(0x8ac8f4),cW=new T.Color(0xf0f8ff),cc=new T.Color();
-  K.add(K.group(),(e)=>{const t=e.t;const h=t<.4?ease(t/.4)*3:t<1.7?3+Math.sin(t*4)*.1:3*(1-ease(clamp01((t-1.7)/.4)));
-   for(let i=0;i<pos.count;i++){const x=X0[i],v=Y0[i],edge=1-Math.pow(Math.abs(x)/4.5,2.4),hh=Math.max(.01,h*edge*(1+.06*Math.sin(x*2.3+t*5)));const y=v*hh,ripple=Math.sin(x*3.1+t*7+v*4)*.06+Math.sin(x*1.3-t*4)*.05;
-    pos.setXYZ(i,x,y,ripple+v*v*.35*Math.sin(t*3+x));const k=v;if(k>.9)cc.copy(cL).lerp(cW,(k-.9)/.1);else if(k>.45)cc.copy(cM).lerp(cL,(k-.45)/.45);else cc.copy(cD).lerp(cM,k/.45);if(Math.sin(x*9+v*13+t*6)>.93)cc.lerp(cW,.6);col[i*3]=cc.r;col[i*3+1]=cc.g;col[i*3+2]=cc.b}
-   pos.needsUpdate=true;geo.attributes.color.needsUpdate=true;
-   if(t>.3&&t<1.8&&Math.random()<.8){const sp=fxBox(K,.07,.07,.07,0xe8f4ff,.85);sp.castShadow=false;const x=(Math.random()-.5)*7;sp.position.copy(c).addScaledVector(scr(K),x).add(K.V(0,h*(1-Math.pow(Math.abs(x)/4.5,2.4)),0));const v=K.V((Math.random()-.5),1+Math.random(),(Math.random()-.5)).addScaledVector(f,.8);K.add(sp,(e2,dt)=>{v.y-=6*dt;sp.position.addScaledVector(v,dt);sp.material.opacity=.85*(1-e2.t/.6);return e2.t<.6&&sp.position.y>0})}
-   if(t>=2.1){W.parent&&W.parent.remove(W);return false}return true})});
+ // the wall of water itself is drawn in stage/stormforms.js
  // four waves of sharks
- for(let w=0;w<4;w++)K.at(.85+w*.28,()=>{if(me.o!==o0)return;for(let i=0;i<4;i++){const sh=shark(K,1.7+Math.random()*.7);const fr=me.pos.clone().lerp(foe.pos,.4).addScaledVector(far(K),2.4).addScaledVector(scr(K),(i-1.5)*1.5+Math.random()*.6).add(K.V(0,.9+Math.random()*1.5,0));const to=K.chest(foe).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.6,(Math.random()-.5)*.4));
+ for(let w=0;w<4;w++)K.at(.85+w*.28,()=>{if(me.o!==o0)return;for(let i=0;i<4;i++){const sh=shark(K,1.9+Math.random()*.7);sh.material.color.set(0x7cc4f6);sh.material.opacity=.9;const fr=me.pos.clone().lerp(foe.pos,.4).addScaledVector(far(K),2.4).addScaledVector(scr(K),(i-1.5)*1.5+Math.random()*.6).add(K.V(0,.9+Math.random()*1.5,0));const to=K.chest(foe).add(K.V((Math.random()-.5)*.5,(Math.random()-.5)*.6,(Math.random()-.5)*.4));
   const mid=fr.clone().lerp(to,.5).addScaledVector(side,(Math.random()-.5)*1.2).add(K.V(0,.2,0));sh.position.copy(fr);const k0=i*.05;sh.visible=false;
   K.add(sh,(e)=>{const u=clamp01((e.t-k0)/.4),uu=ease(u);sh.visible=e.t>=k0;const p=fr.clone().lerp(mid,uu).lerp(mid.clone().lerp(to,uu),uu);const q=fr.clone().lerp(mid,Math.min(1,uu+.05)).lerp(mid.clone().lerp(to,Math.min(1,uu+.05)),Math.min(1,uu+.05));sh.position.copy(p);if(u<1){sh.lookAt(q);if(Math.random()<.5){const fm=fxBox(K,.06,.06,.06,0xe8f4ff,.7);fm.castShadow=false;fm.position.copy(p);K.add(fm,(e3)=>{fm.position.y-=.004;fm.material.opacity=.7*(1-e3.t/.35);return e3.t<.35})}}sh.rotation.z=Math.sin(e.t*20)*.08;
    if(u>=1&&!sh.userData.hit){sh.userData.hit=1;if(i===0){K.impact(.06,1.6);K.knock(foe,.18,.03)}for(let j=0;j<5;j++){const d=fxBox(K,.07,.07,.07,0xd8ecff,.85);d.castShadow=false;d.position.copy(to);const v=K.V((Math.random()-.5)*2,Math.random()*2,(Math.random()-.5)*2);K.add(d,(e2,dt)=>{v.y-=6*dt;d.position.addScaledVector(v,dt);d.material.opacity=.85*(1-e2.t/.4);return e2.t<.4})}}
-   if(u>=1){sh.material.opacity=Math.max(0,.75-(e.t-k0-.4)*6);sh.scale.multiplyScalar(1.03)}return e.t<k0+.52})}});
+   if(u>=1){sh.material.opacity=Math.max(0,.9-(e.t-k0-.4)*7.5);sh.scale.multiplyScalar(1.03)}return e.t<k0+.52})}});
  return 1.24};
 // Water Prison (Suirou no Jutsu, as on Zabuza's and Kisame's fights): a water clone wells up out of the ground beside the
 // enemy, stands, and thrusts its arm out; water swirls up round the enemy from the feet and closes into a big clear ball

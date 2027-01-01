@@ -101,7 +101,6 @@ const curseRest={lean:.35,crouch:.15,aR:.2,aL:.2,look:-.25};
 // Cursed Miasma (the card: a purple curse dripping slime, its mouth wide): it rears back and breathes out a rolling
 // cloud of violet miasma that swallows the enemy, bubbles of poison popping on it
 MV.curse_miasma=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.8);swing(K,me,[[0,REST],[.3,{lean:-.2,look:.35,aR:-.4,aRz:.5,aL:-.4,aLz:-.5}],[.6,{lean:.4,look:-.1,aR:.3,aL:.3,crouch:.1},'out'],[1.4,{lean:.4,look:-.1}],[1.7,REST]],{hold:.05,rate:20});
- for(let i=0;i<18;i++)K.at(.6+i*.04,()=>{if(me.o!==o0)return;const a=K.head(me).addScaledVector(f,.3),tg=foe.pos.clone().add(K.V((Math.random()-.5)*1.4,.4+Math.random()*1.4,(Math.random()-.5)*1.4));const s=fxBox(K,.4,.4,.4,i%3?0x7a4aa8:0x5a2a88,.55);s.position.copy(a);K.add(s,(e)=>{const k=clamp01(e.t/.5);s.position.lerpVectors(a,tg,ease(k));s.scale.setScalar(1+e.t*2.5);s.material.opacity=.55*(1-clamp01((e.t-.6)/.8));return e.t<1.4})});
  K.at(1.1,()=>{K.knock(foe,.3,.05);for(let i=0;i<8;i++)K.at(i*.08,()=>{const b=glowBox(K,.08,.08,.08,0xb07ae0,0,0,0,.9);b.position.copy(K.chest(foe)).add(K.V((Math.random()-.5)*.6,(Math.random()-.5)*.8,(Math.random()-.5)*.6));K.add(b,(e)=>{b.position.y+=.01;b.scale.setScalar(1+e.t*3);b.material.opacity=.9*(1-e.t/.3);return e.t<.3})})});return 1.1};
 // Cursed Bite (the card: a yellow curse's gaping jaws of fangs): it lunges, its mouth splits open impossibly wide and the
 // jaws clamp down on the enemy

@@ -55,7 +55,7 @@ function junior(K,me,to,t0,{from}={}){const sd=side(K,me),f=fwd(K,me);const st=f
 // Cell Jr. Ki Blast: it hops, turns side-on and flicks a yellow ki blast off one palm, laughing as it lands
 MV.celljr_beam=(K,me,foe)=>{const o0=me.o;hold(K,me,1.2);
  swing(K,me,[[0,REST],[.15,{crouch:.3,lean:.1,aR:-.4}],[.3,{aR:-1.55,aRz:-.15,aRf:-.05,twist:-.45,lean:-.05,lL:-.4,lR:.3,crouch:.1},'snap'],[.55,{aR:-1.5,aRf:0,twist:-.4}],[.62,{aR:-1.25,aRf:.1,twist:-.1,lean:-.1}],[1.05,REST]],{rate:18});
- K.at(.3,()=>{if(me.o!==o0)return;const p=K.hand(me,'aR');const q=K.chest(foe).add(K.V((Math.random()-.5)*.2,(Math.random()-.5)*.2,0));kiShot(K,p,q,0xffe874,0xffffff,.08,.2,(q)=>{K.impact(.04,1);K.knock(foe,.12,.02);K.dust(q.clone().setY(0),2,.12)})});return .5};
+ K.at(.3,()=>{if(me.o!==o0)return;const p=K.hand(me,'aR');const q=K.chest(foe).add(K.V((Math.random()-.5)*.2,(Math.random()-.5)*.2,0));kiShot(K,p,q,0xff8a6a,0xffffff,.08,.2,(q)=>{K.impact(.04,1);K.knock(foe,.12,.02);K.dust(q.clone().setY(0),2,.12)})});return .5};
 // Cell Jr. Swarm Strike (the card: the brood falling on one fighter): three more juniors dash in round the enemy and
 // all four beat on them in turn, a kick, an elbow, a knee, and the last one's double-hand blow drives them down
 MV.celljr_kame=(K,me,foe)=>{const o0=me.o;hold(K,me,2.4);const home=me.pos.clone(),f=fwd(K,me),sd=side(K,me);
@@ -1266,7 +1266,7 @@ MV.meltdowner=(K,me,foe)=>{const o0=me.o;hold(K,me,1.9);const d=foe.pos.clone().
  swing(K,me,[[0,REST],[.25,{aR:-1.5,aRf:-.1,aRz:.2,aL:-.6,aLz:-.5,look:.05,lean:-.05}],[1.5,{aR:-1.5,aRf:-.1}],[1.8,REST]],{rate:12});
  const spots=[[-.5,1.75],[.0,2.05],[.5,1.75]];const P=i=>()=>me.pos.clone().addScaledVector(sd,spots[i][0]).addScaledVector(d,.15).setY(spots[i][1]);
  spots.forEach((s,i)=>K.at(.2+i*.08,()=>{if(me.o===o0)meltOrb(K,P(i),.5+i*.22,.12)}));
- [.7,.92,1.14].forEach((t,i)=>K.at(t,()=>{if(me.o!==o0)return;const a=P(i)(),c=K.chest(foe).add(K.V((i-1)*.12,(i-1)*.1,0)),far=c.clone().add(c.clone().sub(a).normalize().multiplyScalar(i===2?2.5:.4));meltBeam(K,a,far,i===2?.11:.08,.32);K.impact(.07+i*.03,1.5+i*.5);spray(K,c,0x9a1020,.8);K.knock(foe,.12+i*.1,.03);
+ [.7,.92,1.14].forEach((t,i)=>K.at(t,()=>{if(me.o!==o0)return;const a=P(i)(),c=K.chest(foe).add(K.V((i-1)*.12,(i-1)*.1,0)),far=c.clone().add(c.clone().sub(a).normalize().multiplyScalar(i===2?2.5:.4));K.impact(.07+i*.03,1.5+i*.5);spray(K,c,0x9a1020,.8);K.knock(foe,.12+i*.1,.03);
   if(i===2){const g=far.clone().setY(0);const S=S3.fin||{};if(S.crater)S.crater(K,g,.6);K.dust(g,6,.3,0x6a6458,.8)}}));
  K.lamp(MDG,(e)=>e.t<1.6&&[K.chest(me),e.t<.6?0:Math.max(0,.6-(e.t-.6)*.5)],.8);return .7};
 // Frenda's Bombs: Frenda skips past with a giggle, flicking three little stick bombs that bounce to the enemy's feet;
@@ -1718,10 +1718,10 @@ function emberBug(K){const g=K.group();const bd=egg(K,.05,0x3a1a10,0,0,0,.8,.8,1
 MV.jogo_insects=(K,me,foe)=>{hold(K,me,1.4);K.pose(me,{aR:-1.4,aRz:.1,aRf:-.3,look:.1,twist:-.2},.7);const d=foe.pos.clone().sub(me.pos).setY(0).normalize(),sd=K.V(d.z,0,-d.x);
  for(let i=0;i<5;i++)K.at(.12+i*.07,()=>{const bug=emberBug(K);const s=K.hand(me,'aR'),tg=K.chest(foe).add(K.V((Math.random()-.5)*.4,(Math.random()-.5)*.4,0)),sw=(i%2?1:-1)*(.6+Math.random()*.5),up=.4+Math.random()*.5;
   K.add(bug,(e)=>{const k=clamp01(e.t/.55);const p=s.clone().lerp(tg,k).addScaledVector(sd,Math.sin(k*Math.PI)*sw);p.y+=Math.sin(k*Math.PI)*up;bug.lookAt(p);bug.position.copy(p);if(e.t%.05<e.dt){const sp=egg(K,.03,0xffa030,p.x,p.y,p.z);sp.material=K.BM(0xffb040,.8);sp.castShadow=false;K.add(sp,(q)=>{sp.material.opacity=.8*(1-q.t/.25);return q.t<.25})}for(const w of bug.userData.w)w.rotation.z=Math.sin(e.t*60)*.8;
-   if(k>=1){K.impact(.03,.9);const f=S3.tj.flameBody(K,.14,.32);f.position.copy(tg).add(K.V(0,-.15,0));K.add(f,(q)=>{f.userData.flick(q.t);f.scale.setScalar(Math.max(.01,1-q.t/.4));return q.t<.4});K.knock(foe,.04,0);return false}return true})});return .67};
+   if(k>=1){K.impact(.03,.9);K.knock(foe,.04,0);return false}return true})});return .67};
 // Lava Rock: he crouches, curse energy wells up and a glowing magma-veined boulder forms over his raised palm; he
 // throws it overarm and it bursts on the enemy into burning fragments (Burn)
-MV.jogo_rock=(K,me,foe)=>{const o0=me.o;hold(K,me,1.6);const d=foe.pos.clone().sub(me.pos).setY(0).normalize();const rk=lavaRock(K,.38);rk.scale.setScalar(.01);
+MV.jogo_rock=(K,me,foe)=>{const o0=me.o;hold(K,me,1.6);const d=foe.pos.clone().sub(me.pos).setY(0).normalize();const rk=lavaRock(K,.38);rk.visible=false;rk.scale.setScalar(.01);
  swing(K,me,[[0,REST],[.15,{aR:-2.7,aRz:.2,aRf:-.4,crouch:.2,lean:-.15,twist:.3}],[.55,{aR:-2.9,aRz:.15,aRf:-.6,crouch:.25,lean:-.2,twist:.4}],[.7,{aR:-.8,aRz:.1,aRf:-.1,crouch:.15,lean:.35,twist:-.3},'snap'],[1.3,REST]],{rate:20});
  let s0=null;K.add(rk,(e)=>{if(e.t<.7){const h=K.hand(me,'aR');rk.position.copy(h).add(K.V(0,.3,0));rk.scale.setScalar(Math.max(.01,ease(clamp01(e.t/.45))));rk.rotation.y=e.t;return true}if(!s0)s0=rk.position.clone();const tg=K.chest(foe),k=clamp01((e.t-.7)/.3);rk.position.lerpVectors(s0,tg,k);rk.position.y+=Math.sin(k*Math.PI)*.6;rk.rotation.x+=e.dt*9;
   if(k>=1){K.impact(.1,2.0);spray(K,tg,0x9a1020,.5);for(let j=0;j<7;j++){const fr=lavaRock(K,.07);fr.position.copy(tg);const v=K.V(Math.random()-.5,Math.random()*.9+.2,Math.random()-.5).multiplyScalar(3);let gr=0;K.add(fr,(q)=>{if(!gr){fr.position.addScaledVector(v,q.dt);v.y-=9.8*q.dt;if(fr.position.y<=.06){fr.position.y=.06;gr=1}}return q.t<1.6})}

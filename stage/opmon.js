@@ -331,8 +331,7 @@ MV.king_blade=(K,me,foe)=>{const o0=me.o;hold(K,me,2.4);
  // whole body unwinds and the arm sweeps the blade flat across in front of him and on through to his left
  swing(K,me,[[.3,{twist:.15,crouch:.08,aR:-.5,aRz:.4,aRf:-.5,sw:-1.35}],[.55,{twist:.5,crouch:.15,lean:.2,aR:-.5,aRz:1.25,aRf:-.35,sw:-.35}],[.82,{twist:.6,crouch:.18,lean:.3,aR:-.55,aRz:1.35,aRf:-.3,sw:-.25}],
   [.96,{twist:-.5,crouch:.2,lean:.25,aR:-1.45,aRz:-.15,aRf:-.1,sw:-1.55},'snap'],[1.12,{twist:-.7,crouch:.15,lean:.2,aR:-1.2,aRz:-.75,aRf:-.1,sw:-1.5},'out'],[1.5,{twist:-.35,crouch:.08,lean:.1,aR:-.8,aRz:-.3,aRf:-.3,sw:-1.4}],[2.0,{twist:0,crouch:0,lean:0,aR:0,aRz:0,aRf:0,sw:-1.35}]],{rate:14});
- smear(K,me,.86,1.12,0xff9a3a,.3,.95,.35);
- K.at(.96,()=>{if(me.o!==o0)return;K.impact(.14,3);K.knock(foe,.5,.1);spray(K,K.chest(foe),0x9a1020,1);const c=K.chest(foe);for(let i=0;i<9;i++){const m=flame(K,.45,i%2?0xff8a2a:0xffc050);const a=i/9*6.28;m.position.copy(c).add(K.V(Math.cos(a)*.3,-.4+Math.random()*.4,Math.sin(a)*.3));const s0=m.scale.x;K.add(m,(e)=>{const k=e.t/.7;m.scale.setScalar(s0*(k<.2?k/.2:1-(k-.2)/.8));m.scale.y*=1+Math.sin(e.t*25+i)*.2;return e.t<.7})}});
+ K.at(.96,()=>{if(me.o!==o0)return;K.impact(.14,3);K.knock(foe,.5,.1);spray(K,K.chest(foe),0x9a1020,1);});
  K.at(1.6,()=>{if(me.o===o0)me.kingFire=1});return .96};
 // Lunarian Armor: he spreads his wings, the fire at his back roars up as tall as he is, and the heat settles over him
 // like a shell: a glow over the suit, a ring of scorched ground, embers lifting off him

@@ -572,10 +572,10 @@ MV.galick=(K,me,foe)=>{const tw=K.toward(me);galickCharge(K,me,1.05);K.at(.25,()
 // in a ring of light, then launches as a big sphere that bursts on the enemy into a wide, slow dome.
 MV.big_bang=(K,me,foe)=>{S3.tj.body(K,me,[[.3,{lean:-.1,twist:.35,crouch:.14,lL:.25,lR:-.2}],[.75,{lean:-.12,twist:.4,crouch:.18}],[.9,{lean:.2,twist:-.3,crouch:.16,lL:-.35,lR:.3}],[1.4,{lean:.1,twist:-.15,crouch:.08,lL:-.2,lR:.15}],[1.75,{}]]);const tw=K.toward(me);K.pose(me,{aL:-1.57,aLf:0,aLz:.1,aR:.3,aRz:.3,lLz:-.25,lRz:.25,crouch:.06},1.4);let bp=null;
  K.lamp(0x3a6aff,(e)=>e.t<2.2&&[bp||K.chest(me),e.t<.55?e.t*.9:e.t<1.6?1:Math.max(0,1-(e.t-1.6)/.6)],2.6);
- const s=kiBall(K,.08,0x5a96ff,0xffffff);const ring=new K.T.Mesh(new K.T.RingGeometry(.25,.3,20),K.BM(0xdff0ff,.8));let from;
+ const s=kiBall(K,.08,0x5a96ff,0xffffff);s.visible=false;const ring=new K.T.Mesh(new K.T.RingGeometry(.25,.3,20),K.BM(0xdff0ff,.8));let from;
  K.add(s,(e)=>{const t=e.t;if(t<.55){const h=K.hand(me,'aL',.12);s.position.copy(h);bp=h;s.scale.setScalar(1+t/.55*2.5);ring.position.copy(h);ring.lookAt(K.chest(foe));ring.scale.setScalar(1+t*3);ring.material.opacity=.8*(1-t/.55)}
   else{if(!from)from=s.position.clone();const k=clamp01((t-.55)/.4);s.position.lerpVectors(from,K.chest(foe),k);s.scale.setScalar(3.5+k*2);bp=s.position;
-   if(k>=1){if(!e.hit){e.hit=1;K.impact(.16,2.6);K.knock(foe,2.2,1);const dome=K.glow(1,0xa8ccff,.55);dome.material.blending=K.T.NormalBlending;K.add(dome,(e2)=>{dome.position.copy(foe.pos).add(K.V(0,.3,0));dome.scale.setScalar(.8+e2.t*3.6);dome.material.opacity=.55*(1-e2.t/.7);return e2.t<.7});K.dust(foe.pos,10,.28);K.scorch(foe.pos,1.2,0x2a2a3a,.5,6)}return false}}return true});
+   if(k>=1){if(!e.hit){e.hit=1;K.impact(.16,2.6);K.knock(foe,2.2,1);K.dust(foe.pos,10,.28);K.scorch(foe.pos,1.2,0x2a2a3a,.5,6)}return false}}return true});
  K.add(ring,(e)=>e.t<.55);return .95};
 // Saiyan Armor: a fresh set of Saiyan battle armor snaps onto Vegeta piece by piece (chest plate, then the shoulder
 // straps), each piece clicking into place with a white glint.

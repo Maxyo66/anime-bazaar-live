@@ -15,6 +15,7 @@ const shoot=(K,name,A,B,h,past,a,D,z,ro=5,back=0)=>{const [x,u]=panel(K,name,ro)
 // past the enemy a beam frays out into long tongues instead of stopping
 const GLUE=`float live=smoothstep(0.,.04,run-k)*smoothstep(0.,.12,k-tail);float fray=(1.-k)*L*.42-.95*noise(vec2(p.x*.5-now*12.,p.y*5.+seed))-.15*abs(p.y);live*=smoothstep(-.02,.06,fray+.18);`;
 const debris=(K,foe,n,r,c)=>X.slabs(K,foe.pos,n,r,r*.6,1.6,c);
+S3.power={GLUE,shoot,debris};
 
 sheet('breath',[0,-1,1,1],[1,.62,.08],[.92,.16,.02],`float k=p.x/L;${GLUE}vec2 c=vec2(L*.74,.15);vec2 q=p-c;float r=length(q),an=atan(q.y,q.x),R=1.75*smoothstep(.35,.95,run)*o;
  float tw=an+2.6*log(max(r,.06))-now*9.,n=noise(vec2(tw*1.3,r*3.-now*3.)+seed),m=noise(vec2(cos(an)*3.+r*4.,sin(an)*3.-now*4.)+seed*2.);float arm=.5+.5*sin(tw*3.+n*2.2);

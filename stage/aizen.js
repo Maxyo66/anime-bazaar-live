@@ -488,12 +488,10 @@ const fingerTip=(K,me)=>K.hand(me,'aR').addScaledVector(fwd(K,me),.12);
 // finger; a black ball with a green rim swells at the tip, and a black beam edged in green tears across to the enemy
 MV.ulq_cero=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.5);
  swing(K,me,[[0,REST],[.25,{aR:-1.5,aRz:.05,aRf:-.05,look:.03,aL:.12,aLz:-.18,aLf:-.55}],[1.2,{aR:-1.5,aRz:.05,aRf:-.05,aL:.12,aLz:-.18,aLf:-.55}],[1.45,REST]],{hold:.05,rate:18});
- const orb=new K.T.Mesh(new K.T.IcosahedronGeometry(.24,1),new K.T.MeshBasicMaterial({color:0x0a0a0c}));const rim=new K.T.Mesh(new K.T.IcosahedronGeometry(.3,1),new K.T.MeshBasicMaterial({color:0x3aff9a,transparent:true,opacity:.45,depthWrite:false}));orb.add(rim);orb.visible=false;
- K.at(.3,()=>{if(me.o!==o0)return;orb.position.copy(fingerTip(K,me).addScaledVector(f,.25));orb.visible=true;K.add(orb,(e)=>{if(me.o!==o0)return false;orb.position.copy(fingerTip(K,me).addScaledVector(f,.25));const k=ease(clamp01(e.t/.4));orb.scale.setScalar(.15+k*(1+.06*Math.sin(e.t*25)));return e.t<.48});
+ 
+ K.at(.3,()=>{if(me.o!==o0)return;
   K.lamp(0x3aff9a,(e)=>e.t<1.0&&[fingerTip(K,me),.3*Math.min(1,e.t/.3)*(1-clamp01((e.t-.7)/.3))],.35)});
- K.at(.8,()=>{if(me.o!==o0)return;const a=fingerTip(K,me).addScaledVector(f,.25),c=K.chest(foe),L=a.distanceTo(c)+.3;const beam=K.group();const outer=new K.T.Mesh(new K.T.CylinderGeometry(.32,.32,1,12,1,true),new K.T.MeshBasicMaterial({color:0x2ae88a,transparent:true,opacity:.3,depthWrite:false}));const inner=new K.T.Mesh(new K.T.CylinderGeometry(.24,.24,1,10),new K.T.MeshBasicMaterial({color:0x08080a}));
-  inner.renderOrder=1;outer.renderOrder=2;beam.add(outer,inner);outer.rotation.x=inner.rotation.x=Math.PI/2;beam.position.copy(a);beam.lookAt(c);
-  K.add(beam,(e)=>{const k=clamp01(e.t/.1),w=e.t>.4?Math.max(.02,1-(e.t-.4)/.2):1;const l=L*k;outer.scale.set(w,l,w);inner.scale.set(w,l,w);outer.position.z=inner.position.z=l/2;return e.t<.6})});
+ 
  K.at(.9,()=>{const c=K.chest(foe);K.impact(.16,3.2);K.knock(foe,1.1,.25,.15);K.ring(c,0x2ae88a,1.4,.4,.6);K.dust(foe.pos,8,.35,0x3a3a40,1.1);for(let i=0;i<8;i++)spray(K,c,0x9a1020,1)});return .9};
 // Hierro (the card: a blade stopped dead against Ulquiorra's bare skin): the enemy's strike comes in - he does not move
 // but to lift one forearm, and it stops against his skin with a spray of sparks; a pale sheen runs over him
