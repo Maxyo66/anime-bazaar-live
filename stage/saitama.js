@@ -14,7 +14,7 @@ const SK=0xf7dcc6,SK2=0xe6bea4,YEL=0xf4cc30,YEL2=0xd2a41c,RED=0xd8282a,RED2=0xa8
 
 // ---------- Saitama ----------
 // SAIBODY-1231 (the owner 12-31: "saitama himself looks too blocky and needs a visual upgrade"): his body, head, gloves and boots are
-// sculpted in Blender (tools/anim/sculpt/saitama.py) and live in stage/saibody.js, one smooth piece per joint. Both sides of
+// sculpted in Blender (tools/anim/sculpt/saitama_game.py) and live in stage/saibody.js, one smooth piece per joint. Both sides of
 // a joint share the same ball, so elbows and knees bend without a gap. The joints keep their old names, so every move, skin
 // and clipping check works on him as before.
 const SCOL={suit:YEL,suit2:YEL2,glove:RED,cuff:RED,skin:SK,skin2:SK2,belt:BLK,gold:0xc89632,white:CAPE,white2:CAPE2,eye:WHITE,ink:0x1a1a1e,brow:0x3a2a22,lip:0x9a5a48,silver:SIL,sole:BLK};
