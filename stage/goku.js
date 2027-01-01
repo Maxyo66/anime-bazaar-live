@@ -645,11 +645,7 @@ MV.piccolo=(K,me,foe)=>{const spot=side(K,me,1.4,.3);let tip=null;
  const n=friend(K,me,'piccolo',spot,1.9,(n,t)=>{if(t<1.1){n.b.aR.rotation.x=-2.75;n.b.aR.rotation.z=-.3}else{n.b.aR.rotation.x=-1.55;n.b.aR.rotation.z=0}});
  K.at(.4,()=>{const sp=K.glow(.04,0xfff2a0);K.add(sp,(e)=>{n.o.updateMatrixWorld(true);tip=n.b.aR.localToWorld(K.V(0,-.78,0));sp.position.copy(tip);sp.scale.setScalar(1+Math.min(1,e.t/1.1)*5*(1+Math.sin(e.t*50)*.2));
    if(e.t<1.1&&Math.random()<.4){const j=K.box(.03,.03,.35,0xfff8c0);j.position.copy(tip).add(K.V((Math.random()-.5)*.25,(Math.random()-.5)*.25,(Math.random()-.5)*.25));j.rotation.set(Math.random()*3,Math.random()*3,0);K.add(j,(e2)=>e2.t<.06)}return e.t<1.15})});
- K.at(1.55,()=>{n.o.updateMatrixWorld(true);const from=n.b.aR.localToWorld(K.V(0,-.78,0)),to=K.chest(foe);const bm=beam(K,.12,0xffe46a,0xffffff);aimAt(bm,from,to);const L=from.distanceTo(to);
-  const coil=K.group();aimAt(coil,from,to);
-  K.add(bm,(e)=>{const len=L*clamp01(e.t/.18);bm.setLen(len);coil.children.forEach((s,i)=>{const z=i/40*L;s.visible=z<len;const a=z*7-e.t*25;s.position.set(Math.cos(a)*.2,Math.sin(a)*.2,z);s.rotation.z=a});
-   const r=e.t<.6?1:Math.max(.01,1-(e.t-.6)/.2);bm.setR(r);coil.scale.set(r,r,1);
-   if(e.t>=.18&&!e.hit){e.hit=1;K.impact(.12,2.2);K.knock(foe,2,.4);K.ring(to,0xd8a6ff,1.6,.4,.6)}return e.t<.8});K.add(coil,(e)=>e.t<.8)});
+ K.at(1.55,()=>{n.o.updateMatrixWorld(true);const to=K.chest(foe);K.at(.18,()=>{K.impact(.12,2.2);K.knock(foe,2,.4)})});
  return 1.73};
 function gohanZip(n,t,k){
  const b=n.b,prep=1-ease(clamp01(k/.26)),drive=ease(clamp01((k-.06)/.39));
@@ -815,17 +811,8 @@ MV.chichi=(K,me)=>{
 // punch, coils around the enemy and rises into the sky with them caught in its body.
 MV.dragon_fist=(K,me,foe)=>{const tw=K.toward(me);const start=me.pos.clone(),end=foe.pos.clone().add(K.V(0,0,-tw*.6));me.flags.hold=K.now()+1.7;K.pose(me,{aR:-1.6,aL:.6,lean:.3},.9);
  K.add(K.group(),(e)=>{me.pos.lerpVectors(start,end,ease(clamp01(e.t/.3)));return e.t<.3});
- const GOLD=0xf2c230,DARK=0xc98e1a,N=22;const segs=[];for(let i=0;i<N;i++){const s=.55*(1-i/N*.6);const m=K.box(s,s,s*1.2,i%2?GOLD:DARK);m.userData.d=s*1.2;const fin=K.box(.03,s*.6,s*.5,0xe85a2a,0,s*.6,0);m.add(fin);segs.push(m);K.s.fxRoot.add(m)}
- const head=K.group(K.box(.42,.32,.5,GOLD,0,0,0),K.box(.34,.12,.34,0xe8b02a,0,-.16,.2),K.box(.08,.06,.02,0xd8102a,-.13,.08,.25),K.box(.08,.06,.02,0xd8102a,.13,.08,.25));
- for(const s of [-1,1]){const h=K.cone(.05,.4,0xfff1c8,s*.14,.28,-.12,4);h.rotation.x=-.9;const w=K.box(.02,.02,.55,0xfff1c8,s*.18,-.05,.4);w.rotation.y=s*.4;head.add(h,w)}head.scale.setScalar(1.5);K.s.fxRoot.add(head);
- const c=()=>foe.pos.clone();const P=u=>{if(u<.25){const k=u/.25;return end.clone().add(K.V(0,1,0)).lerp(c().add(K.V(0,1,tw*1.2)),k)}const k=(u-.25)/.75,a=k*Math.PI*3.2;return c().add(K.V(Math.sin(a)*1.15,1+k*2.6,Math.cos(a)*1.15*tw))};
- const tmp=K.V();K.add(head,(e)=>{const t=e.t-.28;if(t<0){head.visible=false;segs.forEach(s=>s.visible=false);return true}const u=t/1.4;
-  if(!e.hit){e.hit=1;K.impact(.16,2.4);K.ring(K.chest(foe),0xffe27a,2,.4,.6);foe.vel.y+=3;foe.hover=1.6}
-  head.visible=u<1.15;const hp=P(Math.min(1.1,u));head.position.copy(hp);tmp.copy(P(Math.min(1.1,u+.02)));head.lookAt(tmp);
-  // GAPS-1219 (the owner 12-19, the Rinkaku tails "look like a bunch of dots"; the same here): the body follows a ~25 m spiral, so
-  // the scales sat ~0.7 m apart with gaps between them. Each scale now stretches from its spot to the one ahead of it.
-  segs.forEach((s,i)=>{const uu=u-.03*(i+1);s.visible=uu>0&&uu<1.1;if(s.visible){const a=P(uu),b2=P(Math.min(1.1,uu+.03)),L=a.distanceTo(b2);s.position.copy(a).lerp(b2,.5);s.lookAt(b2);s.scale.z=Math.max(1,L*1.15/s.userData.d)}});
-  if(u>1.15){segs.forEach(s=>{K.s.fxRoot.remove(s);s.geometry.dispose()});foe.hover=0;return false}return true});
+ // the dragon itself is drawn in stage/beastforms.js
+ K.at(.28,()=>{K.impact(.16,2.4);foe.vel.y+=3;foe.hover=1.6});
  K.at(1.75,()=>{foe.hover=0});return .3};
 // Master Roshi: the old master hobbles in on his cane, throws off the act and bulks up into his huge MAX POWER form
 // right in front of Goku, a shell-shaped green barrier rising behind his guard, then deflates and toddles off.

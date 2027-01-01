@@ -10,23 +10,6 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fbm(vec3 p){return n3(p)*.55+n3(p*2.1)*.3+n3(p*4.3)*.15;}`;
 const own=m=>{m.userData.own=true;return m};
 
-// ---------- a tapered tube that follows a moving path (dragon bodies) ----------
-// one geometry, rewritten in place each frame: rings along the points, radius per point, frames carried along the
-// curve (parallel transport) so the body never twists or flips; uv.x runs head to tail for scale bands
-function taperTube(K,n,radial=12){const T=K.T,g=new T.BufferGeometry(),pos=new Float32Array(n*radial*3),uv=new Float32Array(n*radial*2),idx=[];
- for(let i=0;i<n;i++)for(let j=0;j<radial;j++){uv[(i*radial+j)*2]=i/(n-1);uv[(i*radial+j)*2+1]=j/radial;if(i<n-1){const a=i*radial+j,b=i*radial+(j+1)%radial,c=a+radial,d=b+radial;idx.push(a,c,b,b,c,d)}}
- g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setIndex(idx);
- const t=new T.Vector3(),nr=new T.Vector3(1,0,0),bn=new T.Vector3(),tmp=new T.Vector3();
- g.setPath=(pts,rad)=>{nr.set(0,1,0);for(let i=0;i<n;i++){const p=pts[i];t.copy(pts[Math.min(i+1,n-1)]).sub(pts[Math.max(i-1,0)]).normalize();
-   tmp.copy(t).multiplyScalar(nr.dot(t));nr.sub(tmp);if(nr.lengthSq()<1e-6)nr.set(1,0,0).sub(tmp.copy(t).multiplyScalar(t.x));nr.normalize();bn.crossVectors(t,nr);
-   for(let j=0;j<radial;j++){const a=j/radial*6.283,r=rad[i],x=Math.cos(a)*r,y=Math.sin(a)*r,k=(i*radial+j)*3;pos[k]=p.x+nr.x*x+bn.x*y;pos[k+1]=p.y+nr.y*x+bn.y*y;pos[k+2]=p.z+nr.z*x+bn.z*y}}
-  g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere()};return g}
-// golden dragon scales: bands of scales down the body, a dark belly line, the silhouette lit bright gold
-const SVS=`varying vec3 vN;varying vec2 vUv;void main(){vUv=uv;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const SFS=`uniform vec3 uA,uB,uRim;uniform float uT;varying vec3 vN;varying vec2 vUv;void main(){float f=abs(vN.z);
- float band=smoothstep(.15,.5,fract(vUv.x*34.-uT*3.))*smoothstep(.95,.6,fract(vUv.x*34.-uT*3.));float scl=.5+.5*sin(vUv.y*6.283*6.+vUv.x*60.);
- vec3 c=mix(uA,uB,.55+band*.3+scl*.15);c=mix(c,uRim,pow(1.-f,2.2));gl_FragColor=vec4(c*(.75+.35*f),.97);}`;
-function scaleMat(K){const T=K.T;return own(new T.ShaderMaterial({uniforms:{uA:{value:new T.Color(0xc07a10)},uB:{value:new T.Color(0xffd23a)},uRim:{value:new T.Color(0xfff6c8)},uT:{value:0}},vertexShader:SVS,fragmentShader:SFS,transparent:true,depthWrite:true}))}
 
 // ---------- Goku: Dragon Fist ----------
 // (DBZ movie 13 / GT) the punch goes clean through, and a vast golden Eastern dragon of ki bursts out of it, coils round
@@ -36,26 +19,10 @@ function scaleMat(K){const T=K.T;return own(new T.ShaderMaterial({uniforms:{uA:{
 S3.moves.dragon_fist=(K,me,foe)=>{const tw=K.toward(me);const start=me.pos.clone(),end=foe.pos.clone().add(K.V(0,0,-tw*.6));me.flags.hold=K.now()+1.7;K.pose(me,{aR:-1.6,aL:.6,lean:.3},.9);
  K.add(K.group(),(e)=>{me.pos.lerpVectors(start,end,ease(clamp01(e.t/.3)));return e.t<.3});
  K.at(.02,()=>{const f=fwdOf(K,me);speedLines(K,K.chest(me),0xffe8a0,1,10);for(let i=0;i<6;i++)K.at(i*.04,()=>K.dust(me.pos.clone(),few(K,2),.12,0xbcae94,.7))});
- const N=44,tube=taperTube(K,N,12),mat=scaleMat(K),body=new K.T.Mesh(tube,mat);body.castShadow=false;body.frustumCulled=false;body.visible=false;K.s.fxRoot.add(body);
- const head=K.group();smoothDragon(K,head,0xffb020,0xfff4c0,{neck:false,halo:2.6,haloOp:.45});head.scale.setScalar(1.15);head.visible=false;K.s.fxRoot.add(head);
- head.traverse(m=>{if(m.material&&m.material.uniforms&&m.material.uniforms.uOp)m.material.uniforms.uOp.value=1});
- // whiskers: two long gold strands trailing from the snout
- const wh=[0,1].map(()=>{const g=taperTube(K,10,5),m=new K.T.Mesh(g,mat);m.frustumCulled=false;K.s.fxRoot.add(m);return {g,m}});
- const c=()=>foe.pos.clone();const P=u=>{if(u<.25){const k=u/.25;return end.clone().add(K.V(0,1,0)).lerp(c().add(K.V(0,1,tw*1.2)),k)}const k=(u-.25)/.75,a=k*Math.PI*3.2;return c().add(K.V(Math.sin(a)*1.15,1+k*2.6,Math.cos(a)*1.15*tw))};
- const pts=Array.from({length:N},()=>K.V()),rad=new Array(N),wp=Array.from({length:10},()=>K.V()),wr=Array.from({length:10},(_,i)=>.025*(1-i/10)+.004),tmp=K.V();
- K.lamp(0xffc040,(e)=>e.t<1.8&&[head.position.clone(),e.t<.28?0:e.t<1.5?.9:Math.max(0,.9-(e.t-1.5)*3)],1.6);
- K.add(head,(e,dt)=>{const t=e.t-.28;if(t<0)return true;const u=t/1.4;
-  if(!e.hit){e.hit=1;const p=K.chest(foe),f=fwdOf(K,me);K.impact(.16,2.6);burst(K,p,0xffc030,{size:1.6,dir:f,core:0xfff4c8,lines:false,smoke:false,debris:false,glow:.6,lamp:.5});shock(K,p,0xffe27a,2.6,.3,.7);foe.vel.y+=3;foe.hover=1.6;
-   for(let i=0;i<few(K,20);i++)spark(K,p.clone(),f.clone().multiplyScalar(4+Math.random()*4).add(K.V((Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4)),i%2?0xffe080:0xffffff,.4,.12)}
-  const vis=u<1.15;head.visible=vis;body.visible=vis;wh.forEach(w=>w.m.visible=vis);
-  const hp=P(Math.min(1.1,u));head.position.copy(hp);tmp.copy(P(Math.min(1.1,u+.02)));head.lookAt(tmp);head.updateMatrixWorld(true);
-  for(let i=0;i<N;i++){const uu=Math.max(0,u-.02-.016*i);pts[i].copy(P(Math.min(1.1,uu)));if(uu<=0)pts[i].lerp(K.chest(foe),.0);const k=i/(N-1);rad[i]=uu<=0?.001:.3*(k<.08?.6+k*5:1-Math.pow(k,1.3)*.92)}
-  // the body starts just behind the skull
-  pts[0].copy(head.localToWorld(K.V(0,-.1,-.35)));tube.setPath(pts,rad);mat.uniforms.uT.value=e.t;
-  wh.forEach((w,s)=>{const sd=s?1:-1;for(let i=0;i<10;i++){wp[i].copy(head.localToWorld(K.V(sd*(.18+i*.06),-.05-i*.02,1.25-i*.12+Math.sin(e.t*9+i*.7)*.05*i)))}w.g.setPath(wp,wr)});
-  // sparks of ki shed off the coils
-  if(Math.random()<dt*40){const q=pts[Math.floor(Math.random()*N*.7)];spark(K,q.clone(),K.V((Math.random()-.5)*2,Math.random()*1.5,(Math.random()-.5)*2),0xffe080,.35,.07,-1)}
-  if(u>1.15){[body,...wh.map(w=>w.m)].forEach(m=>{K.s.fxRoot.remove(m);m.geometry.dispose()});K.s.fxRoot.remove(head);foe.hover=0;return false}return true});
+ // BEASTFORMS-0101: the dragon itself is drawn in stage/beastforms.js
+ K.lamp(0xffc040,(e)=>e.t<1.8&&[K.chest(foe),e.t<.28?0:e.t<1.5?.9:Math.max(0,.9-(e.t-1.5)*3)],1.6);
+ K.at(.28,()=>{const p=K.chest(foe),f=fwdOf(K,me);K.impact(.16,2.6);burst(K,p,0xffc030,{size:1.6,dir:f,core:0xfff4c8,lines:false,smoke:false,debris:false,glow:.6,lamp:.5});foe.vel.y+=3;foe.hover=1.6;
+  for(let i=0;i<few(K,20);i++)spark(K,p.clone(),f.clone().multiplyScalar(4+Math.random()*4).add(K.V((Math.random()-.5)*4,Math.random()*4,(Math.random()-.5)*4)),i%2?0xffe080:0xffffff,.4,.12)});
  K.at(1.75,()=>{foe.hover=0});return .3};
 
 const CFS=`uniform float uT,uOp;varying vec3 vN;varying vec3 vP;${NZ}void main(){float f=abs(vN.z);float n=fbm(vP*2.2+vec3(0.,-uT*2.5,0.));float rim=pow(1.-f,1.8);

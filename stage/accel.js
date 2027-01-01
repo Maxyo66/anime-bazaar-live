@@ -82,12 +82,11 @@ MV.accel_wind=(K,me,foe)=>{const o0=me.o;hold(K,me,1.9);
 S3.hooks=S3.hooks||{};S3.hooks.plasma=(K,me,foe)=>{if(!me||!me.b)return;const o0=me.o;hold(K,me,3.2);const f=fwd(K,me);
  swing(K,me,[[0,REST],[.4,{aR:-2.9,aRz:.35,aRf:-.1,aL:-2.9,aLz:-.35,aLf:-.1,look:-.4,lean:-.1}],[2.0,{aR:-3.0,aRz:.3,aRf:-.1,aL:-3.0,aLz:-.3,aLf:-.1,look:-.45,lean:-.12}],[2.25,{aR:-1.3,aRz:-.1,aRf:-.1,aL:-1.3,aLz:.1,aLf:-.1,lean:.25,look:0},'out'],[2.9,{aR:-1.2,aL:-1.2,lean:.1}],[3.2,REST]],{hold:.05,rate:24});
  const top=()=>me.pos.clone().add(K.V(0,3.3,0));
- for(let i=0;i<10;i++)K.at(.4+i*.14,()=>{if(me.o!==o0)return;const r=new K.T.Mesh(new K.T.TorusGeometry(1,.05,4,24),K.BM(i%2?0xe8f0ff:VIO,.6));r.castShadow=false;r.rotation.x=Math.PI/2;const c=top();K.add(r,(e)=>{const k=clamp01(e.t/.5);r.position.copy(c);r.scale.setScalar(3.5*(1-k)+.2);r.material.opacity=.6*k*(1-k)*4;return k<1})});
  const ball=kiBall(K,.75,0xc8b8ff,WHITE);ball.traverse(m=>{if(m.isMesh)m.castShadow=false});ball.position.copy(top());ball.scale.setScalar(.01);let fired=false;
- K.at(.5,()=>K.add(ball,(e)=>{if(me.o!==o0)return false;if(!fired){ball.position.copy(top());ball.scale.setScalar(Math.max(.01,Math.min(1,e.t/1.4))*(1+Math.sin(e.t*30)*.05));if(Math.random()<.5)zap(K,ball.position.clone(),.7*ball.scale.x,1,Math.random()<.5?VIO:WHITE,.1)}return !ball.userData.done}));
+ K.at(.5,()=>S3.beast.plasma(K,ball,foe,()=>me.o===o0));K.at(.5,()=>K.add(ball,(e)=>{if(me.o!==o0)return false;if(!fired){ball.position.copy(top());ball.scale.setScalar(Math.max(.01,Math.min(1,e.t/1.4))*(1+Math.sin(e.t*30)*.05));if(Math.random()<.5)zap(K,ball.position.clone(),.7*ball.scale.x,1,Math.random()<.5?VIO:WHITE,.1)}return !ball.userData.done}));
  K.lamp(0xd8ccff,(e)=>e.t<3.2&&[top(),e.t<.5?0:e.t<2.1?Math.min(.45,(e.t-.5)*.3):Math.max(0,.45-(e.t-2.1)*.6)],.8);
  K.at(2.2,()=>{if(me.o!==o0||!foe)return;fired=true;const a=ball.position.clone(),tg=K.chest(foe);K.add(K.group(),(e)=>{const k=clamp01(e.t/.4);ball.position.lerpVectors(a,tg,k);ball.position.y+=Math.sin(k*Math.PI)*.4;if(Math.random()<.8)spray(K,ball.position,Math.random()<.5?0xe8e0ff:VIO,.3);
-   if(k>=1){ball.userData.done=true;K.impact(.22,3.6);K.knock(foe,2.4,.8,.7);K.flatRing(foe.pos.clone().setY(.08),0xe8e0ff,2.2,.5,.7);K.scorch(foe.pos.clone().setY(.03),1.3);K.ring(tg,WHITE,.8,.3,.8);K.dust(foe.pos,6,.4,0x8a8070,1);for(let i=0;i<10;i++)spray(K,tg,i%2?WHITE:VIO,.8);
+   if(k>=1){ball.userData.done=true;S3.beast.land(K,foe);K.impact(.22,3.6);K.knock(foe,2.4,.8,.7);K.scorch(foe.pos.clone().setY(.03),1.3);K.dust(foe.pos,6,.4,0x8a8070,1);for(let i=0;i<10;i++)spray(K,tg,i%2?WHITE:VIO,.8);
     K.lamp(0xe8e0ff,(e2)=>e2.t<.7&&[tg,Math.max(0,.6-e2.t)],.7);return false}return true})});};
 MV.plasma=(K,me,foe)=>{S3.hooks.plasma(K,me,foe);return 2.6};
 

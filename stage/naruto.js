@@ -959,17 +959,13 @@ MV.sasuke_chidori=(K,me,foe)=>{const tw=K.toward(me),spot=side(K,me,1.1,.2),ent=
 function lionHead(K){const T=K.T,g=K.group(),geo=new T.IcosahedronGeometry(1,1);for(const [k,c,o] of [[1,0x6a7aff,.55],[.75,0x9aa8ff,.85],[.45,0xe0e6ff,1]]){const m=new T.Mesh(geo,K.BM(c,o));m.scale.set(.38*k,.34*k,.44*k);m.castShadow=false;g.add(m)}
  for(let i=0;i<8;i++){const a=i/8*Math.PI*2,c=K.cone(.06,.22,0x8a9aff,Math.cos(a)*.2,Math.sin(a)*.2,-.06,4);c.material=K.BM(0x8a9aff,.8);c.rotation.z=a-Math.PI/2;c.castShadow=false;g.add(c)}
  for(const s of [-1,1]){const e=fxBox(K,.05,.03,.02,0xffffff,1);e.position.set(s*.08,.06,.25);g.add(e)}return g}
-MV.hinata_lions=(K,me,foe)=>{const X=S3.kit,f=foe.pos.clone().sub(me.pos).setY(0).normalize(),tw=K.toward(me),spot=foe.pos.clone().addScaledVector(f,-1.55).add(K.V(.1,0,0)),ent=side(K,me,2.8,.2);const n=spawn(K,'hinata',ent,tw);enterRun(K,n,ent,spot,0,.36);
- const flip=f.dot(K.V(1,0,0).applyAxisAngle(K.V(0,1,0),X.yaw()))<0,nh=a=>K.hand({o:n.o,b:n.b,pos:n.o.position},a,.08);
- // a lion's head in blue chakra seen from the side: swept flame mane, ear, heavy brow, short muzzle, jaws wide with fangs
- const LION={size:.95,flip,ink:0x06123a,glow:0xf4fcff,body:[[.34,.30],[.16,.44],[.1,.7],[-.08,.5],[-.3,.78],[-.36,.48],[-.72,.58],[-.6,.26],[-1.0,.14],[-.62,-.02],[-.92,-.32],[-.5,-.26],[-.54,-.66],[-.22,-.42],[-.06,-.68],[.06,-.44],[.26,-.5],[.5,-.44],[.56,-.3],[.4,-.24],[.22,-.12],[.3,-.03],[.56,-.02],[.68,.02],[.7,.14],[.58,.22],[.44,.26]],
-  parts:[[[-.02,.36],[.02,.6],[.14,.38]],[[.18,.26],[.46,.2],[.5,.27],[.22,.36]],[[-.1,.2],[-.5,.34],[-.2,.02]],[[-.12,-.06],[-.6,-.12],[-.18,-.26]],[[.0,-.2],[-.3,-.46],[.12,-.38]]],
-  dark:[[[.2,-.1],[.6,-.03],[.5,-.28],[.38,-.25]],[[.6,.14],[.7,.12],[.68,.05],[.6,.08]]],lite:[[[.26,.12],[.42,.14],[.4,.2],[.28,.2]],[[.46,-.03],[.54,-.02],[.5,-.18]],[[.36,-.05],[.42,-.04],[.39,-.13]],[[.46,-.28],[.52,-.3],[.51,-.15]],[[.36,-.24],[.42,-.26],[.4,-.16]]]};
+MV.hinata_lions=(K,me,foe)=>{const f=foe.pos.clone().sub(me.pos).setY(0).normalize(),tw=K.toward(me),spot=foe.pos.clone().addScaledVector(f,-1.55).add(K.V(.1,0,0)),ent=side(K,me,2.8,.2);const n=spawn(K,'hinata',ent,tw);enterRun(K,n,ent,spot,0,.36);
+ const nh=a=>K.hand({o:n.o,b:n.b,pos:n.o.position},a,.08);
  K.at(.36,()=>{face(n,foe.pos);n.pose.aR=-1.3;n.pose.aRf=-.4;n.pose.aL=-1.0;n.pose.aLf=-.8;for(const x of [-.1,.1]){const v=fxBox(K,.02,.06,.02,0xd0c8e8,1);v.position.set(x,.15,.14);n.b.head.add(v)}
   // one lion on each fist; each is driven into him in turn and roars on through
-  [['aR',.36,.18],['aL',.58,-.12]].forEach(([a,hit,dy])=>X.spirit(K,e=>{const h=nh(a).add(K.V(0,dy,0)).addScaledVector(X.toCam(),a==='aR'?.35:-.1);const k=X.ss(hit-.1,hit+.08,e.t);return h.lerp(K.chest(foe).add(K.V(0,dy,0)).addScaledVector(X.toCam(),.4),k)},LION,[0x1448c8,0x3f9cff,0xe4f6ff],hit+.36))});
- K.at(.62,()=>{n.rate=40;n.pose.aR=-1.55;n.pose.aRf=0;n.pose.aL=-.6});K.at(.72,()=>{K.impact(.06,1.3);K.knock(foe,.5,.2);K.ring(K.chest(foe),0x9ad0ff,1.2,.25,.6)});
- K.at(.84,()=>{n.pose.aL=-1.55;n.pose.aLf=0;n.pose.aR=-.6;n.pose.aRf=-.6});K.at(.94,()=>{K.impact(.08,1.5);K.knock(foe,.9,.3);K.ring(K.chest(foe),0x9ad0ff,1.4,.25,.6)});
+  [['aR',.36,.2],['aL',.58,-.1]].forEach(([a,hit,dy])=>S3.beast.lion(K,()=>nh(a),foe,hit,dy))});
+ K.at(.62,()=>{n.rate=40;n.pose.aR=-1.55;n.pose.aRf=0;n.pose.aL=-.6});K.at(.72,()=>{K.impact(.06,1.3);K.knock(foe,.5,.2);});
+ K.at(.84,()=>{n.pose.aL=-1.55;n.pose.aLf=0;n.pose.aR=-.6;n.pose.aRf=-.6});K.at(.94,()=>{K.impact(.08,1.5);K.knock(foe,.9,.3);});
  K.at(1.3,()=>{n.pose.aR=n.pose.aL=0;n.pose.aRf=n.pose.aLf=0});S3.ex(K,n,me,1.38,'run',{dir:ent.clone().sub(spot),speed:7.5,dist:6.5});return .72};
 // Minato Namikaze: Flying Raijin (wiki: he teleports instantly to any kunai marked with his formula, in a yellow flash):
 // a three-pronged marked kunai thunks into the ground beside Naruto; a yellow flash and Minato is there, his hand on

@@ -106,8 +106,6 @@ MV.curse_miasma=(K,me,foe)=>{const o0=me.o,f=fwd(K,me);hold(K,me,1.8);swing(K,me
 // jaws clamp down on the enemy
 MV.curse_bite=(K,me,foe)=>{const o0=me.o,f=fwd(K,me),home=me.pos.clone();hold(K,me,1.6);runTo(K,me,spotBy(K,me,foe,1.55),.15,.25,1.1);K.hop(me,home,1.15,.35,.4);
  swing(K,me,[[0,REST],[.15,{lean:.5,crouch:.25,aR:.6,aL:.6,look:.1}],[.45,{lean:.55,look:-.35,aR:-.8,aRz:.5,aL:-.8,aLz:-.5}],[.6,{lean:.6,look:.2,aR:-.5,aRz:.1,aL:-.5,aLz:-.1},'out'],[1.0,REST]],{hold:.05,rate:26});
- K.at(.4,()=>{if(me.o!==o0)return;const j=K.group();const up=K.group(),dn=K.group();for(let i=0;i<7;i++){up.add(K.box(.08,.22,.08,0xf0f0e0,-.36+i*.12,-.1,.0));dn.add(K.box(.08,.2,.08,0xf0f0e0,-.36+i*.12,.1,.0))}up.add(K.box(.9,.12,.5,0x8a9ab0,0,.05,-.2));dn.add(K.box(.9,.12,.5,0x8a9ab0,0,-.05,-.2));j.add(up,dn);j.traverse(m=>{if(m.isMesh)m.castShadow=false});
-  K.add(j,(e)=>{if(me.o!==o0)return false;j.position.copy(K.head(me)).addScaledVector(f,.4);j.lookAt(j.position.clone().add(f));const k=e.t<.15?e.t/.15:1-clamp01((e.t-.18)/.06);up.position.y=.15+k*.45;dn.position.y=-.15-k*.45;return e.t<.5})});
  K.at(.62,()=>{const p=K.chest(foe);K.impact(.14,2.8);K.knock(foe,1.2,.3,.3);for(let i=0;i<8;i++)spray(K,p,0x8a1a2a,.9);K.ring(p,0xe0e0d0,.5,.2,.8)});return .62};
 // Curtain (the card: a column of black rising into a red evening sky): black liquid pours down out of the sky in
 // streams and closes into a dark dome over the whole stage, dimming it; inside, the curse is hidden and shielded
